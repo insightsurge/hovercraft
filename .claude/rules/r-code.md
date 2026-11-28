@@ -11,9 +11,8 @@ paths:
 - **Other packages:** call them as `pkg::fn()`, after adding them to `DESCRIPTION`. `Imports` for what the package
   needs; `Suggests` for what is optional, checked first with `rlang::check_installed()` or `requireNamespace()`.
   Never `library()` or `require()` in `R/`, and never `:::` into another package.
-- **Ask before adding a dependency.** Prefer base R or a package already in `DESCRIPTION`.
-- **Check arguments** at the top of exported functions. Error messages say what went wrong and what to do next
-  (`cli::cli_abort()`).
+- **Check arguments** at the top of exported functions with checkmate, wrapped in a classed error. Error messages
+  say what went wrong and what to do next (`cli::cli_abort()`).
 - **Messages** go through cli (`cli::cli_inform()`, `cli::cli_warn()`), never `print()` or `cat()`; a `print()`
   method is the exception.
 - **Leave the user's session as it was:** no `setwd()`, `options()`, `Sys.setenv()` or `set.seed()` without restoring
@@ -25,8 +24,6 @@ paths:
 
 ## Names, records and checks
 
-- **Prefix:** every exported function starts with `tip_`, except `use_hovercraft()` and `hovercraft_book()`, which
-  carry the package's name.
 - **Names come from the engine, not from R.** The vendored engine's names (the attribute, the CSS class prefix, the
   JavaScript global) and its rules (the template-name pattern, the placeholder grammar, the block shapes) are read from
   `inst/engine/engine.json` through the package's readers. Never write an attribute name, a class name or a rule into R
@@ -43,5 +40,3 @@ paths:
   with the class `hovercraft_contrast` under a 4.5:1 contrast.
 - **Errors and warnings** are classed (`hovercraft_error_*`, `hovercraft_warning_*`) and say the fix. Each has a test,
   and a snapshot where it prints.
-- **Arguments** are checked with checkmate and wrapped in a classed error; messages go through cli. Names are
-  snake_case, exported and internal.
