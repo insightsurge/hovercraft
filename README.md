@@ -8,8 +8,11 @@
 [![Set up with launchR](https://img.shields.io/badge/set%20up%20with-launchR-f6ab85)](https://launch-r.web.app)
 <!-- badges: end -->
 
-Tips for Shiny apps and bslib pages. Rest the pointer on a button, a table row or a word, and a tip tells the reader what
-it is, or shows the values behind it. It works with the keyboard too, and follows your page's light and dark theme.
+Tooltips, taken further.
+
+Put a tip on any HTML tag in a Shiny app or a static Quarto page. Rest the pointer on a button, a table row or a word,
+and a tip tells the reader what it is, or shows the values behind it. It works with the keyboard too, and follows your
+page's light and dark theme.
 
 <!-- demo: add man/figures/readme-demo.gif (or .svg) here -->
 

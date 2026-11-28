@@ -7,7 +7,7 @@ start_hero_code <- function() {
     name = "hovercraft",
     stage = "experimental",
     tone = "info",
-    about = "Tips on any HTML tag in a Shiny app or a bslib page.",
+    about = "Tips on any HTML tag in a Shiny app or a Quarto page.",
     shows = "hints, pins, templates, live output",
     pages = "Shiny, bslib, DT, reactable",
     code = "tip_on(\n  htmltools::span(\"word\", tabindex = \"0\"),\n  \"What the word means.\"\n)"
