@@ -30,5 +30,3 @@ The JavaScript and CSS are a built copy of an engine whose source lives in a sep
   `engine.json`, `placeholders.json` and `tip.sha256` stay beside it. The engine's page contract, `tip.json`, is read
   the same way once the script copies it.
 - Biome leaves `inst/engine/` alone (see `biome.json`); it is generated.
-- Public text (README, help pages, vignettes, `DESCRIPTION`, `NEWS.md`) calls it "the tip engine" and never names the
-  project it is built from.

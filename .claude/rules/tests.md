@@ -59,7 +59,7 @@ paths:
   - **Test only what the package handles.** A browser test is for an input or a state hovercraft itself acts on: a
     hover, a key, a click, a tap, a resize, a Shiny input. Never for what the browser does without hovercraft (middle
     click, pinch zoom, autoscroll, a rotation or a zoom level that reaches the page only as a window size), however much
-    the scenario asks for it: such a test costs days when it flakes on one platform, and it protects nothing.
+    the scenario asks for it.
   - **Write a new browser test with the shared helpers** in `tests/testthat/helper-browser.R` (read the comments there):
     `skip_if_no_browser()` as the file's first line (`skip_if_no_browser(c("DT", "reactable"))` for extra packages;
     a file-only skip such as `skip_if_no_bench()` goes under it), `start_app()` for an app, `page_file()` and `place()`
@@ -74,8 +74,7 @@ paths:
     make the waits that are right look flaky: start one, wait for it to end, then start the next.
   - **A short-lived state** (loading, a flash, an animation) is recorded in the page or held by the test (the app waits
     for a signal the test sends, such as a file it deletes); it is never polled after a `hover()`, `press()` or
-    `click()`, and an app's own `Sys.sleep()` is not a state to wait for. (Older tests that still poll are listed in
-    #175.)
+    `click()`, and an app's own `Sys.sleep()` is not a state to wait for.
   - **A frame-by-frame comparison** of positions or opacities allows for one dropped frame (compare with the frame
     before as well), and puts the worst frames in the failure message. Do not widen a number to pass.
   - **A test that defines or reads templates** (`tip_define()`, `tip_known()`) starts with `tip_reset()` and defers one
