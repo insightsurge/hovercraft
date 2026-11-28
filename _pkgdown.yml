@@ -1,9 +1,8 @@
 url: https://insightsurge.github.io/hovercraft/
 destination: site
 
-# Slots for the design pass (logo, favicon, social card, fonts): no images ship yet.
-#   logo:      man/figures/logo.png  (pkgdown also finds favicons in pkgdown/favicon/)
-#   social card: add template.opengraph.image (src and alt) when the card exists.
+# The logo is man/figures/logo.png; pkgdown finds the favicons in pkgdown/favicon/ and the animated home-page hex in
+# pkgdown/assets/ (see pkgdown/extra.css). Still to come: the social card (template.opengraph.image, src and alt) and fonts.
 template:
   bootstrap: 5
   light-switch: true

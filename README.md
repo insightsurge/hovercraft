@@ -1,4 +1,4 @@
-# hovercraft <!-- logo: add `<img src="man/figures/logo.png" align="right" height="139" alt="" />` here when the hex exists -->
+# hovercraft <img src="man/figures/logo.png" align="right" height="139" alt="hovercraft logo: a pinned tip card with a pink header hovers on a cushion of air above a pink button, in a night-blue hexagon" />
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/insightsurge/hovercraft/actions/workflows/r-cmd-check.yaml/badge.svg)](https://github.com/insightsurge/hovercraft/actions/workflows/r-cmd-check.yaml)
