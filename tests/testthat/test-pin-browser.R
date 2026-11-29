@@ -166,7 +166,7 @@ describe("pins in a Shiny app", {
   css <- tip_names()$css
   read <- function(id) page$evaluate(sprintf("document.getElementById('%s').textContent", id))
   view <- function(id) {
-    page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({ block: 'center' })", id))
+    page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({ block: 'center', behavior: 'instant' })", id))
     page$settle()
   }
   strip <- ".hovercraft-pin-strip-button"
@@ -190,7 +190,7 @@ describe("pins in a Shiny app", {
     expect_true(page$wait_unpinned())
   }
   reset <- function() {
-    page$evaluate("document.activeElement?.blur(); window.scrollTo(0, 0)")
+    page$evaluate("document.activeElement?.blur(); window.scrollTo({ top: 0, left: 0, behavior: 'instant' })")
     page$mouse(5, 5, FALSE)
     expect_true(page$wait_closed())
     # The engine's own timers, open and close delay, for the tip the pointer just left: no signal says they have run out.
