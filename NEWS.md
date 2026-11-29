@@ -2,6 +2,8 @@
 
 * `tip_output()`'s help page says what to know about forms, widgets and charts in a tip: pin a tip that holds a form,
   keep a widget's list inside a floating pin, and set an input's value in its render (#236).
+* `tip_table()`: a pinned `DT` row tip keeps its long form open when `DT::replaceData()` or a redraw builds its row
+  again; the reader no longer presses More a second time (#232).
 * hovercraft has a hex logo and a favicon (#218).
 * `tip_on()` puts a tip on an HTML tag: plain text, or a named template filled from a record.
 * `tip_define()` and `tip_template()` build and name templates, with `tip_title()`, `tip_text()`, `tip_badge()`,
