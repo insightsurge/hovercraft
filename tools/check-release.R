@@ -58,7 +58,7 @@ public <- c(
 )
 project <- paste0("atl", "as") # written in two pieces so this file does not name it in one
 for (path in public[file.exists(public)]) {
-  hits <- grep(project, readLines(path, warn = FALSE, encoding = "UTF-8"), ignore.case = TRUE)
+  hits <- grep(project, readLines(path, warn = FALSE), ignore.case = TRUE, useBytes = TRUE)
   if (length(hits)) {
     problems <- c(problems, sprintf("%s names the engine's project on %d line(s).", path, length(hits)))
   }
@@ -102,6 +102,7 @@ for (link in unique(c(links[nzchar(links)], trimws(site)))) {
 }
 
 # A placeholder for a decision the founder has yet to make must be gone before a release.
+# Files are matched as bytes: the lists include images and other files that are not UTF-8 text.
 open_items <- c(
   public,
   "cran-comments.md",
@@ -111,7 +112,7 @@ open_items <- c(
   list.files("vignettes", pattern = "[.](Rmd|R|md)$", recursive = TRUE, full.names = TRUE)
 )
 for (path in open_items[file.exists(open_items)]) {
-  if (any(grepl("TODO(founder)", readLines(path, warn = FALSE, encoding = "UTF-8"), fixed = TRUE))) {
+  if (any(grepl("TODO(founder)", readLines(path, warn = FALSE), fixed = TRUE, useBytes = TRUE))) {
     problems <- c(problems, sprintf("%s still has a TODO(founder).", path))
   }
 }
