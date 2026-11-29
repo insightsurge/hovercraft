@@ -200,7 +200,7 @@ describe("tip_on(when_disabled = ) in a Shiny app", {
 
   # Brings the element into view, so the pointer can reach it on a page that is taller than the window.
   view <- function(id) {
-    page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({block: 'center'})", id))
+    page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({ block: 'center', behavior: 'instant' })", id))
     page$settle(0.1)
   }
   aria <- function(id) {

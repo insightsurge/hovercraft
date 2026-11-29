@@ -2,6 +2,8 @@
 
 * `tip_output()`'s help page says what to know about forms, widgets and charts in a tip: pin a tip that holds a form,
   keep a widget's list inside a floating pin, and set an input's value in its render (#236).
+* `tip_table()`: a `selectize` list in a `DT` row card shown in place (`to = "in_place"`) takes a pick from the mouse
+  again; `DT`'s own row selection and `cell_clicked` still ignore the card (#231).
 * `tip_table()`: a pinned `DT` row tip keeps its long form open when `DT::replaceData()` or a redraw builds its row
   again; the reader no longer presses More a second time (#232).
 * hovercraft has a hex logo and a favicon (#218).
