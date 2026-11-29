@@ -67,13 +67,7 @@ describe("tip_table() follows the data when the table is updated", {
   # The bench's table updates tab (apps/testbench/R/tab-updates.R), alone.
   made <- start_bench(environment())
   page <- local_page(bench_url(made, "updates"), environment())
-  hover_in_view <- function(selector) {
-    page$evaluate(sprintf(
-      "document.querySelector(%s)?.scrollIntoView({ block: 'center', behavior: 'instant' }); 0",
-      jsonlite::toJSON(selector, auto_unbox = TRUE)
-    ))
-    page$hover(selector)
-  }
+  hover_in_view <- page$hover_in_view
   id_attr <- tip_attribute("id")
   id_of <- function(selector) {
     page$evaluate(sprintf(
@@ -256,13 +250,7 @@ describe("tip_table() leaves DT's inputs as they are without it", {
   first_starts <- function(table, text) {
     sprintf("document.querySelector('#%s tbody td')?.textContent?.startsWith('%s')", table, text)
   }
-  hover_in_view <- function(selector) {
-    page$evaluate(sprintf(
-      "document.querySelector('%s').scrollIntoView({ block: 'center', behavior: 'instant' }); 0",
-      selector
-    ))
-    page$hover(selector)
-  }
+  hover_in_view <- page$hover_in_view
 
   it("starts and connects", {
     expect_true(page$wait_connected())
@@ -339,11 +327,7 @@ describe("tip_table() shows the values of the data, not DT's escaping of them", 
   # The tip of the first cell of row `i`, in the table `id`; a table with row names has one more column first.
   tip_of <- function(id, i, names = FALSE) {
     selector <- sprintf("#%s tbody tr:nth-child(%d) td:nth-child(%d)", id, i, if (names) 2L else 1L)
-    page$evaluate(sprintf(
-      "document.querySelector(%s)?.scrollIntoView({ block: 'center', behavior: 'instant' }); 0",
-      jsonlite::toJSON(selector, auto_unbox = TRUE)
-    ))
-    page$hover(selector)
+    page$hover_in_view(selector)
   }
   check <- function(id, names = FALSE) {
     expect_true(
