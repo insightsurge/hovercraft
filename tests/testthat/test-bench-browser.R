@@ -41,12 +41,12 @@ describe("the test bench in a browser", {
     page <- bench_page(bench, "layering", list(max_pins = 2, dir = "rtl"))
     expect_true(page$wait_until("document.documentElement.dir === 'rtl'"))
     since <- page$mark()
-    page$evaluate("document.getElementById('spot-HC-006').scrollIntoView({ block: 'center', behavior: 'instant' }); 0")
-    page$settle(0.1)
-    page$hover("#lay-touch-1")
+    # The layering tab keeps drawing after it opens, which can push these buttons down the page after a scroll:
+    # hover_in_view() scrolls until the pointer's spot is on the button.
+    page$hover_in_view("#lay-touch-1")
     page$press("p", wait = 0)
     expect_true(page$log_has("tip", "lay_touch_1_tip", state = "pinned", since = since))
-    page$hover("#lay-touch-2")
+    page$hover_in_view("#lay-touch-2")
     page$press("p", wait = 0)
     expect_true(page$log_has("tip", "lay_touch_2_tip", state = "pinned", since = since))
     expect_true(page$wait_until(sprintf(
