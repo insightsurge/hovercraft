@@ -70,7 +70,18 @@ describe("a selectize in a DT row card shown in place", {
   }
   # Pins the row with the pin key and opens the card's long form.
   open_card <- function(id) {
+    # The pin key pins the row whose hint is on show before the one that has the focus, and the last press left the pointer
+    # on a row (the engine opens its hint 300 ms after the pointer settles). So the pointer goes off the table and the
+    # hint closes first, and the wait below names the row that took the pin: a card opened on another row sits where
+    # a selectize list can lie under the next table.
+    page$mouse(5, 5)
+    expect_true(page$wait_closed())
     page$pin_key(dt_row(id, 1))
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('%s')?.getAttribute('%s-open') === 'pin'",
+      dt_row(id, 1),
+      tip_names()$attribute
+    )))
     expect_true(page$wait_until(
       "document.querySelector('[data-hovercraft-panel] .hovercraft-more-strip-in button') !== null"
     ))
@@ -84,9 +95,17 @@ describe("a selectize in a DT row card shown in place", {
       "document.querySelector('[data-hovercraft-panel] [data-hc-output=pickers]')?.dataset.state === 'ready'"
     ))
   }
+  # Closing the card hands the focus back to its row and moves the table below up under the pointer, which then opens
+  # that row's hint after the engine's open delay. So the pointer is parked off the table and the hints are let go
+  # before the next press, as in `test-table-pin-browser.R`.
   close_all <- function() {
     page$evaluate("window.Hovercraft.close(); 0")
     expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+    page$evaluate("document.activeElement?.blur(); 0")
+    page$mouse(5, 5)
+    expect_true(page$wait_closed())
+    # The engine's own timers, open and close delay, for the tip the pointer just left: no signal says they have run out.
+    page$hold(0.4)
   }
   # Opens a selectize's list with the mouse, then picks the option with this value with the mouse.
   pick <- function(input, value) {
@@ -109,6 +128,9 @@ describe("a selectize in a DT row card shown in place", {
     mouse_on(sprintf("%s td", dt_row("one", 3)))
     expect_true(page$wait_reported("one_rows_selected", "JSON.stringify([].concat(v)) === '[3]'"))
     clicked <- page$reported("one_cell_clicked")
+    # The pointer rests on row 3, whose hint opens after the engine's 300 ms delay (no signal says the timer has run
+    # out). The card must still open on row 1, as it does on a slow runner, where this delay is spent on the round trip.
+    page$hold(0.6)
     open_card("one")
     pick("pick", "b")
     expect_true(page$wait_reported("pick", "v === 'b'"))
