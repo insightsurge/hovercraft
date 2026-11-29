@@ -120,9 +120,17 @@ describe("a host that Shiny draws again or removes", {
     page$evaluate(sprintf("window.Shiny.shinyapp.$bindings['%s']?.el === document.getElementById('%s')", id, id))
   }
   # Pins an item by the engine's own door, as the pin key does, and closes every tip.
+  # A closed pin box stays in the page, hidden, so the test checks that this item's own pin happened (#274).
   pin_item <- function(id) {
-    page$evaluate(sprintf("window.Hovercraft.pin(document.getElementById('%s'), { by: 'reader', via: 'key' }); 0", id))
-    expect_true(page$wait_until("document.querySelector('.hc-tip-pin') !== null"))
+    expect_true(page$evaluate(sprintf(
+      "window.Hovercraft.pin(document.getElementById('%s'), { by: 'reader', via: 'key' })",
+      id
+    )))
+    expect_true(page$wait_until(sprintf(
+      "document.getElementById('%s').getAttribute('%s-open') === 'pin'",
+      id,
+      tip_names()$attribute
+    )))
   }
   close_tips <- function() {
     page$evaluate("window.Hovercraft.close(); 0")
@@ -287,7 +295,8 @@ describe("a host that Shiny draws again or removes", {
   })
 
   it("lets go of an output whose region is cleared while its tip is open, when the tip closes", {
-    expect_true(page$wait_until("document.getElementById('leaks_pkd_out') !== null"))
+    # The output is parked before the tip opens: the region has drawn it and the runtime has taken it in.
+    expect_true(page$wait_until("document.querySelector('.hc-output-park #leaks_pkd_out') !== null"))
     before <- held_stats()
     pin_item("leaks_pkd_btn")
     expect_true(page$wait_until("document.querySelector('.hc-tip-pin #leaks_pkd_out') !== null"))
