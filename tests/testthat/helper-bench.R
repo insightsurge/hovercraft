@@ -38,9 +38,12 @@ bench_log_rows <- function(json) {
 #   log(since)                     the lines after line number `since` (0 for all)
 #   mark()                         the number of the newest line, to pass as `since` later
 #   log_has(kind, id, ..., since)  waits until a line of that kind (and id, and detail fields) arrives after `since`
+# A page that never connects fails here, with the bench's own error output, not later as a missing element.
 bench_page <- function(bench, only = NULL, query = list(), env = parent.frame()) {
   page <- local_page(bench_url(bench, only, query), env)
-  page$wait_connected()
+  if (!page$wait_connected()) {
+    cli::cli_abort(c("The bench page {.url {bench_url(bench, only, query)}} did not connect to Shiny.", bench$report()))
+  }
   log <- function(since = 0) {
     bench_log_rows(page$evaluate(sprintf(
       "JSON.stringify((window.benchLog ?? []).filter((l) => l.n > %d))",

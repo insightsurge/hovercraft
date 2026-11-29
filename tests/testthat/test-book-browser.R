@@ -234,6 +234,8 @@ describe("hovercraft book in a browser", {
     # A new look closes the pinned tip and pins it again, both by the page: no close step ticks.
     js("document.querySelector('#looks_preset input[value=dense]').click()")
     expect_true(page$wait_until(logged("pins", "\"host\"")))
+    # The page pins the tip again a frame after it closed it: Escape before that closes nothing (#244).
+    expect_true(page$wait_pinned())
     expect_false(js(ticked("pins", 4L)))
     expect_false(js(ticked("pins", 2L)))
     page$press("Escape", wait = 0)
