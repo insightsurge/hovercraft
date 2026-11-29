@@ -309,8 +309,11 @@ describe("a row's pinned tip drawn in place", {
     )))
     expect_identical(count("#dtc [data-hovercraft-panel]"), 1L)
     expect_identical(open_pins(), "dtc/row/2")
-    # The new row starts short: More opens the long form again, and the output in it is bound and shows its text.
-    page$evaluate("document.querySelector('[data-hovercraft-panel] .hovercraft-more-strip-in button').click(); 0")
+    # The new row keeps the long form the old one had (#232): no second press of More, and the output in it is bound
+    # and shows its text.
+    expect_true(page$wait_until(
+      "document.querySelector('[data-hovercraft-panel] .hovercraft-more-strip-in button')?.textContent === 'Less'"
+    ))
     expect_true(page$wait_until(sprintf(
       "document.querySelector('%s').textContent.includes('Live output text')",
       pin_sel
