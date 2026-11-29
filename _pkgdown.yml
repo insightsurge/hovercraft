@@ -2,21 +2,39 @@ url: https://insightsurge.github.io/hovercraft/
 destination: site
 
 # The logo is man/figures/logo.png; pkgdown finds the favicons in pkgdown/favicon/ and the animated home-page hex in
-# pkgdown/assets/ (see pkgdown/extra.css). Still to come: the social card (template.opengraph.image, src and alt) and fonts.
+# pkgdown/assets/ (see pkgdown/extra.css). The colours are night-pink (night blue #141733, pink #FF6F9F, periwinkle
+# #8C92FF); extra.css holds the same tokens for light and dark mode. Link colours are the deeper pink #C2255C on a
+# light page and #FF9DBE on a dark one, which keep 4.5:1. The fonts are the card's (see extra.css).
 template:
   bootstrap: 5
   light-switch: true
   bslib:
-    bg: "#F5FAFC"
-    fg: "#172E36"
-    primary: "#145C68"
-    link-color: "#145C68"
-    link-color-dark: "#8CE1E4"
+    bg: "#FFFFFF"
+    fg: "#141733"
+    primary: "#C2255C"
+    link-color: "#C2255C"
+    link-color-dark: "#FF9DBE"
+  opengraph:
+    image:
+      src: card-night-pink.gif
+      alt: >-
+        Link-preview card for hovercraft, an R package, on night blue: the hex logo, the headline Tooltips, taken further., and a pink table window where a tip opens, pins and expands into a card under one row.
+  includes:
+    in_header: |
+      <meta name="twitter:card" content="summary_large_image">
 
 home:
   links:
     - text: Security policy
       href: SECURITY.html
+  sidebar:
+    structure: [demo, links, license, community, citation, authors, dev]
+    components:
+      demo:
+        title: See it work
+        text: >-
+          <img src="card-night-pink.gif" class="img-fluid" alt="An animated card: a tip opens on the hovercraft name,
+          then a table row pins and expands into a card with fields, a chart and a button.">
 
 navbar:
   components:
