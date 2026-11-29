@@ -158,7 +158,8 @@
   // A tip pins under a pointer that has not moved (the pin button, the More button, a key): the hint leaves from under
   // it, the page moves, and the browser sends a pointer-over for what is under the pointer now, often another table
   // row, whose hint would open over the new pin and take a click meant for it. So until the pointer has moved more
-  // than STILL pixels from where it was when the tip pinned, a hint the pointer opens is closed at once (#261).
+  // than STILL pixels from where it was when the tip pinned, a hint the pointer opens is closed at once (#261), or until
+  // that pin closes.
   const STILL = 6;
   let pointerAt = null;
   let stillAt = null;
@@ -167,7 +168,11 @@
     if (stillAt && Math.hypot(pointerAt[0] - stillAt[0], pointerAt[1] - stillAt[1]) > STILL) stillAt = null;
   };
   const onTip = (event) => {
-    if (event.detail?.state === 'pinned' && pointerAt) stillAt = [...pointerAt];
+    const state = event.detail?.state;
+    if (state === 'pinned' && pointerAt) stillAt = [...pointerAt];
+    // A pin that closes leaves nothing for a hint to open over; a pin that replaces it pins right after (the engine
+    // closes the old one first), and sets the point again.
+    else if (state === 'closed') stillAt = null;
   };
 
   // The hint event is sent at the item and bubbles: a hint that opens for a pinnable item gets the strip, one for
