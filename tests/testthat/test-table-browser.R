@@ -313,6 +313,7 @@ describe("tip_table() with the keyboard, on a DT table", {
 
   it("has one tab stop and shows a tip for the row, then each cell, that takes focus", {
     expect_true(page$wait_until("document.querySelectorAll('tbody tr[data-hovercraft-tip-template]').length === 2"))
+    expect_true(page$wait_until(sprintf("(%s) === 1", owned_stops)))
     expect_identical(page$evaluate(owned_stops), 1L)
     expect_identical(focus(page, "tbody tr:first-child"), "Owls: 7 wins")
     page$press("ArrowRight", wait = 0)
@@ -367,6 +368,7 @@ describe("tip_table() with the keyboard, on a reactable table", {
 
   it("has one tab stop and shows a tip for the row, then each cell, that takes focus", {
     expect_true(page$wait_until("document.querySelectorAll('[role=row][data-hovercraft-tip-template]').length >= 2"))
+    expect_true(page$wait_until(sprintf("(%s) === 1", owned_stops)))
     expect_identical(page$evaluate(owned_stops), 1L)
     expect_identical(focus(page, ".rt-tbody [role=row]"), "Owls: 7 wins")
     page$press("ArrowRight", wait = 0)
@@ -830,6 +832,7 @@ describe("tip_table() with a filter row, in a browser", {
     page <- local_page(file, environment())
     expect_true(page$wait_until("document.querySelectorAll('.rt-tbody [data-hovercraft-tip-template]').length >= 5"))
     expect_identical(page$evaluate("document.querySelectorAll('.rt-td-filter').length"), 3L)
+    expect_true(page$wait_until("document.querySelectorAll('.rt-th[data-hovercraft-tip-template]').length === 1"))
     expect_identical(page$evaluate("document.querySelectorAll('.rt-th[data-hovercraft-tip-template]').length"), 1L)
     expect_identical(count(page, ".rt-tr-filters, .rt-td-filter"), 0L)
     expect_identical(page$hover(".rt-th:nth-child(2)"), "Wins so far")
@@ -857,6 +860,7 @@ describe("tip_table() with a filter row, in a browser", {
     )
     page <- local_page(file, environment())
     expect_true(page$wait_until("document.querySelectorAll('tbody tr[data-hovercraft-tip-template]').length === 5"))
+    expect_true(page$wait_until("document.querySelectorAll('thead th[data-hovercraft-tip-template]').length === 1"))
     expect_identical(page$evaluate("document.querySelectorAll('thead th[data-hovercraft-tip-template]').length"), 1L)
     expect_identical(count(page, "thead tr:nth-child(2) td, thead tr:nth-child(2) th"), 0L)
     expect_identical(page$hover("thead tr:first-child th:nth-child(2)"), "Wins so far")

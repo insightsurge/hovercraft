@@ -541,7 +541,7 @@ describe("tip_output() in a tip_table() template, in a live Shiny app", {
 
   it("parks the output at load and shows it in a DT row's tip", {
     expect_true(page$wait_until("document.querySelectorAll('#dt tbody tr[data-hovercraft-tip-template]').length === 2"))
-    expect_true(page$evaluate("Boolean(document.querySelector('.hc-output-park #row_out'))"))
+    expect_true(page$wait_until("Boolean(document.querySelector('.hc-output-park #row_out'))"))
     page$hover("#dt tbody tr:first-child td:first-child")
     expect_true(page$wait_until(shown("row_out", "row-output-ready")))
     page$press("Escape", wait = 0)
@@ -550,7 +550,7 @@ describe("tip_output() in a tip_table() template, in a live Shiny app", {
 
   it("parks the output at load and shows it in a reactable row's tip", {
     expect_true(page$wait_until("document.querySelectorAll('#rt [data-hovercraft-tip-template]').length >= 2"))
-    expect_true(page$evaluate("Boolean(document.querySelector('.hc-output-park #rt_row_out'))"))
+    expect_true(page$wait_until("Boolean(document.querySelector('.hc-output-park #rt_row_out'))"))
     page$hover("#rt .rt-tbody .rt-tr:first-child .rt-td:first-child")
     expect_true(page$wait_until(shown("rt_row_out", "rt-output-ready")))
     page$press("Escape", wait = 0)

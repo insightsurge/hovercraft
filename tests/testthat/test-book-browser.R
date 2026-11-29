@@ -89,11 +89,10 @@ describe("hovercraft book in a browser", {
     attribute <- paste0(tip_names()$attribute, "-preset")
     expect_true(page$wait_until(sprintf("document.documentElement.getAttribute('%s') === 'editorial'", attribute)))
     expect_true(js("window.bookLoaded === true"))
-    expect_match(
-      js("document.querySelector('[data-code=\"looks\"]').dataset.raw"),
-      "tip_style(\"editorial\"",
-      fixed = TRUE
-    )
+    # The code comes in its own server message, after the page's look: wait for it.
+    expect_true(page$wait_until(
+      "(document.querySelector('[data-code=\"looks\"]').dataset.raw ?? '').includes('tip_style(\"editorial\"')"
+    ))
   })
 
   it("copies the code for a choice made just before Copy", {
@@ -261,7 +260,8 @@ describe("hovercraft book in a browser", {
     js("document.activeElement.blur()")
     page$press("c", wait = 0)
     expect_true(page$wait_until("document.documentElement.classList.contains('checklist-on')"))
-    expect_false(js("document.getElementById('ck-leader').hasAttribute('hidden')"))
+    # The class is set at once; the leader line is drawn a frame later, so wait for it.
+    expect_true(page$wait_until("!document.getElementById('ck-leader').hasAttribute('hidden')"))
     expect_true(js("!!document.querySelector('#pins .ck-target')"))
     before <- js("document.querySelector('#pins .tests > li.ck-current').dataset.i")
     page$press("n", wait = 0)
