@@ -556,7 +556,9 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   holds the focus keeps the key. A tip that a tap or `tip_show()` opened does not take the key from the pointer.
 #'   The key works from a hover, so a page switches it off for every reader with `use_hovercraft(keys = FALSE)`;
 #'   there is no switch for one reader. A screen reader that is in browse mode may take the letter for its own
-#'   navigation, so check the key with the screen reader you support. `Escape` closes a pinned tip. Pointer, keyboard
+#'   navigation, so check the key with the screen reader you support. `Escape` closes a pinned tip; with the focus in
+#'   a field of the tip, or in a list open there, the first `Escape` is the field's and the second closes the tip (a
+#'   date picker or a `pickerInput()` list keeps `Escape` for itself: close the tip from its button). Pointer, keyboard
 #'   and tap are tested in Chrome only.
 #'
 #'   A tip that holds a Shiny output ([tip_output()]) is there to be used, and a click in a tip that is not pinned
