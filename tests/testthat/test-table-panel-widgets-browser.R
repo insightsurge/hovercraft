@@ -130,3 +130,72 @@ describe("a selectize in a DT row card shown in place", {
     close_all()
   })
 })
+
+# A DT with `scrollX = TRUE` in a DT row card shown in place (#260): the card takes its width from the row's table, not
+# from the scroll box of the table it holds, which would shrink it to nothing.
+describe("a scrollX DT in a DT row card shown in place", {
+  teams <- data.frame(team = c("Owls", "Foxes"), wins = c(7, 5))
+  app <- start_app(
+    function(teams) {
+      ui <- bslib::page_fluid(
+        use_hovercraft(),
+        DT::DTOutput("teams"),
+        DT::DTOutput("detail")
+      )
+      server <- function(input, output, session) {
+        output$teams <- DT::renderDT(tip_table(
+          DT::datatable(teams, rownames = FALSE, options = list(dom = "t")),
+          rows = tip_spec(
+            "{{ team }}",
+            pin = TRUE,
+            to = "in_place",
+            more = tip_template(tip_output("detail"))
+          ),
+          id = "teams"
+        ))
+        # Twenty named columns: wider than the page, so the table must scroll.
+        wide <- as.data.frame(matrix(seq_len(60) * 1000, nrow = 3, dimnames = list(NULL, paste0("column_", 1:20))))
+        output$detail <- DT::renderDT(DT::datatable(wide, options = list(scrollX = TRUE, dom = "t")))
+      }
+      shiny::shinyApp(ui, server)
+    },
+    teams = teams
+  )
+  page <- local_page(app$url, environment())
+  row <- "#teams tbody tr[data-hovercraft-tip-id=\"teams/row/1\"]"
+  inner <- "[data-hovercraft-panel] .dataTables_scrollBody"
+
+  it("starts", {
+    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
+    expect_true(page$wait_connected())
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", row)))
+  })
+
+  it("is as wide as the row's table, and the table it holds scrolls sideways", {
+    page$pin_key(row)
+    expect_true(page$wait_until(
+      "document.querySelector('[data-hovercraft-panel] .hovercraft-more-strip-in button') !== null"
+    ))
+    page$click_now(
+      "[data-hovercraft-panel] .hovercraft-more-strip-in button",
+      until = sprintf("document.querySelector('%s table tbody tr') !== null", inner)
+    )
+    # A sort draws the inner table again; the card is sized again when it does.
+    page$click_now(
+      "[data-hovercraft-panel] .dataTables_scrollHead th:nth-child(2)",
+      until = "document.querySelector('[data-hovercraft-panel] .dataTables_scrollHead th:nth-child(2)')?.getAttribute('aria-sort') !== null"
+    )
+    page$settle()
+    outer <- page$rect("#teams .dataTables_wrapper")
+    card <- page$rect(".hovercraft-panel-box")
+    expect_gt(card$width, outer$width - 40)
+    scroll <- page$evaluate(sprintf(
+      "(() => { const b = document.querySelector('%s'); return [b.clientWidth, b.scrollWidth]; })()",
+      inner
+    ))
+    expect_gt(scroll[[1]], 200)
+    expect_gt(scroll[[2]], scroll[[1]])
+    page$evaluate("window.Hovercraft.close(); 0")
+    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+  })
+})

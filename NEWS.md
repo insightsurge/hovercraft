@@ -1,5 +1,11 @@
 # hovercraft 0.0.90
 
+* `tip_output()`: a `DT` table in a tip fits it at a wide window: its search box and pager stay inside the tip,
+  and a table with `scrollX = TRUE` scrolls sideways instead of squashing its columns to one letter (#259).
+* `tip_table()`: a `DT` row card shown in place (`to = "in_place"`) whose long form holds a `DT` table with
+  `scrollX = TRUE` is as wide as its table, instead of collapsing to one letter per line (#260).
+* A tip pinned under a pointer that then stays (by More, the pin button or the pin key) no longer opens the hint of
+  the table row now under the pointer over the new pin; hints open again once the pointer moves (#261).
 * `tip_output()`: a "Loading…" label no longer stays under an output that has drawn: when a `keep_alive = FALSE` tip
   opens again, and in a `tip_table()` row card whose output was computed before the card opened (a `DT` table, or a
   `req()` that stops it). A `renderUI()` whose widgets take a moment to load no longer shows "Nothing to show." under

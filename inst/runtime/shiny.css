@@ -248,3 +248,52 @@
 .hc-tip.hc-tip-pin[data-side="sheet"] {
   padding-block-end: calc(var(--hovercraft-space-3, 12px) + env(safe-area-inset-bottom, 0px));
 }
+
+/* A DT table in a tip (#259). DT's Bootstrap layout puts its controls in `col-md-*` columns, which switch on the window
+   width, not the tip's: in a narrow tip at a wide window the search box and the pager run out of the tip. The output
+   slot that holds a DT table is a container of its own name, so its width decides: when it is narrow, DT's control
+   rows stack, the search input fills its row and the pager wraps. Only a slot with a DT table is a container, so other
+   outputs keep their own size. */
+.hc-tip .hc-output:has(.dataTables_wrapper) {
+  container: hovercraft-output / inline-size;
+}
+
+/* Bootstrap's row gutters pull DT's rows past the edges of the output, which makes the tip scroll sideways. */
+.hc-tip .hc-output .dataTables_wrapper > .row {
+  --bs-gutter-x: 0;
+}
+
+@container hovercraft-output (max-width: 34rem) {
+  .dataTables_wrapper > .row > [class*="col-"] {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+  .dataTables_wrapper .dataTables_filter,
+  .dataTables_wrapper .dataTables_paginate {
+    text-align: start;
+  }
+  .dataTables_wrapper .dataTables_paginate ul.pagination {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .dataTables_wrapper .dataTables_filter label {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  .dataTables_wrapper .dataTables_filter input {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-inline-start: 0;
+  }
+}
+
+/* The tip breaks long words anywhere, which lets a table column shrink to one letter: a table with `scrollX` never
+   grows past the tip, so it has nothing to scroll, and its columns are one letter wide. DT's scroll boxes keep their
+   words, so the table is as wide as its words and scrolls. A table without `scrollX` still breaks its words to fit the
+   tip, which beats a table cut off at the tip's edge. */
+.hc-tip .dataTables_scrollHead,
+.hc-tip .dataTables_scrollBody,
+.hc-tip .dataTables_scrollFoot {
+  overflow-wrap: normal;
+}
