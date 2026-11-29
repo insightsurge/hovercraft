@@ -70,7 +70,18 @@ describe("a selectize in a DT row card shown in place", {
   }
   # Pins the row with the pin key and opens the card's long form.
   open_card <- function(id) {
+    # The pin key pins the row whose hint is on show before the one that has the focus, and the last press left the pointer
+    # on a row (the engine opens its hint 300 ms after the pointer settles). So the pointer goes off the table and the
+    # hint closes first, and the wait below names the row that took the pin: a card opened on another row sits where
+    # a selectize list can lie under the next table.
+    page$mouse(5, 5)
+    expect_true(page$wait_closed())
     page$pin_key(dt_row(id, 1))
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('%s')?.getAttribute('%s-open') === 'pin'",
+      dt_row(id, 1),
+      tip_names()$attribute
+    )))
     expect_true(page$wait_until(
       "document.querySelector('[data-hovercraft-panel] .hovercraft-more-strip-in button') !== null"
     ))
@@ -84,9 +95,17 @@ describe("a selectize in a DT row card shown in place", {
       "document.querySelector('[data-hovercraft-panel] [data-hc-output=pickers]')?.dataset.state === 'ready'"
     ))
   }
+  # Closing the card hands the focus back to its row and moves the table below up under the pointer, which then opens
+  # that row's hint after the engine's open delay. So the pointer is parked off the table and the hints are let go
+  # before the next press, as in `test-table-pin-browser.R`.
   close_all <- function() {
     page$evaluate("window.Hovercraft.close(); 0")
     expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+    page$evaluate("document.activeElement?.blur(); 0")
+    page$mouse(5, 5)
+    expect_true(page$wait_closed())
+    # The engine's own timers, open and close delay, for the tip the pointer just left: no signal says they have run out.
+    page$hold(0.4)
   }
   # Opens a selectize's list with the mouse, then picks the option with this value with the mouse.
   pick <- function(input, value) {
@@ -109,6 +128,9 @@ describe("a selectize in a DT row card shown in place", {
     mouse_on(sprintf("%s td", dt_row("one", 3)))
     expect_true(page$wait_reported("one_rows_selected", "JSON.stringify([].concat(v)) === '[3]'"))
     clicked <- page$reported("one_cell_clicked")
+    # The pointer rests on row 3, whose hint opens after the engine's 300 ms delay (no signal says the timer has run
+    # out). The card must still open on row 1, as it does on a slow runner, where this delay is spent on the round trip.
+    page$hold(0.6)
     open_card("one")
     pick("pick", "b")
     expect_true(page$wait_reported("pick", "v === 'b'"))
@@ -128,5 +150,74 @@ describe("a selectize in a DT row card shown in place", {
     expect_true(page$wait_reported("pick", "v === 'c'"))
     expect_identical(as.integer(unlist(page$reported("many_rows_selected"))), 2L)
     close_all()
+  })
+})
+
+# A DT with `scrollX = TRUE` in a DT row card shown in place (#260): the card takes its width from the row's table, not
+# from the scroll box of the table it holds, which would shrink it to nothing.
+describe("a scrollX DT in a DT row card shown in place", {
+  teams <- data.frame(team = c("Owls", "Foxes"), wins = c(7, 5))
+  app <- start_app(
+    function(teams) {
+      ui <- bslib::page_fluid(
+        use_hovercraft(),
+        DT::DTOutput("teams"),
+        DT::DTOutput("detail")
+      )
+      server <- function(input, output, session) {
+        output$teams <- DT::renderDT(tip_table(
+          DT::datatable(teams, rownames = FALSE, options = list(dom = "t")),
+          rows = tip_spec(
+            "{{ team }}",
+            pin = TRUE,
+            to = "in_place",
+            more = tip_template(tip_output("detail"))
+          ),
+          id = "teams"
+        ))
+        # Twenty named columns: wider than the page, so the table must scroll.
+        wide <- as.data.frame(matrix(seq_len(60) * 1000, nrow = 3, dimnames = list(NULL, paste0("column_", 1:20))))
+        output$detail <- DT::renderDT(DT::datatable(wide, options = list(scrollX = TRUE, dom = "t")))
+      }
+      shiny::shinyApp(ui, server)
+    },
+    teams = teams
+  )
+  page <- local_page(app$url, environment())
+  row <- "#teams tbody tr[data-hovercraft-tip-id=\"teams/row/1\"]"
+  inner <- "[data-hovercraft-panel] .dataTables_scrollBody"
+
+  it("starts", {
+    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
+    expect_true(page$wait_connected())
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", row)))
+  })
+
+  it("is as wide as the row's table, and the table it holds scrolls sideways", {
+    page$pin_key(row)
+    expect_true(page$wait_until(
+      "document.querySelector('[data-hovercraft-panel] .hovercraft-more-strip-in button') !== null"
+    ))
+    page$click_now(
+      "[data-hovercraft-panel] .hovercraft-more-strip-in button",
+      until = sprintf("document.querySelector('%s table tbody tr') !== null", inner)
+    )
+    # A sort draws the inner table again; the card is sized again when it does.
+    page$click_now(
+      "[data-hovercraft-panel] .dataTables_scrollHead th:nth-child(2)",
+      until = "document.querySelector('[data-hovercraft-panel] .dataTables_scrollHead th:nth-child(2)')?.getAttribute('aria-sort') !== null"
+    )
+    page$settle()
+    outer <- page$rect("#teams .dataTables_wrapper")
+    card <- page$rect(".hovercraft-panel-box")
+    expect_gt(card$width, outer$width - 40)
+    scroll <- page$evaluate(sprintf(
+      "(() => { const b = document.querySelector('%s'); return [b.clientWidth, b.scrollWidth]; })()",
+      inner
+    ))
+    expect_gt(scroll[[1]], 200)
+    expect_gt(scroll[[2]], scroll[[1]])
+    page$evaluate("window.Hovercraft.close(); 0")
+    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
   })
 })

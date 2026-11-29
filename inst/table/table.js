@@ -194,11 +194,15 @@
     return (root?.isConnected ? root : document).querySelector(sel);
   };
 
-  // The panel is as wide as the table's visible box, not its scroll width, so it never runs off a narrow screen.
+  // The panel is as wide as the table's visible box, not its scroll width, so it never runs off a narrow screen. A box
+  // inside a panel belongs to a table the panel holds (a DT with `scrollX` in the long form), never to the row's table:
+  // sizing the panel by its own content would shrink it to nothing.
+  const own = (p, selector) =>
+    [...p.root.querySelectorAll(selector)].find((box) => !box.closest('[data-hovercraft-panel]')) ?? null;
   const scrollerOf = (p) =>
     p.kind === 'dt'
-      ? (p.root.querySelector('.dataTables_scrollBody') ?? p.root.querySelector('.dataTables_wrapper') ?? p.root)
-      : (p.root.querySelector('.rt-table') ?? p.root);
+      ? (own(p, '.dataTables_scrollBody') ?? own(p, '.dataTables_wrapper') ?? p.root)
+      : (own(p, '.rt-table') ?? p.root);
   // A scrolling box that no open panel sits in any more, or that has left the page (a table drawn again), lets its observer go.
   const pruneScrollers = () => {
     for (const [box, watcher] of scrollers) {

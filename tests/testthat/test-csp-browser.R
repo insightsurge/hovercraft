@@ -119,6 +119,8 @@ describe("a page under a strict Content-Security-Policy", {
   it("starts", {
     expect_true(made$up, info = made$error())
     expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    # The page's own extra.css (`.page { width: 400px }`) can arrive after the scripts: every width read below needs it.
+    expect_true(page$wait_until("document.querySelector('.page').getBoundingClientRect().width === 400"))
   })
 
   it("catches a violation when there is one: an inline style added by hand is reported once", {

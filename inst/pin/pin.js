@@ -155,10 +155,34 @@
     place();
   };
 
+  // A tip pins under a pointer that has not moved (the pin button, the More button, a key): the hint leaves from under
+  // it, the page moves, and the browser sends a pointer-over for what is under the pointer now, often another table
+  // row, whose hint would open over the new pin and take a click meant for it. So until the pointer has moved more
+  // than STILL pixels from where it was when the tip pinned, a hint the pointer opens is closed at once (#261), or until
+  // that pin closes.
+  const STILL = 6;
+  let pointerAt = null;
+  let stillAt = null;
+  const onPointer = (event) => {
+    pointerAt = [event.clientX, event.clientY];
+    if (stillAt && Math.hypot(pointerAt[0] - stillAt[0], pointerAt[1] - stillAt[1]) > STILL) stillAt = null;
+  };
+  const onTip = (event) => {
+    const state = event.detail?.state;
+    if (state === 'pinned' && pointerAt) stillAt = [...pointerAt];
+    // A pin that closes leaves nothing for a hint to open over; a pin that replaces it pins right after (the engine
+    // closes the old one first), and sets the point again.
+    else if (state === 'closed') stillAt = null;
+  };
+
   // The hint event is sent at the item and bubbles: a hint that opens for a pinnable item gets the strip, one for
   // any other item drops an open strip at once, and one that closes lets the strip go once the hint has faded.
   const onHint = (event) => {
     const detail = event.detail;
+    if (detail?.state === 'shown' && detail.via === 'pointer' && stillAt) {
+      queueMicrotask(() => window[names.global].hide());
+      return;
+    }
     const item = event.target?.closest?.(`[${names.attributes.pin}]`);
     if (shown && !shown.isConnected) shown = null;
     if (detail?.state === 'shown') shown = event.target;
@@ -224,6 +248,9 @@
       names = config;
       document.addEventListener(names.events.hint, onHint);
       document.addEventListener('keydown', onKey);
+      document.addEventListener(names.events.tip, onTip);
+      for (const type of ['pointermove', 'pointerdown', 'pointerover'])
+        document.addEventListener(type, onPointer, true);
       document.addEventListener('pointerover', onOver, true);
       document.addEventListener('keydown', onEscape, true);
       document.addEventListener('focusin', () => {
