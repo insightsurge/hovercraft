@@ -6,6 +6,8 @@
   `scrollX = TRUE` is as wide as its table, instead of collapsing to one letter per line (#260).
 * A tip pinned under a pointer that then stays (by More, the pin button or the pin key) no longer opens the hint of
   the table row now under the pointer over the new pin; hints open again once the pointer moves (#261).
+* Escape in a field of a pinned tip (a text box, or a `selectize` after a pick) no longer closes the tip at once: the
+  first Escape is the field's, and a second closes the tip (#235).
 * `tip_output()`: a "Loading…" label no longer stays under an output that has drawn: when a `keep_alive = FALSE` tip
   opens again, and in a `tip_table()` row card whose output was computed before the card opened (a `DT` table, or a
   `req()` that stops it). A `renderUI()` whose widgets take a moment to load no longer shows "Nothing to show." under
@@ -125,4 +127,5 @@
 * `tip_table()` cells no longer show their row's long form when it opens on hover (or warn when it opens on pin): a cell with no long form of its own is given an empty one (#170).
 * `tip_table()` on a `DT::datatable()` defines the tips' templates before the table draws its first row, so the console no longer warns that a template "is not defined" while the table renders (#168).
 * The README has a section "What is public on the page", linked from `?use_hovercraft`: the `Hovercraft` global, the `hovercraft:*` events, the `data-hovercraft-tip*` attributes, the `hc-*` classes and the `--hovercraft-tip-*` variables are public; the helper scripts' other names, their files, the dependency names and the `<meta>` tags are internal (#176).
+* `hovercraft_book()` opened at a section (`?section=`) keeps that section at the top while the figures above it draw, until the reader scrolls, presses a key, taps or clicks; on a slow machine it used to stop a section or more short (#255).
 * `tip_on()` no longer spends about 9 ms on every call to a tag that cannot take focus once the focus warning has been shown: a once-per-session warning (focus, `title`, retip, an undefined template, the contrast option) is formatted only when it is shown. Its text and class are as before, and `rlang::reset_warning_verbosity()` still makes it show again (#243).
