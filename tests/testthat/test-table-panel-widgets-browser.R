@@ -52,13 +52,19 @@ describe("a selectize in a DT row card shown in place", {
   # A real press and release of the mouse at the middle of the element, scrolled into view first.
   mouse_on <- function(selector) {
     json <- jsonlite::toJSON(selector, auto_unbox = TRUE)
-    # The two tables draw one after the other: wait for this one's row before scrolling to it.
-    expect_true(page$wait_until(sprintf("document.querySelector(%s) !== null", json)))
-    page$evaluate(sprintf(
-      "document.querySelector(%s).scrollIntoView({ block: 'center', behavior: 'instant' }); 0",
+    # The two tables draw one after the other, and a selectize list is placed after it opens: wait until the middle of
+    # the element is on the element itself, on two polls in a row, scrolling it into view while it is not, then press
+    # there (#244: the press for the second list missed on macOS).
+    on_it <- sprintf(
+      paste0(
+        "(() => { const n = document.querySelector(%s); if (!n) return false; const r = n.getBoundingClientRect();",
+        " const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);",
+        " const hit = !!at && (n.contains(at) || at.contains(n));",
+        " if (!hit) n.scrollIntoView({ block: 'center', behavior: 'instant' }); return hit; })()"
+      ),
       json
-    ))
-    page$settle(0.1)
+    )
+    expect_true(page$wait_until(on_it))
     at <- page$centre(selector)
     page$mouse(at[[1]], at[[2]], click = TRUE)
   }
