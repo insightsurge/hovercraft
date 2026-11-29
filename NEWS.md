@@ -1,5 +1,7 @@
 # hovercraft 0.0.90
 
+* `tip_table()`: a `selectize` list in a `DT` row card shown in place (`to = "in_place"`) takes a pick from the mouse
+  again; `DT`'s own row selection and `cell_clicked` still ignore the card (#231).
 * hovercraft has a hex logo and a favicon (#218).
 * `tip_on()` puts a tip on an HTML tag: plain text, or a named template filled from a record.
 * `tip_define()` and `tip_template()` build and name templates, with `tip_title()`, `tip_text()`, `tip_badge()`,
