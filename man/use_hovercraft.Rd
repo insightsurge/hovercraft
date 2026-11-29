@@ -37,9 +37,11 @@ none, or a named logical vector with one switch per key, \code{c(pin = FALSE)} o
 stays on. \code{pin} is the key that pins the tagged item (P), which works while the focus is on the item or the
 pointer rests on it, and never inside a field; \code{more} is the key that opens a tip's long form (M), which
 \code{tip_more()} adds. Both work from a hover, so this is the page's switch: it turns a key off for every reader,
-and there is no switch for one reader. Escape always closes a tip. Switching \code{pin} off takes the key's
-announcement (\code{aria-keyshortcuts}) off the items too; the pin button stays. Give it once: a second
-\code{use_hovercraft(keys = )} that differs warns in the console and the first holds.}
+and there is no switch for one reader. Escape always closes a tip, but with the focus in a field of a pinned tip
+or in a list that is open there, the first Escape is the field's (a \code{selectize} closes its list) and the second
+closes the tip. Switching \code{pin} off takes the key's announcement (\code{aria-keyshortcuts}) off the items too; the pin
+button stays. Give it once: a second \code{use_hovercraft(keys = )} that differs warns in the console and the first
+holds.}
 
 \item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} The words the tips show themselves on the whole page, or \code{NULL}
 (the default) for the built-in ones. A named character vector, such as \code{c(copy = "Copy code", close = "Dismiss")};

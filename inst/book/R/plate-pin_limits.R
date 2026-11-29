@@ -90,7 +90,10 @@ pin_limits_steps <- function() {
       })
     ),
     step(
-      "Press Escape: the pinned tip closes, with reason `escape`. Escape always closes, whatever `keys` says.",
+      paste(
+        "Press Escape: the pinned tip closes, with reason `escape`. Escape always closes, whatever `keys` says;",
+        "in a field of a pinned tip the first Escape is the field's, and the second closes."
+      ),
       "the tip stays open.",
       "#pin_limits .cols",
       on_pin(ids, state = "closed", reason = "escape")
@@ -119,7 +122,7 @@ plate_pin_limits_ui <- function(query = list()) {
       htmltools::tags$code("replaced"),
       ". The letter keys are the page's too:",
       htmltools::tags$code("keys ="),
-      "switches P (pin) and M (the long form) off, all or one. Escape always closes."
+      "switches P (pin) and M (the long form) off, all or one. Escape always closes, after the field's own Escape."
     ),
     caption = paste(
       "Four columns of a visits table. The engine reads the page's limit and keys once, when the page loads, so a",

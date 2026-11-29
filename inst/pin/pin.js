@@ -167,12 +167,38 @@
     if (pinItem(item, 'key')) event.preventDefault();
   };
 
+  // Escape in a pinned tip belongs first to what the reader is working in: a field (a text box, a selectize, a date) or a
+  // widget whose list is open (its control says `aria-expanded="true"`, or the focus is in an open Bootstrap menu). The
+  // widget closes its own list and the tip stays; a second Escape there, with nothing typed or moved in between, closes
+  // the tip, as Escape does anywhere else in it. The engine leaves a key alone once it is `defaultPrevented`, and this
+  // listener runs first (capture, on the document), so the widget still gets the key.
+  let held = null;
+  const ownsEscape = (el) => editable(el) || !!el?.closest?.('[aria-expanded="true"], .dropdown-menu.show');
+  const onEscape = (event) => {
+    if (event.key !== 'Escape') {
+      held = null;
+      return;
+    }
+    if (event.isComposing || event.defaultPrevented) return;
+    const at = deepFocus(event.target?.ownerDocument?.activeElement ?? event.target);
+    if (!at?.closest?.(`.${names.css}-pin`) || !ownsEscape(at) || held === at) {
+      held = null;
+      return;
+    }
+    held = at;
+    event.preventDefault();
+  };
+
   window.HovercraftPin = Object.freeze({
     start: (config) => {
       if (names) return;
       names = config;
       document.addEventListener(names.events.hint, onHint);
       document.addEventListener('keydown', onKey);
+      document.addEventListener('keydown', onEscape, true);
+      document.addEventListener('focusin', () => {
+        held = null;
+      });
     },
     // The door for the More button of `tip_more(pin = TRUE)` (inst/more/more.js): pin an item as the pin button does.
     pin: (item, via) => !!names && pinItem(item, via),
