@@ -11,7 +11,7 @@
 Tips for Shiny apps and bslib pages. Rest the pointer on a button, a table row or a word, and a tip tells the reader what
 it is, or shows the values behind it. It works with the keyboard too, and follows your page's light and dark theme.
 
-<!-- demo: add man/figures/readme-demo.gif (or .svg) here -->
+<p align="center"><img src="man/figures/readme-demo.svg" width="720" alt="Animated demo with the matching R code under each step. A tip on a Run check button is pinned and opened with More to show two fields. Then a table row's tip is pinned as a card under the row; More shows a check-time chart, a status select and a Set status button, and pressing the button changes the row from In review to On CRAN."></p>
 
 A tip is plain text, or a named template filled in from one record, such as a row of a table. Readers can pin a tip to
 keep it open, open a long form behind a "More" button, and your Shiny server can see what they did and show, hide or change a tip. The tips run
