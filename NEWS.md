@@ -6,6 +6,19 @@
   `scrollX = TRUE` is as wide as its table, instead of collapsing to one letter per line (#260).
 * A tip pinned under a pointer that then stays (by More, the pin button or the pin key) no longer opens the hint of
   the table row now under the pointer over the new pin; hints open again once the pointer moves (#261).
+* `tip_output()`: a tip that opens while its output is not in the page (a `renderUI()` region that has not drawn it
+  yet, or cleared it) takes the output in when the region draws it, instead of leaving it out of sight (#274).
+* `tip_output()`'s help page says what to know about forms, widgets and charts in a tip: a tip that holds an output
+  pins, keep a widget's list inside a floating pin, and set an input's value in its render (#236).
+* `tip_more(pin = )` is `NULL` by default: the More button pins the tip when its long form holds a `tip_output()`
+  and the tip can pin, so a chart, a table or a form in it can be clicked without the tip closing. With
+  `pin = FALSE` the button does not pin, though a long form that holds an output still pins when the pointer rests in
+  it (#258).
+* A tip with `pin = TRUE` that holds a `tip_output()` pins by itself once the pointer has rested in it for a quarter
+  of a second, so a click on the output's controls no longer closes it. It reports `via = "command"`, and does not
+  pin on a touch, while another tip is pinned, or for a table row that opens in place (#258).
+* `tip_on()` and `tip_table()` warn once when a tip holds a `tip_output()` and cannot pin; `pin = FALSE` says the
+  output is only to look at and keeps it quiet (#258).
 * Escape in a field of a pinned tip (a text box, or a `selectize` after a pick) no longer closes the tip at once: the
   first Escape is the field's, and a second closes the tip (#235).
 * `tip_output()`: a "Loading…" label no longer stays under an output that has drawn: when a `keep_alive = FALSE` tip

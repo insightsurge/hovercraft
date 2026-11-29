@@ -1,78 +1,11 @@
 # hovercraft_book() and hovercraft book (inst/book). The book is an app folder, not package code: its files are loaded
-# into an environment, as Shiny loads them, and its parts are tested one by one; the whole app runs in
+# into an environment, as Shiny loads them (helper-book.R), and its parts are tested one by one. Every section's code
+# and figure for every combination of its choices, the slow part, is in test-book-extended.R; the whole app runs in
 # test-book-browser.R.
 
 # Building the page runs the book's code, whose tip_define() calls register templates in this R process; forget them
 # when this file ends, so a later test file starts with none.
 withr::defer(tip_reset())
-
-# The book's files, loaded as Shiny loads them: every file in R/, in order, into one environment.
-load_book <- function() {
-  folder <- system.file("book", package = "hovercraft")
-  env <- new.env(parent = globalenv())
-  for (file in sort(list.files(file.path(folder, "R"), pattern = "[.]R$", full.names = TRUE))) {
-    sys.source(file, envir = env)
-  }
-  env
-}
-
-# A section's own function, such as `plate_pins_ui` or `pins_steps`, found by its id.
-section_get <- function(book, id, pattern) get(sprintf(pattern, id), envir = book)
-
-# The choices a section offers, from its own UI: list(input id = its values), one entry per choice set.
-section_choices <- function(book, id) {
-  ui <- section_get(book, id, "plate_%s_ui")
-  html <- as.character(htmltools::renderTags(if (length(formals(ui))) ui(list()) else ui())$html)
-  sets <- regmatches(
-    html,
-    gregexpr("<fieldset id=\"[^\"]+\" class=\"choice shiny-input-radiogroup\"[^>]*>.*?</fieldset>", html)
-  )
-  sets <- sets[[1]]
-  stats::setNames(
-    lapply(sets, function(set) {
-      sub("value=\"([^\"]*)\"", "\\1", regmatches(set, gregexpr("value=\"[^\"]*\"", set))[[1]])
-    }),
-    sub("^<fieldset id=\"([^\"]+)\".*$", "\\1", sets)
-  )
-}
-
-# The exports and arguments a piece of R code uses, as "fn" and "fn(arg)". Each call to an export is matched to the
-# function itself, so an argument given by position (`tip_on(tag, "words")`) counts as well as one given by name. A
-# name in the `...` of a function in `content` (tip_define(ticket = ...)) is content, not an argument, and is left out.
-code_uses <- function(text, content = character()) {
-  exports <- getNamespaceExports("hovercraft")
-  found <- character()
-  walk <- function(x) {
-    if (!is.call(x)) {
-      return(invisible())
-    }
-    head <- x[[1]]
-    name <- if (is.symbol(head)) {
-      as.character(head)
-    } else if (is.call(head) && identical(head[[1]], as.name("::")) && identical(deparse(head[[2]]), "hovercraft")) {
-      as.character(head[[3]])
-    } else {
-      ""
-    }
-    if (name %in% exports) {
-      # Code that passes `...` on can't be matched; its named arguments still count.
-      matched <- tryCatch(
-        as.list(match.call(getExportedValue("hovercraft", name), x, expand.dots = FALSE))[-1],
-        error = function(e) as.list(x)[-1]
-      )
-      dots <- if (!name %in% content) names(matched[["..."]])
-      args <- setdiff(c(names(matched), dots), c("", "..."))
-      found <<- c(found, name, if (length(args)) paste0(name, "(", args, ")"))
-    }
-    # The head too, for a call such as `(function(x) tip_on(x))(1)`.
-    lapply(as.list(x), function(part) if (!missing(part)) walk(part))
-    invisible()
-  }
-  for (expr in parse(text = text, keep.source = FALSE)) {
-    walk(expr)
-  }
-  unique(found)
-}
 
 describe("hovercraft_book()", {
   it("checks its arguments, with the package's own error class", {
@@ -199,40 +132,6 @@ describe("what each section's code uses", {
   book <- load_book()
   ids <- book$book_sections$id
 
-  it("uses, for some of its choices, every export and argument its section lists", {
-    # Each section's choices are set in turn, every combination, and the code it shows is kept (plate_code() keeps it
-    # in the session). The table sections show their code without DT or reactable, so this runs without them.
-    seen <- new.env()
-    shiny::testServer(book$book_server, {
-      session$setInputs(page_mode = "light", book_ready = 1)
-      for (id in ids) {
-        choices <- section_choices(book, id)
-        grid <- if (length(choices)) expand.grid(choices, stringsAsFactors = FALSE) else data.frame(x = 1)[, 0]
-        for (i in seq_len(nrow(grid))) {
-          do.call(session$setInputs, as.list(grid[i, , drop = FALSE]))
-        }
-      }
-      seen$code <- as.list(session$userData$book_code)
-    })
-    args <- book$book_rd_args()
-    real <- book$book_rd_names(args)
-    content <- unique(args$fn[args$content_dots])
-    # One expectation each for all sections, named "section: fn(arg)", so a long list never hits testthat's cap on
-    # failures and hides the tests after it.
-    unused <- removed <- character()
-    named <- function(id, items) if (length(items)) paste0(id, ": ", items)
-    for (i in seq_along(ids)) {
-      uses <- unique(unlist(lapply(seen$code[[ids[[i]]]], code_uses, content = content)))
-      unused <- c(unused, named(ids[[i]], setdiff(book$book_sections$covers[[i]], uses)))
-      removed <- c(removed, named(ids[[i]], setdiff(uses, real)))
-    }
-    # A section that lists an argument its code never uses fails here: show it in the code, or take it off the list
-    # in inst/book/R/contents.R.
-    expect_identical(unused, character())
-    # And no section's code calls an argument the package no longer has (one a function's empty `...` would swallow).
-    expect_identical(removed, character())
-  })
-
   it("names in its words, as code, each argument it shows only in words", {
     for (i in seq_along(ids)) {
       prose <- book$book_sections$prose[[i]]
@@ -333,67 +232,6 @@ describe("the page-wide settings a section reloads the page with", {
     expect_match(html, "<fieldset id=\"pin_limits_pins\" [^>]*data-reload=\"max_pins\">")
     expect_match(html, "value=\"3\" checked", fixed = TRUE)
     expect_match(html, "value=\"none\" checked", fixed = TRUE)
-  })
-})
-
-describe("the book's server", {
-  skip_if_not_installed("shiny")
-  skip_if_not_installed("bslib")
-  skip_if_not_installed("DT")
-  skip_if_not_installed("reactable")
-  book <- load_book()
-  page <- as.character(htmltools::renderTags(book$book_page(book$book_query(list())))$html)
-  html <- function(x) if (is.null(x)) "" else paste(x$html, collapse = "\n")
-
-  it("draws every section's figure for every combination of its choices, with no error", {
-    # testServer runs its code in an environment of its own: the figures are kept in this one.
-    seen <- new.env()
-    seen$drawn <- character()
-    shiny::testServer(book$book_server, {
-      session$setInputs(page_mode = "light", book_ready = 1)
-      for (id in book$book_sections$id) {
-        choices <- section_choices(book, id)
-        grid <- if (length(choices)) expand.grid(choices, stringsAsFactors = FALSE) else data.frame(x = 1)[, 0]
-        for (i in seq_len(max(1L, nrow(grid)))) {
-          if (length(choices)) {
-            do.call(session$setInputs, as.list(grid[i, , drop = FALSE]))
-          }
-          figure <- html(output[[paste0(id, "_figure")]])
-          notes <- html(output[[paste0(id, "_notes")]])
-          what <- paste(id, if (length(choices)) paste(grid[i, ], collapse = " / "))
-          expect_no_match(notes, "is-error", fixed = TRUE, info = what)
-          # The one section whose figure warns on purpose: colours that fail the contrast check.
-          if (id != "colours") {
-            expect_no_match(notes, "Warning:", fixed = TRUE, info = what)
-          }
-          if (i == 1L) seen$drawn <- c(seen$drawn, figure)
-        }
-      }
-      # The hint, pin and copy inputs a reader sends, and a hand tick, reach the observers.
-      session$setInputs(
-        visits_hint = list(state = "shown", by = "reader"),
-        hero_copy = list(ok = TRUE, by = "reader"),
-        col_wait_min_pin = list(state = "pinned", by = "reader"),
-        region_north_pin = list(state = "pinned", by = "reader"),
-        onboarding_hint = list(state = "shown", by = "host", via = "command"),
-        srv_show = 1,
-        book_tick = list(plate = "tables", i = 0, on = TRUE)
-      )
-    })
-    # Every test step's target is in the page or in a figure the server draws.
-    all <- paste(c(page, seen$drawn), collapse = "\n")
-    for (id in book$book_sections$id) {
-      for (target in vapply(section_get(book, id, "%s_steps")(), function(x) x$target, "")) {
-        # The first part of each selector: an element id, or a tip id in the engine's attribute.
-        first <- sub(" .*$", "", target)
-        found <- if (startsWith(first, "#")) {
-          grepl(paste0(" id=\"", substring(first, 2), "\""), all, fixed = TRUE)
-        } else {
-          grepl(sub("^\\[(.*)\\]$", "\\1", first), all, fixed = TRUE)
-        }
-        expect_true(found, info = paste(id, target))
-      }
-    }
   })
 })
 

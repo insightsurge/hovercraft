@@ -4,8 +4,9 @@
 # plate_<id>_server() and <id>_steps().
 #
 # `covers` lists the exports and arguments the section's shown R code uses, as list(function = arguments), with
-# character() for a function shown without arguments. test-book.R reads the arguments from the help pages, fails
-# while one is in no section, and runs every section's choices to check that its code really uses each one it lists.
+# character() for a function shown without arguments. test-book.R reads the arguments from the help pages and fails
+# while one is in no section; test-book-extended.R runs every section's choices to check that its code really uses each
+# one it lists.
 # `prose` is only for hovercraft_book()'s own arguments, which the first section shows in its words rather than its
 # code; the test looks for them in the section's text instead.
 #

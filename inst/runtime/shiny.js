@@ -359,11 +359,18 @@
       // id, and the old one is let go. Of several boxes that asked for the output, the one that holds the node is `slot`.
       const tip = rec?.live.find((box) => box.root === rec.slot && box.root.isConnected);
       if (tip) {
-        releaseNode(tip.hostEl, tip.wrapper);
+        // A box that waited for the output (it opened while the output was not in the page) holds no old node.
+        const waited = !tip.wrapper;
+        if (tip.wrapper) releaseNode(tip.hostEl, tip.wrapper);
         tip.hostEl.append(wrapper);
         // The boxes that wait for the node hand it on when they take it over, so all of them point to the new one.
         for (const box of rec.live) [box.wrapper, box.outputEl] = [wrapper, outputEl];
         refreshOutput(tip.hostEl, outputEl, id);
+        if (waited) {
+          rec.state = domLooksEmpty(outputEl) ? 'loading' : 'ready';
+          applySlotState(id);
+          setTimeout(() => settleFromHeld(id, rec, doc), 60);
+        }
       } else {
         holder.append(wrapper);
       }
@@ -414,6 +421,12 @@
         continue;
       }
       if (holder) dropParked(holder, id);
+      // An open box waits for the output (#274): its record stays, and the output is looked for when the region draws.
+      if (rec?.live.some((box) => !box.wrapper)) {
+        pendingPark.add(id);
+        watchForOutputs(document);
+        continue;
+      }
       if (rec) clearWait(rec);
       outputs.delete(id);
       shells.delete(id);
@@ -679,12 +692,24 @@
             outputEl = wrapper.id === id ? wrapper : wrapper.querySelector(`[id="${CSS.escape(id)}"]`);
           }
           if (!wrapper || !outputEl) {
+            // The output is not in the page (its region has not drawn, or was cleared): the box says so and waits for it.
+            // When the region draws it, `parkId` moves it into this box (#274).
+            const waiting = { root, hostEl, wrapper: null, outputEl: null };
+            rec.live.push(waiting);
             rec.slot = root;
             rec.state = 'empty';
             applySlotState(id);
+            pendingPark.add(id);
+            watchForOutputs(doc);
             return {
-              destroy: () => {
+              destroy: (info) => {
+                rec.live = rec.live.filter((slot) => slot !== waiting);
                 if (rec.slot === root) rec.slot = null;
+                // The output arrived while the box was open: it goes where a closing box puts its output.
+                if (waiting.wrapper && hostEl.contains(waiting.wrapper)) {
+                  if (keepAlive || info?.reason === 'redraw') getPark(doc)?.append(waiting.wrapper);
+                  else releaseNode(hostEl, waiting.wrapper);
+                }
               },
             };
           }

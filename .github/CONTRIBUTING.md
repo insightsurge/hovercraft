@@ -106,9 +106,9 @@ book in the same pull request, and a test fails until it does.
   `<id>_steps()` (3 to 5 test steps). The page and its server find them by the id. Every section sends the code it
   shows through `plate_code()`.
 - **Coverage is tested.** `test-book.R` reads every export and argument from the help pages, with its stable or
-  experimental badge, and fails while one is in no section's `covers`. It then sets every combination of each
-  section's choices and checks that the code the section shows really calls each function and argument it lists (an
-  argument given by position counts). To add a feature: add it to a section's code and to its `covers` in
+  experimental badge, and fails while one is in no section's `covers`. `test-book-extended.R` then sets every
+  combination of each section's choices and checks that the code the section shows really calls each function and
+  argument it lists (an argument given by position counts). To add a feature: add it to a section's code and to its `covers` in
   `contents.R`, or add a section. The margin's "What this section shows" lists them with their badges.
 - **One source of truth.** Each section builds its R code as text from its choices (`<id>_code()`); the margin shows
   that text and the figure is the same text, run with only the package's exports in reach. A section's server code
@@ -126,8 +126,9 @@ book in the same pull request, and a test fails until it does.
   `covers` in `contents.R`), written into the page by the server, and opens every part with a match.
 - **App code** calls other packages as `pkg::fn()`, and nothing in it writes an attribute or class name of the tip
   engine: they come from the engine's `tip.json`.
-- **Tests:** `tests/testthat/test-book.R` (the launcher, the page, every export and argument covered, every
-  section's figure for every combination of its choices, the proofs) and `test-book-browser.R` (the app in Chrome).
+- **Tests:** `tests/testthat/test-book.R` (the launcher, the page, every export and argument covered, the proofs),
+  `test-book-extended.R` (every section's code and figure for every combination of its choices; CRAN skips it) and
+  `test-book-browser.R` (the app in Chrome).
 
 ## The test bench
 

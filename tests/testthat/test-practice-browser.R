@@ -187,9 +187,7 @@ describe("Shiny practices in a running app", {
     }
     expect_identical(server_html(page), server_html(page2))
     expect_identical(page$hover_in_view("#cached_btn"), "Cached tip")
-    page2$evaluate("document.querySelector('#cached_btn')?.scrollIntoView({ block: 'center', behavior: 'instant' }); 0")
-    page2$settle(0.1)
-    expect_identical(page2$hover("#cached_btn"), "Cached tip")
+    expect_identical(page2$hover_in_view("#cached_btn"), "Cached tip")
 
     # Clear tip in page2, trigger tip_show in page1, verify page2 stays closed.
     page2$press("Escape", wait = 0)

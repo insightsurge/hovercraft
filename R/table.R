@@ -157,10 +157,12 @@ tip_table_content <- function(
   own_style <- NULL
   own_more <- NULL
   own_pin <- NULL
+  own_pin_off <- FALSE
   own_events <- NULL
   own_to <- NULL
   if (inherits(x, "hovercraft_spec")) {
     own_pin <- x$pin
+    own_pin_off <- x$pin_off
     own_events <- x$events
     own_to <- x$to
     placement <- x$placement %||% placement
@@ -177,6 +179,28 @@ tip_table_content <- function(
   more_part <- if (!is.null(more_given)) {
     tip_table_template_part(more_given$content, paste0(arg, "$more"), columns, header, call)
   }
+  if (!is.null(more_given)) {
+    more_given$pin <- tip_more_pin_auto(
+      more_given$pin,
+      more_given$on,
+      has_output = length(more_part$outputs) > 0L,
+      can_pin = row && !is.null(own_pin)
+    )
+  }
+  tip_warn_output_no_pin(
+    unique(c(part$outputs, more_part$outputs)),
+    if (isTRUE(own_pin_off)) FALSE else own_pin,
+    if (row) {
+      paste(
+        "Give the rows {.code tip_spec(pin = TRUE)}, and the table an {.arg id}:",
+        "the tip then pins once the pointer rests in it."
+      )
+    } else {
+      "Only the tips of rows can pin: put the output in the tip of {.arg rows}, with {.code tip_spec(pin = TRUE)}."
+    },
+    off = "{.code tip_spec(pin = FALSE)}",
+    call = call
+  )
   # A click on a row selects it, so a table tip never opens its long form on a click.
   if (!is.null(more_part) && identical(more_given$on, "click")) {
     tip_abort(
