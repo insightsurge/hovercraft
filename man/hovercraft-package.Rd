@@ -4,7 +4,7 @@
 \name{hovercraft-package}
 \alias{hovercraft}
 \alias{hovercraft-package}
-\title{hovercraft: tips for Shiny and bslib pages}
+\title{hovercraft: tips for Shiny apps and Quarto pages}
 \description{
 Put a tip on any HTML tag. The tip is plain text, or a named template filled from the values of one item, such as a
 row of a table. Start with \code{\link[=tip_on]{tip_on()}}; name templates with \code{\link[=tip_define]{tip_define()}} and build

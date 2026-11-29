@@ -1,7 +1,5 @@
 CMD
-CRAN
-Codecov
 Lifecycle
+Themeable
 bslib
-hovercraft
 launchR
