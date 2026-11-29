@@ -1,4 +1,4 @@
-#' hovercraft: tips for Shiny and bslib pages
+#' hovercraft: tips for Shiny apps and Quarto pages
 #'
 #' Put a tip on any HTML tag. The tip is plain text, or a named template filled from the values of one item, such as a
 #' row of a table. Start with [tip_on()]; name templates with [tip_define()] and build
@@ -6,15 +6,15 @@
 #' JavaScript file that ships with the package, so nothing needs installing in the browser.
 #'
 #' @section Stable and experimental:
-#' `r lifecycle::badge("stable")` in 0.1.x: [tip_on()] with `text`, `template`, `record`, `placement`, `id`, `pin` (one
-#' pinned tip at a time), `more` and a preset name as `style`; [use_hovercraft()] with a preset name; [tip_presets()];
-#' [tip_template()], [tip_define()], [tip_title()], [tip_text()], [tip_badge()], [tip_fields()] and [tip_code()]. The
-#' names of the inputs (`_hint`, `_pin`, `_pinned`, `_copy`, `_retry`) do not change.
+#' Stable in 0.1.x: [tip_on()] with `text`, `template`, `record`, `placement`, `id`, `pin` (one
+#' pinned tip at a time), `more` and a preset name as `style`; [use_hovercraft()] with a preset name and `max_pins`;
+#' [tip_presets()]; [tip_template()], [tip_define()], [tip_title()], [tip_text()], [tip_badge()], [tip_fields()] and
+#' [tip_code()]; [tip_show()], [tip_hide()], [tip_update()] and [tip_output()] (arguments may be added later; the
+#' current ones do not change). The names of the inputs (`_hint`, `_pin`, `_pinned`, `_copy`, `_retry`) do not change.
 #'
 #' `r lifecycle::badge("experimental")` and free to change: [tip_table()] and [tip_spec()]; `events` and the fields of
-#' the input values; [tip_show()], [tip_hide()] and [tip_update()]; `when_disabled`; [tip_output()]; [tip_style()],
-#' [tip_theme()] and [tip_marker()], and `style` or `marker` given those objects; [tip_more()]; `max_pins` and `keys`
-#' of [use_hovercraft()]; and [hovercraft_book()].
+#' the input values; `when_disabled`; [tip_style()], [tip_theme()] and [tip_marker()], and `style` or `marker` given
+#' those objects; [tip_more()]; `keys` of [use_hovercraft()]; and [hovercraft_book()].
 #'
 #' @section Known limits:
 #' Each is also on the page of the function it belongs to. Server calls reach only tags that are on the page and drawn

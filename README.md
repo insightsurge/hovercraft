@@ -8,10 +8,13 @@
 [![Set up with launchR](https://img.shields.io/badge/set%20up%20with-launchR-f6ab85)](https://launch-r.web.app)
 <!-- badges: end -->
 
-Tips for Shiny apps and bslib pages. Rest the pointer on a button, a table row or a word, and a tip tells the reader what
-it is, or shows the values behind it. It works with the keyboard too, and follows your page's light and dark theme.
+Tooltips, taken further.
 
-<!-- demo: add man/figures/readme-demo.gif (or .svg) here -->
+Put a tip on any HTML tag in a Shiny app or a static Quarto page. Rest the pointer on a button, a table row or a word,
+and a tip tells the reader what it is, or shows the values behind it. It works with the keyboard too, and follows your
+page's light and dark theme.
+
+<p align="center"><img src="man/figures/readme-demo.svg" width="720" alt="Animated demo with the matching R code under each step. A tip on a Run check button is pinned and opened with More to show two fields. Then a table row's tip is pinned as a card under the row; More shows a check-time chart, a status select and a Set status button, and pressing the button changes the row from In review to On CRAN."></p>
 
 A tip is plain text, or a named template filled in from one record, such as a row of a table. Readers can pin a tip to
 keep it open, open a long form behind a "More" button, and your Shiny server can see what they did and show, hide or change a tip. The tips run
@@ -129,12 +132,13 @@ hovercraft::hovercraft_book(section = "pins", checklist = TRUE)
 ## Development status
 
 Planned as stable in 0.1.0, the first CRAN release: `tip_on()` with its words, templates, `record`, `placement`, `id`,
-`pin` one at a time and `more` as words or a template; the template and block functions; `tip_presets()`; and
-`use_hovercraft(style = )` with a preset name.
+`pin` one at a time and `more` as words or a template; the template and block functions; `tip_presets()`; the server
+calls and the output (`tip_show()`, `tip_hide()`, `tip_update()`, `tip_output()`: arguments may be added later, the
+current ones do not change); and `use_hovercraft(style = )` with a preset name, with `max_pins`.
 
-Experimental, and may change in a later release: tables (`tip_table()`, `tip_spec()`), server calls (`tip_show()`,
-`tip_hide()`, `tip_update()`), `events`, `when_disabled`, `tip_output()`, looks given as objects (`tip_style()`,
-`tip_theme()`, `tip_marker()`), `marker`, `labels`, `tip_more()`, several pins at once, `keys` and `hovercraft_book()`.
+Experimental, and may change in a later release: tables (`tip_table()`, `tip_spec()`), `events`, `when_disabled`, looks
+given as objects (`tip_style()`, `tip_theme()`, `tip_marker()`), `marker`, `labels`, `tip_more()`, `keys` and
+`hovercraft_book()`.
 Each help page says which part is which.
 
 ## What is public on the page

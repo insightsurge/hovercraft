@@ -17,7 +17,6 @@ alive; \code{FALSE} to unbind and destroy it on close.}
 A block, to give to \code{\link[=tip_template]{tip_template()}}.
 }
 \description{
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 Puts any Shiny output — a plot, a \code{DT} or \code{reactable} table, a \code{gt} table, a chart or \code{uiOutput()} — inside a
 \code{\link[=tip_template]{tip_template()}}. Give \code{output} as the Shiny output id (with \code{ns()} inside a module, such as \code{ns("detail_plot")}),
 or as the output tag itself (such as \code{shiny::plotOutput(ns("detail_plot"))} or one wrapped in a loader like

@@ -1,27 +1,43 @@
-/* The look of the pkgdown site: one still teal glow in the top-right corner, opaque reading surfaces,
-   prose capped at 64 characters per line, and the same colour tokens (--m-*) for light and dark.
+/* The look of the pkgdown site, in night-pink (the logo's colours): a still pink glow in the top-right corner, opaque
+   reading surfaces, prose capped at 64 characters per line, and the same colour tokens (--m-*) for light and dark.
    The ground, ink and accent are also set in _pkgdown.yml (Bootstrap makes its tints from them): change both.
-   Every text colour is at least 7.2:1 on the plain ground and 5.8:1 at the strongest point of the glow.
-   Fonts: the text asks for Hanken Grotesk and the code for JetBrains Mono, but no font files ship with the package, so a
-   visitor sees them only when they are installed on their computer; otherwise the browser's own sans-serif and
-   monospace fonts are used. To ship them, add the font files and @font-face rules, and keep each font's licence text. */
+   Night blue #141733, pink #FF6F9F and periwinkle #8C92FF are the brand colours. Pink is too light for text on white,
+   so links and buttons use the deeper #C2255C in light mode and #FF9DBE in dark mode.
+   The navbar sits on the page ground in both modes, with the simplified hex before the name and pill-shaped links.
+   Fonts: the same as the link-preview card. The text asks for Avenir Next and the code for SF Mono (then Menlo); no
+   font files ship with the package, so Apple devices show them and other devices use their own sans-serif and
+   monospace fonts. To show one font everywhere, add an open font's files and @font-face rules, and keep its licence. */
 
 :root {
-  --m-ground: #f5fafc;
-  --m-strong: #c8e7e8;
-  --m-ink: #172e36;
-  --m-muted: #3c5861;
-  --m-accent: #145c68;
-  --m-accent-rgb: 20, 92, 104;
+  --m-font: "Avenir Next", Avenir, system-ui, sans-serif;
+  --m-mono: "SF Mono", Menlo, ui-monospace, monospace;
+  --m-ground: #ffffff;
+  --m-strong: #ffe0ec;
+  --m-code: #fff3f7;
+  --m-ink: #141733;
+  --m-muted: #4e5170;
+  --m-accent: #c2255c;
+  --m-accent-rgb: 194, 37, 92;
+  --m-btn-text: #ffffff;
+  --m-pink: #ff6f9f;
+  --m-peri: #8c92ff;
+  --m-nav: #ffffff;
+  --m-pill: #ffe0ec;
+  --m-bar: #c2255c;
   --m-rule: color-mix(in srgb, var(--m-ink) 20%, var(--m-ground));
 }
 [data-bs-theme="dark"] {
-  --m-ground: #101e22;
-  --m-strong: #163f43;
-  --m-ink: #e7f3f5;
-  --m-muted: #b5c9cd;
-  --m-accent: #8ce1e4;
-  --m-accent-rgb: 140, 225, 228;
+  --m-ground: #161317;
+  --m-strong: #3a1b2a;
+  --m-code: #211c22;
+  --m-nav: var(--m-ground);
+  --m-bar: #ff6f9f;
+  --m-btn-text: #141733;
+  --m-pill: color-mix(in srgb, var(--m-pink) 20%, var(--m-ground));
+  --m-ink: #f8f5fa;
+  --m-muted: #c9c2cb;
+  --m-accent: #ff9dbe;
+  --m-accent-rgb: 255, 157, 190;
   --m-rule: color-mix(in srgb, var(--m-ink) 20%, var(--m-ground));
 }
 
@@ -45,13 +61,13 @@
   --bs-code-color: var(--m-ink);
 }
 html {
-  background: var(--m-ground, #f5fafc);
+  background: var(--m-ground, #ffffff);
 }
 body {
   isolation: isolate;
-  background: var(--m-ground, #f5fafc);
-  color: var(--m-ink, #172e36);
-  font-family: "Hanken Grotesk", sans-serif;
+  background: var(--m-ground, #ffffff);
+  color: var(--m-ink, #141733);
+  font-family: var(--m-font);
   font-size: 1rem;
   line-height: 1.65;
 }
@@ -61,7 +77,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "Hanken Grotesk", sans-serif;
+  font-family: var(--m-font);
   font-weight: 650;
   color: var(--m-ink);
   overflow-wrap: anywhere;
@@ -114,7 +130,7 @@ main a.anchor {
 }
 /* Opaque navigation keeps its contrast independent of the gradient. */
 nav.navbar {
-  background: var(--m-ground) !important;
+  background: var(--m-nav) !important;
   border-bottom: 1px solid var(--m-rule);
   backdrop-filter: none;
   --bs-navbar-color: var(--m-muted);
@@ -123,23 +139,47 @@ nav.navbar {
   --bs-navbar-brand-color: var(--m-ink);
   --bs-navbar-brand-hover-color: var(--m-ink);
 }
+/* The simplified hex (mark.svg, from pkgdown/assets) before the package name. */
+.navbar-brand::before {
+  content: "";
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.74rem;
+  margin-right: 0.5rem;
+  vertical-align: -0.45rem;
+  background: url("mark.svg") center / contain no-repeat;
+}
+.navbar-brand {
+  font-weight: 650;
+}
+/* Search box, GitHub link and mode switch share one centre line. */
+.navbar .navbar-nav,
+.navbar form,
+.navbar .navbar-collapse {
+  align-items: center;
+}
+.navbar #search-input,
+.navbar form {
+  margin-block: 0;
+}
+/* Navigation as pills: the current page and the hovered link sit on a pink tint. */
 .navbar .nav-link {
   color: var(--m-muted);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  margin-inline: 0.3rem;
 }
-/* pkgdown marks the current page on the list item, not on its link. */
-.navbar .nav-link:is(:hover, :focus),
+.navbar .nav-link:is(:hover, :focus, .show),
 .navbar .nav-item.active > .nav-link {
   color: var(--m-ink);
-}
-.navbar .nav-item.active > .nav-link {
-  text-decoration: underline;
-  text-underline-offset: 0.4em;
+  background: var(--m-pill);
 }
 .navbar-toggler {
   color: var(--m-accent);
   border-color: var(--m-accent);
 }
 .dropdown-menu {
+  border-radius: 0.8rem;
   --bs-dropdown-bg: var(--m-ground);
   --bs-dropdown-color: var(--m-ink);
   --bs-dropdown-link-color: var(--m-ink);
@@ -166,26 +206,26 @@ nav.navbar {
   border-color: var(--m-accent);
 }
 .btn-primary {
-  --bs-btn-color: var(--m-ground);
+  --bs-btn-color: var(--m-btn-text);
   --bs-btn-bg: var(--m-accent);
   --bs-btn-border-color: var(--m-accent);
-  --bs-btn-hover-color: var(--m-ground);
+  --bs-btn-hover-color: var(--m-btn-text);
   --bs-btn-hover-bg: var(--m-accent);
   --bs-btn-hover-border-color: var(--m-accent);
-  --bs-btn-active-color: var(--m-ground);
+  --bs-btn-active-color: var(--m-btn-text);
   --bs-btn-active-bg: var(--m-accent);
   --bs-btn-active-border-color: var(--m-accent);
 }
 /* pkgdown hyphenates all text on phones; code and function names must never break with a hyphen. */
 code,
 pre {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--m-mono);
   font-variant-ligatures: none;
   hyphens: none;
 }
 main :not(pre) > code {
   color: var(--m-ink);
-  background: var(--m-ground);
+  background: var(--m-code);
   border: 1px solid var(--m-rule);
   border-radius: 0.25rem;
   padding: 0.08em 0.25em;
@@ -195,13 +235,13 @@ main div.sourceCode,
 main pre {
   max-width: 100%;
   min-width: 0;
-  background: var(--m-ground);
+  background: var(--m-code);
   border: 1px solid var(--m-rule);
   border-radius: 0.6rem;
   margin-block: 1.5rem;
 }
 main div.sourceCode {
-  border-top: 3px solid var(--m-accent);
+  border-left: 4px solid var(--m-bar);
 }
 main pre {
   overflow-x: auto;
@@ -231,6 +271,15 @@ main pre code {
 :root pre code span:is(.kw, .cf, .cn, .st, .ss, .ch, .fu, .im, .dv, .fl, .bn) {
   color: var(--m-accent);
 }
+:root pre code span:is(.va, .op) {
+  color: var(--m-ink);
+}
+[data-bs-theme="dark"] pre code span.va {
+  color: var(--m-peri);
+}
+:root pre code span a {
+  color: var(--m-accent);
+}
 main pre a {
   color: var(--m-accent);
   text-decoration: none;
@@ -240,14 +289,14 @@ main pre a:hover {
   text-decoration: underline;
 }
 main .btn-copy-ex {
-  background: var(--m-ground);
+  background: var(--m-code);
   color: var(--m-accent);
   border: 1px solid var(--m-accent);
   min-width: 2.75rem;
   min-height: 2.75rem;
 }
 .card {
-  background: var(--m-ground);
+  background: var(--m-code);
   color: var(--m-ink);
   border-color: var(--m-rule);
 }
@@ -273,7 +322,7 @@ main table :is(th, td) {
   border-color: var(--m-rule);
 }
 main table thead {
-  background: var(--m-ground);
+  background: var(--m-code);
 }
 main dl {
   min-width: 0;
@@ -341,7 +390,7 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse 45rem 32rem at 100% 0, var(--m-strong), var(--m-ground) 100%);
+  background: radial-gradient(ellipse 45rem 32rem at 100% 3.5rem, var(--m-strong), var(--m-ground) 100%);
 }
 @media print {
   body::before {
@@ -351,7 +400,7 @@ body::before {
   .card,
   main pre,
   main div.sourceCode {
-    background: var(--m-ground);
+    background: var(--m-code);
   }
 }
 

@@ -1,6 +1,6 @@
 # Working on this package
 
-hovercraft puts a tip on any HTML tag in a Shiny app or a bslib page: plain text, or a named template filled in from
+hovercraft puts a tip on any HTML tag in a Shiny app or a static Quarto page: plain text, or a named template filled in from
 one record, such as a table row. R builds the tags and writes data attributes; a small JavaScript engine, vendored
 under `inst/engine/`, does the showing. The package is young, and its files may still move.
 

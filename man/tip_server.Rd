@@ -55,7 +55,6 @@ cannot know which ones the template names: choose the columns yourself.}
 \code{NULL}, invisibly. These functions are called for their effect on the page.
 }
 \description{
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 \code{tip_show()} opens the tip of a tag, \code{tip_hide()} closes it, and \code{tip_update()} changes what the tip says, from a
 Shiny server function. The tag is found by the \code{id} given to \code{\link[=tip_on]{tip_on()}}, or, when \code{\link[=tip_on]{tip_on()}} had none, by the tag's
 own \code{id}. For a tip of a \code{\link[=tip_table]{tip_table()}} give the table's \code{id} and the address of the tip: \code{row} alone is a row, \code{row}

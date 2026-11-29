@@ -259,7 +259,6 @@ tip_send <- function(session, what, build) {
 
 #' Show, hide and change a tip from the server
 #'
-#' `r lifecycle::badge("experimental")`
 #' `tip_show()` opens the tip of a tag, `tip_hide()` closes it, and `tip_update()` changes what the tip says, from a
 #' Shiny server function. The tag is found by the `id` given to [tip_on()], or, when [tip_on()] had none, by the tag's
 #' own `id`. For a tip of a [tip_table()] give the table's `id` and the address of the tip: `row` alone is a row, `row`

@@ -1042,7 +1042,7 @@ tip_table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 #'   which follows the data row through sorting, filtering and paging; how that id is built is not part of the API:
 #'   [tip_show()], [tip_hide()] and [tip_update()] take the table's `id` with `row` and `column` instead. `NULL`
 #'   gives the tips no id. A pin or events given to `rows` (see [tip_spec()]) need an `id`.
-#' @param max_pins `r lifecycle::badge("experimental")` How many of this table's rows can be pinned at once, a whole
+#' @param max_pins How many of this table's rows can be pinned at once, a whole
 #'   number from 1 to 10, or `NULL` (the default). `NULL` counts the table's pins in the app's limit
 #'   (`use_hovercraft(max_pins =)`): a row pin can close a pin elsewhere, and the other way round. A number gives the
 #'   table its own count, outside the app's: a row pinned past it closes the table's oldest pin and no other, and a pin

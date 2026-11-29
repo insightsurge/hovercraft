@@ -63,7 +63,7 @@ which follows the data row through sorting, filtering and paging; how that id is
 \code{\link[=tip_show]{tip_show()}}, \code{\link[=tip_hide]{tip_hide()}} and \code{\link[=tip_update]{tip_update()}} take the table's \code{id} with \code{row} and \code{column} instead. \code{NULL}
 gives the tips no id. A pin or events given to \code{rows} (see \code{\link[=tip_spec]{tip_spec()}}) need an \code{id}.}
 
-\item{max_pins}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} How many of this table's rows can be pinned at once, a whole
+\item{max_pins}{How many of this table's rows can be pinned at once, a whole
 number from 1 to 10, or \code{NULL} (the default). \code{NULL} counts the table's pins in the app's limit
 (\code{use_hovercraft(max_pins =)}): a row pin can close a pin elsewhere, and the other way round. A number gives the
 table its own count, outside the app's: a row pinned past it closes the table's oldest pin and no other, and a pin
