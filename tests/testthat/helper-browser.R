@@ -136,8 +136,14 @@ wait_polls <- function(check, seconds, poll = 0.05, holds = 2L) {
 local_page <- function(html_file, env = parent.frame(), init = NULL) {
   session <- chromote::ChromoteSession$new(parent = test_browser(), width = 900, height = 700)
   # Motion is on by default, whatever the machine says: the macOS and Windows CI runners ask for reduced motion, and
-  # the engine honours it, so no tip would animate there. Tests of the reduced case set it with `emulate()`.
-  session$Emulation$setEmulatedMedia(features = list(list(name = "prefers-reduced-motion", value = "no-preference")))
+  # the engine honours it, so no tip would animate there. Tests of the reduced case set it with `emulate()`. Chrome
+  # replaces the whole list on every call, so `emulate()` sends every feature set so far, not only the new one.
+  media <- list("prefers-reduced-motion" = "no-preference")
+  send_media <- function() {
+    features <- lapply(names(media), function(name) list(name = name, value = media[[name]]))
+    session$Emulation$setEmulatedMedia(features = features)
+  }
+  send_media()
   # A close that fails (Chrome died meanwhile) must not hide the error that ended the test.
   withr::defer(
     tryCatch(if (session$parent$is_active()) session$close(), error = function(e) NULL),
@@ -152,7 +158,11 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
     if (event$type %in% c("error", "assert")) {
       problems <<- c(
         problems,
-        paste(vapply(event$args, function(a) as.character(a$value %||% a$description), ""), collapse = " ")
+        # An argument logged as `undefined` has neither a value nor a description.
+        paste(
+          vapply(event$args, function(a) paste(a$value %||% a$description %||% a$type, collapse = " "), ""),
+          collapse = " "
+        )
       )
     }
   })
@@ -164,13 +174,42 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
     session$Page$enable()
     session$Page$addScriptToEvaluateOnNewDocument(source = init)
   }
-  session$Page$navigate(if (grepl("^https?://", html_file)) html_file else paste0("file://", normalizePath(html_file)))
+  address <- if (grepl("^https?://", html_file)) html_file else paste0("file://", normalizePath(html_file))
+  went <- session$Page$navigate(address)
+  # A page that cannot load (nothing listens at the address) must fail here, not as a missing element 30 s later.
+  if (nzchar(went$errorText %||% "")) {
+    cli::cli_abort("The page at {.url {address}} did not load: {went$errorText}.")
+  }
 
-  evaluate <- function(js) session$Runtime$evaluate(js, returnByValue = TRUE)$result$value
+  # Runs the JavaScript `js` in the page and gives its value. A script that throws fails the test with the page's own
+  # error: read as nothing, it would show up later as a missing value with no cause (`fromJSON(NULL)`, a NULL match).
+  evaluate <- function(js) {
+    answer <- session$Runtime$evaluate(js, returnByValue = TRUE)
+    if (!is.null(answer$exceptionDetails)) {
+      thrown <- answer$exceptionDetails$exception$description %||% answer$exceptionDetails$text
+      cli::cli_abort(c("A script in the page threw an error.", "x" = "{thrown}", "i" = "The script: {.code {js}}"))
+    }
+    answer$result$value
+  }
+  # The same, where a script that throws counts as not yet: a wait polls a condition that may throw until the page is
+  # ready (an element that is not drawn yet).
+  evaluate_or_null <- function(js) {
+    answer <- session$Runtime$evaluate(js, returnByValue = TRUE)
+    if (is.null(answer$exceptionDetails)) answer$result$value
+  }
+  # A tab behind another one is hidden: Chrome pauses its animation frames and slows its timers, so the engine does not
+  # place a tip and the page never goes quiet. Every helper that acts on the page or waits for it to settle first brings
+  # its tab to the front (#244: a test that opened a second page timed out driving the first).
+  front <- function() {
+    if (!identical(evaluate_or_null("document.visibilityState"), "visible")) {
+      session$Page$bringToFront()
+    }
+    invisible()
+  }
   # Waits until the JavaScript `js` is true in the page on two polls in a row; false when `seconds` (the shared limit by
   # default) pass first. See `wait_polls()`.
   wait_until <- function(js, seconds = browser_wait()) {
-    wait_polls(function() evaluate(js), seconds)
+    wait_polls(function() evaluate_or_null(js), seconds)
   }
   # The `until =` of an action: waits until the JavaScript `until` is true in the page and fails the test, naming the
   # action and the expression, when it never is. A test that acts and then reads must wait for the change it caused:
@@ -185,35 +224,49 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   # Waits until the page has gone quiet: nothing in the DOM changed for `quiet` seconds, Shiny is not busy and no
   # transition or animation that has an end is running, and no DT table is loading and the window has stopped scrolling.
   # Use it where a test acted on the page (a redraw, a scroll, a re-sort) and must not read it before the change has
-  # landed.
+  # landed. A page that never goes quiet within the shared limit fails the test, saying what kept it busy.
   settle <- function(quiet = 0.25) {
+    front()
     js <- sprintf(
       "new Promise((resolve) => {
         let timer;
-        const busy = () => document.documentElement.classList.contains('shiny-busy') ||
-          [...document.querySelectorAll('.dataTables_processing, .dt-processing')].some((n) => getComputedStyle(n).display !== 'none') ||
-          document.getAnimations().some((a) => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity);
+        let why = 'nothing';
+        const name = (n) => n?.nodeType === 1 ? n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') +
+          (typeof n.className === 'string' && n.className ? '.' + n.className.trim().split(/\\s+/).join('.') : '') : 'text';
+        const busy = () => {
+          if (document.documentElement.classList.contains('shiny-busy')) return 'Shiny was busy';
+          if ([...document.querySelectorAll('.dataTables_processing, .dt-processing')].some((n) => getComputedStyle(n).display !== 'none')) {
+            return 'a DT table was loading';
+          }
+          const running = document.getAnimations().find((a) => a.playState === 'running' &&
+            a.effect?.getComputedTiming().iterations !== Infinity);
+          return running ? 'an animation ran on ' + name(running.effect?.target) : null;
+        };
         let where = window.scrollX + ',' + window.scrollY;
+        const done = (ok) => { clearTimeout(timer); clearTimeout(limit); observer.disconnect(); resolve({ ok, why }); };
         const check = () => {
           // A smooth scroll changes neither the DOM nor an animation: the position tells.
           const now = window.scrollX + ',' + window.scrollY;
-          if (busy() || now !== where) { where = now; arm(); } else { observer.disconnect(); resolve(true); }
+          const busyNow = busy();
+          if (busyNow || now !== where) { why = busyNow ?? 'the window was scrolling'; where = now; arm(); } else done(true);
         };
         const arm = () => { clearTimeout(timer); timer = setTimeout(check, %d); };
-        const observer = new MutationObserver(arm);
+        const observer = new MutationObserver((changes) => { why = 'the page kept changing at ' + name(changes[0].target); arm(); });
         observer.observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+        const limit = setTimeout(() => done(false), %d);
         arm();
       })",
-      as.integer(quiet * 1000)
+      as.integer(quiet * 1000),
+      as.integer(browser_wait() * 1000)
     )
-    invisible(
-      session$Runtime$evaluate(
-        js,
-        awaitPromise = TRUE,
-        returnByValue = TRUE,
-        timeout_ = browser_wait()
-      )$result$value
-    )
+    answer <- session$Runtime$evaluate(js, awaitPromise = TRUE, returnByValue = TRUE, timeout_ = browser_wait() + 10)
+    quiet_now <- answer$result$value
+    if (!isTRUE(quiet_now$ok)) {
+      cli::cli_abort(
+        "The page did not go quiet within {browser_wait()} s: {quiet_now$why %||% 'no answer from the page'}."
+      )
+    }
+    invisible(TRUE)
   }
   # Clicks the element `selector` names, found and clicked in one step in the page, as a person's click is. Use it for
   # anything Shiny can redraw: a click by pointer position takes two steps (read the box, then press there), and a
@@ -221,6 +274,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   # a JavaScript expression the test waits for after the click (the change the click causes); it fails when it never
   # holds.
   click_now <- function(selector, until = NULL) {
+    front()
     found <- evaluate(sprintf(
       "(() => { const node = document.querySelector(%s); if (node) node.click(); return node !== null; })()",
       jsonlite::toJSON(selector, auto_unbox = TRUE)
@@ -317,12 +371,14 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   # open (a tag with no tip, a disabled tip, a check that nothing opens): the engine's open delay is held, and the tips
   # on show are read.
   hover <- function(selector, opens = TRUE) {
-    box <- box_of(selector)
+    front()
     hint_js <- sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') !== null", tip_names()$css)
     session$Input$dispatchMouseEvent(type = "mouseMoved", x = 890, y = 690)
     # The engine's close delay, for the tip the pointer leaves: wait until no hint is on show, for the delay at most (a
     # hint that stays, such as one a focus holds open, gives no signal). This is the one wait with a limit of its own.
     wait_polls(function() !isTRUE(evaluate(hint_js)), 0.2, poll = 0.02, holds = 1L)
+    # The box is read after that wait, as late as it can be, so the pointer goes where the element is now.
+    box <- box_of(selector)
     session$Input$dispatchMouseEvent(type = "mouseMoved", x = box[[1]] - 2, y = box[[2]])
     session$Input$dispatchMouseEvent(type = "mouseMoved", x = box[[1]], y = box[[2]])
     if (opens) {
@@ -356,7 +412,19 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
       )
       if (!opened) {
         why <- if (isTRUE(evaluate(own_js))) "its hint was still moving" else "no hint of its own showed"
-        cli::cli_abort("hovered {selector}: no tip opened within {seconds} s ({why}).")
+        # Where the pointer was and what was under it: a page that moved after the box was read shows here.
+        under <- evaluate(sprintf(
+          paste0(
+            "(() => { const at = document.elementFromPoint(%1$f, %2$f); const n = document.querySelector(%3$s);",
+            " const r = n?.getBoundingClientRect(); const name = (e) => e ? e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') : 'nothing';",
+            " return 'the pointer at ' + Math.round(%1$f) + ', ' + Math.round(%2$f) + ' was over ' + name(at) +",
+            " (r ? '; the element is now at ' + Math.round(r.left) + ', ' + Math.round(r.top) : '; the element is gone'); })()"
+          ),
+          box[[1]],
+          box[[2]],
+          jsonlite::toJSON(selector, auto_unbox = TRUE)
+        ))
+        cli::cli_abort("hovered {selector}: no tip opened within {seconds} s ({why}; {under}).")
       }
     } else {
       # No tip is expected: nothing to wait for, so hold for the engine's open delay (what a tip would take to open).
@@ -388,6 +456,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   # holds), or `wait = 0` where the test goes on to wait for a signal itself (`wait_open()`, `wait_closed()`,
   # `wait_until()`).
   press <- function(key, ctrl = FALSE, wait = 0.6, until = NULL) {
+    front()
     codes <- c(
       Tab = 9,
       Enter = 13,
@@ -425,6 +494,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   }
   # Types text into the focused field, as a keyboard's text does: the page gets its input events.
   type <- function(text) {
+    front()
     session$Input$insertText(text = text)
     Sys.sleep(0.2)
     invisible()
@@ -447,11 +517,28 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   }
   # Scrolls the element to the middle of the window, waits until the page is quiet, then hovers it (`opens` as for
   # `hover()`).
+  # A page still drawing above the element (a server-side table, a figure) moves it after the scroll: wait until the
+  # spot the pointer will go to is on the element itself, on two polls in a row, scrolling it back into view while it is
+  # not (#244: a row on a page of seventeen tables moved 130 px down under the pointer).
   hover_in_view <- function(selector, opens = TRUE) {
-    evaluate(sprintf(
-      "document.querySelector(%s)?.scrollIntoView({ block: 'center', behavior: 'instant' }); 0",
-      jsonlite::toJSON(selector, auto_unbox = TRUE)
-    ))
+    json <- jsonlite::toJSON(selector, auto_unbox = TRUE)
+    evaluate(sprintf("document.querySelector(%s)?.scrollIntoView({ block: 'center', behavior: 'instant' }); 0", json))
+    # A tip on show (the hint of the last hover, a pin) may cover the spot: what is under it counts.
+    in_view <- sprintf(
+      paste0(
+        "(() => { const n = document.querySelector(%s); if (!n) return false; const r = n.getBoundingClientRect();",
+        " const at = document.elementsFromPoint(r.x + 10, r.y + r.height / 2)",
+        ".find((e) => !e.closest('.%s, [class*=\"hovercraft-\"][class*=\"-strip\"]'));",
+        # An element the pointer passes through (a disabled button) leaves its parent under the spot: still in view.
+        " const hit = !!at && (n.contains(at) || at.contains(n));",
+        " if (!hit) n.scrollIntoView({ block: 'center', behavior: 'instant' }); return hit; })()"
+      ),
+      json,
+      tip_names()$css
+    )
+    if (!wait_until(in_view)) {
+      cli::cli_abort("{selector} did not come to rest in view within {browser_wait()} s.")
+    }
     settle(0.1)
     hover(selector, opens = opens)
   }
@@ -482,7 +569,8 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   }
   # Emulates a media feature of the reader, such as `emulate("prefers-reduced-motion", "reduce")`.
   emulate <- function(feature, value) {
-    session$Emulation$setEmulatedMedia(features = list(list(name = feature, value = value)))
+    media[[feature]] <<- value
+    send_media()
     invisible()
   }
   # Gives the page this size in CSS pixels, such as `resize(375, 700)` for a phone; call it again to go back. It waits
@@ -494,6 +582,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   }
   # Moves the pointer to a point in the page and, with `click = TRUE`, presses and releases the left button there.
   mouse <- function(x, y, click = FALSE) {
+    front()
     session$Input$dispatchMouseEvent(type = "mouseMoved", x = x, y = y)
     if (click) {
       for (type in c("mousePressed", "mouseReleased")) {
@@ -505,6 +594,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   # A finger tap at a point, with touch emulation on for the tap only: the page gets touch pointer events, then the
   # click.
   touch_tap <- function(x, y) {
+    front()
     session$Emulation$setTouchEmulationEnabled(enabled = TRUE)
     session$Input$dispatchTouchEvent(type = "touchStart", touchPoints = list(list(x = x, y = y)))
     session$Input$dispatchTouchEvent(type = "touchEnd", touchPoints = list())
@@ -517,6 +607,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   # Sets the window's size, as a phone has it: `viewport(320, 640)`; `viewport(900, 700)` puts it back. It returns when
   # the page has that size; the page's own reaction (a tip placed again) is for the test to wait for.
   viewport <- function(width, height) {
+    front()
     session$Emulation$setDeviceMetricsOverride(width = width, height = height, deviceScaleFactor = 1, mobile = FALSE)
     wait_after(
       sprintf("resized to %s x %s", width, height),
@@ -595,36 +686,86 @@ wait_for_app <- function(app, url) {
   }
 }
 
+# What a background process has printed so far, kept: reading a callr process's output empties it, and an app's error
+# output is needed both to find its address and to say why it stopped. `lines()` gives everything read, `read()` reads
+# what is new first, `report()` is a few lines for a failure message.
+app_output <- function(proc) {
+  err <- character()
+  out <- character()
+  read <- function() {
+    err <<- c(err, proc$read_error_lines())
+    out <<- c(out, proc$read_output_lines())
+    invisible(err)
+  }
+  tail_of <- function(lines) if (length(lines) == 0L) "(nothing)" else paste(utils::tail(lines, 20L), collapse = "\n")
+  report <- function() {
+    read()
+    c(
+      "i" = if (proc$is_alive()) "Its process is still running." else "Its process has ended.",
+      "i" = paste0("Its error output (the last lines):\n", tail_of(err)),
+      "i" = paste0("Its output (the last lines):\n", tail_of(out))
+    )
+  }
+  list(read = read, lines = function() err, report = report)
+}
+
 # Start a Shiny app made by `make()` (a function that gives the app, run in the background R) and wait until it answers.
-start_app <- function(make, env = parent.frame(), ...) {
+# The app picks its own port and tries another when the one it picked was taken in the meantime (a port that is free
+# when picked can be taken before the app binds it: test files run in parallel). The address is the one the app prints
+# once it listens, so the server that answers there is this app's, never another test's. `ports` is for the helpers'
+# own tests: ports to try first.
+start_app <- function(make, env = parent.frame(), ..., ports = integer()) {
   environment(make) <- globalenv()
   path <- find.package("hovercraft")
-  port <- httpuv::randomPort()
   proc <- callr::r_bg(
-    function(make, port, path, ...) {
+    function(make, path, ports, ...) {
       if (dir.exists(file.path(path, "inst"))) {
         pkgload::load_all(path, quiet = TRUE)
       } else {
         library(hovercraft)
       }
-      shiny::runApp(make(...), port = port, host = "127.0.0.1", launch.browser = FALSE)
+      app <- make(...)
+      for (attempt in 1:5) {
+        port <- if (attempt <= length(ports)) ports[[attempt]] else httpuv::randomPort()
+        taken <- tryCatch(
+          {
+            shiny::runApp(app, port = port, host = "127.0.0.1", launch.browser = FALSE)
+            FALSE
+          },
+          error = function(e) if (grepl("Failed to create server", conditionMessage(e))) TRUE else stop(e)
+        )
+        if (!taken) {
+          return(invisible())
+        }
+        message("Port ", port, " was taken; trying another.")
+      }
+      stop("The app found no free port in 5 tries.")
     },
-    args = list(make = make, port = port, path = path, ...),
+    args = list(make = make, path = path, ports = ports, ...),
     supervise = TRUE
   )
   withr::defer(proc$kill(), envir = env)
-  url <- paste0("http://127.0.0.1:", port)
-  if (!wait_for_app(proc, url)) {
+  output <- app_output(proc)
+  url <- wait_listening(proc, output)
+  if (is.null(url) || !wait_for_app(proc, url)) {
     # Say why: a page that never connects tells nothing about an app that did not start (#175).
-    output <- function(lines) if (length(lines) == 0L) "(nothing)" else paste(utils::tail(lines, 20L), collapse = "\n")
-    err <- output(proc$read_error_lines())
-    out <- output(proc$read_output_lines())
-    cli::cli_abort(c(
-      "The test app did not answer at {.url {url}}.",
-      "i" = if (proc$is_alive()) "Its process is still running." else "Its process has ended.",
-      "i" = "Its error output (the last lines):\n{err}",
-      "i" = "Its output (the last lines):\n{out}"
-    ))
+    cli::cli_abort(c("The test app did not start{if (!is.null(url)) paste0(' answering at ', url)}.", output$report()))
   }
-  list(url = url, proc = proc)
+  list(url = url, proc = proc, report = output$report)
+}
+
+# The address a Shiny app in `proc` prints once it listens ("Listening on http://127.0.0.1:1234"), or NULL when the
+# process ends or the shared limit passes first.
+wait_listening <- function(proc, output) {
+  deadline <- Sys.time() + browser_timeout / 1000
+  repeat {
+    heard <- utils::tail(grep("^Listening on http://127\\.0\\.0\\.1:[0-9]+", output$read(), value = TRUE), 1L)
+    if (length(heard) == 1L) {
+      return(sub("^Listening on ", "", heard))
+    }
+    if (!proc$is_alive() || Sys.time() > deadline) {
+      return(NULL)
+    }
+    Sys.sleep(0.1) # the polling interval while the app starts
+  }
 }

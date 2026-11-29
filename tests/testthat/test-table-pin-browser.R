@@ -127,7 +127,7 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
   }
   view <- function(selector) {
     page$evaluate(sprintf(
-      "document.querySelector(%s).scrollIntoView({ block: 'center' })",
+      "document.querySelector(%s).scrollIntoView({ block: 'center', behavior: 'instant' })",
       jsonlite::toJSON(selector, auto_unbox = TRUE)
     ))
     page$settle()

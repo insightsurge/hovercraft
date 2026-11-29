@@ -5,6 +5,8 @@
   `req()` that stops it). A `renderUI()` whose widgets take a moment to load no longer shows "Nothing to show." under
   them (#233).
 * `tip_output()`: a `validate()` message shows alone in the tip, no longer with "Nothing to show." under it (#234).
+* `tip_table()`: a `selectize` list in a `DT` row card shown in place (`to = "in_place"`) takes a pick from the mouse
+  again; `DT`'s own row selection and `cell_clicked` still ignore the card (#231).
 * `tip_table()`: a pinned `DT` row tip keeps its long form open when `DT::replaceData()` or a redraw builds its row
   again; the reader no longer presses More a second time (#232).
 * hovercraft has a hex logo and a favicon (#218).
