@@ -22,12 +22,12 @@ tip_on(
 )
 }
 \arguments{
-\item{tag}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} One HTML tag, such as \code{htmltools::tags$tr()} or \code{shiny::actionButton()}. A
+\item{tag}{One HTML tag, such as \code{htmltools::tags$tr()} or \code{shiny::actionButton()}. A
 list of tags, a tag list or text stops with an error. To tip a tab, put the tip on the tag that is its title, and
 give the tab a \code{value}: \code{nav_panel(title = tip_on(span("Data"), "..."), value = "data")}. Without \code{value}, bslib
 writes the tag's HTML into the tab's value.}
 
-\item{text}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} One string of markdown (strong, emphasis, code, links, short
+\item{text}{One string of markdown (strong, emphasis, code, links, short
 lists), or \code{NULL}. It is shown as written: build it with \code{\link[=paste0]{paste0()}} or \code{\link[=sprintf]{sprintf()}}. \code{NA} and \code{""} count as
 none: the tag comes back without a tip. When \code{record} is given, the \code{{{ field }}} placeholders in the text are
 filled from it (as in a template, with one filter at most, \code{number:n} or \code{percent:n}), also when \code{template} is the
@@ -38,26 +38,26 @@ because they depend on the record.}
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 
-\item{template}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} The name of a template defined with \code{\link[=tip_define]{tip_define()}}, a
+\item{template}{The name of a template defined with \code{\link[=tip_define]{tip_define()}}, a
 \code{\link[=tip_template]{tip_template()}} made here, or \code{NULL}. A \code{tip_template()} travels with the tag, so it needs no \code{tip_define()}; its
 fields are checked against \code{record}. If \code{text} is given too, the text is the tip and the template is not used
 (see \code{text} for its placeholders).}
 
-\item{record}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} A named list, or a data frame of one row: the values the template's
+\item{record}{A named list, or a data frame of one row: the values the template's
 placeholders read, one value each. \code{NA} and \code{NULL} show a dash. Dates are written as \code{YYYY-MM-DD}, times in UTC as
 \code{YYYY-MM-DDTHH:MM:SSZ} and factors as their labels. Once \code{\link[=tip_define]{tip_define()}} has seen the template, only the columns it
 names are kept, so nothing else in a row is written into the page; for a template not seen here, every column goes,
 so choose them with \code{data[i, c("label", "n")]}.}
 
-\item{style}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} as a preset name, \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} as a style
-object. How this tag's tip looks, or \code{NULL} (the default) to take the page's. A preset name from \code{\link[=tip_presets]{tip_presets()}}
+\item{style}{A style object is \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}.
+How this tag's tip looks, or \code{NULL} (the default) to take the page's. A preset name from \code{\link[=tip_presets]{tip_presets()}}
 (\code{"none"} clears a preset set above), a \code{\link[=tip_style]{tip_style()}}, or one part of a style: a \code{\link[=tip_theme]{tip_theme()}} or a
 \code{\link[bslib:bs_theme]{bslib::bs_theme()}}. The tag's style beats the page's, and a value set nearer wins, value by value. A list is not
 taken, and neither is a string that holds \code{:} or \verb{;} (\code{style} takes no CSS); see \code{\link[=tip_style]{tip_style()}}. A list of CSS
 variables (\code{tip_style(theme = list("--x" = ...))}) is for the whole page, so on one tag it stops with an error:
 give it to \code{\link[=use_hovercraft]{use_hovercraft()}}, or use the roles of \code{\link[=tip_theme]{tip_theme()}}.}
 
-\item{placement}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} Where the tip opens: \code{"auto"}, \code{"top"}, \code{"bottom"}, \code{"left"} or
+\item{placement}{Where the tip opens: \code{"auto"}, \code{"top"}, \code{"bottom"}, \code{"left"} or
 \code{"right"}, or \code{NULL} (the default) for the page's choice, which is \code{"auto"} unless a tagged ancestor sets a side. A
 chosen side flips to the other when there is no room, and \code{"left"} and \code{"right"} mirror in right-to-left text. On a
 phone the tip always chooses its own side.}
@@ -68,7 +68,7 @@ an underline or give an icon, or a tag, which is used as the icon (\code{marker 
 \code{tip_marker("icon", icon = ...)}). See \code{\link[=tip_marker]{tip_marker()}} for what each draws. For the cells of a table, use the
 \code{marker} argument of \code{\link[=tip_table]{tip_table()}}.}
 
-\item{id}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} A Shiny id for this tip, or \code{NULL} (the default) for none: one non-empty
+\item{id}{A Shiny id for this tip, or \code{NULL} (the default) for none: one non-empty
 string with no whitespace and no \code{:}, so \code{ns("baseline_tip")} works in a module. Give it a different id from every
 other tip source on the page. \code{\link[=tip_show]{tip_show()}}, \code{\link[=tip_hide]{tip_hide()}} and \code{\link[=tip_update]{tip_update()}} find the tip by it, and \code{events} names
 the inputs after it.}
@@ -132,8 +132,8 @@ the cells of a \code{d-grid} keep their width. Not covered: a control that is a 
 put the tip on the group instead, and do not give a control in a group a reason. A proposed fix is a reason
 that needs no wrapper, which asks the tip engine for a keyboard stop of its own.}
 
-\item{more}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} as words or a template, \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} as a
-\code{\link[=tip_more]{tip_more()}}. Extra content for the long form of the tip, or \code{NULL} (the default)
+\item{more}{A \code{\link[=tip_more]{tip_more()}} is \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}.
+Extra content for the long form of the tip, or \code{NULL} (the default)
 for none: words (markdown, optionally with \code{{{ field }}} placeholders filled from \code{record}), a \code{\link[=tip_template]{tip_template()}}, or
 a \code{\link[=tip_more]{tip_more()}} that also says when the long form shows. \code{NA} and \code{""} count as none. Words and a template are the
 same as \code{tip_more()} with its default: the tip is short, and a "More" button in it (and the M key) opens the long
@@ -142,7 +142,7 @@ item opens it; not on a control), \code{pin = TRUE} (the button pins the tip too
 the side the control sits on) and the buttons' words; with \code{"pin"} or \code{pin = TRUE} the tag must be able to pin and
 have an \code{id} (either \verb{id =} or the tag's own HTML \code{id}), otherwise \code{tip_on()} stops with an error.}
 
-\item{pin}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} Whether a reader can keep this tip open, one at a time: \code{NULL} (the
+\item{pin}{Whether a reader can keep this tip open, one at a time: \code{NULL} (the
 default) or \code{FALSE} for a tip that only shows on hover or focus (\code{FALSE} is "never", whatever a level above says),
 \code{TRUE} for a tip that is pinned by the small
 pin button in the corner of the tip, or by the pin key, and \code{"click"} for a tip that a click on the tagged item
@@ -189,7 +189,6 @@ The tag, with the tip's attributes and the engine's dependency added; with a mar
 and the marker's own dependency; with \code{when_disabled}, inside a wrapper that holds the reason.
 }
 \description{
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}}
 Gives one HTML tag a tip that shows after the pointer rests on it, or keyboard focus arrives, and hides when either
 leaves. The tip is plain text, or drawn from a named template (\code{\link[=tip_define]{tip_define()}}) filled in from a record: the values of
 one item, such as a row of a table. The engine's script and CSS are attached to the tag, so it works in a bslib page,
@@ -227,11 +226,11 @@ remove it itself, because on an icon it may be the only name.
 
 \code{tag}, \code{text}, \code{template}, \code{record}, \code{placement}, \code{id}, \code{pin} (one pinned tip at a time, with its pin button and
 the P key), \code{more} as words or a template (a "More" button opens the long form in the same tip) and a \code{style} that
-is a preset name are \verb{r lifecycle::badge("stable")}: their names, values and defaults do not change in 0.1.x. What
-the long form's button looks like and the keys beyond the pin's are not part of that promise: the look and place
-of the "More" button, the M key and the \code{keys} argument of \code{\link[=use_hovercraft]{use_hovercraft()}} are \verb{r lifecycle::badge("experimental")}, like \code{events} and the fields of the inputs it turns on, \code{when_disabled},
-\code{marker}, a \code{style} that is a \code{\link[=tip_style]{tip_style()}}, a \code{\link[=tip_theme]{tip_theme()}} or a bslib theme, a \code{\link[=tip_more]{tip_more()}}, and keeping more
-than one pin (\code{max_pins} of \code{\link[=use_hovercraft]{use_hovercraft()}}). They may change.
+is a preset name, and \code{max_pins} of \code{\link[=use_hovercraft]{use_hovercraft()}}: their names, values and defaults do not change in 0.1.x.
+What the long form's button looks like and the keys beyond the pin's are not part of that promise: the look and
+place of the "More" button, the M key and the \code{keys} argument of \code{\link[=use_hovercraft]{use_hovercraft()}} are
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}, like \code{events} and the fields of the inputs it turns on, \code{when_disabled},
+\code{marker}, a \code{style} that is a \code{\link[=tip_style]{tip_style()}}, a \code{\link[=tip_theme]{tip_theme()}} or a bslib theme, and a \code{\link[=tip_more]{tip_more()}}. They may change.
 }
 
 \section{Known limits}{

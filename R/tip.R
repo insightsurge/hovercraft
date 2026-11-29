@@ -363,7 +363,6 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 
 #' Put a tip on a tag
 #'
-#' `r lifecycle::badge("stable")`
 #' Gives one HTML tag a tip that shows after the pointer rests on it, or keyboard focus arrives, and hides when either
 #' leaves. The tip is plain text, or drawn from a named template ([tip_define()]) filled in from a record: the values of
 #' one item, such as a row of a table. The engine's script and CSS are attached to the tag, so it works in a bslib page,
@@ -399,12 +398,11 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #' @section Stable and experimental:
 #' `tag`, `text`, `template`, `record`, `placement`, `id`, `pin` (one pinned tip at a time, with its pin button and
 #' the P key), `more` as words or a template (a "More" button opens the long form in the same tip) and a `style` that
-#' is a preset name are `r lifecycle::badge("stable")`: their names, values and defaults do not change in 0.1.x. What
-#' the long form's button looks like and the keys beyond the pin's are not part of that promise: the look and place
-#' of the "More" button, the M key and the `keys` argument of [use_hovercraft()] are `r
-#' lifecycle::badge("experimental")`, like `events` and the fields of the inputs it turns on, `when_disabled`,
-#' `marker`, a `style` that is a [tip_style()], a [tip_theme()] or a bslib theme, a [tip_more()], and keeping more
-#' than one pin (`max_pins` of [use_hovercraft()]). They may change.
+#' is a preset name, and `max_pins` of [use_hovercraft()]: their names, values and defaults do not change in 0.1.x.
+#' What the long form's button looks like and the keys beyond the pin's are not part of that promise: the look and
+#' place of the "More" button, the M key and the `keys` argument of [use_hovercraft()] are
+#' `r lifecycle::badge("experimental")`, like `events` and the fields of the inputs it turns on, `when_disabled`,
+#' `marker`, a `style` that is a [tip_style()], a [tip_theme()] or a bslib theme, and a [tip_more()]. They may change.
 #'
 #' @section Known limits:
 #' * A tag inside [bslib::tooltip()] or [bslib::popover()], or with `data-bs-toggle`, keeps the tip that bslib draws.
@@ -415,11 +413,11 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   the page: for a long table, page it.
 #' * Reconnecting an app (`allowReconnect`) is untested.
 #'
-#' @param tag `r lifecycle::badge("stable")` One HTML tag, such as `htmltools::tags$tr()` or `shiny::actionButton()`. A
+#' @param tag One HTML tag, such as `htmltools::tags$tr()` or `shiny::actionButton()`. A
 #'   list of tags, a tag list or text stops with an error. To tip a tab, put the tip on the tag that is its title, and
 #'   give the tab a `value`: `nav_panel(title = tip_on(span("Data"), "..."), value = "data")`. Without `value`, bslib
 #'   writes the tag's HTML into the tab's value.
-#' @param text `r lifecycle::badge("stable")` One string of markdown (strong, emphasis, code, links, short
+#' @param text One string of markdown (strong, emphasis, code, links, short
 #'   lists), or `NULL`. It is shown as written: build it with [paste0()] or [sprintf()]. `NA` and `""` count as
 #'   none: the tag comes back without a tip. When `record` is given, the `{{ field }}` placeholders in the text are
 #'   filled from it (as in a template, with one filter at most, `number:n` or `percent:n`), also when `template` is the
@@ -428,25 +426,25 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   written. Words with placeholders give the tag no `aria-label`,
 #'   because they depend on the record.
 #' @param ... Must be empty. It makes a misspelt argument an error.
-#' @param template `r lifecycle::badge("stable")` The name of a template defined with [tip_define()], a
+#' @param template The name of a template defined with [tip_define()], a
 #'   [tip_template()] made here, or `NULL`. A `tip_template()` travels with the tag, so it needs no `tip_define()`; its
 #'   fields are checked against `record`. If `text` is given too, the text is the tip and the template is not used
 #'   (see `text` for its placeholders).
-#' @param record `r lifecycle::badge("stable")` A named list, or a data frame of one row: the values the template's
+#' @param record A named list, or a data frame of one row: the values the template's
 #'   placeholders read, one value each. `NA` and `NULL` show a dash. Dates are written as `YYYY-MM-DD`, times in UTC as
 #'   `YYYY-MM-DDTHH:MM:SSZ` and factors as their labels. Once [tip_define()] has seen the template, only the columns it
 #'   names are kept, so nothing else in a row is written into the page; for a template not seen here, every column goes,
 #'   so choose them with `data[i, c("label", "n")]`.
 #'
-#' @param style `r lifecycle::badge("stable")` as a preset name, `r lifecycle::badge("experimental")` as a style
-#'   object. How this tag's tip looks, or `NULL` (the default) to take the page's. A preset name from [tip_presets()]
+#' @param style A style object is `r lifecycle::badge("experimental")`.
+#'   How this tag's tip looks, or `NULL` (the default) to take the page's. A preset name from [tip_presets()]
 #'   (`"none"` clears a preset set above), a [tip_style()], or one part of a style: a [tip_theme()] or a
 #'   [bslib::bs_theme()]. The tag's style beats the page's, and a value set nearer wins, value by value. A list is not
 #'   taken, and neither is a string that holds `:` or `;` (`style` takes no CSS); see [tip_style()]. A list of CSS
 #'   variables (`tip_style(theme = list("--x" = ...))`) is for the whole page, so on one tag it stops with an error:
 #'   give it to [use_hovercraft()], or use the roles of [tip_theme()].
 #'
-#' @param placement `r lifecycle::badge("stable")` Where the tip opens: `"auto"`, `"top"`, `"bottom"`, `"left"` or
+#' @param placement Where the tip opens: `"auto"`, `"top"`, `"bottom"`, `"left"` or
 #'   `"right"`, or `NULL` (the default) for the page's choice, which is `"auto"` unless a tagged ancestor sets a side. A
 #'   chosen side flips to the other when there is no room, and `"left"` and `"right"` mirror in right-to-left text. On a
 #'   phone the tip always chooses its own side.
@@ -457,7 +455,7 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   `tip_marker("icon", icon = ...)`). See [tip_marker()] for what each draws. For the cells of a table, use the
 #'   `marker` argument of [tip_table()].
 #'
-#' @param id `r lifecycle::badge("stable")` A Shiny id for this tip, or `NULL` (the default) for none: one non-empty
+#' @param id A Shiny id for this tip, or `NULL` (the default) for none: one non-empty
 #'   string with no whitespace and no `:`, so `ns("baseline_tip")` works in a module. Give it a different id from every
 #'   other tip source on the page. [tip_show()], [tip_hide()] and [tip_update()] find the tip by it, and `events` names
 #'   the inputs after it.
@@ -521,8 +519,8 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   put the tip on the group instead, and do not give a control in a group a reason. A proposed fix is a reason
 #'   that needs no wrapper, which asks the tip engine for a keyboard stop of its own.
 #'
-#' @param more `r lifecycle::badge("stable")` as words or a template, `r lifecycle::badge("experimental")` as a
-#'   [tip_more()]. Extra content for the long form of the tip, or `NULL` (the default)
+#' @param more A [tip_more()] is `r lifecycle::badge("experimental")`.
+#'   Extra content for the long form of the tip, or `NULL` (the default)
 #'   for none: words (markdown, optionally with `{{ field }}` placeholders filled from `record`), a [tip_template()], or
 #'   a [tip_more()] that also says when the long form shows. `NA` and `""` count as none. Words and a template are the
 #'   same as `tip_more()` with its default: the tip is short, and a "More" button in it (and the M key) opens the long
@@ -531,7 +529,7 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   the side the control sits on) and the buttons' words; with `"pin"` or `pin = TRUE` the tag must be able to pin and
 #'   have an `id` (either `id =` or the tag's own HTML `id`), otherwise `tip_on()` stops with an error.
 #'
-#' @param pin `r lifecycle::badge("stable")` Whether a reader can keep this tip open, one at a time: `NULL` (the
+#' @param pin Whether a reader can keep this tip open, one at a time: `NULL` (the
 #'   default) or `FALSE` for a tip that only shows on hover or focus (`FALSE` is "never", whatever a level above says),
 #'   `TRUE` for a tip that is pinned by the small
 #'   pin button in the corner of the tip, or by the pin key, and `"click"` for a tip that a click on the tagged item

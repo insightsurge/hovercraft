@@ -13,15 +13,15 @@ JavaScript file that ships with the package, so nothing needs installing in the 
 }
 \section{Stable and experimental}{
 
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} in 0.1.x: \code{\link[=tip_on]{tip_on()}} with \code{text}, \code{template}, \code{record}, \code{placement}, \code{id}, \code{pin} (one
-pinned tip at a time), \code{more} and a preset name as \code{style}; \code{\link[=use_hovercraft]{use_hovercraft()}} with a preset name; \code{\link[=tip_presets]{tip_presets()}};
-\code{\link[=tip_template]{tip_template()}}, \code{\link[=tip_define]{tip_define()}}, \code{\link[=tip_title]{tip_title()}}, \code{\link[=tip_text]{tip_text()}}, \code{\link[=tip_badge]{tip_badge()}}, \code{\link[=tip_fields]{tip_fields()}} and \code{\link[=tip_code]{tip_code()}}. The
-names of the inputs (\verb{_hint}, \verb{_pin}, \verb{_pinned}, \verb{_copy}, \verb{_retry}) do not change.
+Stable in 0.1.x: \code{\link[=tip_on]{tip_on()}} with \code{text}, \code{template}, \code{record}, \code{placement}, \code{id}, \code{pin} (one
+pinned tip at a time), \code{more} and a preset name as \code{style}; \code{\link[=use_hovercraft]{use_hovercraft()}} with a preset name and \code{max_pins};
+\code{\link[=tip_presets]{tip_presets()}}; \code{\link[=tip_template]{tip_template()}}, \code{\link[=tip_define]{tip_define()}}, \code{\link[=tip_title]{tip_title()}}, \code{\link[=tip_text]{tip_text()}}, \code{\link[=tip_badge]{tip_badge()}}, \code{\link[=tip_fields]{tip_fields()}} and
+\code{\link[=tip_code]{tip_code()}}; \code{\link[=tip_show]{tip_show()}}, \code{\link[=tip_hide]{tip_hide()}}, \code{\link[=tip_update]{tip_update()}} and \code{\link[=tip_output]{tip_output()}} (arguments may be added later; the
+current ones do not change). The names of the inputs (\verb{_hint}, \verb{_pin}, \verb{_pinned}, \verb{_copy}, \verb{_retry}) do not change.
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} and free to change: \code{\link[=tip_table]{tip_table()}} and \code{\link[=tip_spec]{tip_spec()}}; \code{events} and the fields of
-the input values; \code{\link[=tip_show]{tip_show()}}, \code{\link[=tip_hide]{tip_hide()}} and \code{\link[=tip_update]{tip_update()}}; \code{when_disabled}; \code{\link[=tip_output]{tip_output()}}; \code{\link[=tip_style]{tip_style()}},
-\code{\link[=tip_theme]{tip_theme()}} and \code{\link[=tip_marker]{tip_marker()}}, and \code{style} or \code{marker} given those objects; \code{\link[=tip_more]{tip_more()}}; \code{max_pins} and \code{keys}
-of \code{\link[=use_hovercraft]{use_hovercraft()}}; and \code{\link[=hovercraft_book]{hovercraft_book()}}.
+the input values; \code{when_disabled}; \code{\link[=tip_style]{tip_style()}}, \code{\link[=tip_theme]{tip_theme()}} and \code{\link[=tip_marker]{tip_marker()}}, and \code{style} or \code{marker} given
+those objects; \code{\link[=tip_more]{tip_more()}}; \code{keys} of \code{\link[=use_hovercraft]{use_hovercraft()}}; and \code{\link[=hovercraft_book]{hovercraft_book()}}.
 }
 
 \section{Known limits}{

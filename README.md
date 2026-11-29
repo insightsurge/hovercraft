@@ -132,12 +132,13 @@ hovercraft::hovercraft_book(section = "pins", checklist = TRUE)
 ## Development status
 
 Planned as stable in 0.1.0, the first CRAN release: `tip_on()` with its words, templates, `record`, `placement`, `id`,
-`pin` one at a time and `more` as words or a template; the template and block functions; `tip_presets()`; and
-`use_hovercraft(style = )` with a preset name.
+`pin` one at a time and `more` as words or a template; the template and block functions; `tip_presets()`; the server
+calls and the output (`tip_show()`, `tip_hide()`, `tip_update()`, `tip_output()`: arguments may be added later, the
+current ones do not change); and `use_hovercraft(style = )` with a preset name, with `max_pins`.
 
-Experimental, and may change in a later release: tables (`tip_table()`, `tip_spec()`), server calls (`tip_show()`,
-`tip_hide()`, `tip_update()`), `events`, `when_disabled`, `tip_output()`, looks given as objects (`tip_style()`,
-`tip_theme()`, `tip_marker()`), `marker`, `labels`, `tip_more()`, several pins at once, `keys` and `hovercraft_book()`.
+Experimental, and may change in a later release: tables (`tip_table()`, `tip_spec()`), `events`, `when_disabled`, looks
+given as objects (`tip_style()`, `tip_theme()`, `tip_marker()`), `marker`, `labels`, `tip_more()`, `keys` and
+`hovercraft_book()`.
 Each help page says which part is which.
 
 ## What is public on the page

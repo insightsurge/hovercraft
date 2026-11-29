@@ -7,7 +7,7 @@
 use_hovercraft(style = NULL, max_pins = 1, keys = TRUE, labels = NULL)
 }
 \arguments{
-\item{style}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} as a preset name, \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} as a style object.
+\item{style}{A style object is \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}.
 How the tips look on the whole page, or \code{NULL} (the default) to take the page's own bslib variables,
 so a page with a \code{bslib::bs_theme()} follows it, light and dark, with nothing more. One of:
 \itemize{
@@ -23,7 +23,7 @@ list is not taken: give \code{tip_theme()} the roles, or \code{tip_style(theme =
 variables such as \code{list("--hovercraft-tip-bg" = "#1b3a6b")}. A string that holds \code{:} or \verb{;} is not a style: it
 looks like CSS, and \code{style} takes no CSS.}
 
-\item{max_pins}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} How many pinned tips the app keeps open, a whole number
+\item{max_pins}{How many pinned tips the app keeps open, a whole number
 from 1 to 10; the default, \code{1}, is one at a time. At the limit the oldest pin closes when a new one opens.
 Give it once, in the app's UI: a second \code{use_hovercraft()} with another number is seen by the page, which
 warns in the browser's console and keeps the first (a call that leaves \code{max_pins} out says nothing, so give it
@@ -79,8 +79,7 @@ nothing else, or the page can use classes and a style sheet instead.
 }
 }
 \description{
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} for the page's \code{style} given as a preset name; \code{max_pins}, \code{keys} and \code{labels} are
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}.
+\code{keys} and \code{labels} are \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}.
 The engine's script and CSS, ready to add to a page. \code{\link[=tip_on]{tip_on()}} and \code{\link[=tip_define]{tip_define()}} attach it for you; use this when
 you build the page's head yourself, or to give the page a look. The dependency is versioned with the engine, not
 with this package. The engine reads Bootstrap's colours where the page has them (bslib), and plain colours otherwise.
