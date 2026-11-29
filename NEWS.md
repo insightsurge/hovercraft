@@ -1,5 +1,7 @@
 # hovercraft 0.0.90
 
+* Escape in a field of a pinned tip, or with a list open there (a `selectize`, a date picker, a `pickerInput()`), is the
+  field's: it closes the list and the tip stays. A second Escape closes the tip (#235).
 * hovercraft has a hex logo and a favicon (#218).
 * `tip_on()` puts a tip on an HTML tag: plain text, or a named template filled from a record.
 * `tip_define()` and `tip_template()` build and name templates, with `tip_title()`, `tip_text()`, `tip_badge()`,
