@@ -67,7 +67,6 @@ tip_output_park_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-
 
 #' A live Shiny output inside a tip template
 #'
-#' `r lifecycle::badge("experimental")`
 #' Puts any Shiny output — a plot, a `DT` or `reactable` table, a `gt` table, a chart or `uiOutput()` — inside a
 #' [tip_template()]. Give `output` as the Shiny output id (with `ns()` inside a module, such as `ns("detail_plot")`),
 #' or as the output tag itself (such as `shiny::plotOutput(ns("detail_plot"))` or one wrapped in a loader like

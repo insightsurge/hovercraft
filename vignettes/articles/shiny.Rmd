@@ -173,6 +173,6 @@ tip_on(htmltools::tags$tr(htmltools::tags$td("ADSL"), tabindex = "0"), template 
 - Tips on the rows of a `DT` or `reactable` table also pin and send events: see [Tips on tables](tables.html).
 - The look of all of these is set in [Themes and looks](themes.html).
 
-`tip_on(pin = TRUE)` with an `id` is stable. `events`, `when_disabled`, `tip_show()`, `tip_hide()`, `tip_update()`,
-`tip_output()` and `use_hovercraft(max_pins = )` are experimental in 0.1.0 and may change in a later release. Each help page
-says which part is which.
+`tip_on(pin = TRUE)` with an `id`, `tip_show()`, `tip_hide()`, `tip_update()`, `tip_output()` and
+`use_hovercraft(max_pins = )` are stable: arguments may be added later, the current ones do not change. `events` and
+`when_disabled` are experimental in 0.1.0 and may change in a later release. Each help page says which part is which.

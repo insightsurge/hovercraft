@@ -1,5 +1,5 @@
 # The package's help pages, read for what they say about each export and argument: whether it is stable or
-# experimental. test-book.R reads the same table to know every argument the book must show.
+# experimental (unmarked means stable). test-book.R reads the same table to know every argument the book must show.
 
 # The help pages as Rd objects: from the source's man/ when the package is loaded from its source (the installed help
 # may be older), else the installed help.
@@ -11,21 +11,17 @@ book_rd_db <- function() {
 # The pieces of an Rd object with a given tag, such as "\\arguments".
 rd_part <- function(rd, tag) Filter(function(x) identical(attr(x, "Rd_tag"), tag), rd)
 
-# Whether a piece of a help page carries a badge: "stable", "experimental", "mixed" (both, as in "stable as a preset
-# name, experimental as an object") or NA for none.
+# What a piece of a help page says about its lifecycle: "experimental" (it starts with the experimental badge), "mixed"
+# (the badge sits later in the text, as in "A style object is <badge>": only part of it is experimental) or "stable"
+# (no badge: NA, which takes its page's, and a page with none is stable, since only experimental is marked).
 rd_badge <- function(x) {
   text <- paste(unlist(x), collapse = " ")
-  found <- c(
-    stable = grepl("lifecycle-stable", text, fixed = TRUE),
-    experimental = grepl("lifecycle-experimental", text, fixed = TRUE)
-  )
-  if (all(found)) {
-    "mixed"
-  } else if (any(found)) {
-    names(found)[found]
-  } else {
-    NA_character_
+  if (!grepl("lifecycle-experimental", text, fixed = TRUE)) {
+    return(NA_character_)
   }
+  parts <- Filter(function(p) nzchar(trimws(paste(unlist(p), collapse = ""))), x)
+  first <- paste(unlist(parts[[1]]), collapse = " ")
+  if (grepl("lifecycle-experimental", first, fixed = TRUE)) "experimental" else "mixed"
 }
 
 # The name of an \item, split where one item names several arguments ("row, column"); `...` as "...".
@@ -49,7 +45,10 @@ book_rd_args <- function(db = book_rd_db(), exports = getNamespaceExports("hover
     if (!length(aliases)) {
       return(NULL)
     }
-    page_badge <- rd_badge(rd_part(rd, "\\description"))
+    page_badge <- rd_badge(unlist(rd_part(rd, "\\description"), FALSE))
+    if (is.na(page_badge)) {
+      page_badge <- "stable"
+    }
     items <- Filter(function(x) identical(attr(x, "Rd_tag"), "\\item"), unlist(rd_part(rd, "\\arguments"), FALSE))
     item_badge <- list()
     for (item in items) {
@@ -72,7 +71,9 @@ book_rd_args <- function(db = book_rd_db(), exports = getNamespaceExports("hover
           args <- c(args, passed)
         }
         badge <- vapply(args, function(a) item_badge[[a]] %||% NA_character_, "")
-        badge[is.na(badge)] <- page_badge
+        # An argument with no badge takes its page's, unless the page is mixed: then it is stable, since only what is
+        # experimental is marked.
+        badge[is.na(badge)] <- if (identical(page_badge, "mixed")) "stable" else page_badge
         data.frame(
           fn = fn,
           arg = c(NA_character_, args),

@@ -103,8 +103,7 @@ tip_reset <- function() {
 
 #' The tip engine as an HTML dependency
 #'
-#' `r lifecycle::badge("stable")` for the page's `style` given as a preset name; `max_pins`, `keys` and `labels` are
-#' `r lifecycle::badge("experimental")`.
+#' `keys` and `labels` are `r lifecycle::badge("experimental")`.
 #' The engine's script and CSS, ready to add to a page. [tip_on()] and [tip_define()] attach it for you; use this when
 #' you build the page's head yourself, or to give the page a look. The dependency is versioned with the engine, not
 #' with this package. The engine reads Bootstrap's colours where the page has them (bslib), and plain colours otherwise.
@@ -112,7 +111,7 @@ tip_reset <- function() {
 #' public on the page" of the
 #' [README](https://github.com/insightsurge/hovercraft#what-is-public-on-the-page).
 #'
-#' @param style `r lifecycle::badge("stable")` as a preset name, `r lifecycle::badge("experimental")` as a style object.
+#' @param style A style object is `r lifecycle::badge("experimental")`.
 #'   How the tips look on the whole page, or `NULL` (the default) to take the page's own bslib variables,
 #'   so a page with a `bslib::bs_theme()` follows it, light and dark, with nothing more. One of:
 #'   * a preset name from [tip_presets()], such as `"sober"`;
@@ -126,7 +125,7 @@ tip_reset <- function() {
 #'   variables such as `list("--hovercraft-tip-bg" = "#1b3a6b")`. A string that holds `:` or `;` is not a style: it
 #'   looks like CSS, and `style` takes no CSS.
 #'
-#' @param max_pins `r lifecycle::badge("experimental")` How many pinned tips the app keeps open, a whole number
+#' @param max_pins How many pinned tips the app keeps open, a whole number
 #'   from 1 to 10; the default, `1`, is one at a time. At the limit the oldest pin closes when a new one opens.
 #'   Give it once, in the app's UI: a second `use_hovercraft()` with another number is seen by the page, which
 #'   warns in the browser's console and keeps the first (a call that leaves `max_pins` out says nothing, so give it
