@@ -18,9 +18,9 @@
 #'   table's. A cell or header cell with no placement of its own follows the table's, not its row's.
 #' @param style How this target's tips look, or `NULL` to take the table's: whatever `style` takes in [tip_on()] (a
 #'   preset name, a [tip_style()], a [tip_theme()] or a [bslib::bs_theme()]). A row's own style also reaches the cells
-#'   in that row that have none of their own, because the tip engine reads the nearest tagged element. A list of CSS
-#'   variables (`tip_style(theme = list("--x" = ...))`) is for the whole page, so a spec refuses it with an error: give
-#'   it to [use_hovercraft()], or use the roles of [tip_theme()].
+#'   in that row that have none of their own, because the hovercraft tip engine reads the nearest tagged element. A list
+#'   of CSS variables (`tip_style(theme = list("--x" = ...))`) is for the whole page, so a spec refuses it with an
+#'   error: give it to [use_hovercraft()], or use the roles of [tip_theme()].
 #' @param to `r lifecycle::badge("experimental")` Where this target's pinned tip is drawn: `NULL` or `"float"` (the
 #'   default) for a tip that floats beside the row, or `"in_place"` for a panel under the row that holds what any
 #'   pinned tip holds (its blocks, the long form, a [tip_output()]). The hover tip still floats at `placement`. In place

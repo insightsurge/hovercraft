@@ -236,7 +236,7 @@ book_page <- function(query) {
         htmltools::p(
           class = "colophon",
           "Set in Charter and Avenir Next where your system has them, with a monospace for code. Tips drawn by the",
-          "tip engine that ships with hovercraft. Figures are made-up data."
+          "hovercraft tip engine. Figures are made-up data."
         )
       )
     )

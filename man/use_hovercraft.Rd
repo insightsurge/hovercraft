@@ -2,7 +2,7 @@
 % Please edit documentation in R/engine.R
 \name{use_hovercraft}
 \alias{use_hovercraft}
-\title{The tip engine as an HTML dependency}
+\title{The hovercraft tip engine as an HTML dependency}
 \usage{
 use_hovercraft(style = NULL, max_pins = 1, keys = TRUE, labels = NULL)
 }

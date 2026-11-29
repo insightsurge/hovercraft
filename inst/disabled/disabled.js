@@ -1,4 +1,4 @@
-// hovercraft's own layer for tip_on(when_disabled = ), on top of the tip engine; it never changes the engine. R puts the
+// hovercraft's own layer for tip_on(when_disabled = ), on top of the hovercraft tip engine; it never changes the engine. R puts the
 // control in a wrapper that holds the reason in its own attribute. While the control is disabled, this file copies the
 // reason into the engine's reason attribute (the engine then shows "Not available: ...", and describes the wrapper) and
 // gives it the control's tip id and events (so tip_show() and the hint input name the control), and makes the wrapper a

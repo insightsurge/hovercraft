@@ -44,11 +44,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Harsh Verma \email{analyticswithharsh@gmail.com} (Copyright holder of the package and of the bundled tip engine) [copyright holder]
+\strong{Maintainer}: Harsh Verma \email{analyticswithharsh@gmail.com} (Copyright holder of the package and of the bundled hovercraft tip engine) [copyright holder]
 
 Authors:
 \itemize{
-  \item Harsh Verma \email{analyticswithharsh@gmail.com} (Copyright holder of the package and of the bundled tip engine) [copyright holder]
+  \item Harsh Verma \email{analyticswithharsh@gmail.com} (Copyright holder of the package and of the bundled hovercraft tip engine) [copyright holder]
 }
 
 }

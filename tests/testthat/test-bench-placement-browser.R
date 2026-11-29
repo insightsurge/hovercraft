@@ -100,7 +100,7 @@ describe("the bench's placement scenarios", {
     expect_identical(tips$side[tips$pinned] == "sheet", FALSE)
 
     # Two pins open when the window narrows below 600 px, with one item below the fold (#164): the page keeps answering,
-    # one sheet stays and the older pin closes. (With 0.59.0 of the tip engine this froze the page for good.)
+    # one sheet stays and the older pin closes. (The hovercraft tip engine 0.59.0 froze the page here.)
     expect_true(bench_close_tips(page))
     page$resize(1280, 800)
     bench_scroll_to(page, "#place-resize")

@@ -1,5 +1,5 @@
 /* hovercraft's tip_on(when_disabled = ): the wrapper around a control, and the lock before the reason. This is
-   hovercraft's own layer, on top of the tip engine; it never changes the engine. The class names are spelt as R writes
+   hovercraft's own layer, on top of the hovercraft tip engine; it never changes the engine. The class names are spelt as R writes
    them (hovercraft-when-disabled) and as the engine draws the reason line (hc-tip-reason); test-disabled.R holds both. */
 
 /* The wrapper takes the control's size and place: inline, so buttons stay in a row, and a block when the control asked

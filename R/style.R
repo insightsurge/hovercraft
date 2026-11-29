@@ -208,15 +208,17 @@ tip_style_over <- function(near, far) {
 #' @section Size and motion:
 #' `motion` is how a tip enters: `"fade"`, `"slide"` (it moves four pixels from its side while it fades) or `"none"`.
 #' `gap` is the space between the tag and the tip, `max_width` the widest a hint grows, and `pin_width` the widest a
-#' pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the tip engine's page
-#' contract, so a value outside one stops with an error that names it. A tip is also kept inside the window.
+#' pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
+#' engine's page contract, so a value outside one stops with an error that names it. A tip is also kept inside the
+#' window.
 #'
 #' They are written the way a theme is, on the page or on one tag, and a value set nearer the tip wins, one value at a
 #' time: a tag that sets only `gap` keeps the page's `motion`. They apply with a preset or without one.
-#' A reader's reduced-motion setting always wins over `"fade"` and `"slide"`; the tip engine does this, and nothing here
-#' switches it off.
+#' A reader's reduced-motion setting always wins over `"fade"` and `"slide"`; the hovercraft tip engine does this, and
+#' nothing here switches it off.
 #'
-#' There is no `delay` argument: the tip engine reads the delay before a hint shows only from the file of a preset.
+#' There is no `delay` argument: the hovercraft tip engine reads the delay before a hint shows only from the file of a
+#' preset.
 #'
 #' @section Themes on one tag:
 #' A theme given to a tag sets the roles `bg`, `text`, `border`, `code_bg`, `radius`, `shadow` and `font`. CSS variables
@@ -284,8 +286,8 @@ tip_style <- function(
 
 #' The presets
 #'
-#' Lists the presets the tip engine ships, to give as `style =` to [tip_on()] and [use_hovercraft()], or as the first
-#' argument of [tip_style()]. The name of a preset is stable; its values may be tuned between releases.
+#' Lists the presets the hovercraft tip engine ships, to give as `style =` to [tip_on()] and [use_hovercraft()], or as
+#' the first argument of [tip_style()]. The name of a preset is stable; its values may be tuned between releases.
 #'
 #' @returns A data frame with one row for each preset and the columns `name`, `label` (a person's name for it) and
 #'   `about` (one sentence on what it is for).

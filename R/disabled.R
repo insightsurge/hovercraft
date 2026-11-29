@@ -1,11 +1,11 @@
 # tip_on(when_disabled = ): the reason a control is switched off, shown only while it is. This is hovercraft's own
-# layer on top of the tip engine, and it never edits the engine. A control that is natively disabled is skipped by the
-# keyboard and, with Bootstrap's `pointer-events: none` on a disabled button, by the pointer, so the engine cannot reach
-# it. The control is therefore put in a small wrapper that the pointer and the keyboard do reach. R writes the wrapper
-# with the reason in its own attribute. While the control is disabled, inst/disabled/disabled.js copies the reason into
-# the engine's reason attribute, makes the wrapper a tab stop and gives it the control's tip id and events; it takes all
-# of that away when the control is enabled again. The engine keeps saying "Not available" for as long as its reason
-# attribute stays, and blocks the clicks of an enabled control, so it must go.
+# layer on top of the hovercraft tip engine, and it never edits the engine. A control that is natively disabled is
+# skipped by the keyboard and, with Bootstrap's `pointer-events: none` on a disabled button, by the pointer, so the
+# engine cannot reach it. The control is therefore put in a small wrapper that the pointer and the keyboard do reach. R
+# writes the wrapper with the reason in its own attribute. While the control is disabled, inst/disabled/disabled.js
+# copies the reason into the engine's reason attribute, makes the wrapper a tab stop and gives it the control's tip id
+# and events; it takes all of that away when the control is enabled again. The engine keeps saying "Not available" for
+# as long as its reason attribute stays, and blocks the clicks of an enabled control, so it must go.
 
 # The wrapper's class and the attribute that holds the reason, named after the engine's own prefix like the marker's.
 # inst/disabled/disabled.css spells the same class; test-disabled.R holds the two to each other.

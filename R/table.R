@@ -1,10 +1,10 @@
 # tip_table(): tips on the rows, cells and header cells of a DT or reactable table (an experimental spike, built on
-# top of the tip engine). R reads the table's own data to check the tips, and the layer in inst/table/table.js writes
-# each row's record and the tip's template name onto the row (or cell) as the engine's attributes, and defines the
-# template. Both widgets draw their rows in the browser, so the attributes are written there: DT through callbacks in
-# its options, reactable through a class on each row. The record is read from the row's own data in the browser, so no
-# data is added to the table and a table that is given new data keeps tips that follow it. The layer uses only the
-# engine's public attributes and `Hovercraft.define()`.
+# top of the hovercraft tip engine). R reads the table's own data to check the tips, and the layer in
+# inst/table/table.js writes each row's record and the tip's template name onto the row (or cell) as the engine's
+# attributes, and defines the template. Both widgets draw their rows in the browser, so the attributes are written
+# there: DT through callbacks in its options, reactable through a class on each row. The record is read from the row's
+# own data in the browser, so no data is added to the table and a table that is given new data keeps tips that follow
+# it. The layer uses only the engine's public attributes and `Hovercraft.define()`.
 
 # JavaScript as DT and reactable read it: `JS()` of htmlwidgets (which both re-export) is this class on a string.
 tip_js <- function(code) structure(code, class = "JS_EVAL")
@@ -875,8 +875,8 @@ tip_table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 #' Put tips on the rows, cells and headers of a table
 #'
 #' `r lifecycle::badge("experimental")`
-#' Built on top of the tip engine, and experimental: the API may change in upcoming releases. Gives the rows of a
-#' table made by `DT::datatable()` or `reactable::reactable()` a tip drawn from the row's own values, and
+#' Built on top of the hovercraft tip engine, and experimental: the API may change in upcoming releases. Gives the rows
+#' of a table made by `DT::datatable()` or `reactable::reactable()` a tip drawn from the row's own values, and
 #' optionally a tip of their own to chosen cells and header cells. The tips follow the data row, so sorting, filtering
 #' and paging need no code of yours: each row is its own record, whatever place it has on the screen.
 #'
@@ -917,8 +917,8 @@ tip_table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 #' leaves the page (a filter or another page in `DT`, another page in `reactable`), when `reactable` shows another row
 #' in the row's place, when the table goes, and when a click lands elsewhere. The input then says why: `DT` closes a
 #' pin of a row that left the page itself (`reason` `"gone"`, `by` `"data"`); `reactable` keeps its row nodes and gives
-#' them other rows, so the layer closes the pin through the tip engine's host command (`reason` `"host"`, `by`
-#' `"host"`, `via` `"command"`). A server that acts on `by == "data"` sees the two widgets differently.
+#' them other rows, so the layer closes the pin through the hovercraft tip engine's host command (`reason` `"host"`,
+#' `by` `"host"`, `via` `"command"`). A server that acts on `by == "data"` sees the two widgets differently.
 #'
 #' @section Shiny inputs:
 #' `tip_spec(events = )` on `rows` turns on inputs that belong to the table, one per event and not one per row, named
@@ -1020,7 +1020,7 @@ tip_table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 #' @param style How every tip in the table looks, or `NULL` (the default) to take the page's: whatever `style` takes in
 #'   [tip_on()] (a preset name, a [tip_style()], a [tip_theme()] or a [bslib::bs_theme()]). A [tip_spec()] with its own
 #'   `style` beats it for that target. A row's own style also reaches the cells in that row that have none of their
-#'   own, because the tip engine reads the nearest tagged element. A list of CSS variables
+#'   own, because the hovercraft tip engine reads the nearest tagged element. A list of CSS variables
 #'   (`tip_style(theme = list("--x" = ...))`) is for the whole page, so a table refuses it with an error: give it to
 #'   [use_hovercraft()], or use the roles of [tip_theme()].
 #' @param placement Where the tips show: `"auto"`, `"top"`, `"bottom"`, `"left"` or `"right"`, or `NULL` for the page's

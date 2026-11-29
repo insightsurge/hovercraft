@@ -131,7 +131,7 @@ The wrapper takes the control's place in a layout: a width, a share of a flex ro
 the cells of a \code{d-grid} keep their width. Not covered: a control that is a direct child of a \code{btn-group},
 \code{btn-group-vertical} or \code{input-group}, since the wrapper then comes between the control and the joined borders;
 put the tip on the group instead, and do not give a control in a group a reason. A proposed fix is a reason
-that needs no wrapper, which asks the tip engine for a keyboard stop of its own.}
+that needs no wrapper, which asks the hovercraft tip engine for a keyboard stop of its own.}
 
 \item{more}{A \code{\link[=tip_more]{tip_more()}} is \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}.
 Extra content for the long form of the tip, or \code{NULL} (the default)

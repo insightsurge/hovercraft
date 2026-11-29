@@ -143,9 +143,9 @@ Each help page says which part is which.
 
 ## What is public on the page
 
-hovercraft puts the tip engine and a few helper scripts on a page. Your own CSS and JavaScript may rely on:
+hovercraft puts the hovercraft tip engine and a few helper scripts on a page. Your own CSS and JavaScript may rely on:
 
-- the `Hovercraft` global of the tip engine;
+- the `Hovercraft` global of the hovercraft tip engine;
 - the events it sends: `hovercraft:tip`, `hovercraft:hint` and `hovercraft:copy`;
 - the `data-hovercraft-tip*` attributes;
 - the `hc-*` classes of the tip, and the `--hovercraft-tip-*` CSS variables that `tip_style(theme = )` sets.
@@ -162,6 +162,6 @@ problem, see the [security policy](https://github.com/insightsurge/hovercraft/bl
 
 ## Licence
 
-MIT. See [LICENSE.md](LICENSE.md). The bundled tip engine is covered by the same licence.
+MIT. See [LICENSE.md](LICENSE.md). The bundled hovercraft tip engine is covered by the same licence.
 
 Set up with [launchR](https://launch-r.web.app).

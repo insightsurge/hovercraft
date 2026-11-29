@@ -1,5 +1,5 @@
 /* hovercraft's pins: the strip of buttons over a hint's top-right corner, and the room kept for it. This is hovercraft's
-   own layer, on top of the tip engine; it never changes the engine. The class names are spelt as inst/pin/pin.js writes
+   own layer, on top of the hovercraft tip engine; it never changes the engine. The class names are spelt as inst/pin/pin.js writes
    them (hovercraft-pin-strip) and the hint box is the engine's own (hc-tip); test-pin.R holds both. */
 
 /* The strip sits in the hint's corner, as part of its box: the hint's own words and colour. */

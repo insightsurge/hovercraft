@@ -1,4 +1,4 @@
-// hovercraft's own layer for the long form of a tip, on top of the tip engine; it never changes the engine. A tip made
+// hovercraft's own layer for the long form of a tip, on top of the hovercraft tip engine; it never changes the engine. A tip made
 // with `tip_more()` (the default, `on = "button"`) holds its long form in attributes of its own; this file draws a
 // "More" / "Less" control over the bottom of the tip (a button in the end corner, or with `as = "link"` a text link at
 // the start), and gives the keyboard the M key. Opening the long form

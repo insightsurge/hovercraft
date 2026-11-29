@@ -1,4 +1,4 @@
-// hovercraft's start script, on top of the tip engine; it never changes the engine. It attaches the engine to the page,
+// hovercraft's start script, on top of the hovercraft tip engine; it never changes the engine. It attaches the engine to the page,
 // starts the Shiny layer and runs the operations the page carries as data: defining a template, parking an output, setting
 // the page's preset. Nothing here is inline: R gives the names in a <meta name="hovercraft-config">, and the operations in
 // <meta name="hovercraft-ops"> or <script type="application/json" data-hovercraft-ops>, which a browser does not run, so a

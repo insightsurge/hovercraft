@@ -1,4 +1,4 @@
-/* hovercraft markers: a visible cue on a tipped tag. This is hovercraft's own layer, on top of the tip engine, and it
+/* hovercraft markers: a visible cue on a tipped tag. This is hovercraft's own layer, on top of the hovercraft tip engine, and it
    never changes the engine. It reads only the engine's public attributes (the preset and the pin) and the attributes
    R writes (data-hovercraft-marker and its parts). Every marker is drawn in the tag's own text colour, so it keeps the
    text's contrast in light and dark. While a marked tag's tip is open the tag is highlighted, from the engine's open

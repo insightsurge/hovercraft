@@ -37,7 +37,7 @@ or a \code{\link[=tip_template]{tip_template()}} with no placeholders.}
 \item{style}{How every tip in the table looks, or \code{NULL} (the default) to take the page's: whatever \code{style} takes in
 \code{\link[=tip_on]{tip_on()}} (a preset name, a \code{\link[=tip_style]{tip_style()}}, a \code{\link[=tip_theme]{tip_theme()}} or a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}). A \code{\link[=tip_spec]{tip_spec()}} with its own
 \code{style} beats it for that target. A row's own style also reaches the cells in that row that have none of their
-own, because the tip engine reads the nearest tagged element. A list of CSS variables
+own, because the hovercraft tip engine reads the nearest tagged element. A list of CSS variables
 (\code{tip_style(theme = list("--x" = ...))}) is for the whole page, so a table refuses it with an error: give it to
 \code{\link[=use_hovercraft]{use_hovercraft()}}, or use the roles of \code{\link[=tip_theme]{tip_theme()}}.}
 
@@ -76,8 +76,8 @@ The widget, with the tips added.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-Built on top of the tip engine, and experimental: the API may change in upcoming releases. Gives the rows of a
-table made by \code{DT::datatable()} or \code{reactable::reactable()} a tip drawn from the row's own values, and
+Built on top of the hovercraft tip engine, and experimental: the API may change in upcoming releases. Gives the rows
+of a table made by \code{DT::datatable()} or \code{reactable::reactable()} a tip drawn from the row's own values, and
 optionally a tip of their own to chosen cells and header cells. The tips follow the data row, so sorting, filtering
 and paging need no code of yours: each row is its own record, whatever place it has on the screen.
 }
@@ -119,8 +119,8 @@ each row that can pin announces as \code{aria-keyshortcuts}. A pin follows its r
 leaves the page (a filter or another page in \code{DT}, another page in \code{reactable}), when \code{reactable} shows another row
 in the row's place, when the table goes, and when a click lands elsewhere. The input then says why: \code{DT} closes a
 pin of a row that left the page itself (\code{reason} \code{"gone"}, \code{by} \code{"data"}); \code{reactable} keeps its row nodes and gives
-them other rows, so the layer closes the pin through the tip engine's host command (\code{reason} \code{"host"}, \code{by}
-\code{"host"}, \code{via} \code{"command"}). A server that acts on \code{by == "data"} sees the two widgets differently.
+them other rows, so the layer closes the pin through the hovercraft tip engine's host command (\code{reason} \code{"host"},
+\code{by} \code{"host"}, \code{via} \code{"command"}). A server that acts on \code{by == "data"} sees the two widgets differently.
 }
 \section{Shiny inputs}{
 

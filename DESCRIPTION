@@ -6,7 +6,7 @@ Authors@R:
       "Harsh", "Verma",
       email = "analyticswithharsh@gmail.com",
       role = c("aut", "cre", "cph"),
-      comment = "Copyright holder of the package and of the bundled tip engine"
+      comment = "Copyright holder of the package and of the bundled hovercraft tip engine"
     )
 Description: Puts a tooltip on any HTML tag in a 'shiny' app or a 'Quarto' page, and goes
     well beyond plain text. Tips are templates filled in from a record, such as
