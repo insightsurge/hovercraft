@@ -937,11 +937,11 @@ tip_table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 #'
 #' It follows the pin: `DT` moves the panel with its row when the table sorts, and puts it back after every draw, in
 #' server mode too; a filter or another page that takes the row off the page closes it (`reason` `"gone"`).
-#' `DT::replaceData()` keeps it on the same row number. `reactable` closes it when it shows other rows in the row's
-#' node (`reason` `"host"`), as for a floating pin, and keeps it when it is given new data with
-#' `updateReactable(data = )`. A server-mode `DT` drawn again by `renderDT()` closes it, as it does a floating pin. A
-#' panel counts in `use_hovercraft(max_pins = )` and `tip_table(max_pins = )` like any pin: the oldest closes (`reason`
-#' `"replaced"`) and its panel goes with it.
+#' `DT::replaceData()` keeps it on the same row number, with its long form still open if it was. `reactable` closes it
+#' when it shows other rows in the row's node (`reason` `"host"`), as for a floating pin, and keeps it when it is given
+#' new data with `updateReactable(data = )`. A server-mode `DT` drawn again by `renderDT()` closes it, as it does a
+#' floating pin. A panel counts in `use_hovercraft(max_pins = )` and `tip_table(max_pins = )` like any pin: the oldest
+#' closes (`reason` `"replaced"`) and its panel goes with it.
 #'
 #' A click away does not close a panel: it closes by its close button, `Escape`, the pin limit, or its row going. The
 #' pin key on a row whose panel is open does nothing. `Escape` on a row that has no pin of its own closes the newest
