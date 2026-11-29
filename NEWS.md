@@ -2,6 +2,11 @@
 
 * `tip_output()`'s help page says what to know about forms, widgets and charts in a tip: pin a tip that holds a form,
   keep a widget's list inside a floating pin, and set an input's value in its render (#236).
+* `tip_output()`: a "Loading…" label no longer stays under an output that has drawn: when a `keep_alive = FALSE` tip
+  opens again, and in a `tip_table()` row card whose output was computed before the card opened (a `DT` table, or a
+  `req()` that stops it). A `renderUI()` whose widgets take a moment to load no longer shows "Nothing to show." under
+  them (#233).
+* `tip_output()`: a `validate()` message shows alone in the tip, no longer with "Nothing to show." under it (#234).
 * `tip_table()`: a `selectize` list in a `DT` row card shown in place (`to = "in_place"`) takes a pick from the mouse
   again; `DT`'s own row selection and `cell_clicked` still ignore the card (#231).
 * `tip_table()`: a pinned `DT` row tip keeps its long form open when `DT::replaceData()` or a redraw builds its row
