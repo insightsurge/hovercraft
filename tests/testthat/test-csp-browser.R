@@ -15,13 +15,14 @@ watch <- paste(
 violations <- function(page) jsonlite::fromJSON(page$evaluate("JSON.stringify(window.violations ?? [])"))
 
 # Serves a page built by `build()` (a function that returns the page's tags, run in the server process) from a folder
-# with the policy as a header, and gives back the URL.
+# with the policy as a header, and gives back the URL. As `start_app()` does, the server picks its own port, tries
+# another when that one was taken, and prints the address it listens on, so the test reads only its own server; one that
+# does not start fails here with its error output.
 serve_page <- function(build, policy = csp, env = parent.frame()) {
   path <- find.package("hovercraft")
-  port <- httpuv::randomPort()
   site <- withr::local_tempdir(.local_envir = env)
   app <- callr::r_bg(
-    function(port, path, site, build, csp) {
+    function(path, site, build, csp) {
       if (dir.exists(file.path(path, "inst"))) {
         pkgload::load_all(path, quiet = TRUE)
       } else {
@@ -32,27 +33,33 @@ serve_page <- function(build, policy = csp, env = parent.frame()) {
         file.path(site, "extra.css")
       )
       htmltools::save_html(build(), file.path(site, "index.html"), background = NULL, libdir = "lib")
-      server <- httpuv::startServer(
-        "127.0.0.1",
-        port,
-        list(
-          staticPaths = list(
-            "/" = httpuv::staticPath(site, indexhtml = TRUE, headers = list("Content-Security-Policy" = csp))
-          )
-        )
-      )
+      paths <- list("/" = httpuv::staticPath(site, indexhtml = TRUE, headers = list("Content-Security-Policy" = csp)))
+      for (attempt in 1:5) {
+        port <- httpuv::randomPort()
+        server <- tryCatch(httpuv::startServer("127.0.0.1", port, list(staticPaths = paths)), error = function(e) NULL)
+        if (!is.null(server)) {
+          break
+        }
+      }
+      if (is.null(server)) {
+        stop("The page server found no free port in 5 tries.")
+      }
       on.exit(server$stop())
+      message("Listening on http://127.0.0.1:", port)
       while (TRUE) {
         httpuv::service(100)
       }
     },
-    args = list(port = port, path = path, site = site, build = build, csp = policy),
+    args = list(path = path, site = site, build = build, csp = policy),
     supervise = TRUE
   )
   withr::defer(app$kill(), envir = env)
-  url <- paste0("http://127.0.0.1:", port, "/")
-  up <- wait_for_app(app, url)
-  list(url = url, up = up, error = function() paste(app$read_error(), collapse = "\n"))
+  output <- app_output(app)
+  url <- wait_listening(app, output)
+  if (is.null(url) || !wait_for_app(app, url)) {
+    cli::cli_abort(c("The page server did not start.", output$report()))
+  }
+  list(url = paste0(url, "/"), up = TRUE, error = function() paste(output$lines(), collapse = "\n"))
 }
 
 describe("a page under a strict Content-Security-Policy", {
