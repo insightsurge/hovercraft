@@ -305,7 +305,15 @@ describe("hovercraft book in a browser", {
     js("location.search = '?section=table_pins'")
     expect_true(page$wait_until("location.search === '?section=table_pins'", 10))
     expect_true(page$wait_until("!!window.Shiny?.shinyapp?.isConnected()", 30))
-    Sys.sleep(3)
+    # The figures above the section land one by one; the book keeps the section aligned until the reader moves. Wait
+    # for the page to land there and go quiet, not for a fixed time.
+    landed <- paste(
+      "Math.abs(document.getElementById('table_pins').getBoundingClientRect().top) < 60 &&",
+      "document.querySelector('#toc a[aria-current=\"true\"]')?.dataset.plate === 'table_pins'"
+    )
+    expect_true(page$wait_until(landed))
+    page$settle()
+    expect_true(page$wait_until(landed))
     expect_lt(abs(js("document.getElementById('table_pins').getBoundingClientRect().top")), 60)
     expect_identical(js("document.querySelector('#toc a[aria-current=\"true\"]').dataset.plate"), "table_pins")
   })
