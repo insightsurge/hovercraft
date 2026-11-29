@@ -474,7 +474,8 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   `NULL`) and `reason` (why it closed, `NULL` on `"shown"`: `"leave"`, `"blur"`, `"escape"`, `"outside"`,
 #'   `"pinned"` when the hint became a pin, `"replaced"`, `"gone"` or `"host"`). `"pin"` sends `input$<id>_pin` each
 #'   time the tip is pinned, closed or drawn again while pinned: `state` (`"pinned"`, `"closed"` or `"updated"`),
-#'   `text`, `by` (`"reader"`, `"host"` or `"data"`), `via` (`"click"`, `"key"`, `"command"`, or `NULL`) and `reason`
+#'   `text`, `by` (`"reader"`, `"host"` or `"data"`), `via` (`"click"`, `"key"`, `"command"` (also for a tip that
+#'   pinned itself when the pointer rested in its output, see `pin`), or `NULL`) and `reason`
 #'   (why it closed: `"select"`, `"escape"`, `"button"`, `"outside"`, `"replaced"`, `"gone"`, `"below"` when a layer
 #'   around it closed, `"host"` or `"redraw"` when it was drawn again with other host slots (`by` is `"data"`); `NULL`
 #'   on `"pinned"`). A `"state"` of `"updated"` is not a pin: an app that tests only for `"closed"` should check it.
@@ -557,6 +558,13 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   there is no switch for one reader. A screen reader that is in browse mode may take the letter for its own
 #'   navigation, so check the key with the screen reader you support. `Escape` closes a pinned tip. Pointer, keyboard
 #'   and tap are tested in Chrome only.
+#'
+#'   A tip that holds a Shiny output ([tip_output()]) is there to be used, and a click in a tip that is not pinned
+#'   closes it. So with `pin = TRUE` such a tip pins by itself once the pointer has rested in it for a quarter of a
+#'   second, and the click that follows lands in a pinned tip; `input$<id>_pin` says `by = "reader"` and
+#'   `via = "command"`. It does not pin on a touch, while another tip is pinned, or for a table row that opens in
+#'   place. A tip that holds an output with `pin = NULL` warns once: give it `pin = TRUE`, or `pin = FALSE` if the
+#'   output is only to look at.
 #'
 #' @param labels `r lifecycle::badge("experimental")` The words the tip shows itself, such as "Copy", "Close", "More"
 #'   and the pin button's name, for this tag's tip and every tip inside the tag, or `NULL` (the default) to take the
@@ -726,6 +734,18 @@ tip_on <- function(
   more_given <- tip_more_unpack(more)
   more_info <- tip_parse_more(more_given$content, rlang::current_env())
   more_on <- if (!is.null(more_info)) more_given$on
+  more_given$pin <- tip_more_pin_auto(
+    more_given$pin,
+    more_on,
+    has_output = !is.null(more_info$template) && length(tip_output_ids(list(more_info$template))) > 0L,
+    can_pin = !is.null(pin_value)
+  )
+  named_outputs <- if (is.character(template)) tip_known()[[template]]$outputs
+  tip_warn_output_no_pin(
+    unique(c(tip_output_ids(list(inline$template, more_info$template)), named_outputs)),
+    pin,
+    "Give {.fn tip_on} {.code pin = TRUE} and an {.arg id}: the tip then pins once the pointer rests in it."
+  )
   if (identical(more_on, "click")) {
     tip_check_more_click(tag)
     if (identical(pin_value, "true")) {

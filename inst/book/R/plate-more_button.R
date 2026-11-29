@@ -95,7 +95,8 @@ plate_more_button_ui <- function() {
       htmltools::tags$code("where"),
       ") and whether it pins the tip as well (",
       htmltools::tags$code("pin"),
-      "). It needs no pin and no id of its own; the figure has them so that pinning can be tried."
+      "). It needs no pin and no id of its own; the figure has them so that pinning can be tried. A long form that",
+      "holds a Shiny output (a chart, a table, inputs) pins by itself, since a click in a hint closes it."
     ),
     caption = "One figure from a support desk. Its long form is the same whatever the control looks like.",
     steps = more_button_steps(),

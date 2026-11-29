@@ -85,7 +85,8 @@ or \code{"data"} when the tag left the page), \code{via} (\code{"pointer"}, \cod
 \code{NULL}) and \code{reason} (why it closed, \code{NULL} on \code{"shown"}: \code{"leave"}, \code{"blur"}, \code{"escape"}, \code{"outside"},
 \code{"pinned"} when the hint became a pin, \code{"replaced"}, \code{"gone"} or \code{"host"}). \code{"pin"} sends \verb{input$<id>_pin} each
 time the tip is pinned, closed or drawn again while pinned: \code{state} (\code{"pinned"}, \code{"closed"} or \code{"updated"}),
-\code{text}, \code{by} (\code{"reader"}, \code{"host"} or \code{"data"}), \code{via} (\code{"click"}, \code{"key"}, \code{"command"}, or \code{NULL}) and \code{reason}
+\code{text}, \code{by} (\code{"reader"}, \code{"host"} or \code{"data"}), \code{via} (\code{"click"}, \code{"key"}, \code{"command"} (also for a tip that
+pinned itself when the pointer rested in its output, see \code{pin}), or \code{NULL}) and \code{reason}
 (why it closed: \code{"select"}, \code{"escape"}, \code{"button"}, \code{"outside"}, \code{"replaced"}, \code{"gone"}, \code{"below"} when a layer
 around it closed, \code{"host"} or \code{"redraw"} when it was drawn again with other host slots (\code{by} is \code{"data"}); \code{NULL}
 on \code{"pinned"}). A \code{"state"} of \code{"updated"} is not a pin: an app that tests only for \code{"closed"} should check it.
@@ -167,7 +168,14 @@ holds the focus keeps the key. A tip that a tap or \code{tip_show()} opened does
 The key works from a hover, so a page switches it off for every reader with \code{use_hovercraft(keys = FALSE)};
 there is no switch for one reader. A screen reader that is in browse mode may take the letter for its own
 navigation, so check the key with the screen reader you support. \code{Escape} closes a pinned tip. Pointer, keyboard
-and tap are tested in Chrome only.}
+and tap are tested in Chrome only.
+
+A tip that holds a Shiny output (\code{\link[=tip_output]{tip_output()}}) is there to be used, and a click in a tip that is not pinned
+closes it. So with \code{pin = TRUE} such a tip pins by itself once the pointer has rested in it for a quarter of a
+second, and the click that follows lands in a pinned tip; \verb{input$<id>_pin} says \code{by = "reader"} and
+\code{via = "command"}. It does not pin on a touch, while another tip is pinned, or for a table row that opens in
+place. A tip that holds an output with \code{pin = NULL} warns once: give it \code{pin = TRUE}, or \code{pin = FALSE} if the
+output is only to look at.}
 
 \item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} The words the tip shows itself, such as "Copy", "Close", "More"
 and the pin button's name, for this tag's tip and every tip inside the tag, or \code{NULL} (the default) to take the

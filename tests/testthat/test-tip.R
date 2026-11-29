@@ -696,7 +696,9 @@ describe("tip_more()", {
 
   it("takes a click as a moment, and `pin` only with the button", {
     expect_identical(tip_more("Long", on = "click")$on, "click")
-    expect_false(tip_more("Long")$pin)
+    # `NULL`, the default, is decided per tip: see "tip_more(pin = NULL)" in test-more.R (#258).
+    expect_null(tip_more("Long")$pin)
+    expect_false(tip_more("Long", pin = FALSE)$pin)
     expect_true(tip_more("Long", pin = TRUE)$pin)
     expect_true(tip_more("Long", on = "button", pin = TRUE)$pin)
     for (on in c("hover", "pin", "click")) {

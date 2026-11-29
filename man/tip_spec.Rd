@@ -54,7 +54,9 @@ cell with no \code{more} of its own shows its short tip only, and a cell's own \
 for a pin handle in the corner of the tip and a pin key, as in \code{\link[=tip_on]{tip_on()}}. Only the tips of \code{rows} pin for now: a
 spec with a pin given to \code{cells} or \code{headers} stops with "only rows pin for now". A click on a row selects it in
 both widgets, so the \code{"click"} pin of \code{\link[=tip_on]{tip_on()}} is refused in a table. A pin needs the table's \code{id}. With
-\code{pin = TRUE}, \code{tip_more(on = "pin")} opens the long form when the row is pinned.}
+\code{pin = TRUE}, \code{tip_more(on = "pin")} opens the long form when the row is pinned, and a row tip that holds a
+\code{\link[=tip_output]{tip_output()}} pins by itself once the pointer rests in it, as in \code{\link[=tip_on]{tip_on()}}. A tip with an output and no pin
+warns once; \code{pin = FALSE} says the output is only to look at.}
 
 \item{events}{The Shiny inputs this target's tips send: one or more of \code{"hint"}, \code{"pin"} and \code{"copy"}, or \code{NULL} (the
 default) for none. \code{"pin"} and \code{"copy"} belong to a pinned tip, so asking for either without a \code{pin} stops with an
