@@ -51,9 +51,12 @@ describe("a selectize in a DT row card shown in place", {
   dt_row <- function(id, n) sprintf("#%s tbody tr[data-hovercraft-tip-id=\"%s/row/%d\"]", id, id, n)
   # A real press and release of the mouse at the middle of the element, scrolled into view first.
   mouse_on <- function(selector) {
+    json <- jsonlite::toJSON(selector, auto_unbox = TRUE)
+    # The two tables draw one after the other: wait for this one's row before scrolling to it.
+    expect_true(page$wait_until(sprintf("document.querySelector(%s) !== null", json)))
     page$evaluate(sprintf(
       "document.querySelector(%s).scrollIntoView({ block: 'center', behavior: 'instant' }); 0",
-      jsonlite::toJSON(selector, auto_unbox = TRUE)
+      json
     ))
     page$settle(0.1)
     at <- page$centre(selector)
