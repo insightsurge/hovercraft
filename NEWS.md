@@ -1,5 +1,9 @@
 # hovercraft 0.0.90
 
+* `tip_output()`: a tip that opens while its output is not in the page (a `renderUI()` region that has not drawn it
+  yet, or cleared it) takes the output in when the region draws it, instead of leaving it out of sight (#274).
+* `tip_output()`'s help page says what to know about forms, widgets and charts in a tip: a tip that holds an output
+  pins, keep a widget's list inside a floating pin, and set an input's value in its render (#236).
 * `tip_more(pin = )` is `NULL` by default: the More button pins the tip when its long form holds a `tip_output()`
   and the tip can pin, so a chart, a table or a form in it can be clicked without the tip closing. With
   `pin = FALSE` the button does not pin, though a long form that holds an output still pins when the pointer rests in

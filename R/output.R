@@ -122,13 +122,6 @@ tip_output_park_class <- function() paste0(tip_output_class(), "-park")
 #' the server neither starts nor finishes the output within a few seconds of the click, the tip goes back to the error
 #' state with a message that says the server did not run the output again, and Retry stays available.
 #'
-#' @section Clicks in the output:
-#' A click in a tip that is not pinned closes it, so an output with controls (a chart's legend or zoom, a table's
-#' search, tabs, inputs) belongs in a tip that can pin: `tip_on(pin = TRUE)` with an `id`, or the rows of
-#' [tip_table()] with `tip_spec(pin = TRUE)`. Such a tip pins by itself once the pointer rests in it, and More pins it
-#' when the output is in the long form ([tip_more()]). A tip that holds an output and cannot pin warns once; give it
-#' `pin = FALSE` if the output is only to look at.
-#'
 #' @section One output for several items:
 #' One output has one place in the page, so a template that many items share shows one output, drawn for one item at
 #' a time. Your server decides for which: ask the items for the `"hint"` input (`tip_on(events = "hint")`) and read
@@ -139,6 +132,21 @@ tip_output_park_class <- function() paste0(tip_output_class(), "-park")
 #' `events = "pin"`), which the render can read in the same way, and the output of several open pins sits in the tip
 #' that opened last: the others say "Shown in another tip." When the tip that holds the output closes, the output
 #' goes back to the one that held it before.
+#'
+#' @section Forms, widgets and charts in a tip:
+#' Inputs, `htmlwidgets` charts and tables work in a tip output, with three things to know:
+#' * **A tip that holds an output pins.** A hint (the tip that shows on hover) closes on a click in it, on a chart's
+#'   legend or zoom, a table's search, a tab, and as soon as the focus goes into a field. So give the item
+#'   `pin = TRUE` and an `id` ([tip_on()]), or the rows of [tip_table()] `tip_spec(pin = TRUE)`: the tip then pins by
+#'   itself once the pointer rests in it, and More pins it when the output is in the long form ([tip_more()]). A tip
+#'   that holds an output and cannot pin warns once; give it `pin = FALSE` if the output is only to look at.
+#' * **Keep a widget's list inside a floating pin.** A list moved to `<body>`, such as a `selectize` with
+#'   `options = list(dropdownParent = "body")`, sits under a floating pinned tip and takes no pick. Leave the list where
+#'   the widget puts it.
+#' * **Set an input's value in its render.** Shiny does not draw an output that is out of sight, so an
+#'   `update*Input()` sent while the tip, or its long form, is closed reaches an input that does not exist yet, and is
+#'   lost. Give the value in the `renderUI()` that makes the input (`selected = `), or keep the output drawn with
+#'   `outputOptions(output, "id", suspendWhenHidden = FALSE)`.
 #'
 #' The tip's own markup is plain attributes and template JSON with no random or per-session ids, so
 #' `shiny::renderUI() |> shiny::bindCache()` and `render*() |> shiny::bindCache()` work across sessions.

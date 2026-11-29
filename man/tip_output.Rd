@@ -50,15 +50,6 @@ the server neither starts nor finishes the output within a few seconds of the cl
 state with a message that says the server did not run the output again, and Retry stays available.
 }
 
-\section{Clicks in the output}{
-
-A click in a tip that is not pinned closes it, so an output with controls (a chart's legend or zoom, a table's
-search, tabs, inputs) belongs in a tip that can pin: \code{tip_on(pin = TRUE)} with an \code{id}, or the rows of
-\code{\link[=tip_table]{tip_table()}} with \code{tip_spec(pin = TRUE)}. Such a tip pins by itself once the pointer rests in it, and More pins it
-when the output is in the long form (\code{\link[=tip_more]{tip_more()}}). A tip that holds an output and cannot pin warns once; give it
-\code{pin = FALSE} if the output is only to look at.
-}
-
 \section{One output for several items}{
 
 One output has one place in the page, so a template that many items share shows one output, drawn for one item at
@@ -70,6 +61,25 @@ sends none, and the old content stays after about a second and a half). A pinned
 \code{events = "pin"}), which the render can read in the same way, and the output of several open pins sits in the tip
 that opened last: the others say "Shown in another tip." When the tip that holds the output closes, the output
 goes back to the one that held it before.
+}
+
+\section{Forms, widgets and charts in a tip}{
+
+Inputs, \code{htmlwidgets} charts and tables work in a tip output, with three things to know:
+\itemize{
+\item \strong{A tip that holds an output pins.} A hint (the tip that shows on hover) closes on a click in it, on a chart's
+legend or zoom, a table's search, a tab, and as soon as the focus goes into a field. So give the item
+\code{pin = TRUE} and an \code{id} (\code{\link[=tip_on]{tip_on()}}), or the rows of \code{\link[=tip_table]{tip_table()}} \code{tip_spec(pin = TRUE)}: the tip then pins by
+itself once the pointer rests in it, and More pins it when the output is in the long form (\code{\link[=tip_more]{tip_more()}}). A tip
+that holds an output and cannot pin warns once; give it \code{pin = FALSE} if the output is only to look at.
+\item \strong{Keep a widget's list inside a floating pin.} A list moved to \verb{<body>}, such as a \code{selectize} with
+\code{options = list(dropdownParent = "body")}, sits under a floating pinned tip and takes no pick. Leave the list where
+the widget puts it.
+\item \strong{Set an input's value in its render.} Shiny does not draw an output that is out of sight, so an
+\code{update*Input()} sent while the tip, or its long form, is closed reaches an input that does not exist yet, and is
+lost. Give the value in the \code{renderUI()} that makes the input (\verb{selected = }), or keep the output drawn with
+\code{outputOptions(output, "id", suspendWhenHidden = FALSE)}.
+}
 
 The tip's own markup is plain attributes and template JSON with no random or per-session ids, so
 \code{shiny::renderUI() |> shiny::bindCache()} and \verb{render*() |> shiny::bindCache()} work across sessions.
