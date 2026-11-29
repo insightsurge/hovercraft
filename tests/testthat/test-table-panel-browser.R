@@ -309,8 +309,11 @@ describe("a row's pinned tip drawn in place", {
     )))
     expect_identical(count("#dtc [data-hovercraft-panel]"), 1L)
     expect_identical(open_pins(), "dtc/row/2")
-    # The new row starts short: More opens the long form again, and the output in it is bound and shows its text.
-    page$evaluate("document.querySelector('[data-hovercraft-panel] .hovercraft-more-strip-in button').click(); 0")
+    # The new row keeps the long form the old one had (#232): no second press of More, and the output in it is bound
+    # and shows its text.
+    expect_true(page$wait_until(
+      "document.querySelector('[data-hovercraft-panel] .hovercraft-more-strip-in button')?.textContent === 'Less'"
+    ))
     expect_true(page$wait_until(sprintf(
       "document.querySelector('%s').textContent.includes('Live output text')",
       pin_sel
@@ -560,7 +563,10 @@ describe("a row's pinned tip drawn in place", {
     for (order in c("asc", "desc")) {
       # The pointer rests on another row, whose hint closes in the middle of the draw: that event is where a button of ours
       # was once taken for the one of a row that had gone.
-      page$evaluate(sprintf("document.querySelector('%s').scrollIntoView({ block: 'center' }); 0", dt_row("dtc", 5)))
+      page$evaluate(sprintf(
+        "document.querySelector('%s').scrollIntoView({ block: 'center', behavior: 'instant' }); 0",
+        dt_row("dtc", 5)
+      ))
       page$settle()
       page$hover(dt_row("dtc", 5))
       expect_true(page$wait_until("document.querySelector('#dtc [data-hovercraft-tip-open=hint]') !== null"))

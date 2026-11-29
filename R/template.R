@@ -374,7 +374,10 @@ tip_define <- function(...) {
         class = "hovercraft_warning_template"
       )
     }
-    tip_known_set(name, list(fields = tip_template_fields(template), body = body))
+    tip_known_set(
+      name,
+      list(fields = tip_template_fields(template), body = body, outputs = tip_output_ids(list(template)))
+    )
     ops <- c(ops, list(list(op = "define", name = name, blocks = tip_blocks_plain(template))))
   }
   for (out_id in tip_output_ids(built)) {

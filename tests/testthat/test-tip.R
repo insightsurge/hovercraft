@@ -2,6 +2,22 @@ skip_if_not_installed("withr")
 button <- function() htmltools::tags$button("Run")
 attrs <- function(tag) unlist(tag$attribs)
 
+# Counts how often cli formats a warning, until the calling test ends.
+format_counter <- function(.env = parent.frame()) {
+  count <- new.env()
+  count$n <- 0L
+  real <- cli::format_warning
+  testthat::local_mocked_bindings(
+    format_warning = function(...) {
+      count$n <- count$n + 1L
+      real(...)
+    },
+    .package = "cli",
+    .env = .env
+  )
+  count
+}
+
 describe("tip_on()", {
   withr::defer(tip_reset())
   tip_reset()
@@ -93,6 +109,32 @@ describe("tip_on()", {
     rlang::reset_warning_verbosity("hovercraft-focus")
     expect_warning(tip_on(htmltools::tags$tr("x"), "Row"), class = "hovercraft_warning_focus")
     expect_no_warning(tip_on(htmltools::tags$tr("x"), "Row"))
+  })
+
+  it("does not format the focus warning again once it has been shown, and shows it again after a reset", {
+    rlang::reset_warning_verbosity("hovercraft-focus")
+    withr::defer(rlang::reset_warning_verbosity("hovercraft-focus"))
+    count <- format_counter()
+    expect_warning(tip_on(htmltools::tags$span("x"), "Cell"), class = "hovercraft_warning_focus")
+    shown <- count$n
+    expect_gt(shown, 0L)
+    expect_no_warning(tip_on(htmltools::tags$span("y"), "Cell"))
+    expect_identical(count$n, shown)
+    rlang::reset_warning_verbosity("hovercraft-focus")
+    expect_warning(tip_on(htmltools::tags$span("z"), "Cell"), class = "hovercraft_warning_focus")
+    expect_gt(count$n, shown)
+  })
+
+  it("does not format the title warning again once it has been shown", {
+    rlang::reset_warning_verbosity("hovercraft-title")
+    withr::defer(rlang::reset_warning_verbosity("hovercraft-title"))
+    titled <- htmltools::tags$button("Run", title = "Native")
+    count <- format_counter()
+    expect_warning(tip_on(titled, "Runs"), class = "hovercraft_warning_title")
+    shown <- count$n
+    expect_gt(shown, 0L)
+    expect_no_warning(tip_on(titled, "Runs"))
+    expect_identical(count$n, shown)
   })
 
   it("does not warn about a tag that can take focus, and never adds a tabindex itself", {
@@ -696,7 +738,9 @@ describe("tip_more()", {
 
   it("takes a click as a moment, and `pin` only with the button", {
     expect_identical(tip_more("Long", on = "click")$on, "click")
-    expect_false(tip_more("Long")$pin)
+    # `NULL`, the default, is decided per tip: see "tip_more(pin = NULL)" in test-more.R (#258).
+    expect_null(tip_more("Long")$pin)
+    expect_false(tip_more("Long", pin = FALSE)$pin)
     expect_true(tip_more("Long", pin = TRUE)$pin)
     expect_true(tip_more("Long", on = "button", pin = TRUE)$pin)
     for (on in c("hover", "pin", "click")) {

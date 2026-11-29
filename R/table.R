@@ -157,10 +157,12 @@ tip_table_content <- function(
   own_style <- NULL
   own_more <- NULL
   own_pin <- NULL
+  own_pin_off <- FALSE
   own_events <- NULL
   own_to <- NULL
   if (inherits(x, "hovercraft_spec")) {
     own_pin <- x$pin
+    own_pin_off <- x$pin_off
     own_events <- x$events
     own_to <- x$to
     placement <- x$placement %||% placement
@@ -177,6 +179,28 @@ tip_table_content <- function(
   more_part <- if (!is.null(more_given)) {
     tip_table_template_part(more_given$content, paste0(arg, "$more"), columns, header, call)
   }
+  if (!is.null(more_given)) {
+    more_given$pin <- tip_more_pin_auto(
+      more_given$pin,
+      more_given$on,
+      has_output = length(more_part$outputs) > 0L,
+      can_pin = row && !is.null(own_pin)
+    )
+  }
+  tip_warn_output_no_pin(
+    unique(c(part$outputs, more_part$outputs)),
+    if (isTRUE(own_pin_off)) FALSE else own_pin,
+    if (row) {
+      paste(
+        "Give the rows {.code tip_spec(pin = TRUE)}, and the table an {.arg id}:",
+        "the tip then pins once the pointer rests in it."
+      )
+    } else {
+      "Only the tips of rows can pin: put the output in the tip of {.arg rows}, with {.code tip_spec(pin = TRUE)}."
+    },
+    off = "{.code tip_spec(pin = FALSE)}",
+    call = call
+  )
   # A click on a row selects it, so a table tip never opens its long form on a click.
   if (!is.null(more_part) && identical(more_given$on, "click")) {
     tip_abort(
@@ -937,18 +961,20 @@ tip_table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 #'
 #' It follows the pin: `DT` moves the panel with its row when the table sorts, and puts it back after every draw, in
 #' server mode too; a filter or another page that takes the row off the page closes it (`reason` `"gone"`).
-#' `DT::replaceData()` keeps it on the same row number. `reactable` closes it when it shows other rows in the row's
-#' node (`reason` `"host"`), as for a floating pin, and keeps it when it is given new data with
-#' `updateReactable(data = )`. A server-mode `DT` drawn again by `renderDT()` closes it, as it does a floating pin. A
-#' panel counts in `use_hovercraft(max_pins = )` and `tip_table(max_pins = )` like any pin: the oldest closes (`reason`
-#' `"replaced"`) and its panel goes with it.
+#' `DT::replaceData()` keeps it on the same row number, with its long form still open if it was. `reactable` closes it
+#' when it shows other rows in the row's node (`reason` `"host"`), as for a floating pin, and keeps it when it is given
+#' new data with `updateReactable(data = )`. A server-mode `DT` drawn again by `renderDT()` closes it, as it does a
+#' floating pin. A panel counts in `use_hovercraft(max_pins = )` and `tip_table(max_pins = )` like any pin: the oldest
+#' closes (`reason` `"replaced"`) and its panel goes with it.
 #'
 #' A click away does not close a panel: it closes by its close button, `Escape`, the pin limit, or its row going. The
 #' pin key on a row whose panel is open does nothing. `Escape` on a row that has no pin of its own closes the newest
 #' pin, as for floating pins. With `scrollX` the panel stays at the left edge of the visible part. The `FixedColumns`
 #' extension of `DT` (it copies the rows) stops with an error; `responsive` and `RowGroup` of `DT`, `reactable`'s
 #' `groupBy`, and screen readers are not covered. A click inside a `DT` panel is stopped at the panel's row, so a
-#' handler that the page delegates on `document` does not see it.
+#' handler that the page delegates on `document` does not see it. A press of the mouse (`mousedown`) is stopped there
+#' too, so `DT` does not select the panel as a row, and then handed to the page's jQuery handlers, so a `selectize`
+#' list in the panel takes a pick.
 #'
 #' What works, each checked in a browser:
 #' * `DT`, in client mode and in server mode under Shiny, with `scrollX`, `scrollY`, `fixedHeader`, `colReorder` and

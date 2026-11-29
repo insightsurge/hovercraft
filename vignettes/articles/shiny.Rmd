@@ -132,7 +132,8 @@ ui <- fluidPage(
     actionButton("adae", "ADAE"),
     template = "trend",
     record = list(label = "ADAE differences"),
-    id = "adae"
+    id = "adae",
+    pin = TRUE
   )
 )
 
@@ -145,6 +146,10 @@ server <- function(input, output, session) {
 
 shinyApp(ui, server)
 ```
+
+A click in a tip that is not pinned closes it, so a tip that holds an output pins: with `pin = TRUE` it pins by itself
+once the pointer rests in it, and a click on the plot or on a control in it keeps it open. A tip whose output is only to
+look at takes `pin = FALSE`; with neither, hovercraft warns once.
 
 While the output computes, the tip shows a loading note. If the render fails, the tip shows the error with a Retry button.
 Retry sets `input$<output>_retry`, so put that input on a line of its own at the top of the render: Shiny runs a render

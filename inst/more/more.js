@@ -153,18 +153,20 @@
     o.strip.style[key] = value;
   };
 
-  // A pinned tip outlives its item when the item is drawn again with the same tip id (a table row, a renderUI() with the
-  // same id): the engine keeps the pin on the new element and says nothing. The button follows it there, and the long
-  // form it had goes with the old element, so the new one starts short.
+  // A pinned tip outlives its item when the item is drawn again with the same tip id (a table row that `DT::replaceData()`
+  // or a redraw builds again, a renderUI() with the same id): the engine keeps the pin on the new element and says
+  // nothing. The button follows it there, and so does the long form: the new element opens as long as the old one was,
+  // so a reader who pressed More keeps the long form while the server changes the row.
   function alive(o) {
     if (o.item.isConnected) return true;
     const next =
       o.kind === 'pin' && o.tipId ? o.item.ownerDocument.querySelector(`[${A().id}="${CSS.escape(o.tipId)}"]`) : null;
     if (!isHeld(next) || pins.has(next)) return false;
+    const long = expandedNow(o.item);
     pins.delete(o.item);
     o.item = next;
     pins.set(next, o);
-    setState(next, false);
+    setState(next, long);
     label(o);
     return true;
   }

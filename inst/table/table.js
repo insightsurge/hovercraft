@@ -234,6 +234,19 @@
     return moved;
   };
 
+  // Runs the jQuery handlers that the elements above the table's widget (`root`), up to `document`, have for `event`, as
+  // if the event had reached them, with its own target, so delegated handlers match. One jQuery event is shared, so a
+  // handler that stops it stops the walk, and one that returns false prevents the press's default (jQuery passes that
+  // on to the browser's event). DT's own handlers sit on its table, inside `root`, so they never run.
+  const passOn = (event, root) => {
+    const jq = window.jQuery;
+    if (!jq || !root?.isConnected) return;
+    const shared = jq.Event(event);
+    for (let node = root.parentNode; node && !shared.isPropagationStopped(); node = node.parentNode) {
+      jq(node).triggerHandler(shared);
+    }
+  };
+
   const build = (item, id) => {
     const doc = item.ownerDocument;
     const dt = item.matches('tr');
@@ -274,9 +287,14 @@
         if (p.holder.isConnected && !box.contains(document.activeElement)) p.hadFocus = false;
       });
     });
-    // DT listens on its body for a click on a cell and would select a row or send `cell_clicked` for the panel's cell.
-    if (dt)
+    // DT listens on its table for a press on a row (it selects rows on `mousedown`) and for a click on a cell
+    // (`cell_clicked`), and would take the panel for one of its rows, so these stop at the panel's row. A widget in the
+    // panel that listens on the page still needs the press: selectize closes its list, and keeps the focus while an
+    // option is picked, by a jQuery handler on `document`. The press is handed to the jQuery handlers outside the table.
+    if (dt) {
       for (const type of ['click', 'mousedown', 'dblclick']) holder.addEventListener(type, (e) => e.stopPropagation());
+      holder.addEventListener('mousedown', (e) => passOn(e, p.root));
+    }
     return p;
   };
 
@@ -293,6 +311,9 @@
     seat(p, item);
     return p.box;
   };
+
+  // Does row `item` open in place? Asks only: no panel is made.
+  const opensInPlace = (item) => !!panelCfg && !!item?.hasAttribute?.(panelCfg.attribute);
 
   const dropPanel = (id) => {
     const p = panels.get(id);
@@ -619,6 +640,7 @@
     claim,
     panels: panelsInit,
     panelFor,
+    opensInPlace,
     dropPanel,
     // For the tests: how many observers of a table's width are alive.
     stats: () => ({ observers: scrollers.size, panels: panels.size }),

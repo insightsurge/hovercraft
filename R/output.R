@@ -62,8 +62,33 @@ tip_output_ids <- function(templates) {
   unique(out)
 }
 
-# The CSS class of the hidden parking container that holds outputs while their tip is closed.
-tip_output_park_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-output-park")
+# A tip that holds a Shiny output and cannot pin: a click in a hint closes it, so the output's controls (a chart's
+# legend, a tab, a field) cannot be used (#258). `pin` is the value the user gave: `NULL` warns, `FALSE` says the
+# output is only to look at. Once per output in an R session, so a table or a loop does not repeat it.
+tip_warn_output_no_pin <- function(outputs, pin, fix, off = "{.code pin = FALSE}", call = rlang::caller_env()) {
+  if (length(outputs) == 0L || !is.null(pin)) {
+    return(invisible())
+  }
+  tip_warn(
+    c(
+      paste(
+        "The tip holds the Shiny output {.val {outputs}} but cannot pin,",
+        "and a click in a tip that is not pinned closes it."
+      ),
+      i = fix,
+      i = paste("Or give", off, "if the output is only to look at.")
+    ),
+    class = "hovercraft_warning_output_pin",
+    call = call,
+    .frequency = "once",
+    .frequency_id = paste0("hovercraft_output_pin_", paste(outputs, collapse = " "))
+  )
+}
+
+# The CSS class of an output's slot in a tip (inst/runtime/shiny.js writes it), and of the hidden parking container that
+# holds outputs while their tip is closed.
+tip_output_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-output")
+tip_output_park_class <- function() paste0(tip_output_class(), "-park")
 
 #' A live Shiny output inside a tip template
 #'
@@ -107,6 +132,21 @@ tip_output_park_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-
 #' that opened last: the others say "Shown in another tip." When the tip that holds the output closes, the output
 #' goes back to the one that held it before.
 #'
+#' @section Forms, widgets and charts in a tip:
+#' Inputs, `htmlwidgets` charts and tables work in a tip output, with three things to know:
+#' * **A tip that holds an output pins.** A hint (the tip that shows on hover) closes on a click in it, on a chart's
+#'   legend or zoom, a table's search, a tab, and as soon as the focus goes into a field. So give the item
+#'   `pin = TRUE` and an `id` ([tip_on()]), or the rows of [tip_table()] `tip_spec(pin = TRUE)`: the tip then pins by
+#'   itself once the pointer rests in it, and More pins it when the output is in the long form ([tip_more()]). A tip
+#'   that holds an output and cannot pin warns once; give it `pin = FALSE` if the output is only to look at.
+#' * **Keep a widget's list inside a floating pin.** A list moved to `<body>`, such as a `selectize` with
+#'   `options = list(dropdownParent = "body")`, sits under a floating pinned tip and takes no pick. Leave the list where
+#'   the widget puts it.
+#' * **Set an input's value in its render.** Shiny does not draw an output that is out of sight, so an
+#'   `update*Input()` sent while the tip, or its long form, is closed reaches an input that does not exist yet, and is
+#'   lost. Give the value in the `renderUI()` that makes the input (`selected = `), or keep the output drawn with
+#'   `outputOptions(output, "id", suspendWhenHidden = FALSE)`.
+#'
 #' The tip's own markup is plain attributes and template JSON with no random or per-session ids, so
 #' `shiny::renderUI() |> shiny::bindCache()` and `render*() |> shiny::bindCache()` work across sessions.
 #'
@@ -137,7 +177,8 @@ tip_output_park_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-
 #'     actionButton("run", "Report"),
 #'     template = "report",
 #'     record = list(label = "Report"),
-#'     id = "run"
+#'     id = "run",
+#'     pin = TRUE
 #'   )
 #' )
 #' server <- function(input, output, session) {
@@ -152,6 +193,8 @@ tip_output_park_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-
 #' shinyApp(ui, server)
 #'
 #' # One output for two items: the render reads the hint input to learn which item is open.
+#' # The text is only to look at, so the tips do not pin: `pin = FALSE` says so, and keeps
+#' # hovercraft from warning about an output in a tip that cannot pin.
 #' ui <- fluidPage(
 #'   tip_define(detail = tip_template(tip_title("{{ label }}"), tip_output("detail_text"))),
 #'   textOutput("detail_text"),
@@ -160,14 +203,16 @@ tip_output_park_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-
 #'     template = "detail",
 #'     record = list(label = "A"),
 #'     id = "a",
-#'     events = "hint"
+#'     events = "hint",
+#'     pin = FALSE
 #'   ),
 #'   tip_on(
 #'     actionButton("b", "Item B"),
 #'     template = "detail",
 #'     record = list(label = "B"),
 #'     id = "b",
-#'     events = "hint"
+#'     events = "hint",
+#'     pin = FALSE
 #'   )
 #' )
 #' server <- function(input, output, session) {

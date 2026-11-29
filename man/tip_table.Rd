@@ -167,18 +167,20 @@ button, a \code{\link[=tip_output]{tip_output()}}. The widget's own inputs (\cod
 
 It follows the pin: \code{DT} moves the panel with its row when the table sorts, and puts it back after every draw, in
 server mode too; a filter or another page that takes the row off the page closes it (\code{reason} \code{"gone"}).
-\code{DT::replaceData()} keeps it on the same row number. \code{reactable} closes it when it shows other rows in the row's
-node (\code{reason} \code{"host"}), as for a floating pin, and keeps it when it is given new data with
-\code{updateReactable(data = )}. A server-mode \code{DT} drawn again by \code{renderDT()} closes it, as it does a floating pin. A
-panel counts in \code{use_hovercraft(max_pins = )} and \code{tip_table(max_pins = )} like any pin: the oldest closes (\code{reason}
-\code{"replaced"}) and its panel goes with it.
+\code{DT::replaceData()} keeps it on the same row number, with its long form still open if it was. \code{reactable} closes it
+when it shows other rows in the row's node (\code{reason} \code{"host"}), as for a floating pin, and keeps it when it is given
+new data with \code{updateReactable(data = )}. A server-mode \code{DT} drawn again by \code{renderDT()} closes it, as it does a
+floating pin. A panel counts in \code{use_hovercraft(max_pins = )} and \code{tip_table(max_pins = )} like any pin: the oldest
+closes (\code{reason} \code{"replaced"}) and its panel goes with it.
 
 A click away does not close a panel: it closes by its close button, \code{Escape}, the pin limit, or its row going. The
 pin key on a row whose panel is open does nothing. \code{Escape} on a row that has no pin of its own closes the newest
 pin, as for floating pins. With \code{scrollX} the panel stays at the left edge of the visible part. The \code{FixedColumns}
 extension of \code{DT} (it copies the rows) stops with an error; \code{responsive} and \code{RowGroup} of \code{DT}, \code{reactable}'s
 \code{groupBy}, and screen readers are not covered. A click inside a \code{DT} panel is stopped at the panel's row, so a
-handler that the page delegates on \code{document} does not see it.
+handler that the page delegates on \code{document} does not see it. A press of the mouse (\code{mousedown}) is stopped there
+too, so \code{DT} does not select the panel as a row, and then handed to the page's jQuery handlers, so a \code{selectize}
+list in the panel takes a pick.
 
 What works, each checked in a browser:
 \itemize{

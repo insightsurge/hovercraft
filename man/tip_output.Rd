@@ -60,6 +60,25 @@ sends none, and the old content stays after about a second and a half). A pinned
 \code{events = "pin"}), which the render can read in the same way, and the output of several open pins sits in the tip
 that opened last: the others say "Shown in another tip." When the tip that holds the output closes, the output
 goes back to the one that held it before.
+}
+
+\section{Forms, widgets and charts in a tip}{
+
+Inputs, \code{htmlwidgets} charts and tables work in a tip output, with three things to know:
+\itemize{
+\item \strong{A tip that holds an output pins.} A hint (the tip that shows on hover) closes on a click in it, on a chart's
+legend or zoom, a table's search, a tab, and as soon as the focus goes into a field. So give the item
+\code{pin = TRUE} and an \code{id} (\code{\link[=tip_on]{tip_on()}}), or the rows of \code{\link[=tip_table]{tip_table()}} \code{tip_spec(pin = TRUE)}: the tip then pins by
+itself once the pointer rests in it, and More pins it when the output is in the long form (\code{\link[=tip_more]{tip_more()}}). A tip
+that holds an output and cannot pin warns once; give it \code{pin = FALSE} if the output is only to look at.
+\item \strong{Keep a widget's list inside a floating pin.} A list moved to \verb{<body>}, such as a \code{selectize} with
+\code{options = list(dropdownParent = "body")}, sits under a floating pinned tip and takes no pick. Leave the list where
+the widget puts it.
+\item \strong{Set an input's value in its render.} Shiny does not draw an output that is out of sight, so an
+\code{update*Input()} sent while the tip, or its long form, is closed reaches an input that does not exist yet, and is
+lost. Give the value in the \code{renderUI()} that makes the input (\verb{selected = }), or keep the output drawn with
+\code{outputOptions(output, "id", suspendWhenHidden = FALSE)}.
+}
 
 The tip's own markup is plain attributes and template JSON with no random or per-session ids, so
 \code{shiny::renderUI() |> shiny::bindCache()} and \verb{render*() |> shiny::bindCache()} work across sessions.
@@ -85,7 +104,8 @@ ui <- fluidPage(
     actionButton("run", "Report"),
     template = "report",
     record = list(label = "Report"),
-    id = "run"
+    id = "run",
+    pin = TRUE
   )
 )
 server <- function(input, output, session) {
@@ -100,6 +120,8 @@ server <- function(input, output, session) {
 shinyApp(ui, server)
 
 # One output for two items: the render reads the hint input to learn which item is open.
+# The text is only to look at, so the tips do not pin: `pin = FALSE` says so, and keeps
+# hovercraft from warning about an output in a tip that cannot pin.
 ui <- fluidPage(
   tip_define(detail = tip_template(tip_title("{{ label }}"), tip_output("detail_text"))),
   textOutput("detail_text"),
@@ -108,14 +130,16 @@ ui <- fluidPage(
     template = "detail",
     record = list(label = "A"),
     id = "a",
-    events = "hint"
+    events = "hint",
+    pin = FALSE
   ),
   tip_on(
     actionButton("b", "Item B"),
     template = "detail",
     record = list(label = "B"),
     id = "b",
-    events = "hint"
+    events = "hint",
+    pin = FALSE
   )
 )
 server <- function(input, output, session) {

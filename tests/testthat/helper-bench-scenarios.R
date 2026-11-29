@@ -95,5 +95,7 @@ expect_bench_clean <- function(page) {
   expect_identical(body$overflow, "")
   expect_identical(page$problems(), character())
   errors <- Filter(function(row) identical(row$kind, "error"), page$log(0))
-  expect_length(errors, 0L)
+  # The errors themselves, not only how many: a count alone gives a failure nobody can trace.
+  said <- vapply(errors, function(row) paste(unlist(row$detail), collapse = " "), "")
+  expect_identical(said, character())
 }

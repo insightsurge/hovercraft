@@ -15,6 +15,10 @@ Only for packages with JavaScript or CSS in `inst/`.
 - Biome formats and lints it, with the settings in `biome.json`.
 - **Accessibility:** meaning never rests on colour alone, everything works from the keyboard, controls have labels,
   and motion honours `prefers-reduced-motion`.
+- **Content in a tip or a panel is the reader's:** never stop `mousedown`, `click` or `keydown` on its way to the page
+  without a browser test that a `selectize` pick and a handler delegated on `document` still work there. A loading or
+  empty state never waits only for `shiny:value` or `shiny:error`: Shiny binds an output again with the value it holds
+  and sends neither.
 
 ## The vendored engine (`inst/engine/`)
 
