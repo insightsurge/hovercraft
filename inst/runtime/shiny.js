@@ -518,11 +518,28 @@
         if (rec.state === 'loading' || rec.state === 'error') return;
         const el = findOutputEl(document, id);
         if (!el) return;
-        const next = domLooksEmpty(el) ? 'empty' : 'ready';
-        if (rec.state !== next) {
-          rec.state = next;
-          applySlotState(id);
-        }
+        const confirm = () => {
+          if (rec.state === 'loading' || rec.state === 'error') return;
+          const next = domLooksEmpty(el) ? 'empty' : 'ready';
+          if (rec.state !== next) {
+            rec.state = next;
+            applySlotState(id);
+          }
+        };
+        if (valEmpty || !domLooksEmpty(el)) return confirm();
+        // A value with content can take longer to draw: renderUI() loads the HTML dependencies it brings (a widget's
+        // scripts) before it puts the HTML in. It counts as empty only if nothing has come by SWITCH_WAIT.
+        const watch = new MutationObserver(() => {
+          if (domLooksEmpty(el)) return;
+          watch.disconnect();
+          clearTimeout(late);
+          confirm();
+        });
+        const late = setTimeout(() => {
+          watch.disconnect();
+          confirm();
+        }, SWITCH_WAIT);
+        watch.observe(el, { childList: true, subtree: true, characterData: true });
       }, 20);
     });
     $doc.on('shiny:error', (event) => {
@@ -531,20 +548,41 @@
       const rec = outputRecord(id);
       clearWait(rec);
       rec.stale = false;
-      const err = event.error ?? {};
-      const types = Array.isArray(err.type) ? err.type : err.type ? [err.type] : [];
-      if (types.includes('shiny.silent.error') || (err.silent && !err.message)) {
-        rec.state = 'empty';
-        rec.message = '';
-      } else if (types.includes('validation')) {
-        rec.state = 'ready';
-        rec.message = '';
-      } else {
-        rec.state = 'error';
-        rec.message = err.message || 'Could not load output.';
-      }
+      fromError(rec, event.error);
       applySlotState(id);
     });
+  };
+
+  // The state an output's error gives its slot. A validate() message is content. Shiny sends it, and req(), with the same
+  // types ("shiny.silent.error" and "validation"); req() has no message. So a validation error with a message is told
+  // apart first, or the tip would also say there is nothing to show under it.
+  const fromError = (rec, error) => {
+    const err = error ?? {};
+    const types = Array.isArray(err.type) ? err.type : err.type ? [err.type] : [];
+    if (types.includes('validation') && err.message) {
+      rec.state = 'ready';
+      rec.message = '';
+    } else if (types.includes('shiny.silent.error') || (err.silent && !err.message)) {
+      rec.state = 'empty';
+      rec.message = '';
+    } else {
+      rec.state = 'error';
+      rec.message = err.message || 'Could not load output.';
+    }
+  };
+
+  // Shiny binds an output again (a `keep_alive = FALSE` tip that opens again, a table's output computed while it was
+  // parked) by drawing the value or the error it already holds, and sends no `shiny:value` or `shiny:error` for it. A slot
+  // that is still loading with nothing under way, and not waiting for another item's answer, takes its state from what
+  // Shiny holds; with nothing held, the server is computing it and its event will come.
+  const settleFromHeld = (id, rec, doc) => {
+    if (rec.state !== 'loading' || rec.stale || rec.wait) return;
+    const app = (doc.defaultView?.Shiny ?? window.Shiny)?.shinyapp;
+    if (findOutputEl(doc, id)?.classList.contains('recalculating')) return;
+    if (app?.$errors?.[id] !== undefined) fromError(rec, app.$errors[id]);
+    else if (app?.$values?.[id] !== undefined) rec.state = valueLooksEmpty(app.$values[id]) ? 'empty' : 'ready';
+    else return;
+    applySlotState(id);
   };
 
   const registerOutputBlock = () => {
@@ -693,6 +731,8 @@
           applySlotState(id);
 
           refreshOutput(hostEl, outputEl, id);
+          // After the tick in which `refreshOutput` binds the output again and Shiny has drawn what it holds.
+          setTimeout(() => settleFromHeld(id, rec, doc), 60);
 
           return {
             resize: () => {
