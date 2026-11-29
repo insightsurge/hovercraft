@@ -27,4 +27,30 @@ describe("tip_abort() and tip_warn()", {
     expect_error(tip_abort("x", class = "hovercraft_error_demo"), class = "hovercraft_error_demo")
     expect_warning(tip_warn("x", class = "hovercraft_warning_demo"), class = "hovercraft_warning")
   })
+  it("format a once-per-session warning only when it is shown, and show it again after a reset", {
+    skip_if_not_installed("withr")
+    id <- "hovercraft-demo-once"
+    rlang::reset_warning_verbosity(id)
+    withr::defer(rlang::reset_warning_verbosity(id))
+    formatted <- 0L
+    real <- cli::format_warning
+    local_mocked_bindings(
+      format_warning = function(...) {
+        formatted <<- formatted + 1L
+        real(...)
+      },
+      .package = "cli"
+    )
+    warn <- function() {
+      tip_warn("Demo {.val {1}}.", class = "hovercraft_warning_demo", .frequency = "once", .frequency_id = id)
+    }
+    expect_warning(warn(), "Demo 1", class = "hovercraft_warning_demo")
+    shown <- formatted
+    expect_gt(shown, 0L)
+    expect_no_warning(warn())
+    expect_identical(formatted, shown)
+    rlang::reset_warning_verbosity(id)
+    expect_warning(warn(), "Demo 1", class = "hovercraft_warning_demo")
+    expect_gt(formatted, shown)
+  })
 })
