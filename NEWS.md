@@ -1,5 +1,7 @@
 # hovercraft 0.0.90
 
+* Escape in a field of a pinned tip (a text box, or a `selectize` after a pick) no longer closes the tip at once: the
+  first Escape is the field's, and a second closes the tip (#235).
 * `tip_output()`: a "Loading…" label no longer stays under an output that has drawn: when a `keep_alive = FALSE` tip
   opens again, and in a `tip_table()` row card whose output was computed before the card opened (a `DT` table, or a
   `req()` that stops it). A `renderUI()` whose widgets take a moment to load no longer shows "Nothing to show." under

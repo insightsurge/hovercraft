@@ -166,7 +166,9 @@ key pins the item under the pointer, the tip the reader sees, not an item around
 holds the focus keeps the key. A tip that a tap or \code{tip_show()} opened does not take the key from the pointer.
 The key works from a hover, so a page switches it off for every reader with \code{use_hovercraft(keys = FALSE)};
 there is no switch for one reader. A screen reader that is in browse mode may take the letter for its own
-navigation, so check the key with the screen reader you support. \code{Escape} closes a pinned tip. Pointer, keyboard
+navigation, so check the key with the screen reader you support. \code{Escape} closes a pinned tip; with the focus in
+a field of the tip, or in a list open there, the first \code{Escape} is the field's and the second closes the tip (a
+date picker or a \code{pickerInput()} list keeps \code{Escape} for itself: close the tip from its button). Pointer, keyboard
 and tap are tested in Chrome only.}
 
 \item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} The words the tip shows itself, such as "Copy", "Close", "More"
