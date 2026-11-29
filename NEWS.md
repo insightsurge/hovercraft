@@ -1,5 +1,14 @@
 # hovercraft 0.0.90
 
+* `tip_more(pin = )` is `NULL` by default: the More button pins the tip when its long form holds a `tip_output()`
+  and the tip can pin, so a chart, a table or a form in it can be clicked without the tip closing. With
+  `pin = FALSE` the button does not pin, though a long form that holds an output still pins when the pointer rests in
+  it (#258).
+* A tip with `pin = TRUE` that holds a `tip_output()` pins by itself once the pointer has rested in it for a quarter
+  of a second, so a click on the output's controls no longer closes it. It reports `via = "command"`, and does not
+  pin on a touch, while another tip is pinned, or for a table row that opens in place (#258).
+* `tip_on()` and `tip_table()` warn once when a tip holds a `tip_output()` and cannot pin; `pin = FALSE` says the
+  output is only to look at and keeps it quiet (#258).
 * Escape in a field of a pinned tip (a text box, or a `selectize` after a pick) no longer closes the tip at once: the
   first Escape is the field's, and a second closes the tip (#235).
 * `tip_output()`: a "Loading…" label no longer stays under an output that has drawn: when a `keep_alive = FALSE` tip

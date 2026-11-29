@@ -130,8 +130,11 @@ output_server_code <- function(mode) {
 output_steps <- function() {
   list(
     step(
-      "Pin *North*: the plot is there at once, sized before it draws.",
-      "the tip jumps when the plot arrives.",
+      paste(
+        "Rest on *North*, then move the pointer into its tip and keep it there: after a moment the tip pins by itself",
+        "(the log says `via` *command*), and the plot is there at once, sized before it draws."
+      ),
+      "the tip closes on a click in it, or jumps when the plot arrives.",
       tip_target("region_north"),
       on_pin("region_north")
     ),
@@ -170,6 +173,7 @@ plate_output_ui <- function() {
     "output",
     lede = paste(
       "A pinned tip can hold a Shiny output: a plot or a table drawn by the server for the record under the pointer.",
+      "A tip that holds one pins by itself when the pointer rests in it, so a click in the output keeps it.",
       "The output is kept alive when the tip closes, and several rows share it. It has one place on the page, so",
       "with several pins open it sits in the tip opened last and the others say \"Shown in another tip.\""
     ),

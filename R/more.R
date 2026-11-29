@@ -47,8 +47,12 @@ tip_more_places <- function() c("end", "start")
 #' a table: a click on a row selects it. Use the default button there.
 #'
 #' With `pin = TRUE` the "More" button, and the M key, also pin the tip, so the long form stays; "Less" then only
-#' closes the long form and the tip stays pinned. It needs a tip that can pin, the same as `on = "pin"`. Today's
-#' default, `pin = FALSE`, never pins: a pinned tip stays pinned when it opens its long form.
+#' closes the long form and the tip stays pinned. It needs a tip that can pin, the same as `on = "pin"`. With
+#' `pin = FALSE` the button never pins: a pinned tip stays pinned when it opens its long form, and a long form that
+#' holds an output still pins when the pointer rests in it (see `pin` in [tip_on()]). The default, `NULL`,
+#' pins when the long form holds a Shiny output ([tip_output()]: a chart, a table, inputs) and the tip can pin, and
+#' never pins otherwise. A hint is read-only: a click in it, on a chart's legend, a tab or a field, closes it, so
+#' content to work with belongs in a pinned tip.
 #'
 #' With `on = "hover"` the long form shows at once, with the short one. With `on = "pin"` it shows when the tip is
 #' pinned, so the tip must be able to pin: `tip_on(pin = TRUE)` with an `id`, or a row of [tip_table()] with
@@ -73,7 +77,8 @@ tip_more_places <- function() c("end", "start")
 #' @param where Which side of the bottom of the tip the control sits on: `"end"` or `"start"`, in the reading
 #'   direction. `NULL`, the default, puts a button at the end and a link at the start. Only with `on = "button"`.
 #' @param pin `TRUE` makes the "More" button (and the M key) pin the tip as well as open its long form, so the long form
-#'   stays. `FALSE`, the default, never pins. Only with `"button"`, and only on a tip that can pin: [tip_on()] with
+#'   stays. `FALSE` never pins. `NULL`, the default, pins when the long form holds a [tip_output()] and the tip can
+#'   pin, and never pins otherwise. `TRUE` is only for `"button"`, and only on a tip that can pin: [tip_on()] with
 #'   `pin = TRUE` and an `id`, or a row of [tip_table()] with `tip_spec(pin = TRUE)`.
 #' @returns An object of class `hovercraft_more`, to give as `more` to [tip_on()] or [tip_spec()].
 #' @family tooltips
@@ -117,7 +122,7 @@ tip_more_places <- function() c("end", "start")
 #'   more = tip_more("Takes about a minute.", label = c(more = "Details", less = "Fewer details"))
 #' )
 #' @export
-tip_more <- function(content, ..., on = NULL, label = NULL, pin = FALSE, as = NULL, where = NULL) {
+tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NULL, where = NULL) {
   call <- rlang::current_env()
   if (missing(content)) {
     tip_abort(
@@ -150,7 +155,7 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = FALSE, as = NU
   pin <- tip_check_more_pin(pin, on, call)
   as <- tip_check_more_choice(as, "as", tip_more_looks(), on, call)
   where <- tip_check_more_choice(where, "where", tip_more_places(), on, call)
-  given <- c(label = !is.null(label), pin = pin, as = !is.null(as), where = !is.null(where))
+  given <- c(label = !is.null(label), pin = !is.null(pin), as = !is.null(as), where = !is.null(where))
   if (any(given) && tip_more_empty(content)) {
     first <- names(given)[given][[1]]
     tip_abort(
@@ -194,15 +199,15 @@ tip_check_more_choice <- function(value, arg, choices, on, call = rlang::caller_
 }
 
 # `pin = TRUE` is for the button (or the M key) that opens the long form: with another moment there is none, or the tip
-# is pinned already.
+# is pinned already. `NULL` is decided per tip (`tip_more_pin_auto()`).
 tip_check_more_pin <- function(pin, on, call = rlang::caller_env()) {
   tip_arg(
-    checkmate::check_flag(pin),
+    checkmate::check_flag(pin, null.ok = TRUE),
     "pin",
-    "Give {.code TRUE} to make the button pin the tip, or {.code FALSE}.",
+    "Give {.code TRUE} to make the button pin the tip, {.code FALSE}, or {.code NULL} to pin when it holds an output.",
     call
   )
-  if (pin && !is.null(on) && !identical(on, "button")) {
+  if (isTRUE(pin) && !is.null(on) && !identical(on, "button")) {
     tip_abort(
       c(
         "{.arg pin} makes the button pin the tip, but {.code on = \"{on}\"} has no button.",
@@ -260,12 +265,22 @@ tip_more_unpack <- function(more) {
       content = more$content,
       on = more$on %||% "button",
       label = more$label,
-      pin = isTRUE(more$pin),
+      pin = more$pin,
       as = more$as,
       where = more$where
     ))
   }
-  list(content = more, on = "button", label = NULL, pin = FALSE, as = NULL, where = NULL)
+  list(content = more, on = "button", label = NULL, pin = NULL, as = NULL, where = NULL)
+}
+
+# What `tip_more(pin = NULL)`, the default, means for one tip: the "More" button pins the tip when its long form holds a
+# Shiny output and the tip can pin, since a hint closes on a click in it (a chart's legend, a tab, a field). A `pin` the
+# user gave stays as given.
+tip_more_pin_auto <- function(pin, on, has_output, can_pin) {
+  if (!is.null(pin)) {
+    return(pin)
+  }
+  identical(on, "button") && isTRUE(has_output) && isTRUE(can_pin)
 }
 
 # A click on the item opens the long form: refused where the click has its own job, with the same test as

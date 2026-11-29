@@ -43,7 +43,9 @@
 #'   for a pin handle in the corner of the tip and a pin key, as in [tip_on()]. Only the tips of `rows` pin for now: a
 #'   spec with a pin given to `cells` or `headers` stops with "only rows pin for now". A click on a row selects it in
 #'   both widgets, so the `"click"` pin of [tip_on()] is refused in a table. A pin needs the table's `id`. With
-#'   `pin = TRUE`, `tip_more(on = "pin")` opens the long form when the row is pinned.
+#'   `pin = TRUE`, `tip_more(on = "pin")` opens the long form when the row is pinned, and a row tip that holds a
+#'   [tip_output()] pins by itself once the pointer rests in it, as in [tip_on()]. A tip with an output and no pin
+#'   warns once; `pin = FALSE` says the output is only to look at.
 #' @param events The Shiny inputs this target's tips send: one or more of `"hint"`, `"pin"` and `"copy"`, or `NULL` (the
 #'   default) for none. `"pin"` and `"copy"` belong to a pinned tip, so asking for either without a `pin` stops with an
 #'   error, as in [tip_on()]. Only the tips of `rows` send them for now ("only rows send events for now"), and they need
@@ -110,6 +112,8 @@ tip_spec <- function(
   }
   tip_check_placement(placement, call = call)
   to <- tip_check_to(to, call = call)
+  # `FALSE` and `NULL` both mean no pin; `FALSE` also says an output in the tip is only to look at (no warning).
+  pin_off <- isFALSE(pin)
   pin <- tip_check_pin(pin, call = call)
   events <- tip_check_events(events, call = call)
   tip_check_events_pin(events, pin, call = call)
@@ -125,6 +129,7 @@ tip_spec <- function(
       marker = marker,
       more = more,
       pin = pin,
+      pin_off = pin_off,
       events = events
     ),
     class = "hovercraft_spec"

@@ -865,10 +865,12 @@ describe("tip_output() in a tip_table() template", {
   it("hands the output ids to the table's script, so they are parked", {
     skip_if_not_installed("shiny")
     tpl <- tip_template(tip_title("{{ team }}"), tip_output("row_plot"))
-    got <- tip_table(dt(), rows = tpl)
+    # A row tip with an output and no pin warns (#258); what is checked here is the parking.
+    quiet <- function(x) suppressWarnings(x, classes = "hovercraft_warning_output_pin")
+    got <- quiet(tip_table(dt(), rows = tpl))
     expect_match(js(got$jsHooks$render[[1]]$code), "cfg.park", fixed = TRUE)
     expect_identical(got$jsHooks$render[[1]]$data$park, list("row_plot"))
-    got <- tip_table(rt(), cells = c(wins = "{{ wins }}"), rows = tpl)
+    got <- quiet(tip_table(rt(), cells = c(wins = "{{ wins }}"), rows = tpl))
     expect_identical(got$jsHooks$render[[1]]$data$park, list("row_plot"))
     expect_identical(tip_table(dt(), rows = "{{ team }}")$jsHooks$render[[1]]$data$park, list())
   })
