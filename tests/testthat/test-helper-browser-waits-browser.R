@@ -73,6 +73,15 @@ describe("the browser helpers' waits", {
 })
 
 describe("the browser helpers' start-up", {
+  it("brings a page's tab to the front before acting on it, when a second page hid it", {
+    first <- local_page(page_file(place(tip_on(htmltools::tags$button("One", id = "one"), "First tip"), "left: 40px;")))
+    second <- local_page(page_file(htmltools::tags$p("Second")))
+    expect_identical(first$evaluate("document.visibilityState"), "hidden")
+    expect_identical(first$hover("#one"), "First tip")
+    expect_identical(first$evaluate("document.visibilityState"), "visible")
+    expect_identical(second$evaluate("document.visibilityState"), "hidden")
+  })
+
   it("fails a page that does not load, naming the address", {
     # A port nothing listens on: taken from the system, then freed.
     port <- httpuv::randomPort()

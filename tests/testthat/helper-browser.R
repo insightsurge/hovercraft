@@ -197,6 +197,15 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
     answer <- session$Runtime$evaluate(js, returnByValue = TRUE)
     if (is.null(answer$exceptionDetails)) answer$result$value
   }
+  # A tab behind another one is hidden: Chrome pauses its animation frames and slows its timers, so the engine does not
+  # place a tip and the page never goes quiet. Every helper that acts on the page or waits for it to settle first brings
+  # its tab to the front (#244: a test that opened a second page timed out driving the first).
+  front <- function() {
+    if (!identical(evaluate_or_null("document.visibilityState"), "visible")) {
+      session$Page$bringToFront()
+    }
+    invisible()
+  }
   # Waits until the JavaScript `js` is true in the page on two polls in a row; false when `seconds` (the shared limit by
   # default) pass first. See `wait_polls()`.
   wait_until <- function(js, seconds = browser_wait()) {
@@ -217,6 +226,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   # Use it where a test acted on the page (a redraw, a scroll, a re-sort) and must not read it before the change has
   # landed. A page that never goes quiet within the shared limit fails the test, saying what kept it busy.
   settle <- function(quiet = 0.25) {
+    front()
     js <- sprintf(
       "new Promise((resolve) => {
         let timer;
@@ -264,6 +274,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   # a JavaScript expression the test waits for after the click (the change the click causes); it fails when it never
   # holds.
   click_now <- function(selector, until = NULL) {
+    front()
     found <- evaluate(sprintf(
       "(() => { const node = document.querySelector(%s); if (node) node.click(); return node !== null; })()",
       jsonlite::toJSON(selector, auto_unbox = TRUE)
@@ -360,6 +371,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   # open (a tag with no tip, a disabled tip, a check that nothing opens): the engine's open delay is held, and the tips
   # on show are read.
   hover <- function(selector, opens = TRUE) {
+    front()
     hint_js <- sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') !== null", tip_names()$css)
     session$Input$dispatchMouseEvent(type = "mouseMoved", x = 890, y = 690)
     # The engine's close delay, for the tip the pointer leaves: wait until no hint is on show, for the delay at most (a
@@ -444,6 +456,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   # holds), or `wait = 0` where the test goes on to wait for a signal itself (`wait_open()`, `wait_closed()`,
   # `wait_until()`).
   press <- function(key, ctrl = FALSE, wait = 0.6, until = NULL) {
+    front()
     codes <- c(
       Tab = 9,
       Enter = 13,
@@ -481,6 +494,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   }
   # Types text into the focused field, as a keyboard's text does: the page gets its input events.
   type <- function(text) {
+    front()
     session$Input$insertText(text = text)
     Sys.sleep(0.2)
     invisible()
@@ -568,6 +582,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   }
   # Moves the pointer to a point in the page and, with `click = TRUE`, presses and releases the left button there.
   mouse <- function(x, y, click = FALSE) {
+    front()
     session$Input$dispatchMouseEvent(type = "mouseMoved", x = x, y = y)
     if (click) {
       for (type in c("mousePressed", "mouseReleased")) {
@@ -579,6 +594,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   # A finger tap at a point, with touch emulation on for the tap only: the page gets touch pointer events, then the
   # click.
   touch_tap <- function(x, y) {
+    front()
     session$Emulation$setTouchEmulationEnabled(enabled = TRUE)
     session$Input$dispatchTouchEvent(type = "touchStart", touchPoints = list(list(x = x, y = y)))
     session$Input$dispatchTouchEvent(type = "touchEnd", touchPoints = list())
@@ -591,6 +607,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   # Sets the window's size, as a phone has it: `viewport(320, 640)`; `viewport(900, 700)` puts it back. It returns when
   # the page has that size; the page's own reaction (a tip placed again) is for the test to wait for.
   viewport <- function(width, height) {
+    front()
     session$Emulation$setDeviceMetricsOverride(width = width, height = height, deviceScaleFactor = 1, mobile = FALSE)
     wait_after(
       sprintf("resized to %s x %s", width, height),
