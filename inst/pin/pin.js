@@ -1,7 +1,8 @@
 // hovercraft's own layer for pins, on top of the tip engine; it never changes the engine. The engine pins an item that
 // carries its pin attribute and draws the pinned tip with its own close button. A hint (the tip that shows on hover or
 // focus) is read-only for a screen reader, so a pin button cannot live inside it. This file draws a small strip of
-// buttons over the hint's top-right corner as a separate element, and gives the keyboard a pin key. It uses only the
+// buttons over the hint's top-right corner as a separate element, gives the keyboard a pin key, and pins a hint that
+// holds a Shiny output once the pointer rests in it (see REST). It uses only the
 // engine's public doors: the hint event, `pin(el, { by, via })`, the part mark (an element that carries it counts as
 // part of the hint, so the pointer moving onto it does not close the hint, and moving off it closes the hint the way a
 // pointer leaving the hint does) and the hint box's class. R gives the names as data in a <meta name="hovercraft-pin-config">, so none is typed here twice and nothing is inline.
@@ -83,9 +84,36 @@
     open.frame = view.requestAnimationFrame(place);
   };
 
+  // Pin on rest. A hint is read-only: a click in it closes it. A hint that holds a Shiny output (a chart, a table, inputs)
+  // is there to be used, so once the pointer has rested in it for REST ms the tip pins by itself and the click that
+  // follows lands in a pinned tip. Not for a touch (a tap is a click), not while another tip is pinned (the pin would
+  // replace it without the reader asking), and not for a row that opens in place, whose pin is drawn under the row and
+  // would move the content away from the pointer.
+  const REST = 250;
+  let rest = 0;
+  const stopRest = () => {
+    clearTimeout(rest);
+    rest = 0;
+  };
+  const restPin = () => {
+    rest = 0;
+    if (!open || open.closing || !open.hint.matches(':hover')) return;
+    const { hint, item } = open;
+    const doc = hint.ownerDocument;
+    if (!hint.querySelector(`.${names.output}`) || !item.isConnected) return;
+    if (item.matches(':disabled, [aria-disabled="true"]') || window.HovercraftTable?.opensInPlace?.(item)) return;
+    if (doc.querySelector(`.${names.css}-pin:not([hidden])`)) return;
+    pinItem(item, 'command');
+  };
+  const onOver = (event) => {
+    if (!open || open.closing || event.pointerType === 'touch' || !open.hint.contains(event.target)) return stopRest();
+    if (!rest) rest = setTimeout(restPin, REST);
+  };
+
   function close() {
     if (!open) return;
     const { strip, hint, frame } = open;
+    stopRest();
     hint.ownerDocument.defaultView.cancelAnimationFrame(frame);
     clearTimeout(open.linger);
     hint.removeAttribute('data-hovercraft-pin-room');
@@ -138,6 +166,7 @@
     if (detail?.state === 'shown' && item && event.target === item) show(item);
     else if (detail?.state === 'shown') close();
     else if (detail?.state === 'hidden' && open) {
+      stopRest();
       open.closing = true;
       open.strip.style.pointerEvents = 'none';
       clearTimeout(open.linger);
@@ -195,6 +224,7 @@
       names = config;
       document.addEventListener(names.events.hint, onHint);
       document.addEventListener('keydown', onKey);
+      document.addEventListener('pointerover', onOver, true);
       document.addEventListener('keydown', onEscape, true);
       document.addEventListener('focusin', () => {
         held = null;

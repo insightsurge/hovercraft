@@ -72,8 +72,14 @@ describe("tip_output()", {
     tpl_b <- tip_define(live = tip_template(tip_title("{{ label }}"), tip_output("detail_plot")))
     expect_identical(as.character(tpl_a), as.character(tpl_b))
 
-    btn_a <- tip_on(htmltools::tags$button("A"), template = "live", record = list(label = "Owls"), id = "item_a")
-    btn_b <- tip_on(htmltools::tags$button("A"), template = "live", record = list(label = "Owls"), id = "item_a")
+    btn_a <- suppressWarnings(
+      tip_on(htmltools::tags$button("A"), template = "live", record = list(label = "Owls"), id = "item_a"),
+      classes = "hovercraft_warning_output_pin"
+    )
+    btn_b <- suppressWarnings(
+      tip_on(htmltools::tags$button("A"), template = "live", record = list(label = "Owls"), id = "item_a"),
+      classes = "hovercraft_warning_output_pin"
+    )
     expect_identical(as.character(btn_a), as.character(btn_b))
     expect_identical(tip_known()$live$fields, "label")
   })

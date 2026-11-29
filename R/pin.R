@@ -157,6 +157,7 @@ tip_pin_dependency <- function() {
     events = list(hint = tip_contract()$events$hint$name),
     global = tip_names()$global,
     css = tip_names()$css,
+    output = tip_output_class(),
     key = tip_pin_key(),
     labels = list(pin = tip_label_defaults()[["pin"]])
   )

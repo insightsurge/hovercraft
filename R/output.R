@@ -62,8 +62,33 @@ tip_output_ids <- function(templates) {
   unique(out)
 }
 
-# The CSS class of the hidden parking container that holds outputs while their tip is closed.
-tip_output_park_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-output-park")
+# A tip that holds a Shiny output and cannot pin: a click in a hint closes it, so the output's controls (a chart's
+# legend, a tab, a field) cannot be used (#258). `pin` is the value the user gave: `NULL` warns, `FALSE` says the
+# output is only to look at. Once per output in an R session, so a table or a loop does not repeat it.
+tip_warn_output_no_pin <- function(outputs, pin, fix, off = "{.code pin = FALSE}", call = rlang::caller_env()) {
+  if (length(outputs) == 0L || !is.null(pin)) {
+    return(invisible())
+  }
+  tip_warn(
+    c(
+      paste(
+        "The tip holds the Shiny output {.val {outputs}} but cannot pin,",
+        "and a click in a tip that is not pinned closes it."
+      ),
+      i = fix,
+      i = paste("Or give", off, "if the output is only to look at.")
+    ),
+    class = "hovercraft_warning_output_pin",
+    call = call,
+    .frequency = "once",
+    .frequency_id = paste0("hovercraft_output_pin_", paste(outputs, collapse = " "))
+  )
+}
+
+# The CSS class of an output's slot in a tip (inst/runtime/shiny.js writes it), and of the hidden parking container that
+# holds outputs while their tip is closed.
+tip_output_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-output")
+tip_output_park_class <- function() paste0(tip_output_class(), "-park")
 
 #' A live Shiny output inside a tip template
 #'
@@ -96,6 +121,13 @@ tip_output_park_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-
 #' on Retry: put `input$report_table_retry` on a line of its own at the top of the render, as in the example below. If
 #' the server neither starts nor finishes the output within a few seconds of the click, the tip goes back to the error
 #' state with a message that says the server did not run the output again, and Retry stays available.
+#'
+#' @section Clicks in the output:
+#' A click in a tip that is not pinned closes it, so an output with controls (a chart's legend or zoom, a table's
+#' search, tabs, inputs) belongs in a tip that can pin: `tip_on(pin = TRUE)` with an `id`, or the rows of
+#' [tip_table()] with `tip_spec(pin = TRUE)`. Such a tip pins by itself once the pointer rests in it, and More pins it
+#' when the output is in the long form ([tip_more()]). A tip that holds an output and cannot pin warns once; give it
+#' `pin = FALSE` if the output is only to look at.
 #'
 #' @section One output for several items:
 #' One output has one place in the page, so a template that many items share shows one output, drawn for one item at
@@ -150,7 +182,8 @@ tip_output_park_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-
 #'     actionButton("run", "Report"),
 #'     template = "report",
 #'     record = list(label = "Report"),
-#'     id = "run"
+#'     id = "run",
+#'     pin = TRUE
 #'   )
 #' )
 #' server <- function(input, output, session) {
@@ -165,6 +198,8 @@ tip_output_park_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-
 #' shinyApp(ui, server)
 #'
 #' # One output for two items: the render reads the hint input to learn which item is open.
+#' # The text is only to look at, so the tips do not pin: `pin = FALSE` says so, and keeps
+#' # hovercraft from warning about an output in a tip that cannot pin.
 #' ui <- fluidPage(
 #'   tip_define(detail = tip_template(tip_title("{{ label }}"), tip_output("detail_text"))),
 #'   textOutput("detail_text"),
@@ -173,14 +208,16 @@ tip_output_park_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-
 #'     template = "detail",
 #'     record = list(label = "A"),
 #'     id = "a",
-#'     events = "hint"
+#'     events = "hint",
+#'     pin = FALSE
 #'   ),
 #'   tip_on(
 #'     actionButton("b", "Item B"),
 #'     template = "detail",
 #'     record = list(label = "B"),
 #'     id = "b",
-#'     events = "hint"
+#'     events = "hint",
+#'     pin = FALSE
 #'   )
 #' )
 #' server <- function(input, output, session) {

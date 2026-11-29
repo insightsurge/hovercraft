@@ -32,5 +32,12 @@ jobs:
       # One entry per run, as system/R version, comma separated. System: ubuntu, windows, macos.
       # R version: release, devel, oldrel-1, or a number such as 4.1. R 4.1 on macos may fail: it has no ready-built packages.
       # R 4.4 is the oldest R that DESCRIPTION allows.
-      platforms: ubuntu/release, ubuntu/4.4, macos/release, windows/release
+      # hovercraft only: a pull request runs on Ubuntu only, since the macOS and Windows jobs take about 13 minutes
+      # each (#262). A push to main, the weekly run and a run by hand use all four, so a bug that shows only on macOS
+      # or Windows (as #243 and #255 did) still turns up right after the merge. R-CMD-check covers macOS and Windows
+      # on every pull request, without the browser tests.
+      platforms: >-
+        ${{ github.event_name == 'pull_request'
+        && 'ubuntu/release, ubuntu/4.4'
+        || 'ubuntu/release, ubuntu/4.4, macos/release, windows/release' }}
       timeout-minutes: 0   # longest a job may run, in minutes; 0 keeps launchR's default: 60 on Mac, 120 elsewhere

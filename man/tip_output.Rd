@@ -50,6 +50,15 @@ the server neither starts nor finishes the output within a few seconds of the cl
 state with a message that says the server did not run the output again, and Retry stays available.
 }
 
+\section{Clicks in the output}{
+
+A click in a tip that is not pinned closes it, so an output with controls (a chart's legend or zoom, a table's
+search, tabs, inputs) belongs in a tip that can pin: \code{tip_on(pin = TRUE)} with an \code{id}, or the rows of
+\code{\link[=tip_table]{tip_table()}} with \code{tip_spec(pin = TRUE)}. Such a tip pins by itself once the pointer rests in it, and More pins it
+when the output is in the long form (\code{\link[=tip_more]{tip_more()}}). A tip that holds an output and cannot pin warns once; give it
+\code{pin = FALSE} if the output is only to look at.
+}
+
 \section{One output for several items}{
 
 One output has one place in the page, so a template that many items share shows one output, drawn for one item at
@@ -102,7 +111,8 @@ ui <- fluidPage(
     actionButton("run", "Report"),
     template = "report",
     record = list(label = "Report"),
-    id = "run"
+    id = "run",
+    pin = TRUE
   )
 )
 server <- function(input, output, session) {
@@ -117,6 +127,8 @@ server <- function(input, output, session) {
 shinyApp(ui, server)
 
 # One output for two items: the render reads the hint input to learn which item is open.
+# The text is only to look at, so the tips do not pin: `pin = FALSE` says so, and keeps
+# hovercraft from warning about an output in a tip that cannot pin.
 ui <- fluidPage(
   tip_define(detail = tip_template(tip_title("{{ label }}"), tip_output("detail_text"))),
   textOutput("detail_text"),
@@ -125,14 +137,16 @@ ui <- fluidPage(
     template = "detail",
     record = list(label = "A"),
     id = "a",
-    events = "hint"
+    events = "hint",
+    pin = FALSE
   ),
   tip_on(
     actionButton("b", "Item B"),
     template = "detail",
     record = list(label = "B"),
     id = "b",
-    events = "hint"
+    events = "hint",
+    pin = FALSE
   )
 )
 server <- function(input, output, session) {

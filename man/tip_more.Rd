@@ -9,7 +9,7 @@ tip_more(
   ...,
   on = NULL,
   label = NULL,
-  pin = FALSE,
+  pin = NULL,
   as = NULL,
   where = NULL
 )
@@ -30,7 +30,8 @@ keeps its word), or \code{c(more = "Show all", less = "Show less")}. \code{NULL}
 of \code{labels} (see \code{\link[=tip_on]{tip_on()}} and \code{\link[=use_hovercraft]{use_hovercraft()}}) for this tip.}
 
 \item{pin}{\code{TRUE} makes the "More" button (and the M key) pin the tip as well as open its long form, so the long form
-stays. \code{FALSE}, the default, never pins. Only with \code{"button"}, and only on a tip that can pin: \code{\link[=tip_on]{tip_on()}} with
+stays. \code{FALSE} never pins. \code{NULL}, the default, pins when the long form holds a \code{\link[=tip_output]{tip_output()}} and the tip can
+pin, and never pins otherwise. \code{TRUE} is only for \code{"button"}, and only on a tip that can pin: \code{\link[=tip_on]{tip_on()}} with
 \code{pin = TRUE} and an \code{id}, or a row of \code{\link[=tip_table]{tip_table()}} with \code{tip_spec(pin = TRUE)}.}
 
 \item{as}{How the control looks: \code{"button"} (a small button) or \code{"link"} (an italic text link). \code{NULL}, the default,
@@ -81,8 +82,12 @@ holds one (a button, an input, a link, a label ...), is refused, because a click
 a table: a click on a row selects it. Use the default button there.
 
 With \code{pin = TRUE} the "More" button, and the M key, also pin the tip, so the long form stays; "Less" then only
-closes the long form and the tip stays pinned. It needs a tip that can pin, the same as \code{on = "pin"}. Today's
-default, \code{pin = FALSE}, never pins: a pinned tip stays pinned when it opens its long form.
+closes the long form and the tip stays pinned. It needs a tip that can pin, the same as \code{on = "pin"}. With
+\code{pin = FALSE} the button never pins: a pinned tip stays pinned when it opens its long form, and a long form that
+holds an output still pins when the pointer rests in it (see \code{pin} in \code{\link[=tip_on]{tip_on()}}). The default, \code{NULL},
+pins when the long form holds a Shiny output (\code{\link[=tip_output]{tip_output()}}: a chart, a table, inputs) and the tip can pin, and
+never pins otherwise. A hint is read-only: a click in it, on a chart's legend, a tab or a field, closes it, so
+content to work with belongs in a pinned tip.
 
 With \code{on = "hover"} the long form shows at once, with the short one. With \code{on = "pin"} it shows when the tip is
 pinned, so the tip must be able to pin: \code{tip_on(pin = TRUE)} with an \code{id}, or a row of \code{\link[=tip_table]{tip_table()}} with

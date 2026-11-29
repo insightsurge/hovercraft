@@ -312,6 +312,9 @@
     return p.box;
   };
 
+  // Does row `item` open in place? Asks only: no panel is made.
+  const opensInPlace = (item) => !!panelCfg && !!item?.hasAttribute?.(panelCfg.attribute);
+
   const dropPanel = (id) => {
     const p = panels.get(id);
     if (!p) return;
@@ -637,6 +640,7 @@
     claim,
     panels: panelsInit,
     panelFor,
+    opensInPlace,
     dropPanel,
     // For the tests: how many observers of a table's width are alive.
     stats: () => ({ observers: scrollers.size, panels: panels.size }),
