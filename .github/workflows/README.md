@@ -10,7 +10,7 @@ and where it runs, so it stays short. Nothing needs installing: GitHub runs thes
 | `no-suggests.yaml` | Check the package works without its optional packages | pull requests, pushes, by hand |
 | `secret-scan.yaml` | Catch passwords and tokens committed by mistake | pull requests, pushes |
 | `coverage.yaml` | Measure how much code your tests run | pull requests, pushes, by hand |
-| `full-tests.yaml` | Run every test, including the browser, snapshot and extended tests CRAN skips, with Chrome for browser tests | pull requests, pushes, Mondays at 05:17 UTC, by hand |
+| `full-tests.yaml` | Run every test, including the browser, snapshot and extended tests CRAN skips, with Chrome for browser tests | pull requests on Ubuntu only; pushes, Mondays at 05:17 UTC and by hand on Ubuntu, macOS and Windows |
 | `r-cmd-check-extended.yaml` | Run R CMD check on more systems, with the extended tests | Mondays at 05:17 UTC, by hand |
 
 These are the checks chosen when the package was set up. To add another later, come back to the site and choose only
