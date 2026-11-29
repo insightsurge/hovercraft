@@ -9,6 +9,11 @@
   pin on a touch, while another tip is pinned, or for a table row that opens in place (#258).
 * `tip_on()` and `tip_table()` warn once when a tip holds a `tip_output()` and cannot pin; `pin = FALSE` says the
   output is only to look at and keeps it quiet (#258).
+* `tip_output()`: a "Loading…" label no longer stays under an output that has drawn: when a `keep_alive = FALSE` tip
+  opens again, and in a `tip_table()` row card whose output was computed before the card opened (a `DT` table, or a
+  `req()` that stops it). A `renderUI()` whose widgets take a moment to load no longer shows "Nothing to show." under
+  them (#233).
+* `tip_output()`: a `validate()` message shows alone in the tip, no longer with "Nothing to show." under it (#234).
 * `tip_table()`: a `selectize` list in a `DT` row card shown in place (`to = "in_place"`) takes a pick from the mouse
   again; `DT`'s own row selection and `cell_clicked` still ignore the card (#231).
 * `tip_table()`: a pinned `DT` row tip keeps its long form open when `DT::replaceData()` or a redraw builds its row
@@ -123,3 +128,5 @@
 * `tip_table()` cells no longer show their row's long form when it opens on hover (or warn when it opens on pin): a cell with no long form of its own is given an empty one (#170).
 * `tip_table()` on a `DT::datatable()` defines the tips' templates before the table draws its first row, so the console no longer warns that a template "is not defined" while the table renders (#168).
 * The README has a section "What is public on the page", linked from `?use_hovercraft`: the `Hovercraft` global, the `hovercraft:*` events, the `data-hovercraft-tip*` attributes, the `hc-*` classes and the `--hovercraft-tip-*` variables are public; the helper scripts' other names, their files, the dependency names and the `<meta>` tags are internal (#176).
+* `hovercraft_book()` opened at a section (`?section=`) keeps that section at the top while the figures above it draw, until the reader scrolls, presses a key, taps or clicks; on a slow machine it used to stop a section or more short (#255).
+* `tip_on()` no longer spends about 9 ms on every call to a tag that cannot take focus once the focus warning has been shown: a once-per-session warning (focus, `title`, retip, an undefined template, the contrast option) is formatted only when it is shown. Its text and class are as before, and `rlang::reset_warning_verbosity()` still makes it show again (#243).
