@@ -411,18 +411,19 @@
     syncInert();
     if (boot.section) {
       // An instant jump: the page's smooth scroll would be cut short while the server draws the figures above. They
-      // change the heights above the section, so it is aligned again once Shiny is first idle, unless the reader has
-      // scrolled by then.
+      // change the heights above the section as each one lands, which can be long after Shiny is first idle on a slow
+      // machine, so the section is aligned again whenever the page's height changes, until the reader moves.
       const go = () => {
         document.getElementById(boot.section)?.scrollIntoView({ behavior: 'instant' });
         track();
       };
-      let moved = false;
+      const sizes = new ResizeObserver(() => go());
+      const stop = () => sizes.disconnect();
       for (const type of ['wheel', 'keydown', 'touchstart', 'pointerdown']) {
-        addEventListener(type, () => (moved = true), { once: true, passive: true });
+        addEventListener(type, stop, { once: true, passive: true });
       }
       go();
-      window.jQuery?.(document).one('shiny:idle', () => moved || go());
+      sizes.observe(document.body);
     }
     if (boot.checklist) setChecklist(true);
     else render();
