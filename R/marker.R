@@ -1,8 +1,8 @@
 # Markers. A marker is a visible cue on a tipped tag, so a reader can tell it holds a tip: a line under the words, an
 # icon after them, or a small triangle in a corner. It is off by default and chosen per tag. R writes a data attribute
 # (and, for words, a wrapper; for a custom icon, a hidden child) and a small stylesheet, in hovercraft's own layer on
-# top of the tip engine, draws it. Nothing here edits the engine, and the stylesheet reads only the engine's public
-# attributes.
+# top of the hovercraft tip engine, draws it. Nothing here edits the engine, and the stylesheet reads only the engine's
+# public attributes.
 
 tip_marker_types <- function() c("none", "underline", "icon", "corner")
 
@@ -77,8 +77,8 @@ new_tip_marker <- function(type, line = NULL, icon = NULL) {
 #' A marked tag is highlighted while its tip shows, so a reader sees which marker the tip belongs to: a soft grey tint
 #' on the words of an underline and on the tag of an icon or a corner (a table cell, a label), and a glow round a
 #' [bslib::value_box()], which has a background of its own. It goes when the tip closes. There is no argument for it,
-#' and a tag with no marker is not highlighted. It follows the tip engine's open mark on the tag, for a tip that shows
-#' on hover or focus and for one that is pinned.
+#' and a tag with no marker is not highlighted. It follows the hovercraft tip engine's open mark on the tag, for a tip
+#' that shows on hover or focus and for one that is pinned.
 #'
 #' @section Words that wrap:
 #' For an underline, the words of a block tag (a `td`, a `p`, a `div` and so on) are put in a `span` inside the tag, so

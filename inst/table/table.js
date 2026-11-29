@@ -1,4 +1,4 @@
-// hovercraft's own layer for tip_table() (experimental spike). It only writes the tip engine's public attributes onto
+// hovercraft's own layer for tip_table() (experimental spike). It only writes the hovercraft tip engine's public attributes onto
 // the rows, cells and header cells of a DT or reactable table, and defines the templates the tips use. The attribute
 // names and the values come from R (see R/table.R); the record of a row is read from the row's own data in the browser
 // (DT hands it to its row callbacks, reactable to its class functions), so a table that its widget updates with new

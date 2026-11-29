@@ -50,8 +50,8 @@ as a whole: put the marker on the label tag, or on the words, when that is what 
 A marked tag is highlighted while its tip shows, so a reader sees which marker the tip belongs to: a soft grey tint
 on the words of an underline and on the tag of an icon or a corner (a table cell, a label), and a glow round a
 \code{\link[bslib:value_box]{bslib::value_box()}}, which has a background of its own. It goes when the tip closes. There is no argument for it,
-and a tag with no marker is not highlighted. It follows the tip engine's open mark on the tag, for a tip that shows
-on hover or focus and for one that is pinned.
+and a tag with no marker is not highlighted. It follows the hovercraft tip engine's open mark on the tag, for a tip
+that shows on hover or focus and for one that is pinned.
 }
 
 \section{Words that wrap}{

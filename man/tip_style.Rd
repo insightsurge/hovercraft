@@ -71,15 +71,17 @@ with a line in its console. The nearest class wins as a whole and the classes ar
 
 \code{motion} is how a tip enters: \code{"fade"}, \code{"slide"} (it moves four pixels from its side while it fades) or \code{"none"}.
 \code{gap} is the space between the tag and the tip, \code{max_width} the widest a hint grows, and \code{pin_width} the widest a
-pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the tip engine's page
-contract, so a value outside one stops with an error that names it. A tip is also kept inside the window.
+pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
+engine's page contract, so a value outside one stops with an error that names it. A tip is also kept inside the
+window.
 
 They are written the way a theme is, on the page or on one tag, and a value set nearer the tip wins, one value at a
 time: a tag that sets only \code{gap} keeps the page's \code{motion}. They apply with a preset or without one.
-A reader's reduced-motion setting always wins over \code{"fade"} and \code{"slide"}; the tip engine does this, and nothing here
-switches it off.
+A reader's reduced-motion setting always wins over \code{"fade"} and \code{"slide"}; the hovercraft tip engine does this, and
+nothing here switches it off.
 
-There is no \code{delay} argument: the tip engine reads the delay before a hint shows only from the file of a preset.
+There is no \code{delay} argument: the hovercraft tip engine reads the delay before a hint shows only from the file of a
+preset.
 }
 
 \section{Themes on one tag}{

@@ -1,4 +1,4 @@
-# Copies the tip engine into inst/engine/ and records what it copied. Local and gitignored: the package creator runs it.
+# Copies the hovercraft tip engine into inst/engine/ and records what it copied. Local and gitignored: the package creator runs it.
 #
 #   Rscript tools/copy-engine.R <path to the engine's checkout>      (or set ENGINE_DIR)
 #   ENGINE_BRANCH=main-interim Rscript tools/copy-engine.R <path>    (default branch: main)

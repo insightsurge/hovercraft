@@ -518,7 +518,7 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   the cells of a `d-grid` keep their width. Not covered: a control that is a direct child of a `btn-group`,
 #'   `btn-group-vertical` or `input-group`, since the wrapper then comes between the control and the joined borders;
 #'   put the tip on the group instead, and do not give a control in a group a reason. A proposed fix is a reason
-#'   that needs no wrapper, which asks the tip engine for a keyboard stop of its own.
+#'   that needs no wrapper, which asks the hovercraft tip engine for a keyboard stop of its own.
 #'
 #' @param more A [tip_more()] is `r lifecycle::badge("experimental")`.
 #'   Extra content for the long form of the tip, or `NULL` (the default)

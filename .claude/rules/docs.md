@@ -21,4 +21,5 @@ paths:
 - **If there is a `README.Rmd`,** edit it, not `README.md`, then run `devtools::build_readme()`.
 - **Spelling:** an unknown word fails the check. List new words in the pull request; the maintainer adds agreed ones
   to `inst/WORDLIST`.
+- **The engine** is "hovercraft tip engine" in every tracked file outside `inst/engine/`, never "the tip engine" alone.
 - Plain words, short sentences, made-up data in examples and screenshots.

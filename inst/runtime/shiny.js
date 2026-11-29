@@ -1,4 +1,4 @@
-// hovercraft's own layer for Shiny, on top of the tip engine; it never changes the engine. It answers the server calls
+// hovercraft's own layer for Shiny, on top of the hovercraft tip engine; it never changes the engine. It answers the server calls
 // tip_show(), tip_hide() and tip_update() (one custom message each), sends the hint, pin and copy inputs for the tags that
 // asked for them with `events =`, and registers the "output" block for tip_output() through the engine's public block() door.
 // R passes the names in `start()`, so none is typed here twice.

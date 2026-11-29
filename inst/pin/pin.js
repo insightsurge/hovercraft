@@ -1,4 +1,4 @@
-// hovercraft's own layer for pins, on top of the tip engine; it never changes the engine. The engine pins an item that
+// hovercraft's own layer for pins, on top of the hovercraft tip engine; it never changes the engine. The engine pins an item that
 // carries its pin attribute and draws the pinned tip with its own close button. A hint (the tip that shows on hover or
 // focus) is read-only for a screen reader, so a pin button cannot live inside it. This file draws a small strip of
 // buttons over the hint's top-right corner as a separate element, gives the keyboard a pin key, and pins a hint that

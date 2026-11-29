@@ -1,4 +1,4 @@
-/* hovercraft's panel under a table row (`tip_spec(to = "in_place")`): the node the tip engine draws a pinned tip into. It is
+/* hovercraft's panel under a table row (`tip_spec(to = "in_place")`): the node the hovercraft tip engine draws a pinned tip into. It is
    hovercraft's own layer, on top of the engine; the box inside it is the engine's (its `data-side="in"` rules lay it out). The
    class names are spelt as inst/table/table.js writes them; test-table.R holds both. */
 .hovercraft-panel > .hovercraft-panel-cell,

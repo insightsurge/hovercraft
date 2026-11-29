@@ -1,5 +1,5 @@
-/* hovercraft's own styles on top of the tip engine: live Shiny outputs (loading, error with Retry, empty) and parking
-   holder. Uses the tip engine's own custom properties and Bootstrap 5 variables with light and dark fallbacks. */
+/* hovercraft's own styles on top of the hovercraft tip engine: live Shiny outputs (loading, error with Retry, empty) and parking
+   holder. Uses the hovercraft tip engine's own custom properties and Bootstrap 5 variables with light and dark fallbacks. */
 
 .hc-output-park[hidden] {
   display: none;

@@ -1,6 +1,6 @@
 /* hovercraft's "More" and "Less" control: a small button over the bottom corner of a tip (at its end, or its start; or a
    text link), and the room kept for it.
-   This is hovercraft's own layer, on top of the tip engine; it never changes the engine. The class names are spelt as
+   This is hovercraft's own layer, on top of the hovercraft tip engine; it never changes the engine. The class names are spelt as
    inst/more/more.js writes them (hovercraft-more-strip) and the tip box is the engine's own (hc-tip); test-more.R holds
    both. */
 .hovercraft-more-strip {

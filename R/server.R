@@ -1,7 +1,7 @@
-# Server calls and the hint input: hovercraft's own layer for Shiny, on top of the tip engine. A server call sends one
-# custom message; inst/runtime/shiny.js finds the element by its tip id and uses only the engine's public doors
-# (`Hovercraft.show()` and `Hovercraft.hide()`) and its public attributes. A tag asks for an input with the attribute
-# this file writes (`events =` on tip_on()); the same file names the message, so R and the script agree.
+# Server calls and the hint input: hovercraft's own layer for Shiny, on top of the hovercraft tip engine. A server call
+# sends one custom message; inst/runtime/shiny.js finds the element by its tip id and uses only the engine's public
+# doors (`Hovercraft.show()` and `Hovercraft.hide()`) and its public attributes. A tag asks for an input with the
+# attribute this file writes (`events =` on tip_on()); the same file names the message, so R and the script agree.
 
 # The events a tag can ask for: "hint" sends `input$<id>_hint`, "pin" sends `input$<id>_pin` and "copy" sends
 # `input$<id>_copy`.
