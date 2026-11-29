@@ -171,7 +171,8 @@ plate_output_ui <- function() {
     lede = paste(
       "A pinned tip can hold a Shiny output: a plot or a table drawn by the server for the record under the pointer.",
       "The output is kept alive when the tip closes, and several rows share it. It has one place on the page, so",
-      "with several pins open it sits in the tip opened last and the others say \"Shown in another tip.\""
+      "with several pins open it sits in the tip opened last and the others say \"Shown in another tip.\" A form",
+      "belongs in a pinned tip: a hint closes as soon as the focus goes into a field."
     ),
     caption = "Visits a week by region, weeks 39 to 46. The plot is drawn by renderPlot() in the server.",
     steps = output_steps(),

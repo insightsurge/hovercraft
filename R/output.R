@@ -108,6 +108,18 @@ tip_output_park_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-
 #' that opened last: the others say "Shown in another tip." When the tip that holds the output closes, the output
 #' goes back to the one that held it before.
 #'
+#' @section Forms, widgets and charts in a tip:
+#' Inputs, `htmlwidgets` charts and tables work in a tip output, with three things to know:
+#' * **Pin a tip that holds a form.** A hint (the tip that shows on hover) shows charts and buttons, but it closes as
+#'   soon as the focus goes into a field. Give the item `pin = TRUE`, and open the form from the pinned tip.
+#' * **Keep a widget's list inside a floating pin.** A list moved to `<body>`, such as a `selectize` with
+#'   `options = list(dropdownParent = "body")`, sits under a floating pinned tip and takes no pick. Leave the list where
+#'   the widget puts it.
+#' * **Set an input's value in its render.** Shiny does not draw an output that is out of sight, so an
+#'   `update*Input()` sent while the tip, or its long form, is closed reaches an input that does not exist yet, and is
+#'   lost. Give the value in the `renderUI()` that makes the input (`selected = `), or keep the output drawn with
+#'   `outputOptions(output, "id", suspendWhenHidden = FALSE)`.
+#'
 #' The tip's own markup is plain attributes and template JSON with no random or per-session ids, so
 #' `shiny::renderUI() |> shiny::bindCache()` and `render*() |> shiny::bindCache()` work across sessions.
 #'

@@ -61,6 +61,22 @@ sends none, and the old content stays after about a second and a half). A pinned
 \code{events = "pin"}), which the render can read in the same way, and the output of several open pins sits in the tip
 that opened last: the others say "Shown in another tip." When the tip that holds the output closes, the output
 goes back to the one that held it before.
+}
+
+\section{Forms, widgets and charts in a tip}{
+
+Inputs, \code{htmlwidgets} charts and tables work in a tip output, with three things to know:
+\itemize{
+\item \strong{Pin a tip that holds a form.} A hint (the tip that shows on hover) shows charts and buttons, but it closes as
+soon as the focus goes into a field. Give the item \code{pin = TRUE}, and open the form from the pinned tip.
+\item \strong{Keep a widget's list inside a floating pin.} A list moved to \verb{<body>}, such as a \code{selectize} with
+\code{options = list(dropdownParent = "body")}, sits under a floating pinned tip and takes no pick. Leave the list where
+the widget puts it.
+\item \strong{Set an input's value in its render.} Shiny does not draw an output that is out of sight, so an
+\code{update*Input()} sent while the tip, or its long form, is closed reaches an input that does not exist yet, and is
+lost. Give the value in the \code{renderUI()} that makes the input (\verb{selected = }), or keep the output drawn with
+\code{outputOptions(output, "id", suspendWhenHidden = FALSE)}.
+}
 
 The tip's own markup is plain attributes and template JSON with no random or per-session ids, so
 \code{shiny::renderUI() |> shiny::bindCache()} and \verb{render*() |> shiny::bindCache()} work across sessions.
