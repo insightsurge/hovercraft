@@ -28,13 +28,7 @@ home:
     - text: Security policy
       href: SECURITY.html
   sidebar:
-    structure: [demo, links, license, community, citation, authors, dev]
-    components:
-      demo:
-        title: See it work
-        text: >-
-          <img src="card-night-pink.gif" class="img-fluid" alt="An animated card: a tip opens on the hovercraft name,
-          then a table row pins and expands into a card with fields, a chart and a button.">
+    structure: [links, license, community, citation, authors, dev]
 
 navbar:
   components:

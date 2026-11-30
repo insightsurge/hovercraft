@@ -216,6 +216,34 @@ nav.navbar {
   --bs-btn-active-bg: var(--m-accent);
   --bs-btn-active-border-color: var(--m-accent);
 }
+/* The buttons in the examples (a plain <button> in an article) look like the buttons in the README demo: a pink pill with
+   night-blue words, the same in light and dark mode. Buttons with a class (the search box, the copy button) keep their own. */
+main button:not([class]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 2.5rem;
+  padding: 0.5rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--m-pink);
+  color: #141733;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+main button:not([class]):hover {
+  background: color-mix(in srgb, var(--m-pink) 85%, #ffffff);
+}
+/* An icon-only button in an example: the icon font is not on the page, so the gear is drawn by the stylesheet. The
+   button's own markup stays empty, as it is in the example's code. */
+main i.icon-gear::before {
+  content: "\2699\FE0E";
+  font-style: normal;
+  font-size: 1.3em;
+}
 /* pkgdown hyphenates all text on phones; code and function names must never break with a hyphen. */
 code,
 pre {
@@ -415,4 +443,17 @@ body::before {
     object-position: 50% 50%;
     background: none;
   }
+}
+
+/* The 404 page (.github/404.md): the animated hex, large; it plays three times and rests. Under reduced motion the
+   <picture> in the page swaps it for the still logo. */
+.notfound-hex {
+  display: block;
+  width: min(14rem, 70%);
+  height: auto;
+  margin: 1.5rem 0;
+}
+/* On that page the header's small logo and the "Source" line would repeat the big hex and show an internal file. */
+main:has(.notfound-hex) .page-header :is(img.logo, .dont-index) {
+  display: none;
 }

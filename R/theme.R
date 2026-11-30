@@ -1,8 +1,7 @@
 # Themes. A theme is a few roles (colours, a corner, a shadow, a typeface) for light and for dark, written as CSS
 # variables in a <style> block. The engine reads its own variables, falling back to the page's bslib variables, so a
-# role left out keeps whatever the page gives. Shapes follow mascot's theme API: a constructor with `light`, `dark` and
-# `mode`, one function that turns every accepted form into the one object, and `format()`/`print()` that show a
-# recreating call.
+# role left out keeps whatever the page gives. The shapes: a constructor with `light`, `dark` and `mode`, one function
+# that turns every accepted form into the one object, and `format()`/`print()` that show a recreating call.
 
 # role -> the engine's variable, after `--<prefix>-`.
 tip_roles <- c(
