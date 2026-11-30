@@ -162,6 +162,6 @@ problem, see the [security policy](https://github.com/insightsurge/hovercraft/bl
 
 ## Licence
 
-MIT. See [LICENSE.md](LICENSE.md). The bundled hovercraft tip engine is covered by the same licence.
+MIT. See the [licence file](https://github.com/insightsurge/hovercraft/blob/main/LICENSE.md). The bundled hovercraft tip engine is covered by the same licence.
 
 Set up with [launchR](https://launch-r.web.app).
