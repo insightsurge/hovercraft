@@ -16,6 +16,8 @@
 * win-builder, R release (4.6.2): the same result. The check took 97 s.
 * win-builder, R oldrel (4.5.3): the same result. The check took 110 s.
 * On win-builder 3,000 tests passed, none failed and 112 skipped (see below).
+* mac-builder was not available on the day (its upload service answered with HTTP 502 on every try). macOS is covered by
+  the local check and by GitHub Actions.
 
 ## About the package
 
