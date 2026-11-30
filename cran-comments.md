@@ -6,9 +6,9 @@
 
 ## Test environments
 
-* Local: macOS 26.6 (Apple silicon), R 4.6.1 patched, `R CMD check --as-cran`: 0 errors, 0 warnings, 1 note (the local
-  HTML Tidy is too old to validate the manual; the incoming check was run offline). The whole check took 71 s and the
-  tests 18 s.
+* Local: macOS 26.6 (Apple silicon), R 4.6.1 patched, `R CMD check --as-cran`: 0 errors, 0 warnings, 0 notes (the
+  incoming check was run offline, so the new-submission note shows only on win-builder). The whole check took about 80 s
+  and the tests 18 s.
 * GitHub Actions, `R CMD check --as-cran`: macOS and Windows with R release; Ubuntu with R devel, release, the previous
   release and 4.4 (the oldest version in `Depends`). 0 errors, 0 warnings, 0 notes on each. The tests took 25 to 50 s.
 * win-builder, R devel (2026-11-17 r90926): 0 errors, 0 warnings, 1 note (the new-submission note, with the two words
