@@ -1,6 +1,6 @@
 Package: hovercraft
 Title: Interactive, Themeable Tooltips that Pin, Expand and Host Widgets
-Version: 0.0.90
+Version: 0.1.0
 Authors@R: 
     person(
       "Harsh", "Verma",
