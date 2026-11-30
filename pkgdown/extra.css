@@ -444,3 +444,16 @@ body::before {
     background: none;
   }
 }
+
+/* The 404 page (.github/404.md): the animated hex, large; it plays three times and rests. Under reduced motion the
+   <picture> in the page swaps it for the still logo. */
+.notfound-hex {
+  display: block;
+  width: min(14rem, 70%);
+  height: auto;
+  margin: 1.5rem 0;
+}
+/* On that page the header's small logo and the "Source" line would repeat the big hex and show an internal file. */
+main:has(.notfound-hex) .page-header :is(img.logo, .dont-index) {
+  display: none;
+}
