@@ -1,6 +1,6 @@
-// hovercraft tip engine 0.60.0, built from its source; do not edit.
+// hovercraft tip engine 0.61.0, built from its source; do not edit.
 (() => {
-  const VERSION = '0.60.0';
+  const VERSION = '0.61.0';
   if (window.Hovercraft) return;
   const noted = new Set();
   const given = (v) => v !== null && v !== undefined;
