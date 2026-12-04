@@ -1,4 +1,5 @@
-# Copies the hovercraft tip engine into inst/engine/ and records what it copied. Local and gitignored: the package creator runs it.
+# Copies the hovercraft tip engine into inst/engine/ and records what it copied.
+# The package creator runs it; it is not part of the built package.
 #
 #   Rscript tools/copy-engine.R <path to the engine's checkout>      (or set ENGINE_DIR)
 #   ENGINE_BRANCH=main-interim Rscript tools/copy-engine.R <path>    (default branch: main)
@@ -193,6 +194,9 @@ record <- list(
   branch = branch,
   files = as.list(recorded),
   sha256 = stats::setNames(lapply(recorded, function(name) sha256(file.path(dest, name))), recorded),
+  # A hash of each core input the tip is built from (Atlas #604): when these differ between two copies, the core under
+  # the tip moved; when only the version or the tip's files differ, only the tip changed. Older engines have none.
+  core_inputs = jsonlite::read_json(file.path(build, "tip.json"))$core_inputs,
   names = list(
     attribute = names_line[[1]],
     css = names_line[[2]],

@@ -1,6 +1,6 @@
 {
-  "engine": "0.60.0",
-  "commit": "b99d701d004bcc948bf8d46cb7640c928c778781",
+  "engine": "0.61.0",
+  "commit": "3eae315847d17e05157a5fb8cb1a06ad8cf8f205",
   "branch": "main",
   "files": [
     "placeholders.json",
@@ -15,14 +15,19 @@
   ],
   "sha256": {
     "placeholders.json": "9fcdbb659edddf8664b0d8500814041b7cdd132235de71a085ab905a06f5dd05",
-    "tip.json": "db5ac9cc12fca9675fc89939f80d17586def72c5fb274f303961659acb5952ef",
-    "www/tip.css": "af088c1ac217aa930ef2737421cf61aa890c741ae7bd018e24805fce5a384da8",
-    "www/tip.js": "3aefb7a3c7ce62190f89c322dc881c4b04f9565587307db4ef204078dd8cbeeb",
+    "tip.json": "43cde2363db4a563722585c5383e5b714f8360931d4615c7d6d06d614ca14d14",
+    "www/tip.css": "e209889a018b984dcb8f5febe3f426dd9e394731ce50a51f0aeb97d5c4934d89",
+    "www/tip.js": "1b1730d7d742f3bdf8ffda68a82b583b8419b59e02a2843d8ce3217e66bda487",
     "presets/dense.json": "8447dd84b6f7f49c3588d5159da771fbe5f928ab6b8b6fe18a28c020622556a7",
     "presets/editorial.json": "a6a9136d30a697c19544a6b1b47b783dee1e6bdacaebafee137258a4d1ec4f24",
     "presets/lively.json": "204afca9a747f599c3fd319229159e9e28857c736e552bb12a4d4b1f0f6bb338",
     "presets/modern.json": "9d1097cfbe98b2040f2896f8bcfbfbe1245c518fc1eb0f39301be42f0f423bc3",
     "presets/sober.json": "1b4f25bdbbca9025c87d6a083c80d9cfb9889d841af9cb94e35b823cbde88f86"
+  },
+  "core_inputs": {
+    "number_format": "64fbf8ae79a78f3f6fccac838402df5ff106e9fb87241ea90c3aa9eaa5095aa9",
+    "markdown": "48ca7b3435ce08077f581cd9670fabfeb7da17ea7ab229cb74907ae26868ce8c",
+    "preset_rules": "ae8edd805e30277bc173a5ea8c440740d9a3591e9449fec9c099166fd3b567a3"
   },
   "names": {
     "attribute": "data-hovercraft-tip",

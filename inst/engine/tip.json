@@ -1,6 +1,6 @@
 {
   "product": "hovercraft",
-  "version": "0.60.0",
+  "version": "0.61.0",
   "global": "Hovercraft",
   "prefix": "hovercraft",
   "css": "hc",
@@ -449,5 +449,10 @@
         }
       }
     }
+  },
+  "core_inputs": {
+    "number_format": "64fbf8ae79a78f3f6fccac838402df5ff106e9fb87241ea90c3aa9eaa5095aa9",
+    "markdown": "48ca7b3435ce08077f581cd9670fabfeb7da17ea7ab229cb74907ae26868ce8c",
+    "preset_rules": "ae8edd805e30277bc173a5ea8c440740d9a3591e9449fec9c099166fd3b567a3"
   }
 }
