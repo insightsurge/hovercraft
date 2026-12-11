@@ -124,8 +124,8 @@ book in the same pull request, and a test fails until it does.
 - **The index** lists the parts and opens only the part being read; a click on a part's title goes to its first
   section. Its search box matches each section's number, title, part and the functions and arguments it shows (its
   `covers` in `contents.R`), written into the page by the server, and opens every part with a match.
-- **App code** calls other packages as `pkg::fn()`, and nothing in it writes an attribute or class name of the tip
-  engine: they come from the engine's `tip.json`.
+- **App code** calls other packages as `pkg::fn()`, and nothing in it writes an attribute or class name of hovercraft
+  tip engine: they come from the engine's `tip.json`.
 - **Tests:** `tests/testthat/test-book.R` (the launcher, the page, every export and argument covered, the proofs),
   `test-book-extended.R` (every section's code and figure for every combination of its choices; CRAN skips it) and
   `test-book-browser.R` (the app in Chrome).
