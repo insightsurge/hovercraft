@@ -1,15 +1,3 @@
----
-paths:
-  - "DESCRIPTION"
-  - ".Rbuildignore"
-  - ".lintr"
-  - "air.toml"
-  - "biome.json"
-  - "cran-comments.md"
-  - "tools/check-release.R"
-  - ".github/**"
----
-
 # Checks
 
 - **The pass mark is CRAN's:** R CMD check with 0 errors, 0 warnings and 0 notes. On top of that: style (Air, lintr,

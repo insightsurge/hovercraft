@@ -31,6 +31,5 @@ The JavaScript and CSS are a built copy of an engine whose source lives in a sep
   the engine's own names. It builds the engine under this package's names and records what it copied in `engine.json`
   (version, commit, branch, sha256 of each file, the names, the tooltip rules).
 - Only `inst/engine/www/` (`tip.js`, `tip.css`) is given to a page, so no commit or branch reaches a rendered page.
-  `engine.json`, `placeholders.json` and `tip.sha256` stay beside it. The engine's page contract, `tip.json`, is read
-  the same way once the script copies it.
+  `engine.json`, `placeholders.json`, `tip.sha256` and the engine's page contract, `tip.json`, stay beside it.
 - Biome leaves `inst/engine/` alone (see `biome.json`); it is generated.
