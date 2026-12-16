@@ -581,12 +581,15 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
     invisible()
   }
   # Moves the pointer to a point in the page and, with `click = TRUE`, presses and releases the left button there.
-  mouse <- function(x, y, click = FALSE) {
+  mouse <- function(x, y, click = FALSE, clicks = 1L) {
     front()
     session$Input$dispatchMouseEvent(type = "mouseMoved", x = x, y = y)
     if (click) {
-      for (type in c("mousePressed", "mouseReleased")) {
-        session$Input$dispatchMouseEvent(type = type, x = x, y = y, button = "left", clickCount = 1)
+      # `clicks = 2` is a double click: the second press counts 2, and the page gets two clicks and a dblclick.
+      for (count in seq_len(clicks)) {
+        for (type in c("mousePressed", "mouseReleased")) {
+          session$Input$dispatchMouseEvent(type = type, x = x, y = y, button = "left", clickCount = count)
+        }
       }
     }
     invisible()

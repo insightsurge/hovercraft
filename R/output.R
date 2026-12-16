@@ -103,6 +103,10 @@ tip_output_park_class <- function() paste0(tip_output_class(), "-park")
 #' into whichever item's tip is open. When `output` is given as an output tag, [tip_define()] places it in the hidden
 #' holder for you together with its HTML dependencies.
 #'
+#' In a [tip_table()], the outputs its tips hold wait for a tip to open when the table is placed in the page's UI. A
+#' table drawn by `renderDT()` or `renderReactable()` reaches the page after Shiny has bound its outputs, so each of
+#' those outputs runs once when the page loads, before any tip opens.
+#'
 #' With `keep_alive = TRUE` (the default), closing the tip parks the bound output in a hidden holder instead of
 #' destroying it, so reopening the tip shows it at once without recomputing unless its reactive inputs changed. When a
 #' parked output is shown again, hovercraft refreshes its visibility and size state so suspended outputs update.
