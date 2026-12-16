@@ -28,13 +28,13 @@ list of tags, a tag list or text stops with an error. To tip a tab, put the tip 
 give the tab a \code{value}: \code{nav_panel(title = tip_on(span("Data"), "..."), value = "data")}. Without \code{value}, bslib
 writes the tag's HTML into the tab's value.}
 
-\item{text}{One string of markdown (strong, emphasis, code, links, short
-lists), or \code{NULL}. It is shown as written: build it with \code{\link[=paste0]{paste0()}} or \code{\link[=sprintf]{sprintf()}}. \code{NA} and \code{""} count as
-none: the tag comes back without a tip. When \code{record} is given, the \code{{{ field }}} placeholders in the text are
-filled from it (as in a template, with one filter at most, \code{number:n} or \code{percent:n}), also when \code{template} is the
-name of a defined template, which is then not used; when \code{template} is a \code{\link[=tip_template]{tip_template()}}, the text is plain
-words and its braces stay as written, since the text beats the template. Without a record, braces stay as
-written. Words with placeholders give the tag no \code{aria-label},
+\item{text}{One string of markdown (strong, emphasis, code, links, short lists), or \code{NULL}. HTML, such as \code{tags$b()}
+or \code{HTML()} text, is not taken: write \code{"**bold**"}, and use a template for more structure. It is shown as written:
+build it with \code{\link[=paste0]{paste0()}} or \code{\link[=sprintf]{sprintf()}}. \code{NA} and \code{""} count as none: the tag comes back without a tip. When
+\code{record} is given, the \code{{{ field }}} placeholders in the text are filled from it (as in a template, with one filter
+at most, \code{number:n} or \code{percent:n}), also when \code{template} is the name of a defined template, which is then not
+used; when \code{template} is a \code{\link[=tip_template]{tip_template()}}, the text is plain words and its braces stay as written, since the text
+beats the template. Without a record, braces stay as written. Words with placeholders give the tag no \code{aria-label},
 because they depend on the record.}
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}

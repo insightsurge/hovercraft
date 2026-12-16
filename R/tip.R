@@ -445,13 +445,13 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   list of tags, a tag list or text stops with an error. To tip a tab, put the tip on the tag that is its title, and
 #'   give the tab a `value`: `nav_panel(title = tip_on(span("Data"), "..."), value = "data")`. Without `value`, bslib
 #'   writes the tag's HTML into the tab's value.
-#' @param text One string of markdown (strong, emphasis, code, links, short
-#'   lists), or `NULL`. It is shown as written: build it with [paste0()] or [sprintf()]. `NA` and `""` count as
-#'   none: the tag comes back without a tip. When `record` is given, the `{{ field }}` placeholders in the text are
-#'   filled from it (as in a template, with one filter at most, `number:n` or `percent:n`), also when `template` is the
-#'   name of a defined template, which is then not used; when `template` is a [tip_template()], the text is plain
-#'   words and its braces stay as written, since the text beats the template. Without a record, braces stay as
-#'   written. Words with placeholders give the tag no `aria-label`,
+#' @param text One string of markdown (strong, emphasis, code, links, short lists), or `NULL`. HTML, such as `tags$b()`
+#'   or `HTML()` text, is not taken: write `"**bold**"`, and use a template for more structure. It is shown as written:
+#'   build it with [paste0()] or [sprintf()]. `NA` and `""` count as none: the tag comes back without a tip. When
+#'   `record` is given, the `{{ field }}` placeholders in the text are filled from it (as in a template, with one filter
+#'   at most, `number:n` or `percent:n`), also when `template` is the name of a defined template, which is then not
+#'   used; when `template` is a [tip_template()], the text is plain words and its braces stay as written, since the text
+#'   beats the template. Without a record, braces stay as written. Words with placeholders give the tag no `aria-label`,
 #'   because they depend on the record.
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param template The name of a template defined with [tip_define()], a
@@ -739,7 +739,7 @@ tip_on <- function(
   }
   # The old tip's wiring, read before anything is taken off: replacing it whole loses an id, events and a pin.
   wired <- any(names(tag$attribs) %in% c(tip_attribute("id"), tip_attribute("pin"), tip_shiny_attribute()))
-  tip_arg_string(text, "text", min_chars = 0L, null_ok = TRUE, na_ok = TRUE)
+  tip_arg_text(text)
   # A template is a name from tip_define(), or a tip_template() made here, which travels with the tag.
   inline <- NULL
   if (inherits(template, "hovercraft_template")) {
@@ -996,7 +996,7 @@ tip_on <- function(
     tip_check_focus_name(tag, rlang::current_env())
   }
   tag <- tip_marker_apply(tag, marker, rlang::current_env())
-  deps <- c(list(tip_engine_dependency()), look$deps, inline_deps, more_deps)
+  deps <- c(list(tip_engine_dependency()), tip_style_option_dependencies(), look$deps, inline_deps, more_deps)
   if (!is.null(pin_value)) {
     deps <- c(deps, list(tip_pin_dependency()))
   }

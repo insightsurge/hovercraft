@@ -21,6 +21,9 @@ describe("the tip_on() errors", {
     expect_snapshot(tip_on(button(), 1), error = TRUE)
     expect_snapshot(tip_define(tip_template(tip_text("a"))), error = TRUE)
   })
+  it("say the words are markdown, not a tag", {
+    expect_snapshot(tip_on(button(), htmltools::tags$b("x")), error = TRUE)
+  })
   it("say a tag list is not a tag", {
     expect_snapshot(tip_on(htmltools::tagList(button(), button()), "x"), error = TRUE)
     expect_snapshot(tip_on("x", "x"), error = TRUE)

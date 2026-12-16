@@ -103,6 +103,10 @@ tip_output_park_class <- function() paste0(tip_output_class(), "-park")
 #' into whichever item's tip is open. When `output` is given as an output tag, [tip_define()] places it in the hidden
 #' holder for you together with its HTML dependencies.
 #'
+#' In a [tip_table()], the outputs its tips hold wait for a tip to open when the table is placed in the page's UI. A
+#' table drawn by `renderDT()` or `renderReactable()` reaches the page after Shiny has bound its outputs, so each of
+#' those outputs runs once when the page loads, before any tip opens.
+#'
 #' With `keep_alive = TRUE` (the default), closing the tip parks the bound output in a hidden holder instead of
 #' destroying it, so reopening the tip shows it at once without recomputing unless its reactive inputs changed. When a
 #' parked output is shown again, hovercraft refreshes its visibility and size state so suspended outputs update.
@@ -139,9 +143,11 @@ tip_output_park_class <- function() paste0(tip_output_class(), "-park")
 #'   `pin = TRUE` and an `id` ([tip_on()]), or the rows of [tip_table()] `tip_spec(pin = TRUE)`: the tip then pins by
 #'   itself once the pointer rests in it, and More pins it when the output is in the long form ([tip_more()]). A tip
 #'   that holds an output and cannot pin warns once; give it `pin = FALSE` if the output is only to look at.
-#' * **Keep a widget's list inside a floating pin.** A list moved to `<body>`, such as a `selectize` with
-#'   `options = list(dropdownParent = "body")`, sits under a floating pinned tip and takes no pick. Leave the list where
-#'   the widget puts it.
+#' * **A widget's list moved to `<body>` shows above a pinned tip.** While a tip is pinned, the list of a `selectize`
+#'   with `options = list(dropdownParent = "body")` and the calendar of `shinyWidgets::airDatepickerInput()` are put
+#'   above the tips, and a click in them (a pick, a calendar's month arrow) leaves the tip pinned. Another widget that
+#'   moves its list to `<body>` needs a `z-index` above the tip layer: give its list
+#'   `z-index: calc(var(--hovercraft-tip-layer, 1100) + 4)` in your own CSS, and a click in it closes the tip.
 #' * **Set an input's value in its render.** Shiny does not draw an output that is out of sight, so an
 #'   `update*Input()` sent while the tip, or its long form, is closed reaches an input that does not exist yet, and is
 #'   lost. Give the value in the `renderUI()` that makes the input (`selected = `), or keep the output drawn with

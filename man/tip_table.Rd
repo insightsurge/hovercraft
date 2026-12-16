@@ -177,10 +177,11 @@ A click away does not close a panel: it closes by its close button, \code{Escape
 pin key on a row whose panel is open does nothing. \code{Escape} on a row that has no pin of its own closes the newest
 pin, as for floating pins. With \code{scrollX} the panel stays at the left edge of the visible part. The \code{FixedColumns}
 extension of \code{DT} (it copies the rows) stops with an error; \code{responsive} and \code{RowGroup} of \code{DT}, \code{reactable}'s
-\code{groupBy}, and screen readers are not covered. A click inside a \code{DT} panel is stopped at the panel's row, so a
-handler that the page delegates on \code{document} does not see it. A press of the mouse (\code{mousedown}) is stopped there
-too, so \code{DT} does not select the panel as a row, and then handed to the page's jQuery handlers, so a \code{selectize}
-list in the panel takes a pick.
+\code{groupBy}, and screen readers are not covered. A click, double click or press of the mouse (\code{mousedown}) inside a
+\code{DT} panel is stopped at the panel's row, so \code{DT} does not take the panel for one of its rows, and then handed to the
+page's jQuery handlers: a handler delegated on \code{document} (\verb{$(document).on("click", ".my-button", ...)}) runs, and a
+\code{selectize} list in the panel takes a pick. A listener that \code{document.addEventListener()} adds sees it only in the
+capture phase.
 
 What works, each checked in a browser:
 \itemize{
@@ -197,6 +198,10 @@ module's UI function (see \code{id}).
 frame, and \code{reactable::updateReactable(data = )}. The tips follow the new rows, as they do after sorting,
 filtering and paging.
 }
+
+A \code{\link[=tip_output]{tip_output()}} in a row's tip waits for a tip to open when the table is placed in the page's UI. A table drawn
+by \code{renderDT()} or \code{renderReactable()} reaches the page after Shiny has bound its outputs, so each output its tips
+hold runs once when the page loads, before any tip opens.
 
 Not supported: a \code{DT} table with its own \code{createdRow} or \code{initComplete} option; a \code{reactable} column whose
 \code{headerClass} is a JavaScript function; any other widget.

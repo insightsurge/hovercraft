@@ -1,6 +1,17 @@
 # hovercraft (development version)
 
 * `tip_on()` gains `focusable`: `TRUE` makes a tag with nothing focusable in it a tab stop, so the keyboard reaches its tip, and warns once when that tag has no role or no name. The warning about a tag with no focus now names it (#9).
+* `options(hovercraft.style = )` gives every page the same look with no `use_hovercraft()` call. It takes what `style =` takes, is read when `tip_on()` builds a tag, and `use_hovercraft(style = )` and a tag's own `style` beat it (#23).
+
+* `tip_on()` and `tip_update()` given HTML as `text` (a tag or `HTML()` text) now say the words are markdown (`**bold**`), that tags are not taken, and that a template gives more structure (#24).
+
+* `tip_style()` given a preset and a theme measures the theme's contrast against the fill and code background of the preset, not the default tip of bslib, and warns once (#194).
+
+* A pinned tip no longer covers a widget's list moved to `<body>`: a `selectize` with `dropdownParent = "body"` and the calendar of `shinyWidgets::airDatepickerInput()` show above it, and a click in them leaves the tip pinned (#238).
+
+* `tip_table()`: a click or double click in a `DT` row card shown in place (`to = "in_place"`) now reaches the page's jQuery handlers, so a button that answers through a handler delegated on `document` works there; `DT` still does not take the click for one of its cells (#239).
+
+* `tip_table()`: an output in a row's tip (`tip_output()`) waits for a tip to open when the table is placed in the page's UI, now checked in a browser for `DT` and `reactable`. The help pages say that a table drawn by `renderDT()` or `renderReactable()` runs each such output once when the page loads, before any tip opens (#241).
 
 # hovercraft 0.1.0
 
