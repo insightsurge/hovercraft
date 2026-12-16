@@ -125,7 +125,15 @@ describe("the bench's input scenarios", {
     # A resize with the pointer still: a hint that stays is the one for the item under the pointer.
     expect_true("Tip 3" %in% page$hover("#inp-key-3"))
     page$resize(700, 600)
-    page$hold(0.6) # the engine's close delay, for a hint whose item moved from under the pointer
+    # A hint whose item moved from under the pointer closes after the engine's close delay: wait until any hint left is
+    # the one for the item still under it.
+    expect_true(page$wait_until(sprintf(
+      "(() => { const hints = [...document.querySelectorAll('.%1$s')]
+          .filter((t) => !t.hidden && !t.classList.contains('%1$s-pin'));
+        return hints.length === 0 || (hints.length === 1 && hints[0].textContent.replace(/^\\u00d7/, '') === 'Tip 3' &&
+          document.getElementById('inp-key-3').matches(':hover')); })()",
+      tip_names()$css
+    )))
     tips <- bench_tips(page)
     hint <- tips$text[!tips$pinned]
     hovered <- page$evaluate("document.getElementById('inp-key-3').matches(':hover')")

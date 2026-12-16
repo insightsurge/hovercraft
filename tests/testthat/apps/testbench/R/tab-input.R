@@ -127,7 +127,13 @@ tab_input_ui <- function() {
         more = hovercraft::tip_more(long)
       )
     ),
-    spot("HC-041", note = "With touch on: scroll and pinch with a hint open, and tap the click-to-expand item above.")
+    spot(
+      "HC-041",
+      note = paste(
+        "With touch on: scroll and pinch with a hint open (it closes), and tap the click-to-expand item above twice:",
+        "the first tap opens the tip, the second closes it."
+      )
+    )
   )
 }
 

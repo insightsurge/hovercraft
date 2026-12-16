@@ -36,7 +36,17 @@ bench_tips <- function(page) {
   )
   tips <- jsonlite::fromJSON(page$evaluate(js))
   if (length(tips) == 0L) {
-    return(data.frame(text = character(), pinned = logical(), side = character(), drawn = logical()))
+    return(data.frame(
+      text = character(),
+      pinned = logical(),
+      side = character(),
+      left = numeric(),
+      top = numeric(),
+      right = numeric(),
+      bottom = numeric(),
+      drawn = logical(),
+      on_top = logical()
+    ))
   }
   tips
 }
