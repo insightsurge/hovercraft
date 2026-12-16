@@ -971,10 +971,11 @@ tip_table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 #' pin key on a row whose panel is open does nothing. `Escape` on a row that has no pin of its own closes the newest
 #' pin, as for floating pins. With `scrollX` the panel stays at the left edge of the visible part. The `FixedColumns`
 #' extension of `DT` (it copies the rows) stops with an error; `responsive` and `RowGroup` of `DT`, `reactable`'s
-#' `groupBy`, and screen readers are not covered. A click inside a `DT` panel is stopped at the panel's row, so a
-#' handler that the page delegates on `document` does not see it. A press of the mouse (`mousedown`) is stopped there
-#' too, so `DT` does not select the panel as a row, and then handed to the page's jQuery handlers, so a `selectize`
-#' list in the panel takes a pick.
+#' `groupBy`, and screen readers are not covered. A click, double click or press of the mouse (`mousedown`) inside a
+#' `DT` panel is stopped at the panel's row, so `DT` does not take the panel for one of its rows, and then handed to the
+#' page's jQuery handlers: a handler delegated on `document` (`$(document).on("click", ".my-button", ...)`) runs, and a
+#' `selectize` list in the panel takes a pick. A listener that `document.addEventListener()` adds sees it only in the
+#' capture phase.
 #'
 #' What works, each checked in a browser:
 #' * `DT`, in client mode and in server mode under Shiny, with `scrollX`, `scrollY`, `fixedHeader`, `colReorder` and
@@ -989,6 +990,10 @@ tip_table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 #' * Tables that Shiny updates with new data: `DT::replaceData()` (it works in server mode) with the user's own data
 #'   frame, and `reactable::updateReactable(data = )`. The tips follow the new rows, as they do after sorting,
 #'   filtering and paging.
+#'
+#' A [tip_output()] in a row's tip waits for a tip to open when the table is placed in the page's UI. A table drawn
+#' by `renderDT()` or `renderReactable()` reaches the page after Shiny has bound its outputs, so each output its tips
+#' hold runs once when the page loads, before any tip opens.
 #'
 #' Not supported: a `DT` table with its own `createdRow` or `initComplete` option; a `reactable` column whose
 #' `headerClass` is a JavaScript function; any other widget.
