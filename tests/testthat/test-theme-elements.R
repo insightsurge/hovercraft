@@ -139,7 +139,7 @@ describe("the values", {
     expect_identical(read("size", "0.85em"), "0.85em")
     expect_identical(read("size", "3rem"), "3rem")
     expect_identical(read("size", "--s"), "var(--s)")
-    for (bad in list(11, 41, "1.1", "1.1x", "110%", "11px", "41px", "0.4em", "3.5rem", NA, c(12, 14), Inf)) {
+    for (bad in list(11, 41, "1.1", "1.1x", "110%", "11px", "41px", "14.px", "0.4em", "3.5rem", NA, c(12, 14), Inf)) {
       refuses("size", bad)
     }
   })
@@ -149,7 +149,7 @@ describe("the values", {
     expect_identical(read("radius", 6.5), "6.5px")
     expect_identical(read("space", ".5rem"), ".5rem")
     expect_identical(read("padding", "--pad"), "var(--pad)")
-    for (bad in list(-1, "50%", "1", "1x", TRUE)) {
+    for (bad in list(-1, "50%", "1", "1x", "0.px", TRUE)) {
       refuses("padding", bad)
     }
   })
@@ -346,6 +346,13 @@ describe("a theme as plain data", {
   })
 
   it("checks the data as a call is checked", {
+    # A role takes what tip_base() refuses (a corner in percent): it stays a role, and reads back.
+    loose <- tip_theme(light = list(radius = "50%", shadow = "none"))
+    data <- tip_theme_data(loose)
+    expect_identical(data$light, list(radius = "50%"))
+    expect_identical(data$base, list(shadow = "none"))
+    back <- tip_theme_from_data(jsonlite::fromJSON(jsonlite::toJSON(data, auto_unbox = TRUE), simplifyVector = FALSE))
+    expect_identical(tip_theme_css(back), tip_theme_css(loose))
     expect_error(tip_theme_from_data(list(base = list(zzz = 1))), "zzz", class = "hovercraft_error_theme")
     expect_error(tip_theme_from_data(list(title = list(size = 99))), "size", class = "hovercraft_error_theme")
     expect_error(tip_theme_from_data(list(mode = "x")), class = "hovercraft_error_theme")

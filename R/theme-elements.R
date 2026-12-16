@@ -75,7 +75,8 @@ tip_unit <- function(x, units) {
   if (!checkmate::test_string(x)) {
     return(NULL)
   }
-  pattern <- paste0("^([0-9]+\\.?[0-9]*|\\.[0-9]+)(", paste(units, collapse = "|"), ")$")
+  # A point needs a digit after it: CSS drops `14.px`.
+  pattern <- paste0("^([0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)(", paste(units, collapse = "|"), ")$")
   match <- regmatches(x, regexec(pattern, x))[[1]]
   if (!length(match)) NULL else list(number = as.numeric(match[[2]]), unit = match[[3]])
 }
@@ -265,7 +266,11 @@ tip_part_build <- function(helper, env, ...) {
   given <- Filter(Negate(is.null), given)
   values <- Map(function(value, prop) tip_read_prop(value, prop, call), given, names(given))
   if (helper == "rect" && !is.null(env$font)) {
-    values$font <- tip_rect_font(env$font, values, call)
+    font <- tip_rect_font(env$font, values, call)
+    # A tip_font() given nothing sets nothing.
+    if (length(font)) {
+      values$font <- font
+    }
   }
   new_tip_part(values, helper)
 }
@@ -321,11 +326,11 @@ tip_rect_font <- function(font, values, call) {
 #' @param border The colour of the edge: a colour, or a light and dark pair.
 #' @param family The typeface: CSS `font-family` text such as `"Georgia, serif"`, or a CSS variable.
 #' @param size The size of the words: a number of pixels from 12 to 40, or text such as `"14px"` (12 to 40),
-#'   `"0.85em"` or `"1rem"` (0.5 to 3). Words are drawn at 12 pixels at least, so a small `em` or `rem` size may be
-#'   drawn larger.
-#' @param radius The corner: a number of pixels, or text with `px`, `em` or `rem`.
-#' @param shadow The tip's shadow: CSS `box-shadow` text, or `"none"`.
-#' @param space The space inside the tip: a number of pixels, or text with `px`, `em` or `rem`.
+#'   `"0.85em"` or `"1rem"` (0.5 to 3), or a CSS variable. Words are drawn at 12 pixels at least, so a small `em` or
+#'   `rem` size may be drawn larger.
+#' @param radius The corner: a number of pixels, text with `px`, `em` or `rem`, or a CSS variable.
+#' @param shadow The tip's shadow: CSS `box-shadow` text, `"none"`, or a CSS variable.
+#' @param space The space inside the tip: a number of pixels, text with `px`, `em` or `rem`, or a CSS variable.
 #' @param muted,link,accent,focus Colours the blocks share: `muted` for quiet words (a field's label, the foot),
 #'   `link` for links, `accent` for the More button and the tip's buttons, `focus` for the ring around what has the
 #'   keyboard's focus.
@@ -334,7 +339,7 @@ tip_rect_font <- function(font, values, call) {
 #' @param case `"upper"`, `"lower"`, `"title"` (each word starts with a capital) or `"none"`.
 #' @param tracking The space between letters, in em: a number from -0.05 to 0.3.
 #' @param lineheight The height of a line, as a multiple of the text size: a number from 1 to 2.
-#' @param padding The space inside the box: a number of pixels, or text with `px`, `em` or `rem`.
+#' @param padding The space inside the box: a number of pixels, text with `px`, `em` or `rem`, or a CSS variable.
 #' @param bleed For the `heading` block only: `TRUE` takes its fill to the tip's edges, as a band.
 #' @param font The words in the box: a `tip_font()`. When the box sets `colour`, the font cannot set it again.
 #'
@@ -671,7 +676,7 @@ tip_theme_fold <- function(theme) {
     dark <- theme$dark[[role]]
     if (tip_parts$props[[path[[length(path)]]]]$kind == "colour") {
       value <- c(light = light, dark = dark)
-    } else if (!is.null(light) && (is.null(dark) || identical(dark, light))) {
+    } else if (!is.null(light) && (is.null(dark) || identical(dark, light)) && tip_prop_takes(light, path)) {
       value <- light
     } else {
       next
@@ -681,6 +686,13 @@ tip_theme_fold <- function(theme) {
     theme$dark[[role]] <- NULL
   }
   tip_theme_tidy(theme)
+}
+
+# Whether the helper property at `path` takes a role's value. A role is looser in places (`radius = "50%"`), and
+# such a value stays a role, so that the data reads back.
+tip_prop_takes <- function(value, path) {
+  kind <- tip_kinds[[tip_parts$props[[path[[length(path)]]]]$kind]]
+  !is.null(do.call(kind$read, c(list(value), kind$with)))
 }
 
 # A theme with every property of the base and of every block set, so that its entries name every variable.

@@ -554,6 +554,11 @@ warnings_of <- function(code) {
 }
 
 describe("tip_theme() with the helpers", {
+  it("drops a font that sets nothing from its box", {
+    expect_identical(tip_rect(font = tip_font()), tip_rect())
+    expect_identical(format(tip_theme(code = tip_rect(font = tip_font()))), "tip_theme()")
+  })
+
   it("keeps the base and the blocks in the table's order, and drops a helper that sets nothing", {
     theme <- tip_theme(code = tip_rect(radius = 2), base = tip_base(radius = 8), title = tip_font(weight = 700))
     expect_s3_class(theme$base, "hovercraft_base")
@@ -788,6 +793,38 @@ describe("the contrast check with the helpers", {
       "code words `#f8f8f8` on the tip's fill `#f8f8f8`",
       class = "hovercraft_contrast"
     )
+  })
+
+  it("measures a code block that sets its words or fill once, with them, not as the code_bg role", {
+    # The code's own words on the role's fill are fine, though the tip's words on it would not be.
+    expect_no_warning(tip_theme(
+      light = list(bg = "#ffffff", text = "#111111", code_bg = "#111111"),
+      code = tip_rect(colour = "#ffffff")
+    ))
+    # A preset's code background is replaced by the block's fill.
+    expect_no_warning(tip_style(
+      "dense",
+      theme = tip_theme(
+        base = tip_base(fill = "#111111", colour = "#ffffff"),
+        code = tip_rect(fill = "#111111", colour = "#ffffff"),
+        mode = "light"
+      )
+    ))
+    got <- warnings_of(tip_style(
+      "dense",
+      theme = tip_theme(base = tip_base(fill = "#ffffff", colour = "#111111"), code = tip_rect(fill = "#111111"))
+    ))
+    expect_length(got, 1L)
+    expect_match(conditionMessage(got[[1]]), "code words `#111111` on its fill `#111111`")
+  })
+
+  it("measures a colour with no dark one on a fill's dark colour, and a dark-only colour in dark mode", {
+    got <- warnings_of(tip_theme(badge = tip_rect(fill = c("#ffffff", dark = "#111111"), colour = "#111111")))
+    expect_length(got, 1L)
+    expect_match(conditionMessage(got[[1]]), "In dark mode the badge words `#111111` on its fill `#111111`")
+    got <- warnings_of(tip_theme(label = tip_font(colour = c(dark = "#333333"))))
+    expect_length(got, 1L)
+    expect_match(conditionMessage(got[[1]]), "In dark mode the label words `#333333`")
   })
 
   it("does not measure a pair the theme sets no colour of with a block or a shared colour", {

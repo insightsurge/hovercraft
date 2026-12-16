@@ -88,6 +88,7 @@ describe("tip_css_text()", {
       expect_null(tip_css_text(bad), info = bad)
     }
     expect_null(tip_css_text(1))
+    expect_null(tip_css_text("   "))
   })
 })
 

@@ -93,7 +93,8 @@ tip_contrast <- function(fg, bg) {
 # Text that is safe in a CSS declaration (a shadow, a font family, a custom property's value): a short set of
 # characters, with nothing that could end the declaration, open a block, add a URL or comment.
 tip_css_text <- function(x) {
-  if (!isTRUE(checkmate::check_string(x, min.chars = 1L))) {
+  # Spaces alone would write a declaration with no value.
+  if (!isTRUE(checkmate::check_string(x)) || !nzchar(trimws(x))) {
     return(NULL)
   }
   bad <- grepl("[^A-Za-z0-9 ,.'\"()#%_+*-]", x) || grepl("url\\(|expression\\(|@import", x, ignore.case = TRUE)

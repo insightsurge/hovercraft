@@ -390,6 +390,11 @@ tip_contrast_roles <- function(found, theme, mode, assumed) {
     bg <- tip_composite(bg, tip_page[[mode]])
   }
   for (back in c("bg", "code_bg")) {
+    # A block that sets its own words or fill is measured with them (tip_contrast_parts()), not as the role is.
+    block <- Filter(function(block) identical(tip_fill_role(block), back), names(tip_parts$blocks))
+    if (length(block) && tip_block_measured(theme$blocks[[block]], mode)) {
+      next
+    }
     fill <- if (back == "bg") bg else roles$code_bg %||% as.list(assumed[[mode]])$code_bg
     if (!is.null(fill) && back == "code_bg" && !tip_is_var(fill) && !tip_is_var(bg)) {
       fill <- tip_composite(fill, bg)
@@ -407,6 +412,12 @@ tip_contrast_roles <- function(found, theme, mode, assumed) {
     found <- tip_pair_add(found, paste(back, ink, fill), ink, fill, mode, said)
   }
   found
+}
+
+# Whether a block sets its own words or fill in a mode.
+tip_block_measured <- function(x, mode) {
+  colours <- c(x[c("colour", "fill")], x[["font"]]["colour"])
+  any(vapply(colours, function(value) !is.null(value) && !is.null(tip_mode_colour(value, mode)), NA))
 }
 
 # Each shared colour on the tip's fill, and the words of each block that sets its words or its fill, on the fill
