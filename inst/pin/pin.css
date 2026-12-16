@@ -73,3 +73,13 @@
 .hc-tip:not(.hc-tip-pin) {
   z-index: calc(var(--hovercraft-tip-layer, 1100) + 2);
 }
+
+/* A widget's list that the widget moves to <body> (a selectize with `dropdownParent = "body"`, shinyWidgets'
+   airDatepickerInput()) is a page-level box at or under the tip layer (about 1000 and 1100), so a floating pinned tip
+   would cover it and take its clicks. While a tip is pinned and floating, those lists go above the tips and their
+   buttons; a closed pin stays in the page, hidden, and a card under its row (data-side="in") is in the page's flow.
+   inst/pin/pin.js lists the same two selectors (POPUPS), so a click in them does not close the tip. */
+body:has(.hc-tip-pin:not([hidden]):not([data-side="in"])) > .selectize-dropdown,
+body:has(.hc-tip-pin:not([hidden]):not([data-side="in"])) > .air-datepicker-global-container {
+  z-index: calc(var(--hovercraft-tip-layer, 1100) + 4);
+}

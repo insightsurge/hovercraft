@@ -36,6 +36,16 @@
       ! `...` is not right: Must have names
       i Give each template a name: `tip_define(name = tip_template(...))`.
 
+# the tip_on() errors / say the words are markdown, not a tag
+
+    Code
+      tip_on(button(), htmltools::tags$b("x"))
+    Condition
+      Error in `tip_on()`:
+      ! `text` is not right: it is HTML, and the words of a tip are one string of markdown.
+      i Write the marks in the string, such as `"**bold**"`; HTML tags are not taken.
+      i For a tip with more structure, use a template: `tip_template()` with `tip_title()` and `tip_text()`.
+
 # the tip_on() errors / say a tag list is not a tag
 
     Code
