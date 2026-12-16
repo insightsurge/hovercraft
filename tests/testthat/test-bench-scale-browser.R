@@ -18,6 +18,27 @@ describe("the bench's scale scenarios", {
         const r = document.getElementById('scale-thrash-' + String(i + 1).padStart(2, '0')).getBoundingClientRect();
         return [r.left + r.width / 2, r.top + r.height / 2]; }))"
     ))
+    # Counts the hovercraft tip engine's timers still to run: each setTimeout() called from the engine's own file, until
+    # it runs or is cleared.
+    page$evaluate(
+      "(() => {
+      window.engineTimers = new Set();
+      window.engineTimersStarted = 0;
+      const set = window.setTimeout;
+      const clear = window.clearTimeout;
+      window.setTimeout = function (run, ms, ...rest) {
+        if (!/\\/tip\\.js/.test(new Error().stack ?? '')) return set.call(window, run, ms, ...rest);
+        const id = set.call(window, (...args) => {
+          window.engineTimers.delete(id);
+          if (typeof run === 'function') run(...args);
+        }, ms, ...rest);
+        window.engineTimers.add(id);
+        window.engineTimersStarted += 1;
+        return id;
+      };
+      window.clearTimeout = function (id) { window.engineTimers.delete(id); return clear.call(window, id); };
+      })(); 0"
+    )
     # Ten sweeps, there and back, with no pause between moves: as fast as the browser takes them.
     for (sweep in 1:10) {
       for (i in if (sweep %% 2L == 1L) 1:30 else 30:1) {
@@ -32,6 +53,9 @@ describe("the bench's scale scenarios", {
     page$mouse(5, 5)
     expect_true(page$wait_until(none_open))
     expect_lte(tip_nodes(page), 1L)
+    # No timer left running: the engine started timers during the sweep, and each has run or been cleared.
+    expect_gt(page$evaluate("window.engineTimersStarted"), 0)
+    expect_true(page$wait_until("window.engineTimers.size === 0"))
     expect_bench_clean(page)
   })
 
