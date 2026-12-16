@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* In a pinned tip, the Tab key now reaches every form field (a text field, a select, a checkbox, a radio group as one stop, a slider) in page order, not only buttons and links, and Shift+Tab comes back (#237).
+
 * A tip whose short form holds a `tip_output()` now stays where its hint was when it is pinned, by the `P` key, the pin button or a pointer resting in it. Before, the pinned tip jumped to the left edge of the window (#285).
 
 * `tip_on()` gains `focusable`: `TRUE` makes a tag with nothing focusable in it a tab stop, so the keyboard reaches its tip, and warns once when that tag has no role or no name. The warning about a tag with no focus now names it (#9).
