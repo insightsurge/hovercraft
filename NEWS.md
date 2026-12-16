@@ -4,6 +4,8 @@
 
 * `tip_style()` given a preset and a theme measures the theme's contrast against the fill and code background of the preset, not the default tip of bslib, and warns once (#194).
 
+* A pinned tip no longer covers a widget's list moved to `<body>`: a `selectize` with `dropdownParent = "body"` and the calendar of `shinyWidgets::airDatepickerInput()` show above it, and a click in them leaves the tip pinned (#238).
+
 # hovercraft 0.1.0
 
 First CRAN release.

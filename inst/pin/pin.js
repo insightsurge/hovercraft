@@ -242,6 +242,20 @@
     event.preventDefault();
   };
 
+  // A widget's list that the widget moves to <body> (POPUPS; pin.css lists the same two selectors to lift them above the
+  // tips) is outside the pinned tip, so the engine would close the tip on a click there: an airDatepickerInput's month
+  // arrow, a selectize that stays open. While a tip is pinned, the list carries the part mark for the length of
+  // the click; this listener runs first (capture, on the document) and the engine's outside check runs after it.
+  const POPUPS = 'body > .selectize-dropdown, body > .air-datepicker-global-container';
+  const onPopupClick = (event) => {
+    const popup = event.target?.closest?.(POPUPS);
+    const doc = event.target?.ownerDocument;
+    if (!popup || popup.hasAttribute(names.attributes.part)) return;
+    if (!doc?.querySelector(`.${names.css}-pin:not([hidden])`)) return;
+    popup.setAttribute(names.attributes.part, '');
+    setTimeout(() => popup.removeAttribute(names.attributes.part), 0);
+  };
+
   window.HovercraftPin = Object.freeze({
     start: (config) => {
       if (names) return;
@@ -253,6 +267,7 @@
         document.addEventListener(type, onPointer, true);
       document.addEventListener('pointerover', onOver, true);
       document.addEventListener('keydown', onEscape, true);
+      document.addEventListener('click', onPopupClick, true);
       document.addEventListener('focusin', () => {
         held = null;
       });
