@@ -1,5 +1,9 @@
 # hovercraft (development version)
 
+* `tip_base()`, `tip_font()` and `tip_rect()` style each part of a tip, and `tip_theme()` gains `base`, `heading`, `title`, `text`, `badge`, `label`, `value`, `code`, `output`, `foot`, `more` and `buttons` to take them. A colour may be a light and dark pair, and a block's contrast is checked when the theme is made (#302).
+
+* `+` adds two themes: the right side wins value by value, and a value it sets as a role or as a helper replaces the left side's value set the other way (#302).
+
 * `tip_on()` gains `focusable`: `TRUE` makes a tag with nothing focusable in it a tab stop, so the keyboard reaches its tip, and warns once when that tag has no role or no name. The warning about a tag with no focus now names it (#9).
 
 * `options(hovercraft.style = )` gives every page the same look with no `use_hovercraft()` call. It takes what `style =` takes, is read when `tip_on()` builds a tag, and `use_hovercraft(style = )` and a tag's own `style` beat it (#23).

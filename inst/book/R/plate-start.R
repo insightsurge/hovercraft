@@ -29,7 +29,7 @@ start_hero_code <- function() {
   )
   more <- paste(
     "Each part of this tip is a section of the book: the template, badge and fields (2.1), the pin and Copy",
-    "(3.1), this long form (3.3), the editorial look and the slide (4.1), the book's colours (4.3), the icon (4.4)."
+    "(3.1), this long form (3.3), the editorial look and the slide (4.1), the book's colours (4.3), the icon (4.5)."
   )
   theme <- code_call(
     "tip_theme",

@@ -298,15 +298,21 @@ tip_rect_font <- function(font, values, call) {
 #' `tip_font()` styles a block of words: a template's title, text, field labels and values, and its foot. `tip_rect()`
 #' styles a block with a box: the heading, a badge, a code block, an output, the More button and the tip's buttons.
 #' Give them to [tip_theme()]: `tip_theme(base = tip_base(...), title = tip_font(...), code = tip_rect(...))`. A
-#' property left out keeps what the tip draws today.
+#' property left out keeps what the tip has without it: the value the page or the preset gives for the base, and the
+#' tip's own look for a block.
 #'
 #' A colour is a colour name, hex, [grDevices::rgb()] output, `"rgba(0, 0, 0, 0.8)"` text, three numbers from 0 to
 #' 255, or a CSS variable such as `"--team-blue"`. For a different colour in dark mode, give a pair:
-#' `c("#0f766e", dark = "#5eead4")`. A colour with no dark one is used in dark mode too.
+#' `c("#0f766e", dark = "#5eead4")`. A colour with no dark one is used in dark mode too, so a fill given as a pair
+#' needs words that read on both of its colours.
 #'
-#' A bare number is a number of pixels. Text carries its unit: `"14px"`, `"0.85em"` or `"1rem"`. In `tip_font()`,
-#' `padding` and a block's `radius`, `1em` is the tip's own text size; in `tip_base(size = )`, it is the page's text
-#' size. `rem` is the page's root text size everywhere.
+#' A bare number is a number of pixels. Text carries its unit: `"14px"`, `"0.85em"` or `"1rem"`. `1em` is the size of
+#' the text around the block, which for most blocks is the tip's text size; in `tip_base(size = )` it is the page's
+#' text size. `rem` is the page's root text size everywhere.
+#'
+#' The colours of a block fall back to the base. `muted` is the words of a field's label and of the foot, `accent` the
+#' words of the More button and of the tip's buttons, and the title takes the heading's words when it has none of its
+#' own. [tip_theme()] measures them for contrast; see its section on contrast warnings.
 #'
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param fill The fill behind the words: a colour, or a light and dark pair.
@@ -330,7 +336,7 @@ tip_rect_font <- function(font, values, call) {
 #' @param lineheight The height of a line, as a multiple of the text size: a number from 1 to 2.
 #' @param padding The space inside the box: a number of pixels, or text with `px`, `em` or `rem`.
 #' @param bleed For the `heading` block only: `TRUE` takes its fill to the tip's edges, as a band.
-#' @param font The block's words: a `tip_font()`. It cannot set the `colour` the box sets too.
+#' @param font The words in the box: a `tip_font()`. When the box sets `colour`, the font cannot set it again.
 #'
 #' @returns `tip_base()` a `hovercraft_base` object, `tip_font()` a `hovercraft_font` object and `tip_rect()` a
 #'   `hovercraft_rect` object, to give to [tip_theme()]. Their fields are internal.

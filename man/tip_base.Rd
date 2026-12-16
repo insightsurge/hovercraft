@@ -88,7 +88,7 @@ keyboard's focus.}
 
 \item{bleed}{For the \code{heading} block only: \code{TRUE} takes its fill to the tip's edges, as a band.}
 
-\item{font}{The block's words: a \code{tip_font()}. It cannot set the \code{colour} the box sets too.}
+\item{font}{The words in the box: a \code{tip_font()}. When the box sets \code{colour}, the font cannot set it again.}
 }
 \value{
 \code{tip_base()} a \code{hovercraft_base} object, \code{tip_font()} a \code{hovercraft_font} object and \code{tip_rect()} a
@@ -100,16 +100,22 @@ Three helpers for \code{\link[=tip_theme]{tip_theme()}}. \code{tip_base()} style
 \code{tip_font()} styles a block of words: a template's title, text, field labels and values, and its foot. \code{tip_rect()}
 styles a block with a box: the heading, a badge, a code block, an output, the More button and the tip's buttons.
 Give them to \code{\link[=tip_theme]{tip_theme()}}: \code{tip_theme(base = tip_base(...), title = tip_font(...), code = tip_rect(...))}. A
-property left out keeps what the tip draws today.
+property left out keeps what the tip has without it: the value the page or the preset gives for the base, and the
+tip's own look for a block.
 }
 \details{
 A colour is a colour name, hex, \code{\link[grDevices:rgb]{grDevices::rgb()}} output, \code{"rgba(0, 0, 0, 0.8)"} text, three numbers from 0 to
 255, or a CSS variable such as \code{"--team-blue"}. For a different colour in dark mode, give a pair:
-\code{c("#0f766e", dark = "#5eead4")}. A colour with no dark one is used in dark mode too.
+\code{c("#0f766e", dark = "#5eead4")}. A colour with no dark one is used in dark mode too, so a fill given as a pair
+needs words that read on both of its colours.
 
-A bare number is a number of pixels. Text carries its unit: \code{"14px"}, \code{"0.85em"} or \code{"1rem"}. In \code{tip_font()},
-\code{padding} and a block's \code{radius}, \verb{1em} is the tip's own text size; in \code{tip_base(size = )}, it is the page's text
-size. \code{rem} is the page's root text size everywhere.
+A bare number is a number of pixels. Text carries its unit: \code{"14px"}, \code{"0.85em"} or \code{"1rem"}. \verb{1em} is the size of
+the text around the block, which for most blocks is the tip's text size; in \code{tip_base(size = )} it is the page's
+text size. \code{rem} is the page's root text size everywhere.
+
+The colours of a block fall back to the base. \code{muted} is the words of a field's label and of the foot, \code{accent} the
+words of the More button and of the tip's buttons, and the title takes the heading's words when it has none of its
+own. \code{\link[=tip_theme]{tip_theme()}} measures them for contrast; see its section on contrast warnings.
 }
 \examples{
 tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#0f172a", dark = "#f1f5f9"), size = 14)

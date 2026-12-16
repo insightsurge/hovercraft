@@ -470,7 +470,7 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   [bslib::bs_theme()]. The tag's style beats the page's, and a value set nearer wins, value by value. A list is not
 #'   taken, and neither is a string that holds `:` or `;` (`style` takes no CSS); see [tip_style()]. A list of CSS
 #'   variables (`tip_style(theme = list("--x" = ...))`) is for the whole page, so on one tag it stops with an error:
-#'   give it to [use_hovercraft()], or use the roles of [tip_theme()].
+#'   give it to [use_hovercraft()], or use [tip_theme()].
 #'
 #' @param placement Where the tip opens: `"auto"`, `"top"`, `"bottom"`, `"left"` or
 #'   `"right"`, or `NULL` (the default) for the page's choice, which is `"auto"` unless a tagged ancestor sets a side. A

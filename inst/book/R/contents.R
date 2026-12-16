@@ -118,7 +118,7 @@ book_contents <- list(
   ),
   book_part(
     "Look",
-    "How tips look: presets, size, your own colours and the marks that show a tip is there.",
+    "How tips look: presets, size, your own colours, each part of a tip and the marks that show a tip is there.",
     book_section(
       "looks",
       "Preset looks for the whole page",
@@ -138,6 +138,43 @@ book_contents <- list(
       "colours",
       "Your own colours",
       covers = list(tip_theme = c("light", "dark", "mode"), tip_style = "theme", tip_on = "style")
+    ),
+    book_section(
+      "parts",
+      "Style each part of a tip",
+      covers = list(
+        tip_base = c(
+          "fill",
+          "colour",
+          "border",
+          "family",
+          "size",
+          "radius",
+          "shadow",
+          "space",
+          "muted",
+          "link",
+          "accent",
+          "focus",
+          "color"
+        ),
+        tip_font = c("family", "size", "weight", "colour", "style", "case", "tracking", "lineheight", "color"),
+        tip_rect = c("fill", "colour", "border", "radius", "padding", "bleed", "font", "color"),
+        tip_theme = c(
+          "base",
+          "heading",
+          "title",
+          "text",
+          "badge",
+          "label",
+          "value",
+          "code",
+          "output",
+          "foot",
+          "more",
+          "buttons"
+        )
+      )
     ),
     book_section(
       "markers",

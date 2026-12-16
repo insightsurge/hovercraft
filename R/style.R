@@ -189,17 +189,17 @@ tip_style_over <- function(near, far) {
 #' How the tips look
 #'
 #' `r lifecycle::badge("experimental")`
-#' Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner and font), a class
-#' on the tip box, and how it enters and how big it is. Give the result as `style =` to [tip_on()] for one tag, or to
-#' [use_hovercraft()] for the whole page.
+#' Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner, font and each part
+#' of a tip), a class on the tip box, and how it enters and how big it is. Give the result as `style =` to [tip_on()]
+#' for one tag, or to [use_hovercraft()] for the whole page.
 #' A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
 #' every page of an app can also be set once, with `options(hovercraft.style = )`; see [use_hovercraft()].
 #'
-#' A value set nearer the tip wins: a tag's `style` beats the page's. A theme is merged role by role, so a tag that sets
-#' only `bg` keeps the page's `text`. A preset is replaced as a whole by the nearer one, and `"none"` clears an
-#' inherited preset. A theme beats a preset set at the same place or further out, role by role, so
-#' `tip_style("sober", theme = ...)` is sober with those roles changed; a preset set nearer the tip than a theme beats
-#' that theme.
+#' A value set nearer the tip wins: a tag's `style` beats the page's. A theme is merged value by value, so a tag that
+#' sets only `bg` keeps the page's `text`, and a block it leaves out keeps the page's. A preset is replaced as a whole
+#' by the nearer one, and `"none"` clears an inherited preset. A theme beats a preset set at the same place or further
+#' out, value by value, so `tip_style("sober", theme = ...)` is sober with those values changed; a preset set nearer
+#' the tip than a theme beats that theme.
 #'
 #' A theme given with a preset is checked for contrast against that preset: a role the theme leaves out, such as the
 #' fill or the code background, is taken from the preset. A theme made beforehand and kept in a variable was already
@@ -230,15 +230,16 @@ tip_style_over <- function(near, far) {
 #' preset.
 #'
 #' @section Themes on one tag:
-#' A theme given to a tag sets the roles `bg`, `text`, `border`, `code_bg`, `radius`, `shadow` and `font`. CSS variables
+#' A theme given to a tag sets whatever a [tip_theme()] sets: the roles `bg`, `text`, `border`, `code_bg`, `radius`,
+#' `shadow` and `font`, and the base and blocks given with [tip_base()], [tip_font()] and [tip_rect()]. CSS variables
 #' given as a list of names that start with `--` reach the tip only from the page, not from a tag, because a tip is
 #' drawn away from its tag.
 #'
 #' @param preset A preset name from [tip_presets()], `"none"` to clear an inherited preset, or `NULL` (the default) to
 #'   inherit. A string with `:` or `;` is not a preset: `style` is not CSS.
 #' @param ... Must be empty. It makes a misspelt argument an error.
-#' @param theme A [tip_theme()], a [bslib::bs_theme()], a named list of roles (`list(bg = "#1b3a6b")`), a named list of
-#'   CSS variables, or `NULL` (the default).
+#' @param theme A [tip_theme()] (roles, base and blocks), a [bslib::bs_theme()], a named list of roles
+#'   (`list(bg = "#1b3a6b")`), a named list of CSS variables, or `NULL` (the default).
 #' @param class Class names for the tip box, `""` to clear an inherited class, or `NULL` (the default) to inherit. See
 #'   the section on the class.
 #' @param motion How a tip enters: `"fade"`, `"slide"` or `"none"`, or `NULL` (the default) to inherit. A page that sets

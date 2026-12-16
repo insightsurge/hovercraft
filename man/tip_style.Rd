@@ -21,8 +21,8 @@ inherit. A string with \code{:} or \verb{;} is not a preset: \code{style} is not
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 
-\item{theme}{A \code{\link[=tip_theme]{tip_theme()}}, a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}, a named list of roles (\code{list(bg = "#1b3a6b")}), a named list of
-CSS variables, or \code{NULL} (the default).}
+\item{theme}{A \code{\link[=tip_theme]{tip_theme()}} (roles, base and blocks), a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}, a named list of roles
+(\code{list(bg = "#1b3a6b")}), a named list of CSS variables, or \code{NULL} (the default).}
 
 \item{class}{Class names for the tip box, \code{""} to clear an inherited class, or \code{NULL} (the default) to inherit. See
 the section on the class.}
@@ -45,18 +45,18 @@ internal; pass the object on.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner and font), a class
-on the tip box, and how it enters and how big it is. Give the result as \verb{style =} to \code{\link[=tip_on]{tip_on()}} for one tag, or to
-\code{\link[=use_hovercraft]{use_hovercraft()}} for the whole page.
+Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner, font and each part
+of a tip), a class on the tip box, and how it enters and how big it is. Give the result as \verb{style =} to \code{\link[=tip_on]{tip_on()}}
+for one tag, or to \code{\link[=use_hovercraft]{use_hovercraft()}} for the whole page.
 A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
 every page of an app can also be set once, with \code{options(hovercraft.style = )}; see \code{\link[=use_hovercraft]{use_hovercraft()}}.
 }
 \details{
-A value set nearer the tip wins: a tag's \code{style} beats the page's. A theme is merged role by role, so a tag that sets
-only \code{bg} keeps the page's \code{text}. A preset is replaced as a whole by the nearer one, and \code{"none"} clears an
-inherited preset. A theme beats a preset set at the same place or further out, role by role, so
-\code{tip_style("sober", theme = ...)} is sober with those roles changed; a preset set nearer the tip than a theme beats
-that theme.
+A value set nearer the tip wins: a tag's \code{style} beats the page's. A theme is merged value by value, so a tag that
+sets only \code{bg} keeps the page's \code{text}, and a block it leaves out keeps the page's. A preset is replaced as a whole
+by the nearer one, and \code{"none"} clears an inherited preset. A theme beats a preset set at the same place or further
+out, value by value, so \code{tip_style("sober", theme = ...)} is sober with those values changed; a preset set nearer
+the tip than a theme beats that theme.
 
 A theme given with a preset is checked for contrast against that preset: a role the theme leaves out, such as the
 fill or the code background, is taken from the preset. A theme made beforehand and kept in a variable was already
@@ -92,7 +92,8 @@ preset.
 
 \section{Themes on one tag}{
 
-A theme given to a tag sets the roles \code{bg}, \code{text}, \code{border}, \code{code_bg}, \code{radius}, \code{shadow} and \code{font}. CSS variables
+A theme given to a tag sets whatever a \code{\link[=tip_theme]{tip_theme()}} sets: the roles \code{bg}, \code{text}, \code{border}, \code{code_bg}, \code{radius},
+\code{shadow} and \code{font}, and the base and blocks given with \code{\link[=tip_base]{tip_base()}}, \code{\link[=tip_font]{tip_font()}} and \code{\link[=tip_rect]{tip_rect()}}. CSS variables
 given as a list of names that start with \verb{--} reach the tip only from the page, not from a tag, because a tip is
 drawn away from its tag.
 }

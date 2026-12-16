@@ -31,7 +31,7 @@ Each section is one feature, and has five things:
 1. Getting started: one tip, and where it opens.
 2. Content: what a tip says, with templates, and the reason a control is off.
 3. Interaction: pins, the long form, and what your server hears.
-4. Look: presets, size, your own colours and the marks that show a tip is there.
+4. Look: presets, size, your own colours, each part of a tip and the marks that show a tip is there.
 5. From Shiny: tips your server opens, changes and fills with live outputs.
 6. Tables: tips on the rows, cells and headers of `DT` and `reactable` tables.
 
@@ -51,7 +51,7 @@ The sections, by part:
 - Getting started: `"start"`, `"placement"`
 - Content: `"templates"`, `"disabled"` (`when_disabled`)
 - Interaction: `"pins"`, `"pin_limits"`, `"more"`, `"more_button"`, `"inputs"`, `"words"` (`labels`)
-- Look: `"looks"`, `"size"`, `"colours"`, `"markers"`
+- Look: `"looks"`, `"size"`, `"colours"`, `"parts"`, `"markers"`
 - From Shiny: `"server"`, `"output"`
 - Tables: `"tables"`, `"columns"`, `"table_pins"`, `"in_place"`, `"table_server"`
 

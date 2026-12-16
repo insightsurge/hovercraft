@@ -42,11 +42,12 @@ reach it.}
 \item{base}{The whole tip and the colours its blocks share: a \code{\link[=tip_base]{tip_base()}}, or \code{NULL}.}
 
 \item{heading, badge, code, output, more, buttons}{Blocks with a box: each a \code{\link[=tip_rect]{tip_rect()}}, or \code{NULL}. \code{heading} holds the
-title lines, \code{code} a code block, \code{output} a \code{\link[=tip_output]{tip_output()}}, \code{more} the More button, and \code{buttons} the pin, Close
-and page buttons.}
+title lines (\code{bleed = TRUE} takes its fill to the tip's edges, as a band), \code{badge} a \code{\link[=tip_badge]{tip_badge()}}, \code{code} a code
+block, \code{output} a \code{\link[=tip_output]{tip_output()}}, \code{more} the More button, and \code{buttons} the pin, Close and page buttons.}
 
-\item{title, text, label, value, foot}{Blocks of words: each a \code{\link[=tip_font]{tip_font()}}, or \code{NULL}. \code{label} and \code{value} are a
-field's name and value, and \code{foot} the words at the foot of a template.}
+\item{title, text, label, value, foot}{Blocks of words: each a \code{\link[=tip_font]{tip_font()}}, or \code{NULL}. \code{title} is the title line,
+\code{text} the words of the body, \code{label} and \code{value} a field's name and value, and \code{foot} the words at the foot of a
+template. \code{text} here is the block, not the \code{text} role of \code{light} and \code{dark}.}
 
 \item{e1, e2}{Two themes made by \code{tip_theme()}. In \code{e1 + e2}, \code{e2} wins value by value: each role, each property of
 the base and of each block. A block in both keeps what \code{e1} sets and \code{e2} leaves out. \code{e2}'s \code{mode} wins when its
@@ -59,10 +60,11 @@ A \code{hovercraft_theme} object, to give as \verb{style =} to \code{\link[=use_
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 Sets how the tips look: the fill, words, border and code background, the corner, the shadow and the typeface, for
-light and for dark. A role left out keeps what the page gives: the tip reads Bootstrap's variables where the page has
-them (bslib), so a page that already has a \code{bslib::bs_theme()} needs no theme, and its tips follow light and dark on
-their own. Use a theme when the tips must look different from the page, or when the page has no bslib. Give the
-result to \code{\link[=use_hovercraft]{use_hovercraft()}} once, in the page's UI, or to \code{\link[=tip_on]{tip_on()}} for one tag, as \verb{style =}.
+light and for dark, and, with \code{\link[=tip_base]{tip_base()}}, \code{\link[=tip_font]{tip_font()}} and \code{\link[=tip_rect]{tip_rect()}}, each part of a tip. A role left out keeps
+what the page gives: the tip reads Bootstrap's variables where the page has them (bslib), so a page that already has
+a \code{bslib::bs_theme()} needs no theme, and its tips follow light and dark on their own. Use a theme when the tips
+must look different from the page, or when the page has no bslib. Give the result to \code{\link[=use_hovercraft]{use_hovercraft()}} once, in the
+page's UI, or to \code{\link[=tip_on]{tip_on()}} for one tag, as \verb{style =}.
 }
 \details{
 The roles are \code{bg} (the tip's fill), \code{text} (its words), \code{border} (its border, seen in forced-colours mode and in a
@@ -82,7 +84,9 @@ are the same words in \code{tip_base()}, and \code{code_bg} is \code{code = tip_
 
 Add two themes with \code{+}: \code{tip_theme(...) + tip_theme(label = tip_font(colour = "#475569"))}. The right side wins
 value by value, and a value it sets in one form (a role, or a helper) takes the place of the left side's value in
-the other.
+the other, in light and in dark. Each side is checked for contrast when it is made, so a side built alone may warn
+about colours that are fine once the two are added (a label colour with no fill beside it, for example). Build the
+colours in one \code{tip_theme()} call to avoid that, or silence the warning as shown below.
 
 The tip has a small arrow pointing at its tag. It takes the colour of the tip, so it is drawn only when the \code{bg} is
 opaque: with a translucent \code{bg} (\code{"rgba(0, 0, 0, 0.8)"}) the tip has no arrow.

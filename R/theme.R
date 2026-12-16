@@ -141,10 +141,11 @@ new_tip_theme <- function(
 #'
 #' `r lifecycle::badge("experimental")`
 #' Sets how the tips look: the fill, words, border and code background, the corner, the shadow and the typeface, for
-#' light and for dark. A role left out keeps what the page gives: the tip reads Bootstrap's variables where the page has
-#' them (bslib), so a page that already has a `bslib::bs_theme()` needs no theme, and its tips follow light and dark on
-#' their own. Use a theme when the tips must look different from the page, or when the page has no bslib. Give the
-#' result to [use_hovercraft()] once, in the page's UI, or to [tip_on()] for one tag, as `style =`.
+#' light and for dark, and, with [tip_base()], [tip_font()] and [tip_rect()], each part of a tip. A role left out keeps
+#' what the page gives: the tip reads Bootstrap's variables where the page has them (bslib), so a page that already has
+#' a `bslib::bs_theme()` needs no theme, and its tips follow light and dark on their own. Use a theme when the tips
+#' must look different from the page, or when the page has no bslib. Give the result to [use_hovercraft()] once, in the
+#' page's UI, or to [tip_on()] for one tag, as `style =`.
 #'
 #' The roles are `bg` (the tip's fill), `text` (its words), `border` (its border, seen in forced-colours mode and in a
 #' tip that stays open), `code_bg` (behind code), `radius` (the corner), `shadow` and `font`. Colours may be names, hex,
@@ -163,7 +164,9 @@ new_tip_theme <- function(
 #'
 #' Add two themes with `+`: `tip_theme(...) + tip_theme(label = tip_font(colour = "#475569"))`. The right side wins
 #' value by value, and a value it sets in one form (a role, or a helper) takes the place of the left side's value in
-#' the other.
+#' the other, in light and in dark. Each side is checked for contrast when it is made, so a side built alone may warn
+#' about colours that are fine once the two are added (a label colour with no fill beside it, for example). Build the
+#' colours in one `tip_theme()` call to avoid that, or silence the warning as shown below.
 #'
 #' The tip has a small arrow pointing at its tag. It takes the colour of the tip, so it is drawn only when the `bg` is
 #' opaque: with a translucent `bg` (`"rgba(0, 0, 0, 0.8)"`) the tip has no arrow.
@@ -204,10 +207,11 @@ new_tip_theme <- function(
 #'   reach it.
 #' @param base The whole tip and the colours its blocks share: a [tip_base()], or `NULL`.
 #' @param heading,badge,code,output,more,buttons Blocks with a box: each a [tip_rect()], or `NULL`. `heading` holds the
-#'   title lines, `code` a code block, `output` a [tip_output()], `more` the More button, and `buttons` the pin, Close
-#'   and page buttons.
-#' @param title,text,label,value,foot Blocks of words: each a [tip_font()], or `NULL`. `label` and `value` are a
-#'   field's name and value, and `foot` the words at the foot of a template.
+#'   title lines (`bleed = TRUE` takes its fill to the tip's edges, as a band), `badge` a [tip_badge()], `code` a code
+#'   block, `output` a [tip_output()], `more` the More button, and `buttons` the pin, Close and page buttons.
+#' @param title,text,label,value,foot Blocks of words: each a [tip_font()], or `NULL`. `title` is the title line,
+#'   `text` the words of the body, `label` and `value` a field's name and value, and `foot` the words at the foot of a
+#'   template. `text` here is the block, not the `text` role of `light` and `dark`.
 #'
 #' @returns A `hovercraft_theme` object, to give as `style =` to [use_hovercraft()] or [tip_on()], or to
 #'   [tip_style()]. Its fields are internal; pass the object on.
