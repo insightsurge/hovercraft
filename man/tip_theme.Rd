@@ -2,9 +2,29 @@
 % Please edit documentation in R/theme.R
 \name{tip_theme}
 \alias{tip_theme}
+\alias{+.hovercraft_theme}
 \title{A theme for the tips}
 \usage{
-tip_theme(..., light = NULL, dark = NULL, mode = "auto")
+tip_theme(
+  ...,
+  light = NULL,
+  dark = NULL,
+  mode = "auto",
+  base = NULL,
+  heading = NULL,
+  title = NULL,
+  text = NULL,
+  badge = NULL,
+  label = NULL,
+  value = NULL,
+  code = NULL,
+  output = NULL,
+  foot = NULL,
+  more = NULL,
+  buttons = NULL
+)
+
+\method{+}{hovercraft_theme}(e1, e2)
 }
 \arguments{
 \item{...}{Must be empty. It makes a misspelt argument an error.}
@@ -18,6 +38,19 @@ tip_theme(..., light = NULL, dark = NULL, mode = "auto")
 bslib sets on the page, and with none, the visitor's own setting. \code{"light"} and \code{"dark"} use that mode whatever
 the page says. A tip is drawn at the page level, so a \code{data-bs-theme} on a smaller part of the page does not
 reach it.}
+
+\item{base}{The whole tip and the colours its blocks share: a \code{\link[=tip_base]{tip_base()}}, or \code{NULL}.}
+
+\item{heading, badge, code, output, more, buttons}{Blocks with a box: each a \code{\link[=tip_rect]{tip_rect()}}, or \code{NULL}. \code{heading} holds the
+title lines, \code{code} a code block, \code{output} a \code{\link[=tip_output]{tip_output()}}, \code{more} the More button, and \code{buttons} the pin, Close
+and page buttons.}
+
+\item{title, text, label, value, foot}{Blocks of words: each a \code{\link[=tip_font]{tip_font()}}, or \code{NULL}. \code{label} and \code{value} are a
+field's name and value, and \code{foot} the words at the foot of a template.}
+
+\item{e1, e2}{Two themes made by \code{tip_theme()}. In \code{e1 + e2}, \code{e2} wins value by value: each role, each property of
+the base and of each block. A block in both keeps what \code{e1} sets and \code{e2} leaves out. \code{e2}'s \code{mode} wins when its
+call gave one.}
 }
 \value{
 A \code{hovercraft_theme} object, to give as \verb{style =} to \code{\link[=use_hovercraft]{use_hovercraft()}} or \code{\link[=tip_on]{tip_on()}}, or to
@@ -40,6 +73,17 @@ it. A theme can also be a \code{\link[bslib:bs_theme]{bslib::bs_theme()}} or a p
 
 A role set in \code{light} and not in \code{dark} is used in dark mode too, so a brand colour set once holds in both modes.
 
+To style the parts of a tip one by one, give \code{base = tip_base()} for the whole tip and a block helper for each
+block: a \code{\link[=tip_font]{tip_font()}} for \code{title}, \code{text}, \code{label}, \code{value} and \code{foot}, and a \code{\link[=tip_rect]{tip_rect()}} for \code{heading}, \code{badge},
+\code{code}, \code{output}, \code{more} and \code{buttons}. The roles are a short form of the same: \code{bg} is \code{tip_base(fill = )}, \code{text}
+is \code{tip_base(colour = )}, \code{border} is \code{tip_base(border = )}, \code{font} is \code{tip_base(family = )}, \code{radius} and \code{shadow}
+are the same words in \code{tip_base()}, and \code{code_bg} is \code{code = tip_rect(fill = )}. Give each one way, not both.
+\code{tip_theme(text = )} is the text block, not the colour of the words: that is \code{tip_base(colour = )}.
+
+Add two themes with \code{+}: \code{tip_theme(...) + tip_theme(label = tip_font(colour = "#475569"))}. The right side wins
+value by value, and a value it sets in one form (a role, or a helper) takes the place of the left side's value in
+the other.
+
 The tip has a small arrow pointing at its tag. It takes the colour of the tip, so it is drawn only when the \code{bg} is
 opaque: with a translucent \code{bg} (\code{"rgba(0, 0, 0, 0.8)"}) the tip has no arrow.
 }
@@ -47,9 +91,15 @@ opaque: with a translucent \code{bg} (\code{"rgba(0, 0, 0, 0.8)"}) the tip has n
 
 The words of a tip must be readable on its fill. For each mode, the \code{text} on the \code{bg} (and on the \code{code_bg}, if you
 give one) is measured, and a ratio below 4.5:1, the usual level for text, gives a warning of class
-\code{hovercraft_contrast}; the colours are kept. A role you leave out is taken to be what Bootstrap's default theme
-gives, a shade of the page: Bootstrap's tertiary background with the page's text colour (a \verb{#f8f8f8} fill with
-\verb{#1d1f21} words in light mode, \verb{#292d34} with \verb{#dee2e6} in dark mode). In \code{\link[=tip_style]{tip_style()}} with a preset, a role you
+\code{hovercraft_contrast}; the colours are kept. \code{tip_base(fill = , colour = )} are measured as \code{bg} and \code{text} are.
+With the helpers, the \code{muted}, \code{link} and \code{accent} colours are measured on the tip's fill, and a block that sets its
+words or its fill is measured too: its words on the fill behind them (its own fill, the heading's fill behind the
+title, else the tip's). Words a block leaves out are \code{accent} for \code{more} and \code{buttons}, the heading's words for the
+title, and else the tip's words.
+
+A role you leave out is taken to be what Bootstrap's default theme gives, a shade of the page: Bootstrap's tertiary
+background with the page's text colour (a \verb{#f8f8f8} fill with \verb{#1d1f21} words in light mode, \verb{#292d34} with
+\verb{#dee2e6} in dark mode). In \code{\link[=tip_style]{tip_style()}} with a preset, a role you
 leave out is taken from the preset, its code background included, and the theme is measured against it once. CSS
 variables
 cannot be measured and are skipped. A translucent \code{bg} is measured over the page's colour (white, or \verb{#1d1f21} in
@@ -73,9 +123,16 @@ tip_theme(
   mode = "auto"
 )
 tip_theme(light = list(bg = "--brand-blue", font = "Georgia, serif"))
+tip_theme(
+  base = tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#0f172a", dark = "#f1f5f9")),
+  title = tip_font(weight = 700),
+  code = tip_rect(fill = c("#f1f5f9", dark = "#0f172a"), radius = 4)
+)
+tip_theme(light = list(radius = 8)) + tip_theme(label = tip_font(case = "upper"))
 }
 \seealso{
 Other tooltips:
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
 \code{\link[=tip_marker]{tip_marker()}},

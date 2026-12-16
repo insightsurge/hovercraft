@@ -42,7 +42,7 @@
       Error in `tip_theme()`:
       ! `...` must be empty.
       x Not an argument: "bg".
-      i The arguments are `light`, `dark`, and `mode`.
+      i The arguments are `light`, `dark`, `mode`, `base`, `heading`, `title`, `text`, `badge`, `label`, `value`, `code`, `output`, `foot`, `more`, and `buttons`.
 
 # the theme errors and warnings / say a mode is not one
 
@@ -103,4 +103,108 @@
       tip_theme()
     Output
       tip_theme()
+
+# the theme's errors and warnings with the helpers / say a block takes another helper
+
+    Code
+      tip_theme(label = tip_rect())
+    Condition
+      Error in `tip_theme()`:
+      ! `label` styles the label block and takes a `tip_font()`; this is a `tip_rect()`.
+
+---
+
+    Code
+      tip_theme(text = "#fff")
+    Condition
+      Error in `tip_theme()`:
+      ! `text` styles the text block and takes a `tip_font()`; this is not one.
+      i For the colour of the words, give `base = tip_base(colour = )`, or the "text" role in `light`.
+
+---
+
+    Code
+      tip_theme(code = tip_rect(bleed = TRUE))
+    Condition
+      Error in `tip_theme()`:
+      ! `code` has `bleed`, which is for `heading` only.
+      i Leave it out here.
+
+# the theme's errors and warnings with the helpers / say one thing is given both ways
+
+    Code
+      tip_theme(light = list(bg = "#fff"), base = tip_base(fill = "#000"))
+    Condition
+      Error in `tip_theme()`:
+      ! `light = list(bg = )` and `base = tip_base(fill = )` set the same thing.
+      i Give each one way: with the helpers, or as a role in `light` and `dark`.
+
+# the theme's errors and warnings with the helpers / say + adds two themes
+
+    Code
+      tip_theme() + 1
+    Condition
+      Error:
+      ! `+` adds two themes.
+      i Give a `tip_theme()` on each side.
+
+# the theme's errors and warnings with the helpers / warn about low contrast in a block and in a shared colour
+
+    Code
+      invisible(tip_theme(base = tip_base(fill = "#ffffff", colour = "#dddddd")))
+    Condition
+      Warning in `tip_theme()`:
+      In light and dark mode the tip's colour `#dddddd` on its fill `#ffffff` has contrast 1.36:1.
+      i Text needs 4.5:1. The colours are kept; change one of them.
+
+---
+
+    Code
+      invisible(tip_theme(heading = tip_rect(fill = "#0f766e", colour = "#ffffff"),
+      title = tip_font(colour = "#134e4a"), base = tip_base(muted = "#dddddd")))
+    Condition
+      Warning in `tip_theme()`:
+      In light mode the muted colour `#dddddd` on the tip's fill `#f8f8f8` has contrast 1.28:1.
+      i Text needs 4.5:1. The colours are kept; change one of them.
+      Warning in `tip_theme()`:
+      In light and dark mode the title words `#134e4a` on the heading fill `#0f766e` have contrast 1.73:1.
+      i Text needs 4.5:1. The colours are kept; change one of them.
+
+---
+
+    Code
+      invisible(tip_theme(badge = tip_rect(fill = "#dddddd", colour = "#ffffff"),
+      mode = "light"))
+    Condition
+      Warning in `tip_theme()`:
+      In light mode the badge words `#ffffff` on its fill `#dddddd` have contrast 1.36:1.
+      i Text needs 4.5:1. The colours are kept; change one of them.
+
+---
+
+    Code
+      invisible(tip_theme(light = list(code_bg = "#f1f5f9", text = "#111111"), code = tip_rect(
+        colour = "#e2e8f0"), mode = "light"))
+    Condition
+      Warning in `tip_theme()`:
+      In light mode the code words `#e2e8f0` on the tip's code_bg `#f1f5f9` have contrast 1.13:1.
+      i Text needs 4.5:1. The colours are kept; change one of them.
+
+---
+
+    Code
+      invisible(tip_theme(label = tip_font(colour = "#eeeeee"), mode = "light"))
+    Condition
+      Warning in `tip_theme()`:
+      In light mode the label words `#eeeeee` on the tip's fill `#f8f8f8` have contrast 1.09:1.
+      i Text needs 4.5:1. The colours are kept; change one of them.
+
+# the theme's errors and warnings with the helpers / print a theme with the helpers
+
+    Code
+      tip_theme(light = list(radius = 4), base = tip_base(fill = c("#ffffff", dark = "#1e293b"),
+      colour = c("#111111", dark = "#f1f5f9")), code = tip_rect(fill = c("#f1f5f9",
+        dark = "#0f172a"), font = tip_font(family = "Menlo, monospace")))
+    Output
+      tip_theme(light = list(radius = "4px"), base = tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#111111", dark = "#f1f5f9")), code = tip_rect(fill = c("#f1f5f9", dark = "#0f172a"), font = tip_font(family = "Menlo, monospace")))
 

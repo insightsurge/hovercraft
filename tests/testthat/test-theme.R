@@ -542,3 +542,360 @@ describe("the package's description", {
     expect_match(desc, "bslib \\(>= 0.6.0\\)")
   })
 })
+
+# The warnings `code` gives, as conditions.
+warnings_of <- function(code) {
+  got <- list()
+  withCallingHandlers(code, warning = function(w) {
+    got[[length(got) + 1L]] <<- w
+    invokeRestart("muffleWarning")
+  })
+  got
+}
+
+describe("tip_theme() with the helpers", {
+  it("keeps the base and the blocks in the table's order, and drops a helper that sets nothing", {
+    theme <- tip_theme(code = tip_rect(radius = 2), base = tip_base(radius = 8), title = tip_font(weight = 700))
+    expect_s3_class(theme$base, "hovercraft_base")
+    expect_named(theme$blocks, c("title", "code"))
+    expect_null(tip_theme(base = tip_base(), title = tip_font())$base)
+    expect_length(tip_theme(title = tip_font())$blocks, 0L)
+  })
+
+  it("stops on a block given the wrong helper, and names the helper it takes", {
+    expect_error(tip_theme(label = tip_rect()), "tip_font.*tip_rect", class = "hovercraft_error_theme")
+    expect_error(tip_theme(code = tip_font(weight = 700)), "tip_rect", class = "hovercraft_error_theme")
+    expect_error(tip_theme(base = tip_font()), "tip_base", class = "hovercraft_error_theme")
+    expect_error(tip_theme(more = "#0f766e"), "tip_rect", class = "hovercraft_error_theme")
+  })
+
+  it("says that `text` is the text block, and where the colour of the words goes", {
+    expect_error(tip_theme(text = "#fff"), "text block.*tip_font", class = "hovercraft_error_theme")
+    expect_error(tip_theme(text = "#fff"), "tip_base(colour = )", fixed = TRUE)
+    expect_error(tip_theme(title = "#fff"), class = "hovercraft_error_theme")
+  })
+
+  it("takes bleed for the heading only", {
+    expect_identical(tip_theme(heading = tip_rect(bleed = TRUE))$blocks$heading$bleed, TRUE)
+    expect_error(tip_theme(code = tip_rect(bleed = TRUE)), "heading", class = "hovercraft_error_theme")
+  })
+
+  it("stops when a role and a helper set the same thing, and names both", {
+    expect_error(
+      tip_theme(light = list(bg = "#ffffff"), base = tip_base(fill = "#000000")),
+      "light = list(bg = )` and `base = tip_base(fill = )",
+      fixed = TRUE
+    )
+    expect_error(
+      tip_theme(dark = list(text = "#ffffff"), base = tip_base(colour = "#000000")),
+      "dark = list(text = )` and `base = tip_base(colour = )",
+      fixed = TRUE
+    )
+    expect_error(
+      tip_theme(light = list(code_bg = "#ffffff"), code = tip_rect(fill = "#eeeeee")),
+      "code = tip_rect(fill = )",
+      fixed = TRUE
+    )
+    expect_error(
+      tip_theme(light = list(font = "Georgia, serif"), base = tip_base(family = "Inter")),
+      class = "hovercraft_error_theme"
+    )
+    # Different things, one each way, are fine.
+    expect_no_error(tip_theme(light = list(radius = 4), base = tip_base(fill = "#ffffff", colour = "#111111")))
+  })
+
+  it("records whether the call gave a mode", {
+    expect_false(tip_theme()$mode_given)
+    expect_true(tip_theme(mode = "auto")$mode_given)
+  })
+
+  it("shows a call with the base and the blocks that makes it again", {
+    theme <- quiet(tip_theme(
+      light = list(radius = 4),
+      mode = "light",
+      base = tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = "#111111"),
+      code = tip_rect(fill = "#f1f5f9", font = tip_font(family = "Menlo, monospace")),
+      title = tip_font(weight = 700)
+    ))
+    expect_identical(
+      format(theme),
+      paste(
+        "tip_theme(light = list(radius = \"4px\"), mode = \"light\",",
+        "base = tip_base(fill = c(\"#ffffff\", dark = \"#1e293b\"), colour = \"#111111\"),",
+        "title = tip_font(weight = 700),",
+        "code = tip_rect(fill = \"#f1f5f9\", font = tip_font(family = \"Menlo, monospace\")))"
+      )
+    )
+    again <- quiet(eval(parse(text = format(theme))))
+    expect_identical(tip_theme_css(again), tip_theme_css(theme))
+  })
+})
+
+describe("tip_theme_css() with the helpers", {
+  prefix <- tip_names()$prefix
+
+  it("writes the base and the blocks on body after the roles, and the dark values that differ under dark", {
+    theme <- quiet(tip_theme(
+      light = list(radius = 4),
+      base = tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = "#111111"),
+      title = tip_font(case = "upper")
+    ))
+    css <- tip_theme_css(theme)
+    light <- sub("\\}.*", "", css)
+    expect_match(light, "^body \\{")
+    expect_identical(
+      regmatches(light, gregexpr("--[a-z-]+", light))[[1]],
+      paste0("--", prefix, "-tip-", c("radius", "bg", "ink", "title-case"))
+    )
+    expect_match(light, "title-case: uppercase;", fixed = TRUE)
+    dark <- sub(".*body\\[data-bs-theme=\"dark\"\\] \\{", "", css)
+    expect_match(sub("@media.*", "", dark), sprintf("^\n  --%s-tip-bg: #1e293b;\n\\}", prefix))
+    expect_match(css, ":root:not([data-bs-theme]) body {", fixed = TRUE)
+    expect_no_match(css, "(^|\n):root \\{")
+  })
+
+  it("writes a dark-only colour only under dark", {
+    css <- tip_theme_css(quiet(tip_theme(base = tip_base(border = c(dark = "#334155")))))
+    expect_match(css, "^\\[data-bs-theme")
+    expect_match(css, "tip-line: #334155;", fixed = TRUE)
+  })
+
+  it("scopes a tag's theme with blocks to its marker", {
+    css <- tip_theme_css(tip_theme(code = tip_rect(radius = 2)), "[data-hovercraft-theme=\"abc\"]")
+    expect_match(css, sprintf("^\\[data-hovercraft-theme=\"abc\"\\] \\{\n  --%s-tip-code-radius: 2px;", prefix))
+    expect_no_match(css, "body", fixed = TRUE)
+  })
+
+  it("writes the dark value of a pair in a fixed dark mode", {
+    css <- tip_theme_css(quiet(tip_theme(base = tip_base(fill = c("#ffffff", dark = "#1e293b")), mode = "dark")))
+    expect_match(css, "tip-bg: #1e293b;", fixed = TRUE)
+    expect_no_match(css, "#ffffff", fixed = TRUE)
+  })
+})
+
+describe("the contrast check with the helpers", {
+  it("measures the base's fill and words as bg and text, named as the call wrote them", {
+    expect_warning(
+      tip_theme(base = tip_base(fill = "#ffffff", colour = "#dddddd")),
+      "tip's colour `#dddddd` on its fill `#ffffff`",
+      class = "hovercraft_contrast"
+    )
+    expect_warning(
+      tip_theme(base = tip_base(fill = "#303030"), mode = "light"),
+      "colour `#1d1f21` on its fill `#303030`",
+      class = "hovercraft_contrast"
+    )
+    expect_warning(
+      tip_theme(light = list(text = "#dddddd"), base = tip_base(fill = "#ffffff")),
+      "text `#dddddd` on its fill",
+      class = "hovercraft_contrast"
+    )
+    expect_no_warning(tip_theme(base = tip_base(fill = "#ffffff", colour = "#111111")))
+  })
+
+  it("measures a block's words on its fill, and names the block and every mode once", {
+    got <- warnings_of(tip_theme(
+      base = tip_base(fill = "#ffffff", colour = "#111111"),
+      title = tip_font(colour = "#dddddd")
+    ))
+    expect_length(got, 1L)
+    expect_s3_class(got[[1]], "hovercraft_contrast")
+    expect_match(conditionMessage(got[[1]]), "light and dark mode the title words `#dddddd` on the tip's fill")
+    expect_warning(
+      tip_theme(badge = tip_rect(fill = "#dddddd", colour = "#ffffff")),
+      "badge words",
+      class = "hovercraft_contrast"
+    )
+    expect_no_warning(tip_theme(badge = tip_rect(fill = "#111111", colour = "#ffffff")))
+  })
+
+  it("measures the title on the heading's fill, and the heading's words on it", {
+    expect_warning(
+      tip_theme(heading = tip_rect(fill = "#0f766e", colour = "#ffffff"), title = tip_font(colour = "#134e4a")),
+      "title words `#134e4a` on the heading fill `#0f766e`",
+      class = "hovercraft_contrast"
+    )
+    expect_warning(
+      tip_theme(heading = tip_rect(fill = "#0f766e"), mode = "dark"),
+      "heading words",
+      class = "hovercraft_contrast"
+    )
+    expect_no_warning(tip_theme(
+      heading = tip_rect(fill = "#0f766e", colour = "#ffffff"),
+      title = tip_font(colour = "#ffffff")
+    ))
+  })
+
+  it("takes accent for More and the buttons, and measures the shared colours on the fill", {
+    said <- function(code) vapply(warnings_of(code), conditionMessage, "")
+    expect_match(
+      said(tip_theme(more = tip_rect(fill = "#eeeeee"), base = tip_base(accent = "#dddddd"))),
+      "more words `#dddddd` on its fill `#eeeeee`",
+      all = FALSE
+    )
+    expect_match(
+      said(tip_theme(buttons = tip_rect(fill = "#eeeeee"), base = tip_base(accent = "#dddddd"))),
+      "buttons words `#dddddd` on its fill `#eeeeee`",
+      all = FALSE
+    )
+    for (shared in c("muted", "link", "accent")) {
+      args <- stats::setNames(list("#dddddd"), shared)
+      expect_warning(
+        tip_theme(base = do.call(tip_base, args)),
+        sprintf("the %s colour `#dddddd` on the tip's fill", shared),
+        class = "hovercraft_contrast"
+      )
+    }
+    expect_no_warning(tip_theme(base = tip_base(focus = "#dddddd")))
+  })
+
+  it("warns once when a block takes a colour that is measured elsewhere", {
+    # The label is drawn in `muted`, and the title in the heading's words: each is one fault, so one warning.
+    got <- warnings_of(tip_theme(
+      label = tip_font(case = "upper"),
+      foot = tip_font(size = 12),
+      base = tip_base(muted = "#dddddd")
+    ))
+    expect_length(got, 1L)
+    expect_match(conditionMessage(got[[1]]), "the muted colour `#dddddd` on the tip's fill")
+    got <- warnings_of(tip_theme(
+      heading = tip_rect(fill = "#0f766e", colour = "#134e4a"),
+      title = tip_font(weight = 700)
+    ))
+    expect_length(got, 1L)
+    expect_match(conditionMessage(got[[1]]), "heading words `#134e4a` on its fill `#0f766e`")
+  })
+
+  it("draws the title in the heading's words when it has none of its own", {
+    expect_no_warning(tip_theme(
+      heading = tip_rect(fill = "#0f766e", colour = "#ffffff"),
+      title = tip_font(weight = 700)
+    ))
+  })
+
+  it("measures the code block on the code_bg role or the assumed code background before the tip's fill", {
+    expect_warning(
+      tip_theme(
+        light = list(code_bg = "#f1f5f9", text = "#111111"),
+        code = tip_rect(colour = "#e2e8f0"),
+        mode = "light"
+      ),
+      "code words `#e2e8f0` on the tip's code_bg `#f1f5f9`",
+      class = "hovercraft_contrast"
+    )
+    expect_warning(
+      tip_theme(code = tip_rect(font = tip_font(colour = "#f8f8f8")), mode = "light"),
+      "code words `#f8f8f8` on the tip's fill `#f8f8f8`",
+      class = "hovercraft_contrast"
+    )
+  })
+
+  it("does not measure a pair the theme sets no colour of with a block or a shared colour", {
+    expect_no_warning(tip_theme(code = tip_rect(radius = 2, font = tip_font(family = "Menlo, monospace"))))
+    expect_no_warning(tip_theme(title = tip_font(weight = 700), label = tip_font(case = "upper")))
+  })
+
+  it("skips a CSS variable, lays a translucent fill over the tip's fill, and can be turned off", {
+    expect_no_warning(tip_theme(title = tip_font(colour = "--ink")))
+    expect_no_warning(tip_theme(badge = tip_rect(fill = "--chip", colour = "#ffffff")))
+    # A translucent fill over a fill that is a CSS variable cannot be worked out.
+    expect_no_warning(tip_theme(
+      base = tip_base(fill = "--page-fill"),
+      badge = tip_rect(fill = "rgba(255, 255, 255, 0.5)", colour = "#ffffff")
+    ))
+    # 10% black over white is #e6e6e6, where white words are 1.25:1.
+    expect_warning(
+      tip_theme(
+        base = tip_base(fill = "#ffffff", colour = "#111111"),
+        badge = tip_rect(fill = "rgba(0, 0, 0, 0.1)", colour = "#ffffff")
+      ),
+      "#e6e6e6",
+      class = "hovercraft_contrast"
+    )
+    withr::local_options(hovercraft.contrast_warnings = FALSE)
+    expect_no_warning(tip_theme(title = tip_font(colour = "#f8f8f8")))
+  })
+
+  it("measures the blocks against a preset in tip_style()", {
+    assumed <- tip_preset_assumed("sober")
+    theme <- quiet(tip_theme(more = tip_rect(colour = assumed$light[["bg"]]), mode = "light"))
+    expect_warning(tip_style("sober", theme = theme), "more words", class = "hovercraft_contrast")
+  })
+})
+
+describe("adding themes with +", {
+  it("lets the right side win role by role and keeps the left's other roles", {
+    left <- quiet(tip_theme(light = list(bg = "#ffffff", text = "#111111"), dark = list(bg = "#000000")))
+    right <- quiet(tip_theme(light = list(bg = "#fafafa"), dark = list(text = "#eeeeee")))
+    got <- quiet(left + right)
+    expect_s3_class(got, "hovercraft_theme")
+    expect_identical(got$light, list(bg = "#fafafa", text = "#111111"))
+    expect_identical(got$dark, list(bg = "#000000", text = "#eeeeee"))
+  })
+
+  it("merges the base and each block property by property, a rect's font too", {
+    left <- quiet(tip_theme(
+      base = tip_base(fill = "#ffffff", radius = 8),
+      code = tip_rect(fill = "#f1f5f9", font = tip_font(family = "Menlo, monospace", size = 12))
+    ))
+    right <- tip_theme(
+      base = tip_base(radius = 4),
+      code = tip_rect(radius = 2, font = tip_font(size = 13)),
+      label = tip_font(case = "upper")
+    )
+    got <- quiet(left + right)
+    expect_identical(unclass(got$base), list(fill = c(light = "#ffffff"), radius = "4px"))
+    expect_identical(got$blocks$code$radius, "2px")
+    expect_identical(got$blocks$code$fill, c(light = "#f1f5f9"))
+    expect_identical(unclass(got$blocks$code$font), list(family = "Menlo, monospace", size = "13px"))
+    expect_named(got$blocks, c("label", "code"))
+    expect_s3_class(got$blocks$code$font, "hovercraft_font")
+  })
+
+  it("lets a value set one way replace the left side's value set the other way, in both modes", {
+    roles <- quiet(tip_theme(light = list(bg = "#ffffff", text = "#111111"), dark = list(bg = "#000000")))
+    helper <- quiet(tip_theme(base = tip_base(fill = "#fafafa")))
+    got <- quiet(roles + helper)
+    expect_identical(got$light, list(text = "#111111"))
+    expect_identical(got$dark, list())
+    expect_identical(tip_theme_vars(got, "dark")[[paste0("--", tip_names()$prefix, "-tip-bg")]], "#fafafa")
+    back <- quiet(helper + tip_theme(dark = list(bg = "#000000")))
+    expect_null(back$base)
+    expect_identical(back$dark, list(bg = "#000000"))
+    # A rect's colour and its font's colour write one variable: the right side's wins.
+    got <- quiet(
+      tip_theme(code = tip_rect(colour = "#000000")) + tip_theme(code = tip_rect(font = tip_font(colour = "#111111")))
+    )
+    expect_null(got$blocks$code$colour)
+    expect_identical(got$blocks$code$font$colour, c(light = "#111111"))
+  })
+
+  it("takes the right side's mode only when its call gave one", {
+    light <- tip_theme(mode = "light")
+    expect_identical((light + tip_theme())$mode, "light")
+    expect_identical((light + tip_theme(mode = "auto"))$mode, "auto")
+    expect_true((tip_theme() + light)$mode_given)
+  })
+
+  it("merges CSS variables name by name", {
+    got <- tip_as_theme(list("--a" = "1px", "--b" = "2px")) + tip_as_theme(list("--b" = "3px"))
+    expect_identical(got$tokens, list("--a" = "1px", "--b" = "3px"))
+    expect_identical(format(got), "<tip theme, CSS variables: --a = 1px, --b = 3px>")
+    mixed <- tip_theme(light = list(radius = 2)) + tip_as_theme(list("--x" = "1px"))
+    expect_identical(format(mixed), "tip_theme(light = list(radius = \"2px\")) + <tip theme, CSS variables: --x = 1px>")
+  })
+
+  it("checks the result's contrast once", {
+    left <- quiet(tip_theme(base = tip_base(fill = "#ffffff", colour = "#111111")))
+    right <- quiet(tip_theme(title = tip_font(colour = "#dddddd")))
+    got <- warnings_of(left + right)
+    expect_length(got, 1L)
+    expect_s3_class(got[[1]], "hovercraft_contrast")
+  })
+
+  it("adds only two themes", {
+    expect_error(tip_theme() + 1, "two themes", class = "hovercraft_error_theme")
+    expect_error(1 + tip_theme(), class = "hovercraft_error_theme")
+    expect_error(+tip_theme(), class = "hovercraft_error_theme")
+  })
+})
