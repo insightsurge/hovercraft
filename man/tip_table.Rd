@@ -180,7 +180,8 @@ extension of \code{DT} (it copies the rows) stops with an error; \code{responsiv
 \code{groupBy}, and screen readers are not covered. A click, double click or press of the mouse (\code{mousedown}) inside a
 \code{DT} panel is stopped at the panel's row, so \code{DT} does not take the panel for one of its rows, and then handed to the
 page's jQuery handlers: a handler delegated on \code{document} (\verb{$(document).on("click", ".my-button", ...)}) runs, and a
-\code{selectize} list in the panel takes a pick. A listener added with \code{document.addEventListener()} does not see it.
+\code{selectize} list in the panel takes a pick. A listener that \code{document.addEventListener()} adds sees it only in the
+capture phase.
 
 What works, each checked in a browser:
 \itemize{
