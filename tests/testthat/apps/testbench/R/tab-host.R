@@ -37,7 +37,10 @@ tab_host_ui <- function() {
     ),
     spot(
       "HC-052",
-      note = "Pin the button, then open and close the modal.",
+      note = paste(
+        "Pin the button, then open and close the modal. The click on Open a modal is a click away, so it closes the",
+        "pin first (reason outside); the tests open the modal from the server."
+      ),
       pin_button("host-under-modal", "Pin me first", "Pinned below the modal"),
       shiny::actionButton("host_modal", "Open a modal")
     ),
