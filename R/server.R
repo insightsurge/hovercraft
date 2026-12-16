@@ -311,7 +311,9 @@ tip_send <- function(session, what, build) {
 #' @param text,template,record,placement For `tip_update()`: the new values, as in [tip_on()]. `NULL` (the default)
 #'   leaves a value as it is and `NA` takes it away; `""` clears the `text`. Give at least one. For a `template` that R
 #'   has not seen in this process (it was defined in another session or process), `record` sends every column, since R
-#'   cannot know which ones the template names: choose the columns yourself.
+#'   cannot know which ones the template names: choose the columns yourself. `text` may be HTML, as in [tip_on()]: it is
+#'   sent as a template of its own, which beats `template`, and the dependencies of its tags (a style sheet they need)
+#'   are sent with it and loaded by the page.
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param row,column The address of a table's tip: `row` the row's position in the data, `column` a data column's name
 #'   or position. Both `NULL` (the default) for a tip on a tag.
@@ -404,7 +406,14 @@ tip_update <- function(
   # What tip_on() takes: a template's name, or a tip_template() made here, which travels with the message; and words
   # with {{ field }} placeholders when a record is given, which are made into a template of their own.
   inline <- NULL
-  if (inherits(template, "hovercraft_template")) {
+  if (tip_is_html(text) && !tip_html_empty(text)) {
+    # HTML words are an html block of their own, as in tip_on(); they beat a template given beside them, and the text
+    # attribute goes, since the words are in the template.
+    inline <- list(template = tip_template(tip_text(text)), what = "{.arg text}")
+    template <- NULL
+    given <- setdiff(given, "template")
+    removed <- union(setdiff(removed, "template"), "text")
+  } else if (inherits(template, "hovercraft_template")) {
     inline <- list(template = template, what = "The {.arg template}")
   } else {
     tip_arg_string(template, "template", null_ok = TRUE, na_ok = TRUE)
@@ -487,9 +496,13 @@ tip_update <- function(
       tip_check_use(template, names(record), id, rlang::current_env(), session)
     }
   }
+  # The dependencies of HTML words, for the page to load as the message arrives.
+  deps <- if (!is.null(inline)) tip_html_web_dependencies(tip_html_dependencies(list(inline$template)))
   tip_send(session, "update", function() {
     id <- tip_server_id(target, session)
-    if (!is.null(id)) list(id = id, set = set, remove = as.list(unname(ask[removed])), define = define)
+    if (!is.null(id)) {
+      list(id = id, set = set, remove = as.list(unname(ask[removed])), define = define, deps = deps)
+    }
   })
   invisible(NULL)
 }

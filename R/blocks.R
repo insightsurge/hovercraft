@@ -17,8 +17,9 @@ tip_block <- function(type, ...) {
 #' filter at most: `number` (digits after the point, rounded as R does) or `percent` (the value times 100, then digits,
 #' then a percent sign). A value that is missing or blank shows a dash. There is no way to write a literal `{{` yet.
 #'
-#' @param text One string, with placeholders if you like. In `tip_text()` it is markdown (strong, emphasis, code,
-#'   links, short lists), and a value put in by a placeholder is never read as markdown.
+#' @param text One string, with placeholders if you like, or HTML you mark yourself (see "HTML" below). In `tip_text()`
+#'   a string is markdown (strong, emphasis, code, links, short lists), and a value put in by a placeholder is never
+#'   read as markdown.
 #' @param status What the badge says about its item, or `NULL` for a plain badge: one of `"success"`, `"warning"`,
 #'   `"danger"` or `"info"`, the words bslib uses, or a placeholder such as `"{{ tone }}"` filled from the record. Any
 #'   other fixed word is an error. When filled from a record, one of the four words colours the badge and any other
@@ -27,7 +28,8 @@ tip_block <- function(type, ...) {
 #'   block written as a plain list, `list(type = "badge", text = "a", tone = "info")`, uses the engine's name for it,
 #'   `tone`, with the same rule.
 #' @param ... Named strings for `tip_fields()`: each name is a label (plain text) and each value a string that may hold
-#'   placeholders, as in `tip_fields(Records = "{{ records | number:0 }}")`.
+#'   placeholders, as in `tip_fields(Records = "{{ records | number:0 }}")`. Labels and values are plain words, never
+#'   HTML.
 #' @param field One string: the name of the record field that holds the code. The code is shown as text, never run,
 #'   and never filled in by placeholders.
 #' @param language One string naming the code's language, or `NULL`.
@@ -37,11 +39,28 @@ tip_block <- function(type, ...) {
 #'   copy is done the older way), and says "Copied" or "Copy failed" beside the button. With `events = "copy"` in
 #'   [tip_on()], the server reads each press as `input$<id>_copy`.
 #'
+#' @section HTML:
+#' `r lifecycle::badge("experimental")`
+#' `tip_text()`, `tip_title()` and `tip_badge()` also take HTML you mark yourself: a tag such as `tags$b("Saved")`, a
+#' tag list, or `htmltools::HTML()` text. It is drawn as HTML, in the look of the block, so the page's theme styles it,
+#' and in a hint as in a pinned tip. A plain string stays markdown. The dependencies of the tags (a style sheet they
+#' need) reach the page with the tip, from [tip_on()], [tip_define()], [tip_table()] and [tip_update()].
+#'  Placeholders in HTML are filled from the record in the text between the tags only, and as text: a value that holds
+#' `<script>` or `<img>` shows those characters, and nothing in it runs. A placeholder inside an attribute, such as
+#' `href = "/teams/{{ team }}"`, is not filled and warns; the text of `<script>`, `<style>` and `<textarea>` is not
+#' filled either. A `<script>` in your HTML does not run; an `onclick` you write does, as it would anywhere on the page.
+#' Shiny inputs and outputs in the HTML are not bound: a live output in a tip is [tip_output()]. `tip_title()` given
+#' HTML takes the look of a title, while the tip's heading for a screen reader still comes from a plain title. A badge
+#' whose text is HTML takes a fixed `status`. In a hint, links and buttons in the HTML cannot be reached: pin the tip to
+#' use them. As a plain list, the block is `list(type = "html", html = "<b>{{ team }}</b>", as = "text")`, with `as` one
+#' of `"text"`, `"title"` and `"badge"`.
+#'
 #' @returns A block, to give to [tip_template()].
 #' @family tooltips
 #' @examples
 #' tip_title("{{ label }}")
 #' tip_text("**{{ differences | number:0 }}** differences")
+#' tip_text(htmltools::tags$b("{{ label }}", style = "color: teal"))
 #' tip_badge("{{ status }}", status = "warning")
 #' tip_fields(Records = "{{ records | number:0 }}", Files = "{{ files }}")
 #' tip_code("sql", language = "sql")
@@ -51,6 +70,9 @@ NULL
 #' @rdname tip_blocks
 #' @export
 tip_title <- function(text) {
+  if (tip_is_html(text)) {
+    return(tip_html_block(text, as = "title", what = "The HTML of `tip_title()`"))
+  }
   tip_arg_string(text, "text")
   tip_check_text(text, "The text of `tip_title()`")
   tip_block("title", text = text)
@@ -59,6 +81,9 @@ tip_title <- function(text) {
 #' @rdname tip_blocks
 #' @export
 tip_text <- function(text) {
+  if (tip_is_html(text)) {
+    return(tip_html_block(text, as = "text", what = "The HTML of `tip_text()`"))
+  }
   tip_arg_string(text, "text")
   tip_check_text(text, "The text of `tip_text()`")
   tip_block("text", text = text)
@@ -67,9 +92,23 @@ tip_text <- function(text) {
 #' @rdname tip_blocks
 #' @export
 tip_badge <- function(text, status = NULL) {
-  tip_arg_string(text, "text")
+  if (!tip_is_html(text)) {
+    tip_arg_string(text, "text")
+  }
   tip_arg_string(status, "status", null_ok = TRUE)
   tip_check_status(status)
+  if (tip_is_html(text)) {
+    if (tip_status_has_placeholder(status)) {
+      tip_abort(
+        c(
+          "A badge whose text is HTML takes a fixed {.arg status}, not one from the record.",
+          i = "Give one of the four words, or give the text as a plain string."
+        ),
+        class = "hovercraft_error_argument"
+      )
+    }
+    return(tip_html_block(text, as = "badge", tone = status, what = "The HTML of `tip_badge()`"))
+  }
   tip_check_text(text, "The text of `tip_badge()`")
   # The engine's badge calls this field `tone`.
   tip_block("badge", text = text, tone = status)

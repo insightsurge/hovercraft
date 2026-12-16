@@ -20,8 +20,9 @@ tip_fields(...)
 tip_code(field, language = NULL, copy = FALSE)
 }
 \arguments{
-\item{text}{One string, with placeholders if you like. In \code{tip_text()} it is markdown (strong, emphasis, code,
-links, short lists), and a value put in by a placeholder is never read as markdown.}
+\item{text}{One string, with placeholders if you like, or HTML you mark yourself (see "HTML" below). In \code{tip_text()}
+a string is markdown (strong, emphasis, code, links, short lists), and a value put in by a placeholder is never
+read as markdown.}
 
 \item{status}{What the badge says about its item, or \code{NULL} for a plain badge: one of \code{"success"}, \code{"warning"},
 \code{"danger"} or \code{"info"}, the words bslib uses, or a placeholder such as \code{"{{ tone }}"} filled from the record. Any
@@ -32,7 +33,8 @@ block written as a plain list, \code{list(type = "badge", text = "a", tone = "in
 \code{tone}, with the same rule.}
 
 \item{...}{Named strings for \code{tip_fields()}: each name is a label (plain text) and each value a string that may hold
-placeholders, as in \code{tip_fields(Records = "{{ records | number:0 }}")}.}
+placeholders, as in \code{tip_fields(Records = "{{ records | number:0 }}")}. Labels and values are plain words, never
+HTML.}
 
 \item{field}{One string: the name of the record field that holds the code. The code is shown as text, never run,
 and never filled in by placeholders.}
@@ -56,9 +58,28 @@ the item the tip belongs to. A placeholder names one field, matched exactly (dot
 filter at most: \code{number} (digits after the point, rounded as R does) or \code{percent} (the value times 100, then digits,
 then a percent sign). A value that is missing or blank shows a dash. There is no way to write a literal \verb{\{\{} yet.
 }
+\section{HTML}{
+
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+\code{tip_text()}, \code{tip_title()} and \code{tip_badge()} also take HTML you mark yourself: a tag such as \code{tags$b("Saved")}, a
+tag list, or \code{htmltools::HTML()} text. It is drawn as HTML, in the look of the block, so the page's theme styles it,
+and in a hint as in a pinned tip. A plain string stays markdown. The dependencies of the tags (a style sheet they
+need) reach the page with the tip, from \code{\link[=tip_on]{tip_on()}}, \code{\link[=tip_define]{tip_define()}}, \code{\link[=tip_table]{tip_table()}} and \code{\link[=tip_update]{tip_update()}}.
+Placeholders in HTML are filled from the record in the text between the tags only, and as text: a value that holds
+\verb{<script>} or \verb{<img>} shows those characters, and nothing in it runs. A placeholder inside an attribute, such as
+\code{href = "/teams/{{ team }}"}, is not filled and warns; the text of \verb{<script>}, \verb{<style>} and \verb{<textarea>} is not
+filled either. A \verb{<script>} in your HTML does not run; an \code{onclick} you write does, as it would anywhere on the page.
+Shiny inputs and outputs in the HTML are not bound: a live output in a tip is \code{\link[=tip_output]{tip_output()}}. \code{tip_title()} given
+HTML takes the look of a title, while the tip's heading for a screen reader still comes from a plain title. A badge
+whose text is HTML takes a fixed \code{status}. In a hint, links and buttons in the HTML cannot be reached: pin the tip to
+use them. As a plain list, the block is \code{list(type = "html", html = "<b>{{ team }}</b>", as = "text")}, with \code{as} one
+of \code{"text"}, \code{"title"} and \code{"badge"}.
+}
+
 \examples{
 tip_title("{{ label }}")
 tip_text("**{{ differences | number:0 }}** differences")
+tip_text(htmltools::tags$b("{{ label }}", style = "color: teal"))
 tip_badge("{{ status }}", status = "warning")
 tip_fields(Records = "{{ records | number:0 }}", Files = "{{ files }}")
 tip_code("sql", language = "sql")

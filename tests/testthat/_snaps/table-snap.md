@@ -50,7 +50,7 @@
       tip_table(dt(), rows = 1)
     Condition
       Error in `tip_table()`:
-      ! `rows` must be a string or a `tip_template()`, not a number.
+      ! `rows` must be a string, HTML or a `tip_template()`, not a number.
       i Give the words of the tip, with `{{ column }}` to read a value of the row.
 
 ---
@@ -86,7 +86,7 @@
       tip_spec(1)
     Condition
       Error in `tip_spec()`:
-      ! `content` must be a string or a `tip_template()`, not a number.
+      ! `content` must be a string, HTML or a `tip_template()`, not a number.
       i Give the words of the tip, or `NA` for no tip.
 
 ---

@@ -4,7 +4,7 @@
 
 * `options(hovercraft.style = )` gives every page the same look with no `use_hovercraft()` call. It takes what `style =` takes, is read when `tip_on()` builds a tag, and `use_hovercraft(style = )` and a tag's own `style` beat it (#23).
 
-* `tip_on()` and `tip_update()` given HTML as `text` (a tag or `HTML()` text) now say the words are markdown (`**bold**`), that tags are not taken, and that a template gives more structure (#24).
+* HTML you mark yourself now draws as HTML in a tip (*experimental*): a tag such as `tags$b("Saved")`, a tag list or `htmltools::HTML()` text, given as the `text` of `tip_on()` and `tip_update()`, to `tip_text()`, `tip_title()` and `tip_badge()`, as `more`, to `tip_more()` and `tip_spec()`, and as the `rows`, `cells` and `headers` of `tip_table()`. Plain strings stay markdown. A record fills `{{ field }}` in the text between the tags only, as text, so a value that holds `<script>` shows as written and runs nothing. The tags' dependencies reach the page, also when `tip_update()` sends them. Field values of `tip_fields()` stay plain words. Before, HTML stopped with an error (#192, #24).
 
 * `tip_style()` given a preset and a theme measures the theme's contrast against the fill and code background of the preset, not the default tip of bslib, and warns once (#194).
 

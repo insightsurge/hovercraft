@@ -28,14 +28,16 @@ list of tags, a tag list or text stops with an error. To tip a tab, put the tip 
 give the tab a \code{value}: \code{nav_panel(title = tip_on(span("Data"), "..."), value = "data")}. Without \code{value}, bslib
 writes the tag's HTML into the tab's value.}
 
-\item{text}{One string of markdown (strong, emphasis, code, links, short lists), or \code{NULL}. HTML, such as \code{tags$b()}
-or \code{HTML()} text, is not taken: write \code{"**bold**"}, and use a template for more structure. It is shown as written:
-build it with \code{\link[=paste0]{paste0()}} or \code{\link[=sprintf]{sprintf()}}. \code{NA} and \code{""} count as none: the tag comes back without a tip. When
-\code{record} is given, the \code{{{ field }}} placeholders in the text are filled from it (as in a template, with one filter
-at most, \code{number:n} or \code{percent:n}), also when \code{template} is the name of a defined template, which is then not
-used; when \code{template} is a \code{\link[=tip_template]{tip_template()}}, the text is plain words and its braces stay as written, since the text
-beats the template. Without a record, braces stay as written. Words with placeholders give the tag no \code{aria-label},
-because they depend on the record.}
+\item{text}{One string of markdown (strong, emphasis, code, links, short lists), HTML you mark yourself (a tag such
+as \code{tags$b("Saved")}, a tag list or \code{htmltools::HTML()} text, drawn as HTML: see "HTML" in \code{\link[=tip_text]{tip_text()}}), or
+\code{NULL}. A string is shown as written: build it with \code{\link[=paste0]{paste0()}} or \code{\link[=sprintf]{sprintf()}}. \code{NA} and \code{""} count as none: the tag
+comes back without a tip. When \code{record} is given, the \code{{{ field }}} placeholders in the text are filled from it (as
+in a template, with one filter at most, \code{number:n} or \code{percent:n}), also when \code{template} is the name of a defined
+template, which is then not used; when \code{template} is a \code{\link[=tip_template]{tip_template()}}, the text is plain words and its braces
+stay as written, since the text beats the template. Without a record, braces stay as written. Words with
+placeholders give the tag no \code{aria-label}, because they depend on the record. HTML is always a template of its own,
+so it beats \code{template} too, and its placeholders are filled from \code{record} in the text between its tags; a button
+with no words gets the plain words of the HTML as its \code{aria-label}.}
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 
@@ -134,15 +136,15 @@ the cells of a \code{d-grid} keep their width. Not covered: a control that is a 
 put the tip on the group instead, and do not give a control in a group a reason. A proposed fix is a reason
 that needs no wrapper, which asks the hovercraft tip engine for a keyboard stop of its own.}
 
-\item{more}{A \code{\link[=tip_more]{tip_more()}} is \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}.
-Extra content for the long form of the tip, or \code{NULL} (the default)
-for none: words (markdown, optionally with \code{{{ field }}} placeholders filled from \code{record}), a \code{\link[=tip_template]{tip_template()}}, or
-a \code{\link[=tip_more]{tip_more()}} that also says when the long form shows. \code{NA} and \code{""} count as none. Words and a template are the
-same as \code{tip_more()} with its default: the tip is short, and a "More" button in it (and the M key) opens the long
-form in the same tip, with no pin and no \code{id}. See \code{\link[=tip_more]{tip_more()}} for \code{"hover"}, \code{"pin"}, \code{"click"} (a click on the
-item opens it; not on a control), \code{pin = TRUE} (the button pins the tip too), \code{as} and \code{where} (a text link, and
-the side the control sits on) and the buttons' words; with \code{"pin"} or \code{pin = TRUE} the tag must be able to pin and
-have an \code{id} (either \verb{id =} or the tag's own HTML \code{id}), otherwise \code{tip_on()} stops with an error.}
+\item{more}{A \code{\link[=tip_more]{tip_more()}} is \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}. Extra content for the long form of the tip, or
+\code{NULL} (the default) for none: words (markdown, optionally with \code{{{ field }}} placeholders filled from \code{record}),
+HTML as in \code{text}, a \code{\link[=tip_template]{tip_template()}}, or a \code{\link[=tip_more]{tip_more()}} that also says when the long form shows. \code{NA} and \code{""}
+count as none. Words and a template are the same as \code{tip_more()} with its default: the tip is short, and a "More"
+button in it (and the M key) opens the long form in the same tip, with no pin and no \code{id}. See \code{\link[=tip_more]{tip_more()}} for
+\code{"hover"}, \code{"pin"}, \code{"click"} (a click on the item opens it; not on a control), \code{pin = TRUE} (the button pins the
+tip too), \code{as} and \code{where} (a text link, and the side the control sits on) and the buttons' words; with \code{"pin"} or
+\code{pin = TRUE} the tag must be able to pin and have an \code{id} (either \verb{id =} or the tag's own HTML \code{id}), otherwise
+\code{tip_on()} stops with an error.}
 
 \item{pin}{Whether a reader can keep this tip open, one at a time: \code{NULL} (the
 default) or \code{FALSE} for a tip that only shows on hover or focus (\code{FALSE} is "never", whatever a level above says),

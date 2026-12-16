@@ -18,7 +18,7 @@ tip_spec(
 }
 \arguments{
 \item{content}{The words of the tip (markdown, with \code{{{ column }}} placeholders for \code{rows} and \code{cells}), or a
-\code{\link[=tip_template]{tip_template()}}. \code{NA} and \code{""} mean no tip.}
+\code{\link[=tip_template]{tip_template()}}, or HTML you mark yourself (see "HTML" in \code{\link[=tip_text]{tip_text()}}). \code{NA} and \code{""} mean no tip.}
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 
@@ -42,13 +42,14 @@ the table sorts, filters and pages, and for what is not covered.}
 a column when the table has one, or \code{NULL} (the default) to take the table's. A spec for \code{rows} takes none: a row
 is not marked. See the \code{marker} argument of \code{\link[=tip_table]{tip_table()}}.}
 
-\item{more}{Extra content for the long form of this tip, or \code{NULL} (the default) for none: words (markdown, with \code{{{ column }}} placeholders for \code{rows} and \code{cells}), a \code{\link[=tip_template]{tip_template()}}, or a \code{\link[=tip_more]{tip_more()}} that also says when the
-long form shows. \code{NA} and \code{""} mean no long form. Words and a template are the same as \code{tip_more()} with its
-default: a "More" button in the tip opens the long form, in a row, a cell and a header cell alike. \code{tip_more(on = "pin")} and \code{tip_more(pin = TRUE)} work only in the spec for \code{rows} of a \code{\link[=tip_table]{tip_table()}} with \code{pin = TRUE}, the one
-target that can pin; anywhere else in a table they stop with an error. \code{tip_more(on = "click")} stops with an
-error in a table, where a click selects a row. \code{tip_more(as = , where = )} choose the look and side of the
-control, a button or a text link, as in \code{\link[=tip_on]{tip_on()}}. In a table a cell does not inherit the long form of its row: a
-cell with no \code{more} of its own shows its short tip only, and a cell's own \code{more} replaces the row's.}
+\item{more}{Extra content for the long form of this tip, or \code{NULL} (the default) for none: words (markdown, with \code{{{ column }}} placeholders for \code{rows} and \code{cells}), HTML as in \code{content}, a \code{\link[=tip_template]{tip_template()}}, or a \code{\link[=tip_more]{tip_more()}} that
+also says when the long form shows. \code{NA} and \code{""} mean no long form. Words and a template are the same as
+\code{tip_more()} with its default: a "More" button in the tip opens the long form, in a row, a cell and a header cell
+alike. \code{tip_more(on = "pin")} and \code{tip_more(pin = TRUE)} work only in the spec for \code{rows} of a \code{\link[=tip_table]{tip_table()}} with
+\code{pin = TRUE}, the one target that can pin; anywhere else in a table they stop with an error. \code{tip_more(on = "click")} stops with an error in a table, where a click selects a row. \code{tip_more(as = , where = )} choose the look
+and side of the control, a button or a text link, as in \code{\link[=tip_on]{tip_on()}}. In a table a cell does not inherit the long
+form of its row: a cell with no \code{more} of its own shows its short tip only, and a cell's own \code{more} replaces the
+row's.}
 
 \item{pin}{Whether a reader can keep this target's tip open: \code{NULL} (the default) or \code{FALSE} for no pin, or \code{TRUE}
 for a pin handle in the corner of the tip and a pin key, as in \code{\link[=tip_on]{tip_on()}}. Only the tips of \code{rows} pin for now: a

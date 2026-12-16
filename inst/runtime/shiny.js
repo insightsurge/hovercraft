@@ -35,7 +35,13 @@
       if (!el) return note(`hide|${id}`, `tip_hide(): no tag with the tip id "${id}" is on the page.`);
       if (el.getAttribute(names.attributes.open) === names.states.hint) window[names.global].hide();
     },
-    update: ({ id, set, remove, define }) => {
+    update: ({ id, set, remove, define, deps }) => {
+      // The dependencies of HTML words (a stylesheet of the author's tags) load as the message arrives.
+      if (deps?.length) {
+        const shiny = window.Shiny;
+        if (shiny?.renderDependenciesAsync) shiny.renderDependenciesAsync(deps);
+        else shiny?.renderDependencies?.(deps);
+      }
       // A template that came with the call is made on the page before the tag reads its name.
       for (const template of [define ?? []].flat()) window[names.global].define(template.name, template.blocks);
       const el = find(id);
