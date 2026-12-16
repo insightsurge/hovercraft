@@ -1,3 +1,7 @@
+# hovercraft (development version)
+
+* `options(hovercraft.style = )` gives every page the same look with no `use_hovercraft()` call. It takes what `style =` takes, is read when `tip_on()` builds a tag, and `use_hovercraft(style = )` and a tag's own `style` beat it (#23).
+
 # hovercraft 0.1.0
 
 First CRAN release.

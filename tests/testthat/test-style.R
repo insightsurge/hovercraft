@@ -489,3 +489,107 @@ describe("tip_on(style =)", {
     expect_match(attr_of(tag, tip_theme_attribute()), "^[0-9a-f]{12}$")
   })
 })
+
+describe("options(hovercraft.style =), the style of every page with no UI call", {
+  dep_names <- function(deps) vapply(deps, function(d) d$name, "")
+  tag_deps <- function(tag) htmltools::htmlDependencies(tag)
+  option_dep <- function(deps) deps[[match("hovercraft-style-option", dep_names(deps))]]
+
+  it("adds nothing while it is unset", {
+    withr::local_options(hovercraft.style = NULL)
+    expect_false("hovercraft-style-option" %in% dep_names(tag_deps(tip_on(button(), "t"))))
+    expect_identical(dep_names(use_hovercraft()), c("hovercraft", "hovercraft-runtime"))
+  })
+
+  it("is read when tip_on() builds a tag, in every form style = takes, written on body", {
+    withr::local_options(hovercraft.style = "sober")
+    dep <- option_dep(tag_deps(tip_on(button(), "t")))
+    expect_match(dep_ops(dep), sprintf("\"%s\":\"sober\"", tip_attribute("preset")), fixed = TRUE)
+    withr::local_options(hovercraft.style = navy())
+    css <- dep_css(option_dep(tag_deps(tip_on(button(), "t"))))
+    expect_match(css, "\nbody \\{")
+    expect_match(css, "--hovercraft-tip-bg: #1b3a6b;", fixed = TRUE)
+    expect_no_match(css, ":root", fixed = TRUE)
+    withr::local_options(hovercraft.style = tip_style("dense", class = "wide"))
+    ops <- dep_ops(option_dep(tag_deps(tip_on(button(), "t"))))
+    expect_match(ops, "\"dense\"", fixed = TRUE)
+    expect_match(ops, "\"wide\"", fixed = TRUE)
+    withr::local_options(hovercraft.style = tip_style(theme = list("--hovercraft-tip-radius" = "8px")))
+    expect_match(dep_css(option_dep(tag_deps(tip_on(button(), "t")))), "--hovercraft-tip-radius: 8px;", fixed = TRUE)
+  })
+
+  it("comes before use_hovercraft()'s own style, so the page's call wins", {
+    withr::local_options(hovercraft.style = "sober")
+    deps <- dep_names(use_hovercraft(style = "lively"))
+    expect_identical(deps, c("hovercraft", "hovercraft-style-option", "hovercraft-style", "hovercraft-runtime"))
+    page <- htmltools::tagList(use_hovercraft(style = "lively"), tip_on(button(), "t"))
+    resolved <- dep_names(htmltools::resolveDependencies(htmltools::findDependencies(page)))
+    expect_lt(match("hovercraft-style-option", resolved), match("hovercraft-style", resolved))
+    page <- htmltools::tagList(tip_on(button(), "t"), use_hovercraft(style = "lively"))
+    resolved <- dep_names(htmltools::resolveDependencies(htmltools::findDependencies(page)))
+    expect_lt(match("hovercraft-style-option", resolved), match("hovercraft-style", resolved))
+  })
+
+  it("reaches the templates and tables that carry the base dependencies", {
+    withr::local_options(hovercraft.style = "sober")
+    expect_true("hovercraft-style-option" %in% dep_names(tip_base_dependencies()))
+  })
+
+  it("puts the option's CSS in a cascade layer, so the page's own rules beat it whatever their selectors", {
+    withr::local_options(hovercraft.style = navy())
+    css <- dep_css(option_dep(tag_deps(tip_on(button(), "t"))))
+    expect_match(css, "^@layer hovercraft-style-option \\{\nbody \\{")
+    expect_no_match(dep_css(use_hovercraft(style = navy())[[3]]), "@layer", fixed = TRUE)
+  })
+
+  it("forgets a value once the option is set back to NULL, so setting it again warns again", {
+    skip_if_not_installed("bslib")
+    low <- bslib::bs_theme(version = 5, bg = "#ffffff", fg = "#dddddd")
+    seen <- function() {
+      n <- 0L
+      withCallingHandlers(tip_on(button(), "t"), hovercraft_contrast = function(w) {
+        n <<- n + 1L
+        invokeRestart("muffleWarning")
+      })
+      n
+    }
+    withr::with_options(list(hovercraft.style = low), seen())
+    withr::with_options(list(hovercraft.style = NULL), tip_on(button(), "t"))
+    expect_gt(withr::with_options(list(hovercraft.style = low), seen()), 0L)
+  })
+
+  it("stops with a style error that names the option", {
+    withr::local_options(hovercraft.style = 3)
+    err <- expect_error(tip_on(button(), "t"), class = "hovercraft_error_style")
+    expect_match(conditionMessage(err), "hovercraft.style", fixed = TRUE)
+    withr::local_options(hovercraft.style = "not_a_preset")
+    expect_error(use_hovercraft(), "hovercraft.style", class = "hovercraft_error_style")
+  })
+
+  # A bslib theme is read into roles, and measured, each time it is turned into a style; the option's is turned once.
+  it("warns about contrast once for one value, not once for each tag", {
+    skip_if_not_installed("bslib")
+    # A tag built with the option unset forgets a value an earlier test left, so this one starts clean.
+    withr::with_options(list(hovercraft.style = NULL), tip_on(button(), "t"))
+    withr::local_options(hovercraft.style = bslib::bs_theme(version = 5, bg = "#ffffff", fg = "#dddddd"))
+    count <- function(code) {
+      n <- 0L
+      withCallingHandlers(code, hovercraft_contrast = function(w) {
+        n <<- n + 1L
+        invokeRestart("muffleWarning")
+      })
+      n
+    }
+    # The theme itself, read once: one warning for each pair of colours it gets wrong.
+    once <- count(tip_as_style(getOption("hovercraft.style")))
+    expect_gt(once, 0L)
+    expect_identical(
+      count(
+        for (i in 1:3) {
+          tip_on(button(), "t")
+        }
+      ),
+      once
+    )
+  })
+})
