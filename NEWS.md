@@ -1,3 +1,7 @@
+# hovercraft (development version)
+
+* `tip_on()` gains `focusable`: `TRUE` makes a tag with nothing focusable in it a tab stop, so the keyboard reaches its tip, and warns once when that tag has no role or no name. The warning about a tag with no focus now names it (#9).
+
 # hovercraft 0.1.0
 
 First CRAN release.

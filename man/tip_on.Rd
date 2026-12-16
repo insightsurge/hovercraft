@@ -18,7 +18,8 @@ tip_on(
   when_disabled = NULL,
   more = NULL,
   pin = NULL,
-  labels = NULL
+  labels = NULL,
+  focusable = FALSE
 )
 }
 \arguments{
@@ -193,6 +194,15 @@ The words go with the tag, so \code{labels} needs a tip on the call (\code{text}
 \code{tip_on()} on the tag replaces them with its own. With \code{when_disabled}, they are also on the wrapper, so
 "Not available:" changes while the control is off. For a \code{\link[=tip_table]{tip_table()}}, give the words to \code{\link[=use_hovercraft]{use_hovercraft()}}: a
 table is marked by its own script, and only a tag that has a tip of its own can carry \code{labels} around it.}
+
+\item{focusable}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} \code{TRUE} or \code{FALSE} (the default). \code{TRUE} makes a tag with
+nothing focusable in it a tab stop, with \code{tabindex = "0"}, so the keyboard reaches its tip; a tag that can already
+take focus, or holds one that can, is left as it is. A screen reader says what a tab stop is from its role and its
+name, so \code{tip_on()} warns once (class \code{hovercraft_warning_focus}) about a tag it makes a tab stop with no \code{role} or
+no name: give it a role, such as \code{role = "button"}, and words inside it, an \code{aria-label} or an \code{aria-labelledby}. A
+button role with no words takes its name from a plain-text tip, as a button does. \code{focusable} does nothing with
+\code{when_disabled}, whose wrapper is the tab stop. The \code{tabindex} stays on the tag when a later \code{tip_on()} replaces or
+removes the tip. A table's rows and cells are reached with the arrow keys instead; see \code{\link[=tip_table]{tip_table()}}.}
 }
 \value{
 The tag, with the tip's attributes and the engine's dependency added; with a marker, its attributes,
@@ -208,9 +218,9 @@ in a plain Shiny page and in output made later with \code{renderUI()}. A tag ins
 \details{
 A tip shows on keyboard focus as well as on a pointer, so a tag that cannot take focus (a table row, a \code{div}) gives a
 keyboard user no way to the tip. \code{tip_on()} looks at the tag and at everything inside it, so the \code{div} that Shiny
-puts around an input is fine: the input takes focus. It warns once about a tag with nothing focusable in it, and
-never adds a \code{tabindex} itself, because a table of 3,000 rows would become 3,000 Tab stops: give the tags worth a
-stop \code{tabindex = "0"}, or put the tip on a button or a link.
+puts around an input is fine: the input takes focus. It warns once about a tag with nothing focusable in it. It
+adds a \code{tabindex} only when asked with \code{focusable = TRUE}, because a table of 3,000 rows would become 3,000 Tab
+stops: give the tags worth a stop \code{focusable = TRUE} or \code{tabindex = "0"}, or put the tip on a button or a link.
 
 A button with no visible words, such as one that holds only an icon, has no name for a screen reader. When it also
 has no \code{aria-label} or \code{aria-labelledby} of its own, and the tip is plain \code{text}, \code{tip_on()} gives it an
@@ -240,7 +250,8 @@ is a preset name, and \code{max_pins} of \code{\link[=use_hovercraft]{use_hoverc
 What the long form's button looks like and the keys beyond the pin's are not part of that promise: the look and
 place of the "More" button, the M key and the \code{keys} argument of \code{\link[=use_hovercraft]{use_hovercraft()}} are
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}, like \code{events} and the fields of the inputs it turns on, \code{when_disabled},
-\code{marker}, a \code{style} that is a \code{\link[=tip_style]{tip_style()}}, a \code{\link[=tip_theme]{tip_theme()}} or a bslib theme, and a \code{\link[=tip_more]{tip_more()}}. They may change.
+\code{marker}, \code{focusable}, a \code{style} that is a \code{\link[=tip_style]{tip_style()}}, a \code{\link[=tip_theme]{tip_theme()}} or a bslib theme, and a \code{\link[=tip_more]{tip_more()}}. They
+may change.
 }
 
 \section{Known limits}{
