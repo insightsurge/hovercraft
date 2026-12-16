@@ -142,7 +142,7 @@ book_contents <- list(
     book_section(
       "markers",
       "Markers: showing that a tag has a tip",
-      covers = list(tip_on = "marker", tip_marker = c("type", "line", "icon"))
+      covers = list(tip_on = c("marker", "focusable"), tip_marker = c("type", "line", "icon"))
     )
   ),
   book_part(

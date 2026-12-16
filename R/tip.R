@@ -5,9 +5,10 @@ tip_attributes <- function() {
 }
 
 # A tip shows when the pointer rests on a tag or keyboard focus arrives on it, so a tag that cannot take focus gives a
-# keyboard user no way to the tip. This only says so, once; it never adds a tabindex (a table of 3,000 rows would become
-# 3,000 Tab stops), because the choice of which tags are worth a Tab stop is the page's. A tag is fine when something
-# inside it can take focus: Shiny wraps an input in a `div`, and focus on the input reaches the tip.
+# keyboard user no way to the tip. This only says so, once; it adds a tabindex only for `focusable = TRUE` (a table of
+# 3,000 rows would become 3,000 Tab stops), because the choice of which tags are worth a Tab stop is the page's. A tag
+# is fine when something inside it can take focus: Shiny wraps an input in a `div`, and focus on the input reaches the
+# tip.
 tip_can_focus <- function(tag) {
   type <- htmltools::tagGetAttribute(tag, "type")
   switch(
@@ -35,18 +36,44 @@ tip_tags_in <- function(x) {
   list()
 }
 
+tip_any_focus <- function(tag) any(vapply(tip_tags_in(tag), tip_can_focus, NA))
+
 tip_check_focus <- function(tag, call) {
-  if (!any(vapply(tip_tags_in(tag), tip_can_focus, NA))) {
+  if (!tip_any_focus(tag)) {
     tip_warn(
       c(
         "A {.code <{tag$name}>} tag cannot take keyboard focus, so a keyboard user will not reach its tip.",
-        i = "Add {.code tabindex = \"0\"} to the tag, or put the tip on a button or a link.",
-        i = "{.fn tip_on} never adds a tab stop itself."
+        i = "Give {.code focusable = TRUE}, add {.code tabindex = \"0\"}, or put the tip on a button or a link.",
+        i = "{.fn tip_on} adds a tab stop only when asked."
       ),
       class = "hovercraft_warning_focus",
       call = call,
       .frequency = "once",
       .frequency_id = "hovercraft-focus"
+    )
+  }
+  invisible()
+}
+
+# A tab stop that `focusable = TRUE` added is read by a screen reader by its role and its name. A `span` with neither is
+# read as plain text, or as nothing, so say what to add; once, as a page tips many such tags in a loop.
+tip_check_focus_name <- function(tag, call) {
+  given <- function(name) {
+    value <- htmltools::tagGetAttribute(tag, name)
+    !is.null(value) && nzchar(trimws(paste(value, collapse = " ")))
+  }
+  named <- given("aria-label") || given("aria-labelledby") || tip_has_words(tag$children)
+  if (!given("role") || !named) {
+    tip_warn(
+      c(
+        "{.code focusable = TRUE} made a {.code <{tag$name}>} tag a tab stop, but it has no role or no name.",
+        i = "Give it a role, such as {.code role = \"button\"}, and a name: words inside it or an {.code aria-label}.",
+        i = "Without both, a screen reader cannot say what the tab stop is."
+      ),
+      class = "hovercraft_warning_focus",
+      call = call,
+      .frequency = "once",
+      .frequency_id = "hovercraft-focus-name"
     )
   }
   invisible()
@@ -371,9 +398,9 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'
 #' A tip shows on keyboard focus as well as on a pointer, so a tag that cannot take focus (a table row, a `div`) gives a
 #' keyboard user no way to the tip. `tip_on()` looks at the tag and at everything inside it, so the `div` that Shiny
-#' puts around an input is fine: the input takes focus. It warns once about a tag with nothing focusable in it, and
-#' never adds a `tabindex` itself, because a table of 3,000 rows would become 3,000 Tab stops: give the tags worth a
-#' stop `tabindex = "0"`, or put the tip on a button or a link.
+#' puts around an input is fine: the input takes focus. It warns once about a tag with nothing focusable in it. It
+#' adds a `tabindex` only when asked with `focusable = TRUE`, because a table of 3,000 rows would become 3,000 Tab
+#' stops: give the tags worth a stop `focusable = TRUE` or `tabindex = "0"`, or put the tip on a button or a link.
 #'
 #' A button with no visible words, such as one that holds only an icon, has no name for a screen reader. When it also
 #' has no `aria-label` or `aria-labelledby` of its own, and the tip is plain `text`, `tip_on()` gives it an
@@ -402,7 +429,8 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #' What the long form's button looks like and the keys beyond the pin's are not part of that promise: the look and
 #' place of the "More" button, the M key and the `keys` argument of [use_hovercraft()] are
 #' `r lifecycle::badge("experimental")`, like `events` and the fields of the inputs it turns on, `when_disabled`,
-#' `marker`, a `style` that is a [tip_style()], a [tip_theme()] or a bslib theme, and a [tip_more()]. They may change.
+#' `marker`, `focusable`, a `style` that is a [tip_style()], a [tip_theme()] or a bslib theme, and a [tip_more()]. They
+#' may change.
 #'
 #' @section Known limits:
 #' * A tag inside [bslib::tooltip()] or [bslib::popover()], or with `data-bs-toggle`, keeps the tip that bslib draws.
@@ -580,6 +608,14 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   `tip_on()` on the tag replaces them with its own. With `when_disabled`, they are also on the wrapper, so
 #'   "Not available:" changes while the control is off. For a [tip_table()], give the words to [use_hovercraft()]: a
 #'   table is marked by its own script, and only a tag that has a tip of its own can carry `labels` around it.
+#' @param focusable `r lifecycle::badge("experimental")` `TRUE` or `FALSE` (the default). `TRUE` makes a tag with
+#'   nothing focusable in it a tab stop, with `tabindex = "0"`, so the keyboard reaches its tip; a tag that can already
+#'   take focus, or holds one that can, is left as it is. A screen reader says what a tab stop is from its role and its
+#'   name, so `tip_on()` warns once (class `hovercraft_warning_focus`) about a tag it makes a tab stop with no `role` or
+#'   no name: give it a role, such as `role = "button"`, and words inside it, an `aria-label` or an `aria-labelledby`. A
+#'   button role with no words takes its name from a plain-text tip, as a button does. `focusable` does nothing with
+#'   `when_disabled`, whose wrapper is the tab stop. The `tabindex` stays on the tag when a later `tip_on()` replaces or
+#'   removes the tip. A table's rows and cells are reached with the arrow keys instead; see [tip_table()].
 #'
 #' @returns The tag, with the tip's attributes and the engine's dependency added; with a marker, its attributes,
 #'   and the marker's own dependency; with `when_disabled`, inside a wrapper that holds the reason.
@@ -671,7 +707,8 @@ tip_on <- function(
   when_disabled = NULL,
   more = NULL,
   pin = NULL,
-  labels = NULL
+  labels = NULL,
+  focusable = FALSE
 ) {
   tip_check_one_tag(tag)
   tip_check_dots(
@@ -689,7 +726,8 @@ tip_on <- function(
       "when_disabled",
       "more",
       "pin",
-      "labels"
+      "labels",
+      "focusable"
     )
   )
   # A tag that an earlier call put in a wrapper: the control inside is tipped again, and the earlier tip goes with the
@@ -716,6 +754,7 @@ tip_on <- function(
   tip_check_id(id)
   events <- tip_check_events(events)
   tip_check_when_disabled(when_disabled, tag)
+  tip_arg_flag(focusable, "focusable")
   # A call without a reason gives the control back without its wrapper: the earlier reason goes with the earlier tip.
   if (!is.null(wrapper) && is.null(when_disabled)) {
     tag <- tip_disabled_unwrap(wrapper, tag)
@@ -840,7 +879,11 @@ tip_on <- function(
     )
     marker <- tip_as_marker("none", "marker")
   }
-  tip_check_focus(tag, rlang::current_env())
+  # A disabled control's wrapper takes the focus itself, so `focusable` has nothing to add there.
+  add_stop <- focusable && is.null(when_disabled) && !tip_any_focus(tag)
+  if (!add_stop) {
+    tip_check_focus(tag, rlang::current_env())
+  }
   tip_warn_title(tag, rlang::current_env())
   held <- names(record)
   more_fields <- more_info$fields %||% character()
@@ -948,6 +991,10 @@ tip_on <- function(
     }
   }
   tag <- do.call(htmltools::tagAppendAttributes, c(list(tag), values, look$attribs))
+  if (add_stop) {
+    tag <- htmltools::tagAppendAttributes(tag, tabindex = "0")
+    tip_check_focus_name(tag, rlang::current_env())
+  }
   tag <- tip_marker_apply(tag, marker, rlang::current_env())
   deps <- c(list(tip_engine_dependency()), tip_style_option_dependencies(), look$deps, inline_deps, more_deps)
   if (!is.null(pin_value)) {

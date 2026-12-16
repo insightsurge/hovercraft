@@ -5,8 +5,19 @@
     Condition
       Warning in `tip_on()`:
       A `<tr>` tag cannot take keyboard focus, so a keyboard user will not reach its tip.
-      i Add `tabindex = "0"` to the tag, or put the tip on a button or a link.
-      i `tip_on()` never adds a tab stop itself.
+      i Give `focusable = TRUE`, add `tabindex = "0"`, or put the tip on a button or a link.
+      i `tip_on()` adds a tab stop only when asked.
+      This warning is displayed once per session.
+
+# the tip_on() errors / say a tag given a tab stop needs a role and a name
+
+    Code
+      invisible(tip_on(htmltools::tags$span("x"), "Cell", focusable = TRUE))
+    Condition
+      Warning in `tip_on()`:
+      `focusable = TRUE` made a `<span>` tag a tab stop, but it has no role or no name.
+      i Give it a role, such as `role = "button"`, and a name: words inside it or an `aria-label`.
+      i Without both, a screen reader cannot say what the tab stop is.
       This warning is displayed once per session.
 
 # the tip_on() errors / say a template name is already taken
@@ -81,7 +92,7 @@
       Error in `tip_on()`:
       ! `...` must be empty.
       x Not an argument: "tmplate".
-      i The arguments are `tag`, `text`, `template`, `record`, `style`, `placement`, `marker`, `id`, `events`, `when_disabled`, `more`, `pin`, and `labels`.
+      i The arguments are `tag`, `text`, `template`, `record`, `style`, `placement`, `marker`, `id`, `events`, `when_disabled`, `more`, `pin`, `labels`, and `focusable`.
 
 # the tip_on() errors / say what a record lacks, and what it holds
 
