@@ -100,7 +100,21 @@ describe("tip_table() on a DT table", {
     got <- tip_table(dt(), rows = "{{ team }}", cells = c(wins = "{{ wins }} wins"), headers = c(losses = "Games lost"))
     expect_match(js(got$x$options$preDrawCallback), "^function\\(\\) \\{ HovercraftTable.define\\(\\{\"table_")
     expect_match(js(got$x$options$preDrawCallback), "return undefined; }$")
-    expect_match(js(got$x$options$preDrawCallback), "\"table_", fixed = TRUE)
+    defined <- regmatches(
+      js(got$x$options$preDrawCallback),
+      regexpr("(?<=HovercraftTable\\.define\\()\\{.*?\\}(?=, \")", js(got$x$options$preDrawCallback), perl = TRUE)
+    )
+    used <- function(code) {
+      regmatches(code, gregexpr(paste0("(?<=\"", tip_attribute("template"), "\":\")[^\"]+"), code, perl = TRUE))[[1]]
+    }
+    cells <- Filter(function(def) !is.null(def$createdCell), got$x$options$columnDefs)
+    templates <- c(
+      rows = used(js(got$x$options$createdRow)),
+      cells = used(js(cells[[1]]$createdCell)),
+      headers = used(js(got$x$options$initComplete))
+    )
+    expect_length(unique(templates), 3L)
+    expect_setequal(names(jsonlite::fromJSON(defined)), templates)
   })
 
   it("runs the table's own preDrawCallback after that and keeps its answer", {

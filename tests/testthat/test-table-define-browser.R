@@ -11,11 +11,11 @@ describe("tip_table() on a DT table in Shiny", {
     const warn = console.warn.bind(console);
     console.warn = (...args) => { window.__warnings.push(args.map(String).join(' ')); warn(...args); };"
   warnings_of <- function(tab) {
-    url <- paste0(bench$url, "/?only=", tab)
-    page <- local_page(url, environment(), init = keep_warnings)
+    page <- local_page(bench_url(bench, only = tab), environment(), init = keep_warnings)
     expect_true(page$wait_connected())
     expect_true(page$wait_until("document.querySelector('table.dataTable tbody tr[data-hovercraft-tip-id]') !== null"))
     page$settle()
+    expect_identical(page$problems(), character())
     jsonlite::fromJSON(page$evaluate("JSON.stringify(window.__warnings)"))
   }
 

@@ -14,6 +14,8 @@
 
 * `tip_table()`: an output in a row's tip (`tip_output()`) waits for a tip to open when the table is placed in the page's UI, now checked in a browser for `DT` and `reactable`. The help pages say that a table drawn by `renderDT()` or `renderReactable()` runs each such output once when the page loads, before any tip opens (#241).
 
+* `tip_table()`: a template the table asks for before the hovercraft tip engine is on the page is defined when the table asks again, instead of being skipped as already defined (#174).
+
 # hovercraft 0.1.0
 
 First CRAN release.

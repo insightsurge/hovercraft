@@ -866,3 +866,29 @@ describe("tip_table() with a filter row, in a browser", {
     expect_identical(page$hover("thead tr:first-child th:nth-child(2)"), "Wins so far")
   })
 })
+
+# The layer remembers which templates the engine holds, to skip them the next time it is asked. A call made while the
+# engine is not on the page defines nothing, so it must not be remembered, or the later call is skipped as well.
+describe("tip_table() defines a template again when the engine was missing the first time", {
+  file <- save_page(htmltools::tagList(
+    tip_table(DT::datatable(scores, rownames = FALSE), rows = rows),
+    htmltools::tags$button(id = "probe", `data-hovercraft-tip-template` = "table_probe", "Probe")
+  ))
+  page <- local_page(file, environment())
+
+  it("shows the template once the engine is back", {
+    expect_true(page$wait_until("document.querySelector('tbody tr[data-hovercraft-tip-template]') !== null"))
+    page$evaluate(
+      "(() => {
+      const engine = window.Hovercraft;
+      const probe = { table_probe: JSON.stringify([{ type: 'text', text: 'Probe tip' }]) };
+      window.Hovercraft = undefined;
+      HovercraftTable.define(probe);
+      window.Hovercraft = engine;
+      HovercraftTable.define(probe);
+    })()"
+    )
+    expect_identical(page$hover("#probe"), "Probe tip")
+    expect_identical(page$problems(), character())
+  })
+})
