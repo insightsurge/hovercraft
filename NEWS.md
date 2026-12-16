@@ -1,3 +1,7 @@
+# hovercraft (development version)
+
+* `tip_on()` and `tip_update()` given HTML as `text` (a tag or `HTML()` text) now say the words are markdown (`**bold**`), that tags are not taken, and that a template gives more structure (#24).
+
 # hovercraft 0.1.0
 
 First CRAN release.
