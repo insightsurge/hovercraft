@@ -69,6 +69,43 @@ describe("tip_style()", {
     skip_if_not_installed("bslib")
     expect_s3_class(quiet(tip_style(theme = bslib::bs_theme(version = 5))$theme), "hovercraft_theme")
   })
+  # The two fills differ: bslib's default tip is #f8f8f8 in light mode; "modern" is #FFFFFF, and "dense" is #FBFAF4
+  # with a #ECEBE2 code background (inst/engine/presets/). Ratios, from the WCAG formula: #767676 is 4.28:1 on #f8f8f8
+  # and 4.54:1 on #FFFFFF; #707070 is 4.66:1 on #f8f8f8, 4.74:1 on #FBFAF4 and 4.14:1 on #ECEBE2.
+  it("measures a theme given with a preset against the preset's fill, not bslib's default", {
+    words <- function(ink) substitute(tip_theme(light = list(text = ink), mode = "light"), list(ink = ink))
+    expect_warning(eval(words("#767676")), "#f8f8f8", class = "hovercraft_contrast")
+    expect_warning(tip_style(theme = eval(words("#767676"))), "#f8f8f8", class = "hovercraft_contrast")
+    expect_no_warning(got <- tip_style("modern", theme = eval(words("#767676"))))
+    expect_identical(got$theme$light$text, "#767676")
+    expect_identical(got$preset, "modern")
+  })
+
+  it("measures the preset's code background when the theme gives none", {
+    expect_no_warning(tip_theme(light = list(text = "#707070"), mode = "light"))
+    expect_warning(
+      tip_style("dense", theme = tip_theme(light = list(text = "#707070"), mode = "light")),
+      "code_bg `#ecebe2`",
+      class = "hovercraft_contrast"
+    )
+  })
+
+  it("measures against bslib's default with the preset none, and warns once with a preset", {
+    expect_warning(
+      tip_style("none", theme = tip_theme(light = list(text = "#767676"), mode = "light")),
+      "#f8f8f8",
+      class = "hovercraft_contrast"
+    )
+    n <- 0L
+    withCallingHandlers(
+      tip_style("modern", theme = tip_theme(light = list(text = "#dddddd"), mode = "light")),
+      hovercraft_contrast = function(w) {
+        n <<- n + 1L
+        invokeRestart("muffleWarning")
+      }
+    )
+    expect_identical(n, 1L)
+  })
 })
 
 describe("tip_style(class =)", {
@@ -391,7 +428,13 @@ describe("tip_on(style =)", {
   })
 
   it("writes the preset, theme and class of a tip_style() together", {
-    tag <- tip_on(button(), "t", style = tip_style("editorial", theme = navy(), class = "wide"))
+    # White words on editorial's own code background, which navy() leaves to the preset: 1.20:1.
+    expect_warning(
+      style <- tip_style("editorial", theme = navy(), class = "wide"),
+      "code_bg",
+      class = "hovercraft_contrast"
+    )
+    tag <- tip_on(button(), "t", style = style)
     expect_identical(attr_of(tag, tip_attribute("preset")), "editorial")
     expect_identical(attr_of(tag, tip_attribute("class")), "wide")
     expect_match(attr_of(tag, tip_theme_attribute()), "^[0-9a-f]{12}$")

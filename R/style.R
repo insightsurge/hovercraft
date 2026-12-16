@@ -12,6 +12,9 @@ tip_preset_names <- function() unlist(tip_contract()$presets)
 
 tip_preset_none <- function() tip_contract()$presets_none
 
+# A preset's own file, as the engine ships it: its label, its sentence and its roles for light and dark.
+tip_preset_file <- function(name) jsonlite::read_json(tip_path("presets", paste0(name, ".json")))
+
 # A preset: NULL, or one name from tip_presets() or "none". A string that holds `:` or `;` is CSS, which `style` never
 # takes (a user comes from `tags$span(style = )` or reactable's `colDef(style = )`), and says so.
 tip_style_preset <- function(x, arg, call) {
@@ -198,6 +201,11 @@ tip_style_over <- function(near, far) {
 #' `tip_style("sober", theme = ...)` is sober with those roles changed; a preset set nearer the tip than a theme beats
 #' that theme.
 #'
+#' A theme given with a preset is checked for contrast against that preset: a role the theme leaves out, such as the
+#' fill or the code background, is taken from the preset. A theme made beforehand and kept in a variable was already
+#' checked against the default tip of bslib when it was made. A preset set for the whole page in [use_hovercraft()] is
+#' not known to a tag's theme, which is checked against the default of bslib.
+#'
 #' @section The class:
 #' `class` puts class names on the tip box, so your own CSS can restyle it. Give class names as a vector
 #' (`c("wide", "audit-tip")`) or as text with spaces (`"wide audit-tip"`), `""` to clear a class the page or a parent
@@ -274,9 +282,24 @@ tip_style <- function(
     args = c("preset", "theme", "class", "motion", "gap", "max_width", "pin_width"),
     class = "hovercraft_error_style"
   )
+  preset <- tip_style_preset(preset, "preset", call)
+  # A theme given with a preset takes the roles it leaves out from that preset, so it is measured against the preset's
+  # fill: the check the theme made on its own, against bslib's default tip, is muffled and made again here.
+  assumed <- tip_preset_assumed(preset)
+  if (is.null(assumed)) {
+    theme <- tip_as_theme(theme, call)
+  } else {
+    theme <- withCallingHandlers(
+      tip_as_theme(theme, call),
+      hovercraft_contrast = function(w) invokeRestart("muffleWarning")
+    )
+    if (!is.null(theme)) {
+      tip_theme_contrast(theme, call, assumed)
+    }
+  }
   new_tip_style(
-    tip_style_preset(preset, "preset", call),
-    tip_as_theme(theme, call),
+    preset,
+    theme,
     tip_style_class(class, "class", call),
     tip_style_motion(motion, "motion", call),
     tip_style_number(gap, "gap", call),
@@ -298,8 +321,7 @@ tip_style <- function(
 #' @export
 tip_presets <- function() {
   names <- tip_preset_names()
-  read <- function(name) jsonlite::read_json(tip_path("presets", paste0(name, ".json")))
-  files <- lapply(names, read)
+  files <- lapply(names, tip_preset_file)
   data.frame(
     name = names,
     label = vapply(files, function(file) file$label, ""),
