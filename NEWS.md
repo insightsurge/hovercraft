@@ -2,6 +2,8 @@
 
 * `tip_on()` and `tip_update()` given HTML as `text` (a tag or `HTML()` text) now say the words are markdown (`**bold**`), that tags are not taken, and that a template gives more structure (#24).
 
+* `tip_style()` given a preset and a theme measures the theme's contrast against the fill and code background of the preset, not the default tip of bslib, and warns once (#194).
+
 # hovercraft 0.1.0
 
 First CRAN release.

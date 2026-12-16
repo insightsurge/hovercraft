@@ -189,6 +189,8 @@ it. R cannot check the value of a variable; the browser works it out.
 The words of a tip must be readable on its fill. For each mode `tip_theme()` measures the `text` on the `bg` (and on the
 `code_bg`, if you give one). Below 4.5:1, the usual level for text, it warns and keeps the colours. A role you leave out is taken
 to be what a bslib page gives by default: Bootstrap's tertiary background with the page's text colour, in that mode.
+In `tip_style()` with a preset, such as `tip_style("dense", theme = brand)`, a role you leave out is taken from the preset,
+its code background included, and the theme is measured against that.
 
 ```{r}
 tip_theme(light = list(bg = "#ffffff", text = "#dddddd")) |>
