@@ -498,6 +498,7 @@ describe("server calls on the tips of a table", {
   })
 
   it("check everything at the call, so nothing can fail inside the flush", {
+    skip_if_not_installed("shiny")
     session <- table_session()
     queue <- list()
     session$onFlushed <- function(callback, once = TRUE) queue[[length(queue) + 1L]] <<- callback
@@ -576,6 +577,7 @@ describe("server calls and the flush", {
   }
 
   it("wait for the flush, so a tag drawn in the same flush is there, and ask for one", {
+    skip_if_not_installed("shiny")
     session <- flushing_session()
     shiny::isolate({
       tip_show("run_tip", session = session)
