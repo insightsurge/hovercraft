@@ -1,11 +1,16 @@
-skip_if_no_browser("DT")
+skip_if_no_browser(c("DT", "reactable"))
 
 # A row's long form opens on hover or pin. The engine reads it from the nearest tagged ancestor, so a cell with a tip of
 # its own must say it has no long form, or it shows its row's (on hover) or warns that it cannot pin (on pin).
+# Keeps the page's console warnings from its first script on, which `local_page()` does not record.
+keep_warnings <- "window.__warnings = [];
+  const warn = console.warn.bind(console);
+  console.warn = (...args) => { window.__warnings.push(args.map(String).join(' ')); warn(...args); };"
+warnings_of <- function(page, pattern) {
+  grep(pattern, jsonlite::fromJSON(page$evaluate("JSON.stringify(window.__warnings)")), value = TRUE)
+}
+
 describe("a tip_table() cell next to a row with a long form", {
-  keep_warnings <- "window.__warnings = [];
-    const warn = console.warn.bind(console);
-    console.warn = (...args) => { window.__warnings.push(args.map(String).join(' ')); warn(...args); };"
   cell_page <- function(on, env) {
     app <- start_app(
       function(on) {
@@ -38,16 +43,15 @@ describe("a tip_table() cell next to a row with a long form", {
     it(paste("shows only its own tip, with the long form opening on", on), {
       page <- cell_page(on, environment())
       expect_identical(page$hover("#dt tbody tr:first-child td:nth-child(2)"), "Cell 7")
-      expect_identical(
-        grep("can pin", jsonlite::fromJSON(page$evaluate("JSON.stringify(window.__warnings)")), value = TRUE),
-        character()
-      )
+      expect_identical(warnings_of(page, "can pin"), character())
+      expect_identical(page$problems(), character())
     })
   }
 
   it("leaves the row's own long form alone", {
     page <- cell_page("hover", environment())
     expect_identical(page$hover("#dt tbody tr:first-child td:nth-child(1)"), "Row OwlsLONG of Owls")
+    expect_identical(page$problems(), character())
   })
 
   # A cell with a long form of its own behind the More button: the button's long form takes the place of the guard while
@@ -122,10 +126,43 @@ describe("a tip_table() cell next to a row with a long form", {
       page$settle()
       own_tip_only()
       expect_identical(page$problems(), character())
-      expect_identical(
-        grep("can pin", jsonlite::fromJSON(page$evaluate("JSON.stringify(window.__warnings)")), value = TRUE),
-        character()
-      )
+      expect_identical(warnings_of(page, "can pin"), character())
     })
   }
+})
+
+# The same guard on reactable, which marks its rows and cells from the classes R gives them.
+describe("a tip_table() cell next to a row with a long form, on a reactable table", {
+  cell_page <- function(on, env) {
+    scores <- data.frame(team = c("Owls", "Foxes"), wins = c(7, 5))
+    widget <- tip_table(
+      reactable::reactable(scores),
+      rows = tip_spec("Row {{ team }}", pin = identical(on, "pin"), more = tip_more("LONG of {{ team }}", on = on)),
+      cells = c(wins = "Cell {{ wins }}"),
+      id = "scores"
+    )
+    dir <- withr::local_tempdir(.local_envir = env)
+    file <- file.path(dir, "page.html")
+    htmltools::save_html(widget, file, libdir = "lib")
+    page <- local_page(file, env, init = keep_warnings)
+    expect_true(page$wait_until("document.querySelector('.rt-tbody [role=row][data-hovercraft-tip-id]') !== null"))
+    page$settle()
+    page
+  }
+  first_row <- ".rt-tbody .rt-tr-group:first-child [role=cell]"
+
+  for (on in c("hover", "pin")) {
+    it(paste("shows only its own tip, with the long form opening on", on), {
+      page <- cell_page(on, environment())
+      expect_identical(page$hover(paste0(first_row, ":nth-child(2)")), "Cell 7")
+      expect_identical(warnings_of(page, "can pin"), character())
+      expect_identical(page$problems(), character())
+    })
+  }
+
+  it("leaves the row's own long form alone", {
+    page <- cell_page("hover", environment())
+    expect_identical(page$hover(paste0(first_row, ":nth-child(1)")), "Row OwlsLONG of Owls")
+    expect_identical(page$problems(), character())
+  })
 })
