@@ -63,8 +63,8 @@ tip_more_places <- function() c("end", "start")
 #' not assume it knows them all.
 #'
 #' @param content The words of the long form (markdown, with `{{ field }}` placeholders filled from the tip's record
-#'   or, in a table, from the row), HTML you mark yourself (a tag, a tag list or `htmltools::HTML()` text, see "HTML" in
-#'   [tip_text()]), or a [tip_template()]. `NA` and `""` mean no long form.
+#'   or, in a table, from the row), HTML you mark yourself `r lifecycle::badge("experimental")` (a tag, a tag list or
+#'   `htmltools::HTML()` text, see "HTML" in [tip_text()]), or a [tip_template()]. `NA` and `""` mean no long form.
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param on When the long form shows: `"button"` (a "More" button opens it), `"hover"` (at once), `"pin"` (when the
 #'   tip is pinned) or `"click"` (a click on the item opens it, with no button). `NULL`, the default, is `"button"`.

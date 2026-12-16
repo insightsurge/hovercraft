@@ -17,8 +17,9 @@ tip_spec(
 )
 }
 \arguments{
-\item{content}{The words of the tip (markdown, with \code{{{ column }}} placeholders for \code{rows} and \code{cells}), or a
-\code{\link[=tip_template]{tip_template()}}, or HTML you mark yourself (see "HTML" in \code{\link[=tip_text]{tip_text()}}). \code{NA} and \code{""} mean no tip.}
+\item{content}{The words of the tip: a string (markdown, with \code{{{ column }}} placeholders for \code{rows} and \code{cells}),
+HTML you mark yourself \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} (see "HTML" in \code{\link[=tip_text]{tip_text()}}), or a \code{\link[=tip_template]{tip_template()}}.
+\code{NA} and \code{""} mean no tip.}
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 

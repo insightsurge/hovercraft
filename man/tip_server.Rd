@@ -49,9 +49,11 @@ or position. Both \code{NULL} (the default) for a tip on a tag.}
 \item{text, template, record, placement}{For \code{tip_update()}: the new values, as in \code{\link[=tip_on]{tip_on()}}. \code{NULL} (the default)
 leaves a value as it is and \code{NA} takes it away; \code{""} clears the \code{text}. Give at least one. For a \code{template} that R
 has not seen in this process (it was defined in another session or process), \code{record} sends every column, since R
-cannot know which ones the template names: choose the columns yourself. \code{text} may be HTML, as in \code{\link[=tip_on]{tip_on()}}: it is
-sent as a template of its own, which beats \code{template}, and the dependencies of its tags (a style sheet they need)
-are sent with it and loaded by the page.}
+cannot know which ones the template names: choose the columns yourself. \code{text} may be HTML
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}, as in \code{\link[=tip_on]{tip_on()}}, drawn as given (see "HTML" in \code{\link[=tip_text]{tip_text()}}; never wrap a
+reader's input or data in \code{HTML()}): it is sent as a template of its own, which beats \code{template}, and the
+dependencies of its tags (a style sheet they need) are sent with it and loaded by the page before the tip changes.
+Empty HTML is no words, as \code{""} is.}
 }
 \value{
 \code{NULL}, invisibly. These functions are called for their effect on the page.

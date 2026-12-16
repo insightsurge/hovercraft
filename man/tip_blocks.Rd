@@ -64,16 +64,25 @@ then a percent sign). A value that is missing or blank shows a dash. There is no
 \code{tip_text()}, \code{tip_title()} and \code{tip_badge()} also take HTML you mark yourself: a tag such as \code{tags$b("Saved")}, a
 tag list, or \code{htmltools::HTML()} text. It is drawn as HTML, in the look of the block, so the page's theme styles it,
 and in a hint as in a pinned tip. A plain string stays markdown. The dependencies of the tags (a style sheet they
-need) reach the page with the tip, from \code{\link[=tip_on]{tip_on()}}, \code{\link[=tip_define]{tip_define()}}, \code{\link[=tip_table]{tip_table()}} and \code{\link[=tip_update]{tip_update()}}.
+need) reach the page with the tip, from \code{\link[=tip_on]{tip_on()}}, \code{\link[=tip_define]{tip_define()}}, \code{\link[=tip_table]{tip_table()}} and \code{\link[=tip_update]{tip_update()}}; as for any
+Shiny output, a dependency whose name is already on the page keeps the version loaded first. Content for the page
+head (\code{tags$head()}, \code{singleton()}) is not put in a tip, and warns.
+
+\strong{HTML is drawn as you give it.} Only the values a record fills through \code{{{ field }}} are escaped. Never wrap what
+a reader typed (\code{input$x}) or a value from data in \code{HTML()}, or \code{paste0()} it into a tag: give it as a record value
+instead, filled through a placeholder.
+
 Placeholders in HTML are filled from the record in the text between the tags only, and as text: a value that holds
-\verb{<script>} or \verb{<img>} shows those characters, and nothing in it runs. A placeholder inside an attribute, such as
-\code{href = "/teams/{{ team }}"}, is not filled and warns; the text of \verb{<script>}, \verb{<style>} and \verb{<textarea>} is not
+\verb{<script>} or \verb{<img>} shows those characters, and nothing in it runs. HTML with placeholders needs a \code{record} that
+holds their fields, as a template does; without one it stops with an error. A placeholder inside an attribute, such
+as \code{href = "/teams/{{ team }}"}, is not filled and warns; the text of \verb{<script>}, \verb{<style>} and \verb{<textarea>} is not
 filled either. A \verb{<script>} in your HTML does not run; an \code{onclick} you write does, as it would anywhere on the page.
-Shiny inputs and outputs in the HTML are not bound: a live output in a tip is \code{\link[=tip_output]{tip_output()}}. \code{tip_title()} given
-HTML takes the look of a title, while the tip's heading for a screen reader still comes from a plain title. A badge
-whose text is HTML takes a fixed \code{status}. In a hint, links and buttons in the HTML cannot be reached: pin the tip to
-use them. As a plain list, the block is \code{list(type = "html", html = "<b>{{ team }}</b>", as = "text")}, with \code{as} one
-of \code{"text"}, \code{"title"} and \code{"badge"}.
+Shiny inputs and outputs in the HTML are not bound: a live output in a tip is \code{\link[=tip_output]{tip_output()}}.
+
+\code{tip_title()} given HTML takes the look of a title, while the tip's heading for a screen reader still comes from a
+plain title. A badge whose text is HTML takes a fixed \code{status}. In a hint, links and buttons in the HTML cannot be
+reached: pin the tip to use them. HTML words give a tag no \code{aria-label}, as a template does: a button with no words
+of its own needs one you write. As a plain list, the block is \code{list(type = "html", html = "<b>{{ team }}</b>", as = "text")}, with \code{as} one of \code{"text"}, \code{"title"} and \code{"badge"}.
 }
 
 \examples{

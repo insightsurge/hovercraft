@@ -28,16 +28,17 @@ list of tags, a tag list or text stops with an error. To tip a tab, put the tip 
 give the tab a \code{value}: \code{nav_panel(title = tip_on(span("Data"), "..."), value = "data")}. Without \code{value}, bslib
 writes the tag's HTML into the tab's value.}
 
-\item{text}{One string of markdown (strong, emphasis, code, links, short lists), HTML you mark yourself (a tag such
-as \code{tags$b("Saved")}, a tag list or \code{htmltools::HTML()} text, drawn as HTML: see "HTML" in \code{\link[=tip_text]{tip_text()}}), or
-\code{NULL}. A string is shown as written: build it with \code{\link[=paste0]{paste0()}} or \code{\link[=sprintf]{sprintf()}}. \code{NA} and \code{""} count as none: the tag
-comes back without a tip. When \code{record} is given, the \code{{{ field }}} placeholders in the text are filled from it (as
-in a template, with one filter at most, \code{number:n} or \code{percent:n}), also when \code{template} is the name of a defined
+\item{text}{One string of markdown (strong, emphasis, code, links, short lists), HTML you mark yourself
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} (a tag such as \code{tags$b("Saved")}, a tag list or \code{htmltools::HTML()} text,
+drawn as given: see "HTML" in \code{\link[=tip_text]{tip_text()}}, and never wrap a reader's input or data in \code{HTML()}), or \code{NULL}. A
+string is shown as written: build it with \code{\link[=paste0]{paste0()}} or \code{\link[=sprintf]{sprintf()}}. \code{NA} and \code{""} count as none: the tag comes
+back without a tip. When \code{record} is given, the \code{{{ field }}} placeholders in the text are filled from it (as in a
+template, with one filter at most, \code{number:n} or \code{percent:n}), also when \code{template} is the name of a defined
 template, which is then not used; when \code{template} is a \code{\link[=tip_template]{tip_template()}}, the text is plain words and its braces
 stay as written, since the text beats the template. Without a record, braces stay as written. Words with
 placeholders give the tag no \code{aria-label}, because they depend on the record. HTML is always a template of its own,
-so it beats \code{template} too, and its placeholders are filled from \code{record} in the text between its tags; a button
-with no words gets the plain words of the HTML as its \code{aria-label}.}
+so it beats \code{template} too; its placeholders are filled from \code{record} in the text between its tags, and need a
+record that holds them. HTML gives the tag no \code{aria-label}.}
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 

@@ -1022,16 +1022,17 @@ tip_table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 #'
 #' @param widget A table made by `DT::datatable()` or by `reactable::reactable()`.
 #' @param ... Must be empty. It makes a misspelt argument an error.
-#' @param rows One string, HTML you mark yourself (see "HTML" in [tip_text()]), [tip_template()] or [tip_spec()] for
-#'   every row, or `NULL`. `NA` and `""` are no tip. A
+#' @param rows One string, HTML you mark yourself `r lifecycle::badge("experimental")` (see "HTML" in [tip_text()]),
+#'   [tip_template()] or [tip_spec()] for every row, or `NULL`. `NA` and `""` are no tip. A
 #'   [tip_spec()] here may also set `pin` and `events`. A [tip_template()] is given as an object: the name of a template
 #'   made with [tip_define()] stops with an error that says so.
 #' @param cells A named vector or list, one entry per column (by the column's name; a name given twice is an error), for
-#'   the cells of that column. Each entry is a string, HTML (in a list: [c()] drops the mark that says a string is
-#'   HTML), a [tip_template()] or a [tip_spec()]; `NA` and `""` give that column no tip. Use a list to mix them:
-#'   `list(status = tip_spec("{{ note }}", placement = "right"), wins = "{{ wins }} wins")`.
-#' @param headers The same for the header cells; a header has no row to read from, so a [tip_spec()] here holds words
-#'   or a [tip_template()] with no placeholders.
+#'   the cells of that column. Each entry is a string, HTML `r lifecycle::badge("experimental")`, a [tip_template()] or
+#'   a [tip_spec()]. Give HTML in a list: [c()] turns it into a plain string, read as markdown; `NA` and `""` give that
+#'   column no tip. Use a list to mix them: `list(status = tip_spec("{{ note }}", placement = "right"), wins = "{{ wins
+#'   }} wins")`.
+#' @param headers The same for the header cells; a header has no row to read from, so a [tip_spec()] here holds words,
+#'   or HTML, or a [tip_template()] with no placeholders.
 #' @param style How every tip in the table looks, or `NULL` (the default) to take the page's: whatever `style` takes in
 #'   [tip_on()] (a preset name, a [tip_style()], a [tip_theme()] or a [bslib::bs_theme()]). A [tip_spec()] with its own
 #'   `style` beats it for that target. A row's own style also reaches the cells in that row that have none of their

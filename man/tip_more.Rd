@@ -16,8 +16,8 @@ tip_more(
 }
 \arguments{
 \item{content}{The words of the long form (markdown, with \code{{{ field }}} placeholders filled from the tip's record
-or, in a table, from the row), HTML you mark yourself (a tag, a tag list or \code{htmltools::HTML()} text, see "HTML" in
-\code{\link[=tip_text]{tip_text()}}), or a \code{\link[=tip_template]{tip_template()}}. \code{NA} and \code{""} mean no long form.}
+or, in a table, from the row), HTML you mark yourself \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} (a tag, a tag list or
+\code{htmltools::HTML()} text, see "HTML" in \code{\link[=tip_text]{tip_text()}}), or a \code{\link[=tip_template]{tip_template()}}. \code{NA} and \code{""} mean no long form.}
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 

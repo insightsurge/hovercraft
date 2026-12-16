@@ -22,18 +22,18 @@ tip_table(
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 
-\item{rows}{One string, HTML you mark yourself (see "HTML" in \code{\link[=tip_text]{tip_text()}}), \code{\link[=tip_template]{tip_template()}} or \code{\link[=tip_spec]{tip_spec()}} for
-every row, or \code{NULL}. \code{NA} and \code{""} are no tip. A
+\item{rows}{One string, HTML you mark yourself \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} (see "HTML" in \code{\link[=tip_text]{tip_text()}}),
+\code{\link[=tip_template]{tip_template()}} or \code{\link[=tip_spec]{tip_spec()}} for every row, or \code{NULL}. \code{NA} and \code{""} are no tip. A
 \code{\link[=tip_spec]{tip_spec()}} here may also set \code{pin} and \code{events}. A \code{\link[=tip_template]{tip_template()}} is given as an object: the name of a template
 made with \code{\link[=tip_define]{tip_define()}} stops with an error that says so.}
 
 \item{cells}{A named vector or list, one entry per column (by the column's name; a name given twice is an error), for
-the cells of that column. Each entry is a string, HTML (in a list: \code{\link[=c]{c()}} drops the mark that says a string is
-HTML), a \code{\link[=tip_template]{tip_template()}} or a \code{\link[=tip_spec]{tip_spec()}}; \code{NA} and \code{""} give that column no tip. Use a list to mix them:
-\code{list(status = tip_spec("{{ note }}", placement = "right"), wins = "{{ wins }} wins")}.}
+the cells of that column. Each entry is a string, HTML \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}, a \code{\link[=tip_template]{tip_template()}} or
+a \code{\link[=tip_spec]{tip_spec()}}. Give HTML in a list: \code{\link[=c]{c()}} turns it into a plain string, read as markdown; \code{NA} and \code{""} give that
+column no tip. Use a list to mix them: \code{list(status = tip_spec("{{ note }}", placement = "right"), wins = "{{ wins }} wins")}.}
 
-\item{headers}{The same for the header cells; a header has no row to read from, so a \code{\link[=tip_spec]{tip_spec()}} here holds words
-or a \code{\link[=tip_template]{tip_template()}} with no placeholders.}
+\item{headers}{The same for the header cells; a header has no row to read from, so a \code{\link[=tip_spec]{tip_spec()}} here holds words,
+or HTML, or a \code{\link[=tip_template]{tip_template()}} with no placeholders.}
 
 \item{style}{How every tip in the table looks, or \code{NULL} (the default) to take the page's: whatever \code{style} takes in
 \code{\link[=tip_on]{tip_on()}} (a preset name, a \code{\link[=tip_style]{tip_style()}}, a \code{\link[=tip_theme]{tip_theme()}} or a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}). A \code{\link[=tip_spec]{tip_spec()}} with its own

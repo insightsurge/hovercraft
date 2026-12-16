@@ -44,16 +44,26 @@ tip_block <- function(type, ...) {
 #' `tip_text()`, `tip_title()` and `tip_badge()` also take HTML you mark yourself: a tag such as `tags$b("Saved")`, a
 #' tag list, or `htmltools::HTML()` text. It is drawn as HTML, in the look of the block, so the page's theme styles it,
 #' and in a hint as in a pinned tip. A plain string stays markdown. The dependencies of the tags (a style sheet they
-#' need) reach the page with the tip, from [tip_on()], [tip_define()], [tip_table()] and [tip_update()].
-#'  Placeholders in HTML are filled from the record in the text between the tags only, and as text: a value that holds
-#' `<script>` or `<img>` shows those characters, and nothing in it runs. A placeholder inside an attribute, such as
-#' `href = "/teams/{{ team }}"`, is not filled and warns; the text of `<script>`, `<style>` and `<textarea>` is not
+#' need) reach the page with the tip, from [tip_on()], [tip_define()], [tip_table()] and [tip_update()]; as for any
+#' Shiny output, a dependency whose name is already on the page keeps the version loaded first. Content for the page
+#' head (`tags$head()`, `singleton()`) is not put in a tip, and warns.
+#'
+#' **HTML is drawn as you give it.** Only the values a record fills through `{{ field }}` are escaped. Never wrap what
+#' a reader typed (`input$x`) or a value from data in `HTML()`, or `paste0()` it into a tag: give it as a record value
+#' instead, filled through a placeholder.
+#'
+#' Placeholders in HTML are filled from the record in the text between the tags only, and as text: a value that holds
+#' `<script>` or `<img>` shows those characters, and nothing in it runs. HTML with placeholders needs a `record` that
+#' holds their fields, as a template does; without one it stops with an error. A placeholder inside an attribute, such
+#' as `href = "/teams/{{ team }}"`, is not filled and warns; the text of `<script>`, `<style>` and `<textarea>` is not
 #' filled either. A `<script>` in your HTML does not run; an `onclick` you write does, as it would anywhere on the page.
-#' Shiny inputs and outputs in the HTML are not bound: a live output in a tip is [tip_output()]. `tip_title()` given
-#' HTML takes the look of a title, while the tip's heading for a screen reader still comes from a plain title. A badge
-#' whose text is HTML takes a fixed `status`. In a hint, links and buttons in the HTML cannot be reached: pin the tip to
-#' use them. As a plain list, the block is `list(type = "html", html = "<b>{{ team }}</b>", as = "text")`, with `as` one
-#' of `"text"`, `"title"` and `"badge"`.
+#' Shiny inputs and outputs in the HTML are not bound: a live output in a tip is [tip_output()].
+#'
+#' `tip_title()` given HTML takes the look of a title, while the tip's heading for a screen reader still comes from a
+#' plain title. A badge whose text is HTML takes a fixed `status`. In a hint, links and buttons in the HTML cannot be
+#' reached: pin the tip to use them. HTML words give a tag no `aria-label`, as a template does: a button with no words
+#' of its own needs one you write. As a plain list, the block is `list(type = "html", html = "<b>{{ team }}</b>", as =
+#' "text")`, with `as` one of `"text"`, `"title"` and `"badge"`.
 #'
 #' @returns A block, to give to [tip_template()].
 #' @family tooltips

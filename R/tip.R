@@ -452,16 +452,17 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   list of tags, a tag list or text stops with an error. To tip a tab, put the tip on the tag that is its title, and
 #'   give the tab a `value`: `nav_panel(title = tip_on(span("Data"), "..."), value = "data")`. Without `value`, bslib
 #'   writes the tag's HTML into the tab's value.
-#' @param text One string of markdown (strong, emphasis, code, links, short lists), HTML you mark yourself (a tag such
-#'   as `tags$b("Saved")`, a tag list or `htmltools::HTML()` text, drawn as HTML: see "HTML" in [tip_text()]), or
-#'   `NULL`. A string is shown as written: build it with [paste0()] or [sprintf()]. `NA` and `""` count as none: the tag
-#'   comes back without a tip. When `record` is given, the `{{ field }}` placeholders in the text are filled from it (as
-#'   in a template, with one filter at most, `number:n` or `percent:n`), also when `template` is the name of a defined
+#' @param text One string of markdown (strong, emphasis, code, links, short lists), HTML you mark yourself
+#'   `r lifecycle::badge("experimental")` (a tag such as `tags$b("Saved")`, a tag list or `htmltools::HTML()` text,
+#'   drawn as given: see "HTML" in [tip_text()], and never wrap a reader's input or data in `HTML()`), or `NULL`. A
+#'   string is shown as written: build it with [paste0()] or [sprintf()]. `NA` and `""` count as none: the tag comes
+#'   back without a tip. When `record` is given, the `{{ field }}` placeholders in the text are filled from it (as in a
+#'   template, with one filter at most, `number:n` or `percent:n`), also when `template` is the name of a defined
 #'   template, which is then not used; when `template` is a [tip_template()], the text is plain words and its braces
 #'   stay as written, since the text beats the template. Without a record, braces stay as written. Words with
 #'   placeholders give the tag no `aria-label`, because they depend on the record. HTML is always a template of its own,
-#'   so it beats `template` too, and its placeholders are filled from `record` in the text between its tags; a button
-#'   with no words gets the plain words of the HTML as its `aria-label`.
+#'   so it beats `template` too; its placeholders are filled from `record` in the text between its tags, and need a
+#'   record that holds them. HTML gives the tag no `aria-label`.
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param template The name of a template defined with [tip_define()], a
 #'   [tip_template()] made here, or `NULL`. A `tip_template()` travels with the tag, so it needs no `tip_define()`; its

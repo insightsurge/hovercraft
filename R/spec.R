@@ -11,8 +11,9 @@
 #' Give a spec as `rows`, or as an entry of a named list given to `cells` or `headers`. Plain words and a
 #' [tip_template()] are accepted in all three places too, and mean "the table's settings".
 #'
-#' @param content The words of the tip (markdown, with `{{ column }}` placeholders for `rows` and `cells`), or a
-#'   [tip_template()], or HTML you mark yourself (see "HTML" in [tip_text()]). `NA` and `""` mean no tip.
+#' @param content The words of the tip: a string (markdown, with `{{ column }}` placeholders for `rows` and `cells`),
+#'   HTML you mark yourself `r lifecycle::badge("experimental")` (see "HTML" in [tip_text()]), or a [tip_template()].
+#'   `NA` and `""` mean no tip.
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param placement Where this tip shows: `"auto"`, `"top"`, `"bottom"`, `"left"` or `"right"`, or `NULL` to take the
 #'   table's. A cell or header cell with no placement of its own follows the table's, not its row's.
