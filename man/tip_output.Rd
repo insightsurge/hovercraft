@@ -26,7 +26,9 @@ the output stays empty.
 \details{
 When \code{output} is given as an id string, place the matching \verb{*Output()} tag in your UI (plain or wrapped in a loader
 such as \code{shinycssloaders}); hovercraft parks it out of sight until a tip opens and moves it
-into whichever item's tip is open. When \code{output} is given as an output tag, \code{\link[=tip_define]{tip_define()}} places it in the hidden
+into whichever item's tip is open. A \code{\link[=tip_table]{tip_table()}} drawn by \code{renderDT()} or \code{renderReactable()} reaches the page
+after Shiny has bound its outputs, so each output its tips hold runs once when the page loads, before any tip
+opens. When \code{output} is given as an output tag, \code{\link[=tip_define]{tip_define()}} places it in the hidden
 holder for you together with its HTML dependencies.
 
 With \code{keep_alive = TRUE} (the default), closing the tip parks the bound output in a hidden holder instead of

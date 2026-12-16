@@ -198,6 +198,10 @@ frame, and \code{reactable::updateReactable(data = )}. The tips follow the new r
 filtering and paging.
 }
 
+A \code{\link[=tip_output]{tip_output()}} in a row's tip waits for a tip to open when the table is placed in the page's UI. A table drawn
+by \code{renderDT()} or \code{renderReactable()} reaches the page after Shiny has bound its outputs, so each output its tips
+hold runs once when the page loads, before any tip opens.
+
 Not supported: a \code{DT} table with its own \code{createdRow} or \code{initComplete} option; a \code{reactable} column whose
 \code{headerClass} is a JavaScript function; any other widget.
 

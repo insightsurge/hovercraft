@@ -990,6 +990,10 @@ tip_table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 #'   frame, and `reactable::updateReactable(data = )`. The tips follow the new rows, as they do after sorting,
 #'   filtering and paging.
 #'
+#' A [tip_output()] in a row's tip waits for a tip to open when the table is placed in the page's UI. A table drawn
+#' by `renderDT()` or `renderReactable()` reaches the page after Shiny has bound its outputs, so each output its tips
+#' hold runs once when the page loads, before any tip opens.
+#'
 #' Not supported: a `DT` table with its own `createdRow` or `initComplete` option; a `reactable` column whose
 #' `headerClass` is a JavaScript function; any other widget.
 #'
