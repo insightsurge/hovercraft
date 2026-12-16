@@ -48,7 +48,8 @@ internal; pass the object on.
 Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner and font), a class
 on the tip box, and how it enters and how big it is. Give the result as \verb{style =} to \code{\link[=tip_on]{tip_on()}} for one tag, or to
 \code{\link[=use_hovercraft]{use_hovercraft()}} for the whole page.
-A part left out is left alone: it is inherited from the page, or from the page's own bslib variables.
+A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
+every page of an app can also be set once, with \code{options(hovercraft.style = )}; see \code{\link[=use_hovercraft]{use_hovercraft()}}.
 }
 \details{
 A value set nearer the tip wins: a tag's \code{style} beats the page's. A theme is merged role by role, so a tag that sets
@@ -56,6 +57,11 @@ only \code{bg} keeps the page's \code{text}. A preset is replaced as a whole by 
 inherited preset. A theme beats a preset set at the same place or further out, role by role, so
 \code{tip_style("sober", theme = ...)} is sober with those roles changed; a preset set nearer the tip than a theme beats
 that theme.
+
+A theme given with a preset is checked for contrast against that preset: a role the theme leaves out, such as the
+fill or the code background, is taken from the preset. A theme made beforehand and kept in a variable was already
+checked against the default tip of bslib when it was made. A preset set for the whole page in \code{\link[=use_hovercraft]{use_hovercraft()}} is
+not known to a tag's theme, which is checked against the default of bslib.
 }
 \section{The class}{
 

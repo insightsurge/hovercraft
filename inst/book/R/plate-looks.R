@@ -9,7 +9,11 @@ looks_page_code <- function(preset, motion) {
   motion <- choice(motion, looks_motions, "fade")
   paste0(
     "# Once in the page's UI: the look of every tip on it\n",
-    code_call("use_hovercraft", style = code_call("tip_style", code_str(preset), motion = code_str(motion)))
+    code_call("use_hovercraft", style = code_call("tip_style", code_str(preset), motion = code_str(motion))),
+    "\n# Or, before the UI is built, for every page of the app (the page's call above beats it):\n",
+    "# options(hovercraft.style = \"",
+    preset,
+    "\")"
   )
 }
 
@@ -96,7 +100,11 @@ plate_looks_ui <- function(query) {
       htmltools::tags$code("tip_style()"),
       "that also says how a tip enters. A tag can take a look of its own with",
       htmltools::tags$code("tip_on(style =)"),
-      "which beats the page's."
+      "which beats the page's. To give every page of an app one look with no call in its UI, set",
+      htmltools::tags$code("options(hovercraft.style = )"),
+      "before the UI is built; it takes what",
+      htmltools::tags$code("style ="),
+      "takes, and the page's call beats it."
     ),
     caption = "The five looks, each on its own word, and a word that takes the page's look.",
     steps = looks_steps(),

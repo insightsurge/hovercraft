@@ -5,8 +5,19 @@
     Condition
       Warning in `tip_on()`:
       A `<tr>` tag cannot take keyboard focus, so a keyboard user will not reach its tip.
-      i Add `tabindex = "0"` to the tag, or put the tip on a button or a link.
-      i `tip_on()` never adds a tab stop itself.
+      i Give `focusable = TRUE`, add `tabindex = "0"`, or put the tip on a button or a link.
+      i `tip_on()` adds a tab stop only when asked.
+      This warning is displayed once per session.
+
+# the tip_on() errors / say a tag given a tab stop needs a role and a name
+
+    Code
+      invisible(tip_on(htmltools::tags$span("x"), "Cell", focusable = TRUE))
+    Condition
+      Warning in `tip_on()`:
+      `focusable = TRUE` made a `<span>` tag a tab stop, but it has no role or no name.
+      i Give it a role, such as `role = "button"`, and a name: words inside it or an `aria-label`.
+      i Without both, a screen reader cannot say what the tab stop is.
       This warning is displayed once per session.
 
 # the tip_on() errors / say a template name is already taken
@@ -35,6 +46,16 @@
       Error in `tip_define()`:
       ! `...` is not right: Must have names
       i Give each template a name: `tip_define(name = tip_template(...))`.
+
+# the tip_on() errors / say the words are markdown, not a tag
+
+    Code
+      tip_on(button(), htmltools::tags$b("x"))
+    Condition
+      Error in `tip_on()`:
+      ! `text` is not right: it is HTML, and the words of a tip are one string of markdown.
+      i Write the marks in the string, such as `"**bold**"`; HTML tags are not taken.
+      i For a tip with more structure, use a template: `tip_template()` with `tip_title()` and `tip_text()`.
 
 # the tip_on() errors / say a tag list is not a tag
 
@@ -71,7 +92,7 @@
       Error in `tip_on()`:
       ! `...` must be empty.
       x Not an argument: "tmplate".
-      i The arguments are `tag`, `text`, `template`, `record`, `style`, `placement`, `marker`, `id`, `events`, `when_disabled`, `more`, `pin`, and `labels`.
+      i The arguments are `tag`, `text`, `template`, `record`, `style`, `placement`, `marker`, `id`, `events`, `when_disabled`, `more`, `pin`, `labels`, and `focusable`.
 
 # the tip_on() errors / say what a record lacks, and what it holds
 

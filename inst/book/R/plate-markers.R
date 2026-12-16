@@ -9,6 +9,11 @@ markers_lines <- c(
 )
 markers_icons <- c("the built-in icon" = "builtin", "a ? of my own" = "own")
 
+# A tag the keyboard reaches through `focusable = TRUE`: a role and words, so a screen reader can say what the stop is.
+markers_stop <- function(name, text, ...) {
+  code_call(name, code_str(text), ..., role = code_str("button"))
+}
+
 # The marker of the phrase, as code: a word where a word is enough, tip_marker() where a line or an icon is chosen.
 markers_phrase_marker <- function(kind, line, icon) {
   if (kind == "underline" && line != "preset") {
@@ -32,25 +37,28 @@ markers_code <- function(settings) {
   icon <- choice(settings$icon, markers_icons, "builtin")
   phrase <- code_call(
     "tip_on",
-    code_word("4,812 visits"),
+    markers_stop("htmltools::tags$span", "4,812 visits"),
     code_str("Visits that ended in a booking or a reply, Monday to Sunday."),
     marker = markers_phrase_marker(kind, line, icon),
+    focusable = "TRUE",
     id = code_str("markers_phrase"),
     events = code_str("hint")
   )
   heading <- code_call(
     "tip_on",
-    code_word("Visits by region"),
+    markers_stop("htmltools::tags$span", "Visits by region"),
     code_str("One row for each region, summed over the week."),
     marker = code_str("icon"),
+    focusable = "TRUE",
     id = code_str("markers_heading"),
     events = code_str("hint")
   )
   box <- code_call(
     "tip_on",
-    code_call("htmltools::div", code_str("North: 4,812"), class = code_str("target"), tabindex = code_str("0")),
+    markers_stop("htmltools::div", "North: 4,812", class = code_str("target")),
     code_str("The largest region this week."),
     marker = code_str("corner"),
+    focusable = "TRUE",
     id = code_str("markers_box"),
     events = code_str("hint")
   )
@@ -95,10 +103,10 @@ markers_steps <- function() {
     ),
     step(
       paste(
-        "Rest on the heading and on the box: an icon after one, a corner on the other, whatever you chose for the",
-        "phrase."
+        "Press Tab from the phrase to the heading and the box, or rest on them: an icon after one, a corner on the",
+        "other, whatever you chose for the phrase. `focusable = TRUE` makes each a tab stop, and focus opens its tip."
       ),
-      "a tip opens without a cue, or the heading takes the phrase's marker.",
+      "Tab skips one of them, a tip opens without a cue, or the heading takes the phrase's marker.",
       "#markers .target",
       on_hint(c("markers_heading", "markers_box"))
     )
@@ -114,7 +122,9 @@ plate_markers_ui <- function() {
       htmltools::tags$code("\"none\""),
       "says so on purpose. A word is enough for the common cases, and",
       htmltools::tags$code("tip_marker()"),
-      "sets the line of an underline or gives your own icon."
+      "sets the line of an underline or gives your own icon.",
+      htmltools::tags$code("focusable = TRUE"),
+      "makes a word or a box a tab stop, so the keyboard reaches its tip as well."
     ),
     caption = paste(
       "One phrase takes the marker you choose. The heading always takes an icon, and the box a corner, as a",

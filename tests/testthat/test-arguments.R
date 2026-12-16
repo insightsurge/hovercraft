@@ -23,6 +23,20 @@ describe("the argument checks", {
     expect_error(tip_arg_data(list(), "x"), class = "hovercraft_error_argument")
   })
 
+  it("say the words are markdown when given a tag, and point to templates", {
+    for (x in list(htmltools::tags$b("x"), htmltools::tagList(htmltools::tags$b("x")), htmltools::HTML("<b>x</b>"))) {
+      err <- expect_error(tip_arg_text(x), class = "hovercraft_error_argument")
+      expect_match(conditionMessage(err), "markdown", fixed = TRUE)
+      expect_match(conditionMessage(err), "**bold**", fixed = TRUE)
+      expect_match(conditionMessage(err), "HTML tags are not taken", fixed = TRUE)
+      expect_match(conditionMessage(err), "tip_template()", fixed = TRUE)
+    }
+    expect_no_error(tip_arg_text("**x**"))
+    expect_no_error(tip_arg_text(NULL))
+    expect_no_error(tip_arg_text(NA))
+    expect_match(conditionMessage(expect_error(tip_arg_text(1))), "Give one string", fixed = TRUE)
+  })
+
   it("keep braces in the problem as they are", {
     err <- expect_error(tip_arg("{oops}", "x", "Fix it."), class = "hovercraft_error_argument")
     expect_match(conditionMessage(err), "{oops}", fixed = TRUE)

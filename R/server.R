@@ -400,7 +400,7 @@ tip_update <- function(
       class = "hovercraft_error_argument"
     )
   }
-  tip_arg_string(text, "text", min_chars = 0L, null_ok = TRUE, na_ok = TRUE)
+  tip_arg_text(text)
   # What tip_on() takes: a template's name, or a tip_template() made here, which travels with the message; and words
   # with {{ field }} placeholders when a record is given, which are made into a template of their own.
   inline <- NULL

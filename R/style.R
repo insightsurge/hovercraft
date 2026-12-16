@@ -12,6 +12,9 @@ tip_preset_names <- function() unlist(tip_contract()$presets)
 
 tip_preset_none <- function() tip_contract()$presets_none
 
+# A preset's own file, as the engine ships it: its label, its sentence and its roles for light and dark.
+tip_preset_file <- function(name) jsonlite::read_json(tip_path("presets", paste0(name, ".json")))
+
 # A preset: NULL, or one name from tip_presets() or "none". A string that holds `:` or `;` is CSS, which `style` never
 # takes (a user comes from `tags$span(style = )` or reactable's `colDef(style = )`), and says so.
 tip_style_preset <- function(x, arg, call) {
@@ -189,13 +192,19 @@ tip_style_over <- function(near, far) {
 #' Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner and font), a class
 #' on the tip box, and how it enters and how big it is. Give the result as `style =` to [tip_on()] for one tag, or to
 #' [use_hovercraft()] for the whole page.
-#' A part left out is left alone: it is inherited from the page, or from the page's own bslib variables.
+#' A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
+#' every page of an app can also be set once, with `options(hovercraft.style = )`; see [use_hovercraft()].
 #'
 #' A value set nearer the tip wins: a tag's `style` beats the page's. A theme is merged role by role, so a tag that sets
 #' only `bg` keeps the page's `text`. A preset is replaced as a whole by the nearer one, and `"none"` clears an
 #' inherited preset. A theme beats a preset set at the same place or further out, role by role, so
 #' `tip_style("sober", theme = ...)` is sober with those roles changed; a preset set nearer the tip than a theme beats
 #' that theme.
+#'
+#' A theme given with a preset is checked for contrast against that preset: a role the theme leaves out, such as the
+#' fill or the code background, is taken from the preset. A theme made beforehand and kept in a variable was already
+#' checked against the default tip of bslib when it was made. A preset set for the whole page in [use_hovercraft()] is
+#' not known to a tag's theme, which is checked against the default of bslib.
 #'
 #' @section The class:
 #' `class` puts class names on the tip box, so your own CSS can restyle it. Give class names as a vector
@@ -273,9 +282,24 @@ tip_style <- function(
     args = c("preset", "theme", "class", "motion", "gap", "max_width", "pin_width"),
     class = "hovercraft_error_style"
   )
+  preset <- tip_style_preset(preset, "preset", call)
+  # A theme given with a preset takes the roles it leaves out from that preset, so it is measured against the preset's
+  # fill: the check the theme made on its own, against bslib's default tip, is muffled and made again here.
+  assumed <- tip_preset_assumed(preset)
+  if (is.null(assumed)) {
+    theme <- tip_as_theme(theme, call)
+  } else {
+    theme <- withCallingHandlers(
+      tip_as_theme(theme, call),
+      hovercraft_contrast = function(w) invokeRestart("muffleWarning")
+    )
+    if (!is.null(theme)) {
+      tip_theme_contrast(theme, call, assumed)
+    }
+  }
   new_tip_style(
-    tip_style_preset(preset, "preset", call),
-    tip_as_theme(theme, call),
+    preset,
+    theme,
     tip_style_class(class, "class", call),
     tip_style_motion(motion, "motion", call),
     tip_style_number(gap, "gap", call),
@@ -297,8 +321,7 @@ tip_style <- function(
 #' @export
 tip_presets <- function() {
   names <- tip_preset_names()
-  read <- function(name) jsonlite::read_json(tip_path("presets", paste0(name, ".json")))
-  files <- lapply(names, read)
+  files <- lapply(names, tip_preset_file)
   data.frame(
     name = names,
     label = vapply(files, function(file) file$label, ""),
@@ -356,8 +379,11 @@ tip_size_css <- function(style, scope) {
 # set by the runtime script from data. The engine reads a preset from the attribute before its settings. Its own
 # dependency, not part of the engine's, so that the plain engine dependency every tag attaches can never replace it.
 # NULL when the style sets nothing.
-tip_style_page <- function(style) {
+tip_style_page <- function(style, name = "hovercraft-style", layer = NULL) {
   css <- paste0(if (is.null(style$theme)) "" else tip_theme_css(style$theme, "body"), tip_size_css(style, "body"))
+  if (!is.null(layer) && nzchar(css)) {
+    css <- paste0("@layer ", layer, " {\n", css, "}\n")
+  }
   set <- c(
     stats::setNames(list(style$preset), tip_attribute("preset")),
     stats::setNames(list(style$class), tip_attribute("class"))
@@ -366,7 +392,40 @@ tip_style_page <- function(style) {
   if (!nzchar(css) && !length(set)) {
     return(NULL)
   }
-  tip_gen_dependency("hovercraft-style", css, if (length(set)) list(list(op = "page", attributes = set)))
+  tip_gen_dependency(name, css, if (length(set)) list(list(op = "page", attributes = set)))
+}
+
+# `options(hovercraft.style = )`: a style for every page, read when a tag is built, as reactable reads
+# `options(reactable.theme)`. It takes what `style =` takes and is written on body, as use_hovercraft(style =) is, under
+# a dependency name of its own: htmltools keeps one dependency for each name, and the option's must come before the
+# page's (see tip_style_option_dependencies()), so the page's call wins, part by part. Its CSS is in a cascade layer as
+# well: the page's plain `body` rule must beat the option's dark-mode rules, whose selectors are more specific, and any
+# rule outside a layer beats one inside. The value is checked once for each value, so a contrast warning comes once
+# and not for every tag; an option set back to NULL forgets it.
+tip_style_cache <- new.env(parent = emptyenv())
+
+tip_style_option <- function(call = rlang::caller_env()) {
+  x <- getOption("hovercraft.style")
+  if (is.null(x)) {
+    tip_style_cache$key <- NULL
+    tip_style_cache$style <- NULL
+    return(NULL)
+  }
+  key <- rlang::hash(x)
+  if (!identical(tip_style_cache$key, key)) {
+    style <- tip_as_style(x, "options(hovercraft.style)", call)
+    tip_style_cache$style <- if (!is.null(style)) {
+      tip_style_page(style, "hovercraft-style-option", layer = "hovercraft-style-option")
+    }
+    tip_style_cache$key <- key
+  }
+  tip_style_cache$style
+}
+
+# The option's dependency as a list of none or one, to put right after the engine's.
+tip_style_option_dependencies <- function(call = rlang::caller_env()) {
+  dep <- tip_style_option(call)
+  if (is.null(dep)) list() else list(dep)
 }
 
 # A style given to one tag, one tip or one table target cannot hold a list of CSS variables: a tip is drawn away from
