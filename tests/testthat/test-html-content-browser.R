@@ -42,9 +42,41 @@ describe("a placeholder inside author HTML", {
         record = list(note = attack)
       ),
       "left: 40px; top: 40px;"
+    ),
+    place(
+      tip_on(
+        htmltools::tags$button(id = "html-title", type = "button", "Title"),
+        template = tip_template(
+          tip_title(htmltools::tags$i("{{ note }}")),
+          tip_badge(htmltools::tags$span("{{ note }}"), status = "info")
+        ),
+        record = list(note = attack)
+      ),
+      "left: 40px; top: 220px;"
+    ),
+    place(
+      tip_on(
+        htmltools::tags$button(id = "bare-lt", type = "button", "Less"),
+        htmltools::HTML("<b>1 < 2 {{ team }}</b>"),
+        record = list(team = "Owls")
+      ),
+      "left: 40px; top: 400px;"
     )
   )
   page <- local_page(file, environment())
+
+  it("is filled as text in an html title and badge, and runs nothing", {
+    expect_identical(page$hover("#html-title"), paste0(attack, attack))
+    expect_identical(
+      page$evaluate(sprintf("document.querySelectorAll('.%s img, .%1$s script').length", tip_names()$css)),
+      0L
+    )
+    expect_true(page$evaluate("window.hcRan === undefined"))
+  })
+
+  it("reads a bare < as text and still fills the placeholder after it", {
+    expect_identical(page$hover("#bare-lt"), "1 < 2 Owls")
+  })
 
   it("is filled as text inside the author's tag, and runs nothing", {
     expect_match(page$hover("#bold-note"), paste("Note:", attack), fixed = TRUE)
@@ -139,12 +171,24 @@ describe("author HTML sent by tip_update()", {
     dir.create(dir)
     writeLines(".hc-late-dep { color: rgb(4, 5, 6); }", file.path(dir, "late.css"))
     late <- htmltools::htmlDependency("hc-late-dep", "1.0.0", src = c(file = dir), stylesheet = "late.css")
+    dir2 <- tempfile("newer-dep-")
+    dir.create(dir2)
+    writeLines(".hc-late-dep { color: rgb(7, 8, 9); }", file.path(dir2, "newer.css"))
+    newer <- htmltools::htmlDependency("hc-late-dep", "2.0.0", src = c(file = dir2), stylesheet = "newer.css")
     ui <- shiny::fluidPage(
       tip_on(shiny::actionButton("run", "Run"), "Runs the check", id = "run_tip"),
       shiny::actionButton("later", "Later"),
+      shiny::actionButton("newer", "Newer"),
       shiny::textOutput("done")
     )
     server <- function(input, output, session) {
+      shiny::observeEvent(input$newer, {
+        tip_update(
+          "run_tip",
+          text = htmltools::attachDependencies(htmltools::tags$span(class = "hc-late-dep", "Newer"), newer)
+        )
+        output$done <- shiny::renderText("newer")
+      })
       shiny::observeEvent(input$later, {
         tip_update(
           "run_tip",
@@ -155,10 +199,21 @@ describe("author HTML sent by tip_update()", {
     }
     shiny::shinyApp(ui, server)
   })
+  # Records, at the moment the tag takes its new template, whether the stylesheet has loaded: the page must load the
+  # dependencies before it changes the tip.
+  watch <- "window.hcLoadedFirst = [];
+    new MutationObserver((records) => {
+      for (const r of records) {
+        if (r.attributeName === 'data-hovercraft-tip-template') {
+          window.hcLoadedFirst.push([...document.styleSheets].some((s) => (s.href ?? '').includes('late.css')));
+        }
+      }
+    }).observe(document.documentElement, { subtree: true, attributes: true }); 0"
   page <- local_page(app$url, environment())
 
-  it("draws the new HTML with its stylesheet", {
+  it("draws the new HTML with its stylesheet, loaded before the tip changes", {
     expect_true(page$wait_connected())
+    page$evaluate(watch)
     page$click_now("#later", until = "document.getElementById('done').textContent === 'sent'")
     expect_true(page$wait_until("[...document.styleSheets].some((s) => (s.href ?? '').includes('late.css'))"))
     expect_identical(page$hover("#run"), "Late")
@@ -169,6 +224,71 @@ describe("author HTML sent by tip_update()", {
       )),
       "rgb(4, 5, 6)"
     )
+    expect_true(all(unlist(page$evaluate("JSON.stringify(window.hcLoadedFirst)") |> jsonlite::fromJSON())))
+    expect_identical(page$problems(), character())
+  })
+
+  it("keeps the version of a dependency already on the page, as Shiny does for any output", {
+    page$mouse(5, 5)
+    expect_true(page$wait_closed())
+    page$click_now("#newer", until = "document.getElementById('done').textContent === 'newer'")
+    expect_identical(page$hover("#run"), "Newer")
+    # Nothing to wait for: Shiny skips a dependency whose name it has loaded, so no second sheet arrives.
+    page$hold(0.7)
+    expect_false(page$evaluate("[...document.styleSheets].some((s) => (s.href ?? '').includes('newer.css'))"))
+    expect_identical(
+      page$evaluate(sprintf(
+        "getComputedStyle(document.querySelector('.%s:not([hidden]) .hc-late-dep')).color",
+        tip_names()$css
+      )),
+      "rgb(4, 5, 6)"
+    )
+    expect_identical(page$problems(), character())
+  })
+})
+
+# Table cells and headers, and a long form, given as HTML.
+describe("author HTML in table cells, headers and a long form", {
+  skip_if_not_installed("DT")
+  scores <- data.frame(team = c("Owls", "Foxes"), wins = c(7, 5))
+  dir <- withr::local_tempdir()
+  file <- file.path(dir, "page.html")
+  htmltools::save_html(
+    htmltools::tagList(
+      tip_table(
+        DT::datatable(scores, rownames = FALSE),
+        cells = list(wins = htmltools::tags$i("{{ wins }} wins")),
+        headers = list(wins = htmltools::tags$u("Games won"))
+      ),
+      htmltools::div(
+        style = "margin-top: 40px;",
+        tip_on(
+          htmltools::tags$button(id = "long", type = "button", "Long"),
+          "Short",
+          more = tip_more(htmltools::tags$em(class = "long-html", "The long form"), on = "hover")
+        )
+      )
+    ),
+    file,
+    libdir = "lib"
+  )
+  page <- local_page(file, environment())
+  css <- tip_names()$css
+  inside <- function(selector) {
+    page$evaluate(sprintf("document.querySelector('.%s:not([hidden]) %s')?.textContent ?? ''", css, selector))
+  }
+
+  it("draws a cell's and a header's HTML", {
+    expect_true(page$wait_until("document.querySelector('tbody td[data-hovercraft-tip-template]') !== null"))
+    expect_identical(page$hover("tbody tr:first-child td:nth-child(2)"), "7 wins")
+    expect_identical(inside("i"), "7 wins")
+    expect_identical(page$hover("thead th:nth-child(2)"), "Games won")
+    expect_identical(inside("u"), "Games won")
+  })
+
+  it("draws a long form given as HTML", {
+    expect_match(page$hover("#long"), "The long form", fixed = TRUE)
+    expect_identical(inside("em.long-html"), "The long form")
     expect_identical(page$problems(), character())
   })
 })

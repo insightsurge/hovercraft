@@ -17,8 +17,54 @@ tip_html_empty <- function(x) {
   tip_is_html(x) && !nzchar(trimws(as.character(htmltools::renderTags(x)$html)))
 }
 
-# One tag of HTML, its quoted attribute values read whole (a `>` inside quotes does not end it).
-tip_html_tag_pattern <- "<(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
+# One tag of HTML: a `<` followed by a letter, `/`, `!` or `?` (a bare `<` is text, as the browser reads it), with its
+# quoted attribute values read whole (a `>` inside quotes does not end it).
+tip_html_tag_pattern <- "<(?=[A-Za-z/!?])(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
+
+# Character references the browser reads in text: numeric ones, and the named ones htmltools writes and authors use
+# most. A rarer named reference stays as written, in R's reading only (the page reads it).
+tip_html_entities <- c(
+  amp = "&",
+  lt = "<",
+  gt = ">",
+  quot = "\"",
+  apos = "'",
+  nbsp = "\u00a0",
+  mdash = "\u2014",
+  ndash = "\u2013",
+  hellip = "\u2026",
+  lsquo = "\u2018",
+  rsquo = "\u2019",
+  ldquo = "\u201c",
+  rdquo = "\u201d",
+  copy = "\u00a9",
+  reg = "\u00ae",
+  trade = "\u2122",
+  times = "\u00d7",
+  middot = "\u00b7",
+  euro = "\u20ac",
+  deg = "\u00b0"
+)
+
+# `text` with its character references read, as the engine sees a text node.
+tip_html_decode <- function(text) {
+  hits <- gregexpr("&(#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z]+);", text, perl = TRUE)
+  regmatches(text, hits) <- lapply(regmatches(text, hits), function(refs) {
+    vapply(
+      refs,
+      function(ref) {
+        body <- substr(ref, 2L, nchar(ref) - 1L)
+        if (startsWith(body, "#")) {
+          code <- if (grepl("^#[xX]", body)) strtoi(substring(body, 3L), 16L) else strtoi(substring(body, 2L), 10L)
+          return(if (is.na(code) || code <= 0L) ref else intToUtf8(code))
+        }
+        if (body %in% names(tip_html_entities)) tip_html_entities[[body]] else ref
+      },
+      ""
+    )
+  })
+  text
+}
 
 # `html` without its comments and the elements the engine never fills (script, style, textarea ...).
 tip_html_without_unfilled <- function(html) {
@@ -34,6 +80,16 @@ tip_html_without_unfilled <- function(html) {
 tip_html_block <- function(x, as = "text", tone = NULL, what = "The HTML", call = rlang::caller_env()) {
   rendered <- htmltools::renderTags(x)
   html <- as.character(rendered$html)
+  if (nzchar(trimws(as.character(rendered$head)))) {
+    tip_warn(
+      c(
+        "{what} has content for the page head ({.fn tags$head} or {.fn singleton} in it), which a tip does not hold.",
+        i = "Put it in the page UI, or give it to the tags as an {.fn htmltools::htmlDependency}."
+      ),
+      class = "hovercraft_warning_html",
+      call = call
+    )
+  }
   for (run in tip_html_text_runs(html)) {
     tip_check_text(run, what, call = call)
   }
@@ -66,36 +122,16 @@ tip_html_from_list <- function(html, as = "text", tone = NULL) {
   tip_html_block(htmltools::HTML(html), as = as, what = "The HTML of the html block")
 }
 
-# The plain words of the HTML that an inline template of `tag` was made from, or NULL: the words its `aria-label` was
-# made from, read back from the template's own dependency when the tag is tipped again.
-tip_html_label_of <- function(tag) {
-  template <- htmltools::tagGetAttribute(tag, tip_attributes()[["template"]])
-  if (is.null(template) || !startsWith(template, "inline_")) {
-    return(NULL)
-  }
-  name <- paste0("hovercraft-inline-", sub("^inline_", "", template))
-  for (dep in htmltools::htmlDependencies(tag)) {
-    if (identical(dep$name, name) && !is.null(dep$meta[["hovercraft-ops"]])) {
-      ops <- jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hovercraft-ops"]])), simplifyVector = FALSE)
-      blocks <- ops[[1]]$blocks
-      if (length(blocks) == 1L && identical(blocks[[1]]$type, "html")) {
-        return(tip_html_plain(blocks[[1]]$html))
-      }
-    }
-  }
-  NULL
-}
-
 # The looks an html block can take, from the engine's schema.
 tip_html_looks <- function() {
   unlist(tip_rules()$blocks$html$fields$as$values)
 }
 
-# The text between the tags of `html`, where the engine fills placeholders: comments and the content of the elements
-# the engine never fills (script, style, textarea ...) are left out.
+# The text between the tags of `html`, where the engine fills placeholders, with its character references read:
+# comments and the content of the elements the engine never fills (script, style, textarea ...) are left out.
 tip_html_text_runs <- function(html) {
   runs <- strsplit(tip_html_without_unfilled(html), tip_html_tag_pattern, perl = TRUE)[[1]]
-  runs[nzchar(trimws(runs))]
+  tip_html_decode(runs[nzchar(trimws(runs))])
 }
 
 # A placeholder written inside a tag's attributes is not filled: say so once per block.
@@ -113,16 +149,6 @@ tip_html_warn_attributes <- function(html, what, call) {
     )
   }
   invisible()
-}
-
-# The plain words of `html`, for an `aria-label`: its text, entities read, white space collapsed.
-tip_html_plain <- function(html) {
-  text <- paste(tip_html_text_runs(html), collapse = " ")
-  entities <- c("&lt;" = "<", "&gt;" = ">", "&quot;" = "\"", "&#39;" = "'", "&nbsp;" = " ", "&amp;" = "&")
-  for (entity in names(entities)) {
-    text <- gsub(entity, entities[[entity]], text, fixed = TRUE)
-  }
-  trimws(gsub("\\s+", " ", text))
 }
 
 # Every dependency the html blocks of these templates hold, once each.

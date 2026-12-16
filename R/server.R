@@ -388,6 +388,10 @@ tip_update <- function(
     args = c("id", "text", "template", "record", "placement", "row", "column", "session")
   )
   tip_check_id(id, null_ok = FALSE)
+  # Empty HTML (`tagList()`, `HTML("")`) is no words, as `""` is.
+  if (tip_html_empty(text)) {
+    text <- ""
+  }
   values <- list(text = text, template = template, record = record, placement = placement)
   # NULL leaves a value alone; NA takes it away, and for the text "" clears the words.
   given <- names(values)[!vapply(values, is.null, NA)]
@@ -496,11 +500,11 @@ tip_update <- function(
       tip_check_use(template, names(record), id, rlang::current_env(), session)
     }
   }
-  # The dependencies of HTML words, for the page to load as the message arrives.
-  deps <- if (!is.null(inline)) tip_html_web_dependencies(tip_html_dependencies(list(inline$template)))
   tip_send(session, "update", function() {
     id <- tip_server_id(target, session)
     if (!is.null(id)) {
+      # The dependencies of HTML words, for the page to load before it changes the tip.
+      deps <- if (!is.null(inline)) tip_html_web_dependencies(tip_html_dependencies(list(inline$template)))
       list(id = id, set = set, remove = as.list(unname(ask[removed])), define = define, deps = deps)
     }
   })

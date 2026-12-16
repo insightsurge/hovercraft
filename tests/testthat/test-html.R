@@ -55,12 +55,38 @@ describe("the blocks given HTML", {
     expect_identical(tip_template_fields(tip_template(got)), character())
   })
 
+  it("read a bare < as text, not as the start of a tag", {
+    expect_no_warning(got <- tip_text(htmltools::HTML("<b>1 < 2 {{ team }}</b>")))
+    expect_identical(tip_template_fields(tip_template(got)), "team")
+  })
+
+  it("read the entities of a field's name as the engine does", {
+    got <- tip_template(tip_text(htmltools::tags$b("{{ R&D }}")))
+    expect_identical(tip_template_fields(got), "R&D")
+    expect_no_error(tip_on(button(), template = got, record = list(`R&D` = 4)))
+  })
+
+  it("warn that what goes in the page head is not put in a tip", {
+    expect_warning(
+      tip_text(htmltools::tagList(
+        htmltools::tags$head(htmltools::tags$style("b { color: red; }")),
+        htmltools::tags$b("x")
+      )),
+      "head",
+      class = "hovercraft_warning_html"
+    )
+  })
+
   it("take a fixed status only for a badge whose text is HTML", {
     expect_error(
       tip_badge(htmltools::tags$span("Late"), status = "{{ tone }}"),
       "fixed",
       class = "hovercraft_error_argument"
     )
+  })
+
+  it("say that a field value of tip_fields() is plain words", {
+    expect_error(tip_fields(Owner = htmltools::tags$b("x")), "plain words", class = "hovercraft_error_argument")
   })
 
   it("check the placeholders in the text", {
@@ -87,14 +113,15 @@ describe("the blocks given HTML", {
 })
 
 describe("tip_on() given HTML", {
-  it("makes the words a one-block template, labels the tag with their plain words, and attaches the dependency", {
-    # A button with no words of its own takes the tip's words as its name.
+  it("makes the words a one-block template and attaches the dependency, with no label made from the HTML", {
+    # As for a template: the engine describes the tag with the tip's words, and R writes no aria-label from HTML.
     icon <- htmltools::tags$button(id = "save", htmltools::tags$span(class = "icon"))
-    tag <- tip_on(icon, htmltools::attachDependencies(htmltools::tags$b("Saved & sent"), demo_dep()))
+    tag <- tip_on(icon, htmltools::attachDependencies(htmltools::tags$b("Saved &mdash; sent"), demo_dep()))
     attrs <- tag$attribs
     expect_null(attrs[[tip_attributes()[["text"]]]])
     expect_match(attrs[[tip_attributes()[["template"]]]], "^inline_")
-    expect_identical(attrs[["aria-label"]], "Saved & sent")
+    expect_null(attrs[["aria-label"]])
+    expect_null(tip_on(icon, htmltools::tags$span(htmltools::tags$b("Sa"), "ved"))$attribs[["aria-label"]])
     expect_true("demo-html" %in% dep_names(tag))
   })
 
@@ -105,11 +132,9 @@ describe("tip_on() given HTML", {
     expect_match(tag$attribs[[tip_attributes()[["record"]]]], "Owls", fixed = TRUE)
   })
 
-  it("takes the label it made off again when the tag is tipped again", {
+  it("keeps a label of the page's own, and labels plain words again after HTML", {
     icon <- htmltools::tags$button(id = "save", htmltools::tags$span(class = "icon"))
-    again <- tip_on(tip_on(icon, htmltools::tags$b("Saved")), htmltools::tags$b("Deleted"))
-    expect_identical(again$attribs[["aria-label"]], "Deleted")
-    expect_null(tip_on(tip_on(icon, htmltools::tags$b("Saved")), "")$attribs[["aria-label"]])
+    expect_identical(tip_on(tip_on(icon, htmltools::tags$b("Saved")), "Deleted")$attribs[["aria-label"]], "Deleted")
     own <- htmltools::tags$button(id = "own", `aria-label` = "Mine", htmltools::tags$span(class = "icon"))
     expect_identical(tip_on(tip_on(own, htmltools::tags$b("Saved")), "")$attribs[["aria-label"]], "Mine")
   })
@@ -196,6 +221,14 @@ describe("tip_update() given HTML", {
     expect_identical(message$define[[1]]$blocks[[1]]$type, "html")
     expect_identical(vapply(message$deps, function(d) d$name, ""), "demo-html")
     expect_true(tip_attributes()[["text"]] %in% unlist(message$remove))
+  })
+
+  it("counts empty HTML as no words, as for \"\"", {
+    session <- fake_session()
+    tip_update("run", text = htmltools::tagList(), session = session)
+    message <- session$sent()[[1]]$message
+    expect_identical(message$set[[tip_attributes()[["text"]]]], "")
+    expect_length(message$define, 0L)
   })
 
   it("beats a template given beside it, and never sends the tag itself as the text", {

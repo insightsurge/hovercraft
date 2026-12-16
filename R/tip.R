@@ -94,8 +94,7 @@ tip_drop_deps <- function(tag) {
 tip_strip_tip <- function(tag) {
   attrs <- tip_attributes()
   earlier <- htmltools::tagGetAttribute(tag, attrs[["text"]])
-  made <- if (!is.null(earlier)) tip_plain_text(earlier) else tip_html_label_of(tag)
-  if (!is.null(made) && identical(htmltools::tagGetAttribute(tag, "aria-label"), made)) {
+  if (!is.null(earlier) && identical(htmltools::tagGetAttribute(tag, "aria-label"), tip_plain_text(earlier))) {
     tag$attribs[names(tag$attribs) == "aria-label"] <- NULL
   }
   had_pin <- !is.null(htmltools::tagGetAttribute(tag, tip_attribute("pin")))
@@ -1004,10 +1003,8 @@ tip_on <- function(
   if (!is.null(keys)) {
     values[["aria-keyshortcuts"]] <- keys
   }
-  # HTML words name the tag by their own text, when no record fills them.
-  html_label <- html_text && has_text && !length(inline$fields)
-  if (has_text && (!text_inline || html_label) && tip_needs_label(tag)) {
-    label <- if (html_label) tip_html_plain(inline$template[[1]]$html) else tip_plain_text(text)
+  if (has_text && !text_inline && tip_needs_label(tag)) {
+    label <- tip_plain_text(text)
     if (nzchar(label)) {
       values[["aria-label"]] <- label
     }

@@ -125,6 +125,15 @@ tip_fields <- function(...) {
     fix = "Give each value a label: {.code tip_fields(Label = \"{{{{ field }}}}\")}."
   )
   for (label in names(pairs)) {
+    if (tip_is_html(pairs[[label]])) {
+      tip_abort(
+        c(
+          "The value of {.val {label}} in {.fn tip_fields} is HTML, and a field value is plain words.",
+          i = "Give the words as a string, or put the HTML in a {.fn tip_text} block of the template."
+        ),
+        class = "hovercraft_error_argument"
+      )
+    }
     tip_arg_string(pairs[[label]], label)
     tip_check_text(pairs[[label]], sprintf("The value of \"%s\" in `tip_fields()`", label))
     if (grepl(tip_rules()$placeholder$open, label, fixed = TRUE)) {
