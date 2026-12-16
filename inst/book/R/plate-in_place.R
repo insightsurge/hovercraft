@@ -87,7 +87,8 @@ plate_in_place_ui <- function() {
     caption = paste(
       "Four queues of a support desk. In place needs a pin, the rows' spec and the table's id, and opens by the pin",
       "handle or the P key only. DT's FixedColumns is refused with an error. In a server-mode DT, drawing the table",
-      "again with renderDT() closes the card."
+      "again with renderDT() closes the card. In a table drawn by renderDT() or renderReactable(), each card output",
+      "runs once when the page loads, before any card opens."
     ),
     steps = in_place_steps(),
     code = code_text(in_place_code(list())),

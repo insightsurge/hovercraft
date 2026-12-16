@@ -291,13 +291,18 @@
         if (p.holder.isConnected && !box.contains(document.activeElement)) p.hadFocus = false;
       });
     });
-    // DT listens on its table for a press on a row (it selects rows on `mousedown`) and for a click on a cell
-    // (`cell_clicked`), and would take the panel for one of its rows, so these stop at the panel's row. A widget in the
-    // panel that listens on the page still needs the press: selectize closes its list, and keeps the focus while an
-    // option is picked, by a jQuery handler on `document`. The press is handed to the jQuery handlers outside the table.
+    // DT listens on its table for a press on a row (it selects rows on `mousedown`), for a click on a cell
+    // (`cell_clicked`) and for a double click (an editable cell), and would take the panel for one of its rows, so these
+    // stop at the panel's row. The page still needs them: selectize closes its list, and keeps the focus while an option
+    // is picked, by a jQuery handler on `document`, and an app's own buttons often answer through a handler it delegates
+    // there (`$(document).on('click', '.my-button', ...)`). Each is handed to the jQuery handlers outside the table.
     if (dt) {
-      for (const type of ['click', 'mousedown', 'dblclick']) holder.addEventListener(type, (e) => e.stopPropagation());
-      holder.addEventListener('mousedown', (e) => passOn(e, p.root));
+      for (const type of ['click', 'mousedown', 'dblclick']) {
+        holder.addEventListener(type, (e) => {
+          e.stopPropagation();
+          passOn(e, p.root);
+        });
+      }
     }
     return p;
   };
