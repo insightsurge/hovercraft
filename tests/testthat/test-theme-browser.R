@@ -63,3 +63,108 @@ describe("a page with no theme", {
     expect_false(identical(bg, "rgb(27, 58, 107)"))
   })
 })
+
+# The foot and the output are drawn by hovercraft's own stylesheet, so a theme's `foot` and `output` blocks show on a
+# tip as soon as the theme is on the page.
+block_app <- function(themed) {
+  theme <- if (themed) {
+    tip_theme(
+      mode = "light",
+      base = tip_base(muted = "#475569"),
+      foot = tip_font(colour = "#0f766e", size = 15, weight = 700, case = "upper", tracking = 0.1),
+      output = tip_rect(
+        fill = "#f1f5f9",
+        colour = "#111111",
+        border = "#94a3b8",
+        radius = 6,
+        padding = 8,
+        font = tip_font(style = "italic")
+      )
+    )
+  }
+  ui <- shiny::fluidPage(
+    use_hovercraft(style = theme),
+    tip_define(
+      card = tip_template(head = tip_title("{{ label }}"), body = tip_output("note"), foot = tip_text("Source: audit"))
+    ),
+    shiny::textOutput("note"),
+    tip_on(shiny::actionButton("go", "Run"), template = "card", record = list(label = "Check"), id = "go_tip")
+  )
+  shiny::shinyApp(ui, function(input, output, session) {
+    output$note <- shiny::renderText("Ready")
+  })
+}
+
+# The computed style of the open tip, its foot and its output.
+block_look <- function(page) {
+  jsonlite::fromJSON(page$evaluate(sprintf(
+    "(() => { const tip = document.querySelector('.%s:not([hidden])'); const pick = (node) => { const s = getComputedStyle(node); return { ink: s.color, bg: s.backgroundColor, size: s.fontSize, weight: s.fontWeight, style: s.fontStyle, textCase: s.textTransform, tracking: s.letterSpacing, pad: s.paddingTop, edge: s.borderTopWidth, edgeInk: s.borderTopColor, radius: s.borderTopLeftRadius }; }; return JSON.stringify({ tip: pick(tip), foot: pick(tip.querySelector('.hc-slot-divider + .hc-tip-group')), output: pick(tip.querySelector('.hc-output')) }); })()",
+    tip_names()$css
+  )))
+}
+
+block_open <- function(page) {
+  page$hover("#go")
+  page$wait_until(sprintf("document.querySelector('.%s:not([hidden]) .hc-output #note') !== null", tip_names()$css))
+}
+
+describe("a theme's foot and output blocks", {
+  app <- start_app(block_app, themed = TRUE)
+  page <- local_page(app$url, environment())
+
+  it("draws the foot and the output as the theme says", {
+    expect_true(page$wait_connected())
+    expect_true(block_open(page))
+    got <- block_look(page)
+    expect_identical(got$foot$ink, "rgb(15, 118, 110)")
+    expect_identical(got$foot$size, "15px")
+    expect_identical(got$foot$weight, "700")
+    expect_identical(got$foot$textCase, "uppercase")
+    expect_identical(got$foot$tracking, "1.5px")
+    expect_identical(got$output$bg, "rgb(241, 245, 249)")
+    expect_identical(got$output$ink, "rgb(17, 17, 17)")
+    expect_identical(got$output$edge, "1px")
+    expect_identical(got$output$edgeInk, "rgb(148, 163, 184)")
+    expect_identical(got$output$radius, "6px")
+    expect_identical(got$output$pad, "8px")
+    expect_identical(got$output$style, "italic")
+  })
+
+  it("holds a block's size to 12 pixels at least", {
+    # tip_font() refuses a size under 12 px; a theme written by hand, or an em size, can still ask for less.
+    page$evaluate("document.body.style.setProperty('--hovercraft-tip-output-size', '8px')")
+    expect_true(block_open(page))
+    expect_identical(block_look(page)$output$size, "12px")
+  })
+
+  it("has no console error", {
+    expect_identical(page$problems(), character())
+  })
+})
+
+describe("the foot and the output with no theme", {
+  app <- start_app(block_app, themed = FALSE)
+  page <- local_page(app$url, environment())
+
+  it("draws them as before: quiet words a little smaller, and an output with no box", {
+    expect_true(page$wait_connected())
+    expect_true(block_open(page))
+    got <- block_look(page)
+    size <- function(x) as.numeric(sub("px$", "", x))
+    expect_equal(size(got$foot$size), size(got$tip$size) * 0.92, tolerance = 0.01)
+    expect_identical(got$foot$weight, got$tip$weight)
+    expect_identical(got$foot$textCase, "none")
+    expect_identical(got$output$bg, "rgba(0, 0, 0, 0)")
+    expect_identical(got$output$ink, got$tip$ink)
+    expect_identical(got$output$size, got$tip$size)
+    expect_identical(got$output$edge, "0px")
+    expect_identical(got$output$pad, "0px")
+    expect_identical(got$output$radius, "0px")
+  })
+
+  it("takes the foot's words from the theme's muted colour", {
+    page$evaluate("document.body.style.setProperty('--hovercraft-tip-muted', '#475569')")
+    expect_true(block_open(page))
+    expect_identical(block_look(page)$foot$ink, "rgb(71, 85, 105)")
+  })
+})
