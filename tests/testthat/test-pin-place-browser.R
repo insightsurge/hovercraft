@@ -105,3 +105,100 @@ describe("where a pinned tip is drawn", {
     page$evaluate("window.Hovercraft.close(); 0")
   })
 })
+
+# A short form that holds a live output (#285): the output is moved into the pinned box, which made the engine measure
+# it empty and place it at the window's edge (4 px). However it is pinned, the pin stays where the hint was.
+describe("a pinned tip whose short form holds a tip_output()", {
+  skip_if_not_installed("shiny")
+  app <- start_app(function() {
+    ui <- shiny::fluidPage(
+      use_hovercraft(),
+      tip_define(
+        short = tip_template(
+          tip_title("{{ name }}"),
+          tip_text("A tip whose short form holds a live output:"),
+          tip_output("out")
+        )
+      ),
+      shiny::textOutput("out"),
+      place(
+        tip_on(
+          shiny::actionButton("two", "Item two"),
+          template = "short",
+          record = list(name = "Item two"),
+          id = "tip_two",
+          pin = TRUE
+        ),
+        "left: 188px; top: 80px;"
+      )
+    )
+    server <- function(input, output, session) {
+      output$out <- shiny::renderText("An output in the short form, drawn by the server.")
+    }
+    shiny::shinyApp(ui, server)
+  })
+  page <- local_page(app$url, environment())
+  css <- tip_names()$css
+  hint <- sprintf(".%1$s:not(.%1$s-pin):not([hidden])", css)
+  pin <- sprintf(".%s-pin:not([hidden])", css)
+
+  # Hovers the item until its hint shows the output, and gives the hint's place.
+  open_hint <- function() {
+    page$hover("#two")
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('%s')?.textContent.includes('drawn by the server') === true",
+      hint
+    )))
+    page$rect(hint)
+  }
+  # The pinned box starts where the hint was, and is not pushed to the window's edge.
+  expect_in_place <- function(before, how) {
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('%s')?.textContent.includes('drawn by the server') === true",
+      pin
+    )))
+    after <- page$rect(pin)
+    expect_lte(
+      abs(after$left - before$left),
+      1,
+      label = paste(how, "pinned left", after$left, "hint left", before$left)
+    )
+    expect_lte(abs(after$top - before$top), 1, label = paste(how, "pinned top", after$top, "hint top", before$top))
+    expect_gt(after$left, 5, label = paste(how, "pinned left", after$left))
+    page$evaluate("window.Hovercraft.close(); 0")
+    expect_true(page$wait_unpinned())
+    page$mouse(5, 5)
+    expect_true(page$wait_closed())
+  }
+
+  it("starts", {
+    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
+    expect_true(page$wait_connected())
+  })
+
+  it("stays where the hint was when pinned by the P key", {
+    before <- open_hint()
+    page$press("p", wait = 0)
+    expect_true(page$wait_pinned())
+    expect_in_place(before, "key")
+  })
+
+  it("stays where the hint was when pinned by the pin button", {
+    before <- open_hint()
+    expect_true(page$wait_pin_button())
+    page$click_now(".hovercraft-pin-strip-pin", until = sprintf("document.querySelector('%s') !== null", pin))
+    expect_in_place(before, "button")
+  })
+
+  it("stays where the hint was when pinned by resting in it", {
+    before <- open_hint()
+    spot <- page$centre(hint)
+    page$mouse(spot[[1]], spot[[2]])
+    expect_true(page$wait_pinned())
+    expect_in_place(before, "rest")
+  })
+
+  it("leaves nothing on the console", {
+    expect_identical(page$problems(), character())
+  })
+})
