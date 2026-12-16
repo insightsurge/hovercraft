@@ -1,6 +1,6 @@
-// hovercraft tip engine 0.61.0, built from its source; do not edit.
+// hovercraft tip engine 0.62.0, built from its source; do not edit.
 (() => {
-  const VERSION = '0.61.0';
+  const VERSION = '0.62.0';
   if (window.Hovercraft) return;
   const noted = new Set();
   const given = (v) => v !== null && v !== undefined;
@@ -1377,6 +1377,37 @@
       literal ? String(text ?? '') : asWords(expand(text ?? '', content.record));
     const markdownOf = (content, text, literal = content.literal) =>
       literal ? String(text ?? '') : asMarkdown(expand(text ?? '', content.record));
+    const UNFILLED = 'script, style, textarea, title, noscript, template';
+    let inertDoc = null;
+    function htmlOf(source, fill) {
+      inertDoc ??= document.implementation.createHTMLDocument('');
+      const t = inertDoc.createElement('template');
+      t.innerHTML = String(source ?? '');
+      const walk = inertDoc.createTreeWalker(t.content, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode())
+        if (n.data.includes(PH.open) && !n.parentElement?.closest(UNFILLED)) n.data = fill(n.data);
+      return t.content;
+    }
+    const PARTS =
+      'address, article, aside, blockquote, dd, div, dl, dt, figcaption, figure, footer, h1, h2, h3, h4, h5, h6, ' +
+      'header, li, main, nav, ol, option, p, pre, section, table, td, th, tr, ul';
+    function htmlWords(frag) {
+      const out = [];
+      let part;
+      const walk = frag.ownerDocument.createTreeWalker(frag, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (n.nodeType === Node.ELEMENT_NODE) {
+          if (n.tagName === 'BR') out.push(' ');
+          continue;
+        }
+        if (n.parentElement?.closest(`${UNFILLED}, [hidden], [aria-hidden="true"]`)) continue;
+        const here = n.parentElement?.closest(PARTS) ?? null;
+        if (here !== part) out.push(' ');
+        part = here;
+        out.push(n.data);
+      }
+      return out.join('').replace(/\s+/g, ' ').trim();
+    }
 
     function codeOf(record, block) {
       if (!tipText(block.field)) return null;
@@ -1940,7 +1971,9 @@
         }
         const row = line ? line.getBoundingClientRect() : r;
         const edge = part ?? row;
-        let left = rtl ? edge.left : edge.right - w;
+        const lone = !part && !line;
+        const startRtl = lone && doc.defaultView?.getComputedStyle(anchor).direction === 'rtl';
+        let left = lone ? (startRtl ? r.right - w : r.left) : rtl ? edge.left : edge.right - w;
         let top = row.bottom + g;
         let tall = h;
         box.dataset.side = 'below';
@@ -2189,6 +2222,27 @@
       (b, _r, ctx) => ctx.plain(b.text),
       (b, _r, ctx) => ({ node: ctx.write(el(ctx.doc, 'div', `${CSS}-text`), b.text) }),
     );
+    const HTML_AS = { text: 'div', title: 'div', badge: 'span' };
+    native(
+      'html',
+      {
+        html: { type: 'string', required: true },
+        as: { type: 'enum', required: false, values: Object.keys(HTML_AS) },
+        tone: { type: 'string', required: false },
+      },
+      (b, _r, ctx) => htmlWords(htmlOf(b.html, ctx.words)),
+      (b, _r, ctx) => {
+        let as = b.as ?? 'text';
+        if (typeof as !== 'string' || !tipOwn(HTML_AS, as)) {
+          note(`html|as|${as}`, `the tooltip html block's as "${as}" is not text, title or badge; it draws as text.`);
+          as = 'text';
+        }
+        const node = el(ctx.doc, HTML_AS[as], `${CSS}-${as} ${CSS}-html`);
+        node.append(ctx.doc.importNode(htmlOf(b.html, ctx.words), true));
+        if (as === 'badge' && tipText(b.tone)) node.dataset.tone = b.tone;
+        return { node };
+      },
+    );
     native(
       'badge',
       { text: { type: 'string', required: true }, tone: { type: 'string', required: false } },
@@ -2386,6 +2440,7 @@
       drawn.set(box, []);
       box.classList.remove(`${CSS}-wide`);
       if (info.reason !== 'redraw') watching.get(box)?.();
+      if (info.reason === 'redraw' || box.classList.contains(`${CSS}-pin`)) giveBack(box);
       for (const h of ending) lifeCall(h, 'destroy', info);
     }
     const widthOf = (box) => box.getBoundingClientRect().width;
@@ -2447,7 +2502,10 @@
     }
     const LINK = /\[[^\]]*\]\([^)]+\)/;
     const pressable = (b) =>
-      b.type === 'host' || (b.type === 'code' && b.copy === true) || (b.type === 'text' && LINK.test(String(b.text)));
+      b.type === 'host' ||
+      (b.type === 'code' && b.copy === true) ||
+      (b.type === 'text' && LINK.test(String(b.text))) ||
+      (b.type === 'html' && [...htmlOf(b.html, String).querySelectorAll(PRESSABLE)].some((n) => !n.matches(INERT)));
     function withoutHosts(blocks) {
       let kept = blocks.filter((b) => b.type !== 'host');
       for (let again = true; again; ) {
@@ -2598,7 +2656,7 @@
       if (!pinned && form.label) stage.append(cueNode(doc, content.labels[form.label]));
       if (content.reason) stage.append(el(doc, 'div', `${CSS}-line ${CSS}-reason`, reasonWords(content)));
       refill(box, stage, marks);
-      if (!pinned) for (const n of box.querySelectorAll(PRESS)) n.tabIndex = -1;
+      if (!pinned) stopsOff(box);
       if (kept.length || box.querySelector(`.${CSS}-group[data-direction="row"]`)) box.classList.add(`${CSS}-wide`);
     }
     function refill(box, stage, marks) {
@@ -2724,13 +2782,65 @@
       return pages.get(doc);
     }
     const PRESS = 'button, a[href], summary, [role="button"]';
-    const focusables = (box) => [...box.querySelectorAll('button, a[href]')].filter((n) => !n.hidden && !n.disabled);
-    const stopsOff = (box) => {
-      for (const n of focusables(box)) if (n.tabIndex !== -1) n.tabIndex = -1;
-    };
     const TABBABLE = 'a[href], button, input, select, textarea, summary, [tabindex]';
     const FOCUSABLE =
       'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable="false"])';
+    const PRESSABLE = `${FOCUSABLE}, [role="button"]`;
+    const INERT = [
+      ':disabled',
+      'input[type="hidden"]',
+      '[aria-disabled="true"]',
+      `[tabindex^="-"]:not(${PRESS}, input, select, textarea)`,
+    ].join(', ');
+    const tookOff = new WeakMap();
+    const tabbable = (n) => n.tabIndex >= 0 || (n.isContentEditable && !n.hasAttribute('tabindex'));
+    const inOrder = (n) => tabbable(n) || tookOff.has(n);
+    const oneGroup = (a, b) =>
+      a.type === 'radio' && b.type === 'radio' && !!a.name && a.name === b.name && a.form === b.form;
+    const focusables = (box) => {
+      const shown = (n) =>
+        !n.closest('[hidden], [inert]') &&
+        (typeof n.checkVisibility === 'function'
+          ? n.checkVisibility({ visibilityProperty: true })
+          : n.getClientRects().length > 0 && n.ownerDocument.defaultView?.getComputedStyle(n).visibility !== 'hidden');
+      const stops = [];
+      for (const n of box.querySelectorAll(FOCUSABLE)) {
+        if (!inOrder(n) || n.matches(':disabled') || !shown(n)) continue;
+        const k = stops.findIndex((m) => oneGroup(m, n));
+        if (k < 0) stops.push(n);
+        else if (n.checked && !stops[k].checked) stops[k] = n;
+      }
+      return stops;
+    };
+    const stepFrom = (stops, at, back) => {
+      const i = at.type === 'radio' ? stops.findIndex((n) => n === at || oneGroup(n, at)) : stops.indexOf(at);
+      if (i >= 0) return i + (back ? -1 : 1);
+      if (back) {
+        let before = -1;
+        stops.forEach((n, k) => {
+          if (n.compareDocumentPosition(at) & Node.DOCUMENT_POSITION_FOLLOWING) before = k;
+        });
+        return before;
+      }
+      const next = stops.findIndex((n) => at.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING);
+      return next < 0 ? stops.length : next;
+    };
+    const stopsOff = (box) => {
+      for (const n of box.querySelectorAll(FOCUSABLE))
+        if (tabbable(n)) {
+          tookOff.set(n, n.getAttribute('tabindex'));
+          n.tabIndex = -1;
+        }
+    };
+    const giveBack = (root) => {
+      for (const n of root.querySelectorAll(FOCUSABLE)) {
+        if (!tookOff.has(n)) continue;
+        const was = tookOff.get(n);
+        tookOff.delete(n);
+        if (was === null) n.removeAttribute('tabindex');
+        else n.setAttribute('tabindex', was);
+      }
+    };
     const STOP =
       'a[href], button:not([disabled]), [role="tab"], [role="button"], [role="link"], [role="menuitem"], [role="option"], [tabindex]:not([tabindex^="-"])';
     const NOT_STOP =
@@ -2789,6 +2899,7 @@
         if (page.hint) page.hint.place(false, page.hint.kept === true);
         for (const q of [...page.pins]) q.place(false);
       };
+      let size = `${view.innerWidth}x${view.innerHeight}`;
       const onSize = () => {
         if (doc.documentElement.clientWidth < PHONE) {
           const floating = page.pins.filter((q) => !q.into);
@@ -2796,9 +2907,12 @@
             old.handle.closePin({ reason: 'replaced', by: 'reader', via: null }, false, old);
           }
         }
-        if (page.hint) page.hint.place();
+        const now = `${view.innerWidth}x${view.innerHeight}`;
+        const fresh = now !== size;
+        size = now;
+        if (page.hint) page.hint.place(true, !fresh && page.hint.kept === true);
         for (const q of [...page.pins]) {
-          q.place(true, true);
+          q.place(true, fresh);
           if (page.pins.includes(q)) resizeLives(q.box);
         }
         if (page.hint) resizeLives(boxesOf(doc).hint);
@@ -3543,8 +3657,9 @@
           used(e);
           closePin({ reason: 'escape', by: 'reader', via: 'key' }, true, q);
         } else if (e.key === 'Tab') {
+          if (e.defaultPrevented) return;
           const stops = focusables(q.box);
-          const at = stops.indexOf(doc.activeElement) + (e.shiftKey ? -1 : 1);
+          const at = stepFrom(stops, doc.activeElement, e.shiftKey);
           const stop = () =>
             (owner === doc.documentElement ? null : owner.querySelector('[tabindex="0"]')) ?? q.focusAt();
           const to =
@@ -3797,6 +3912,22 @@
           }
         };
         watchLine(n);
+        const added =
+          typeof view?.MutationObserver === 'function'
+            ? new view.MutationObserver((records) => {
+                for (const r of records)
+                  if (r.attributeName === 'tabindex' && r.oldValue === '-1' && r.target.tabIndex < 0)
+                    tookOff.delete(r.target);
+                stopsOff(pbox);
+              })
+            : null;
+        added?.observe(pbox, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeOldValue: true,
+          attributeFilter: ['tabindex', 'contenteditable'],
+        });
         const p = {
           handle,
           motion: slot.motion,
@@ -3903,7 +4034,6 @@
                 fill(pbox, fresh, { pinned: true, onCopy });
                 pbox.setAttribute('aria-label', titleOf(fresh) || String(fresh.rec.label ?? key));
                 pbox.querySelector(`.${CSS}-close`)?.addEventListener('click', onClose);
-                stopsOff(pbox);
                 redescribeItem(a);
                 if (!into) {
                   place(
@@ -3921,6 +4051,7 @@
                   );
                 }
                 startLives(pbox);
+                stopsOff(pbox);
                 if (same && slots.length) resizeLives(pbox, true);
                 if (!same) {
                   emitTip('pinned', key, kind, null, p.text, { by: 'data', via: null }, key, a, slots);
@@ -3935,6 +4066,7 @@
             p.unwatch?.();
             seen?.disconnect();
             marks.disconnect();
+            added?.disconnect();
             offOutside();
             owner.removeEventListener('click', inside);
             pbox.removeEventListener('keydown', tipKeys);
@@ -3947,10 +4079,10 @@
         markOpen(n, 'pin');
         slot.motion.set(true);
         p.unwatch = watchItem(n);
-        stopsOff(pbox);
         p.place();
         if (pbox.dataset.side === 'sheet') reveal(n, pbox);
         startLives(pbox);
+        stopsOff(pbox);
         kit.sizes?.observe(pbox);
         listenPage(doc);
         emitTip('pinned', key, kind, null, text, { by, via: info.via ?? null }, from, n, p.slots);
