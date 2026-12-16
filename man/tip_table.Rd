@@ -166,7 +166,9 @@ handle or the pin key opens it, and it holds what any pinned tip holds: its bloc
 button, a \code{\link[=tip_output]{tip_output()}}. The widget's own inputs (\code{rows_selected}, \code{cell_clicked}) are not touched by a click in it.
 
 It follows the pin: \code{DT} moves the panel with its row when the table sorts, and puts it back after every draw, in
-server mode too; a filter or another page that takes the row off the page closes it (\code{reason} \code{"gone"}).
+server mode too; a filter or another page that takes the row off the page closes it (\code{reason} \code{"gone"}). So does
+a table that is hidden, such as one on another tab of a page: switching tabs closes the table's pins, and
+they are not there when the reader comes back.
 \code{DT::replaceData()} keeps it on the same row number, with its long form still open if it was. \code{reactable} closes it
 when it shows other rows in the row's node (\code{reason} \code{"host"}), as for a floating pin, and keeps it when it is given
 new data with \code{updateReactable(data = )}. A server-mode \code{DT} drawn again by \code{renderDT()} closes it, as it does a
