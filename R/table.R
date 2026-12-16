@@ -971,10 +971,10 @@ tip_table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 #' pin key on a row whose panel is open does nothing. `Escape` on a row that has no pin of its own closes the newest
 #' pin, as for floating pins. With `scrollX` the panel stays at the left edge of the visible part. The `FixedColumns`
 #' extension of `DT` (it copies the rows) stops with an error; `responsive` and `RowGroup` of `DT`, `reactable`'s
-#' `groupBy`, and screen readers are not covered. A click inside a `DT` panel is stopped at the panel's row, so a
-#' handler that the page delegates on `document` does not see it. A press of the mouse (`mousedown`) is stopped there
-#' too, so `DT` does not select the panel as a row, and then handed to the page's jQuery handlers, so a `selectize`
-#' list in the panel takes a pick.
+#' `groupBy`, and screen readers are not covered. A click, double click or press of the mouse (`mousedown`) inside a
+#' `DT` panel is stopped at the panel's row, so `DT` does not take the panel for one of its rows, and then handed to the
+#' page's jQuery handlers: a handler delegated on `document` (`$(document).on("click", ".my-button", ...)`) runs, and a
+#' `selectize` list in the panel takes a pick. A listener added with `document.addEventListener()` does not see it.
 #'
 #' What works, each checked in a browser:
 #' * `DT`, in client mode and in server mode under Shiny, with `scrollX`, `scrollY`, `fixedHeader`, `colReorder` and

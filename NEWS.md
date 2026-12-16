@@ -1,3 +1,7 @@
+# hovercraft (development version)
+
+* `tip_table()`: a click or double click in a `DT` row card shown in place (`to = "in_place"`) now reaches the page's jQuery handlers, so a button that answers through a handler delegated on `document` works there; `DT` still does not take the click for one of its cells (#239).
+
 # hovercraft 0.1.0
 
 First CRAN release.

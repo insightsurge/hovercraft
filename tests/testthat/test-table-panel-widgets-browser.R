@@ -2,7 +2,8 @@ skip_if_no_browser("DT")
 
 # A selectize list in a DT row card shown in place takes a pick from the mouse (#231). The card's row keeps DT from
 # seeing a press in the card (DT selects rows on mousedown), and hands the press to the page's jQuery handlers, where
-# selectize listens for it. The picks are made with real mouse presses; DT's own selection must not move.
+# selectize listens for it. The picks are made with real mouse presses; DT's own selection must not move. A click on a
+# button in the card reaches a handler the page delegates on `document` in the same way (#239).
 describe("a selectize in a DT row card shown in place", {
   scores <- data.frame(team = c("Owls", "Foxes", "Hares"), wins = c(7, 5, 2))
   app <- start_app(
@@ -18,6 +19,10 @@ describe("a selectize in a DT row card shown in place", {
       }
       ui <- bslib::page_fluid(
         use_hovercraft(),
+        # The app's own button answers through a handler delegated on the page, as many apps and widgets do.
+        htmltools::tags$script(htmltools::HTML(
+          "let went = 0; $(document).on('click', '.card-go', () => Shiny.setInputValue('went', ++went));"
+        )),
         DT::DTOutput("one"),
         DT::DTOutput("many"),
         shiny::uiOutput("pickers"),
@@ -35,11 +40,14 @@ describe("a selectize in a DT row card shown in place", {
         output$many <- DT::renderDT(table("many", "multiple"))
         output$pickers <- shiny::renderUI(shiny::tagList(
           shiny::selectizeInput("pick", "One", c("a", "b", "c")),
-          shiny::selectizeInput("picks", "Several", c("a", "b", "c"), multiple = TRUE)
+          shiny::selectizeInput("picks", "Several", c("a", "b", "c"), multiple = TRUE),
+          htmltools::tags$button(type = "button", class = "card-go", "Go")
         ))
         output$seen <- shiny::renderText({
           everything <- shiny::reactiveValuesToList(input)
-          at <- names(everything) %in% c("pick", "picks") | grepl("_(rows_selected|cell_clicked)$", names(everything))
+          at <- names(everything) %in%
+            c("pick", "picks", "went") |
+            grepl("_(rows_selected|cell_clicked)$", names(everything))
           jsonlite::toJSON(everything[at][order(names(everything[at]))], auto_unbox = TRUE, null = "null")
         })
       }
@@ -139,6 +147,23 @@ describe("a selectize in a DT row card shown in place", {
     expect_identical(as.integer(unlist(page$reported("one_rows_selected"))), 3L)
     expect_identical(page$reported("one_cell_clicked"), clicked)
     expect_false(page$evaluate("document.querySelector('[data-hovercraft-panel]').classList.contains('selected')"))
+    close_all()
+  })
+
+  it("hands a click on a button in the card to a handler delegated on document, and leaves DT's inputs alone", {
+    mouse_on(sprintf("%s td", dt_row("one", 2)))
+    expect_true(page$wait_reported("one_rows_selected", "JSON.stringify([].concat(v)) === '[2]'"))
+    expect_true(page$wait_reported("one_cell_clicked", "v && v.row === 2"))
+    clicked <- page$reported("one_cell_clicked")
+    # The pointer rests on row 2, whose hint opens after the engine's 300 ms delay (no signal says the timer has run out).
+    page$hold(0.6)
+    open_card("one")
+    mouse_on("[data-hovercraft-panel] .card-go")
+    expect_true(page$wait_reported("went", "v === 1"))
+    mouse_on("[data-hovercraft-panel] .card-go")
+    expect_true(page$wait_reported("went", "v === 2"))
+    expect_identical(as.integer(unlist(page$reported("one_rows_selected"))), 2L)
+    expect_identical(page$reported("one_cell_clicked"), clicked)
     close_all()
   })
 

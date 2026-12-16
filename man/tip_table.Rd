@@ -177,10 +177,10 @@ A click away does not close a panel: it closes by its close button, \code{Escape
 pin key on a row whose panel is open does nothing. \code{Escape} on a row that has no pin of its own closes the newest
 pin, as for floating pins. With \code{scrollX} the panel stays at the left edge of the visible part. The \code{FixedColumns}
 extension of \code{DT} (it copies the rows) stops with an error; \code{responsive} and \code{RowGroup} of \code{DT}, \code{reactable}'s
-\code{groupBy}, and screen readers are not covered. A click inside a \code{DT} panel is stopped at the panel's row, so a
-handler that the page delegates on \code{document} does not see it. A press of the mouse (\code{mousedown}) is stopped there
-too, so \code{DT} does not select the panel as a row, and then handed to the page's jQuery handlers, so a \code{selectize}
-list in the panel takes a pick.
+\code{groupBy}, and screen readers are not covered. A click, double click or press of the mouse (\code{mousedown}) inside a
+\code{DT} panel is stopped at the panel's row, so \code{DT} does not take the panel for one of its rows, and then handed to the
+page's jQuery handlers: a handler delegated on \code{document} (\verb{$(document).on("click", ".my-button", ...)}) runs, and a
+\code{selectize} list in the panel takes a pick. A listener added with \code{document.addEventListener()} does not see it.
 
 What works, each checked in a browser:
 \itemize{
