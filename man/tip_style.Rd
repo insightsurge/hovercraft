@@ -48,7 +48,8 @@ internal; pass the object on.
 Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner and font), a class
 on the tip box, and how it enters and how big it is. Give the result as \verb{style =} to \code{\link[=tip_on]{tip_on()}} for one tag, or to
 \code{\link[=use_hovercraft]{use_hovercraft()}} for the whole page.
-A part left out is left alone: it is inherited from the page, or from the page's own bslib variables.
+A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
+every page of an app can also be set once, with \code{options(hovercraft.style = )}; see \code{\link[=use_hovercraft]{use_hovercraft()}}.
 }
 \details{
 A value set nearer the tip wins: a tag's \code{style} beats the page's. A theme is merged role by role, so a tag that sets

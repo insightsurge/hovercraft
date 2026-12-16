@@ -949,7 +949,7 @@ tip_on <- function(
   }
   tag <- do.call(htmltools::tagAppendAttributes, c(list(tag), values, look$attribs))
   tag <- tip_marker_apply(tag, marker, rlang::current_env())
-  deps <- c(list(tip_engine_dependency()), look$deps, inline_deps, more_deps)
+  deps <- c(list(tip_engine_dependency()), tip_style_option_dependencies(), look$deps, inline_deps, more_deps)
   if (!is.null(pin_value)) {
     deps <- c(deps, list(tip_pin_dependency()))
   }

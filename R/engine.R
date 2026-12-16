@@ -125,6 +125,14 @@ tip_reset <- function() {
 #'   variables such as `list("--hovercraft-tip-bg" = "#1b3a6b")`. A string that holds `:` or `;` is not a style: it
 #'   looks like CSS, and `style` takes no CSS.
 #'
+#' @section A style for every page:
+#' `options(hovercraft.style = )` gives every page of an app the same look with no `use_hovercraft()` in its UI, as
+#' `options(reactable.theme = )` does for `reactable()` tables. It takes what `style` takes. It is read when [tip_on()]
+#' builds a tag, so set it before the UI is built: at the top of `app.R` or in `global.R`. `use_hovercraft(style = )`
+#' beats it, part by part (a page call that sets only a theme keeps the option's preset), and a tag's own `style` beats
+#' both. A bad value stops the first [tip_on()] with an error that names the option, and a contrast warning comes once
+#' for each value. It is `r lifecycle::badge("experimental")`.
+#'
 #' @param max_pins How many pinned tips the app keeps open, a whole number
 #'   from 1 to 10; the default, `1`, is one at a time. At the limit the oldest pin closes when a new one opens.
 #'   Give it once, in the app's UI: a second `use_hovercraft()` with another number is seen by the page, which
@@ -155,9 +163,10 @@ tip_reset <- function() {
 #'   `keys`, where the first call holds, a second `use_hovercraft(labels = )` adds its words to the first, and a key
 #'   that both give takes the later one. Useful for a page in another language.
 #'
-#' @returns A list of [htmltools::htmlDependency()] objects: the engine's script and style sheet, then, with a `style`
-#'   that sets something, `hovercraft-style`, which holds the page's theme CSS and sets the page's preset and class as
-#'   the engine's attributes on the page, with a `max_pins`, `keys` or `labels` that is given one of their own, and last
+#' @returns A list of [htmltools::htmlDependency()] objects: the engine's script and style sheet, then
+#'   `hovercraft-style-option` while `options(hovercraft.style = )` is set, then, with a `style` that sets something,
+#'   `hovercraft-style`, which holds the page's theme CSS and sets the page's preset and class as the engine's
+#'   attributes on the page, with a `max_pins`, `keys` or `labels` that is given one of their own, and last
 #'   `hovercraft-runtime`, which starts the engine and the layers (the names of these dependencies are internal and may
 #'   change). Put it
 #'   once in the page's UI, for example `bslib::page_fluid(use_hovercraft(style = "sober"), ...)`.
@@ -200,6 +209,7 @@ use_hovercraft <- function(style = NULL, max_pins = 1, keys = TRUE, labels = NUL
   page <- if (!is.null(style)) tip_style_page(style)
   c(
     list(tip_engine_dependency()),
+    tip_style_option_dependencies(),
     if (!is.null(page)) list(page),
     if (pins_given) list(tip_max_pins_dependency(max_pins)),
     if (keys_given) list(tip_keys_dependency(off)),
@@ -222,4 +232,6 @@ tip_engine_dependency <- function() {
 
 # The engine and the runtime, which every tag that has a tip attaches. The runtime comes last: it starts the engine and
 # reads the data the other dependencies carry.
-tip_base_dependencies <- function() list(tip_engine_dependency(), tip_runtime_dependency())
+tip_base_dependencies <- function(call = rlang::caller_env()) {
+  c(list(tip_engine_dependency()), tip_style_option_dependencies(call), list(tip_runtime_dependency()))
+}

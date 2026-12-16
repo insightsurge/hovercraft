@@ -324,3 +324,68 @@ describe("size and motion without a preset", {
     expect_equal(own$width, 240, tolerance = 0.5)
   })
 })
+
+# options(hovercraft.style =): the look of every page with no UI call, read when the tags are built (#23). The page's
+# own use_hovercraft(style =) beats it part by part, and a tag's style = beats both.
+describe("a style set as an option", {
+  dir <- withr::local_tempdir()
+  navy <- tip_theme(light = list(bg = "#1b3a6b", text = "#ffffff"), dark = list(bg = "#9ec5fe", text = "#0b1f3a"))
+  maroon <- tip_theme(light = list(bg = "#7a1f1f", text = "#ffffff"))
+  green <- tip_theme(light = list(bg = "#0f5132", text = "#ffffff"))
+  withr::local_options(hovercraft.style = tip_style("sober", theme = navy))
+  # navy has dark roles of its own, which the CSS writes under more specific selectors than the page's light-only
+  # maroon: the page's call must still win in dark mode.
+  sub_dir <- function(name) {
+    path <- file.path(dir, name)
+    dir.create(path)
+    path
+  }
+  # No use_hovercraft() at all: the tag's own tip_on() brings the option.
+  alone_path <- file.path(sub_dir("alone"), "page.html")
+  htmltools::save_html(
+    bslib::page_fluid(htmltools::tags$button(id = "plain", "Plain") |> tip_on("Plain tip")),
+    alone_path
+  )
+  alone <- local_page(alone_path, environment())
+  both <- local_page(style_page(sub_dir("both"), maroon, tag("green", green)), environment())
+  preset_of <- function(page) {
+    page$evaluate(sprintf("document.documentElement.getAttribute('%s')", tip_attribute("preset")))
+  }
+
+  it("gives every tip its look on a page with no use_hovercraft(style =)", {
+    expect_true(wait_for_engine(alone))
+    expect_identical(preset_of(alone), "sober")
+    expect_identical(alone$hover("#plain"), "Plain tip")
+    got <- look(alone)
+    expect_identical(got$bg, "rgb(27, 58, 107)")
+    expect_identical(got$radius, "2px")
+  })
+
+  it("gives way to use_hovercraft(style =) part by part, and to a tag's own style", {
+    expect_true(wait_for_engine(both))
+    # The page's call sets a theme and no preset: its colours win, the option's preset stays.
+    expect_identical(preset_of(both), "sober")
+    both$hover("#plain")
+    got <- look(both)
+    expect_identical(got$bg, "rgb(122, 31, 31)")
+    expect_identical(got$radius, "2px")
+    both$hover("#green")
+    expect_identical(look(both)$bg, "rgb(15, 81, 50)")
+  })
+
+  it("gives way to use_hovercraft(style =) in dark mode too", {
+    both$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark'); 0")
+    expect_true(both$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'dark'"))
+    both$hover("#plain")
+    expect_identical(look(both)$bg, "rgb(122, 31, 31)")
+    alone$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark'); 0")
+    expect_true(alone$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'dark'"))
+    alone$hover("#plain")
+    expect_identical(look(alone)$bg, "rgb(158, 197, 254)")
+  })
+
+  it("has no console error", {
+    expect_identical(alone$problems(), character())
+    expect_identical(both$problems(), character())
+  })
+})
