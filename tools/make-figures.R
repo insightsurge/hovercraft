@@ -3,7 +3,9 @@
 #   Rscript tools/make-figures.R
 #
 # An article must build with no Chrome, so its pictures are made here and kept in the repository. Run this again
-# when a tip's look changes. Needs chromote, bslib, pkgload and a Chrome.
+# when a tip's look changes. Needs chromote, bslib, pkgload and a Chrome; the Shiny pictures also need callr and shiny.
+# Name parts to make only those, such as `Rscript tools/make-figures.R shiny`: default, theme, bs-theme, template,
+# shiny.
 
 stopifnot(
   file.exists("DESCRIPTION"),
@@ -12,6 +14,8 @@ stopifnot(
 )
 pkgload::load_all(quiet = TRUE)
 out <- file.path("vignettes", "articles", "figures")
+only <- commandArgs(TRUE)
+want <- function(part) length(only) == 0L || part %in% only
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
 
 browser <- chromote::Chrome$new(
@@ -58,8 +62,10 @@ page <- function(..., style = NULL) {
 }
 
 # 1. The page's own bslib variables, and the page turning dark.
-for (mode in c("light", "dark")) {
-  shoot(page(button()), paste0("default-", mode), mode)
+if (want("default")) {
+  for (mode in c("light", "dark")) {
+    shoot(page(button()), paste0("default-", mode), mode)
+  }
 }
 
 # 2. A theme of the developer's own roles.
@@ -67,8 +73,10 @@ brand <- tip_theme(
   light = list(bg = "#1b3a6b", text = "#ffffff", radius = 10, shadow = "0 6px 18px rgba(27, 58, 107, 0.35)"),
   dark = list(bg = "#9ec5fe", text = "#0b1f3a")
 )
-for (mode in c("light", "dark")) {
-  shoot(page(button(), style = brand), paste0("theme-", mode), mode)
+if (want("theme")) {
+  for (mode in c("light", "dark")) {
+    shoot(page(button(), style = brand), paste0("theme-", mode), mode)
+  }
 }
 
 # 3. A bslib theme, read through its variables.
@@ -81,8 +89,10 @@ warm <- bslib::bs_theme(
   "body-bg-dark" = "#002b36",
   "body-color-dark" = "#eee8d5"
 )
-for (mode in c("light", "dark")) {
-  shoot(page(button(), style = warm), paste0("bs-theme-", mode), mode)
+if (want("bs-theme")) {
+  for (mode in c("light", "dark")) {
+    shoot(page(button(), style = warm), paste0("bs-theme-", mode), mode)
+  }
 }
 
 # 4. A template, filled from a record.
@@ -108,11 +118,128 @@ templates <- tip_define(
     tip_text("{{ share | percent:1 }} of the records differ.")
   )
 )
-for (mode in c("light", "dark")) {
+for (mode in if (want("template")) c("light", "dark")) {
   shoot(
     bslib::page_fluid(templates, htmltools::tags$div(style = "padding: 16px", templated)),
     paste0("template-", mode),
     mode,
     height = 200
+  )
+}
+
+# 5. The Shiny article: a pinned tip with the input the server got, and a pinned tip rewritten by tip_update(). Each app
+# runs in its own R process; the reader's steps are sent to the page, and the picture is taken once the server's text
+# says the round trip is done.
+shoot_app <- function(app, name, steps, done, width = 640, height = 140) {
+  port <- httpuv::randomPort()
+  proc <- callr::r_bg(
+    function(app, port) {
+      pkgload::load_all(quiet = TRUE)
+      shiny::runApp(app(), port = port, launch.browser = FALSE)
+    },
+    args = list(app = app, port = port)
+  )
+  on.exit(proc$kill(), add = TRUE)
+  session <- chromote::ChromoteSession$new(parent = chrome, width = width, height = height)
+  on.exit(session$close(), add = TRUE)
+  evaluate <- function(js) session$Runtime$evaluate(js, returnByValue = TRUE, awaitPromise = TRUE)$result$value
+  wait_for <- function(js) {
+    deadline <- Sys.time() + 20
+    while (!isTRUE(evaluate(js)) && Sys.time() < deadline) {
+      Sys.sleep(0.1)
+    }
+    if (!isTRUE(evaluate(js))) {
+      stop(name, ": waited in vain for ", js, "; page says: ", evaluate("document.body.innerText"))
+    }
+  }
+  deadline <- Sys.time() + 30
+  repeat {
+    went <- tryCatch(session$Page$navigate(sprintf("http://127.0.0.1:%d", port), wait_ = TRUE), error = function(e) {
+      NULL
+    })
+    if (!is.null(went) && !nzchar(went$errorText %||% "")) {
+      break
+    }
+    if (Sys.time() > deadline) {
+      stop(name, ": the app did not start")
+    }
+    Sys.sleep(0.3)
+  }
+  wait_for(
+    "document.documentElement.classList.contains('shiny-busy') === false && !!window.Shiny?.shinyapp?.isConnected()"
+  )
+  steps(session, evaluate, wait_for)
+  wait_for(done)
+  Sys.sleep(0.5)
+  shot <- session$Page$captureScreenshot(format = "png")
+  writeBin(jsonlite::base64_dec(shot$data), file.path(out, paste0(name, ".png")))
+  message("wrote ", file.path(out, paste0(name, ".png")))
+}
+
+# Rests the pointer on `selector` and presses P, as a reader pins a tip.
+pin_by_key <- function(session, evaluate, selector) {
+  at <- jsonlite::fromJSON(evaluate(sprintf(
+    "(() => { const r = document.querySelector('%s').getBoundingClientRect();
+      return JSON.stringify([r.x + 10, r.y + r.height / 2]); })()",
+    selector
+  )))
+  session$Input$dispatchMouseEvent(type = "mouseMoved", x = 2, y = 2)
+  session$Input$dispatchMouseEvent(type = "mouseMoved", x = at[[1]] - 2, y = at[[2]])
+  session$Input$dispatchMouseEvent(type = "mouseMoved", x = at[[1]], y = at[[2]])
+  Sys.sleep(0.7)
+  session$Input$dispatchKeyEvent(type = "keyDown", key = "p", code = "KeyP", text = "p")
+  session$Input$dispatchKeyEvent(type = "keyUp", key = "p", code = "KeyP")
+}
+
+if (want("shiny")) {
+  shoot_app(
+    function() {
+      shiny::shinyApp(
+        shiny::fluidPage(
+          tip_on(
+            shiny::actionButton("run", "Run"),
+            "Runs the **check** on every dataset",
+            pin = TRUE,
+            events = "pin",
+            id = "run"
+          ),
+          htmltools::tags$div(style = "margin-top: 70px", shiny::textOutput("state"))
+        ),
+        function(input, output, session) {
+          output$state <- shiny::renderText({
+            if (is.null(input$run_pin)) "Nothing pinned yet" else paste("The tip is", input$run_pin$state)
+          })
+        }
+      )
+    },
+    "shiny-pin",
+    function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#run"),
+    "document.getElementById('state').textContent === 'The tip is pinned'"
+  )
+  shoot_app(
+    function() {
+      shiny::shinyApp(
+        shiny::fluidPage(
+          tip_on(shiny::actionButton("run", "Run"), "Runs the **check**", id = "run", pin = TRUE, events = "pin"),
+          shiny::actionButton("help", "Show me"),
+          htmltools::tags$div(style = "margin-top: 70px", shiny::textOutput("heard"))
+        ),
+        function(input, output, session) {
+          shiny::observeEvent(input$help, tip_show("run"))
+          shiny::observeEvent(input$run_pin, {
+            if (identical(input$run_pin$state, "pinned")) {
+              tip_update("run", text = "Runs the **check**. Last run: **12 minutes** ago")
+            }
+          })
+          output$heard <- shiny::renderText({
+            shiny::req(input$run_pin)
+            paste("The server heard:", input$run_pin$state)
+          })
+        }
+      )
+    },
+    "shiny-update",
+    function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#run"),
+    "document.getElementById('heard').textContent === 'The server heard: updated'"
   )
 }
