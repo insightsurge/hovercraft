@@ -83,6 +83,17 @@ use_hovercraft(style = "sober")[[2]]$name
 sober with the roles of `brand` changed. A string that holds `:` or `;` is not a style: `style` takes no CSS, and a list
 goes to `tip_theme()` or `tip_style(theme = list(...))`.
 
+To give every page of an app the same look with no call in its UI, set the style as an option, as
+`options(reactable.theme = )` does for `reactable()` tables. It takes what `style` takes, and is read when `tip_on()`
+builds a tag, so set it before the UI is built, at the top of `app.R` or in `global.R`:
+
+```{r, eval = FALSE}
+options(hovercraft.style = tip_style("sober", theme = brand))
+```
+
+`use_hovercraft(style = )` in a page's UI beats the option, part by part: a page that sets only a theme keeps the
+option's preset. A tag's own `style` beats both.
+
 A tag can have its own look. `tip_on(btn, "Run", style = "dense")` beats the page's style for that tag, and a value set
 nearer wins, value by value: a tag whose theme sets only `bg` keeps the page's `text`. A preset on a tag replaces the
 page's preset as a whole, and a theme beats a preset set at the same place or further out.
@@ -189,6 +200,8 @@ it. R cannot check the value of a variable; the browser works it out.
 The words of a tip must be readable on its fill. For each mode `tip_theme()` measures the `text` on the `bg` (and on the
 `code_bg`, if you give one). Below 4.5:1, the usual level for text, it warns and keeps the colours. A role you leave out is taken
 to be what a bslib page gives by default: Bootstrap's tertiary background with the page's text colour, in that mode.
+In `tip_style()` with a preset, such as `tip_style("dense", theme = brand)`, a role you leave out is taken from the preset,
+its code background included, and the theme is measured against that.
 
 ```{r}
 tip_theme(light = list(bg = "#ffffff", text = "#dddddd")) |>

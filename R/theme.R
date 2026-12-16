@@ -29,6 +29,21 @@ tip_assumed <- list(
 # The page colour of each mode that a translucent fill is measured over: bslib's default `--bs-body-bg`.
 tip_page <- list(light = "#ffffff", dark = "#1d1f21")
 
+# What a preset draws for a role the theme leaves out, in the shape of `tip_assumed`, read from the preset's own file:
+# its `bg`, its `ink` (the role `text`) and its `code_bg` where it has one. A theme beats a preset role by role, so a
+# theme given with a preset is measured against these. NULL for no preset or "none".
+tip_preset_assumed <- function(preset) {
+  if (is.null(preset) || identical(preset, tip_preset_none())) {
+    return(NULL)
+  }
+  file <- tip_preset_file(preset)
+  roles <- function(mode) {
+    got <- file[[mode]]
+    unlist(list(bg = got$bg, text = got$ink, code_bg = got$code_bg))
+  }
+  list(light = roles("light"), dark = roles("dark"))
+}
+
 tip_theme_abort <- function(message, ..., call, .envir = parent.frame()) {
   tip_abort(message, class = "hovercraft_error_theme", ..., call = call, .envir = .envir)
 }
@@ -125,7 +140,9 @@ new_tip_theme <- function(light = list(), dark = list(), mode = "auto", tokens =
 #' give one) is measured, and a ratio below 4.5:1, the usual level for text, gives a warning of class
 #' `hovercraft_contrast`; the colours are kept. A role you leave out is taken to be what Bootstrap's default theme
 #' gives, a shade of the page: Bootstrap's tertiary background with the page's text colour (a `#f8f8f8` fill with
-#' `#1d1f21` words in light mode, `#292d34` with `#dee2e6` in dark mode). CSS variables
+#' `#1d1f21` words in light mode, `#292d34` with `#dee2e6` in dark mode). In [tip_style()] with a preset, a role you
+#' leave out is taken from the preset, its code background included, and the theme is measured against it once. CSS
+#' variables
 #' cannot be measured and are skipped. A translucent `bg` is measured over the page's colour (white, or `#1d1f21` in
 #' dark mode), and a translucent `code_bg` over the `bg`. Set `options(hovercraft.contrast_warnings = FALSE)` to turn
 #' the warnings off, or
@@ -187,8 +204,9 @@ tip_theme_roles <- function(theme, mode) {
 }
 
 # Warns when the words of a tip, in a mode the theme uses, are below 4.5:1 on their fill (or on a code background). One
-# warning for each pair of colours, naming every mode it holds in.
-tip_theme_contrast <- function(theme, call) {
+# warning for each pair of colours, naming every mode it holds in. `assumed` gives the roles the theme leaves out: the
+# tip a bslib page draws by default, or a preset's (tip_preset_assumed()).
+tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
   option <- getOption("hovercraft.contrast_warnings", TRUE)
   if (!isTRUE(option) && !isFALSE(option)) {
     tip_warn(
@@ -206,14 +224,14 @@ tip_theme_contrast <- function(theme, call) {
     if (!length(intersect(names(roles), c("bg", "text", "code_bg")))) {
       next
     }
-    ink <- roles$text %||% tip_assumed[[mode]][["text"]]
+    ink <- roles$text %||% assumed[[mode]][["text"]]
     # A translucent fill shows over the page of its mode, and a translucent code background over the fill.
-    bg <- roles$bg %||% tip_assumed[[mode]][["bg"]]
+    bg <- roles$bg %||% assumed[[mode]][["bg"]]
     if (!tip_is_var(bg)) {
       bg <- tip_composite(bg, tip_page[[mode]])
     }
     for (back in c("bg", "code_bg")) {
-      fill <- if (back == "bg") bg else roles$code_bg
+      fill <- if (back == "bg") bg else roles$code_bg %||% as.list(assumed[[mode]])$code_bg
       if (!is.null(fill) && back == "code_bg" && !tip_is_var(fill) && !tip_is_var(bg)) {
         fill <- tip_composite(fill, bg)
       }

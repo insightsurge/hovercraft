@@ -953,3 +953,97 @@ describe("tip_on() replacing a tip", {
     expect_error(tip_spec("x", style = css), class = "hovercraft_error_style")
   })
 })
+
+describe("tip_on(focusable =)", {
+  named <- function(...) htmltools::tags$span(role = "button", ...)
+
+  it("adds a tab stop, when asked, to a tag with nothing focusable in it", {
+    rlang::reset_warning_verbosity("hovercraft-focus")
+    rlang::reset_warning_verbosity("hovercraft-focus-name")
+    got <- expect_no_warning(tip_on(named("Baseline"), "The first year", focusable = TRUE))
+    expect_identical(htmltools::tagGetAttribute(got, "tabindex"), "0")
+  })
+
+  it("is FALSE by default, and FALSE keeps the warning about a tag with no focus", {
+    rlang::reset_warning_verbosity("hovercraft-focus")
+    expect_warning(
+      got <- tip_on(named("x"), "Tip", focusable = FALSE),
+      "focusable = TRUE",
+      class = "hovercraft_warning_focus"
+    )
+    expect_null(htmltools::tagGetAttribute(got, "tabindex"))
+    expect_identical(formals(tip_on)$focusable, FALSE)
+  })
+
+  it("leaves a tag that can already take focus as it is", {
+    rlang::reset_warning_verbosity("hovercraft-focus-name")
+    for (tag in list(
+      htmltools::tags$button("b"),
+      htmltools::tags$div("d", tabindex = "-1"),
+      htmltools::tags$div(htmltools::tags$a("go", href = "#"))
+    )) {
+      got <- expect_no_warning(tip_on(tag, "Tip", focusable = TRUE))
+      expect_identical(htmltools::tagGetAttribute(got, "tabindex"), htmltools::tagGetAttribute(tag, "tabindex"))
+    }
+  })
+
+  it("warns, with the focus class, about a tag it gives a tab stop with no role or no name", {
+    for (tag in list(
+      htmltools::tags$span("Baseline"),
+      htmltools::tags$span(role = "note", htmltools::tags$i(class = "icon")),
+      htmltools::tags$div(`aria-label` = "Baseline")
+    )) {
+      rlang::reset_warning_verbosity("hovercraft-focus-name")
+      expect_warning(got <- tip_on(tag, "Tip", focusable = TRUE), "role", class = "hovercraft_warning_focus")
+      expect_identical(htmltools::tagGetAttribute(got, "tabindex"), "0")
+    }
+  })
+
+  it("takes a name from aria-label, aria-labelledby, words or the label it gives an icon-only button", {
+    rlang::reset_warning_verbosity("hovercraft-focus-name")
+    icon <- htmltools::tags$i(class = "icon", `aria-hidden` = "true")
+    expect_no_warning(tip_on(named(icon, `aria-label` = "Help"), "Tip", focusable = TRUE))
+    expect_no_warning(tip_on(named(icon, `aria-labelledby` = "h"), "Tip", focusable = TRUE))
+    expect_no_warning(tip_on(htmltools::tags$span(role = "note", "Baseline"), "Tip", focusable = TRUE))
+    got <- expect_no_warning(tip_on(named(icon), "Open the help", focusable = TRUE))
+    expect_identical(htmltools::tagGetAttribute(got, "aria-label"), "Open the help")
+  })
+
+  it("warns about a missing role or name once, and again after a reset", {
+    rlang::reset_warning_verbosity("hovercraft-focus-name")
+    withr::defer(rlang::reset_warning_verbosity("hovercraft-focus-name"))
+    expect_warning(tip_on(htmltools::tags$span("a"), "Tip", focusable = TRUE), class = "hovercraft_warning_focus")
+    expect_no_warning(tip_on(htmltools::tags$span("b"), "Tip", focusable = TRUE))
+    rlang::reset_warning_verbosity("hovercraft-focus-name")
+    expect_warning(tip_on(htmltools::tags$span("c"), "Tip", focusable = TRUE), class = "hovercraft_warning_focus")
+  })
+
+  it("is ignored with when_disabled: the wrapper takes the focus", {
+    off <- htmltools::tags$button("Run", disabled = NA)
+    got <- expect_no_warning(tip_on(off, "Runs", when_disabled = "Pick a file first", focusable = TRUE))
+    plain <- tip_on(off, "Runs", when_disabled = "Pick a file first")
+    expect_identical(as.character(got), as.character(plain))
+    # A fieldset holds nothing focusable here, so only the when_disabled rule keeps the tab stop off it.
+    group <- htmltools::tags$fieldset(htmltools::tags$legend("Group"), disabled = NA)
+    quiet <- function(x) suppressWarnings(x, classes = "hovercraft_warning_focus")
+    got <- quiet(tip_on(group, "Details", when_disabled = "Off", focusable = TRUE))
+    expect_identical(as.character(got), as.character(quiet(tip_on(group, "Details", when_disabled = "Off"))))
+  })
+
+  it("does not take a blank role or a blank name", {
+    icon <- htmltools::tags$i(class = "icon", `aria-hidden` = "true")
+    for (tag in list(
+      htmltools::tags$span(role = " ", "Baseline"),
+      htmltools::tags$span(role = "note", `aria-label` = "", icon),
+      htmltools::tags$span(role = "note", `aria-labelledby` = " ", icon)
+    )) {
+      rlang::reset_warning_verbosity("hovercraft-focus-name")
+      expect_warning(tip_on(tag, "Tip", focusable = TRUE), "role", class = "hovercraft_warning_focus")
+    }
+  })
+
+  it("takes TRUE or FALSE only", {
+    expect_error(tip_on(named("x"), "Tip", focusable = NA), "focusable", class = "hovercraft_error_argument")
+    expect_error(tip_on(named("x"), "Tip", focusable = "yes"), "focusable", class = "hovercraft_error_argument")
+  })
+})

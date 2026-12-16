@@ -9,6 +9,10 @@ describe("the tip_on() errors", {
     rlang::reset_warning_verbosity("hovercraft-focus")
     expect_snapshot(invisible(tip_on(htmltools::tags$tr("x"), "Row")))
   })
+  it("say a tag given a tab stop needs a role and a name", {
+    rlang::reset_warning_verbosity("hovercraft-focus-name")
+    expect_snapshot(invisible(tip_on(htmltools::tags$span("x"), "Cell", focusable = TRUE)))
+  })
   it("say a template name is already taken", {
     tip_define(demo = tip_template(tip_text("one")))
     expect_snapshot(invisible(tip_define(demo = tip_template(tip_text("two")))))
@@ -16,6 +20,9 @@ describe("the tip_on() errors", {
   it("say what a bad argument was", {
     expect_snapshot(tip_on(button(), 1), error = TRUE)
     expect_snapshot(tip_define(tip_template(tip_text("a"))), error = TRUE)
+  })
+  it("say the words are markdown, not a tag", {
+    expect_snapshot(tip_on(button(), htmltools::tags$b("x")), error = TRUE)
   })
   it("say a tag list is not a tag", {
     expect_snapshot(tip_on(htmltools::tagList(button(), button()), "x"), error = TRUE)

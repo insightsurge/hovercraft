@@ -48,6 +48,16 @@ describe("tip_update()", {
   withr::defer(tip_reset())
   tip_reset()
 
+  it("stop when the words are a tag, saying they are markdown", {
+    session <- fake_session()
+    err <- expect_error(
+      tip_update("run_tip", text = htmltools::tags$b("x"), session = session),
+      class = "hovercraft_error_argument"
+    )
+    expect_match(conditionMessage(err), "markdown", fixed = TRUE)
+    expect_length(session$sent(), 0L)
+  })
+
   it("sends the attributes to set, under the engine's names", {
     session <- fake_session()
     tip_update("run_tip", text = "New **words**", placement = "left", session = session)

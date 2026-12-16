@@ -55,9 +55,10 @@ that is not words stops with an error; the unknown key's error lists the keys. A
 that both give takes the later one. Useful for a page in another language.}
 }
 \value{
-A list of \code{\link[htmltools:htmlDependency]{htmltools::htmlDependency()}} objects: the engine's script and style sheet, then, with a \code{style}
-that sets something, \code{hovercraft-style}, which holds the page's theme CSS and sets the page's preset and class as
-the engine's attributes on the page, with a \code{max_pins}, \code{keys} or \code{labels} that is given one of their own, and last
+A list of \code{\link[htmltools:htmlDependency]{htmltools::htmlDependency()}} objects: the engine's script and style sheet, then
+\code{hovercraft-style-option} while \code{options(hovercraft.style = )} is set, then, with a \code{style} that sets something,
+\code{hovercraft-style}, which holds the page's theme CSS and sets the page's preset and class as the engine's
+attributes on the page, with a \code{max_pins}, \code{keys} or \code{labels} that is given one of their own, and last
 \code{hovercraft-runtime}, which starts the engine and the layers (the names of these dependencies are internal and may
 change). Put it
 once in the page's UI, for example \code{bslib::page_fluid(use_hovercraft(style = "sober"), ...)}.
@@ -89,6 +90,16 @@ Which names on the page your own CSS and JavaScript may rely on, and which are i
 public on the page" of the
 \href{https://github.com/insightsurge/hovercraft#what-is-public-on-the-page}{README}.
 }
+\section{A style for every page}{
+
+\code{options(hovercraft.style = )} gives every page of an app the same look with no \code{use_hovercraft()} in its UI, as
+\code{options(reactable.theme = )} does for \code{reactable()} tables. It takes what \code{style} takes. It is read when \code{\link[=tip_on]{tip_on()}}
+builds a tag, so set it before the UI is built: at the top of \code{app.R} or in \code{global.R}. \code{use_hovercraft(style = )}
+beats it, part by part (a page call that sets only a theme keeps the option's preset), and a tag's own \code{style} beats
+both. A bad value stops the first \code{\link[=tip_on]{tip_on()}} with an error that names the option, and a contrast warning comes once
+for each value. It is \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}.
+}
+
 \examples{
 use_hovercraft()
 use_hovercraft(style = "modern")

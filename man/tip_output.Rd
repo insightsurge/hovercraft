@@ -75,9 +75,11 @@ legend or zoom, a table's search, a tab, and as soon as the focus goes into a fi
 \code{pin = TRUE} and an \code{id} (\code{\link[=tip_on]{tip_on()}}), or the rows of \code{\link[=tip_table]{tip_table()}} \code{tip_spec(pin = TRUE)}: the tip then pins by
 itself once the pointer rests in it, and More pins it when the output is in the long form (\code{\link[=tip_more]{tip_more()}}). A tip
 that holds an output and cannot pin warns once; give it \code{pin = FALSE} if the output is only to look at.
-\item \strong{Keep a widget's list inside a floating pin.} A list moved to \verb{<body>}, such as a \code{selectize} with
-\code{options = list(dropdownParent = "body")}, sits under a floating pinned tip and takes no pick. Leave the list where
-the widget puts it.
+\item \strong{A widget's list moved to \verb{<body>} shows above a pinned tip.} While a tip is pinned, the list of a \code{selectize}
+with \code{options = list(dropdownParent = "body")} and the calendar of \code{shinyWidgets::airDatepickerInput()} are put
+above the tips, and a click in them (a pick, a calendar's month arrow) leaves the tip pinned. Another widget that
+moves its list to \verb{<body>} needs a \code{z-index} above the tip layer: give its list
+\code{z-index: calc(var(--hovercraft-tip-layer, 1100) + 4)} in your own CSS, and a click in it closes the tip.
 \item \strong{Set an input's value in its render.} Shiny does not draw an output that is out of sight, so an
 \code{update*Input()} sent while the tip, or its long form, is closed reaches an input that does not exist yet, and is
 lost. Give the value in the \code{renderUI()} that makes the input (\verb{selected = }), or keep the output drawn with

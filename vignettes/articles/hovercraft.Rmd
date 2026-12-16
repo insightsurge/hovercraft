@@ -154,8 +154,10 @@ to remove the `title`. `tip_on()` takes one tag: to tip a tab, tip the tag that 
 
 A tip shows on keyboard focus, so a tag that cannot take focus, such as a table row or a `div`, gives a keyboard user no
 way to its tip. `tip_on()` looks at the tag and at everything inside it, so the `div` that Shiny puts around an input is
-fine, and says so once for a tag with nothing focusable in it. It never adds a tab stop itself, because a table of 3,000
-rows would become 3,000 Tab stops: give the tags worth a stop `tabindex = "0"`, as above, or put the tip on a button or a link.
+fine, and says so once for a tag with nothing focusable in it. It adds a tab stop only when asked, because a table of
+3,000 rows would become 3,000 Tab stops: give the tags worth a stop `focusable = TRUE` or `tabindex = "0"`, as above, or
+put the tip on a button or a link. `focusable = TRUE` wants a role and a name on the tag, such as
+`span("Baseline", role = "button")`, and warns once without them.
 The rows, cells and headers of a `DT::datatable()` or `reactable::reactable()` table are the exception: `tip_table()` gives the table one tab stop and
 moves between them with the arrow keys.
 
