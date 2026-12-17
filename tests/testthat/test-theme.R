@@ -53,6 +53,16 @@ describe("tip_theme()", {
     expect_error(tip_theme(dark = list(shadow = "url(x)")), "box-shadow", class = "hovercraft_error_theme")
   })
 
+  it("refuses a radius with a dot and no digits after it, which CSS drops (#311)", {
+    for (bad in c("14.px", "14.", "2.em")) {
+      expect_error(tip_theme(light = list(radius = bad)), "pixels", class = "hovercraft_error_theme")
+      expect_error(tip_theme(dark = list(radius = bad)), "pixels", class = "hovercraft_error_theme")
+    }
+    expect_identical(tip_theme(light = list(radius = ".5em"))$light$radius, ".5em")
+    expect_identical(tip_theme(light = list(radius = "1.5rem"))$light$radius, "1.5rem")
+    expect_identical(tip_theme(light = list(radius = "50%"))$light$radius, "50%")
+  })
+
   it("checks its other arguments", {
     expect_error(tip_theme(mode = "x"), class = "hovercraft_error_theme")
     expect_error(tip_theme(mode = 1), "mode", class = "hovercraft_error_argument")

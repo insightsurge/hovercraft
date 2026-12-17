@@ -123,7 +123,7 @@ tip_length <- function(x) {
   if (tip_is_var(x)) {
     return(tip_var(x))
   }
-  if (isTRUE(checkmate::check_string(x)) && grepl("^([0-9]+\\.?[0-9]*|\\.[0-9]+)(px|rem|em|%)?$", x)) {
+  if (isTRUE(checkmate::check_string(x)) && grepl("^([0-9]+(\\.[0-9]+)?|\\.[0-9]+)(px|rem|em|%)?$", x)) {
     return(x)
   }
   NULL
