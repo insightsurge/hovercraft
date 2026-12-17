@@ -1,6 +1,6 @@
 {
-  "engine": "0.61.0",
-  "commit": "3eae315847d17e05157a5fb8cb1a06ad8cf8f205",
+  "engine": "0.62.0",
+  "commit": "134a63b90027196d123ed8a35ad92901ec9debad",
   "branch": "main",
   "files": [
     "placeholders.json",
@@ -15,9 +15,9 @@
   ],
   "sha256": {
     "placeholders.json": "9fcdbb659edddf8664b0d8500814041b7cdd132235de71a085ab905a06f5dd05",
-    "tip.json": "43cde2363db4a563722585c5383e5b714f8360931d4615c7d6d06d614ca14d14",
-    "www/tip.css": "e209889a018b984dcb8f5febe3f426dd9e394731ce50a51f0aeb97d5c4934d89",
-    "www/tip.js": "1b1730d7d742f3bdf8ffda68a82b583b8419b59e02a2843d8ce3217e66bda487",
+    "tip.json": "8fad085e167e19cd103dfef748a03fecf07b13be0e4b31c68b5419e592cc3ddb",
+    "www/tip.css": "b0e825d75ed6269cce70a081780749074f3935ae9f26388c81ea7edf69b04111",
+    "www/tip.js": "2125ff00ad47623e747903592ecf07c686ac02d95a7efce8d3fb436b0f153f79",
     "presets/dense.json": "8447dd84b6f7f49c3588d5159da771fbe5f928ab6b8b6fe18a28c020622556a7",
     "presets/editorial.json": "a6a9136d30a697c19544a6b1b47b783dee1e6bdacaebafee137258a4d1ec4f24",
     "presets/lively.json": "204afca9a747f599c3fd319229159e9e28857c736e552bb12a4d4b1f0f6bb338",
@@ -200,6 +200,43 @@
             "text"
           ]
         },
+        "html": {
+          "fields": {
+            "html": {
+              "type": "string",
+              "required": true
+            },
+            "as": {
+              "type": "enum",
+              "required": false,
+              "values": [
+                "text",
+                "title",
+                "badge"
+              ]
+            },
+            "tone": {
+              "type": "string",
+              "required": false
+            },
+            "parent": {
+              "type": "string",
+              "required": false
+            }
+          },
+          "placeholders": [
+            "html"
+          ],
+          "placeholders_in_text_only": true,
+          "unfilled_in": [
+            "script",
+            "style",
+            "textarea",
+            "title",
+            "noscript",
+            "template"
+          ]
+        },
         "badge": {
           "fields": {
             "text": {
@@ -332,7 +369,6 @@
         "steps",
         "spark",
         "actions",
-        "html",
         "visual"
       ],
       "picking": {

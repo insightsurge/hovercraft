@@ -22,6 +22,26 @@
     return document.getElementById(id);
   };
 
+  // Loads dependencies sent from the server through Shiny, and waits for the style sheets they add: Shiny waits for
+  // scripts only. A sheet that fails still lets the update go on.
+  const loadDependencies = async (deps, doc) => {
+    const shiny = window.Shiny;
+    const before = new Set(doc.querySelectorAll('link[rel="stylesheet"]'));
+    if (shiny?.renderDependenciesAsync) await shiny.renderDependenciesAsync(deps);
+    else shiny?.renderDependencies?.(deps);
+    const added = [...doc.querySelectorAll('link[rel="stylesheet"]')].filter((link) => !before.has(link));
+    await Promise.all(
+      added.map(
+        (link) =>
+          link.sheet ??
+          new Promise((done) => {
+            link.addEventListener('load', done, { once: true });
+            link.addEventListener('error', done, { once: true });
+          }),
+      ),
+    );
+  };
+
   const handlers = {
     show: ({ id }) => {
       const el = find(id);
@@ -35,11 +55,20 @@
       if (!el) return note(`hide|${id}`, `tip_hide(): no tag with the tip id "${id}" is on the page.`);
       if (el.getAttribute(names.attributes.open) === names.states.hint) window[names.global].hide();
     },
-    update: ({ id, set, remove, define }) => {
-      // A template that came with the call is made on the page before the tag reads its name.
-      for (const template of [define ?? []].flat()) window[names.global].define(template.name, template.blocks);
+    update: async ({ id, set, remove, define, deps }) => {
       const el = find(id);
       if (!el) return note(`update|${id}`, `tip_update(): no tag with the tip id "${id}" is on the page.`);
+      // The dependencies of HTML words (a style sheet of the author's tags) load before the tip changes, so it never
+      // draws unstyled. Shiny keeps the first version of a dependency it has loaded, as for any output.
+      if (deps?.length) {
+        try {
+          await loadDependencies(deps, el.ownerDocument);
+        } catch (error) {
+          note(`update-deps|${id}`, `tip_update(): a dependency of the new words did not load: ${error}`);
+        }
+      }
+      // A template that came with the call is made on the page before the tag reads its name.
+      for (const template of [define ?? []].flat()) window[names.global].define(template.name, template.blocks);
       // A control with `when_disabled` sits in a wrapper that answers to the control's tip id while the control is off, so
       // `find()` can give the wrapper. The new words, template and record belong to the tag inside it, which is the tip the
       // control shows once it is on; written on the wrapper they would make a tip of its own beside the reason. The
@@ -1035,9 +1064,18 @@
     });
   };
 
+  // The messages apply in the order the server sent them. `update` can wait for style sheets; Shiny 1.7.5 and later wait
+  // for a handler before the next message, an older Shiny does not, so one queue keeps a later message from landing first.
+  let queue = Promise.resolve();
+  const inOrder = (handler) => (message) => {
+    const run = queue.then(() => handler(message));
+    queue = run.catch(() => {});
+    return run;
+  };
+
   const register = () => {
     for (const [what, handler] of Object.entries(handlers)) {
-      window.Shiny.addCustomMessageHandler(names.messages[what], handler);
+      window.Shiny.addCustomMessageHandler(names.messages[what], inOrder(handler));
     }
     attachOutputListeners();
   };

@@ -450,12 +450,12 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
     )
     session$Page$captureScreenshot(format = "png", clip = clip)$data
   }
-  # Presses and releases a key the way a keyboard does (focus-visible follows), then holds `wait` seconds, the engine's
-  # delay, and returns the tips on show. Keep the hold where the test checks that nothing happens. Where the key changes
-  # something, pass `until`, a JavaScript expression the test waits for instead of holding (it fails when it never
-  # holds), or `wait = 0` where the test goes on to wait for a signal itself (`wait_open()`, `wait_closed()`,
-  # `wait_until()`).
-  press <- function(key, ctrl = FALSE, wait = 0.6, until = NULL) {
+  # Presses and releases a key the way a keyboard does (focus-visible follows), with Ctrl or Shift held when `ctrl` or
+  # `shift` is TRUE, then holds `wait` seconds, the engine's delay, and returns the tips on show. Keep the hold where
+  # the test checks that nothing happens. Where the key changes something, pass `until`, a JavaScript expression the
+  # test waits for instead of holding (it fails when it never holds), or `wait = 0` where the test goes on to wait for
+  # a signal itself (`wait_open()`, `wait_closed()`, `wait_until()`).
+  press <- function(key, ctrl = FALSE, wait = 0.6, until = NULL, shift = FALSE) {
     front()
     codes <- c(
       Tab = 9,
@@ -479,7 +479,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
         key
       },
       windowsVirtualKeyCode = if (key %in% names(codes)) unname(codes[[key]]) else utf8ToInt(toupper(key)),
-      modifiers = if (ctrl) 2L else 0L
+      modifiers = (if (ctrl) 2L else 0L) + (if (shift) 8L else 0L)
     )
     do.call(session$Input$dispatchKeyEvent, c(list(type = "rawKeyDown"), args))
     do.call(session$Input$dispatchKeyEvent, c(list(type = "keyUp"), args))
@@ -715,7 +715,8 @@ app_output <- function(proc) {
 # Start a Shiny app made by `make()` (a function that gives the app, run in the background R) and wait until it answers.
 # The app picks its own port and tries another when the one it picked was taken in the meantime (a port that is free
 # when picked can be taken before the app binds it: test files run in parallel). The address is the one the app prints
-# once it listens, so the server that answers there is this app's, never another test's. `ports` is for the helpers'
+# once it serves, so the server that answers there is this app's, never another test's. Shiny prints "Listening on" before
+# it tries the port, so the app says "Serving on" itself, from a callback that runs only once Shiny serves requests. `ports` is for the helpers'
 # own tests: ports to try first.
 start_app <- function(make, env = parent.frame(), ..., ports = integer()) {
   environment(make) <- globalenv()
@@ -730,12 +731,16 @@ start_app <- function(make, env = parent.frame(), ..., ports = integer()) {
       app <- make(...)
       for (attempt in 1:5) {
         port <- if (attempt <= length(ports)) ports[[attempt]] else httpuv::randomPort()
+        serving <- later::later(function() message("Serving on http://127.0.0.1:", port), 0)
         taken <- tryCatch(
           {
             shiny::runApp(app, port = port, host = "127.0.0.1", launch.browser = FALSE)
             FALSE
           },
-          error = function(e) if (grepl("Failed to create server", conditionMessage(e))) TRUE else stop(e)
+          error = function(e) {
+            serving() # the port was taken: this attempt never served, so it says nothing
+            if (grepl("Failed to create server", conditionMessage(e))) TRUE else stop(e)
+          }
         )
         if (!taken) {
           return(invisible())
@@ -757,14 +762,14 @@ start_app <- function(make, env = parent.frame(), ..., ports = integer()) {
   list(url = url, proc = proc, report = output$report)
 }
 
-# The address a Shiny app in `proc` prints once it listens ("Listening on http://127.0.0.1:1234"), or NULL when the
-# process ends or the shared limit passes first.
+# The address a test app in `proc` prints once it serves ("Serving on http://127.0.0.1:1234", see start_app()), or NULL
+# when the process ends or the shared limit passes first. Shiny's own "Listening on" comes before a taken port fails.
 wait_listening <- function(proc, output) {
   deadline <- Sys.time() + browser_timeout / 1000
   repeat {
-    heard <- utils::tail(grep("^Listening on http://127\\.0\\.0\\.1:[0-9]+", output$read(), value = TRUE), 1L)
+    heard <- utils::tail(grep("^Serving on http://127\\.0\\.0\\.1:[0-9]+", output$read(), value = TRUE), 1L)
     if (length(heard) == 1L) {
-      return(sub("^Listening on ", "", heard))
+      return(sub("^Serving on ", "", heard))
     }
     if (!proc$is_alive() || Sys.time() > deadline) {
       return(NULL)

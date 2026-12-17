@@ -65,7 +65,8 @@ tip_more_places <- function() c("end", "start", "top")
 #' not assume it knows them all.
 #'
 #' @param content The words of the long form (markdown, with `{{ field }}` placeholders filled from the tip's record
-#'   or, in a table, from the row), or a [tip_template()]. `NA` and `""` mean no long form.
+#'   or, in a table, from the row), HTML you mark yourself `r lifecycle::badge("experimental")` (a tag, a tag list or
+#'   `htmltools::HTML()` text, see "HTML" in [tip_text()]), or a [tip_template()]. `NA` and `""` mean no long form.
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param on When the long form shows: `"button"` (a "More" button opens it), `"hover"` (at once), `"pin"` (when the
 #'   tip is pinned) or `"click"` (a click on the item opens it, with no button). `NULL`, the default, is `"button"`.
@@ -141,7 +142,7 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
   if (!tip_content_ok(content)) {
     tip_abort(
       c(
-        "{.arg content} must be a string or a {.fn tip_template}, not {.obj_type_friendly {content}}.",
+        "{.arg content} must be a string, HTML or a {.fn tip_template}, not {.obj_type_friendly {content}}.",
         i = "Give the words of the long form, a {.fn tip_template}, or {.code NA} for no long form."
       ),
       class = "hovercraft_error_argument",
@@ -235,7 +236,7 @@ tip_check_more_pin <- function(pin, on, call = rlang::caller_env()) {
 
 # Words that are NA or "" are no long form.
 tip_more_empty <- function(content) {
-  is.atomic(content) && length(content) == 1L && (is.na(content) || identical(content, ""))
+  tip_html_empty(content) || (is.atomic(content) && length(content) == 1L && (is.na(content) || identical(content, "")))
 }
 
 # The words of the buttons as a named character vector (`more`, `less`), or NULL. One unnamed string is the "More" word.

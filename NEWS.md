@@ -7,12 +7,15 @@
 * `tip_base()`, `tip_font()` and `tip_rect()` style each part of a tip, and `tip_theme()` gains `base`, `heading`, `title`, `text`, `badge`, `label`, `value`, `code`, `output`, `foot`, `more` and `buttons` to take them. A colour may be a light and dark pair, and a block's contrast is checked when the theme is made (#302).
 
 * `+` adds two themes: the right side wins value by value, and a value it sets as a role or as a helper replaces the left side's value set the other way (#302).
+* In a pinned tip, the Tab key now reaches every form field (a text field, a select, a checkbox, a radio group as one stop, a slider, a date field) in page order, not only buttons and links, and Shift+Tab comes back. A select in a long form opened after pinning is still skipped (#313) (#237).
+
+* A tip whose short form holds a `tip_output()` now stays where its hint was when it is pinned, by the `P` key, the pin button or a pointer resting in it. Before, the pinned tip jumped to the left edge of the window (#285).
 
 * `tip_on()` gains `focusable`: `TRUE` makes a tag with nothing focusable in it a tab stop, so the keyboard reaches its tip, and warns once when that tag has no role or no name. The warning about a tag with no focus now names it (#9).
 
 * `options(hovercraft.style = )` gives every page the same look with no `use_hovercraft()` call. It takes what `style =` takes, is read when `tip_on()` builds a tag, and `use_hovercraft(style = )` and a tag's own `style` beat it (#23).
 
-* `tip_on()` and `tip_update()` given HTML as `text` (a tag or `HTML()` text) now say the words are markdown (`**bold**`), that tags are not taken, and that a template gives more structure (#24).
+* `tip_text()`, `tip_title()`, `tip_badge()`, `tip_more()`, `tip_spec()`, `tip_table()` and the `text` and `more` of `tip_on()` and `tip_update()` draw HTML you mark yourself as HTML (*experimental*): a tag such as `tags$b("Saved")`, a tag list or `htmltools::HTML()` text. `tip_text()`, `tip_title()`, `tip_badge()`, `tip_more()`, `tip_spec()` and `tip_on(more =)` took `HTML()` text before and showed its tags as words; they now draw them. `tip_on()` and `tip_update()` stopped with an error for HTML `text`; they now draw it too. Plain strings stay markdown. HTML is drawn as given: never wrap a reader's input or data in `HTML()`. A record fills `{{ field }}` in the text between the tags only, as text, so a value that holds `<script>` shows as written and runs nothing; HTML with placeholders and no record stops with an error. A placeholder inside an attribute is not filled, and content meant for the page head is not kept: both warn with the new class `hovercraft_warning_html`. The tags' dependencies reach the page, also when `tip_update()` sends them. Field values of `tip_fields()` stay plain words (#192, #24).
 
 * `tip_style()` given a preset and a theme measures the theme's contrast against the fill and code background of the preset, not the default tip of bslib, and warns once (#194).
 

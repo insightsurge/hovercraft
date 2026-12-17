@@ -11,8 +11,9 @@
 #' Give a spec as `rows`, or as an entry of a named list given to `cells` or `headers`. Plain words and a
 #' [tip_template()] are accepted in all three places too, and mean "the table's settings".
 #'
-#' @param content The words of the tip (markdown, with `{{ column }}` placeholders for `rows` and `cells`), or a
-#'   [tip_template()]. `NA` and `""` mean no tip.
+#' @param content The words of the tip: a string (markdown, with `{{ column }}` placeholders for `rows` and `cells`),
+#'   HTML you mark yourself `r lifecycle::badge("experimental")` (see "HTML" in [tip_text()]), or a [tip_template()].
+#'   `NA` and `""` mean no tip.
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param placement Where this tip shows: `"auto"`, `"top"`, `"bottom"`, `"left"` or `"right"`, or `NULL` to take the
 #'   table's. A cell or header cell with no placement of its own follows the table's, not its row's.
@@ -31,14 +32,15 @@
 #'   a column when the table has one, or `NULL` (the default) to take the table's. A spec for `rows` takes none: a row
 #'   is not marked. See the `marker` argument of [tip_table()].
 #' @param more Extra content for the long form of this tip, or `NULL` (the default) for none: words (markdown, with `{{
-#'   column }}` placeholders for `rows` and `cells`), a [tip_template()], or a [tip_more()] that also says when the
-#'   long form shows. `NA` and `""` mean no long form. Words and a template are the same as `tip_more()` with its
-#'   default: a "More" button in the tip opens the long form, in a row, a cell and a header cell alike. `tip_more(on =
-#'   "pin")` and `tip_more(pin = TRUE)` work only in the spec for `rows` of a [tip_table()] with `pin = TRUE`, the one
-#'   target that can pin; anywhere else in a table they stop with an error. `tip_more(on = "click")` stops with an
-#'   error in a table, where a click selects a row. `tip_more(as = , where = )` choose the look and side of the
-#'   control, a button or a text link, as in [tip_on()]. In a table a cell does not inherit the long form of its row: a
-#'   cell with no `more` of its own shows its short tip only, and a cell's own `more` replaces the row's.
+#'   column }}` placeholders for `rows` and `cells`), HTML as in `content`, a [tip_template()], or a [tip_more()] that
+#'   also says when the long form shows. `NA` and `""` mean no long form. Words and a template are the same as
+#'   `tip_more()` with its default: a "More" button in the tip opens the long form, in a row, a cell and a header cell
+#'   alike. `tip_more(on = "pin")` and `tip_more(pin = TRUE)` work only in the spec for `rows` of a [tip_table()] with
+#'   `pin = TRUE`, the one target that can pin; anywhere else in a table they stop with an error. `tip_more(on =
+#'   "click")` stops with an error in a table, where a click selects a row. `tip_more(as = , where = )` choose the look
+#'   and side of the control, a button or a text link, as in [tip_on()]. In a table a cell does not inherit the long
+#'   form of its row: a cell with no `more` of its own shows its short tip only, and a cell's own `more` replaces the
+#'   row's.
 #' @param pin Whether a reader can keep this target's tip open: `NULL` (the default) or `FALSE` for no pin, or `TRUE`
 #'   for a pin handle in the corner of the tip and a pin key, as in [tip_on()]. Only the tips of `rows` pin for now: a
 #'   spec with a pin given to `cells` or `headers` stops with "only rows pin for now". A click on a row selects it in
@@ -93,7 +95,7 @@ tip_spec <- function(
   if (!tip_content_ok(content)) {
     tip_abort(
       c(
-        "{.arg content} must be a string or a {.fn tip_template}, not {.obj_type_friendly {content}}.",
+        "{.arg content} must be a string, HTML or a {.fn tip_template}, not {.obj_type_friendly {content}}.",
         i = "Give the words of the tip, or {.code NA} for no tip."
       ),
       class = "hovercraft_error_argument",
@@ -103,7 +105,10 @@ tip_spec <- function(
   if (!is.null(more) && !tip_content_ok(more) && !inherits(more, "hovercraft_more")) {
     tip_abort(
       c(
-        "{.arg more} must be a string, a {.fn tip_template} or a {.fn tip_more}, not {.obj_type_friendly {more}}.",
+        paste(
+          "{.arg more} must be a string, HTML, a {.fn tip_template} or a {.fn tip_more},",
+          "not {.obj_type_friendly {more}}."
+        ),
         i = "Give the words of the long form, a {.fn tip_template}, a {.fn tip_more}, or {.code NULL}."
       ),
       class = "hovercraft_error_argument",
@@ -139,6 +144,7 @@ tip_spec <- function(
 # Words, a template or a missing value: what a tip's content can be before the table's columns are known.
 tip_content_ok <- function(x) {
   inherits(x, "hovercraft_template") ||
+    tip_is_html(x) ||
     (is.character(x) && length(x) == 1L) ||
     (is.atomic(x) && length(x) == 1L && is.na(x))
 }

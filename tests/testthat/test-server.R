@@ -48,14 +48,10 @@ describe("tip_update()", {
   withr::defer(tip_reset())
   tip_reset()
 
-  it("stop when the words are a tag, saying they are markdown", {
+  it("send words that are a tag as a template of their own (#192)", {
     session <- fake_session()
-    err <- expect_error(
-      tip_update("run_tip", text = htmltools::tags$b("x"), session = session),
-      class = "hovercraft_error_argument"
-    )
-    expect_match(conditionMessage(err), "markdown", fixed = TRUE)
-    expect_length(session$sent(), 0L)
+    tip_update("run_tip", text = htmltools::tags$b("x"), session = session)
+    expect_identical(session$sent()[[1]]$message$define[[1]]$blocks[[1]]$html, "<b>x</b>")
   })
 
   it("sends the attributes to set, under the engine's names", {
@@ -498,6 +494,7 @@ describe("server calls on the tips of a table", {
   })
 
   it("check everything at the call, so nothing can fail inside the flush", {
+    skip_if_not_installed("shiny")
     session <- table_session()
     queue <- list()
     session$onFlushed <- function(callback, once = TRUE) queue[[length(queue) + 1L]] <<- callback
@@ -576,6 +573,7 @@ describe("server calls and the flush", {
   }
 
   it("wait for the flush, so a tag drawn in the same flush is there, and ask for one", {
+    skip_if_not_installed("shiny")
     session <- flushing_session()
     shiny::isolate({
       tip_show("run_tip", session = session)
