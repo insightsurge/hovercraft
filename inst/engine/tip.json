@@ -15,6 +15,7 @@
     "placement": "data-hovercraft-tip-placement",
     "preset": "data-hovercraft-tip-preset",
     "arrow": "data-hovercraft-tip-arrow",
+    "join": "data-hovercraft-tip-join",
     "class": "data-hovercraft-tip-class",
     "open": "data-hovercraft-tip-open",
     "anchor": "data-hovercraft-tip-anchor",
@@ -23,7 +24,8 @@
     "more": "data-hovercraft-tip-more",
     "more_template": "data-hovercraft-tip-more-template",
     "more_on": "data-hovercraft-tip-more-on",
-    "more_cue": "data-hovercraft-tip-more-cue"
+    "more_cue": "data-hovercraft-tip-more-cue",
+    "pin_handle": "data-hovercraft-tip-pin-handle"
   },
   "host": {
     "attribute": "data-hovercraft-host"
@@ -40,6 +42,17 @@
       "bottom",
       "left",
       "right"
+    ]
+  },
+  "join": {
+    "default": "arrow",
+    "values": [
+      "arrow",
+      "none",
+      "line",
+      "leader",
+      "curve",
+      "highlight"
     ]
   },
   "class": {
@@ -66,6 +79,50 @@
         "none"
       ],
       "default": "icon"
+    }
+  },
+  "motion": {
+    "keys": {
+      "enter": {
+        "values": [
+          "fade",
+          "slide",
+          "rise",
+          "scale",
+          "pop",
+          "none"
+        ],
+        "default": "fade"
+      },
+      "exit": {
+        "values": [
+          "mirror",
+          "fade",
+          "none"
+        ],
+        "default": "mirror"
+      },
+      "speed": {
+        "values": [
+          "fast",
+          "normal",
+          "slow"
+        ],
+        "default": "normal"
+      },
+      "move": {
+        "values": [
+          "jump",
+          "glide"
+        ],
+        "default": "jump"
+      }
+    },
+    "defaults": {
+      "enter": "fade",
+      "exit": "mirror",
+      "speed": "normal",
+      "move": "jump"
     }
   },
   "presets": [
@@ -159,6 +216,41 @@
         "maps_to": "arrow",
         "about": "Whether a tip in this look has an arrow (a card-style look may turn it off). Left out: on. A true here changes nothing; a false turns it off for the items the preset dresses, even where the page asks for an arrow."
       },
+      "join": {
+        "type": "enum",
+        "required": false,
+        "values": [
+          "arrow",
+          "none",
+          "line",
+          "leader",
+          "curve",
+          "highlight"
+        ],
+        "default": "arrow",
+        "maps_to": "join",
+        "about": "How a tip in this look joins its item: arrow (the default rotated square), none (gap only), line (straight segment), leader (elbow with a dot on the item), curve (soft cubic S), or highlight (outline and soft tint on the item)."
+      },
+      "arrow_shape": {
+        "type": "enum",
+        "required": false,
+        "values": [
+          "square",
+          "round"
+        ],
+        "default": "square",
+        "maps_to": "arrow-shape",
+        "about": "The outward corner of the arrow: square (sharp 45-degree point, the default) or round (softened corner)."
+      },
+      "arrow_size": {
+        "type": "integer",
+        "required": false,
+        "min": 8,
+        "max": 12,
+        "default": 8,
+        "maps_to": "arrow-size",
+        "about": "The width and height of the arrow square in px, from 8 (the default) to 12."
+      },
       "gap": {
         "type": "integer",
         "required": false,
@@ -187,15 +279,118 @@
         "about": "Maximum width of a pinned tip in px (and the fixed width of a tip with a host slot or row group); capped at the window less sixteen px."
       },
       "motion": {
-        "type": "enum",
+        "type": "motion",
         "required": false,
         "values": [
           "fade",
           "slide",
           "none"
         ],
+        "keys": {
+          "enter": {
+            "values": [
+              "fade",
+              "slide",
+              "rise",
+              "scale",
+              "pop",
+              "none"
+            ],
+            "default": "fade"
+          },
+          "exit": {
+            "values": [
+              "mirror",
+              "fade",
+              "none"
+            ],
+            "default": "mirror"
+          },
+          "speed": {
+            "values": [
+              "fast",
+              "normal",
+              "slow"
+            ],
+            "default": "normal"
+          },
+          "move": {
+            "values": [
+              "jump",
+              "glide"
+            ],
+            "default": "jump"
+          }
+        },
         "maps_to": "motion",
-        "about": "How a tip enters: fade, slide (four px from its side while fading), or none. Left out keeps each build's own default."
+        "about": "How a tip arrives, moves and leaves: a word (fade, slide or none, which sets enter) or an object { enter, exit, speed, move } (enter: fade, slide, rise, scale, pop, none; exit: mirror, fade, none; speed: fast, normal, slow; move: jump, glide). Left out keeps the defaults (fade, mirror, normal, jump)."
+      },
+      "buttons_offset": {
+        "type": "integer",
+        "required": false,
+        "min": -16,
+        "max": 8,
+        "default": 3,
+        "maps_to": "buttons-offset",
+        "about": "How far the button area sits in from the tip's top and end edges, in px. Below 0 it sits over the edge (half outside at about minus half a button), and a floating tip keeps that much more room from the window's top and end edges."
+      },
+      "buttons_chip": {
+        "type": "boolean",
+        "required": false,
+        "default": false,
+        "maps_to": "buttons-chip",
+        "about": "A small fill, edge and shadow behind the button area in the tip's own colours, so buttons over the edge read against the page. Its words are the tip's ink on its fill, the pair ink/bg checks."
+      },
+      "buttons_shape": {
+        "type": "enum",
+        "required": false,
+        "values": [
+          "square",
+          "round"
+        ],
+        "default": "square",
+        "maps_to": "buttons-shape",
+        "about": "The corners of the buttons in the button area: square (the page's small corner) or round."
+      },
+      "icons": {
+        "type": "icons",
+        "required": false,
+        "max_length": 4000,
+        "forbidden": [
+          {
+            "pattern": "<\\s*script\\b",
+            "about": "a script element"
+          },
+          {
+            "pattern": "\\son[a-z]+\\s*=",
+            "about": "an on... handler attribute"
+          },
+          {
+            "pattern": "javascript:",
+            "about": "a javascript: link"
+          }
+        ],
+        "maps_to": "icons",
+        "about": "The tip's icons, as tooltip_icons: { pin, close, more } (the keys of rules.tooltip.icons), each a markup string drawn aria-hidden. Counted at the element that names the preset, key by key: a tooltip_icons there or nearer wins, one farther out loses; left out, the engine's own. A preset file is shared data: no script, no on... attribute, no javascript: link, 4000 characters at most."
+      },
+      "font_size": {
+        "type": "theme",
+        "prop": "font-size",
+        "required": false,
+        "maps_to": "font-size",
+        "about": "The base text size as a length: a bare number is px; it wins over size, the multiplier. Limits: rules.tip_theme.props.font-size."
+      },
+      "space": {
+        "type": "theme",
+        "prop": "space",
+        "required": false,
+        "maps_to": "space",
+        "about": "The tip's padding on every side. Limits: rules.tip_theme.props.space, with its preset cap."
+      },
+      "blocks": {
+        "type": "blocks",
+        "required": false,
+        "about": "The look of each block: an object per block of rules.tip_theme.blocks, holding that block's suffixes (with _ for -), its colours (bg, ink, line) in light and dark objects (a dark left out is the light one). Each value is held to rules.tip_theme.props, preset caps included; the words of each block are checked on the fill behind them in both modes."
       }
     },
     "mode_keys": {
@@ -234,6 +429,30 @@
         ],
         "maps_to": "shadow",
         "about": "A box-shadow, or none. Left out in dark: light's."
+      },
+      "muted": {
+        "type": "colour",
+        "required": false,
+        "maps_to": "muted",
+        "about": "The quiet words (kicker, meta, labels, the foot). Left out: the ink mixed over the fill."
+      },
+      "link": {
+        "type": "colour",
+        "required": false,
+        "maps_to": "link",
+        "about": "Links in a tip's words. Left out: the words' colour."
+      },
+      "accent": {
+        "type": "colour",
+        "required": false,
+        "maps_to": "accent",
+        "about": "The buttons' and More's words and icons. Left out: the words' colour."
+      },
+      "focus": {
+        "type": "colour",
+        "required": false,
+        "maps_to": "focus",
+        "about": "A control's focus ring. Left out: the ink."
       }
     },
     "contrast": {
@@ -259,9 +478,295 @@
           "pair": "line/bg",
           "needs": 3,
           "about": "The pinned tip's border, a non-text mark."
+        },
+        {
+          "pair": "block/fill",
+          "needs": 4.5,
+          "about": "A block's words on the fill behind them: its ink, else (a line inside the heading) the heading's ink, else the shared colour it falls to, else the tip's ink, on its own fill, else the heading's for a line inside the heading, else the tip's (code: code_bg or the assumed one). Measured when the preset sets one of the two."
+        },
+        {
+          "pair": "shared/bg",
+          "needs": 4.5,
+          "about": "muted, link and accent on the tip's fill, when set."
+        },
+        {
+          "pair": "focus/bg",
+          "needs": 3,
+          "about": "The focus ring (focus) on the tip's fill, when set; a dark that leaves it out takes light's."
+        },
+        {
+          "pair": "block-line/fill",
+          "needs": 3,
+          "about": "A block's edge (line) on what the block sits on: the tip's fill, or the heading's band for the buttons over a bleeding heading."
         }
       ]
     }
+  },
+  "theme": {
+    "kinds": {
+      "font": [
+        "ink",
+        "font",
+        "size",
+        "weight",
+        "style",
+        "case",
+        "tracking",
+        "lineheight"
+      ],
+      "rect": [
+        "bg",
+        "ink",
+        "line",
+        "radius",
+        "pad",
+        "font",
+        "size",
+        "weight",
+        "style",
+        "case",
+        "tracking",
+        "lineheight"
+      ]
+    },
+    "props": {
+      "bg": {
+        "type": "colour"
+      },
+      "ink": {
+        "type": "colour"
+      },
+      "line": {
+        "type": "colour"
+      },
+      "muted": {
+        "type": "colour"
+      },
+      "link": {
+        "type": "colour"
+      },
+      "accent": {
+        "type": "colour"
+      },
+      "focus": {
+        "type": "colour"
+      },
+      "font": {
+        "type": "font"
+      },
+      "size": {
+        "type": "size",
+        "bare": "px",
+        "units": [
+          "px",
+          "em",
+          "rem"
+        ],
+        "px": [
+          12,
+          40
+        ],
+        "relative": [
+          0.5,
+          3
+        ],
+        "floor_px": 12
+      },
+      "font-size": {
+        "type": "size",
+        "bare": "px",
+        "units": [
+          "px",
+          "em",
+          "rem"
+        ],
+        "px": [
+          12,
+          40
+        ],
+        "relative": [
+          0.5,
+          3
+        ],
+        "floor_px": 12
+      },
+      "weight": {
+        "type": "weight",
+        "min": 100,
+        "max": 900,
+        "step": 100,
+        "words": [
+          "normal",
+          "bold"
+        ]
+      },
+      "style": {
+        "type": "word",
+        "words": [
+          "normal",
+          "italic"
+        ]
+      },
+      "case": {
+        "type": "word",
+        "words": [
+          "uppercase",
+          "lowercase",
+          "capitalize",
+          "none"
+        ]
+      },
+      "tracking": {
+        "type": "number",
+        "bare": "em",
+        "min": -0.05,
+        "max": 0.3
+      },
+      "lineheight": {
+        "type": "number",
+        "min": 1,
+        "max": 2
+      },
+      "radius": {
+        "type": "length",
+        "bare": "px",
+        "units": [
+          "px",
+          "em",
+          "rem"
+        ],
+        "min": 0,
+        "preset_max_px": 16
+      },
+      "pad": {
+        "type": "length",
+        "bare": "px",
+        "units": [
+          "px",
+          "em",
+          "rem"
+        ],
+        "min": 0,
+        "preset_max_px": 32
+      },
+      "space": {
+        "type": "length",
+        "bare": "px",
+        "units": [
+          "px",
+          "em",
+          "rem"
+        ],
+        "min": 0,
+        "preset_max_px": 32
+      },
+      "shadow": {
+        "type": "shadow"
+      },
+      "bleed": {
+        "type": "boolean",
+        "written": [
+          "0",
+          "1"
+        ]
+      }
+    },
+    "base": [
+      "bg",
+      "ink",
+      "line",
+      "font",
+      "font-size",
+      "radius",
+      "shadow",
+      "space",
+      "muted",
+      "link",
+      "accent",
+      "focus"
+    ],
+    "blocks": {
+      "heading": {
+        "kind": "rect",
+        "extra": [
+          "bleed"
+        ],
+        "drawn_by": "engine"
+      },
+      "kicker": {
+        "kind": "font",
+        "drawn_by": "engine",
+        "ink_falls_to": "muted",
+        "inside": "heading"
+      },
+      "title": {
+        "kind": "font",
+        "drawn_by": "engine",
+        "inside": "heading"
+      },
+      "meta": {
+        "kind": "font",
+        "drawn_by": "engine",
+        "ink_falls_to": "muted",
+        "inside": "heading"
+      },
+      "text": {
+        "kind": "font",
+        "drawn_by": "engine"
+      },
+      "badge": {
+        "kind": "rect",
+        "drawn_by": "engine"
+      },
+      "label": {
+        "kind": "font",
+        "drawn_by": "engine",
+        "ink_falls_to": "muted"
+      },
+      "value": {
+        "kind": "font",
+        "drawn_by": "engine"
+      },
+      "code": {
+        "kind": "rect",
+        "drawn_by": "engine"
+      },
+      "output": {
+        "kind": "rect",
+        "drawn_by": "host"
+      },
+      "foot": {
+        "kind": "font",
+        "drawn_by": "host",
+        "ink_falls_to": "muted"
+      },
+      "more": {
+        "kind": "rect",
+        "drawn_by": "host",
+        "ink_falls_to": "accent"
+      },
+      "buttons": {
+        "kind": "rect",
+        "drawn_by": "engine",
+        "ink_falls_to": "accent"
+      }
+    },
+    "colours": [
+      "bg",
+      "ink",
+      "line"
+    ],
+    "reserved": [
+      "delay",
+      "gap",
+      "motion",
+      "layer",
+      "max-width",
+      "pin-width",
+      "more-max-height",
+      "cue",
+      "size"
+    ]
   },
   "refused": [
     "a[href]",
@@ -453,6 +958,6 @@
   "core_inputs": {
     "number_format": "64fbf8ae79a78f3f6fccac838402df5ff106e9fb87241ea90c3aa9eaa5095aa9",
     "markdown": "48ca7b3435ce08077f581cd9670fabfeb7da17ea7ab229cb74907ae26868ce8c",
-    "preset_rules": "ae8edd805e30277bc173a5ea8c440740d9a3591e9449fec9c099166fd3b567a3"
+    "preset_rules": "02ea07979d62f4b3adacf53effdc734ba826ba479a04a370fc17661521f2d189"
   }
 }

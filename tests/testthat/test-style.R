@@ -70,8 +70,8 @@ describe("tip_style()", {
     expect_s3_class(quiet(tip_style(theme = bslib::bs_theme(version = 5))$theme), "hovercraft_theme")
   })
   # The two fills differ: bslib's default tip is #f8f8f8 in light mode; "modern" is #FFFFFF, and "dense" is #FBFAF4
-  # with a #ECEBE2 code background (inst/engine/presets/). Ratios, from the WCAG formula: #767676 is 4.28:1 on #f8f8f8
-  # and 4.54:1 on #FFFFFF; #707070 is 4.66:1 on #f8f8f8, 4.74:1 on #FBFAF4 and 4.14:1 on #ECEBE2.
+  # with a #E6F4F1 code background (inst/engine/presets/). Ratios, from the WCAG formula: #767676 is 4.28:1 on #f8f8f8
+  # and 4.54:1 on #FFFFFF; #707070 is 4.66:1 on #f8f8f8, 4.74:1 on #FBFAF4 and 4.38:1 on #E6F4F1.
   it("measures a theme given with a preset against the preset's fill, not bslib's default", {
     words <- function(ink) substitute(tip_theme(light = list(text = ink), mode = "light"), list(ink = ink))
     expect_warning(eval(words("#767676")), "#f8f8f8", class = "hovercraft_contrast")
@@ -85,7 +85,7 @@ describe("tip_style()", {
     expect_no_warning(tip_theme(light = list(text = "#707070"), mode = "light"))
     expect_warning(
       tip_style("dense", theme = tip_theme(light = list(text = "#707070"), mode = "light")),
-      "code_bg `#ecebe2`",
+      "code_bg `#e6f4f1`",
       class = "hovercraft_contrast"
     )
   })
