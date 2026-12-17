@@ -27,6 +27,19 @@
     const record = el.getAttribute(names.record);
     return template && record ? `row:${template}:${record}` : null;
   };
+  // The look is the nearest one, walking up from the item: a look given by a style or by the item's own word, or the look a
+  // preset carries. On one element a style's look beats the preset on it. A preset that carries none, and the preset
+  // "none", say nothing, so the walk goes on; with nothing found the look is the glow.
+  const lookOf = (el) => {
+    const carried = names.presetLooks ?? {};
+    for (let node = el; node?.nodeType === 1; node = node.parentElement) {
+      const word = node.getAttribute(names.look);
+      if (LOOKS.includes(word)) return word;
+      const preset = node.getAttribute(names.preset);
+      if (preset && Object.hasOwn(carried, preset) && LOOKS.includes(carried[preset])) return carried[preset];
+    }
+    return 'glow';
+  };
   const isQuiet = (el) => {
     const k = key(el);
     return k ? quiet.has(k) : quietEls.has(el);
@@ -40,9 +53,7 @@
   };
   const dress = (el) => {
     if (el.getAttribute(names.pulse) !== 'true') return;
-    // The look is the nearest one: the item's own word, else its tag's style, else the page's.
-    const word = el.closest(`[${names.look}]`)?.getAttribute(names.look);
-    el.setAttribute(names.shape, LOOKS.includes(word) ? word : 'glow');
+    el.setAttribute(names.shape, lookOf(el));
     // Decided again each time an element is given another item (a table reuses its rows).
     if (isQuiet(el)) {
       el.setAttribute(names.seen, '');
@@ -81,7 +92,7 @@
         for (const record of records) {
           if (record.type === 'attributes') {
             // A look that changed reaches the items inside it.
-            if (record.attributeName === names.look) scan(record.target);
+            if (record.attributeName === names.look || record.attributeName === names.preset) scan(record.target);
             else dress(record.target);
           }
           for (const node of record.addedNodes) scan(node);
@@ -90,7 +101,7 @@
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: [names.pulse, names.look, names.id, names.template, names.record],
+        attributeFilter: [names.pulse, names.look, names.preset, names.id, names.template, names.record],
       });
       document.addEventListener(names.events.hint, (event) => {
         if (event.detail?.state === 'shown') opened(event);

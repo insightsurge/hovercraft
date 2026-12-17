@@ -252,6 +252,7 @@
     },
     // The page's own style: attributes on the page's root, which the engine reads before its settings.
     page: (op) => {
+      for (const name of op.clear ?? []) document.documentElement.removeAttribute(name);
       for (const [name, value] of Object.entries(op.attributes ?? {}))
         document.documentElement.setAttribute(name, value);
     },

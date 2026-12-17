@@ -305,3 +305,101 @@ describe("the look from a style", {
     expect_false(page$evaluate("document.getElementById('off').hasAttribute('data-hovercraft-pulse-shape')"))
   })
 })
+
+describe("the look a preset carries", {
+  # The layer is told that modern carries a ring and lively a dot, as a preset file with a `pulse` key would.
+  local_mocked_bindings(tip_pulse_preset_looks = function() list(modern = "ring", lively = "dot"))
+  item <- function(id, top, ..., style = NULL) pulse_item(id, top, pulse = TRUE, style = style, ...)
+  path <- page_file(
+    use_hovercraft(style = "modern"),
+    item("page", 60L),
+    item("tag", 140L, style = "lively"),
+    item("own", 220L, style = tip_style("lively", pulse = "underline")),
+    item("none", 300L, style = "none"),
+    item("sober", 380L, style = "sober")
+  )
+  page <- local_page(path, environment())
+  shape <- function(id) {
+    page$evaluate(sprintf("document.getElementById('%s').getAttribute('data-hovercraft-pulse-shape')", id))
+  }
+
+  it("is the nearest element's: the page's preset, a tag's preset over it, a style over a preset", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(
+      "document.getElementById('page').getAttribute('data-hovercraft-pulse-shape') === 'ring'"
+    ))
+    expect_identical(shape("tag"), "dot")
+    expect_identical(shape("own"), "underline")
+  })
+
+  it("says nothing for a preset that carries none, or none, and the walk goes on to the page's", {
+    expect_identical(shape("none"), "ring")
+    expect_identical(shape("sober"), "ring")
+  })
+})
+
+describe("the nearest look across presets and styles", {
+  local_mocked_bindings(tip_pulse_preset_looks = function() list(modern = "ring", lively = "dot"))
+  wrap <- function(id, style, top, inner = NULL) {
+    place(
+      htmltools::tags$div(
+        id = paste0(id, "_box"),
+        `data-hovercraft-tip-preset` = style,
+        pulse_item(id, 0L, pulse = TRUE)
+      ),
+      sprintf("top: %dpx; left: 300px;", top)
+    )
+  }
+  path <- page_file(
+    use_hovercraft(style = tip_style(pulse = "halo")),
+    wrap("under_lively", "lively", 60L),
+    wrap("under_sober", "sober", 140L),
+    wrap("own", "lively", 220L)
+  )
+  page <- local_page(path, environment())
+  shape <- function(id) {
+    page$evaluate(sprintf("document.getElementById('%s').getAttribute('data-hovercraft-pulse-shape')", id))
+  }
+
+  it("takes a preset on an ancestor over the page's style, and the page's style where the preset carries none", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(
+      "document.getElementById('under_lively').getAttribute('data-hovercraft-pulse-shape') === 'dot'"
+    ))
+    expect_identical(shape("under_sober"), "halo")
+  })
+
+  it("follows a preset that changes later", {
+    page$evaluate(paste0(
+      "document.getElementById('own_box').setAttribute(",
+      jsonlite::toJSON(tip_attribute("preset"), auto_unbox = TRUE),
+      ", 'modern')"
+    ))
+    expect_true(page$wait_until(
+      "document.getElementById('own').getAttribute('data-hovercraft-pulse-shape') === 'ring'"
+    ))
+  })
+})
+
+describe("the look a disabled control's wrapper carries", {
+  local_mocked_bindings(tip_pulse_preset_looks = function() list(lively = "dot"))
+  path <- page_file(
+    use_hovercraft(),
+    place(
+      tip_on(
+        htmltools::tags$button(id = "off", "Run", disabled = NA),
+        "Not yet",
+        when_disabled = "Pick data first",
+        pulse = TRUE,
+        style = "lively"
+      ),
+      "top: 60px; left: 300px;"
+    )
+  )
+  page <- local_page(path, environment())
+
+  it("is the preset's, found from the control through the wrapper", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until("document.getElementById('off').getAttribute('data-hovercraft-pulse-shape') === 'dot'"))
+  })
+})

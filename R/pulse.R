@@ -52,6 +52,14 @@ tip_pulse_css <- function() {
   paste(c(clear, unlist(rules)), collapse = "")
 }
 
+# The look each preset carries, by the preset's name: the `pulse` key of its file, where it has one of the
+# five looks. No
+# preset of the engine carries one yet. The layer takes it from here, since the engine does not draw the pulse.
+tip_pulse_preset_looks <- function() {
+  looks <- lapply(stats::setNames(nm = tip_preset_names()), function(name) tip_preset_file(name)[["pulse"]])
+  Filter(function(look) isTRUE(checkmate::check_choice(look, tip_pulse_looks)), looks)
+}
+
 tip_pulse_dependency <- function() {
   contract <- tip_contract()
   config <- list(
@@ -59,6 +67,8 @@ tip_pulse_dependency <- function() {
     seen = tip_pulse_seen_attribute(),
     look = tip_pulse_look_attribute(),
     looks = tip_pulse_looks,
+    preset = tip_attribute("preset"),
+    presetLooks = tip_pulse_preset_looks(),
     shape = paste0(tip_pulse_attribute(), "-shape"),
     id = tip_attribute("id"),
     template = tip_attribute("template"),

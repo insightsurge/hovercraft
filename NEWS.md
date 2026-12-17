@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* A preset can carry a look for the pulse: the engine's preset files take a `pulse` key (`"glow"`, `"ring"`, `"halo"`, `"dot"` or `"underline"`), and an item takes the look of the nearest element that has one, whether from a preset, from `tip_style(pulse = )` or from its own word; a style beats a preset on the same element. No preset of the package carries one yet (#329).
+
 * In a pinned tip, Tab and Shift+Tab now also reach a frame holding another page, the controls of a video or audio element, and fields inside a shadow root (#308).
 
 * A length or size given as text of whole digits, such as `radius = "8"`, is pixels, as a number is, in `tip_theme(light =, dark =)`, `tip_base()`, `tip_font()` and `tip_rect()`. Before, `tip_theme()` wrote `8`, which the browser dropped, and the helpers refused it. Other text needs a unit (`px`, `em`, `rem`, and `%` for a radius): text with a decimal point and no unit, such as `"8.5"`, is refused, as is `"1.1"` for a size (#327).

@@ -36,12 +36,12 @@ the section on the class.}
 (the default) to inherit. See the section on size and motion.}
 
 \item{pulse}{How the pulse of an item is drawn, or \code{NULL} (the default) to inherit: \code{"glow"} (the default
-look, a soft
-glow), \code{"ring"} (a ring that grows out and fades), \code{"halo"} (a filled band that grows out and fades),
-\code{"dot"} (a dot
-at the item's top end) or \code{"underline"} (a bright stretch along its lower edge). It turns nothing on: an item has a
-pulse by \code{pulse = TRUE} in \code{\link[=tip_on]{tip_on()}} or \code{\link[=tip_spec]{tip_spec()}}. The nearest look wins: an item's own word, then the style of
-its tag, then the page's. See the section on the pulse.}
+look, a soft glow),
+\code{"ring"} (a ring that grows out and fades), \code{"halo"} (a filled band that grows out and fades), \code{"dot"} (a dot at
+the item's top end) or \code{"underline"} (a bright stretch along its lower edge). It turns nothing on: an item has a
+pulse by \code{pulse = TRUE} in \code{\link[=tip_on]{tip_on()}} or \code{\link[=tip_spec]{tip_spec()}}. The nearest look wins: an item's own word, then the style
+or the preset that carries a look on the element nearest the item (a style beats a preset on one element); the
+preset \code{"none"} and a preset with no look say nothing, so a farther look stays. See the section on the pulse.}
 
 \item{motion}{How a tip moves: a word for how it enters, or a \code{\link[=tip_motion]{tip_motion()}}, or \code{NULL} (the default) to inherit. A
 page that sets no motion fades its tips in and out, unless its preset enters another way.}
@@ -132,13 +132,14 @@ that gives only \code{pin} keeps the page's \code{close} and \code{more}.
 \section{The pulse}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-\code{pulse} chooses how the glow around an item is drawn; the items that glow are those given \code{pulse = TRUE} (or a look)
-in \code{\link[=tip_on]{tip_on()}} and \code{\link[=tip_spec]{tip_spec()}}. Every look holds still under reduced motion, and under forced colours is
-an outline or
-a mark in the system's highlight colour. The \code{"dot"} and \code{"underline"} looks draw on the item's \verb{::before}, so an
-item that already uses it for something else, such as the sort arrows of a table header, should keep to
-\code{"glow"}, \code{"ring"}
-or \code{"halo"}. No preset carries a look yet.
+\code{pulse} chooses how the glow around an item is drawn; the items that glow are those given \code{pulse = TRUE} (or a
+look) in \code{\link[=tip_on]{tip_on()}} and \code{\link[=tip_spec]{tip_spec()}}. Every look holds still under reduced motion, and under forced colours is
+an outline or a mark in the system's highlight colour. The \code{"dot"} and \code{"underline"} looks draw on the item's
+\verb{::before}, so an item that already uses it for something else, such as the sort arrows of a table header,
+should keep to \code{"glow"}, \code{"ring"} or \code{"halo"}. A preset can carry a look of its own, the engine's preset files
+taking a \code{pulse} key; no preset of the package carries one yet. The nearest look wins: an item's own word,
+then a style's \code{pulse} or the look of a preset, on the element nearest the item; a style beats a preset on one
+element.
 }
 
 \section{Themes on one tag}{
