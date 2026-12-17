@@ -12,6 +12,7 @@
   const STEP = 0.4;
   const BEATS = 5;
   let names = null;
+  let LOOKS = [];
   let started = 0;
   // Items that have had their glow stopped. An item with a tip id, a record or an id of its own is known by that, so a
   // table that draws it again on a new element, or gives its element to another row, is told apart; any other item is
@@ -39,6 +40,9 @@
   };
   const dress = (el) => {
     if (el.getAttribute(names.pulse) !== 'true') return;
+    // The look is the nearest one: the item's own word, else its tag's style, else the page's.
+    const word = el.closest(`[${names.look}]`)?.getAttribute(names.look);
+    el.setAttribute(names.shape, LOOKS.includes(word) ? word : 'glow');
     // Decided again each time an element is given another item (a table reuses its rows).
     if (isQuiet(el)) {
       el.setAttribute(names.seen, '');
@@ -71,17 +75,22 @@
     start: (config) => {
       if (names) return;
       names = config;
+      LOOKS = config.looks;
       scan(document.documentElement);
       new MutationObserver((records) => {
         for (const record of records) {
-          if (record.type === 'attributes') dress(record.target);
+          if (record.type === 'attributes') {
+            // A look that changed reaches the items inside it.
+            if (record.attributeName === names.look) scan(record.target);
+            else dress(record.target);
+          }
           for (const node of record.addedNodes) scan(node);
         }
       }).observe(document.documentElement, {
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: [names.pulse, names.id, names.template, names.record],
+        attributeFilter: [names.pulse, names.look, names.id, names.template, names.record],
       });
       document.addEventListener(names.events.hint, (event) => {
         if (event.detail?.state === 'shown') opened(event);

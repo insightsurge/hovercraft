@@ -3,6 +3,30 @@
 
 tip_pulse_attribute <- function() paste0("data-", tip_names()$prefix, "-pulse")
 
+tip_pulse_look_attribute <- function() paste0(tip_pulse_attribute(), "-look")
+
+# The looks of the pulse, the first being the default. They are hovercraft's own (inst/pulse/pulse.css); the engine
+# knows none of them.
+tip_pulse_looks <- c("glow", "ring", "halo", "dot", "underline")
+
+# `pulse` of tip_on() and tip_spec(): TRUE or FALSE, or one look, which also turns the pulse on. NULL, or the look.
+tip_check_pulse <- function(x, arg = "pulse", call = rlang::caller_env()) {
+  if (isTRUE(checkmate::check_flag(x))) {
+    return(invisible(NULL))
+  }
+  if (!isTRUE(checkmate::check_choice(x, tip_pulse_looks))) {
+    tip_abort(
+      c(
+        "{.arg {arg}} must be {.code TRUE}, {.code FALSE} or one of the looks {.val {tip_pulse_looks}}.",
+        i = "A look turns the pulse on and says how it is drawn."
+      ),
+      class = "hovercraft_error_argument",
+      call = call
+    )
+  }
+  x
+}
+
 # What the layer writes on an item whose glow has stopped. The pulse attribute itself is R's and the table
 # layer's, and is
 # never overwritten.
@@ -33,6 +57,9 @@ tip_pulse_dependency <- function() {
   config <- list(
     pulse = tip_pulse_attribute(),
     seen = tip_pulse_seen_attribute(),
+    look = tip_pulse_look_attribute(),
+    looks = tip_pulse_looks,
+    shape = paste0(tip_pulse_attribute(), "-shape"),
     id = tip_attribute("id"),
     template = tip_attribute("template"),
     record = tip_attribute("record"),

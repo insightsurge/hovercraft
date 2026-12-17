@@ -61,9 +61,9 @@ both widgets, so the \code{"click"} pin of \code{\link[=tip_on]{tip_on()}} is re
 \code{\link[=tip_output]{tip_output()}} pins by itself once the pointer rests in it, as in \code{\link[=tip_on]{tip_on()}}. A tip with an output and no pin
 warns once; \code{pin = FALSE} says the output is only to look at.}
 
-\item{pulse}{\code{TRUE} draws a soft glow around this target's items, as \code{pulse} does in \code{\link[=tip_on]{tip_on()}}; \code{FALSE}
-(the default)
-draws none. A row, a cell or a header glows until its tip opens, and stays quiet if the table draws it again in the
+\item{pulse}{\code{TRUE} draws a soft glow around this target's items, as \code{pulse} does in \code{\link[=tip_on]{tip_on()}}, and a look such as
+\code{"ring"} draws that look; \code{FALSE} (the default) draws none. A row, a cell or a header glows until its
+tip opens, and stays quiet if the table draws it again in the
 same visit. Give \code{\link[=tip_table]{tip_table()}} an \code{id} so that rows or cells with the same words are told apart.}
 
 \item{events}{The Shiny inputs this target's tips send: one or more of \code{"hint"}, \code{"pin"} and \code{"copy"}, or \code{NULL} (the

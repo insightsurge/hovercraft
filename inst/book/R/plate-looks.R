@@ -50,7 +50,7 @@ looks_figure_code <- function() {
       "tip_on",
       code_word("joined word"),
       code_str("A **leader** joins this tip to its word."),
-      style = code_call("tip_style", join = code_str("leader")),
+      style = code_call("tip_style", join = code_str("leader"), pulse = code_str("dot")),
       pulse = "TRUE",
       id = code_str("look_join"),
       events = code_str("hint")
@@ -68,6 +68,7 @@ looks_figure_code <- function() {
         across = code_str("glide"),
         delay = "300"
       ),
+      pulse = code_str("ring"),
       id = code_str("look_motion"),
       events = code_str("hint")
     ),
@@ -137,7 +138,7 @@ plate_looks_ui <- function(query) {
       htmltools::tags$code("tip_on(style =)"),
       "which beats the page's, and the glow of ",
       htmltools::tags$code("pulse = TRUE"),
-      "marks an item whose tip is worth seeing (the joined word below glows until its tip opens). To give every page of an app one look with no call in its UI, set",
+      "marks an item whose tip is worth seeing (the joined word below glows as a dot, and the moving word as a ring, until their tips open). To give every page of an app one look with no call in its UI, set",
       htmltools::tags$code("options(hovercraft.style = )"),
       "before the UI is built; it takes what",
       htmltools::tags$code("style ="),
