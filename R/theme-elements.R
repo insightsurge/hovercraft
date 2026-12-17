@@ -642,23 +642,23 @@ tip_theme_tidy <- function(theme) {
 # list(light = , dark = ). The roles fold into the base and the code block; a role that is not a colour and differs
 # between light and dark stays in `light` and `dark`. CSS variables are in `variables`.
 tip_theme_data <- function(theme) {
-  data <- function(x, helper) {
+  as_plain <- function(x, helper) {
     out <- lapply(intersect(tip_helper_props(helper), names(x)), function(prop) {
       if (tip_parts$props[[prop]]$kind == "colour") as.list(x[[prop]]) else x[[prop]]
     })
     names(out) <- intersect(tip_helper_props(helper), names(x))
     if (!is.null(x[["font"]])) {
-      out$font <- data(x[["font"]], "font")
+      out$font <- as_plain(x[["font"]], "font")
     }
     out
   }
   folded <- tip_theme_fold(theme)
   out <- list(mode = theme$mode)
   if (!is.null(folded$base)) {
-    out$base <- data(folded$base, "base")
+    out$base <- as_plain(folded$base, "base")
   }
   for (block in names(folded$blocks)) {
-    out[[block]] <- data(folded$blocks[[block]], tip_parts$blocks[[block]]$helper)
+    out[[block]] <- as_plain(folded$blocks[[block]], tip_parts$blocks[[block]]$helper)
   }
   for (mode in c("light", "dark")) {
     if (length(folded[[mode]])) {
