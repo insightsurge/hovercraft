@@ -29,7 +29,8 @@ inherit. A string with \code{:} or \verb{;} is not a preset: \code{style} is not
 \item{class}{Class names for the tip box, \code{""} to clear an inherited class, or \code{NULL} (the default) to inherit. See
 the section on the class.}
 
-\item{join}{How a tip joins its item: \code{"arrow"}, \code{"none"}, \code{"line"}, \code{"leader"}, \code{"curve"} or
+\item{join}{How a tip joins its item (an arrow, unless the preset says otherwise): \code{"arrow"}, \code{"none"},
+\code{"line"}, \code{"leader"}, \code{"curve"} or
 \code{"highlight"}, or \code{NULL}
 (the default) to inherit. See the section on size and motion.}
 
@@ -89,7 +90,8 @@ with a line in its console. The nearest class wins as a whole and the classes ar
 \code{motion} is how a tip moves: a word for how it enters (\code{"fade"}, \code{"slide"}, \code{"rise"}, \code{"scale"}, \code{"pop"} or
 \code{"none"}), or a \code{\link[=tip_motion]{tip_motion()}} with its exit, speed, what happens between two items and the delay. \code{join}
 is how a tip
-joins its item: \code{"arrow"} (the default), \code{"none"}, \code{"line"}, \code{"leader"} (an elbow with a dot on the item), \code{"curve"}
+joins its item: \code{"arrow"} (the default, unless the preset says otherwise), \code{"none"}, \code{"line"},
+\code{"leader"} (an elbow with a dot on the item), \code{"curve"}
 or \code{"highlight"} (an outline and a soft tint on the item).
 \code{gap} is the space between the tag and the tip, \code{max_width} the widest a hint grows, and \code{pin_width} the widest a
 pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip

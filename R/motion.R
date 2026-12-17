@@ -44,10 +44,13 @@ tip_motion_over <- function(near, far) {
 }
 
 # What the engine's motion setting takes from the attribute, by its own keys, or NULL where the CSS variable says it
-# all: a `fade`, `slide` or `none` entrance on its own.
-tip_motion_data <- function(motion) {
+# all: a `fade`, `slide` or `none` entrance on its own, given without a preset. With a preset the attribute says the
+# entrance too: the engine can't tell from CSS that a variable equal to the page's was set here, and the preset's own
+# motion would win.
+tip_motion_data <- function(motion, preset = NULL) {
   set <- unclass(motion)[intersect(names(tip_motion_parts), names(motion))]
-  if (!is.null(set$enter) && set$enter %in% tip_motion_css_words()) {
+  plain <- is.null(preset) || identical(preset, tip_preset_none())
+  if (!is.null(set$enter) && set$enter %in% tip_motion_css_words() && plain) {
     set$enter <- NULL
   }
   if (!length(set)) {
@@ -76,7 +79,7 @@ tip_motion_data <- function(motion) {
 #'   item, or `"glide"` there.
 #' @param delay The milliseconds a pointer or focus rests on an item before its hint shows: a whole number
 #'   from 0 to 800.
-#'   A preset has a delay of its own.
+#'   It is not applied under a preset, which has a delay of its own.
 #' @returns A `hovercraft_motion` object, to give to [tip_style()] as `motion =`, or as `style =`.
 #' @family tooltips
 #' @examples

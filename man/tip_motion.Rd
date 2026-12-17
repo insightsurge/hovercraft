@@ -27,7 +27,7 @@ item, or \code{"glide"} there.}
 
 \item{delay}{The milliseconds a pointer or focus rests on an item before its hint shows: a whole number
 from 0 to 800.
-A preset has a delay of its own.}
+It is not applied under a preset, which has a delay of its own.}
 }
 \value{
 A \code{hovercraft_motion} object, to give to \code{\link[=tip_style]{tip_style()}} as \verb{motion =}, or as \verb{style =}.

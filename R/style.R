@@ -255,7 +255,8 @@ tip_style_moving <- function(style) {
 #' `motion` is how a tip moves: a word for how it enters (`"fade"`, `"slide"`, `"rise"`, `"scale"`, `"pop"` or
 #' `"none"`), or a [tip_motion()] with its exit, speed, what happens between two items and the delay. `join`
 #' is how a tip
-#' joins its item: `"arrow"` (the default), `"none"`, `"line"`, `"leader"` (an elbow with a dot on the item), `"curve"`
+#' joins its item: `"arrow"` (the default, unless the preset says otherwise), `"none"`, `"line"`,
+#'   `"leader"` (an elbow with a dot on the item), `"curve"`
 #' or `"highlight"` (an outline and a soft tint on the item).
 #' `gap` is the space between the tag and the tip, `max_width` the widest a hint grows, and `pin_width` the widest a
 #' pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
@@ -293,7 +294,8 @@ tip_style_moving <- function(style) {
 #'   (`list(bg = "#1b3a6b")`), a named list of CSS variables, or `NULL` (the default).
 #' @param class Class names for the tip box, `""` to clear an inherited class, or `NULL` (the default) to inherit. See
 #'   the section on the class.
-#' @param join How a tip joins its item: `"arrow"`, `"none"`, `"line"`, `"leader"`, `"curve"` or
+#' @param join How a tip joins its item (an arrow, unless the preset says otherwise): `"arrow"`, `"none"`,
+#'   `"line"`, `"leader"`, `"curve"` or
 #'   `"highlight"`, or `NULL`
 #'   (the default) to inherit. See the section on size and motion.
 #' @param motion How a tip moves: a word for how it enters, or a [tip_motion()], or `NULL` (the default) to inherit. A
@@ -464,8 +466,8 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL) {
   ops <- c(
     if (length(set)) list(list(op = "page", attributes = set)),
     if (!is.null(style$icons)) list(list(op = "icons", icons = style$icons$html)),
-    if (!is.null(tip_motion_data(tip_style_moving(style)))) {
-      list(list(op = "motion", motion = tip_motion_data(tip_style_moving(style))))
+    if (!is.null(tip_motion_data(tip_style_moving(style), style$preset))) {
+      list(list(op = "motion", motion = tip_motion_data(tip_style_moving(style), style$preset)))
     }
   )
   if (!nzchar(css) && !length(ops)) {
@@ -536,8 +538,8 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
   attribs[[tip_attribute("preset")]] <- style$preset
   attribs[[tip_attribute("class")]] <- style$class
   attribs[[tip_attribute("join")]] <- style$join
-  if (!is.null(tip_motion_data(tip_style_moving(style)))) {
-    attribs[[tip_motion_attribute()]] <- tip_json(tip_motion_data(tip_style_moving(style)))
+  if (!is.null(tip_motion_data(tip_style_moving(style), style$preset))) {
+    attribs[[tip_motion_attribute()]] <- tip_json(tip_motion_data(tip_style_moving(style), style$preset))
   }
   if (!is.null(style$icons)) {
     attribs[[tip_icons_attribute()]] <- tip_json(style$icons$html)

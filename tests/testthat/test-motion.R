@@ -70,8 +70,14 @@ describe("tip_style(join =, motion =)", {
   it("writes a join as the engine's attribute, on a tag and on the page", {
     expect_match(tag_html(tip_style(join = "leader")), paste0(join_attribute(), "=\"leader\""), fixed = TRUE)
     page <- tip_style_page(tip_style(join = "curve", motion = tip_motion(across = "glide")))
-    meta <- paste(vapply(page, function(dep) paste(unlist(dep$meta), collapse = ""), ""), collapse = "")
-    expect_true(nzchar(meta))
+    ops <- unlist(
+      lapply(Filter(function(dep) !is.null(dep$meta[["hovercraft-ops"]]), page), function(dep) {
+        jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hovercraft-ops"]])), simplifyVector = FALSE)
+      }),
+      recursive = FALSE
+    )
+    attributes <- Filter(function(op) identical(op$op, "page"), ops)[[1]]$attributes
+    expect_identical(attributes[[join_attribute()]], "curve")
   })
 
   it("writes the delay as the engine's variable", {
@@ -92,6 +98,40 @@ describe("tip_style(join =, motion =)", {
     expect_identical(
       format(tip_style(join = "none", motion = tip_motion(enter = "pop", speed = "slow"))),
       "tip_style(join = \"none\", motion = tip_motion(enter = \"pop\", speed = \"slow\"))"
+    )
+  })
+})
+
+describe("a row's style merged into its table's", {
+  skip_if_not_installed("DT")
+  dark_on_dark <- function() {
+    tip_table(
+      DT::datatable(data.frame(a = 1:2, b = 3:4)),
+      style = tip_theme(mode = "light", base = tip_base(fill = "#0f172a", colour = "#ffffff")),
+      rows = tip_spec("{{ a }}", style = tip_theme(mode = "light", base = tip_base(colour = "#111111"))),
+      cells = list(b = tip_spec("{{ b }}", style = tip_theme(mode = "light", base = tip_base(colour = "#222222"))))
+    )
+  }
+
+  it("has its contrast checked as merged, with one warning for the table", {
+    warnings <- list()
+    withCallingHandlers(dark_on_dark(), hovercraft_contrast = function(w) {
+      warnings[[length(warnings) + 1L]] <<- w
+      invokeRestart("muffleWarning")
+    })
+    expect_length(warnings, 1L)
+    expect_match(conditionMessage(warnings[[1]]), "#0f172a", fixed = TRUE)
+  })
+
+  it("measures a row's theme against the table's preset", {
+    expect_warning(
+      tip_table(
+        DT::datatable(data.frame(a = 1:2)),
+        style = "dense",
+        rows = tip_spec("{{ a }}", style = tip_theme(mode = "light", base = tip_base(colour = "#f0f0f0")))
+      ),
+      "#fbfaf4",
+      class = "hovercraft_contrast"
     )
   })
 })
