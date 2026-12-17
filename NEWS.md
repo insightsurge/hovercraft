@@ -1,6 +1,6 @@
 # hovercraft (development version)
 
-* `tip_on(pulse = TRUE)` and `tip_spec(pulse = TRUE)` draw a soft glow in the accent colour around an item whose tip is worth seeing. Several glows start one after another; a pointer or the keyboard coming to an item shows its tip and stops that glow, and the next time the app opens they start again, with nothing stored. Under reduced motion the glow is still, and under forced colours it is an outline (#199).
+* `tip_on(pulse = TRUE)` and `tip_spec(pulse = TRUE)` draw a soft glow in the accent colour around an item whose tip is worth seeing. Several glows start one after another; a pointer or the keyboard coming to an item shows its tip and stops that glow, and the next time the app opens they start again, with nothing stored. Under reduced motion the glow is still, and under forced colours it is an outline. Its colour is the accent of the tip's theme or preset (#199).
 
 * `tip_style()` gains `join`, how a tip joins its item (`"arrow"`, `"none"`, `"line"`, `"leader"`, `"curve"` or `"highlight"`) (#209).
 

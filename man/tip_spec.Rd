@@ -63,8 +63,8 @@ warns once; \code{pin = FALSE} says the output is only to look at.}
 
 \item{pulse}{\code{TRUE} draws a soft glow around this target's items, as \code{pulse} does in \code{\link[=tip_on]{tip_on()}}; \code{FALSE}
 (the default)
-draws none. A row, a cell or a header glows until a pointer or the keyboard comes to it, and stays quiet if the
-table draws it again in the same visit.}
+draws none. A row, a cell or a header glows until its tip opens, and stays quiet if the table draws it again in the
+same visit. Give \code{\link[=tip_table]{tip_table()}} an \code{id} so that rows or cells with the same words are told apart.}
 
 \item{events}{The Shiny inputs this target's tips send: one or more of \code{"hint"}, \code{"pin"} and \code{"copy"}, or \code{NULL} (the
 default) for none. \code{"pin"} and \code{"copy"} belong to a pinned tip, so asking for either without a \code{pin} stops with an

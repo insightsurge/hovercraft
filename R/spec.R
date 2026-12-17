@@ -50,8 +50,8 @@
 #'   warns once; `pin = FALSE` says the output is only to look at.
 #' @param pulse `TRUE` draws a soft glow around this target's items, as `pulse` does in [tip_on()]; `FALSE`
 #'   (the default)
-#'   draws none. A row, a cell or a header glows until a pointer or the keyboard comes to it, and stays quiet if the
-#'   table draws it again in the same visit.
+#'   draws none. A row, a cell or a header glows until its tip opens, and stays quiet if the table draws it again in the
+#'   same visit. Give [tip_table()] an `id` so that rows or cells with the same words are told apart.
 #' @param events The Shiny inputs this target's tips send: one or more of `"hint"`, `"pin"` and `"copy"`, or `NULL` (the
 #'   default) for none. `"pin"` and `"copy"` belong to a pinned tip, so asking for either without a `pin` stops with an
 #'   error, as in [tip_on()]. Only the tips of `rows` send them for now ("only rows send events for now"), and they need

@@ -14,7 +14,9 @@ pulse_item <- function(id, top, ..., style = NULL) {
 }
 pulse_state <- function(page, id) {
   page$evaluate(sprintf(
-    "document.getElementById('%s').getAttribute(%s)",
+    "document.getElementById('%s').hasAttribute(%s) ? 'seen' : document.getElementById('%s').getAttribute(%s)",
+    id,
+    jsonlite::toJSON(tip_pulse_seen_attribute(), auto_unbox = TRUE),
     id,
     jsonlite::toJSON(tip_pulse_attribute(), auto_unbox = TRUE)
   ))
@@ -50,6 +52,14 @@ describe("pulse = TRUE", {
     page$hover("#a")
     expect_true(page$wait_until("document.getElementById('a').getAnimations().length === 0"))
     expect_identical(pulse_state(page, "a"), "seen")
+    # R's attribute is left as it was written.
+    expect_identical(
+      page$evaluate(sprintf(
+        "document.getElementById('a').getAttribute(%s)",
+        jsonlite::toJSON(tip_pulse_attribute(), auto_unbox = TRUE)
+      )),
+      "true"
+    )
     expect_true(glowing(page, "b"))
   })
 
@@ -94,6 +104,21 @@ describe("the glow's colour and its fallbacks", {
     page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark')")
     expect_identical(ink(), "#c4b5fd")
     page$evaluate("document.documentElement.removeAttribute('data-bs-theme')")
+  })
+
+  it("is the nearest preset's accent, the item's over the page's", {
+    page$evaluate(paste0(
+      "document.getElementById('go').setAttribute(",
+      jsonlite::toJSON(tip_attribute("preset"), auto_unbox = TRUE),
+      ", 'modern')"
+    ))
+    expect_identical(ink(), "#1d4ed8")
+    page$evaluate(paste0(
+      "document.getElementById('go').setAttribute(",
+      jsonlite::toJSON(tip_attribute("preset"), auto_unbox = TRUE),
+      ", 'none')"
+    ))
+    expect_match(ink(), "^#(1c64d6|0d6efd)$")
   })
 
   it("holds a still glow under reduced motion", {
@@ -165,10 +190,17 @@ describe("pulse on the rows of a table", {
     )))
     page$hover(paste(row(1L), "td:nth-child(1)"))
     expect_true(page$wait_until(sprintf(
-      "document.querySelector('%s').getAttribute('%s') === 'seen'",
+      "document.querySelector('%s').hasAttribute('%s')",
       row(1L),
-      tip_pulse_attribute()
+      tip_pulse_seen_attribute()
     )))
+    expect_false(page$evaluate(sprintf(
+      "document.querySelector('%s').hasAttribute('%s')",
+      row(2L),
+      tip_pulse_seen_attribute()
+    )))
+    # The attribute a table writes is never overwritten, so it has nothing to write again.
+    expect_identical(state(1L), "true")
     expect_identical(state(2L), "true")
   })
 })

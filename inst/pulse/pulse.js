@@ -1,7 +1,8 @@
 // hovercraft's own layer for the pulse, on top of the hovercraft tip engine; it never changes the engine. R marks an item
 // with the pulse attribute; the stylesheet draws the glow. This file staggers the glows of items that start together, and
-// stops one item's glow when its tip opens: the engine's hint and pin events say so, whether a pointer, the keyboard or
-// the app opened it. Nothing is stored: a new visit starts every glow again, and an item drawn again in the same visit (a
+// stops one item's glow when its tip opens (the engine's hint and pin events say so, whether a pointer, the keyboard or
+// the app opened it) by writing the seen attribute; the pulse attribute itself is never touched, so a table that writes it
+// again finds nothing changed. Nothing is stored: a new visit starts every glow again, and an item drawn again in the same visit (a
 // table row that pages back in) stays quiet. R gives the names as data in a <meta name="hovercraft-pulse-config">.
 (() => {
   if (window.HovercraftPulse) return;
@@ -33,15 +34,17 @@
     const k = key(el);
     if (k) quiet.add(k);
     else quietEls.add(el);
-    el.setAttribute(names.pulse, 'seen');
+    el.setAttribute(names.seen, '');
     el.style.removeProperty('--hc-pulse-delay');
   };
   const dress = (el) => {
     if (el.getAttribute(names.pulse) !== 'true') return;
+    // Decided again each time an element is given another item (a table reuses its rows).
     if (isQuiet(el)) {
-      el.setAttribute(names.pulse, 'seen');
+      el.setAttribute(names.seen, '');
       return;
     }
+    el.removeAttribute(names.seen);
     // A negative delay starts each glow at once, at its own point of the beat.
     if (!el.style.getPropertyValue('--hc-pulse-delay'))
       el.style.setProperty('--hc-pulse-delay', `${-(started++ % BEATS) * STEP}s`);
@@ -78,7 +81,7 @@
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: [names.pulse],
+        attributeFilter: [names.pulse, names.id, names.template, names.record],
       });
       document.addEventListener(names.events.hint, (event) => {
         if (event.detail?.state === 'shown') opened(event);

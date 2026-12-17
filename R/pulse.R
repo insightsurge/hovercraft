@@ -3,38 +3,36 @@
 
 tip_pulse_attribute <- function() paste0("data-", tip_names()$prefix, "-pulse")
 
+# What the layer writes on an item whose glow has stopped. The pulse attribute itself is R's and the table
+# layer's, and is
+# never overwritten.
+tip_pulse_seen_attribute <- function() paste0(tip_pulse_attribute(), "-seen")
+
 # The accent colour of each preset that has one, light and dark, as the private variables inst/pulse/pulse.css reads
 # (inst/pulse/presets.css, which test-pulse.R holds to this function). The engine writes a preset's accent
 # on the tip's box,
 # not on the item, so the glow reads it from here.
 tip_pulse_css <- function() {
   preset <- tip_attribute("preset")
-  pulse <- tip_pulse_attribute()
   rules <- lapply(tip_preset_names(), function(name) {
     file <- tip_preset_file(name)
-    light <- tolower(file$light$accent)
+    light <- file$light$accent
     if (is.null(light)) {
       return(NULL)
     }
     dark <- tolower(file$dark$accent %||% light)
-    scope <- sprintf("[%s=\"%s\"]", preset, name)
-    sprintf(
-      "%s [%s],\n%s[%s] {\n  --hc-pulse-light: %s;\n  --hc-pulse-dark: %s;\n}\n",
-      scope,
-      pulse,
-      scope,
-      pulse,
-      light,
-      dark
-    )
+    sprintf("[%s=\"%s\"] {\n  --hc-pulse-light: %s;\n  --hc-pulse-dark: %s;\n}\n", preset, name, tolower(light), dark)
   })
-  paste(unlist(rules), collapse = "")
+  # The nearest preset wins by inheritance, and a preset with no accent, or none, gives the default back.
+  clear <- sprintf("[%s] {\n  --hc-pulse-light: initial;\n  --hc-pulse-dark: initial;\n}\n", preset)
+  paste(c(clear, unlist(rules)), collapse = "")
 }
 
 tip_pulse_dependency <- function() {
   contract <- tip_contract()
   config <- list(
     pulse = tip_pulse_attribute(),
+    seen = tip_pulse_seen_attribute(),
     id = tip_attribute("id"),
     template = tip_attribute("template"),
     record = tip_attribute("record"),
