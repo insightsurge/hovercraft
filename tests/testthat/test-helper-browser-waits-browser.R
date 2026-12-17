@@ -102,6 +102,15 @@ describe("the browser helpers' start-up", {
     expect_match(paste(app$report(), collapse = "\n"), paste("Port", port, "was taken"), fixed = TRUE)
   })
 
+  it("takes no address from a Listening line alone: Shiny prints it before it tries the port", {
+    # The moment between Shiny's "Listening on" and its failure on a taken port: the app is not serving there.
+    output <- list(read = function() c("", "Listening on http://127.0.0.1:29407"))
+    proc <- list(is_alive = function() FALSE)
+    expect_null(wait_listening(proc, output))
+    output <- list(read = function() c("Listening on http://127.0.0.1:1", "Serving on http://127.0.0.1:16773"))
+    expect_identical(wait_listening(proc, output), "http://127.0.0.1:16773")
+  })
+
   it("fails a bench page that never connects, with the bench's own output", {
     withr::local_options(hovercraft.browser_wait = 1)
     # A page with no Shiny on it, given as the bench's address: it loads but never connects.

@@ -45,7 +45,7 @@ serve_page <- function(build, policy = csp, env = parent.frame()) {
         stop("The page server found no free port in 5 tries.")
       }
       on.exit(server$stop())
-      message("Listening on http://127.0.0.1:", port)
+      message("Serving on http://127.0.0.1:", port) # read by wait_listening(), once the server is up
       while (TRUE) {
         httpuv::service(100)
       }
