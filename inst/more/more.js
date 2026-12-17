@@ -195,7 +195,11 @@
     const { strip, box } = o;
     const view = box.ownerDocument.defaultView;
     const style = view.getComputedStyle(box);
-    const faded = box.hidden || !box.isConnected || (o.closing && Number.parseFloat(style.opacity) < 0.02);
+    // A tip that is leaving is hidden already while its exit plays: the button goes with it, not before.
+    const faded =
+      (box.hidden && !box.hasAttribute('data-leaving')) ||
+      !box.isConnected ||
+      (o.closing && Number.parseFloat(style.opacity) < 0.02);
     // A table row that the widget gave to another row (its tip id changed) is not the tip this button was made for: the
     // long form it had goes with the old row, and the new one starts short.
     if (faded) return close(o);

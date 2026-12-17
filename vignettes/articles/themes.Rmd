@@ -219,7 +219,8 @@ tip_style("sober", class = c("wide", "audit-tip"))
 
 ## Motion and size
 
-`motion` is how a tip enters (`"fade"`, `"slide"` or `"none"`), `gap` the space between a tag and its tip, `max_width` the
+`motion` is how a tip enters (`"fade"`, `"slide"` or `"none"`). With nothing set a tip fades in and out, unless its
+preset enters another way, and `motion = "none"` turns the fade off. `gap` is the space between a tag and its tip, `max_width` the
 widest a hint grows and `pin_width` the widest a pinned tip grows, in pixels. They are set on the page or on one tag, and
 the nearest value wins, value by value: a tag that sets only `gap` keeps the page's `motion`. A reader's reduced-motion
 setting always wins over a fade or a slide.

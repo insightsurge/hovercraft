@@ -1052,3 +1052,34 @@ describe("the contrast check of a preset's own words on a fill the theme changes
     expect_match(got, "kicker words", all = FALSE)
   })
 })
+
+describe("the looks stack's review findings", {
+  it("takes a radius of 50% in a helper as in a role, and still no percentage for padding", {
+    expect_identical(tip_base(radius = "50%")$radius, "50%")
+    expect_identical(tip_rect(radius = "12.5%")$radius, "12.5%")
+    expect_error(tip_rect(padding = "50%"), class = "hovercraft_error_theme")
+  })
+
+  it("prints a style's icons as a call that makes them again", {
+    style <- tip_style(icons = list(pin = htmltools::tags$span("*", class = "p")))
+    again <- eval(parse(text = format(style)))
+    expect_identical(again$icons$html, style$icons$html)
+  })
+
+  it("merges a row's theme into the table's, value by value", {
+    far <- tip_style(theme = tip_theme(base = tip_base(fill = "#0f172a", colour = "#ffffff")))
+    near <- tip_style(theme = tip_theme(title = tip_font(weight = 700)))
+    got <- tip_style_over(near, far)$theme
+    expect_identical(got$base$fill, c(light = "#0f172a"))
+    expect_identical(got$blocks$title$weight, 700)
+  })
+
+  it("keeps a preset's fill in the mode the theme's fill says nothing about", {
+    theme <- tip_theme(heading = tip_rect(fill = c(dark = "#000000")), title = tip_font(colour = "#1D4ED8"))
+    expect_warning(tip_style("modern", theme = theme), "light mode", class = "hovercraft_contrast")
+  })
+
+  it("copies the focus colour to the More button beside the tip", {
+    expect_true(tip_part_var(NULL, "focus") %in% tip_more_look())
+  })
+})

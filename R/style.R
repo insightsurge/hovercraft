@@ -177,9 +177,16 @@ tip_style_over <- function(near, far) {
   if (is.null(near) || is.null(far)) {
     return(near %||% far)
   }
+  # A theme on each side merges value by value, the nearer winning; each was checked for contrast when it was made.
+  theme <- near$theme %||% far$theme
+  if (!is.null(near$theme) && !is.null(far$theme)) {
+    theme <- withCallingHandlers(far$theme + near$theme, hovercraft_contrast = function(w) {
+      invokeRestart("muffleWarning")
+    })
+  }
   new_tip_style(
     near$preset %||% far$preset,
-    near$theme %||% far$theme,
+    theme,
     near$class %||% far$class,
     near$motion %||% far$motion,
     near$gap %||% far$gap,
@@ -238,7 +245,8 @@ tip_style_over <- function(near, far) {
 #' `r lifecycle::badge("experimental")`
 #' `icons` changes the icons of a tip's own buttons: a named list of icon tags, such as `bsicons::bs_icon()` or
 #' `fontawesome::fa()`, as `tip_marker(icon = )` takes. The names are `pin` (the pin button), `close` (Close, an x with
-#' no icon given) and `more` (More with `tip_more(where = "top")`). A button's name for a screen reader stays its word
+#' no icon given) and `more` (More with `tip_more(where = "top")`, and the "More when pinned" cue of a long form that
+#' opens with the pin). A button's name for a screen reader stays its word
 #' in `labels` (see [use_hovercraft()]) or in `tip_more(label = )`, and the icon is hidden from it. An icon is drawn as
 #' given: never build one from a reader's input. The nearer icon wins one name at a time: a tag
 #' that gives only `pin` keeps the page's `close` and `more`.
@@ -499,6 +507,12 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
   list(attribs = attribs, deps = deps)
 }
 
+# The icons as the code that gives them again: each as htmltools::HTML() of what it draws.
+tip_icons_shown <- function(html) {
+  code <- vapply(html, function(icon) paste0("htmltools::HTML(", encodeString(icon, quote = "\""), ")"), "")
+  paste0(names(html), " = ", code, collapse = ", ")
+}
+
 #' @export
 format.hovercraft_style <- function(x, ...) {
   args <- c(
@@ -509,7 +523,7 @@ format.hovercraft_style <- function(x, ...) {
     if (!is.null(x$gap)) paste0("gap = ", x$gap),
     if (!is.null(x$max_width)) paste0("max_width = ", x$max_width),
     if (!is.null(x$pin_width)) paste0("pin_width = ", x$pin_width),
-    if (!is.null(x$icons)) paste0("icons = list(", paste(names(x$icons$html), collapse = ", "), ")")
+    if (!is.null(x$icons)) paste0("icons = list(", tip_icons_shown(x$icons$html), ")")
   )
   paste0("tip_style(", paste(args, collapse = ", "), ")")
 }

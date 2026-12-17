@@ -101,7 +101,8 @@ preset.
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 \code{icons} changes the icons of a tip's own buttons: a named list of icon tags, such as \code{bsicons::bs_icon()} or
 \code{fontawesome::fa()}, as \code{tip_marker(icon = )} takes. The names are \code{pin} (the pin button), \code{close} (Close, an x with
-no icon given) and \code{more} (More with \code{tip_more(where = "top")}). A button's name for a screen reader stays its word
+no icon given) and \code{more} (More with \code{tip_more(where = "top")}, and the "More when pinned" cue of a long form that
+opens with the pin). A button's name for a screen reader stays its word
 in \code{labels} (see \code{\link[=use_hovercraft]{use_hovercraft()}}) or in \code{tip_more(label = )}, and the icon is hidden from it. An icon is drawn as
 given: never build one from a reader's input. The nearer icon wins one name at a time: a tag
 that gives only \code{pin} keeps the page's \code{close} and \code{more}.
