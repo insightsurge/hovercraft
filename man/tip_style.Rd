@@ -105,7 +105,7 @@ preset or without one.
 A reader's reduced-motion setting always wins over every entrance but \code{"none"}, leaving only a very short fade; the
 hovercraft tip engine does this, and nothing here switches it off.
 
-A preset has a delay of its own, and the hovercraft tip engine does not let \code{tip_motion(delay = )} change it yet.
+A preset has a delay of its own, which \code{tip_motion(delay = )} changes.
 }
 
 \section{Icons}{

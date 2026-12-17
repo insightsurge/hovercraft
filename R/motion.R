@@ -79,7 +79,7 @@ tip_motion_data <- function(motion, preset = NULL) {
 #'   item, or `"glide"` there.
 #' @param delay The milliseconds a pointer or focus rests on an item before its hint shows: a whole number
 #'   from 0 to 800.
-#'   It is not applied under a preset, which has a delay of its own.
+#'   A preset has a delay of its own, which this changes.
 #' @returns A `hovercraft_motion` object, to give to [tip_style()] as `motion =`, or as `style =`.
 #' @family tooltips
 #' @examples

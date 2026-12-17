@@ -270,7 +270,7 @@ tip_style_moving <- function(style) {
 #' A reader's reduced-motion setting always wins over every entrance but `"none"`, leaving only a very short fade; the
 #' hovercraft tip engine does this, and nothing here switches it off.
 #'
-#' A preset has a delay of its own, and the hovercraft tip engine does not let `tip_motion(delay = )` change it yet.
+#' A preset has a delay of its own, which `tip_motion(delay = )` changes.
 #'
 #' @section Icons:
 #' `r lifecycle::badge("experimental")`
