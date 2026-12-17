@@ -400,3 +400,100 @@ describe("a style set as an option", {
     expect_identical(both$problems(), character())
   })
 })
+
+describe("join and tip_motion() in the page", {
+  item <- function(id, top, style = NULL) {
+    place(
+      tip_on(htmltools::tags$button(id = id, id), "Words about this item.", style = style),
+      sprintf("top: %dpx; left: 300px;", top)
+    )
+  }
+  # The page says a leader and a slow rise that glides; each tag changes one part.
+  path <- page_file(
+    use_hovercraft(
+      style = tip_style(
+        "modern",
+        join = "leader",
+        motion = tip_motion(enter = "rise", speed = "slow", across = "glide")
+      )
+    ),
+    item("page", 80L),
+    item("next", 130L),
+    item("lit", 180L, style = tip_style(join = "highlight")),
+    item("plain", 280L, style = tip_style(join = "none", motion = "fade")),
+    item("popped", 380L, style = tip_motion(enter = "pop", speed = "fast")),
+    item("own", 480L, style = tip_style("sober"))
+  )
+  page <- local_page(path, environment())
+  css <- tip_names()$css
+  drawn <- function() {
+    jsonlite::fromJSON(page$evaluate(sprintf(
+      "JSON.stringify([!!document.querySelector('.%1$s-join'), !!document.querySelector('.%1$s-joined')])",
+      css
+    )))
+  }
+
+  it("joins and moves the tip as the page says, over its preset", {
+    expect_true(wait_for_engine(page))
+    watch_animations(page)
+    got <- open_tip(page, "page")
+    expect_true(page$wait_until(sprintf("!!document.querySelector('.%s-join')", css)))
+    # A rise travels 10 px, more than the 4 px of a slide.
+    expect_match(paste(got$animations, collapse = " "), "translateY(-10px)", fixed = TRUE)
+    # Across to the next item with a tip open, the tip glides from where the last one was.
+    page$evaluate("window.__animations = []; window.__durations = []; 0")
+    page$hover("#next")
+    expect_true(page$wait_until(
+      "window.__animations.some((a) => /translate\\(|translateX|translateY\\(-?[0-9]{3}/.test(a))"
+    ))
+  })
+
+  it("takes a tag's join and motion, part by part, over the page's", {
+    open_tip(page, "lit")
+    expect_true(page$wait_until(sprintf("!!document.querySelector('#lit.%s-joined')", css)))
+    plain <- open_tip(page, "plain")
+    expect_no_match(paste(plain$animations, collapse = " "), "translate|scale")
+    expect_identical(drawn(), c(FALSE, FALSE))
+    popped <- open_tip(page, "popped")
+    expect_match(paste(popped$animations, collapse = " "), "scale(", fixed = TRUE)
+    slow <- max(open_tip(page, "page")$durations)
+    expect_lt(max(popped$durations), slow)
+  })
+
+  it("lets a nearer preset's look win over a setting farther out", {
+    own <- open_tip(page, "own")
+    expect_no_match(paste(own$animations, collapse = " "), "scale(", fixed = TRUE)
+  })
+
+  it("has no console error", {
+    expect_identical(page$problems(), character())
+  })
+})
+
+describe("tip_motion(delay =)", {
+  path <- page_file(
+    use_hovercraft(),
+    place(
+      tip_on(htmltools::tags$button(id = "late", "Late"), "Words.", style = tip_motion(delay = 800)),
+      "top: 80px; left: 300px;"
+    )
+  )
+  page <- local_page(path, environment())
+
+  it("rests the pointer that long before the hint shows", {
+    expect_true(wait_for_engine(page))
+    page$evaluate(sprintf(
+      paste0(
+        "window.__at = null; const tag = document.getElementById('late');",
+        " tag.addEventListener('pointerover', () => { window.__at ??= performance.now(); });",
+        " new MutationObserver(() => { const t = document.querySelector('.%s:not([hidden])');",
+        " if (t && !window.__shown) window.__shown = performance.now() - window.__at; })",
+        ".observe(document.body, { subtree: true, childList: true, attributes: true }); 0"
+      ),
+      tip_names()$css
+    ))
+    page$hover("#late")
+    expect_true(page$wait_until("window.__shown > 0"))
+    expect_gte(as.numeric(page$evaluate("window.__shown")), 750)
+  })
+})

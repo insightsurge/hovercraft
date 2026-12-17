@@ -1,5 +1,9 @@
 # hovercraft (development version)
 
+* `tip_style()` gains `join`, how a tip joins its item (`"arrow"`, `"none"`, `"line"`, `"leader"`, `"curve"` or `"highlight"`) (#209).
+
+* `tip_motion()` says how a tip enters and leaves, how fast, whether it jumps or glides between items, and the delay before a hint. Give it to `tip_style(motion =)` or as `style =`; `motion =` also takes `"rise"`, `"scale"` and `"pop"` (#209).
+
 * `tip_style()` gains `icons`, a named list of icon tags for the pin button (`pin`), Close (`close`) and More in the corner (`more`). They go wherever a style goes, the nearer icon winning one button at a time, and each button keeps its name for a screen reader (#312).
 
 * The pin button in a hint is now the hovercraft tip engine's own, in the tip's corner beside its other buttons, so a theme's `buttons` block styles it and a pinned tip keeps its words where the hint had them. It is named "Pin" (it was "Pin this tip"); `labels = c(pin = )` still renames it. Page CSS aimed at `.hovercraft-pin-strip`, `.hovercraft-pin-strip-button` or `.hovercraft-pin-strip-pin` no longer matches: use `.hc-tip-handle`, or `tip_theme(buttons = tip_rect())`. A pinned tip's blocks now sit in `.hc-tip-scroll`, so a rule on `.hc-tip-head` or on `.hc-tip > .hc-tip-title` needs `.hc-tip-heading` or `.hc-tip-scroll >` (#301).

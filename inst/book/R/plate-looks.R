@@ -44,13 +44,43 @@ looks_figure_code <- function() {
     ),
     "takes the page's look."
   )
+  parts <- code_sentence(
+    "A",
+    code_call(
+      "tip_on",
+      code_word("joined word"),
+      code_str("A **leader** joins this tip to its word."),
+      style = code_call("tip_style", join = code_str("leader")),
+      id = code_str("look_join"),
+      events = code_str("hint")
+    ),
+    "and a",
+    code_call(
+      "tip_on",
+      code_word("moving word"),
+      code_str("This tip **rises** in slowly."),
+      style = code_call(
+        "tip_motion",
+        enter = code_str("rise"),
+        exit = code_str("fade"),
+        speed = code_str("slow"),
+        across = code_str("glide"),
+        delay = "300"
+      ),
+      id = code_str("look_motion"),
+      events = code_str("hint")
+    ),
+    "change one part."
+  )
   paste(
     c(
       "# One word in each look: style = on a tag beats the page's look",
       "looks <- tip_presets()",
       strip,
       "# A word with no look of its own takes the page's",
-      page
+      page,
+      "# join = and tip_motion() change one part of a look",
+      parts
     ),
     collapse = "\n"
   )
@@ -98,7 +128,11 @@ plate_looks_ui <- function(query) {
       htmltools::tags$code("use_hovercraft(style =)"),
       "takes a preset's name, or a",
       htmltools::tags$code("tip_style()"),
-      "that also says how a tip enters. A tag can take a look of its own with",
+      "that also says how a tip joins its item",
+      htmltools::tags$code("(join =)"),
+      "and how it moves",
+      htmltools::tags$code("(motion = tip_motion())"),
+      ". A tag can take a look of its own with",
       htmltools::tags$code("tip_on(style =)"),
       "which beats the page's. To give every page of an app one look with no call in its UI, set",
       htmltools::tags$code("options(hovercraft.style = )"),

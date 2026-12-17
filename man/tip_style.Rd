@@ -9,6 +9,7 @@ tip_style(
   ...,
   theme = NULL,
   class = NULL,
+  join = NULL,
   motion = NULL,
   gap = NULL,
   max_width = NULL,
@@ -28,8 +29,12 @@ inherit. A string with \code{:} or \verb{;} is not a preset: \code{style} is not
 \item{class}{Class names for the tip box, \code{""} to clear an inherited class, or \code{NULL} (the default) to inherit. See
 the section on the class.}
 
-\item{motion}{How a tip enters: \code{"fade"}, \code{"slide"} or \code{"none"}, or \code{NULL} (the default) to inherit. A page that sets
-no motion fades its tips in and out, unless its preset enters another way. See the section on size and motion.}
+\item{join}{How a tip joins its item: \code{"arrow"}, \code{"none"}, \code{"line"}, \code{"leader"}, \code{"curve"} or
+\code{"highlight"}, or \code{NULL}
+(the default) to inherit. See the section on size and motion.}
+
+\item{motion}{How a tip moves: a word for how it enters, or a \code{\link[=tip_motion]{tip_motion()}}, or \code{NULL} (the default) to inherit. A
+page that sets no motion fades its tips in and out, unless its preset enters another way.}
 
 \item{gap}{The space between the tag and the tip, in pixels: a whole number from 0 to 24, or \code{NULL} (the default) to
 inherit.}
@@ -81,19 +86,23 @@ with a line in its console. The nearest class wins as a whole and the classes ar
 
 \section{Size and motion}{
 
-\code{motion} is how a tip enters: \code{"fade"}, \code{"slide"} (it moves four pixels from its side while it fades) or \code{"none"}.
+\code{motion} is how a tip moves: a word for how it enters (\code{"fade"}, \code{"slide"}, \code{"rise"}, \code{"scale"}, \code{"pop"} or
+\code{"none"}), or a \code{\link[=tip_motion]{tip_motion()}} with its exit, speed, what happens between two items and the delay. \code{join}
+is how a tip
+joins its item: \code{"arrow"} (the default), \code{"none"}, \code{"line"}, \code{"leader"} (an elbow with a dot on the item), \code{"curve"}
+or \code{"highlight"} (an outline and a soft tint on the item).
 \code{gap} is the space between the tag and the tip, \code{max_width} the widest a hint grows, and \code{pin_width} the widest a
 pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
 engine's page contract, so a value outside one stops with an error that names it. A tip is also kept inside the
 window.
 
 They are written the way a theme is, on the page or on one tag, and a value set nearer the tip wins, one value at a
-time: a tag that sets only \code{gap} keeps the page's \code{motion}. They apply with a preset or without one.
-A reader's reduced-motion setting always wins over \code{"fade"} and \code{"slide"}, leaving only a very short fade; the
+time: a tag that sets only \code{gap} keeps the page's \code{motion}, and \code{motion} merges part by part. They apply with a
+preset or without one.
+A reader's reduced-motion setting always wins over every entrance but \code{"none"}, leaving only a very short fade; the
 hovercraft tip engine does this, and nothing here switches it off.
 
-There is no \code{delay} argument: the hovercraft tip engine reads the delay before a hint shows only from the file of a
-preset.
+A preset has a delay of its own, and the hovercraft tip engine does not let \code{tip_motion(delay = )} change it yet.
 }
 
 \section{Icons}{
@@ -136,6 +145,7 @@ Other tooltips:
 \code{\link[=tip_define]{tip_define()}},
 \code{\link[=tip_marker]{tip_marker()}},
 \code{\link[=tip_more]{tip_more()}},
+\code{\link[=tip_motion]{tip_motion()}},
 \code{\link[=tip_on]{tip_on()}},
 \code{\link[=tip_output]{tip_output()}},
 \code{\link[=tip_presets]{tip_presets()}},

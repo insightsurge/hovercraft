@@ -104,7 +104,7 @@ tip_strip_tip <- function(tag) {
     ""
   )
   had_more <- any(names(tag$attribs) %in% more_attrs[c("held", "held-template")])
-  replaced <- c("preset", "class", "placement", "more", "more_template", "more_on", "id", "pin")
+  replaced <- c("preset", "class", "join", "placement", "more", "more_template", "more_on", "id", "pin")
   own <- c(
     attrs,
     vapply(replaced, tip_attribute, ""),
@@ -112,6 +112,7 @@ tip_strip_tip <- function(tag) {
     tip_shiny_attribute(),
     tip_labels_attribute(),
     tip_icons_attribute(),
+    tip_motion_attribute(),
     more_attrs
   )
   keys <- tip_key_tokens(htmltools::tagGetAttribute(tag, "aria-keyshortcuts"))
