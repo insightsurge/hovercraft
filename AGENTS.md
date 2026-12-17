@@ -1,8 +1,8 @@
 # Working on this package
 
-hovercraft puts a tip on any HTML tag in a Shiny app or a static Quarto page: plain text, or a named template filled in from
-one record, such as a table row. R builds the tags and writes data attributes; a small JavaScript engine, vendored
-under `inst/engine/`, does the showing. The package is young, and its files may still move.
+hovercraft puts a tip on any HTML tag in a Shiny app or a static Quarto page: plain text, or a named template filled
+in from one record, such as a table row. R builds the tags and writes data attributes; a small JavaScript engine,
+vendored under `inst/engine/`, does the showing. The package is young, and its files may still move.
 
 Rules for everyone who works here, person or AI. Claude loads the matching rule file in `.claude/rules/` by itself; any
 other AI reads the file for its area in full before starting, and before creating a file in `R/`, `tests/`, `inst/`
@@ -15,6 +15,7 @@ or `.github/`.
 | Help pages, README, NEWS, articles | `.claude/rules/docs.md` |
 | `DESCRIPTION`, the gate, releases | `.claude/rules/checks.md` |
 | `inst/`, the vendored engine | `.claude/rules/js-css.md` |
+| Public arguments, presets, compatibility | `.claude/rules/api-design.md` |
 | Issues, branches and pull requests | `.claude/rules/git.md` |
 
 How to contribute is in `.github/CONTRIBUTING.md`; launchR's checks: <https://launch-r.web.app/SKILL.md>.
