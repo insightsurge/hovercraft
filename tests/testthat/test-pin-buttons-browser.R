@@ -18,7 +18,7 @@ describe("the buttons in a tip's corner", {
     )
   }
   file <- page_file(
-    htmltools::tags$style(".hovercraft-more-slot { --hovercraft-more-bg: rgb(0, 128, 0); }"),
+    htmltools::tags$style(".hovercraft-more-strip-button { --hovercraft-more-bg: rgb(0, 128, 0); }"),
     item("a", "Plain pin", top = 60L, left = 40L),
     item("b", "No pin", top = 60L, left = 500L, pin = FALSE),
     item("c", "Disabled", `aria-disabled` = "true", top = 160L, left = 40L),
@@ -39,6 +39,13 @@ describe("the buttons in a tip's corner", {
       left = 500L,
       more = tip_more("Long words.", where = "top"),
       style = tip_style(theme = tip_theme(more = tip_rect(colour = c("#1d4ed8", dark = "#93c5fd"))))
+    ),
+    item(
+      "i",
+      "Typed",
+      top = 560L,
+      left = 40L,
+      more = tip_more(htmltools::HTML('<input id="typed" type="text" aria-label="Note">'))
     )
   )
   page <- local_page(file, environment())
@@ -48,7 +55,8 @@ describe("the buttons in a tip's corner", {
   handle <- sprintf("%s .%s-handle", hint, css)
   slot_more <- ".hovercraft-more-slot"
   rest <- function() {
-    page$press("Escape", wait = 0)
+    # Through the engine's door: Escape in a field of a pinned tip is the field's first.
+    page$evaluate(sprintf("window.%s.close(); 0", tip_names()$global))
     # Closing a pinned tip returns the focus to its item, so it is taken off after the pin has gone.
     expect_true(page$wait_unpinned())
     page$evaluate("document.activeElement?.blur()")
@@ -225,13 +233,64 @@ describe("the buttons in a tip's corner", {
     }
   }
 
-  it("still paints More from --hovercraft-more-bg", {
+  it("still paints More at the bottom from --hovercraft-more-bg", {
+    rest()
+    page$hover("#d")
+    button <- ".hovercraft-more-strip-hint:not([hidden]) .hovercraft-more-strip-button"
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", button)))
+    expect_identical(
+      page$evaluate(sprintf("getComputedStyle(document.querySelector('%s')).backgroundColor", button)),
+      "rgb(0, 128, 0)"
+    )
+  })
+
+  it("changes the fill of the top More under the pointer", {
     rest()
     page$hover("#e")
     expect_true(page$wait_until(sprintf("document.querySelector('%s %s') !== null", hint, slot_more)))
+    fill <- function() {
+      page$settle()
+      page$evaluate(sprintf("getComputedStyle(document.querySelector('%s %s')).backgroundColor", hint, slot_more))
+    }
+    resting <- fill()
+    at <- page$centre(paste(hint, slot_more))
+    page$mouse(at[[1]], at[[2]])
+    expect_false(identical(fill(), resting))
+  })
+
+  it("goes by Tab through a field of the long form before it reaches More at the bottom", {
+    rest()
+    page$evaluate("document.getElementById('i').focus()")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint)))
+    page$press("p", wait = 0)
+    expect_true(page$wait_pinned())
+    page$press("m", wait = 0)
+    expect_true(page$wait_until(sprintf("document.querySelector('%s #typed') !== null", pin)))
+    page$evaluate(sprintf("document.querySelector('%s .%s-close').focus(); 0", pin, css))
+    at <- "document.activeElement.id || document.activeElement.className.split(' ')[0]"
+    step <- function(shift = FALSE) {
+      page$evaluate("window.hcFrom = document.activeElement; 0")
+      page$press("Tab", shift = shift, until = "document.activeElement !== window.hcFrom")
+      page$settle()
+      page$evaluate(at)
+    }
+    expect_identical(c(step(), step()), c("typed", "hovercraft-more-strip-button"))
+    expect_identical(step(shift = TRUE), "typed")
+  })
+
+  it("shows the hint and its pin button at once when the reader asks for reduced motion", {
+    rest()
+    page$emulate("prefers-reduced-motion", "reduce")
+    withr::defer(page$emulate("prefers-reduced-motion", "no-preference"))
+    page$hover("#a")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", handle)))
     expect_identical(
-      page$evaluate(sprintf("getComputedStyle(document.querySelector('%s %s')).backgroundColor", hint, slot_more)),
-      "rgb(0, 128, 0)"
+      page$evaluate(sprintf(
+        "(() => { const h = document.querySelector('%s'); return [getComputedStyle(h).opacity, getComputedStyle(h.closest('.%s')).opacity, h.getAnimations().length].join(' '); })()",
+        handle,
+        css
+      )),
+      "1 1 0"
     )
     expect_identical(page$problems(), character())
   })

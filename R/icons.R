@@ -47,6 +47,10 @@ tip_check_icons <- function(icons, arg = "icons", call = rlang::caller_env()) {
     abort("The {.val {wrong[[1]]}} icon is {.obj_type_friendly {icons[[wrong[[1]]]]}}, not a tag.")
   }
   rendered <- lapply(icons, htmltools::renderTags)
+  blank <- given[!nzchar(trimws(vapply(rendered, function(one) as.character(one$html), "")))]
+  if (length(blank)) {
+    abort("The {.val {blank[[1]]}} icon draws nothing, which would leave the button blank.")
+  }
   list(
     html = lapply(rendered, function(one) as.character(one$html)),
     dependencies = unlist(lapply(unname(rendered), function(one) one$dependencies), recursive = FALSE)

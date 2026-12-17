@@ -422,3 +422,42 @@ describe("the kicker and meta blocks", {
     expect_true(all(c("--hovercraft-tip-kicker-case", "--hovercraft-tip-kicker-weight") %in% names(vars)))
   })
 })
+
+describe("the kicker and meta in a filled heading", {
+  themed <- function(...) {
+    testthat::capture_warnings(tip_theme(
+      mode = "light",
+      base = tip_base(fill = "#ffffff", colour = "#0f172a", muted = "#475569"),
+      ...
+    ))
+  }
+
+  it("are measured there with the muted colour, though the theme names neither", {
+    got <- themed(heading = tip_rect(fill = "#0f766e"), kicker = tip_font(case = "upper"))
+    # The heading's own words, which the theme leaves to the tip's, are measured too; then the two quiet lines.
+    expect_length(got, 3L)
+    expect_match(
+      paste(got, collapse = " "),
+      "kicker words `#475569` on the heading fill `#0f766e` have contrast 1.38:1"
+    )
+    expect_match(paste(got, collapse = " "), "meta words `#475569` on the heading fill")
+  })
+
+  it("take the heading's words first, as the hovercraft tip engine draws them", {
+    expect_length(themed(heading = tip_rect(fill = "#0f766e", colour = "#ffffff")), 0L)
+  })
+})
+
+describe("theme data with a part that is not a named list", {
+  it("is refused, not dropped", {
+    for (data in list(
+      list(base = 1),
+      list(code = list(font = 1)),
+      list(title = list("bold")),
+      list(variables = list("8px")),
+      list(variables = "8px")
+    )) {
+      expect_error(tip_theme_from_data(data), class = "hovercraft_error_theme")
+    }
+  })
+})

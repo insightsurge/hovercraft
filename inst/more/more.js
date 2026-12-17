@@ -210,6 +210,11 @@
       setState(o.item, false);
       return close(o, true);
     }
+    // A hidden strip (`where = "top"`, `on = "click"`) has nothing to draw.
+    if (strip.hidden) {
+      o.frame = view.requestAnimationFrame(() => place(o));
+      return;
+    }
     // A button in a panel under a table row is in the flow, after the box: it has nowhere to be placed, but it has the
     // box's colours, which the page's own would not give it on a themed or dark panel.
     dress(o, style);
@@ -365,7 +370,7 @@
       });
     }
     // A tip in the top layer (a modal) needs the button there as well, or the tip would cover it.
-    if (!inPanel && box.hasAttribute('popover') && typeof strip.showPopover === 'function')
+    if (!inPanel && !strip.hidden && box.hasAttribute('popover') && typeof strip.showPopover === 'function')
       strip.setAttribute('popover', 'manual');
     if (inPanel) box.after(strip);
     else box.parentNode.append(strip);
@@ -440,7 +445,8 @@
       if (detail?.state === 'pinned') {
         close(slots.hint, true);
         start(item, pinBox(item.ownerDocument), 'pin');
-      } else if (detail?.state === 'closed') {
+      } else if (detail?.state === 'closed' && detail.reason !== 'redraw') {
+        // A redraw (the pin's slots changed) says closed and fills the same pin again.
         // The pinned tip is gone: the next one starts short.
         close(pins.get(item), true);
         if (!item.getAttribute(A().open)) setState(item, false);
@@ -503,34 +509,33 @@
     toggle(item);
   };
 
-  // In a pinned tip the button is the last tab stop: Tab from the tip's last button or link goes to it, and Shift+Tab from
-  // it goes back. The engine keeps Tab inside the pinned tip, so it is asked first.
-  // The controls the engine's own Tab order goes through: its buttons and links, that is, and not one that is not drawn (a
-  // control inside a hidden part, such as the Retry button of tip_output() while there is no error, has no layout box and
-  // no reader reaches it).
-  const stops = (box) =>
-    [...box.querySelectorAll('button, a[href]')].filter(
-      (n) => !n.hidden && !n.disabled && n.getClientRects().length > 0,
-    );
+  // In a pinned tip the button is the last tab stop: Tab past the tip's last stop goes to it, and Shift+Tab from it goes
+  // back. The engine orders the stops (buttons, links and form fields) and, past the last one, leaves the tip; so it moves
+  // first, and a reader it took out of the tip is brought to the button.
+  const STOPS =
+    'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable="false"])';
+  // The last stop a reader can reach, for the way back: a part that is not drawn, and the scrolling frame, are none.
+  const lastStop = (box) =>
+    [...box.querySelectorAll(STOPS)]
+      .filter((n) => !n.matches(`:disabled, .${names.css}-scroll`) && n.checkVisibility({ visibilityProperty: true }))
+      .at(-1);
   const onTab = (event) => {
     if (event.key !== 'Tab' || event.defaultPrevented || event.isComposing) return;
-    const active = event.target?.ownerDocument?.activeElement;
+    const doc = event.target?.ownerDocument;
+    const active = doc?.activeElement;
     const o = [...pins.values()].find((q) => q.box.contains(active) || active === q.button);
     // A tip opened by a click has no button to go to.
     if (!o || o.strip.hidden) return;
     if (!event.shiftKey && o.box.contains(active)) {
-      const list = stops(o.box);
-      if (list.length && list[list.length - 1] === active) {
-        event.preventDefault();
-        event.stopPropagation();
-        o.button.focus();
-      }
+      setTimeout(() => {
+        if (current(o) && doc.activeElement !== active && !o.box.contains(doc.activeElement)) o.button.focus();
+      }, 0);
     } else if (event.shiftKey && active === o.button) {
-      const list = stops(o.box);
-      if (list.length) {
+      const last = lastStop(o.box);
+      if (last) {
         event.preventDefault();
         event.stopPropagation();
-        list[list.length - 1].focus();
+        last.focus();
       }
     }
   };

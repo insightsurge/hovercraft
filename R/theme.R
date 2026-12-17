@@ -178,8 +178,10 @@ new_tip_theme <- function(
 #' `hovercraft_contrast`; the colours are kept. `tip_base(fill = , colour = )` are measured as `bg` and `text` are.
 #' With the helpers, the `muted`, `link` and `accent` colours are measured on the tip's fill, and a block that sets its
 #' words or its fill is measured too: its words on the fill behind them (its own fill, the heading's fill behind the
-#' title, else the tip's). Words a block leaves out are `accent` for `more` and `buttons`, the heading's words for the
-#' title, and else the tip's words.
+#' kicker, title and meta, else the tip's). Words a block leaves out are `muted` for `kicker`, `meta`, `label` and
+#' `foot`, `accent` for `more` and `buttons`, the heading's words for the title, and else the tip's words. In a filled
+#' heading, the kicker and meta take the heading's words before `muted`; their `muted` words are measured there even
+#' when the theme does not name them.
 #'
 #' A role you leave out is taken to be what Bootstrap's default theme gives, a shade of the page: Bootstrap's tertiary
 #' background with the page's text colour (a `#f8f8f8` fill with `#1d1f21` words in light mode, `#292d34` with
@@ -445,7 +447,10 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
   # are measured on the band, as the hovercraft tip engine's preset check does: their words, the accent, or the tip's.
   heading <- theme$blocks$heading
   on_band <- isTRUE(heading$bleed) && !is.null(colour(heading, "fill"))
-  blocks <- union(names(theme$blocks), if (on_band) "buttons")
+  # A kicker or meta in a filled heading is drawn in its own words, else the heading's, else `muted`, so it is measured
+  # there whether or not the theme names it. One that takes the heading's words is measured as the heading is.
+  quiet <- if (!is.null(colour(heading, "fill"))) c("kicker", "meta")
+  blocks <- union(names(theme$blocks), c(quiet, if (on_band) "buttons"))
   for (block in blocks) {
     x <- theme$blocks[[block]]
     info <- tip_parts$blocks[[block]]
@@ -458,7 +463,12 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
     back <- colour(x, "fill")
     # A block that sets neither its words nor its fill is drawn in colours measured elsewhere: a shared colour on the
     # tip's fill, or the words of the block it sits in.
-    if (is.null(ink) && is.null(back) && !banded) {
+    if (block %in% quiet) {
+      ink <- ink %||% if (is.null(said_words(heading))) colour(theme$base, info$words)
+      if (is.null(ink)) {
+        next
+      }
+    } else if (is.null(ink) && is.null(back) && !banded) {
       next
     }
     if (banded) {
@@ -679,6 +689,7 @@ tip_as_theme <- function(x, call = rlang::caller_env()) {
 
 # CSS variables set as given, for both modes.
 tip_theme_tokens <- function(x, call) {
+  tip_check_named_part(x, "variables", call)
   bad <- names(x)[!grepl("^--[A-Za-z][A-Za-z0-9_-]*$", names(x))]
   if (length(bad)) {
     tip_theme_abort("{.val {bad}} {?is/are} not a CSS variable name.", call = call)

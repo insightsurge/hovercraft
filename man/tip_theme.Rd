@@ -103,8 +103,10 @@ give one) is measured, and a ratio below 4.5:1, the usual level for text, gives 
 \code{hovercraft_contrast}; the colours are kept. \code{tip_base(fill = , colour = )} are measured as \code{bg} and \code{text} are.
 With the helpers, the \code{muted}, \code{link} and \code{accent} colours are measured on the tip's fill, and a block that sets its
 words or its fill is measured too: its words on the fill behind them (its own fill, the heading's fill behind the
-title, else the tip's). Words a block leaves out are \code{accent} for \code{more} and \code{buttons}, the heading's words for the
-title, and else the tip's words.
+kicker, title and meta, else the tip's). Words a block leaves out are \code{muted} for \code{kicker}, \code{meta}, \code{label} and
+\code{foot}, \code{accent} for \code{more} and \code{buttons}, the heading's words for the title, and else the tip's words. In a filled
+heading, the kicker and meta take the heading's words before \code{muted}; their \code{muted} words are measured there even
+when the theme does not name them.
 
 A role you leave out is taken to be what Bootstrap's default theme gives, a shade of the page: Bootstrap's tertiary
 background with the page's text colour (a \verb{#f8f8f8} fill with \verb{#1d1f21} words in light mode, \verb{#292d34} with

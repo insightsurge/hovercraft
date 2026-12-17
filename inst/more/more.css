@@ -29,7 +29,7 @@
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
-  block-size: 24px;
+  min-block-size: 24px;
   margin: 0;
   padding: 0 var(--hovercraft-tip-more-pad, 8px);
   font: inherit;
@@ -79,9 +79,19 @@
     color: CanvasText;
     background: Canvas;
   }
+  .hovercraft-more-strip-button:hover,
+  .hovercraft-more-strip-button:focus-visible {
+    color: HighlightText;
+    background: Highlight;
+  }
   .hovercraft-more-strip-link .hovercraft-more-strip-button {
     border-color: Canvas;
     color: LinkText;
+  }
+  .hovercraft-more-strip-link .hovercraft-more-strip-button:hover,
+  .hovercraft-more-strip-link .hovercraft-more-strip-button:focus-visible {
+    color: LinkText;
+    background: Canvas;
   }
 }
 /* With `tip_more(on = "click")` the strip is there and hidden: a click on the item is the control. */
@@ -91,11 +101,9 @@
 /* `tip_more(where = "top")`: More is one of the corner buttons the engine draws, so it takes the theme's `buttons`
    block, and the `more` block over it. */
 .hc-tip .hc-tip-button.hovercraft-more-slot {
+  --hc-more-slot-bg: var(--hovercraft-tip-more-bg, var(--hovercraft-tip-buttons-bg, transparent));
   color: var(--hovercraft-tip-more-ink, var(--hovercraft-tip-buttons-ink, var(--hovercraft-tip-accent, currentcolor)));
-  background-color: var(
-    --hovercraft-tip-more-bg,
-    var(--hovercraft-more-bg, var(--hovercraft-tip-buttons-bg, transparent))
-  );
+  background-color: var(--hc-more-slot-bg);
   border-radius: var(
     --hovercraft-tip-more-radius,
     var(--hovercraft-tip-buttons-radius, var(--hc-tip-button-radius, var(--hovercraft-radius-s, 6px)))
@@ -104,11 +112,18 @@
 .hc-tip .hc-tip-button.hovercraft-more-slot:not(:hover, :focus-visible) {
   border-color: var(--hovercraft-tip-more-line, var(--hovercraft-tip-buttons-line, transparent));
 }
+.hc-tip .hc-tip-button.hovercraft-more-slot:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, currentcolor 14%, var(--hc-more-slot-bg));
+}
 @media (forced-colors: active) {
   .hc-tip .hc-tip-button.hovercraft-more-slot {
     color: ButtonText;
     background-color: Canvas;
     border-color: ButtonText;
+  }
+  .hc-tip .hc-tip-button.hovercraft-more-slot:is(:hover, :focus-visible) {
+    color: HighlightText;
+    background-color: Highlight;
   }
 }
 /* Room under the last line for the button. */

@@ -52,3 +52,27 @@ describe("icons =", {
     })
   })
 })
+
+describe("icons = beside other arguments", {
+  star <- htmltools::tags$span("*")
+  button <- function() htmltools::tags$button("Run", id = "run")
+
+  it("goes on the wrapper of a disabled control too", {
+    tag <- tip_on(button(), "Runs", when_disabled = "Not yet", icons = list(pin = star))
+    expect_match(
+      as.character(tag),
+      "data-hovercraft-icons=[^>]*data-hovercraft-when-disabled"
+    )
+  })
+
+  it("is taken off by an empty text", {
+    tag <- tip_on(tip_on(button(), "Runs", icons = list(pin = star)), "")
+    expect_null(htmltools::tagGetAttribute(tag, tip_icons_attribute()))
+  })
+
+  it("refuses an icon that renders as nothing", {
+    for (empty in list(htmltools::HTML(""), htmltools::tagList(), htmltools::HTML("  "))) {
+      expect_error(use_hovercraft(icons = list(pin = empty)), class = "hovercraft_error_icons")
+    }
+  })
+})

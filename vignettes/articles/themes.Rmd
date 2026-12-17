@@ -78,7 +78,9 @@ that part: `tip_base()` for the whole tip and the colours its parts share, `tip_
 |---|---|---|
 | `base` | the whole tip, and the colours its blocks share | `tip_base()` |
 | `heading` | the title lines (a band, with `bleed = TRUE`) | `tip_rect()` |
+| `kicker` | the small line above the title | `tip_font()` |
 | `title` | the title line | `tip_font()` |
+| `meta` | the small line under the title | `tip_font()` |
 | `text` | the words of the body | `tip_font()` |
 | `badge` | a status badge | `tip_rect()` |
 | `label`, `value` | a field's name and its value | `tip_font()` |
@@ -89,7 +91,7 @@ that part: `tip_base()` for the whole tip and the colours its parts share, `tip_
 | `buttons` | the pin, Close and page buttons | `tip_rect()` |
 
 `tip_base()` takes `fill`, `colour`, `border`, `family`, `size`, `radius`, `shadow` and `space`, and four colours the
-blocks share: `muted` (a field's label and the foot), `link`, `accent` (More and the buttons) and `focus` (the ring
+blocks share: `muted` (the kicker, the meta line, a field's label and the foot), `link`, `accent` (More and the buttons) and `focus` (the ring
 around what has the keyboard). `tip_font()` takes `family`, `size`, `weight`, `colour`, `style`, `case`, `tracking` and
 `lineheight`. `tip_rect()` takes `fill`, `colour`, `border`, `radius`, `padding`, `bleed` (for the heading only: its fill
 runs to the tip's edges, as a band) and `font`, a `tip_font()` for the words in the box. `color` is the same argument as
@@ -311,8 +313,10 @@ its code background included, and the theme is measured against that.
 
 With the helpers, `tip_base(fill = , colour = )` are measured as `bg` and `text` are. The shared colours `muted`, `link` and
 `accent` are measured on the tip's fill. A block that sets its words or its fill is measured on the fill behind it: its own
-fill, the heading's fill for the title, else the tip's. Words a block leaves out are the base's `accent` for `more` and
-`buttons`, the heading's words for the title, and else the tip's words.
+fill, the heading's fill for the kicker, title and meta, else the tip's. Words a block leaves out are the base's `muted`
+for `kicker`, `meta`, `label` and `foot`, `accent` for `more` and `buttons`, the heading's words for the title, and else
+the tip's words. In a filled heading, the kicker and meta take the heading's words before `muted`; their `muted` words are
+measured there even when the theme does not name them.
 
 ```{r}
 tip_theme(light = list(bg = "#ffffff", text = "#dddddd")) |>

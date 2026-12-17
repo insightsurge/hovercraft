@@ -10,7 +10,7 @@
 * `tip_base()`, `tip_font()` and `tip_rect()` style each part of a tip, and `tip_theme()` gains `base`, `heading`, `title`, `text`, `badge`, `label`, `value`, `code`, `output`, `foot`, `more` and `buttons` to take them. A colour may be a light and dark pair, and a block's contrast is checked when the theme is made (#302).
 
 * `+` adds two themes: the right side wins value by value, and a value it sets as a role or as a helper replaces the left side's value set the other way (#302).
-* In a pinned tip, the Tab key now reaches every form field (a text field, a select, a checkbox, a radio group as one stop, a slider, a date field) in page order, not only buttons and links, and Shift+Tab comes back. A select in a long form opened after pinning is still skipped (#313) (#237).
+* In a pinned tip, the Tab key now reaches every form field (a text field, a select, a checkbox, a radio group as one stop, a slider, a date field) in page order, not only buttons and links, and Shift+Tab comes back (#237, #313).
 
 * A tip whose short form holds a `tip_output()` now stays where its hint was when it is pinned, by the `P` key, the pin button or a pointer resting in it. Before, the pinned tip jumped to the left edge of the window (#285).
 

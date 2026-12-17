@@ -76,6 +76,35 @@ describe("the icons of a tip's buttons", {
     expect_identical(page$problems(), character())
   })
 
+  it("takes the nearer of two tags' icons, button by button", {
+    inner <- place(
+      htmltools::tags$div(
+        tip_on(
+          htmltools::tags$div(
+            "inner",
+            id = "inner",
+            tabindex = "0",
+            style = "width: 8rem"
+          ),
+          "Words.",
+          id = "inner_tip",
+          pin = TRUE,
+          icons = list(pin = icon("near-pin"))
+        ),
+        `data-hovercraft-icons` = tip_json(list(
+          pin = "<span class=\"far-pin\">*</span>",
+          close = "<span class=\"far-close\">*</span>"
+        ))
+      ),
+      "top: 60px; left: 40px;"
+    )
+    page <- local_page(page_file(inner), environment())
+    open(page, "inner")
+    expect_identical(drawn(page, hint, handle), "near-pin|Pin|true")
+    pin_it(page)
+    expect_identical(drawn(page, pin, close), "far-close|Close|true")
+  })
+
   it("draws the engine's icons with none given: the x on Close", {
     page <- local_page(page_of(), environment())
     open(page, "a")

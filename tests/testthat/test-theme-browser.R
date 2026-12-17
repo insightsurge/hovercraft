@@ -201,6 +201,11 @@ describe("a theme's foot and output blocks", {
     expect_identical(got$output$radius, "6px")
     expect_identical(got$output$pad, "8px")
     expect_identical(got$output$style, "italic")
+    # The words an output shows while it loads take the output's own, which read on its fill.
+    expect_identical(
+      page$evaluate("getComputedStyle(document.querySelector('.hc-tip .hc-output-loading')).color"),
+      "rgb(17, 17, 17)"
+    )
   })
 
   it("holds a block's size to 12 pixels at least", {

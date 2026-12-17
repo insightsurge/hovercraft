@@ -712,14 +712,24 @@ tip_theme_every_part <- function() {
   new_tip_theme(base = every("base"), blocks = blocks)
 }
 
+# A part of a theme given as data is a list with a name for each value: anything else would be dropped unread.
+tip_check_named_part <- function(x, where, call) {
+  given <- names(x)
+  if (length(x) && (is.null(given) || !all(nzchar(given)) || anyDuplicated(given))) {
+    tip_theme_abort("{.arg {where}} must give each value a name, each name once.", call = call)
+  }
+  invisible()
+}
+
 # A theme from tip_theme_data()'s list, read back from JSON or not, through the same checks as a call.
 tip_theme_from_data <- function(x, call = rlang::caller_env()) {
   x <- tip_data_unbox(x)
-  part <- function(values, helper) {
+  part <- function(values, helper, where) {
+    tip_check_named_part(values, where, call)
     args <- lapply(names(values), function(prop) {
       value <- values[[prop]]
       if (prop == "font") {
-        part(value, "font")
+        part(value, "font", "font")
       } else if (identical(tip_parts$props[[prop]]$kind, "colour")) {
         unlist(value)
       } else {
@@ -731,10 +741,10 @@ tip_theme_from_data <- function(x, call = rlang::caller_env()) {
   }
   args <- x[setdiff(names(x), "variables")]
   if (!is.null(args[["base"]])) {
-    args[["base"]] <- part(args[["base"]], "base")
+    args[["base"]] <- part(args[["base"]], "base", "base")
   }
   for (block in intersect(names(args), names(tip_parts$blocks))) {
-    args[[block]] <- part(args[[block]], tip_parts$blocks[[block]]$helper)
+    args[[block]] <- part(args[[block]], tip_parts$blocks[[block]]$helper, block)
   }
   theme <- do.call("tip_theme", args)
   if (!is.null(x[["variables"]])) {
