@@ -1,6 +1,6 @@
 # hovercraft (development version)
 
-* `tip_theme(light =, dark =)` refuses a radius given as text with no unit, such as `"8"`, as `tip_base()` does; the browser dropped it. Give `8` or `"8px"` (#327).
+* A length or size given as text of digits alone, such as `radius = "8"`, is pixels, as a number is, in `tip_theme(light =, dark =)`, `tip_base()`, `tip_font()` and `tip_rect()`; before, `tip_theme()` wrote `8`, which the browser dropped, and the helpers refused it. Other text needs a unit. A size of `"1.1"` is 1.1 pixels, under the 12 pixel floor, and is refused (#327).
 
 * `tip_style()` gains `join`, how a tip joins its item (`"arrow"`, `"none"`, `"line"`, `"leader"`, `"curve"` or `"highlight"`) (#209).
 

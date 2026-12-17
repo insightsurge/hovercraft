@@ -91,15 +91,26 @@ describe("tip_theme()", {
     )
   })
 
-  it("refuses a radius given as text with no unit, which CSS drops, as tip_base() does (#327)", {
-    for (text in c("8", "1.5", ".5", "0")) {
-      expect_error(tip_theme(light = list(radius = text)), "unit", class = "hovercraft_error_theme")
-      expect_error(tip_theme(dark = list(radius = text)), "unit", class = "hovercraft_error_theme")
-      expect_error(tip_base(radius = text), "unit", class = "hovercraft_error_theme")
+  it("reads text of digits alone as pixels in every length, as a number is, and refuses other text (#327)", {
+    for (text in c("8", "1.5", "0.5", "0")) {
+      expect_identical(tip_theme(light = list(radius = text))$light$radius, paste0(text, "px"))
+      expect_identical(tip_theme(dark = list(radius = text))$dark$radius, paste0(text, "px"))
+      expect_identical(tip_base(radius = text)$radius, paste0(text, "px"))
+      expect_identical(tip_rect(padding = text)$padding, paste0(text, "px"))
+      expect_identical(tip_base(space = text)$space, paste0(text, "px"))
     }
-    expect_identical(tip_theme(light = list(radius = 8))$light$radius, "8px")
-    expect_identical(tip_theme(light = list(radius = "8px"))$light$radius, "8px")
-    expect_identical(tip_theme(light = list(radius = "50%"))$light$radius, "50%")
+    expect_identical(tip_base(size = "14")$size, "14px")
+    expect_identical(tip_font(size = "14")$size, "14px")
+    expect_identical(tip_base(radius = "50%")$radius, "50%")
+    for (bad in c("14.px", "8 px", "-8", "8;", "eight", "")) {
+      expect_error(tip_theme(light = list(radius = bad)), class = "hovercraft_error_theme")
+      expect_error(tip_base(radius = bad), class = "hovercraft_error_theme")
+    }
+  })
+
+  it("keeps a size of text that is not a size: \"1.1\" is 1.1 px, which is under the 12 px floor", {
+    expect_error(tip_base(size = "1.1"), "12", class = "hovercraft_error_theme")
+    expect_error(tip_font(size = "1.1"), "12", class = "hovercraft_error_theme")
   })
 
   it("checks its other arguments", {

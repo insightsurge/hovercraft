@@ -113,7 +113,8 @@ A colour is a colour name, hex, \code{\link[grDevices:rgb]{grDevices::rgb()}} ou
 \code{c("#0f766e", dark = "#5eead4")}. A colour with no dark one is used in dark mode too, so a fill given as a pair
 needs words that read on both of its colours.
 
-A bare number is a number of pixels. Text carries its unit: \code{"14px"}, \code{"0.85em"} or \code{"1rem"}. \verb{1em} is the size of
+A bare number, or text of digits alone, is a number of pixels. Other text carries its unit: \code{"14px"},
+\code{"0.85em"} or \code{"1rem"}. \verb{1em} is the size of
 the text around the block, which for most blocks is the tip's text size; in \code{tip_base(size = )} it is the page's
 text size. \code{rem} is the page's root text size everywhere.
 

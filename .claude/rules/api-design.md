@@ -38,7 +38,8 @@ checks it.
   shows both forms draw the same tip.
 - **Same idea, same name** and the same values in every function (`style`, `labels`, `placement`, `pin`, `id`). A helper
   family shares its shape: `...` first, so a misspelt argument is a classed error; a colour takes a light value and
-  `dark =`; a bare number is pixels. Review.
+  `dark =`; a bare number, or a string of digits, is pixels.
+  Review.
 
 ## Compatibility
 

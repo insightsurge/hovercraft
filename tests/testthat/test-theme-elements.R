@@ -151,7 +151,9 @@ describe("the values", {
     expect_identical(read("radius", 6.5), "6.5px")
     expect_identical(read("space", ".5rem"), ".5rem")
     expect_identical(read("padding", "--pad"), "var(--pad)")
-    for (bad in list(-1, "50%", "1", "1x", "0.px", TRUE)) {
+    # Text of digits alone is pixels, as a number is (#327).
+    expect_identical(read("padding", "1"), "1px")
+    for (bad in list(-1, "50%", "1x", "0.px", TRUE)) {
       refuses("padding", bad)
     }
   })

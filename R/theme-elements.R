@@ -103,7 +103,14 @@ tip_read_colour <- function(x) {
   out[intersect(c("light", "dark"), modes)]
 }
 
+# Text of digits alone is pixels, as a number is (and as shiny::validateCssUnit() takes it); other text is
+# left as it is.
+tip_bare_pixels <- function(x) {
+  if (isTRUE(checkmate::check_string(x)) && grepl("^([0-9]+(\\.[0-9]+)?|\\.[0-9]+)$", x)) as.numeric(x) else x
+}
+
 tip_read_size <- function(x) {
+  x <- tip_bare_pixels(x)
   if (tip_is_var(x)) {
     return(tip_var(x))
   }
@@ -119,6 +126,7 @@ tip_read_size <- function(x) {
 }
 
 tip_read_length <- function(x, units = c("px", "rem", "em")) {
+  x <- tip_bare_pixels(x)
   if (tip_is_var(x)) {
     return(tip_var(x))
   }
@@ -170,19 +178,24 @@ tip_kinds <- list(
   size = list(
     read = "tip_read_size",
     takes = paste(
-      "a number of pixels from 12 to 40, text with a unit, {.val px} (12 to 40), {.val em} or {.val rem}",
+      "a number of pixels from 12 to 40 (text of digits alone is pixels too), text with a unit, {.val px} (12 to 40),",
+      "{.val em} or {.val rem}",
       "(0.5 to 3), such as {.val 14px} or {.val 0.85em}, or a CSS variable"
     )
   ),
   length = list(
     read = "tip_read_length",
-    takes = "a number of pixels from 0 up, text with a unit, {.val px}, {.val em} or {.val rem}, or a CSS variable"
+    takes = paste(
+      "a number of pixels from 0 up (text of digits alone is pixels too), text with a unit, {.val px}, {.val em} or",
+      "{.val rem}, or a CSS variable"
+    )
   ),
   radius = list(
     read = "tip_read_length",
     with = list(c("px", "rem", "em", "%")),
     takes = paste(
-      "a number of pixels from 0 up, text with a unit, {.val px}, {.val em}, {.val rem} or {.val %}, or a CSS variable"
+      "a number of pixels from 0 up (text of digits alone is pixels too), text with a unit, {.val px}, {.val em},",
+      "{.val rem} or {.val %}, or a CSS variable"
     )
   ),
   weight = list(
@@ -321,7 +334,8 @@ tip_rect_font <- function(font, values, call) {
 #' `c("#0f766e", dark = "#5eead4")`. A colour with no dark one is used in dark mode too, so a fill given as a pair
 #' needs words that read on both of its colours.
 #'
-#' A bare number is a number of pixels. Text carries its unit: `"14px"`, `"0.85em"` or `"1rem"`. `1em` is the size of
+#' A bare number, or text of digits alone, is a number of pixels. Other text carries its unit: `"14px"`,
+#'   `"0.85em"` or `"1rem"`. `1em` is the size of
 #' the text around the block, which for most blocks is the tip's text size; in `tip_base(size = )` it is the page's
 #' text size. `rem` is the page's root text size everywhere.
 #'

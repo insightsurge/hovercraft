@@ -211,8 +211,8 @@ new_tip_theme <- function(
 #'
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param light,dark Named lists of roles, or `NULL`. Roles: `bg`, `text`, `border`, `code_bg`, `radius`, `shadow`,
-#'   `font`. `radius` is a number of pixels or text with a unit, such as `"8px"` or `"0.5rem"` (text with no
-#'   unit is refused); `shadow` is CSS `box-shadow` text or
+#'   `font`. `radius` is a number of pixels, text of digits alone (also pixels), or a length such as
+#'   `"0.5rem"`; `shadow` is CSS `box-shadow` text or
 #'   `"none"`; `font` is CSS `font-family` text. Values may only hold letters, digits, spaces and
 #'   `, . ' " ( ) # % _ + * -`.
 #' @param mode `"auto"` (the default) follows the page: the `data-bs-theme` attribute that `input_dark_mode()` in
