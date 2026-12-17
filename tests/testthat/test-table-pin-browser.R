@@ -192,6 +192,34 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
     expect_identical(pins(), character())
   })
 
+  # A row's pin stays where its hint was (#286): the left and top edges are the same within 1 px, by the handle and by
+  # the P key, in DT and in reactable.
+  hint_box <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
+  it("keeps a pinned row's tip where its hint was, pinned by the handle or the P key", {
+    rows <- list(dt = rows_dt("dtc")[[2]], reactable = rt_row(2L))
+    for (kind in names(rows)) {
+      for (by in c("handle", "key")) {
+        reset()
+        row <- rows[[kind]]
+        view(row)
+        page$hover(row)
+        expect_true(page$wait_pin_button())
+        before <- page$rect(hint_box)
+        if (by == "handle") {
+          mouse_at(strip, click = TRUE)
+        } else {
+          page$press("p", wait = 0)
+        }
+        expect_true(page$wait_pinned())
+        page$settle()
+        after <- page$rect(pinned_box)
+        expect_equal(after$left, before$left, tolerance = 1, scale = 1, label = paste(kind, by, "left"))
+        expect_equal(after$top, before$top, tolerance = 1, scale = 1, label = paste(kind, by, "top"))
+      }
+    }
+    reset()
+  })
+
   it("does not pin on a click of the row, and the click still selects it", {
     reset()
     page$click(rows_dt("dtc")[[1]], wait = 0.7) # a click that must not pin: nothing happening has no signal
