@@ -75,7 +75,7 @@ looks_steps <- function() {
     step(
       paste(
         "Choose *a slide*, then rest on *page word*: the tip moves a few pixels as it fades in. (A reader whose",
-        "system asks for less motion sees none, whatever you choose.)"
+        "system asks for less motion sees only a very short fade, or none with *no motion*.)"
       ),
       "no motion, or motion although the system asks for less.",
       "#looks_motion",

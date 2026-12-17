@@ -223,8 +223,8 @@ tip_style_over <- function(near, far) {
 #'
 #' They are written the way a theme is, on the page or on one tag, and a value set nearer the tip wins, one value at a
 #' time: a tag that sets only `gap` keeps the page's `motion`. They apply with a preset or without one.
-#' A reader's reduced-motion setting always wins over `"fade"` and `"slide"`; the hovercraft tip engine does this, and
-#' nothing here switches it off.
+#' A reader's reduced-motion setting always wins over `"fade"` and `"slide"`, leaving only a very short fade; the
+#' hovercraft tip engine does this, and nothing here switches it off.
 #'
 #' There is no `delay` argument: the hovercraft tip engine reads the delay before a hint shows only from the file of a
 #' preset.
@@ -243,7 +243,7 @@ tip_style_over <- function(near, far) {
 #' @param class Class names for the tip box, `""` to clear an inherited class, or `NULL` (the default) to inherit. See
 #'   the section on the class.
 #' @param motion How a tip enters: `"fade"`, `"slide"` or `"none"`, or `NULL` (the default) to inherit. A page that sets
-#'   no motion has none. See the section on size and motion.
+#'   no motion fades its tips in and out, unless its preset enters another way. See the section on size and motion.
 #' @param gap The space between the tag and the tip, in pixels: a whole number from 0 to 24, or `NULL` (the default) to
 #'   inherit.
 #' @param max_width The widest a hint grows, in pixels: a whole number from 160 to 640, or `NULL` (the default) to

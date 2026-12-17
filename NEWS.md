@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* With nothing set, a tip now fades in and out; before, it showed at once. `tip_style(motion = "none")` turns the fade off (#302).
+
 * `tip_theme(light =, dark =)` refuses a radius such as `"14.px"`, which the browser dropped (#311).
 
 * `tip_title()` gains `kicker` and `meta`, a small line above and below the title, filled from the record like the title, and `tip_theme()` gains `kicker` and `meta` to style them (#302).

@@ -28,7 +28,7 @@ inherit. A string with \code{:} or \verb{;} is not a preset: \code{style} is not
 the section on the class.}
 
 \item{motion}{How a tip enters: \code{"fade"}, \code{"slide"} or \code{"none"}, or \code{NULL} (the default) to inherit. A page that sets
-no motion has none. See the section on size and motion.}
+no motion fades its tips in and out, unless its preset enters another way. See the section on size and motion.}
 
 \item{gap}{The space between the tag and the tip, in pixels: a whole number from 0 to 24, or \code{NULL} (the default) to
 inherit.}
@@ -83,8 +83,8 @@ window.
 
 They are written the way a theme is, on the page or on one tag, and a value set nearer the tip wins, one value at a
 time: a tag that sets only \code{gap} keeps the page's \code{motion}. They apply with a preset or without one.
-A reader's reduced-motion setting always wins over \code{"fade"} and \code{"slide"}; the hovercraft tip engine does this, and
-nothing here switches it off.
+A reader's reduced-motion setting always wins over \code{"fade"} and \code{"slide"}, leaving only a very short fade; the
+hovercraft tip engine does this, and nothing here switches it off.
 
 There is no \code{delay} argument: the hovercraft tip engine reads the delay before a hint shows only from the file of a
 preset.
