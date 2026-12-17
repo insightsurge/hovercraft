@@ -34,6 +34,8 @@ every_theme <- function() {
       bleed = TRUE,
       font = tip_font(family = "Georgia, serif", size = "1.1em", weight = 700, style = "italic", case = "title")
     ),
+    kicker = tip_font(case = "upper", size = 12, colour = "#ccfbf1"),
+    meta = tip_font(style = "italic", colour = "#ccfbf1"),
     title = tip_font(
       family = "Georgia, serif",
       size = 16,
@@ -385,5 +387,38 @@ describe("the helpers' errors and printing", {
     expect_snapshot(tip_base(fill = c("#ffffff", dark = "#1e293b"), size = 14))
     expect_snapshot(tip_font(weight = 700, case = "upper"))
     expect_snapshot(tip_rect(fill = "#f1f5f9", font = tip_font(family = "Menlo, monospace")))
+  })
+})
+
+describe("the kicker and meta blocks", {
+  it("write their own variables, as a title does", {
+    theme <- tip_theme(
+      kicker = tip_font(case = "upper", size = 12),
+      meta = tip_font(colour = c("#334155", dark = "#cbd5e1"))
+    )
+    vars <- tip_theme_vars(theme, "light")
+    expect_identical(
+      unname(vars[c("--hovercraft-tip-kicker-case", "--hovercraft-tip-kicker-size", "--hovercraft-tip-meta-ink")]),
+      c("uppercase", "12px", "#334155")
+    )
+    expect_error(tip_theme(kicker = tip_rect()), class = "hovercraft_error_theme")
+    expect_error(tip_theme(meta = tip_rect()), class = "hovercraft_error_theme")
+  })
+
+  it("measure their words on the heading's fill", {
+    warnings <- testthat::capture_warnings(tip_theme(
+      mode = "light",
+      heading = tip_rect(fill = "#0f766e", colour = "#ffffff"),
+      kicker = tip_font(colour = "#0d9488"),
+      meta = tip_font(colour = "#ffffff")
+    ))
+    expect_length(warnings, 1L)
+    expect_match(warnings, "kicker words `#0d9488` on the heading fill", fixed = TRUE)
+  })
+
+  it("add up with +", {
+    sum <- tip_theme(kicker = tip_font(case = "upper")) + tip_theme(kicker = tip_font(weight = 700))
+    vars <- tip_theme_vars(sum, "light")
+    expect_true(all(c("--hovercraft-tip-kicker-case", "--hovercraft-tip-kicker-weight") %in% names(vars)))
   })
 })

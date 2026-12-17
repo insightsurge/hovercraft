@@ -9,7 +9,7 @@
 \alias{tip_code}
 \title{Blocks for a tip's template}
 \usage{
-tip_title(text)
+tip_title(text, kicker = NULL, meta = NULL)
 
 tip_text(text)
 
@@ -23,6 +23,11 @@ tip_code(field, language = NULL, copy = FALSE)
 \item{text}{One string, with placeholders if you like, or HTML you mark yourself (see "HTML" below). In \code{tip_text()}
 a string is markdown (strong, emphasis, code, links, short lists), and a value put in by a placeholder is never
 read as markdown.}
+
+\item{kicker, meta}{One string each, plain words with placeholders if you like, or \code{NULL} (the default). \code{kicker} is a
+small line above the title, such as the area a figure belongs to, and \code{meta} a small line under it, such as when it
+was updated. Both are drawn quieter than the title; \code{\link[=tip_theme]{tip_theme()}} styles them by their names. Neither goes beside a
+\code{text} given as HTML.}
 
 \item{status}{What the badge says about its item, or \code{NULL} for a plain badge: one of \code{"success"}, \code{"warning"},
 \code{"danger"} or \code{"info"}, the words bslib uses, or a placeholder such as \code{"{{ tone }}"} filled from the record. Any
@@ -51,7 +56,8 @@ copy is done the older way), and says "Copied" or "Copy failed" beside the butto
 A block, to give to \code{\link[=tip_template]{tip_template()}}.
 }
 \description{
-The parts a template is made of. \code{tip_title()} is the first line, \code{tip_text()} a paragraph of markdown,
+The parts a template is made of. \code{tip_title()} is the first line, with a small line above and below it if you like,
+\code{tip_text()} a paragraph of markdown,
 \code{tip_badge()} a short label, \code{tip_fields()} a list of label and value pairs, and \code{tip_code()} a piece of code shown
 as text. Text and values may hold placeholders, \code{{{ field }}} or \code{{{ field | number:2 }}}, filled from the record of
 the item the tip belongs to. A placeholder names one field, matched exactly (dots and spaces allowed), and takes one
@@ -87,6 +93,7 @@ of its own needs one you write. As a plain list, the block is \code{list(type = 
 
 \examples{
 tip_title("{{ label }}")
+tip_title("{{ label }}", kicker = "{{ area }}", meta = "Updated {{ updated }}")
 tip_text("**{{ differences | number:0 }}** differences")
 tip_text(htmltools::tags$b("{{ label }}", style = "color: teal"))
 tip_badge("{{ status }}", status = "warning")

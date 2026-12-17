@@ -42,7 +42,7 @@
       Error in `tip_theme()`:
       ! `...` must be empty.
       x Not an argument: "bg".
-      i The arguments are `light`, `dark`, `mode`, `base`, `heading`, `title`, `text`, `badge`, `label`, `value`, `code`, `output`, `foot`, `more`, and `buttons`.
+      i The arguments are `light`, `dark`, `mode`, `base`, `heading`, `kicker`, `title`, `meta`, `text`, `badge`, `label`, `value`, `code`, `output`, `foot`, `more`, and `buttons`.
 
 # the theme errors and warnings / say a mode is not one
 

@@ -156,8 +156,9 @@ new_tip_theme <- function(
 #' A role set in `light` and not in `dark` is used in dark mode too, so a brand colour set once holds in both modes.
 #'
 #' To style the parts of a tip one by one, give `base = tip_base()` for the whole tip and a block helper for each
-#' block: a [tip_font()] for `title`, `text`, `label`, `value` and `foot`, and a [tip_rect()] for `heading`, `badge`,
-#' `code`, `output`, `more` and `buttons`. The roles are a short form of the same: `bg` is `tip_base(fill = )`, `text`
+#' block: a [tip_font()] for `kicker`, `title`, `meta`, `text`, `label`, `value` and `foot`, and a [tip_rect()] for
+#' `heading`, `badge`, `code`, `output`, `more` and `buttons`. The roles are a short form of the same: `bg` is
+#' `tip_base(fill = )`, `text`
 #' is `tip_base(colour = )`, `border` is `tip_base(border = )`, `font` is `tip_base(family = )`, `radius` and `shadow`
 #' are the same words in `tip_base()`, and `code_bg` is `code = tip_rect(fill = )`. Give each one way, not both.
 #' `tip_theme(text = )` is the text block, not the colour of the words: that is `tip_base(colour = )`.
@@ -209,7 +210,9 @@ new_tip_theme <- function(
 #' @param heading,badge,code,output,more,buttons Blocks with a box: each a [tip_rect()], or `NULL`. `heading` holds the
 #'   title lines (`bleed = TRUE` takes its fill to the tip's edges, as a band), `badge` a [tip_badge()], `code` a code
 #'   block, `output` a [tip_output()], `more` the More button, and `buttons` the pin, Close and page buttons.
-#' @param title,text,label,value,foot Blocks of words: each a [tip_font()], or `NULL`. `title` is the title line,
+#' @param kicker,title,meta,text,label,value,foot Blocks of words: each a [tip_font()], or `NULL`. `title` is the title
+#'   line, `kicker` the line above it and `meta` the line under it (see [tip_title()]; both take `muted` with no colour
+#'   of their own, also inside a filled heading),
 #'   `text` the words of the body, `label` and `value` a field's name and value, and `foot` the words at the foot of a
 #'   template. `text` here is the block, not the `text` role of `light` and `dark`.
 #'
@@ -239,7 +242,9 @@ tip_theme <- function(
   mode = "auto",
   base = NULL,
   heading = NULL,
+  kicker = NULL,
   title = NULL,
+  meta = NULL,
   text = NULL,
   badge = NULL,
   label = NULL,

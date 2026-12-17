@@ -64,16 +64,6 @@ describe("tip_template()", {
       class = "hovercraft_error_later"
     )
     expect_error(
-      tip_template(list(type = "title", text = "x", kicker = "k")),
-      "later version",
-      class = "hovercraft_error_later"
-    )
-    expect_error(
-      tip_template(list(type = "title", text = "x", meta = "m")),
-      "later version",
-      class = "hovercraft_error_later"
-    )
-    expect_error(
       tip_template(list(type = "fields", fields = list(list(label = "a", value = "b")), parent = "g")),
       "later version",
       class = "hovercraft_error_later"

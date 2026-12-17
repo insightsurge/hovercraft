@@ -17,7 +17,12 @@ parts_template_code <- function() {
       "tip_template",
       head = code_call(
         "list",
-        code_call("tip_title", code_str("{{ name }}")),
+        code_call(
+          "tip_title",
+          code_str("{{ name }}"),
+          kicker = code_str("{{ desk }}"),
+          meta = code_str("{{ period }}")
+        ),
         code_call("tip_badge", code_str("{{ status }}"), status = code_str("{{ tone }}"))
       ),
       body = code_call(
@@ -33,6 +38,8 @@ parts_template_code <- function() {
 
 parts_record <- list(
   name = "Median wait",
+  desk = "Support desk",
+  period = "Last seven days",
   status = "Rising",
   tone = "warning",
   note = "Time from a ticket opening to its first reply, in business hours.",
@@ -104,6 +111,13 @@ parts_look <- function(look) {
         padding = "10",
         bleed = "TRUE"
       ),
+      kicker = code_call(
+        "tip_font",
+        case = code_str("upper"),
+        size = code_str("0.8em"),
+        colour = parts_pair("#ccfbf1", "#99f6e4")
+      ),
+      meta = code_call("tip_font", colour = parts_pair("#ccfbf1", "#99f6e4")),
       title = code_call(
         "tip_font",
         weight = "700",
@@ -238,7 +252,8 @@ plate_parts_ui <- function() {
       "`tip_theme()` styles each part of a tip, not only its colours. `base = tip_base()` is the whole tip: its fill,",
       "words, edge, corner, shadow, typeface and size, and the colours its parts share (`muted` for a field's label",
       "and the foot, `link`, `accent` for More and the buttons, and `focus`). A block of words takes a `tip_font()`:",
-      "`title`, `text`, `label`, `value` and `foot`. A block with a box takes a `tip_rect()`: `heading`, `badge`,",
+      "`kicker`, `title`, `meta`, `text`, `label`, `value` and `foot`; `tip_title(kicker =, meta =)` writes the lines",
+      "above and below the title. A block with a box takes a `tip_rect()`: `heading`, `badge`,",
       "`code`, `output`, `more` and `buttons`. A colour may be a pair with a dark one, a bare number is pixels, and",
       "text carries its unit. Two themes add up with `+`, and the right side wins value by value."
     )),

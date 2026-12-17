@@ -241,3 +241,42 @@ describe("the foot and the output with no theme", {
     expect_identical(block_look(page)$foot$ink, "rgb(71, 85, 105)")
   })
 })
+
+describe("a title's kicker and meta", {
+  dir <- withr::local_tempdir()
+  page_of <- function() {
+    theme <- tip_theme(
+      mode = "light",
+      kicker = tip_font(colour = "#0f766e", case = "upper"),
+      meta = tip_font(colour = "#7c2d12", style = "italic")
+    )
+    page <- bslib::page_fluid(
+      use_hovercraft(style = theme),
+      tip_on(
+        htmltools::tags$button(id = "go", "Run"),
+        template = tip_template(tip_title("Median wait", kicker = "{{ area }}", meta = "Updated {{ day }}")),
+        record = list(area = "Coast", day = "Monday")
+      )
+    )
+    path <- file.path(dir, "page.html")
+    htmltools::save_html(page, path)
+    path
+  }
+  page <- local_page(page_of(), environment())
+
+  it("show above and under the title, styled by their blocks", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    page$hover("#go")
+    css <- tip_names()$css
+    got <- jsonlite::fromJSON(page$evaluate(sprintf(
+      "(() => { const t = document.querySelector('.%1$s:not([hidden])'); const pick = (part) => { const n = t.querySelector('.%1$s-' + part); const s = getComputedStyle(n); return { words: n.textContent, ink: s.color, style: s.fontStyle, textCase: s.textTransform, top: n.getBoundingClientRect().top }; }; return JSON.stringify({ kicker: pick('kicker'), title: pick('title'), meta: pick('meta') }); })()",
+      css
+    )))
+    expect_identical(c(got$kicker$words, got$meta$words), c("Coast", "Updated Monday"))
+    expect_lt(got$kicker$top, got$title$top)
+    expect_lt(got$title$top, got$meta$top)
+    expect_identical(c(got$kicker$ink, got$kicker$textCase), c("rgb(15, 118, 110)", "uppercase"))
+    expect_identical(c(got$meta$ink, got$meta$style), c("rgb(124, 45, 18)", "italic"))
+    expect_identical(page$problems(), character())
+  })
+})
