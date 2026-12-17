@@ -103,7 +103,7 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
   css <- tip_names()$css
   open_pins <- "[...document.querySelectorAll('[data-hovercraft-tip-open=pin]')].map((n) => n.getAttribute('data-hovercraft-tip-id'))"
   pinned_box <- sprintf(".%s-pin:not([hidden])", css)
-  strip <- ".hovercraft-pin-strip-button"
+  strip <- ".hc-tip-handle"
   pins <- function() as.character(jsonlite::fromJSON(page$evaluate(sprintf("JSON.stringify(%s)", open_pins))))
   seen <- function() jsonlite::fromJSON(page$evaluate("document.getElementById('seen').textContent"))
   # Waits until exactly these pinned tips are open (none by default), by their ids.
@@ -453,7 +453,7 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
       )
       page$settle()
       background <- rgb(sprintf("getComputedStyle(document.querySelector('%s')).backgroundColor", hint_sel))
-      glyph <- rgb("getComputedStyle(document.querySelector('.hovercraft-pin-strip-pin'), '::before').backgroundColor")
+      glyph <- rgb("getComputedStyle(document.querySelector('.hc-tip-handle')).color")
       expect_length(background, 3L + (length(background) == 4L))
       expect_gte(contrast(glyph[1:3], background[1:3]), 3)
       backgrounds[[scheme]] <- background[1:3]

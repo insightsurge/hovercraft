@@ -85,3 +85,48 @@ describe("the block functions", {
     expect_identical(returned, tip_title("a"))
   })
 })
+
+describe("tip_title(kicker =, meta =)", {
+  it("writes the lines above and under the title into the engine's title block", {
+    block <- tip_title("{{ label }}", kicker = "{{ area }}", meta = "Updated {{ day }}")
+    expect_identical(
+      unclass(block),
+      list(type = "title", text = "{{ label }}", kicker = "{{ area }}", meta = "Updated {{ day }}")
+    )
+    listed <- tip_template(list(type = "title", text = "a", kicker = "k", meta = "m"))
+    expect_identical(tip_template(tip_title("a", kicker = "k", meta = "m")), listed)
+  })
+
+  it("takes one string with placeholders, checked as the title's are", {
+    expect_error(tip_title("a", kicker = 1), "kicker", class = "hovercraft_error_argument")
+    expect_error(tip_title("a", meta = ""), "meta", class = "hovercraft_error_argument")
+    expect_error(tip_title("a", kicker = "{{ x"), class = "hovercraft_error_placeholder")
+    expect_error(tip_title("a", meta = "{{ x"), class = "hovercraft_error_placeholder")
+  })
+
+  it("keeps a record column that only the kicker or the meta names", {
+    on <- tip_on(
+      htmltools::tags$button("Run"),
+      template = tip_template(tip_title("t", kicker = "{{ area }}", meta = "{{ day }}")),
+      record = list(area = "Coast", day = "Monday", secret = "no")
+    )
+    out <- as.character(on)
+    expect_match(out, "Coast", fixed = TRUE)
+    expect_match(out, "Monday", fixed = TRUE)
+  })
+
+  it("takes plain words only, and no HTML title beside them", {
+    bold <- htmltools::tags$b("Saved")
+    expect_error(tip_title("a", kicker = bold), "kicker", class = "hovercraft_error_argument")
+    expect_error(tip_title(bold, kicker = "k"), "HTML", class = "hovercraft_error_argument")
+    expect_error(tip_title(bold, meta = "m"), "HTML", class = "hovercraft_error_argument")
+    expect_identical(tip_title(bold)$type, "html")
+  })
+})
+
+describe("a blank kicker or meta", {
+  it("is refused", {
+    expect_error(tip_title("a", kicker = "  "), "kicker", class = "hovercraft_error_argument")
+    expect_error(tip_title("a", meta = "\n"), "meta", class = "hovercraft_error_argument")
+  })
+})

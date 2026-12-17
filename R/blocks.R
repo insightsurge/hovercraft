@@ -10,7 +10,8 @@ tip_block <- function(type, ...) {
 
 #' Blocks for a tip's template
 #'
-#' The parts a template is made of. `tip_title()` is the first line, `tip_text()` a paragraph of markdown,
+#' The parts a template is made of. `tip_title()` is the first line, with a small line above and below it if you like,
+#' `tip_text()` a paragraph of markdown,
 #' `tip_badge()` a short label, `tip_fields()` a list of label and value pairs, and `tip_code()` a piece of code shown
 #' as text. Text and values may hold placeholders, `{{ field }}` or `{{ field | number:2 }}`, filled from the record of
 #' the item the tip belongs to. A placeholder names one field, matched exactly (dots and spaces allowed), and takes one
@@ -30,6 +31,10 @@ tip_block <- function(type, ...) {
 #' @param ... Named strings for `tip_fields()`: each name is a label (plain text) and each value a string that may hold
 #'   placeholders, as in `tip_fields(Records = "{{ records | number:0 }}")`. Labels and values are plain words, never
 #'   HTML.
+#' @param kicker,meta One string each, plain words with placeholders if you like, or `NULL` (the default). `kicker` is a
+#'   small line above the title, such as the area a figure belongs to, and `meta` a small line under it, such as when it
+#'   was updated. Both are drawn quieter than the title; [tip_theme()] styles them by their names. Neither goes beside a
+#'   `text` given as HTML.
 #' @param field One string: the name of the record field that holds the code. The code is shown as text, never run,
 #'   and never filled in by placeholders.
 #' @param language One string naming the code's language, or `NULL`.
@@ -69,6 +74,7 @@ tip_block <- function(type, ...) {
 #' @family tooltips
 #' @examples
 #' tip_title("{{ label }}")
+#' tip_title("{{ label }}", kicker = "{{ area }}", meta = "Updated {{ updated }}")
 #' tip_text("**{{ differences | number:0 }}** differences")
 #' tip_text(htmltools::tags$b("{{ label }}", style = "color: teal"))
 #' tip_badge("{{ status }}", status = "warning")
@@ -79,13 +85,37 @@ NULL
 
 #' @rdname tip_blocks
 #' @export
-tip_title <- function(text) {
+tip_title <- function(text, kicker = NULL, meta = NULL) {
+  tip_arg_string(kicker, "kicker", null_ok = TRUE)
+  tip_arg_string(meta, "meta", null_ok = TRUE)
+  blank <- c(kicker = !is.null(kicker) && !nzchar(trimws(kicker)), meta = !is.null(meta) && !nzchar(trimws(meta)))
+  if (any(blank)) {
+    tip_abort(
+      c("{.arg {names(which(blank))[[1]]}} is blank.", i = "Give the words, or {.code NULL} for no line."),
+      class = "hovercraft_error_argument"
+    )
+  }
   if (tip_is_html(text)) {
+    if (!is.null(kicker) || !is.null(meta)) {
+      tip_abort(
+        c(
+          "A title given as HTML takes no {.arg kicker} or {.arg meta}.",
+          i = "Give the title as a plain string, or put those lines in the HTML."
+        ),
+        class = "hovercraft_error_argument"
+      )
+    }
     return(tip_html_block(text, as = "title", what = "The HTML of `tip_title()`"))
   }
   tip_arg_string(text, "text")
   tip_check_text(text, "The text of `tip_title()`")
-  tip_block("title", text = text)
+  if (!is.null(kicker)) {
+    tip_check_text(kicker, "The `kicker` of `tip_title()`")
+  }
+  if (!is.null(meta)) {
+    tip_check_text(meta, "The `meta` of `tip_title()`")
+  }
+  tip_block("title", text = text, kicker = kicker, meta = meta)
 }
 
 #' @rdname tip_blocks

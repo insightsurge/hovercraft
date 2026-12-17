@@ -590,28 +590,37 @@
     const CSS = NAMES.css;
     const HINT_DELAY = 300;
     const PLACEMENTS = ['auto', 'top', 'bottom', 'left', 'right'];
+    const JOINS = ['arrow', 'none', 'line', 'leader', 'curve', 'highlight'];
+    const LINE_JOINS = ['line', 'leader', 'curve'];
     const PRESET_TEXT = {
       dense:
-        '{"radius":2,"font":"ui-sans-serif, system-ui, -apple-system, \\"Segoe UI\\", sans-serif","size":0.95,"delay":350,"light":{"bg":"#FBFAF4","ink":"#141A20","line":"#1C2530","code_bg":"#ECEBE2","shadow":"0 1px 0 rgba(20, 26, 32, 0.08), 0 6px 14px -6px rgba(20, 26, 32, 0.45)"},"dark":{"bg":"#1A2129","ink":"#E8EDF2","line":"#6C7E90","code_bg":"#10151A","shadow":"0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 16px -6px rgba(0, 0, 0, 0.8)"}}',
+        '{"radius":3,"font":"ui-sans-serif, system-ui, -apple-system, \\"Segoe UI\\", sans-serif","size":0.95,"delay":350,"space":5,"join":"none","motion":{"enter":"fade","speed":"fast"},"light":{"bg":"#FBFAF4","ink":"#141A20","line":"#1C2530","code_bg":"#E6F4F1","shadow":"0 1px 0 rgba(20, 26, 32, 0.08), 0 6px 14px -6px rgba(20, 26, 32, 0.45)"},"dark":{"bg":"#1A2129","ink":"#E8EDF2","line":"#6C7E90","code_bg":"#12302C","shadow":"0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 16px -6px rgba(0, 0, 0, 0.8)"},"blocks":{"kicker":{"size":"0.78em","weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"title":{"size":"1em","weight":700},"meta":{"font":"ui-monospace, Menlo, monospace","size":"0.85em"},"text":{"size":"0.95em"},"label":{"size":12,"weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"value":{"font":"ui-monospace, Menlo, monospace","size":"0.95em","weight":600},"badge":{"radius":2,"size":"0.78em","weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"code":{"size":12,"radius":2},"output":{"pad":4,"radius":2},"buttons":{"radius":2}}}',
       editorial:
-        '{"radius":2,"font":"\\"Iowan Old Style\\", \\"Palatino Linotype\\", Palatino, Georgia, serif","size":1.15,"delay":300,"light":{"bg":"#FFFCF4","ink":"#1C1A17","line":"#8A7F6C","code_bg":"#F1EAD8","shadow":"3px 3px 0 rgba(28, 26, 23, 0.14)"},"dark":{"bg":"#26221C","ink":"#ECE5D4","line":"#8A806B","code_bg":"#1F1C17","shadow":"3px 3px 0 rgba(0, 0, 0, 0.5)"}}',
+        '{"radius":2,"font":"Charter, \\"Iowan Old Style\\", Georgia, serif","size":1.15,"delay":300,"space":12,"join":"line","motion":{"enter":"fade","speed":"slow"},"light":{"bg":"#FBF8F3","ink":"#2B2622","line":"#8A7F6C","code_bg":"#F1EBE1","shadow":"none","muted":"#7A6F64","link":"#8A3B12"},"dark":{"bg":"#24211D","ink":"#ECE6DC","line":"#8A806B","code_bg":"#2F2B25","shadow":"none","muted":"#A89D90","link":"#E0A47A"},"blocks":{"heading":{"bleed":false},"kicker":{"size":"0.72em","case":"uppercase","tracking":0.12},"title":{"size":"1.45em","weight":400},"meta":{"size":"0.9em"},"text":{"size":"1.05em","lineheight":1.55},"label":{"style":"italic"},"badge":{"radius":2,"size":"0.85em","light":{"bg":"#EFE6D8"},"dark":{"bg":"#3A342C"}},"code":{"radius":0},"output":{"pad":8}}}',
       lively:
-        '{"radius":12,"font":"ui-rounded, \\"Hiragino Maru Gothic ProN\\", Nunito, system-ui, sans-serif","size":1.05,"delay":300,"light":{"bg":"#FFFFFF","ink":"#1B2234","line":"#8493B8","shadow":"0 14px 30px -10px rgba(27, 34, 52, 0.18), 0 4px 10px -3px rgba(27, 34, 52, 0.09)"},"dark":{"bg":"#222940","ink":"#F4F6FC","line":"#6B7DB3","shadow":"0 18px 36px -8px rgba(5, 8, 18, 0.62), 0 4px 12px -2px rgba(5, 8, 18, 0.45)"}}',
+        '{"radius":12,"font":"ui-rounded, \\"Hiragino Maru Gothic ProN\\", Nunito, system-ui, sans-serif","size":1.05,"delay":300,"space":6,"join":"curve","motion":{"enter":"pop"},"buttons_offset":3,"buttons_chip":true,"buttons_shape":"round","light":{"bg":"#FFFFFF","ink":"#1B2234","line":"#8493B8","shadow":"0 14px 30px -10px rgba(27, 34, 52, 0.18), 0 4px 10px -3px rgba(27, 34, 52, 0.09)","muted":"#4E5B78","link":"#6D28D9","accent":"#6D28D9","focus":"#6D28D9"},"dark":{"bg":"#222940","ink":"#F4F6FC","line":"#6B7DB3","shadow":"0 18px 36px -8px rgba(5, 8, 18, 0.62), 0 4px 12px -2px rgba(5, 8, 18, 0.45)","muted":"#B4C0DE","link":"#C4B5FD","accent":"#C4B5FD","focus":"#C4B5FD"},"blocks":{"heading":{"bleed":true,"pad":8,"light":{"bg":"#6D28D9","ink":"#FFFFFF"},"dark":{"bg":"#5B21B6","ink":"#FFFFFF"}},"kicker":{"size":"0.85em","weight":700,"case":"uppercase","tracking":0.08,"light":{"ink":"#EDE9FE"},"dark":{"ink":"#EDE9FE"}},"title":{"size":"1.2em","weight":800},"meta":{"size":"0.85em","light":{"ink":"#EDE9FE"},"dark":{"ink":"#EDE9FE"}},"text":{"lineheight":1.45},"badge":{"radius":16,"size":"0.88em","weight":700,"case":"uppercase","tracking":0.05,"light":{"bg":"#FEF3C7","ink":"#92400E","line":"#B45309"},"dark":{"bg":"#FDE047","ink":"#1B2234","line":"#FACC15"}},"label":{"weight":700,"light":{"ink":"#6D28D9"},"dark":{"ink":"#C4B5FD"}},"value":{"weight":600},"code":{"radius":10},"buttons":{"weight":700}}}',
       modern:
-        '{"radius":8,"font":"ui-sans-serif, system-ui, -apple-system, \\"Segoe UI\\", Roboto, sans-serif","size":1,"delay":300,"light":{"bg":"#FFFFFF","ink":"#14171F","line":"#8A92A3","shadow":"0 1px 2px rgba(15, 20, 30, 0.05), 0 8px 24px -6px rgba(15, 20, 30, 0.1)"},"dark":{"bg":"#171A22","ink":"#EEF1F6","line":"#6F7A90","shadow":"0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 28px -6px rgba(0, 0, 0, 0.55)"}}',
+        '{"radius":8,"font":"ui-sans-serif, system-ui, -apple-system, \\"Segoe UI\\", Roboto, sans-serif","size":1,"delay":300,"space":10,"join":"arrow","arrow_shape":"round","motion":{"enter":"rise"},"buttons_offset":-12,"buttons_chip":true,"buttons_shape":"round","light":{"bg":"#FFFFFF","ink":"#14171F","line":"#8A92A3","shadow":"0 1px 2px rgba(15, 20, 30, 0.05), 0 8px 24px -6px rgba(15, 20, 30, 0.1)","muted":"#525B6C","link":"#1D4ED8","accent":"#1D4ED8","focus":"#1D4ED8"},"dark":{"bg":"#171A22","ink":"#EEF1F6","line":"#6F7A90","shadow":"0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 28px -6px rgba(0, 0, 0, 0.55)","muted":"#9AA3B5","link":"#60A5FA","accent":"#60A5FA","focus":"#60A5FA"},"blocks":{"heading":{"bleed":true,"pad":8,"light":{"bg":"#1D4ED8","ink":"#FFFFFF"},"dark":{"bg":"#1E40AF","ink":"#FFFFFF"}},"kicker":{"size":"0.85em","weight":600,"case":"uppercase","tracking":0.08,"light":{"ink":"#E0E7FF"},"dark":{"ink":"#E0E7FF"}},"title":{"size":"1.15em","weight":700},"meta":{"size":"0.9em","light":{"ink":"#DBEAFE"},"dark":{"ink":"#DBEAFE"}},"text":{"lineheight":1.45},"badge":{"radius":16,"size":"0.9em","weight":600,"light":{"bg":"#EFF6FF","ink":"#1D4ED8","line":"#3B82F6"},"dark":{"bg":"#1E293B","ink":"#93C5FD","line":"#60A5FA"}},"label":{"weight":600},"value":{"weight":500},"code":{"radius":6},"buttons":{"weight":600}}}',
       sober:
-        '{"radius":2,"font":"ui-sans-serif, system-ui, sans-serif","size":1,"delay":300,"light":{"bg":"#FBFAF6","ink":"#1C2128","line":"#59626D","shadow":"2px 2px 0 rgba(28, 33, 40, 0.16)"},"dark":{"bg":"#181C21","ink":"#E8E5DD","line":"#7F8994","shadow":"2px 2px 0 rgba(0, 0, 0, 0.55)"}}',
+        '{"radius":2,"font":"ui-sans-serif, system-ui, sans-serif","size":1,"delay":300,"space":8,"join":"arrow","motion":{"enter":"fade"},"buttons_shape":"square","light":{"bg":"#FBFAF6","ink":"#1C2128","line":"#59626D","shadow":"2px 2px 0 rgba(28, 33, 40, 0.16)","muted":"#59626D","link":"#2C4A6E","accent":"#3D4652"},"dark":{"bg":"#181C21","ink":"#E8E5DD","line":"#7F8994","shadow":"2px 2px 0 rgba(0, 0, 0, 0.55)","muted":"#9DA5AF","link":"#8FB3D9","accent":"#B6BFC9"},"blocks":{"heading":{"bleed":false},"kicker":{"size":12,"weight":600,"tracking":0.04},"title":{"size":14,"weight":600},"meta":{"size":12},"text":{"lineheight":1.45},"badge":{"radius":2,"size":12,"weight":500,"light":{"bg":"#F1EFE9","ink":"#3D4652","line":"#59626D"},"dark":{"bg":"#22272E","ink":"#D0D6DC","line":"#7F8994"}},"label":{"size":12,"weight":500,"tracking":0.02},"value":{"weight":500},"code":{"radius":2,"size":12},"buttons":{"radius":2}}}',
     };
+    const THEME_TEXT =
+      '{"base":["bg","ink","line","font","font-size","radius","shadow","space","muted","link","accent","focus"],"blocks":{"heading":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight","bleed"],"kicker":["ink","font","size","weight","style","case","tracking","lineheight"],"title":["ink","font","size","weight","style","case","tracking","lineheight"],"meta":["ink","font","size","weight","style","case","tracking","lineheight"],"text":["ink","font","size","weight","style","case","tracking","lineheight"],"badge":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"label":["ink","font","size","weight","style","case","tracking","lineheight"],"value":["ink","font","size","weight","style","case","tracking","lineheight"],"code":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"output":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"foot":["ink","font","size","weight","style","case","tracking","lineheight"],"more":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"buttons":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"]},"colours":["bg","ink","line"],"bare":{"size":"px","font-size":"px","tracking":"em","radius":"px","pad":"px","space":"px"}}';
+    const THEME = JSON.parse(THEME_TEXT);
     const PHONE = 600;
     const LEAVE_MS = 100;
     const GAP = 6;
     const ARROW = 5;
+    const LINE_GROW = 18;
+    const LINE_MIN = 12;
+    const JOIN_DRAW_MS = 160;
     const CUT = 200;
     const DEFAULT_LABELS = Object.freeze({
       copy: 'Copy',
       copied: 'Copied',
       copy_failed: 'Copy failed',
       close: 'Close',
+      pin: 'Pin',
       not_available: 'Not available:',
       pinned: '{label}: details pinned. Tab to reach them.',
       code_line: 'code: {first}',
@@ -626,6 +635,19 @@
       const out = { ...DEFAULT_LABELS };
       const stack = [];
       for (let n = from; n; n = n.parentElement) if (own.get(n)?.labels) stack.push(own.get(n).labels);
+      while (stack.length) for (const [k, v] of stack.pop()) out[k] = v;
+      return out;
+    }
+    function iconsAt(from) {
+      const out = { ...ICONS };
+      const pf = presetFrom(from);
+      const set = pf ? presetData(pf.name)?.icons : null;
+      const stack = [];
+      for (let n = from; n; n = n.parentElement) {
+        if (own.get(n)?.icons) stack.push(own.get(n).icons);
+        if (n === pf?.node && tipObject(set))
+          stack.push(new Map(Object.keys(ICONS).flatMap((k) => (tipText(set[k]) ? [[k, set[k]]] : []))));
+      }
       while (stack.length) for (const [k, v] of stack.pop()) out[k] = v;
       return out;
     }
@@ -894,6 +916,40 @@
     }
     const ANCHORS = ['item', 'content'];
     const ANCHOR_ATTR = `${NAMES.attr}-anchor`;
+    const JOIN_ATTR = `${NAMES.attr}-join`;
+    const ARROW_ATTR = `${NAMES.attr}-arrow`;
+    function joinWord(v, where) {
+      const word = typeof v === 'string' ? v.trim() : '';
+      if (JOINS.includes(word)) return word;
+      if (typeof v !== 'string' || word) {
+        note(
+          `join|${where}|${String(v)}`,
+          `${where}: "${String(v)}" is not one of ${JOINS.join(', ')}; it reads as ${JOINS[0]}.`,
+        );
+      }
+      return JOINS[0];
+    }
+    function joinAt(from) {
+      const pf = presetFrom(from);
+      const pd = pf ? presetData(pf.name) : null;
+      for (let node = from; node?.nodeType === 1; node = node.parentElement) {
+        const jAttr = node.getAttribute(JOIN_ATTR);
+        if (jAttr !== null) return joinWord(jAttr, JOIN_ATTR);
+        const mine = own.get(node);
+        if (mine && tipOwn(mine, 'join')) return mine.join;
+        const aAttr = node.getAttribute(ARROW_ATTR);
+        if (aAttr !== null) {
+          const on = aAttr.trim().toLowerCase() !== 'false';
+          return on && pd?.arrow !== false ? 'arrow' : 'none';
+        }
+        if (mine && tipOwn(mine, 'arrow')) return mine.arrow && pd?.arrow !== false ? 'arrow' : 'none';
+        if (pf && node === pf.node) {
+          if (pd.join) return pd.join;
+          if (pd.arrow === false) return 'none';
+        }
+      }
+      return JOINS[0];
+    }
     function anchorWord(v, where) {
       const word = typeof v === 'string' ? v.trim() : '';
       if (ANCHORS.includes(word)) return word;
@@ -958,6 +1014,7 @@
     };
     const CODE_FILL = 'color-mix(in srgb, var(--hc-tip-ink) 12%, transparent)';
     const dressed = new WeakMap();
+    const THEMED = `data-${CSS}-themed`;
     function dress(box, anchor, mode) {
       const at = presetFrom(anchor);
       const preset = at ? presetData(at.name) : null;
@@ -980,29 +1037,125 @@
         if (box.style.getPropertyValue(prop) !== value) box.style.setProperty(prop, value);
       if (now.size) dressed.set(box, [...now]);
       else dressed.delete(box);
+      const style = box.ownerDocument.defaultView?.getComputedStyle(box);
+      const themed = style
+        ? BLOCK_KEYS.filter((key) => style.getPropertyValue(`--hovercraft-tip-${key}`).trim() !== '').join(' ')
+        : '';
+      if ((box.getAttribute(THEMED) ?? '') !== themed) {
+        if (themed) box.setAttribute(THEMED, themed);
+        else box.removeAttribute(THEMED);
+      }
+    }
+    const themeValue = (suffix, v) => {
+      if (typeof v === 'boolean') return v ? '1' : '0';
+      if (typeof v === 'number' && THEME.bare[suffix]) return `${v}${THEME.bare[suffix]}`;
+      return v === undefined || v === null ? null : String(v);
+    };
+    function presetTheme(p, mode) {
+      const s = p[mode] ?? p.light;
+      const pick = (o, key) => o?.[key.replace(/-/g, '_')];
+      const out = Object.fromEntries(THEME_KEYS.map((key) => [key, 'initial']));
+      for (const key of ['font-size', 'space'])
+        if (pick(p, key) !== undefined) out[key] = themeValue(key, pick(p, key));
+      for (const key of ['muted', 'link', 'accent', 'focus']) {
+        const v = pick(s, key) ?? pick(p.light, key);
+        if (v !== undefined) out[key] = v;
+      }
+      for (const [block, entry] of Object.entries(p.blocks ?? {})) {
+        for (const suffix of Object.hasOwn(THEME.blocks, block) ? THEME.blocks[block] : []) {
+          const v = THEME.colours.includes(suffix)
+            ? (pick(entry?.[mode], suffix) ?? pick(entry?.light, suffix))
+            : pick(entry, suffix);
+          if (v !== undefined) out[`${block}-${suffix}`] = themeValue(suffix, v);
+        }
+      }
+      return out;
+    }
+    const MOTION_WORDS = {
+      enter: ['fade', 'slide', 'rise', 'scale', 'pop', 'none'],
+      exit: ['mirror', 'fade', 'none'],
+      speed: ['fast', 'normal', 'slow'],
+      move: ['jump', 'glide'],
+    };
+    const DEFAULT_MOTION = Object.freeze({ enter: 'fade', exit: 'mirror', speed: 'normal', move: 'jump' });
+    const motionConfigs = new WeakMap();
+    const presetMotion = (p) => {
+      const m = p?.motion;
+      if (typeof m === 'string') return { enter: m };
+      return tipObject(m) ? m : null;
+    };
+    function motionSettingAt(from) {
+      const out = { ...DEFAULT_MOTION };
+      const stack = [];
+      for (let n = from; n; n = n.parentElement) if (own.get(n)?.motion) stack.push(own.get(n).motion);
+      while (stack.length) for (const [k, v] of stack.pop()) out[k] = v;
+      return out;
+    }
+    const MOTION_VAR = '--hovercraft-tip-motion';
+    function motionAt(anchor, box) {
+      const out = { ...DEFAULT_MOTION };
+      const activePreset = presetFrom(anchor);
+      const pm = activePreset ? presetMotion(presetData(activePreset.name)) : null;
+      let enterNode = null;
+      const stack = [];
+      for (let node = anchor; node?.nodeType === 1; node = node.parentElement) {
+        const mine = own.get(node)?.motion;
+        if (mine?.size) stack.push({ node, entries: [...mine] });
+        if (pm && node === activePreset.node) stack.push({ node, entries: Object.entries(pm) });
+      }
+      while (stack.length) {
+        const { node, entries } = stack.pop();
+        for (const [k, v] of entries) {
+          if (tipOwn(MOTION_WORDS, k) && MOTION_WORDS[k].includes(v)) {
+            out[k] = v;
+            if (k === 'enter') enterNode = node;
+          }
+        }
+      }
+      const root = anchor.ownerDocument.documentElement;
+      const above = enterNode === root ? root : enterNode?.parentElement;
+      const css = enterNode ? declaredAt(anchor, above, ['motion']).get(MOTION_VAR) : cssProp(box, MOTION_VAR);
+      if (css === 'fade' || css === 'slide' || css === 'none') out.enter = css;
+      return out;
     }
     function presetValues(p, mode) {
       const s = p[mode] ?? p.light;
+      const theme = presetTheme(p, mode);
+      const codeFill = theme['code-bg'] !== 'initial' ? theme['code-bg'] : null;
       return {
+        ...theme,
         radius: `${p.radius}px`,
-        font: p.font,
+        font: p.font ?? 'initial',
         size: p.size,
         bg: s.bg,
         ink: s.ink,
         line: s.line,
-        'code-bg': s.code_bg ?? CODE_FILL,
+        'code-bg': codeFill ?? s.code_bg ?? CODE_FILL,
         shadow: s.shadow ?? p.light.shadow ?? 'var(--hovercraft-shadow-2)',
         gap: `${p.gap ?? GAP}px`,
         'max-width': `${p.max_width ?? 320}px`,
         'pin-width': `${p.pin_width ?? 420}px`,
-        motion: p.motion ?? 'initial',
+        motion: 'initial',
+        [`--${CSS}-buttons-offset`]: Number.isFinite(p.buttons_offset) ? `${p.buttons_offset}px` : null,
+        [`--${CSS}-buttons-fill`]: p.buttons_chip === true ? `var(--${CSS}-bg)` : null,
+        [`--${CSS}-buttons-edge`]: p.buttons_chip === true ? `var(--${CSS}-edge)` : null,
+        [`--${CSS}-buttons-shadow`]: p.buttons_chip === true ? 'var(--hovercraft-shadow-1)' : null,
+        [`--${CSS}-button-radius`]: p.buttons_shape === 'round' ? '50%' : null,
+        [`--${CSS}-buttons-corner`]:
+          p.buttons_shape === 'round' ? `calc(var(--${CSS}-button) / 2 + var(--hovercraft-line-width, 1px))` : null,
+        [`--${CSS}-arrow-size`]: Number.isFinite(p.arrow_size) ? `${p.arrow_size}px` : null,
+        [`--${CSS}-arrow-radius`]: p.arrow_shape === 'round' ? '3px' : null,
       };
     }
     function delayAt(anchor) {
-      const name = presetAt(anchor);
-      if (name) return presetData(name).delay ?? HINT_DELAY;
-      const ms = Number.parseFloat(cssProp(anchor, '--hovercraft-tip-delay'));
-      return Number.isFinite(ms) && ms >= 0 && ms <= 800 ? ms : HINT_DELAY;
+      const at = presetFrom(anchor);
+      const root = anchor.ownerDocument.documentElement;
+      const css = at
+        ? declaredAt(anchor, at.node === root ? root : at.node.parentElement, ['delay']).get('--hovercraft-tip-delay')
+        : cssProp(anchor, '--hovercraft-tip-delay');
+      const ms = Number.parseFloat(css);
+      if (Number.isFinite(ms) && ms >= 0 && ms <= 800) return ms;
+      return (at && presetData(at.name).delay) ?? HINT_DELAY;
     }
     function tooltip(settings, el) {
       const at = el ?? document.documentElement;
@@ -1010,7 +1163,10 @@
         if (!tipObject(settings))
           note(
             'settings',
-            'tooltip: give { tooltip, tooltip_template, tooltip_templates, tooltip_placement, tooltip_arrow, tooltip_class, tooltip_anchor, tooltip_preset, tooltip_labels, tooltip_more_template, tooltip_more_on, tooltip_more_cue, tooltip_more_height } (or nothing to read the setting).',
+            'tooltip: give { tooltip, tooltip_template, tooltip_templates, tooltip_placement, tooltip_arrow, ' +
+              'tooltip_join, tooltip_class, tooltip_anchor, tooltip_preset, tooltip_labels, tooltip_icons, ' +
+              'tooltip_motion, tooltip_more_template, tooltip_more_on, tooltip_more_cue, ' +
+              'tooltip_more_height, tooltip_pin_handle } (or nothing to read the setting).',
           );
         else {
           const mine = own.get(at) ?? {};
@@ -1040,6 +1196,26 @@
             if (v === null || v === undefined) delete mine.arrow;
             else if (typeof v === 'boolean') mine.arrow = v;
             else note(`arrow|${String(v)}`, 'tooltip: "tooltip_arrow" must be true or false; kept the old value.');
+          }
+          if (tipOwn(settings, 'tooltip_join')) {
+            const v = settings.tooltip_join;
+            if (v === null || v === undefined) delete mine.join;
+            else if (typeof v === 'string' && JOINS.includes(v.trim())) mine.join = v.trim();
+            else
+              note(
+                `join|${String(v)}`,
+                `tooltip: "tooltip_join" "${String(v)}" must be one of ${JOINS.join(', ')}; kept the old value.`,
+              );
+          }
+          if (tipOwn(settings, 'tooltip_pin_handle')) {
+            const v = settings.tooltip_pin_handle;
+            if (v === null || v === undefined) delete mine.pin_handle;
+            else if (typeof v === 'boolean') mine.pin_handle = v;
+            else
+              note(
+                `pin-handle|${String(v)}`,
+                'tooltip: "tooltip_pin_handle" must be true or false; kept the old value.',
+              );
           }
           if (tipOwn(settings, 'tooltip_class')) {
             const v = settings.tooltip_class;
@@ -1088,6 +1264,41 @@
               }
             }
           }
+          if (tipOwn(settings, 'tooltip_icons')) {
+            const v = settings.tooltip_icons;
+            if (v === null || v === undefined) delete mine.icons;
+            else if (Array.isArray(v) && !v.length) mine.icons = new Map();
+            else if (!tipObject(v)) note('icons', 'tooltip: "tooltip_icons" must be { key: html }.');
+            else {
+              mine.icons = new Map();
+              for (const [k, t] of Object.entries(v)) {
+                if (!tipOwn(ICONS, k)) note(`icon-key|${k}`, `tooltip: "${k}" is not an icon; left out.`);
+                else if (t !== null && t !== undefined)
+                  tipText(t)
+                    ? mine.icons.set(k, t)
+                    : note(`icon-val|${k}|${String(t)}`, `tooltip: icon "${k}" must be text; left out.`);
+              }
+            }
+          }
+          if (tipOwn(settings, 'tooltip_motion')) {
+            const v = settings.tooltip_motion;
+            if (v === null || v === undefined) delete mine.motion;
+            else if (Array.isArray(v) && !v.length) mine.motion = new Map();
+            else if (!tipObject(v)) note('motion', 'tooltip: "tooltip_motion" must be { enter, exit, speed, move }.');
+            else {
+              mine.motion = new Map();
+              for (const [k, w] of Object.entries(v)) {
+                if (!tipOwn(MOTION_WORDS, k)) note(`motion-key|${k}`, `tooltip: "${k}" is not a motion key; left out.`);
+                else if (w !== null && w !== undefined)
+                  typeof w === 'string' && MOTION_WORDS[k].includes(w)
+                    ? mine.motion.set(k, w)
+                    : note(
+                        `motion-val|${k}|${String(w)}`,
+                        `tooltip: motion "${k}" must be ${MOTION_WORDS[k].join(', ')}; left out.`,
+                      );
+              }
+            }
+          }
           if (tipOwn(settings, 'tooltip_more_template')) {
             const v = settings.tooltip_more_template;
             if (v === null || v === undefined) delete mine.tooltip_more_template;
@@ -1128,21 +1339,33 @@
         for (const [name, blocks] of own.get(node)?.templates ?? [])
           if (!tipOwn(templates, name)) templates[name] = blocks;
       }
+      const join = joinAt(at);
       return {
         tooltip: got.tooltip,
         tooltip_template: got.tooltip_template,
         tooltip_templates: templates,
         tooltip_placement: got.placement,
-        tooltip_arrow: got.arrow,
+        tooltip_arrow: join === 'arrow',
+        tooltip_join: join,
         tooltip_class: classesAt(at).join(' ') || null,
         tooltip_anchor: anchorAt(at),
         tooltip_preset: presetAt(at),
         tooltip_labels: got.labels,
+        tooltip_icons: got.icons,
+        tooltip_motion: motionSettingAt(at),
         tooltip_more_template: got.more_template,
         tooltip_more_on: more.on,
         tooltip_more_cue: more.cue,
         tooltip_more_height: more.height,
+        tooltip_pin_handle: pinHandleAt(at),
       };
+    }
+    function pinHandleAt(at) {
+      for (let node = at; node; node = node.parentElement) {
+        const mine = own.get(node);
+        if (mine && tipOwn(mine, 'pin_handle')) return mine.pin_handle;
+      }
+      return false;
     }
     function settingsAt(el) {
       let on = null;
@@ -1212,6 +1435,7 @@
         placement: placed ?? 'auto',
         arrow: arrow !== false,
         labels: labelsAt(el),
+        icons: iconsAt(el),
       };
     }
 
@@ -1262,6 +1486,7 @@
         label: first,
         prefix: rec.reason_prefix === true,
         labels: at?.labels ?? DEFAULT_LABELS,
+        icons: at?.icons ?? ICONS,
         more: longForm,
       };
     }
@@ -1465,6 +1690,7 @@
         prefix: c.prefix,
         literal: c.literal,
         labels: c.labels,
+        icons: c.icons,
         record,
         blocks: c.blocks,
         more: c.more && { ...c.more },
@@ -1523,7 +1749,10 @@
       const made = boxesOf(doc);
       const used = pageOf(doc).pins.map((p) => p.box);
       const free = made.pool.find((s) => !used.includes(s.box));
-      if (free) return free;
+      if (free) {
+        if (free.box.hasAttribute('data-leaving')) free.motion.flush();
+        return free;
+      }
       const box = makePin(doc);
       const slot = { box, motion: tipMotion(box) };
       made.pool.push(slot);
@@ -1623,25 +1852,64 @@
       lifted(
         b,
         env.motion(b, {
-          axis: () => motionOf(b),
+          axis: () => (motionConfigs.get(b) ?? DEFAULT_MOTION).enter,
           side: () => MOTION_SIDES[b.dataset.side] ?? 'top',
-          distance: 4,
-          rise: 0,
           exit: 'none',
         }),
       );
+    const LEAVING = 'data-leaving';
     function lifted(box, shows) {
+      let ending = null;
       return {
+        flush: () => ending?.(),
         set: (open) => {
+          box.removeAttribute(LEAVING);
           if (open) {
             (shows.quiet ?? shows.set)(true);
             lift(box);
           } else {
             drop(box);
-            shows.set(false);
+            (shows.quiet ?? shows.set)(false);
           }
         },
-        enter: () => shows.enter?.(),
+        enter: (growFrom = null, glideFrom = null, wasHidden = true) => {
+          if (box.hidden || box.style.visibility === 'hidden') return;
+          const cfg = motionConfigs.get(box) ?? DEFAULT_MOTION;
+          const side = box.dataset.side || 'below';
+          const toRect = growFrom || glideFrom ? box.getBoundingClientRect() : null;
+          const spec = (envInfo) =>
+            growFrom
+              ? growSpec(cfg, side, growFrom, toRect, envInfo)
+              : glideFrom
+                ? glideSpec(cfg, side, glideFrom, toRect, wasHidden, envInfo)
+                : enterSpec(cfg, side, envInfo);
+          shows.enter?.(spec);
+        },
+        leave: (cfg, side, onDone) => {
+          if (box.hidden) {
+            onDone();
+            return;
+          }
+          const spec = (envInfo) => exitSpec(cfg, side, envInfo);
+          if (typeof shows.leave !== 'function') {
+            (shows.quiet ?? shows.set)(false);
+            onDone();
+            return;
+          }
+          let ended = false;
+          const end = () => {
+            if (ended) return;
+            ended = true;
+            box.removeAttribute(LEAVING);
+            onDone();
+          };
+          ending = end;
+          shows.leave(spec, end);
+          if (!ended) {
+            box.setAttribute(LEAVING, '');
+            box.hidden = true;
+          }
+        },
       };
     }
     const isLifted = (box) => typeof box.showPopover === 'function' && box.matches(':popover-open');
@@ -1658,17 +1926,137 @@
     }
     const cssProp = (el, k) => el.ownerDocument.defaultView?.getComputedStyle(el).getPropertyValue(k).trim() ?? '';
     const MOTION_SIDES = { above: 'bottom', below: 'top', left: 'right', right: 'left', sheet: 'bottom' };
-    function motionOf(box) {
-      const w = cssProp(box, '--hovercraft-tip-motion');
-      return w === 'fade' || w === 'slide' || w === 'none' ? w : NAMES.standalone ? 'none' : 'fade';
+    const MOTION_DIRS = {
+      above: { dx: 0, dy: -1, origin: '50% 100%' },
+      below: { dx: 0, dy: 1, origin: '50% 0%' },
+      left: { dx: -1, dy: 0, origin: '100% 50%' },
+      right: { dx: 1, dy: 0, origin: '0% 50%' },
+      sheet: { dx: 0, dy: -1, origin: '50% 100%' },
+    };
+    const MOTION_SPEC = {
+      enter: {
+        fade: { ms: 120, tier: 's', ease: 'out', travel: 0, scale: 1 },
+        slide: { ms: 120, tier: 's', ease: 'out', travel: 4, scale: 1 },
+        rise: { ms: 160, tier: 'm', ease: 'emphasized', travel: 10, scale: 1 },
+        scale: { ms: 140, tier: 's', ease: 'emphasized', travel: 0, scale: 0.95 },
+        pop: { ms: 240, tier: 'l', ease: 'spring', travel: 6, scale: 0.88 },
+      },
+      exitFade: { ms: 90, tier: 's', ease: 'out' },
+      exitRatio: 0.7,
+      reducedFade: 80,
+      glide: { ms: 170, tier: 'm', ease: 'emphasized', grace: 300 },
+      grow: { ms: 200, tier: 'm', ease: 'emphasized' },
+      speeds: { fast: 0.6, normal: 1, slow: 1.8 },
+      curves: {
+        out: 'cubic-bezier(0, 0, 0.2, 1)',
+        emphasized: 'cubic-bezier(0.2, 0, 0, 1)',
+        spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      },
+    };
+    function awayFrame(dx, dy, travel, scale) {
+      const parts = [];
+      if (travel) {
+        if (dx) parts.push(`translateX(${-dx * travel}px)`);
+        if (dy) parts.push(`translateY(${-dy * travel}px)`);
+      }
+      if (scale !== 1) parts.push(`scale(${scale})`);
+      return { opacity: 0, transform: parts.length ? parts.join(' ') : 'none' };
+    }
+    function enterSpec(cfg, side, envInfo) {
+      if (cfg.enter === 'none') return null;
+      if (envInfo.reduced) {
+        return {
+          frames: [{ opacity: 0 }, { opacity: 1 }],
+          duration: MOTION_SPEC.reducedFade,
+          easing: 'linear',
+          origin: null,
+        };
+      }
+      const spec = MOTION_SPEC.enter[cfg.enter];
+      if (!spec) return null;
+      const mul = MOTION_SPEC.speeds[cfg.speed] ?? 1;
+      const d = MOTION_DIRS[side] ?? { dx: 0, dy: 0, origin: '50% 50%' };
+      const travel = envInfo.travel ? spec.travel : 0;
+      const scale = envInfo.travel ? spec.scale : 1;
+      return {
+        frames: [awayFrame(d.dx, d.dy, travel, scale), { opacity: 1, transform: 'none' }],
+        duration: envInfo.duration(spec.tier, spec.ms) * mul,
+        easing: envInfo.ease(spec.ease, MOTION_SPEC.curves[spec.ease]),
+        origin: d.origin,
+      };
+    }
+    function exitSpec(cfg, side, envInfo) {
+      if (cfg.exit === 'none') return null;
+      if (envInfo.reduced) {
+        if (cfg.enter === 'none' && cfg.exit === 'mirror') return null;
+        return {
+          frames: [{ opacity: 1 }, { opacity: 0 }],
+          duration: MOTION_SPEC.reducedFade,
+          easing: 'linear',
+          origin: null,
+        };
+      }
+      const mul = MOTION_SPEC.speeds[cfg.speed] ?? 1;
+      if (cfg.exit === 'fade') {
+        const spec = MOTION_SPEC.exitFade;
+        return {
+          frames: [{ opacity: 1 }, { opacity: 0 }],
+          duration: envInfo.duration(spec.tier, spec.ms) * mul,
+          easing: envInfo.ease(spec.ease, MOTION_SPEC.curves[spec.ease]),
+          origin: null,
+        };
+      }
+      const plan = enterSpec(cfg, side, envInfo);
+      return plan ? { ...plan, duration: plan.duration * MOTION_SPEC.exitRatio, direction: 'reverse' } : null;
+    }
+    function glideSpec(cfg, side, fromRect, toRect, wasHidden, envInfo) {
+      if (envInfo.reduced || !envInfo.travel) return enterSpec(cfg, side, envInfo);
+      const dx = fromRect.left - toRect.left;
+      const dy = fromRect.top - toRect.top;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return wasHidden ? enterSpec(cfg, side, envInfo) : null;
+      const spec = MOTION_SPEC.glide;
+      const mul = MOTION_SPEC.speeds[cfg.speed] ?? 1;
+      return {
+        frames: [
+          { transform: `translate(${Math.round(dx * 10) / 10}px, ${Math.round(dy * 10) / 10}px)` },
+          { transform: 'none' },
+        ],
+        duration: envInfo.duration(spec.tier, spec.ms) * mul,
+        easing: envInfo.ease(spec.ease, MOTION_SPEC.curves[spec.ease]),
+        origin: '0% 0%',
+      };
+    }
+    function growSpec(cfg, side, fromRect, toRect, envInfo) {
+      if (cfg.enter === 'none') return null;
+      if (envInfo.reduced || !envInfo.size || !toRect.width || !toRect.height) return enterSpec(cfg, side, envInfo);
+      const spec = MOTION_SPEC.grow;
+      const mul = MOTION_SPEC.speeds[cfg.speed] ?? 1;
+      const r = (n) => Math.round(n * 1000) / 1000;
+      const move = `translate(${r(fromRect.left - toRect.left)}px, ${r(fromRect.top - toRect.top)}px)`;
+      const size = `scale(${r(fromRect.width / toRect.width)}, ${r(fromRect.height / toRect.height)})`;
+      return {
+        frames: [{ transform: `${move} ${size}` }, { transform: 'none' }],
+        duration: envInfo.duration(spec.tier, spec.ms) * mul,
+        easing: envInfo.ease(spec.ease, MOTION_SPEC.curves[spec.ease]),
+        origin: '0% 0%',
+      };
     }
     function gapOf(box) {
       const raw = cssProp(box, '--hovercraft-tip-gap');
       const m = /^(-?(?:\d+\.?\d*|\.\d+))(px)?$/i.exec(raw);
       return m ? Math.min(24, Math.max(0, Number(m[1]))) : GAP;
     }
-    const CARRIED =
-      'bg ink line radius shadow code-bg size font gap max-width pin-width motion cue more-max-height'.split(' ');
+    const THEME_KEYS = [
+      ...THEME.base,
+      ...Object.entries(THEME.blocks).flatMap(([block, list]) => list.map((suffix) => `${block}-${suffix}`)),
+    ];
+    const BLOCK_KEYS = THEME_KEYS.filter((key) => !THEME.base.includes(key));
+    const CARRIED = [
+      ...new Set([
+        ...'bg ink line radius shadow code-bg size font gap max-width pin-width motion cue more-max-height'.split(' '),
+        ...THEME_KEYS,
+      ]),
+    ];
     function declaredAt(anchor, above, keys) {
       const found = new Map();
       const view = anchor.ownerDocument.defaultView;
@@ -1691,8 +2079,10 @@
       }
       const next = modeOf(anchor);
       if (!NAMES.standalone) box.setAttribute('data-hovercraft-mode', next);
-      dress(box, anchor, next);
       classed(box, anchor);
+      dress(box, anchor, next);
+      motionConfigs.set(box, motionAt(anchor, box));
+      if (box.dataset.arrow) arrowFill(box, box.dataset.arrow);
       const was = modes.get(box);
       modes.set(box, next);
       anchors.set(box, anchor);
@@ -1716,38 +2106,92 @@
       line = null,
       isPin = false,
       placement = 'auto',
-      arrow = false,
+      join = 'arrow',
       item = null,
       keep = null,
     ) {
+      const kind = typeof join === 'boolean' ? (join ? 'arrow' : 'none') : join;
+      const isLine = LINE_JOINS.includes(kind);
       const baseGap = gapOf(box);
-      const scrolled = box.scrollTop;
+      const scrolled = scrollerOf(box).scrollTop;
       if (!keep) uncap(box);
-      const reach = baseGap === GAP ? '' : `${baseGap}px`;
-      if (box.style.getPropertyValue('--hc-tip-reach') !== reach) {
-        if (reach) box.style.setProperty('--hc-tip-reach', reach);
-        else box.style.removeProperty('--hc-tip-reach');
+      const setReach = (px) => {
+        const reach = px === GAP ? '' : `${px}px`;
+        if (box.style.getPropertyValue('--hc-tip-reach') !== reach) {
+          if (reach) box.style.setProperty('--hc-tip-reach', reach);
+          else box.style.removeProperty('--hc-tip-reach');
+        }
+      };
+      setReach(baseGap);
+      const clip = isPin && isLine ? scrollClip(anchor) : null;
+      if (clip?.gone) {
+        box.style.visibility = 'hidden';
+        clearJoin(box);
+        return false;
       }
+      const activeClip = clip && !clip.gone ? clip : null;
       const draw = (reach) => {
-        if (!keep || keep.gone) uncap(box);
-        let to = placeBox(box, anchor, side, x, beside, line, isPin, placement, reach, baseGap, item);
-        if (to && keep && !keep.gone) {
+        if (!keep || keep.gone || activeClip) uncap(box);
+        let to = placeBox(box, anchor, side, x, beside, line, isPin, placement, reach, baseGap, item, activeClip);
+        if (to && keep && !keep.gone && !activeClip) {
           keepSpot(box, anchor, keep, item, line);
+          roomForButtons(box);
           if (isPin && (box.dataset.cap || clashes(box))) {
             keep.gone = true;
             uncap(box);
-            to = placeBox(box, anchor, side, x, beside, line, isPin, placement, reach, baseGap, item);
+            to = placeBox(box, anchor, side, x, beside, line, isPin, placement, reach, baseGap, item, null);
           }
         }
         return to;
       };
-      const to = draw(arrow ? ARROW : 0);
-      const moved = isPin && dodge(box);
-      if (!point(box, arrow && !moved ? to : null) && arrow) {
-        draw(0);
-        if (isPin) dodge(box);
+      const settle = (to) => {
+        const moved = isPin && dodge(box);
+        if (to) roomForButtons(box);
+        return moved;
+      };
+      const target = item ?? anchor;
+      const arrowOut = arrowOutOf(arrowSizeOf(box));
+      const tryArrow = () => {
+        setReach(baseGap);
+        const to = draw(arrowOut);
+        const moved = settle(to);
+        if (point(box, !moved ? to : null)) {
+          setHighlight(box, null, false);
+          return true;
+        }
+        settle(draw(0));
+        setHighlight(box, target, box.style.visibility !== 'hidden' && box.dataset.side !== 'in');
+        return false;
+      };
+      if (isLine) {
+        const to = draw(LINE_GROW);
+        settle(to);
+        if (canDrawLine(box, anchor, item, line, activeClip)) {
+          clearArrow(box);
+          setReach(baseGap + LINE_GROW);
+          setHighlight(box, null, false);
+          openOverlay(box, anchor, item, line, kind, isPin);
+        } else if (box.style.visibility === 'hidden') {
+          clearJoin(box);
+        } else {
+          clearOverlay(box);
+          tryArrow();
+        }
+      } else if (kind === 'arrow') {
+        clearOverlay(box);
+        tryArrow();
+      } else {
+        clearOverlay(box);
+        clearArrow(box);
+        settle(draw(0));
+        const hi =
+          box.style.visibility !== 'hidden' &&
+          box.dataset.side !== 'in' &&
+          (kind === 'highlight' || box.dataset.side === 'sheet');
+        setHighlight(box, target, hi);
       }
-      if (box.dataset.cap && box.scrollTop !== scrolled) box.scrollTop = scrolled;
+      if (box.dataset.cap && scrollerOf(box).scrollTop !== scrolled) scrollerOf(box).scrollTop = scrolled;
+      return !!activeClip;
     }
     function olderPins(box) {
       const { pins } = pageOf(box.ownerDocument);
@@ -1785,13 +2229,16 @@
       const top = Number.parseFloat(box.style.top);
       if (Number.isNaN(left) || !hits(left, top)) return false;
       const { clientWidth: vw, clientHeight: vh } = doc.documentElement;
+      const more = slotRoom(box);
+      const rtl = more > 0 && doc.defaultView.getComputedStyle(box).direction === 'rtl';
+      const [startRoom, endRoom] = rtl ? [4 + more, 4] : [4, 4 + more];
       const spot = older
         .flatMap((o) => [
           [left, o.bottom + GAP],
           [o.right + GAP, top],
           [left, o.top - h - GAP],
         ])
-        .find(([l, t]) => l >= 4 && t >= 4 && l + w <= vw - 4 && t + h <= vh - 4 && !hits(l, t));
+        .find(([l, t]) => l >= startRoom && t >= 4 + more && l + w <= vw - endRoom && t + h <= vh - 4 && !hits(l, t));
       if (!spot) return false;
       box.style.left = `${Math.round(spot[0])}px`;
       box.style.top = `${Math.round(spot[1])}px`;
@@ -1801,6 +2248,28 @@
     const EDGE = { below: 'top', above: 'bottom', right: 'left', left: 'right' };
     const AT = '--hc-tip-arrow-at';
     const BASE = 12;
+    function arrowSizeOf(box) {
+      const raw = Number.parseFloat(cssProp(box, `--${CSS}-arrow-size`));
+      return Number.isFinite(raw) ? Math.min(12, Math.max(8, Math.round(raw))) : 8;
+    }
+    const arrowOutOf = (size) => (size === 8 ? ARROW : Math.floor(size * Math.SQRT1_2));
+    const arrowBaseOf = (size) => (size === 8 ? BASE : Math.ceil(size * Math.SQRT2));
+    function clearArrow(box) {
+      if (box.hasAttribute('data-arrow')) box.removeAttribute('data-arrow');
+      if (box.style.getPropertyValue(AT)) box.style.removeProperty(AT);
+      arrowFill(box, null);
+    }
+    function canDrawLine(box, anchor, item, line, clip) {
+      if (box.style.visibility === 'hidden' || box.dataset.side === 'sheet' || box.dataset.side === 'in') return false;
+      if (box.dataset.cap) return false;
+      const from = clip ? clip.rect : (aimAt(item, anchor, line) ?? anchor.getBoundingClientRect());
+      const left = Number.parseFloat(box.style.left);
+      const top = Number.parseFloat(box.style.top);
+      if (Number.isNaN(left) || Number.isNaN(top)) return false;
+      const dx = Math.max(left - from.right, from.left - (left + box.offsetWidth), 0);
+      const dy = Math.max(top - from.bottom, from.top - (top + box.offsetHeight), 0);
+      return Math.hypot(dx, dy) >= LINE_MIN;
+    }
     const solid = (colour) => {
       const alpha = /^rgba\(.*,\s*([\d.]+)\)$/.exec(colour) ?? /\/\s*([\d.]+)(%?)\)$/.exec(colour);
       return alpha ? Number.parseFloat(alpha[1]) / (alpha[2] ? 100 : 1) >= 1 : colour !== 'transparent';
@@ -1810,6 +2279,9 @@
       const edge = to && EDGE[box.dataset.side];
       const view = box.ownerDocument.defaultView;
       const style = view.getComputedStyle(box);
+      const size = arrowSizeOf(box);
+      const outPx = arrowOutOf(size);
+      const basePx = arrowBaseOf(size);
       if (edge && box.dataset.arrow !== edge) box.dataset.arrow = edge;
       const across = edge === 'top' || edge === 'bottom';
       const corner = Number.parseFloat(style.borderTopLeftRadius) || 0;
@@ -1825,29 +2297,47 @@
             right: to.l - (left + box.offsetWidth),
           }[edge];
       const bridge = Math.max(0, -Number.parseFloat(view.getComputedStyle(box, '::before').right) || 0);
-      const tall = box.offsetHeight >= Number.parseFloat(style.maxHeight) - 1;
+      const sc = scrollerOf(box);
+      const tall =
+        box.offsetHeight >= Number.parseFloat(style.maxHeight) - 1 ||
+        (sc !== box && sc.scrollHeight > sc.clientHeight + 1);
+      const slot = box.querySelector(`:scope > .${CSS}-buttons`);
+      const out = slot ? Math.max(0, slot.offsetLeft + slot.offsetWidth - box.clientWidth, -slot.offsetLeft) : 0;
+      const wide =
+        sc !== box
+          ? sc.scrollWidth > sc.clientWidth + 1
+          : box.scrollWidth > box.clientWidth + Math.max(out, bridge) + 1;
       const none =
-        !edge ||
-        len - corner * 2 < BASE ||
-        gap < ARROW - 0.5 ||
-        !solid(style.backgroundColor) ||
-        tall ||
-        box.scrollWidth > box.clientWidth + bridge + 1;
+        !edge || len - corner * 2 < basePx || gap < outPx - 0.5 || !solid(style.backgroundColor) || tall || wide;
       if (none) {
-        if (box.hasAttribute('data-arrow')) box.removeAttribute('data-arrow');
-        if (box.style.getPropertyValue(AT)) box.style.removeProperty(AT);
+        clearArrow(box);
         return false;
       }
       const line = box.clientTop;
-      const near = corner + BASE / 2;
+      const near = corner + basePx / 2;
       const from = across ? left : top;
       const [lo, hi] = across ? [to.l, to.r] : [to.t, to.b];
       const [from0, from1] = [Math.max(lo, from), Math.min(hi, from + len)];
       const where = (from0 <= from1 ? (from0 + from1) / 2 : (lo + hi) / 2) - from;
-      const along = Math.max(near, Math.min(len - near, where)) - line - 4;
+      const along = Math.max(near, Math.min(len - near, where)) - line - size / 2;
       const at = `${along}px`;
       if (box.style.getPropertyValue(AT) !== at) box.style.setProperty(AT, at);
+      arrowFill(box, edge);
       return true;
+    }
+    const BAND = `:scope > .${CSS}-heading:first-child, :scope > .${CSS}-buttons + .${CSS}-heading, :scope > .${CSS}-scroll > .${CSS}-heading:first-child`;
+    function arrowFill(box, edge) {
+      const FILL = `--${CSS}-arrow-fill`;
+      const band = edge === 'top' && box.dataset.buttons !== 'row' ? box.querySelector(BAND) : null;
+      const style = band ? box.ownerDocument.defaultView.getComputedStyle(band) : null;
+      const fill =
+        style && Number.parseFloat(style.getPropertyValue(`--${CSS}-bleed`)) >= 1 && solid(style.backgroundColor)
+          ? style.backgroundColor
+          : '';
+      if (box.style.getPropertyValue(FILL) !== fill) {
+        if (fill) box.style.setProperty(FILL, fill);
+        else box.style.removeProperty(FILL);
+      }
     }
     function spotOf(box, anchor, item, line, how) {
       const r = aimAt(item, anchor, line) ?? anchor.getBoundingClientRect();
@@ -1869,7 +2359,7 @@
       const vw = doc.documentElement.clientWidth;
       const vh = doc.documentElement.clientHeight;
       const r = aimAt(item, anchor, line) ?? anchor.getBoundingClientRect();
-      const at = box.scrollTop;
+      const at = scrollerOf(box).scrollTop;
       uncap(box);
       const w = box.offsetWidth;
       let h = box.offsetHeight;
@@ -1881,9 +2371,7 @@
       const room = side === 'above' ? bottom - 4 : vh - 4 - start.top;
       if (h > room) {
         h = Math.max(room, 0);
-        box.style.maxHeight = `${h}px`;
-        box.style.overflowY = 'auto';
-        box.dataset.cap = 'true';
+        capAt(box, h);
       }
       let top = side === 'above' ? bottom - h : start.top;
       if (w !== was.w || h !== was.h) was.drawn = true;
@@ -1893,7 +2381,7 @@
       box.dataset.side = side;
       box.style.left = `${Math.round(left)}px`;
       box.style.top = `${Math.round(top)}px`;
-      if (box.dataset.cap) box.scrollTop = at;
+      if (box.dataset.cap) scrollerOf(box).scrollTop = at;
     }
     function uncap(box) {
       if (box.dataset.narrow) {
@@ -1902,8 +2390,51 @@
       }
       if (!box.dataset.cap) return;
       delete box.dataset.cap;
-      box.style.maxHeight = '';
-      box.style.overflowY = '';
+      for (const at of new Set([box, scrollerOf(box)])) {
+        at.style.maxHeight = '';
+        at.style.overflowY = '';
+      }
+    }
+    function overEdge(box) {
+      const view = box.ownerDocument.defaultView;
+      return Number.parseFloat(view.getComputedStyle(box).getPropertyValue(`--${CSS}-buttons-offset`)) < 0;
+    }
+    function slotRoom(box) {
+      const side = box.dataset.side;
+      if (!side || side === 'sheet' || side === 'in' || !box.querySelector(`:scope > .${CSS}-buttons`)) return 0;
+      const view = box.ownerDocument.defaultView;
+      const off = Number.parseFloat(view.getComputedStyle(box).getPropertyValue(`--${CSS}-buttons-offset`));
+      return off < 0 ? -off : 0;
+    }
+    function roomForButtons(box) {
+      const more = slotRoom(box);
+      if (!more) return;
+      const off = -more;
+      const side = box.dataset.side;
+      const view = box.ownerDocument.defaultView;
+      const vw = box.ownerDocument.documentElement.clientWidth;
+      const left = Number.parseFloat(box.style.left) || 0;
+      const top = Number.parseFloat(box.style.top) || 0;
+      const rtl = view.getComputedStyle(box).direction === 'rtl';
+      const nextTop = Math.max(top, 4 - off);
+      const above = side === 'above' && nextTop > top ? top + box.offsetHeight : null;
+      const w = box.offsetWidth;
+      const nextLeft = rtl
+        ? Math.min(Math.max(left, 4 - off), Math.max(4, vw - w - 4))
+        : Math.max(Math.min(left, vw - w - 4 + off), 4);
+      if (nextTop !== top) box.style.top = `${Math.round(nextTop)}px`;
+      if (nextLeft !== left) box.style.left = `${Math.round(nextLeft)}px`;
+      const vh = box.ownerDocument.documentElement.clientHeight;
+      if (above !== null) capAt(box, above - nextTop);
+      else if (nextTop > top && nextTop + box.offsetHeight > vh - 4) capAt(box, vh - 4 - nextTop);
+    }
+    const scrollerOf = (box) => box.querySelector(`:scope > .${CSS}-scroll`) ?? box;
+    function capAt(box, h) {
+      const at = scrollerOf(box);
+      const around = at === box ? 0 : box.offsetHeight - at.offsetHeight;
+      at.style.maxHeight = `${Math.max(Math.floor(h - around), 0)}px`;
+      at.style.overflowY = 'auto';
+      box.dataset.cap = 'true';
     }
     const MIN_CAP = 48;
     function upOrCap(box, top, bottom, g, vh, h) {
@@ -1912,35 +2443,43 @@
       const above = top - g - 4;
       const room = Math.max(below, above);
       if (room < MIN_CAP) return { top: top - h - g, h, side: 'above' };
-      box.style.maxHeight = `${Math.floor(room)}px`;
-      box.style.overflowY = 'auto';
-      box.dataset.cap = 'true';
+      capAt(box, room);
       const capped = box.offsetHeight;
       return below >= above
         ? { top: bottom + g, h: capped, side: 'below' }
         : { top: top - g - capped, h: capped, side: 'above' };
     }
-    function placeBox(box, anchor, side, x, beside, line, isPin, placement, grow, baseGap = GAP, item = null) {
+    function placeBox(
+      box,
+      anchor,
+      side,
+      x,
+      beside,
+      line,
+      isPin,
+      placement,
+      grow,
+      baseGap = GAP,
+      item = null,
+      clip = null,
+    ) {
       const g = baseGap + grow;
       const doc = anchor.ownerDocument;
-      const whole = anchor.getBoundingClientRect();
-      const r = aimAt(item, anchor, line) ?? whole;
+      const whole = clip ? clip.rect : anchor.getBoundingClientRect();
+      const r = clip ? clip.rect : (aimAt(item, anchor, line) ?? whole);
       const vw = doc.documentElement.clientWidth;
       const vh = doc.documentElement.clientHeight;
       const probe = line && x !== null ? line : anchor;
-      const pr = probe === anchor ? whole : probe.getBoundingClientRect();
+      const pr = clip ? clip.rect : probe === anchor ? whole : probe.getBoundingClientRect();
       const away =
         !probe.isConnected ||
         !probe.getClientRects().length ||
         doc.defaultView?.getComputedStyle(probe).visibility === 'hidden' ||
-        pr.bottom < 0 ||
-        pr.top > vh ||
-        pr.right < 0 ||
-        pr.left > vw;
+        (!clip && (pr.bottom < 0 || pr.top > vh || pr.right < 0 || pr.left > vw));
       box.style.visibility = away ? 'hidden' : '';
       if (away) return;
       if (placement !== 'auto' && vw >= PHONE) {
-        const hit = placeOn(box, anchor, placement, x, line, isPin, grow, baseGap, r);
+        const hit = placeOn(box, anchor, placement, x, clip ? null : line, isPin, grow, baseGap, r);
         if (hit) return hit;
       }
       const w = box.offsetWidth;
@@ -2163,7 +2702,6 @@
       item.scrollIntoView({ block: 'end', inline: 'nearest' });
       item.style.scrollMarginBlockEnd = was;
     }
-
     const registry = new Map();
     const drawn = new WeakMap();
     const modes = new WeakMap();
@@ -2195,11 +2733,9 @@
       return register(type, def);
     }
     const heading = (doc, kicker, title, meta) => {
-      const node = el(doc, 'div', `${CSS}-title`, title);
-      if (!kicker && !meta) return node;
       const wrap = el(doc, 'div', `${CSS}-heading`);
       if (kicker) wrap.append(el(doc, 'div', `${CSS}-kicker`, kicker));
-      if (title) wrap.append(node);
+      if (title) wrap.append(el(doc, 'div', `${CSS}-title`, title));
       if (meta) wrap.append(el(doc, 'div', `${CSS}-meta`, meta));
       return wrap;
     };
@@ -2462,17 +2998,28 @@
       was?.();
       if (box.classList.contains(`${CSS}-pin`)) return;
       if (!anchor || typeof View?.MutationObserver !== 'function') return;
+      let frame = 0;
+      let moved = false;
       const seen = new View.MutationObserver((records) => {
-        copyMarks(box, anchors.get(box));
-        if (records.some((r) => r.attributeName === ANCHOR_ATTR)) pageOf(box.ownerDocument).hint?.place(false);
+        moved ||= records.some((r) => r.attributeName === ANCHOR_ATTR);
+        if (frame) return;
+        frame = View.requestAnimationFrame(() => {
+          frame = 0;
+          copyMarks(box, anchors.get(box));
+          if (moved) pageOf(box.ownerDocument).hint?.place(false);
+          moved = false;
+        });
       });
+      const watched = [...MARKS, CLASS_ATTR, ANCHOR_ATTR, PRESET_ATTR, 'class', 'style'];
       for (let n = anchor; n?.nodeType === 1; n = n.parentElement)
         seen.observe(n, {
           attributes: true,
-          attributeFilter: ['data-hovercraft-mode', 'data-bs-theme', CLASS_ATTR, ANCHOR_ATTR],
+          attributeFilter: ['data-hovercraft-mode', 'data-bs-theme', ...watched],
         });
       const stop = () => {
         seen.disconnect();
+        if (frame) View.cancelAnimationFrame(frame);
+        frame = 0;
         watching.set(box, null);
       };
       stop.anchor = anchor;
@@ -2524,15 +3071,113 @@
       return { hover, label: !hover ? 'more_pinned' : m.blocks.some(pressable) ? 'more' : null };
     }
     const SVG_NS = 'http://www.w3.org/2000/svg';
-    const ELLIPSIS =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>';
-    function cueNode(doc, words) {
+    const ICONS = Object.freeze({
+      more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>',
+      pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>',
+      close: '×',
+    });
+    function iconNode(doc, key, item) {
+      if (typeof key !== 'string' || !tipOwn(ICONS, key)) return null;
+      const markup = iconsAt(item ?? doc?.documentElement)[key];
+      const frag = doc.importNode(htmlOf(markup, String), true);
+      const kids = [...frag.childNodes].filter((c) => c.nodeType !== 3 || c.nodeValue.trim() !== '');
+      let out;
+      if (kids.length === 1 && kids[0].nodeType === 1) {
+        out = kids[0];
+      } else {
+        out = doc.createElement('span');
+        out.append(frag);
+      }
+      out.setAttribute('aria-hidden', 'true');
+      const svgs = out.localName === 'svg' ? [out, ...out.querySelectorAll('svg')] : [...out.querySelectorAll('svg')];
+      for (const svg of svgs) svg.setAttribute('focusable', 'false');
+      return out;
+    }
+    function iconInto(node, key, item) {
+      const icon = iconNode(node.ownerDocument, key, item);
+      if (icon) node.replaceChildren(icon);
+      else node.textContent = '';
+      return node;
+    }
+    function cueNode(doc, words, item) {
       const line = el(doc, 'div', `${CSS}-cue`);
-      line.innerHTML = ELLIPSIS;
+      iconInto(line, 'more', item);
       line.append(el(doc, 'span', '', words));
       return line;
     }
-    function fill(box, content, { pinned, onCopy }) {
+    const SWITCH = 3;
+    const slotMakers = new Map();
+    function slotButtons(name, make) {
+      if (typeof name !== 'string' || !name.trim()) {
+        note('slot|name', 'slotButtons(name, make): name is a word; nothing registered.');
+        return false;
+      }
+      if (make === null) return slotMakers.delete(name);
+      if (typeof make !== 'function') {
+        note(`slot-make|${name}`, `slotButtons("${name}", make): make is a function or null; nothing registered.`);
+        return false;
+      }
+      slotMakers.set(name, make);
+      return true;
+    }
+    function markButtons(box, n) {
+      const mode = n === 0 ? null : n <= SWITCH ? 'corner' : 'row';
+      if (box.dataset.buttons !== (mode ?? undefined)) {
+        if (mode) box.dataset.buttons = mode;
+        else delete box.dataset.buttons;
+      }
+      const count = mode ? String(n) : '';
+      if (box.style.getPropertyValue(`--${CSS}-buttons-n`) !== count) {
+        if (count) box.style.setProperty(`--${CSS}-buttons-n`, count);
+        else box.style.removeProperty(`--${CSS}-buttons-n`);
+      }
+    }
+    function slotOf(doc, box, content, { pinned, item, handle, onPin }) {
+      const slot = el(doc, 'div', `${CSS}-buttons`);
+      const Element = doc.defaultView?.Element;
+      const seen = new Set();
+      const id = content.rec.id;
+      const at = {
+        tip: pinned ? 'pin' : 'hint',
+        id: id === undefined || id === null || id === '' ? null : String(id),
+        kind: content.rec.kind ?? 'row',
+        icon: (key) => iconNode(doc, key, item),
+      };
+      for (const [name, make] of slotMakers) {
+        try {
+          const made = make(item, at);
+          for (const b of Array.isArray(made) ? made : [made]) {
+            if (!Element || !(b instanceof Element) || seen.has(b) || b === box || b.contains(box)) continue;
+            b.classList.add(`${CSS}-button`);
+            slot.append(b);
+            seen.add(b);
+          }
+        } catch (e) {
+          note(
+            `slot-threw|${name}`,
+            `slotButtons("${name}"): its maker threw, so it draws no button: ${e?.message ?? e}`,
+          );
+        }
+      }
+      let corner = null;
+      if (pinned) {
+        corner = iconInto(el(doc, 'button', `${CSS}-button ${CSS}-close`), 'close', item);
+        corner.setAttribute('aria-label', content.labels.close);
+      } else if (handle) {
+        corner = el(doc, 'button', `${CSS}-button ${CSS}-handle`);
+        iconInto(corner, 'pin', item);
+        corner.setAttribute('aria-label', content.labels.pin);
+        corner.tabIndex = -1;
+        corner.addEventListener('click', () => onPin?.());
+      }
+      if (corner) {
+        corner.type = 'button';
+        slot.append(corner);
+      }
+      markButtons(box, slot.children.length);
+      return slot.children.length ? slot : null;
+    }
+    function fill(box, content, { pinned, onCopy, item = null, handle = false, onPin = null }) {
       const doc = box.ownerDocument;
       const want = pinned ? slotsOf(content) : [];
       const carried = new Map(
@@ -2548,25 +3193,11 @@
       if (content.label) stage.append(el(doc, 'div', `${CSS}-title`, content.label));
       if (!content.blocks.length && content.reason) {
         stage.append(el(doc, 'div', `${CSS}-line ${CSS}-reason`, reasonWords(content)));
+        markButtons(box, 0);
         box.replaceChildren(...stage.childNodes);
         return;
       }
       const ordered = headFirst(content.blocks);
-      const first = ordered[0]?.type === 'title' && !hasParent(ordered[0]) ? ordered[0] : null;
-      if (pinned) {
-        const [kicker, title, meta] = ['kicker', 'text', 'meta'].map((k) => (first ? wordsOf(content, first[k]) : ''));
-        const close = el(doc, 'button', `${CSS}-close`, '×');
-        close.type = 'button';
-        close.setAttribute('aria-label', content.labels.close);
-        if (title || kicker || meta) {
-          const head = el(doc, 'div', `${CSS}-head`);
-          head.append(heading(doc, kicker, title, meta), close);
-          stage.append(head);
-        } else {
-          close.classList.add(`${CSS}-corner`);
-          stage.append(close);
-        }
-      }
       const kept = [];
       const mode = modes.get(box) ?? 'light';
       const ctxFor = (literal) => ({
@@ -2586,11 +3217,11 @@
         },
       });
       let code = -1;
-      const draw = (n, into, top, ctx) => {
+      const draw = (n, into, ctx) => {
         const b = n.b;
         if (b.type === 'code') code += 1;
         const def = registry.get(b.type);
-        if (!def || (top && pinned && b === first)) return;
+        if (!def) return;
         let h = null;
         let again = null;
         try {
@@ -2615,7 +3246,7 @@
         if (h.node && h.node.parentNode !== into) into.append(h.node);
         if (n.kids.length && h.node) {
           const before = kept.length;
-          for (const k of n.kids) draw(k, h.node, false, ctx);
+          for (const k of n.kids) draw(k, h.node, ctx);
           if (!h.node.firstChild) {
             note(`grp|empty|${b.id}`, `the group "${b.id}" drew no block; it is left out.`);
             h.node.remove();
@@ -2638,14 +3269,14 @@
           });
       };
       const shortCtx = ctxFor(content.literal);
-      for (const n of treeOf(ordered)) draw(n, stage, true, shortCtx);
+      for (const n of treeOf(ordered)) draw(n, stage, shortCtx);
       const phone = (doc.defaultView?.innerWidth ?? Number.POSITIVE_INFINITY) < PHONE;
       const form = moreForm(content, pinned, phone);
       if (content.more && (pinned || form.hover)) {
         const blocks = pinned ? content.more.blocks : withoutHosts(content.more.blocks);
         const wrap = pinned ? stage : el(doc, 'div', `${CSS}-more`);
         const longCtx = ctxFor(content.more.literal);
-        for (const n of treeOf(blocks)) draw(n, wrap, false, longCtx);
+        for (const n of treeOf(blocks)) draw(n, wrap, longCtx);
         if (!pinned && wrap.firstChild) {
           wrap.setAttribute('tabindex', '-1');
           if (content.more.height) wrap.style.setProperty('--hovercraft-tip-more-max-height', content.more.height);
@@ -2653,9 +3284,31 @@
         }
       }
       drawn.set(box, kept);
-      if (!pinned && form.label) stage.append(cueNode(doc, content.labels[form.label]));
+      if (!pinned && form.label) stage.append(cueNode(doc, content.labels[form.label], item));
       if (content.reason) stage.append(el(doc, 'div', `${CSS}-line ${CSS}-reason`, reasonWords(content)));
+      const framed = pinned || overEdge(box);
+      box.toggleAttribute('data-frame', framed);
+      if (framed) {
+        const frame = el(doc, 'div', `${CSS}-scroll`);
+        frame.tabIndex = -1;
+        frame.append(...stage.childNodes);
+        stage.append(frame);
+      }
+      const slot = slotOf(doc, box, content, { pinned, item, handle, onPin });
+      if (slot) stage.prepend(slot);
+      const frameOf = () => box.querySelector(`:scope > .${CSS}-scroll`);
+      const old = frameOf();
+      const scrolled = old?.scrollTop ?? 0;
+      const capped = old && box.dataset.cap ? [old.style.maxHeight, old.style.overflowY] : null;
+      const active = doc.activeElement;
+      const oldSlot = box.querySelector(`:scope > .${CSS}-buttons`);
+      const focused = oldSlot?.contains(active) ? [...oldSlot.children].indexOf(active) : -1;
       refill(box, stage, marks);
+      const frame = frameOf();
+      if (frame && capped) [frame.style.maxHeight, frame.style.overflowY] = capped;
+      if (scrolled && frame && frame.scrollTop !== scrolled) frame.scrollTop = scrolled;
+      if (focused >= 0 && !box.contains(doc.activeElement))
+        slot?.children[Math.min(focused, slot.children.length - 1)]?.focus({ preventScroll: true });
       if (!pinned) stopsOff(box);
       if (kept.length || box.querySelector(`.${CSS}-group[data-direction="row"]`)) box.classList.add(`${CSS}-wide`);
     }
@@ -2778,6 +3431,8 @@
           keys: false,
           skip: false,
           skipTimer: 0,
+          glide: null,
+          glideTimer: 0,
         });
       return pages.get(doc);
     }
@@ -2797,15 +3452,15 @@
     const inOrder = (n) => tabbable(n) || tookOff.has(n);
     const oneGroup = (a, b) =>
       a.type === 'radio' && b.type === 'radio' && !!a.name && a.name === b.name && a.form === b.form;
+    const reachable = (n) =>
+      !n.closest('[hidden], [inert]') &&
+      (typeof n.checkVisibility === 'function'
+        ? n.checkVisibility({ visibilityProperty: true })
+        : n.getClientRects().length > 0 && n.ownerDocument.defaultView?.getComputedStyle(n).visibility !== 'hidden');
     const focusables = (box) => {
-      const shown = (n) =>
-        !n.closest('[hidden], [inert]') &&
-        (typeof n.checkVisibility === 'function'
-          ? n.checkVisibility({ visibilityProperty: true })
-          : n.getClientRects().length > 0 && n.ownerDocument.defaultView?.getComputedStyle(n).visibility !== 'hidden');
       const stops = [];
       for (const n of box.querySelectorAll(FOCUSABLE)) {
-        if (!inOrder(n) || n.matches(':disabled') || !shown(n)) continue;
+        if (!inOrder(n) || n.matches(':disabled') || !reachable(n)) continue;
         const k = stops.findIndex((m) => oneGroup(m, n));
         if (k < 0) stops.push(n);
         else if (n.checked && !stops[k].checked) stops[k] = n;
@@ -2831,6 +3486,17 @@
           tookOff.set(n, n.getAttribute('tabindex'));
           n.tabIndex = -1;
         }
+    };
+    const takeOver = (added, dropped) => {
+      for (const [old, was] of dropped) {
+        if (old.matches(':disabled') || (reachable(old) && !old.closest('[aria-hidden="true"]'))) continue;
+        const next = old.nextElementSibling;
+        if (!next || !added.some((a) => a === next || a.contains(next))) continue;
+        const n = [next, ...next.querySelectorAll(FOCUSABLE)].find(
+          (m) => m.matches(FOCUSABLE) && m.getAttribute('tabindex') === '-1' && !tookOff.has(m),
+        );
+        if (n) tookOff.set(n, was);
+      }
     };
     const giveBack = (root) => {
       for (const n of root.querySelectorAll(FOCUSABLE)) {
@@ -3051,17 +3717,23 @@
         const given = typeof placement === 'function' ? placement(n) : placement;
         return given === 'auto' || given === undefined || given === null ? 'auto' : placementWord(given, 'ui.tips');
       };
-      const ARROW_ATTR = `${NAMES.attr}-arrow`;
-      const arrowOf = (n) => {
+      const joinOf = (n) => joinAt(n);
+      const HANDLE_ATTR = `${NAMES.attr}-pin-handle`;
+      const handleOf = (n) => {
         let on = null;
         for (let node = n; node && node.nodeType === 1 && on === null; node = node.parentElement) {
-          const attr = node.getAttribute(ARROW_ATTR);
+          const attr = node.getAttribute(HANDLE_ATTR);
           if (attr !== null) on = attr.trim().toLowerCase() !== 'false';
-          else if (own.get(node) && tipOwn(own.get(node), 'arrow')) on = own.get(node).arrow;
+          else if (own.get(node) && tipOwn(own.get(node), 'pin_handle')) on = own.get(node).pin_handle;
         }
-        const name = presetAt(n);
-        return on !== false && !(name && presetData(name).arrow === false);
+        return on === true && canPin(n);
       };
+      const hintSig = (n, c) => `${keyOf(c)}|${handleOf(n) ? 1 : 0}`;
+      const hintSlot = (n) => ({
+        item: n,
+        handle: handleOf(n),
+        onPin: () => pinTo(recOf(n)?.id ?? '', { by: 'reader', via: 'click' }, n),
+      });
       const rootEl = () => (owner === doc.documentElement ? doc.body : owner);
       const anchorOf = (n) => (typeof anchor === 'function' ? anchor(n) : null) ?? focusOf(n);
       const focusOf = (n) => {
@@ -3209,7 +3881,8 @@
         for (const w of itemWatchers) w.takeRecords();
       }
       const ROOM = `${CSS}-room`;
-      const isRoom = (x) => x.classList?.contains(ROOM);
+      const OWN = [ROOM, JOIN_CLS, `${JOIN_CLS}-layer`];
+      const isRoom = (x) => OWN.some((c) => x.classList?.contains(c));
       const watch = new MutationObserver((records) => {
         const ours = records.every(
           (r) =>
@@ -3225,7 +3898,17 @@
       describe();
 
       const closeWhy = (reason, via = 'pointer') => ({ reason, by: 'reader', via });
-      function hideHint(moved = false, why = { reason: 'leave', by: 'reader', via: 'pointer' }) {
+      function clearGlide() {
+        clearTimeout(page.glideTimer);
+        page.glideTimer = 0;
+        page.glide = null;
+      }
+      const canOpenNow = (n) => {
+        if (pinsHere().some((q) => q.anchor() === n)) return false;
+        const c = contentFor(n);
+        return !!c && (!c.blocks.length || page.hint?.delayed === true || page.skip);
+      };
+      function hideHint(moved = false, why = { reason: 'leave', by: 'reader', via: 'pointer' }, keepBox = false) {
         if (page.hint?.handle === handle && page.hint.held && HINT_HOLDS.includes(why.reason)) return false;
         clearTimeout(timer);
         clearTimeout(leave);
@@ -3243,13 +3926,37 @@
         const closing = page.hint;
         const delayed = closing.delayed;
         const info = hintWhy(why, lastPointer);
+        const keep = keepBox || why.reason === 'replaced';
+        const recordGlide =
+          !gone && (moved === true || why.reason === 'replaced') && why.reason !== 'pinned' && why.reason !== 'gone';
+        const rect =
+          recordGlide && !kit.hint.hidden && kit.hint.style.visibility !== 'hidden'
+            ? kit.hint.getBoundingClientRect()
+            : null;
+        if (rect && rect.width > 0) {
+          clearGlide();
+          page.glide = { rect, anchor: closing.anchor, handle };
+          page.glideTimer = setTimeout(clearGlide, MOTION_SPEC.glide.grace);
+        } else if (!recordGlide) clearGlide();
         page.hint = null;
         if (why.keep !== closing.anchor) unmarkOpen(closing.anchor, 'hint');
         if (moved !== true) closeSkip();
         kit.sizes?.unobserve(kit.hint);
         endLives(kit.hint, info);
-        kit.hintMotion.set(false);
-        unclass(kit.hint);
+        clearJoin(kit.hint);
+        if (keep) {
+        } else if (gone || why.reason === 'pinned' || why.reason === 'gone') {
+          kit.hintMotion.set(false);
+          unclass(kit.hint);
+        } else {
+          const exitCfg = motionConfigs.get(kit.hint) ?? DEFAULT_MOTION;
+          const side = kit.hint.dataset.side || 'below';
+          kit.hintMotion.leave(exitCfg, side, () => {
+            drop(kit.hint);
+            kit.hint.hidden = true;
+            unclass(kit.hint);
+          });
+        }
         if (moved === true && delayed) {
           page.skip = true;
           page.lastHint = closing.id;
@@ -3287,11 +3994,11 @@
           hideHint(false, goneInfo());
           return;
         }
-        const sig = keyOf(c);
+        const sig = hintSig(n, c);
         if (sig === h.sig) return;
         h.sig = sig;
         h.text = cut(plainOf(c, true, 'hint'));
-        fill(kit.hint, c, { pinned: false });
+        fill(kit.hint, c, { pinned: false, ...hintSlot(n) });
         redescribeItem(n);
         h.place(true, true);
         startLives(kit.hint);
@@ -3328,6 +4035,9 @@
             `${ATTR}-more-template`,
             MORE_ON_ATTR,
             MORE_CUE_ATTR,
+            HANDLE_ATTR,
+            JOIN_ATTR,
+            ARROW_ATTR,
           ],
           characterData: true,
           childList: true,
@@ -3343,19 +4053,29 @@
         page.skip = false;
         clearTimeout(page.skipTimer);
       }
+      function dropKept() {
+        if (page.hint || kit.hint.hidden) return;
+        kit.hintMotion.set(false);
+        unclass(kit.hint);
+      }
       function showHint(n, how, who = 'reader') {
-        if (pinsHere().some((q) => q.anchor() === n)) return;
+        if (pinsHere().some((q) => q.anchor() === n)) return dropKept();
         const c = contentFor(n);
-        if (!c) return;
+        if (!c) return dropKept();
         const resumed = page.skip ? (page.lastHint ?? null) : null;
         const again = page.hint?.handle === handle && page.hint.anchor === n;
         if (again) endShrunk();
         const held = how === 'command' || (again && page.hint.held === true);
         const before = again ? null : page.hint;
-        if (before) before.handle.hideHint(false, { reason: 'replaced', by: who, via: how, keep: n });
+        const liveRect =
+          !kit.hint.hidden && kit.hint.style.visibility !== 'hidden' ? kit.hint.getBoundingClientRect() : null;
+        const wasHidden = kit.hint.hidden;
+        if (before) before.handle.hideHint(false, { reason: 'replaced', by: who, via: how, keep: n }, true);
+        const glide = page.glide;
+        clearGlide();
         mountNear(kit.hint, n);
         looks(kit.hint, n);
-        fill(kit.hint, c, { pinned: false });
+        fill(kit.hint, c, { pinned: false, ...hintSlot(n) });
         const s = sideOf();
         const x = how === 'pointer' || how === 'tap' ? xOf(n) : null;
         const by = besideOf(n);
@@ -3364,7 +4084,7 @@
         page.hint = {
           handle,
           anchor: n,
-          sig: keyOf(c),
+          sig: hintSig(n, c),
           how,
           held,
           id: c.rec.id === undefined || c.rec.id === null || c.rec.id === '' ? null : String(c.rec.id),
@@ -3375,9 +4095,10 @@
             if (restyle) copyMarks(kit.hint, n);
             const at = anchorOf(n);
             const line = atPointer(n) ? n : null;
-            const how = `${placementOf(n)}|${arrowOf(n)}|${line ? 1 : 0}`;
+            const join = joinOf(n);
+            const how = `${placementOf(n)}|${join}|${line ? 1 : 0}`;
             const was = keep && page.hint.spot?.how === how ? page.hint.spot : null;
-            place(kit.hint, at, s, x, by, line, false, placementOf(n), arrowOf(n), n, was);
+            place(kit.hint, at, s, x, by, line, false, placementOf(n), join, n, was);
             if (was) {
               if (was.drawn) page.hint.kept = true;
             } else if (kit.hint.style.visibility !== 'hidden') page.hint.spot = spotOf(kit.hint, at, n, line, how);
@@ -3387,7 +4108,14 @@
         markOpen(n, 'hint');
         kit.hintMotion.set(true);
         page.hint.place();
-        kit.hintMotion.enter();
+        const cfg = motionConfigs.get(kit.hint) ?? DEFAULT_MOTION;
+        const glideFrom =
+          !again && cfg.move === 'glide' && glide && glide.anchor !== n
+            ? liveRect && liveRect.width > 0
+              ? liveRect
+              : glide.rect
+            : null;
+        afterJoinDraw(kit.hint, () => kit.hintMotion.enter(null, glideFrom, wasHidden));
         startLives(kit.hint);
         kit.sizes?.observe(kit.hint);
         listenPage(doc);
@@ -3412,7 +4140,7 @@
         clearTimeout(timer);
         clearTimeout(leave);
         const c = contentFor(n);
-        if (!c) return;
+        if (!c) return dropKept();
         if (page.hint?.handle === handle && page.hint.anchor === n) return;
         const open = page.hint?.delayed === true;
         const wait = c.blocks.length && !page.skip && !open ? delayAt(n) : 0;
@@ -3426,7 +4154,7 @@
         if (!n || hitOwns(n)) return;
         hovered = true;
         clearTimeout(leave);
-        if (page.hint?.handle === handle && page.hint.anchor !== n) hideHint(true, closeWhy('leave'));
+        if (page.hint?.handle === handle && page.hint.anchor !== n) hideHint(true, closeWhy('leave'), canOpenNow(n));
         soon(n, 'pointer');
       };
       const out = (e) => {
@@ -3728,10 +4456,21 @@
         kit.sizes?.unobserve(p.box);
         if (p.sheet) room(p.box, false);
         endLives(p.box, { reason: info.reason ?? 'host', by: info.by ?? 'host', via: info.via ?? null });
-        p.motion.set(false);
-        unclass(p.box);
+        clearJoin(p.box);
+        const exitCfg = motionConfigs.get(p.box) ?? DEFAULT_MOTION;
+        const exitSide = p.box.dataset.side || 'below';
+        const finishPin = () => {
+          drop(p.box);
+          p.box.hidden = true;
+          unclass(p.box);
+          for (const slot of p.box.querySelectorAll(`.${CSS}-host`)) slot.remove();
+        };
+        const immediate = gone || ['replaced', 'gone', 'below'].includes(info.reason);
+        if (immediate) {
+          p.motion.set(false);
+          finishPin();
+        } else p.motion.leave(exitCfg, exitSide, finishPin);
         emitTip('closed', p.id, p.kind, info.reason ?? 'host', p.text, info, p.id, p.item(), p.slots);
-        for (const slot of p.box.querySelectorAll(`.${CSS}-host`)) slot.remove();
         if (refocus || hadFocus) {
           if (anchor?.isConnected) anchor.focus({ preventScroll: true });
           else if (hadFocus) {
@@ -3740,7 +4479,7 @@
         }
         return true;
       }
-      const inTip = (t) => !!t.closest?.(`.${CSS}-pin`);
+      const inTip = (t) => !!t.closest?.(`.${CSS}`);
       const fromTip = (e) => e.detail !== 0 && page.pressIn === true;
       const containerFor = (c) => {
         if (c == null) return null;
@@ -3786,7 +4525,13 @@
           old.handle.closePin({ reason: 'replaced', by, via: info.via ?? null }, false, old);
         }
         const from = replaced?.handle === handle ? replaced.id : null;
-        const seed = page.hint?.anchor === n && !pinBeside(n) && !atPointer(n) ? { ...page.hint.spot } : null;
+        let hintRect = null;
+        const sameHint = page.hint?.anchor === n;
+        if (sameHint && !into && !kit.hint.hidden && kit.hint.style.visibility !== 'hidden') {
+          hintRect = kit.hint.getBoundingClientRect();
+        }
+        const seed =
+          sameHint && !into && page.hint.spot && (atPointer(n) || !pinBeside(n)) ? { ...page.hint.spot } : null;
         if (page.hint) page.hint.handle.hideHint(false, { reason: 'pinned', by, via: info.via ?? null, keep: n });
         const rec = c.rec;
         const kind = rec.kind ?? 'row';
@@ -3806,13 +4551,15 @@
           }
           if (isSheet) room(pbox, false);
           isSheet = false;
+          uncap(pbox);
           drop(pbox);
           pbox.removeAttribute('popover');
           if (pbox.parentNode !== into) into.append(pbox);
           copyMarks(pbox, at, false);
           pbox.dataset.side = 'in';
-          pbox.removeAttribute('data-arrow');
-          for (const prop of ['left', 'top', 'visibility', AT]) pbox.style.removeProperty(prop);
+          clearArrow(pbox);
+          clearJoin(pbox);
+          for (const prop of ['left', 'top', 'visibility']) pbox.style.removeProperty(prop);
         };
         seat();
         looks(pbox, n);
@@ -3830,7 +4577,7 @@
             }, 50);
           });
         const born = doc.defaultView?.event ?? null;
-        fill(pbox, c, { pinned: true, onCopy });
+        fill(pbox, c, { pinned: true, onCopy, item: n });
         pbox.setAttribute('aria-label', name);
         const close = pbox.querySelector(`.${CSS}-close`);
         const shut = (info, refocus = false) => closePin(info, refocus, p);
@@ -3867,6 +4614,7 @@
         let anchorEl = n;
         let marked = n;
         let clipped = false;
+        let wasClamped = false;
         const view = doc.defaultView;
         const vanished = (a) => {
           if (!a?.isConnected) return true;
@@ -3896,6 +4644,9 @@
           'data-bs-theme',
           CLASS_ATTR,
           ANCHOR_ATTR,
+          JOIN_ATTR,
+          ARROW_ATTR,
+          PRESET_ATTR,
           'class',
           'style',
           'hidden',
@@ -3915,9 +4666,16 @@
         const added =
           typeof view?.MutationObserver === 'function'
             ? new view.MutationObserver((records) => {
-                for (const r of records)
-                  if (r.attributeName === 'tabindex' && r.oldValue === '-1' && r.target.tabIndex < 0)
+                const dropped = new Map();
+                const put = [];
+                for (const r of records) {
+                  if (r.attributeName === 'tabindex' && r.oldValue === '-1' && r.target.tabIndex < 0) {
+                    if (tookOff.has(r.target)) dropped.set(r.target, tookOff.get(r.target));
                     tookOff.delete(r.target);
+                  }
+                  for (const n of r.addedNodes) if (n.nodeType === Node.ELEMENT_NODE) put.push(n);
+                }
+                takeOver(put, dropped);
                 stopsOff(pbox);
               })
             : null;
@@ -3990,11 +4748,21 @@
             if (restyle) copyMarks(pbox, a);
             if (into) return;
             const line = atPointer(a) ? a : null;
-            const how = `${placementOf(a)}|${arrowOf(a)}|${line ? 1 : 0}`;
+            const join = joinOf(a);
+            const how = `${placementOf(a)}|${join}|${line ? 1 : 0}`;
             if (fresh || p.spot?.how !== how) p.spot = null;
-            place(pbox, anchorOf(a), s, x, pinBeside(a), line, true, placementOf(a), arrowOf(a), a, p.spot);
+            const clamped = place(pbox, anchorOf(a), s, x, pinBeside(a), line, true, placementOf(a), join, a, p.spot);
             if (p.spot?.gone) p.spot = null;
-            if (clipped) pbox.style.visibility = 'hidden';
+            if (clamped) wasClamped = true;
+            else if (wasClamped) {
+              wasClamped = false;
+              clipped = false;
+            }
+            if (clipped && !clamped) {
+              pbox.style.visibility = 'hidden';
+              clearJoin(pbox);
+            }
+            marks.takeRecords();
             isSheet = pbox.dataset.side === 'sheet';
             if (isSheet && page.pins.filter((q) => !q.into).at(-1) !== p) {
               shut({ reason: 'replaced', by: 'data', via: null });
@@ -4031,7 +4799,7 @@
                 p.sig = sig;
                 p.text = cut(plainOf(fresh));
                 p.slots = slots;
-                fill(pbox, fresh, { pinned: true, onCopy });
+                fill(pbox, fresh, { pinned: true, onCopy, item: a });
                 pbox.setAttribute('aria-label', titleOf(fresh) || String(fresh.rec.label ?? key));
                 pbox.querySelector(`.${CSS}-close`)?.addEventListener('click', onClose);
                 redescribeItem(a);
@@ -4045,7 +4813,7 @@
                     atPointer(a) ? a : null,
                     true,
                     placementOf(a),
-                    arrowOf(a),
+                    joinOf(a),
                     a,
                     p.spot,
                   );
@@ -4087,7 +4855,9 @@
         listenPage(doc);
         emitTip('pinned', key, kind, null, text, { by, via: info.via ?? null }, from, n, p.slots);
         say(doc, formatLabel(c.labels.pinned, { label: name }), n);
-        slot.motion.enter();
+        afterJoinDraw(pbox, () =>
+          slot.motion.enter(hintRect && !into && pbox.dataset.side !== 'sheet' ? hintRect : null),
+        );
         return true;
       }
 
@@ -4155,7 +4925,7 @@
         hovered = true;
         lastPointer = 'mouse';
         clearTimeout(leave);
-        if (page.hint?.handle === handle && page.hint.anchor !== n) hideHint(true, closeWhy('leave'));
+        if (page.hint?.handle === handle && page.hint.anchor !== n) hideHint(true, closeWhy('leave'), canOpenNow(n));
         soon(n, 'pointer');
       }
       function hitOff(n) {
@@ -4211,6 +4981,7 @@
           if (gone) return;
           gone = true;
           handles.delete(handle);
+          if (page.glide?.handle === handle) clearGlide();
           hideHint(false, goneInfo());
           for (const q of pinsHere()) closePin({ reason: 'gone', by: 'data', via: null }, false, q);
           watch.disconnect();
@@ -4247,6 +5018,379 @@
       });
       inner.set(outward, handle);
       return outward;
+    }
+
+    const JOIN_CLS = `${CSS}-join`;
+    const JOINED_CLS = `${CSS}-joined`;
+    const joins = new WeakMap();
+    const joinedBy = new WeakMap();
+    const joinBoxes = new Set();
+    const clampNum = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const r1 = (n) => Math.round(n * 10) / 10;
+
+    function svgNode(doc, tag, cls) {
+      const node = doc.createElementNS(SVG_NS, tag);
+      if (cls) node.setAttribute('class', cls);
+      return node;
+    }
+
+    function setHighlight(box, target, on) {
+      const prev = joinedBy.get(box);
+      if (prev && (!on || prev !== target)) {
+        joinedBy.delete(box);
+        joinBoxes.delete(box);
+        if (![...joinBoxes].some((b) => joinedBy.get(b) === prev)) {
+          prev.classList.remove(JOINED_CLS);
+          prev.style.removeProperty(`--${CSS}-join-accent`);
+        }
+      }
+      if (!on || target?.nodeType !== 1) return;
+      target.classList.add(JOINED_CLS);
+      const st = box.ownerDocument.defaultView?.getComputedStyle(box);
+      const acc = st ? st.getPropertyValue('--hovercraft-tip-accent').trim() || st.borderTopColor : '';
+      if (acc && target.style.getPropertyValue(`--${CSS}-join-accent`) !== acc) {
+        target.style.setProperty(`--${CSS}-join-accent`, acc);
+      }
+      joinedBy.set(box, target);
+      joinBoxes.add(box);
+    }
+
+    function scrollClip(el) {
+      const doc = el?.ownerDocument;
+      const view = doc?.defaultView;
+      if (!view || !el.isConnected) return null;
+      const ir = el.getBoundingClientRect();
+      if (!ir.width && !ir.height) return null;
+      const vw = doc.documentElement.clientWidth;
+      const vh = doc.documentElement.clientHeight;
+      const cx = (ir.left + ir.right) / 2;
+      const cy = (ir.top + ir.bottom) / 2;
+      const isScroll = (v) => v === 'auto' || v === 'scroll' || v === 'overlay';
+      for (let p = el.parentElement; p && p !== doc.body && p !== doc.documentElement; p = p.parentElement) {
+        const st = view.getComputedStyle(p);
+        const scY = isScroll(st.overflowY);
+        const scX = isScroll(st.overflowX);
+        if (!scY && !scX) continue;
+        const sr = p.getBoundingClientRect();
+        if (sr.width < 10 || sr.height < 10) continue;
+        if (sr.bottom < 0 || sr.top > vh || sr.right < 0 || sr.left > vw) return { gone: true };
+        let visTop = sr.top;
+        const thead = p.querySelector('thead');
+        if (thead && view.getComputedStyle(thead).position === 'sticky') {
+          const thr = thead.getBoundingClientRect();
+          if (thr.top >= sr.top - 1 && thr.bottom < sr.bottom) visTop = Math.max(visTop, thr.bottom);
+        }
+        let dir = null;
+        if (scY && (ir.bottom <= visTop + 1 || cy < visTop)) dir = 'up';
+        else if (scY && (ir.top >= sr.bottom - 1 || cy > sr.bottom)) dir = 'down';
+        else if (scX && (ir.right <= sr.left + 1 || cx < sr.left)) dir = 'left';
+        else if (scX && (ir.left >= sr.right - 1 || cx > sr.right)) dir = 'right';
+        if (!dir) continue;
+        const x0 = clampNum(ir.left, sr.left + 4, sr.right - 4);
+        const x1 = clampNum(ir.right, x0 + 2, sr.right - 2);
+        const y0 = dir === 'up' ? visTop : dir === 'down' ? sr.bottom - 2 : clampNum(ir.top, visTop + 2, sr.bottom - 4);
+        const y1 = dir === 'up' ? visTop + 2 : dir === 'down' ? sr.bottom : clampNum(ir.bottom, y0 + 2, sr.bottom - 2);
+        const rect = { left: x0, right: x1, top: y0, bottom: y1, width: x1 - x0, height: y1 - y0 };
+        return { sc: p, sr, visTop, dir, rect };
+      }
+      return null;
+    }
+
+    const toBox = (r) => ({
+      l: r.left,
+      t: r.top,
+      r: r.right,
+      b: r.bottom,
+      w: r.width,
+      h: r.height,
+      cx: (r.left + r.right) / 2,
+      cy: (r.top + r.bottom) / 2,
+    });
+
+    function rayEdge(rect, cx, cy, tx, ty) {
+      const dx = tx - cx;
+      const dy = ty - cy;
+      if (!dx && !dy) return { x: cx, y: cy };
+      const t = Math.min(dx ? rect.w / 2 / Math.abs(dx) : Infinity, dy ? rect.h / 2 / Math.abs(dy) : Infinity);
+      return { x: cx + dx * t, y: cy + dy * t };
+    }
+
+    function chevronPath(x, y, dir) {
+      if (dir === 'up') {
+        return `M${r1(x - 4.5)},${r1(y + 4)} L${r1(x)},${r1(y - 3)} L${r1(x + 4.5)},${r1(y + 4)} Z`;
+      }
+      if (dir === 'down') {
+        return `M${r1(x - 4.5)},${r1(y - 4)} L${r1(x)},${r1(y + 3)} L${r1(x + 4.5)},${r1(y - 4)} Z`;
+      }
+      if (dir === 'left') {
+        return `M${r1(x + 4)},${r1(y - 4.5)} L${r1(x - 3)},${r1(y)} L${r1(x + 4)},${r1(y + 4.5)} Z`;
+      }
+      return `M${r1(x - 4)},${r1(y - 4.5)} L${r1(x + 3)},${r1(y)} L${r1(x - 4)},${r1(y + 4.5)} Z`;
+    }
+
+    function routeJoin(kind, itemRect, tipRect, clip) {
+      const tr = toBox(tipRect);
+      let ir = toBox(itemRect);
+      let chev = null;
+      if (clip && !clip.gone) {
+        let sx = clampNum(ir.cx, clip.sr.left + 8, clip.sr.right - 8);
+        let sy =
+          clip.dir === 'up'
+            ? clip.visTop
+            : clip.dir === 'down'
+              ? clip.sr.bottom
+              : clampNum(ir.cy, clip.visTop + 8, clip.sr.bottom - 8);
+        if (clip.dir === 'left') sx = clip.sr.left;
+        else if (clip.dir === 'right') sx = clip.sr.right;
+        else if (tr.l >= clip.sr.right - 2) sx = clip.sr.right;
+        else if (tr.r <= clip.sr.left + 2) sx = clip.sr.left;
+        ir = { l: sx, t: sy, r: sx, b: sy, w: 0, h: 0, cx: sx, cy: sy };
+        chev = { d: chevronPath(sx, sy, clip.dir), dir: clip.dir };
+      }
+      if (kind === 'line') {
+        const p1 = ir.w || ir.h ? rayEdge(ir, ir.cx, ir.cy, tr.cx, tr.cy) : { x: ir.cx, y: ir.cy };
+        const p2 = rayEdge(tr, tr.cx, tr.cy, p1.x, p1.y);
+        return { d: `M${r1(p1.x)},${r1(p1.y)} L${r1(p2.x)},${r1(p2.y)}`, dot: null, chev };
+      }
+      const horiz = tr.l >= ir.r + 8 || ir.l >= tr.r + 8;
+      const pad = kind === 'leader' ? 3 : 1;
+      if (horiz) {
+        const right = tr.l >= ir.r;
+        const x1 = chev ? ir.cx : right ? ir.r + pad : ir.l - pad;
+        const y1 = ir.cy;
+        const x2 = right ? tr.l : tr.r;
+        const y2 = clampNum(tr.cy, tr.t + 14, tr.b - 14);
+        if (kind === 'leader') {
+          const xm = (x1 + x2) / 2;
+          return {
+            d: `M${r1(x1)},${r1(y1)} H${r1(xm)} V${r1(y2)} H${r1(x2)}`,
+            dot: chev ? null : [r1(x1), r1(y1)],
+            chev,
+          };
+        }
+        const k = Math.max(18, Math.abs(x2 - x1) * 0.55) * (right ? 1 : -1);
+        const c1 = `${r1(x1 + k)},${r1(y1)}`;
+        const c2 = `${r1(x2 - k)},${r1(y2)}`;
+        return { d: `M${r1(x1)},${r1(y1)} C${c1} ${c2} ${r1(x2)},${r1(y2)}`, dot: null, chev };
+      }
+      const below = tr.t >= ir.b;
+      const x1 = ir.cx;
+      const y1 = chev ? ir.cy : below ? ir.b + pad : ir.t - pad;
+      const shift = (tr.cx >= ir.cx ? 1 : -1) * (kind === 'leader' ? 28 : 32);
+      const x2 = clampNum(Math.abs(tr.cx - ir.cx) >= 12 ? tr.cx : ir.cx + shift, tr.l + 16, tr.r - 16);
+      const y2 = below ? tr.t : tr.b;
+      const ym = (y1 + y2) / 2;
+      if (kind === 'leader') {
+        return {
+          d: `M${r1(x1)},${r1(y1)} V${r1(ym)} H${r1(x2)} V${r1(y2)}`,
+          dot: chev ? null : [r1(x1), r1(y1)],
+          chev,
+        };
+      }
+      return {
+        d: `M${r1(x1)},${r1(y1)} C${r1(x1)},${r1(ym)} ${r1(x2)},${r1(ym)} ${r1(x2)},${r1(y2)}`,
+        dot: null,
+        chev,
+      };
+    }
+
+    function paintJoin(st) {
+      const { box, anchor, item, lineRow, kind, isPin, svg, line } = st;
+      const doc = box.ownerDocument;
+      if (box.hidden || box.style.visibility === 'hidden' || !anchor.isConnected || !box.isConnected) {
+        svg.style.display = 'none';
+        return;
+      }
+      const clip = scrollClip(anchor);
+      if (clip?.gone) {
+        svg.style.display = 'none';
+        return;
+      }
+      if (clip && !isPin) {
+        const page = pageOf(doc);
+        if (page.hint && !page.hint.held) {
+          page.hint.handle.hideHint(false, { reason: 'leave', by: 'reader', via: page.hint.how ?? 'pointer' });
+          return;
+        }
+        svg.style.display = 'none';
+        return;
+      }
+      const host = box.parentNode;
+      if (host && st.node.parentNode !== host) host.insertBefore(st.node, box);
+      if (st.node !== svg) lift(st.node);
+      if (svg.style.display === 'none') svg.style.display = '';
+      const ir = aimAt(item, anchor, lineRow) ?? anchor.getBoundingClientRect();
+      const geom = routeJoin(kind, ir, box.getBoundingClientRect(), isPin ? clip : null);
+      if (geom.d !== st.lastD) {
+        line.setAttribute('d', geom.d);
+        st.lastD = geom.d;
+      }
+      if (geom.chev) {
+        if (line.dataset.clamped !== 'true') line.dataset.clamped = 'true';
+        if (!st.chev) {
+          st.chev = svgNode(doc, 'path', `${JOIN_CLS}-chev`);
+          svg.append(st.chev);
+        }
+        if (st.chev.getAttribute('d') !== geom.chev.d) st.chev.setAttribute('d', geom.chev.d);
+        if (st.chev.dataset.dir !== geom.chev.dir) st.chev.dataset.dir = geom.chev.dir;
+      } else {
+        if (line.dataset.clamped) delete line.dataset.clamped;
+        if (st.chev) {
+          st.chev.remove();
+          st.chev = null;
+        }
+      }
+      if (geom.dot) {
+        if (!st.dot) {
+          st.dot = svgNode(doc, 'circle', `${JOIN_CLS}-dot`);
+          st.dot.setAttribute('r', '3');
+          svg.append(st.dot);
+        }
+        if (st.dot.getAttribute('cx') !== String(geom.dot[0])) st.dot.setAttribute('cx', String(geom.dot[0]));
+        if (st.dot.getAttribute('cy') !== String(geom.dot[1])) st.dot.setAttribute('cy', String(geom.dot[1]));
+      } else if (st.dot) {
+        st.dot.remove();
+        st.dot = null;
+      }
+    }
+
+    const animating = (node) => !!node.getAnimations?.().some((a) => a.playState === 'running');
+    function repaintJoin(box) {
+      const st = joins.get(box);
+      const view = box.ownerDocument.defaultView;
+      if (!st || st.raf || typeof view?.requestAnimationFrame !== 'function') return;
+      st.raf = view.requestAnimationFrame(() => {
+        st.raf = 0;
+        if (joins.get(box) !== st || box.hidden) return;
+        paintJoin(st);
+        if (animating(st.box) || animating(st.anchor)) repaintJoin(box);
+      });
+    }
+    function watchJoin(st) {
+      const doc = st.box.ownerDocument;
+      const view = doc.defaultView;
+      if (!st.watch && typeof view?.MutationObserver === 'function') {
+        st.watch = new view.MutationObserver((list) => {
+          if (!list.every((r) => st.svg.contains(r.target))) repaintJoin(st.box);
+        });
+        const all = { subtree: true, childList: true, attributes: true, characterData: true };
+        st.watch.observe(doc.documentElement, all);
+      }
+      if (st.seen === st.anchor || typeof view?.ResizeObserver !== 'function') return;
+      st.sizes ??= new view.ResizeObserver(() => repaintJoin(st.box));
+      st.sizes.disconnect();
+      st.sizes.observe(st.anchor);
+      st.seen = st.anchor;
+    }
+
+    function openOverlay(box, anchor, item, lineRow, kind, isPin) {
+      const doc = box.ownerDocument;
+      const view = doc.defaultView;
+      let st = joins.get(box);
+      if (!st) {
+        const svg = svgNode(doc, 'svg', JOIN_CLS);
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('data-hovercraft-keep', '');
+        const line = svgNode(doc, 'path', `${JOIN_CLS}-line`);
+        svg.append(line);
+        st = { svg, node: svg, line, dot: null, chev: null, raf: 0, lastD: '', anim: null, cancelDraw: null };
+        joins.set(box, st);
+      }
+      Object.assign(st, { box, anchor, item, lineRow, kind, isPin });
+      const host = box.parentNode;
+      if (box.hasAttribute('popover') && st.node === st.svg) {
+        st.node = doc.createElement('div');
+        st.node.className = `${JOIN_CLS}-layer`;
+        st.node.setAttribute('popover', 'manual');
+        st.node.setAttribute('data-hovercraft-keep', '');
+        st.node.append(st.svg);
+      }
+      watchJoin(st);
+      const cs = view?.getComputedStyle(box);
+      if (cs?.borderTopColor && st.svg.style.getPropertyValue(`--${CSS}-join-line`) !== cs.borderTopColor) {
+        st.svg.style.setProperty(`--${CSS}-join-line`, cs.borderTopColor);
+      }
+      const layer = box.style.getPropertyValue('--hovercraft-tip-layer').trim();
+      if (layer) st.svg.style.setProperty('--hovercraft-tip-layer', layer);
+      else st.svg.style.removeProperty('--hovercraft-tip-layer');
+      paintJoin(st);
+      repaintJoin(box);
+    }
+
+    function clearOverlay(box) {
+      const st = joins.get(box);
+      if (!st) return;
+      joins.delete(box);
+      if (st.raf) box.ownerDocument.defaultView?.cancelAnimationFrame?.(st.raf);
+      st.cancelDraw?.();
+      st.watch?.disconnect();
+      st.sizes?.disconnect();
+      delete box.dataset.joinDrawing;
+      st.node.remove();
+    }
+
+    function clearJoin(box) {
+      clearOverlay(box);
+      setHighlight(box, null, false);
+    }
+
+    function joinMotionOn(box) {
+      const doc = box.ownerDocument;
+      if (doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
+      const from = joins.get(box)?.anchor ?? box;
+      const still = '[data-hovercraft-motion-type="none"]';
+      if (from.closest(still) || box.closest(still)) return false;
+      const scale = doc.defaultView?.getComputedStyle(from).getPropertyValue('--hovercraft-motion-scale');
+      if (scale?.trim() === '0') return false;
+      return (motionConfigs.get(box) ?? DEFAULT_MOTION).enter !== 'none';
+    }
+
+    function afterJoinDraw(box, enter) {
+      const st = joins.get(box);
+      const path = st?.line;
+      if (
+        !path ||
+        !joinMotionOn(box) ||
+        typeof path.getTotalLength !== 'function' ||
+        typeof path.animate !== 'function'
+      ) {
+        enter();
+        return;
+      }
+      const len = path.getTotalLength();
+      if (!(len > 0)) {
+        enter();
+        return;
+      }
+      st.cancelDraw?.();
+      box.dataset.joinDrawing = 'true';
+      path.style.strokeDasharray = `${len}`;
+      let done = false;
+      const finish = (runEnter) => {
+        if (done) return;
+        done = true;
+        path.style.removeProperty('stroke-dasharray');
+        delete box.dataset.joinDrawing;
+        st.anim = null;
+        st.cancelDraw = null;
+        if (runEnter && !box.hidden) {
+          enter();
+          repaintJoin(box);
+        }
+      };
+      const anim = path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
+        duration: JOIN_DRAW_MS * (MOTION_SPEC.speeds[(motionConfigs.get(box) ?? DEFAULT_MOTION).speed] ?? 1),
+        easing: 'ease-out',
+      });
+      st.anim = anim;
+      st.cancelDraw = () => {
+        anim.cancel();
+        finish(false);
+      };
+      anim.finished.then(
+        () => finish(true),
+        () => finish(false),
+      );
     }
 
     let tipCount = 0;
@@ -4578,6 +5722,7 @@
       close: commandClose,
       block,
       host,
+      slotButtons,
       register,
       blocks: () => [...registry].map(([type, { shape, native }]) => ({ type, shape, native })),
       contentOf,
@@ -4585,6 +5730,7 @@
       groupDepth: GROUP_DEPTH,
       settingsAt,
       placements: [...PLACEMENTS],
+      joins: [...JOINS],
       anchors: [...ANCHORS],
       presets: [...Object.keys(PRESET_TEXT), PRESET_NONE],
       moreOn: [...MORE_ON],
@@ -4601,40 +5747,89 @@
     num,
     format: format_number,
     layer: () => null,
-    motion: (el, o = {}) => {
-      let a = null;
-      const clear = () => {
-        a = null;
+    motion: (el) => {
+      let active = null;
+      let token = 0;
+      let onLeave = null;
+      let onClean = null;
+      const mq = el.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
+      const info = {
+        travel: 1,
+        size: 1,
+        duration: (_tier, ms) => ms,
+        ease: (_key, curve) => curve,
       };
       const stop = () => {
+        token += 1;
+        const a = active;
+        const clean = onClean;
+        active = null;
+        onLeave = null;
+        onClean = null;
+        el.style.pointerEvents = '';
+        clean?.();
         a?.cancel?.();
-        clear();
       };
-      const mq = el.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
       mq?.addEventListener?.('change', (e) => {
-        if (e.matches) stop();
+        if (!e.matches || !active) return;
+        if (onLeave) {
+          const done = onLeave;
+          stop();
+          done();
+        } else stop();
       });
-      const S = { left: 'X(-4', right: 'X(4', top: 'Y(-4', bottom: 'Y(4' };
+      const run = (spec, opts, onDone) => {
+        stop();
+        if (el.hidden || !el.isConnected || typeof el.animate !== 'function') {
+          onDone?.();
+          return;
+        }
+        const plan = spec?.({ ...info, reduced: !!mq?.matches });
+        if (!plan) {
+          onDone?.();
+          return;
+        }
+        if (plan.origin) el.style.transformOrigin = plan.origin;
+        if (onDone) el.style.pointerEvents = 'none';
+        const myToken = ++token;
+        onLeave = onDone ?? null;
+        onClean = plan.done ?? null;
+        const a = el.animate(plan.frames, {
+          ...opts,
+          duration: plan.duration,
+          easing: plan.easing,
+          direction: plan.direction ?? 'normal',
+          delay: plan.delay ?? 0,
+        });
+        active = a;
+        const done = () => {
+          if (token !== myToken) return;
+          active = null;
+          onLeave = null;
+          const clean = onClean;
+          onClean = null;
+          el.style.pointerEvents = '';
+          clean?.();
+          onDone?.();
+          if (onDone) {
+            try {
+              a.cancel();
+            } catch {}
+          }
+        };
+        a.finished.then(done, done);
+      };
       return {
         set: (open) => {
           stop();
           el.hidden = !open;
         },
-        enter: () => {
+        quiet: (open) => {
           stop();
-          if (el.hidden || !el.isConnected || mq?.matches || !el.animate) return;
-          const ax = typeof o.axis === 'function' ? o.axis() : o.axis;
-          if (ax !== 'fade' && ax !== 'slide') return;
-          const s = ax === 'slide' ? S[typeof o.side === 'function' ? o.side() : o.side] : '';
-          a = el.animate(
-            [
-              { opacity: 0, transform: s ? `translate${s}px)` : 'none' },
-              { opacity: 1, transform: 'none' },
-            ],
-            { duration: 120, easing: 'ease-out' },
-          );
-          a.finished.then(clear, clear);
+          el.hidden = !open;
         },
+        enter: (spec) => run(spec, { fill: 'backwards' }),
+        leave: (spec, onDone) => run(spec, { fill: 'both' }, onDone),
       };
     },
     outside: (root, fn) => {
@@ -4650,6 +5845,7 @@
     tooltip: engine.tooltip,
     block: engine.block,
     host: engine.host,
+    slotButtons: engine.slotButtons,
     show: engine.show,
     hide: engine.hide,
     pin: engine.pin,

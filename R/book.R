@@ -27,8 +27,9 @@ book_interactive <- function() interactive()
 #'
 #' @param section The section to open on, or `NULL` (the default) for the first: one of `"start"`, `"placement"`,
 #'   `"templates"`, `"disabled"`, `"pins"`, `"pin_limits"`, `"more"`, `"more_button"`, `"inputs"`, `"words"`,
-#'   `"looks"`, `"size"`, `"colours"`, `"markers"`, `"server"`, `"output"`, `"tables"`, `"columns"`, `"table_pins"`,
-#'   `"in_place"` or `"table_server"`.
+#'   `"looks"`, `"presets"`, `"size"`, `"colours"`, `"parts"`, `"markers"`, `"server"`,
+#'   `"output"`, `"tables"`, `"columns"`,
+#'   `"table_pins"`, `"in_place"` or `"table_server"`.
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param checklist `TRUE` to open with the checklist on; `FALSE` (the default) to open without it.
 #' @param run `TRUE` (the default) to run the app, which needs an interactive R session; `FALSE` to return it.

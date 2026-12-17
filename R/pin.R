@@ -1,6 +1,7 @@
 # tip_on(pin = ): a tip that a reader can keep open. The engine pins a tagged item (its `pin` attribute) and draws the
-# pinned tip with its own close button; hovercraft adds what the engine leaves to its host (inst/pin/pin.js): a small
-# button in the corner of the hint, and a pin key. The engine's pin value `manual` is an item that pins only when told,
+# pinned tip with its own close button, and draws the pin button in the hint's corner once the page's
+# `tooltip_pin_handle` setting is on (inst/runtime/runtime.js). hovercraft adds what the engine leaves to its host
+# (inst/pin/pin.js): a pin key. The engine's pin value `manual` is an item that pins only when told,
 # so a click on it, a key or a tap on it never pins, and a table row can be selected without a pin; the corner button
 # and the pin key tell it. A pin `"click"` is the engine's classic pin, where a click on the item pins it too.
 
@@ -158,8 +159,7 @@ tip_pin_dependency <- function() {
     global = tip_names()$global,
     css = tip_names()$css,
     output = tip_output_class(),
-    key = tip_pin_key(),
-    labels = list(pin = tip_label_defaults()[["pin"]])
+    key = tip_pin_key()
   )
   # The names are data in a <meta>, which inst/pin/pin.js reads when it loads; no inline script starts it.
   htmltools::htmlDependency(

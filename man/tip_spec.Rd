@@ -27,7 +27,7 @@ HTML you mark yourself \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/
 preset name, a \code{\link[=tip_style]{tip_style()}}, a \code{\link[=tip_theme]{tip_theme()}} or a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}). A row's own style also reaches the cells
 in that row that have none of their own, because the hovercraft tip engine reads the nearest tagged element. A list
 of CSS variables (\code{tip_style(theme = list("--x" = ...))}) is for the whole page, so a spec refuses it with an
-error: give it to \code{\link[=use_hovercraft]{use_hovercraft()}}, or use the roles of \code{\link[=tip_theme]{tip_theme()}}.}
+error: give it to \code{\link[=use_hovercraft]{use_hovercraft()}}, or use \code{\link[=tip_theme]{tip_theme()}}.}
 
 \item{placement}{Where this tip shows: \code{"auto"}, \code{"top"}, \code{"bottom"}, \code{"left"} or \code{"right"}, or \code{NULL} to take the
 table's. A cell or header cell with no placement of its own follows the table's, not its row's.}
@@ -106,6 +106,7 @@ DT::datatable(scores) |>
 }
 \seealso{
 Other tooltips:
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
 \code{\link[=tip_marker]{tip_marker()}},

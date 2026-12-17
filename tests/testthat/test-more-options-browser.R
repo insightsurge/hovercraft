@@ -345,7 +345,8 @@ describe("the More link in a row's panel", {
         const panel = document.querySelector('#%s [data-hovercraft-panel]');
         const card = panel.querySelector('.hc-tip');
         const b = panel.querySelector('.hovercraft-more-strip-in button');
-        const style = getComputedStyle(card);
+        // A pinned card's padding is on its scrolling part.
+        const style = getComputedStyle(card.querySelector('.hc-tip-scroll'));
         const r = card.getBoundingClientRect(); const q = b.getBoundingClientRect();
         const texts = [...card.querySelectorAll('.hc-tip-text')];
         return JSON.stringify({

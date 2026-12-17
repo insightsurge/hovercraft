@@ -5,12 +5,30 @@
   display: none;
 }
 
+/* The output block of a theme (tip_theme(output = tip_rect())). A variable left out keeps what is drawn today: no
+   fill, edge or padding, and the tip's own words. The size is held to the tip's floor, and the edge is drawn, only
+   when a theme sets them: a private variable built from an unset one is not valid, so its fallback is used. */
 .hc-output {
+  --hc-output-size: max(var(--hc-tip-floor, 12px), var(--hovercraft-tip-output-size));
+  --hc-output-edge: 1px solid var(--hovercraft-tip-output-line);
   position: relative;
+  box-sizing: border-box;
   min-width: 0;
   width: 100%;
   max-width: 100%;
   margin-block-start: var(--hovercraft-space-1, 4px);
+  padding: var(--hovercraft-tip-output-pad, 0);
+  border: var(--hc-output-edge, 0);
+  border-radius: var(--hovercraft-tip-output-radius, 0);
+  background-color: var(--hovercraft-tip-output-bg, transparent);
+  color: var(--hovercraft-tip-output-ink, inherit);
+  font-family: var(--hovercraft-tip-output-font, inherit);
+  font-size: var(--hc-output-size, inherit);
+  font-weight: var(--hovercraft-tip-output-weight, inherit);
+  font-style: var(--hovercraft-tip-output-style, inherit);
+  text-transform: var(--hovercraft-tip-output-case, inherit);
+  letter-spacing: var(--hovercraft-tip-output-tracking, inherit);
+  line-height: var(--hovercraft-tip-output-lineheight, inherit);
 }
 
 .hc-output-host {
@@ -31,7 +49,7 @@
   align-items: center;
   gap: var(--hovercraft-space-2, 8px);
   padding: var(--hovercraft-space-2, 8px) 0;
-  color: var(--hc-tip-quiet, inherit);
+  color: var(--hovercraft-tip-output-ink, var(--hc-tip-quiet, inherit));
   font-size: 0.92em;
 }
 
@@ -133,7 +151,7 @@
 
 .hc-output-moved {
   padding: 6px 0;
-  color: var(--hc-tip-quiet, inherit);
+  color: var(--hovercraft-tip-output-ink, var(--hc-tip-quiet, inherit));
   font-style: italic;
   font-size: 0.92em;
 }
@@ -148,7 +166,7 @@
 
 .hc-output-empty {
   padding: 6px 0;
-  color: var(--hc-tip-quiet, inherit);
+  color: var(--hovercraft-tip-output-ink, var(--hc-tip-quiet, inherit));
   font-style: italic;
   font-size: 0.92em;
 }
@@ -183,9 +201,26 @@
   margin: var(--hovercraft-space-2, 8px) 0 var(--hovercraft-space-1, 4px);
 }
 
+/* The foot block of a theme (tip_theme(foot = tip_font())): its words are the theme's `muted` colour, then the tip's
+   quiet words as today. Its size is held to the tip's floor only when a theme sets it. */
 .hc-slot-divider + .hc-tip-group {
-  color: var(--hc-tip-quiet, inherit);
-  font-size: 0.92em;
+  --hc-foot-size: max(var(--hc-tip-floor, 12px), var(--hovercraft-tip-foot-size));
+  color: var(--hovercraft-tip-foot-ink, var(--hovercraft-tip-muted, var(--hc-tip-quiet, inherit)));
+  font-family: var(--hovercraft-tip-foot-font, inherit);
+  font-size: var(--hc-foot-size, 0.92em);
+  font-weight: var(--hovercraft-tip-foot-weight, inherit);
+  font-style: var(--hovercraft-tip-foot-style, inherit);
+  text-transform: var(--hovercraft-tip-foot-case, inherit);
+  letter-spacing: var(--hovercraft-tip-foot-tracking, inherit);
+  line-height: var(--hovercraft-tip-foot-lineheight, inherit);
+}
+
+/* A text block in the foot keeps the foot's words, not the theme's `text` block. */
+.hc-tip .hc-slot-divider + .hc-tip-group .hc-tip-text {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
 }
 
 /* ---- Short/long form (`more =`) visual consistency across presets, light and dark -------------------------------- */

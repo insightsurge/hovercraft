@@ -12,7 +12,8 @@ tip_style(
   motion = NULL,
   gap = NULL,
   max_width = NULL,
-  pin_width = NULL
+  pin_width = NULL,
+  icons = NULL
 )
 }
 \arguments{
@@ -21,14 +22,14 @@ inherit. A string with \code{:} or \verb{;} is not a preset: \code{style} is not
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 
-\item{theme}{A \code{\link[=tip_theme]{tip_theme()}}, a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}, a named list of roles (\code{list(bg = "#1b3a6b")}), a named list of
-CSS variables, or \code{NULL} (the default).}
+\item{theme}{A \code{\link[=tip_theme]{tip_theme()}} (roles, base and blocks), a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}, a named list of roles
+(\code{list(bg = "#1b3a6b")}), a named list of CSS variables, or \code{NULL} (the default).}
 
 \item{class}{Class names for the tip box, \code{""} to clear an inherited class, or \code{NULL} (the default) to inherit. See
 the section on the class.}
 
 \item{motion}{How a tip enters: \code{"fade"}, \code{"slide"} or \code{"none"}, or \code{NULL} (the default) to inherit. A page that sets
-no motion has none. See the section on size and motion.}
+no motion fades its tips in and out, unless its preset enters another way. See the section on size and motion.}
 
 \item{gap}{The space between the tag and the tip, in pixels: a whole number from 0 to 24, or \code{NULL} (the default) to
 inherit.}
@@ -38,6 +39,9 @@ inherit. It is also kept inside the window.}
 
 \item{pin_width}{The widest a pinned tip grows, in pixels: a whole number from 240 to 720, or \code{NULL} (the default) to
 inherit.}
+
+\item{icons}{The icons of the tip's buttons, a named list of icon tags keyed \code{pin}, \code{close} and \code{more}, or \code{NULL}
+(the default) to inherit. See the section on icons.}
 }
 \value{
 A \code{hovercraft_style} object, to give as \verb{style =} to \code{\link[=tip_on]{tip_on()}} or \code{\link[=use_hovercraft]{use_hovercraft()}}. Its fields are
@@ -45,18 +49,20 @@ internal; pass the object on.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner and font), a class
-on the tip box, and how it enters and how big it is. Give the result as \verb{style =} to \code{\link[=tip_on]{tip_on()}} for one tag, or to
-\code{\link[=use_hovercraft]{use_hovercraft()}} for the whole page.
+Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner, font and each part
+of a tip), the icons of its buttons, a class on the tip box, and how it enters and how big it is. Give the result as
+\verb{style =} to \code{\link[=tip_on]{tip_on()}} for one tag, to \code{\link[=tip_table]{tip_table()}} or \code{\link[=tip_spec]{tip_spec()}}, or to \code{\link[=use_hovercraft]{use_hovercraft()}} for the whole page.
+A preset is a look to edit: give it with the theme and icons you want changed, as in
+\code{tip_style("modern", theme = tip_theme(heading = tip_rect(fill = "#b91c1c")))}, and it keeps the rest.
 A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
 every page of an app can also be set once, with \code{options(hovercraft.style = )}; see \code{\link[=use_hovercraft]{use_hovercraft()}}.
 }
 \details{
-A value set nearer the tip wins: a tag's \code{style} beats the page's. A theme is merged role by role, so a tag that sets
-only \code{bg} keeps the page's \code{text}. A preset is replaced as a whole by the nearer one, and \code{"none"} clears an
-inherited preset. A theme beats a preset set at the same place or further out, role by role, so
-\code{tip_style("sober", theme = ...)} is sober with those roles changed; a preset set nearer the tip than a theme beats
-that theme.
+A value set nearer the tip wins: a tag's \code{style} beats the page's. A theme is merged value by value, so a tag that
+sets only \code{bg} keeps the page's \code{text}, and a block it leaves out keeps the page's. A preset is replaced as a whole
+by the nearer one, and \code{"none"} clears an inherited preset. A theme beats a preset set at the same place or further
+out, value by value, so \code{tip_style("sober", theme = ...)} is sober with those values changed; a preset set nearer
+the tip than a theme beats that theme.
 
 A theme given with a preset is checked for contrast against that preset: a role the theme leaves out, such as the
 fill or the code background, is taken from the preset. A theme made beforehand and kept in a variable was already
@@ -83,16 +89,29 @@ window.
 
 They are written the way a theme is, on the page or on one tag, and a value set nearer the tip wins, one value at a
 time: a tag that sets only \code{gap} keeps the page's \code{motion}. They apply with a preset or without one.
-A reader's reduced-motion setting always wins over \code{"fade"} and \code{"slide"}; the hovercraft tip engine does this, and
-nothing here switches it off.
+A reader's reduced-motion setting always wins over \code{"fade"} and \code{"slide"}, leaving only a very short fade; the
+hovercraft tip engine does this, and nothing here switches it off.
 
 There is no \code{delay} argument: the hovercraft tip engine reads the delay before a hint shows only from the file of a
 preset.
 }
 
+\section{Icons}{
+
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+\code{icons} changes the icons of a tip's own buttons: a named list of icon tags, such as \code{bsicons::bs_icon()} or
+\code{fontawesome::fa()}, as \code{tip_marker(icon = )} takes. The names are \code{pin} (the pin button), \code{close} (Close, an x with
+no icon given) and \code{more} (More with \code{tip_more(where = "top")}, and the "More when pinned" cue of a long form that
+opens with the pin). A button's name for a screen reader stays its word
+in \code{labels} (see \code{\link[=use_hovercraft]{use_hovercraft()}}) or in \code{tip_more(label = )}, and the icon is hidden from it. An icon is drawn as
+given: never build one from a reader's input. The nearer icon wins one name at a time: a tag
+that gives only \code{pin} keeps the page's \code{close} and \code{more}.
+}
+
 \section{Themes on one tag}{
 
-A theme given to a tag sets the roles \code{bg}, \code{text}, \code{border}, \code{code_bg}, \code{radius}, \code{shadow} and \code{font}. CSS variables
+A theme given to a tag sets whatever a \code{\link[=tip_theme]{tip_theme()}} sets: the roles \code{bg}, \code{text}, \code{border}, \code{code_bg}, \code{radius},
+\code{shadow} and \code{font}, and the base and blocks given with \code{\link[=tip_base]{tip_base()}}, \code{\link[=tip_font]{tip_font()}} and \code{\link[=tip_rect]{tip_rect()}}. CSS variables
 given as a list of names that start with \verb{--} reach the tip only from the page, not from a tag, because a tip is
 drawn away from its tag.
 }
@@ -103,6 +122,7 @@ tip_style("sober", theme = tip_theme(light = list(bg = "#1b3a6b", text = "#fffff
 tip_style(class = "wide")
 tip_style(class = "") # clears a class set above
 tip_style("sober", motion = "slide", max_width = 280)
+tip_style("modern", icons = list(pin = htmltools::tags$span("*")))
 use_hovercraft(style = tip_style(motion = "fade", gap = 10))
 tip_on(
   htmltools::tags$button("Run"),
@@ -112,6 +132,7 @@ tip_on(
 }
 \seealso{
 Other tooltips:
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
 \code{\link[=tip_marker]{tip_marker()}},

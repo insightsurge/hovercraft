@@ -68,6 +68,114 @@ knitr::include_graphics(c("figures/theme-light.png", "figures/theme-dark.png"))
 page, and, when the page names none, the visitor's own setting. `"light"` and `"dark"` use that mode whatever the page says.
 A tip is drawn at the page level, so a `data-bs-theme` on a smaller part of the page does not reach it.
 
+## Style each part
+
+The roles set the colours, corner and font of the whole tip. To style one part of it, give `tip_theme()` a helper for
+that part: `tip_base()` for the whole tip and the colours its parts share, `tip_font()` for a block of words and
+`tip_rect()` for a block with a box.
+
+| Block | What it is | Helper |
+|---|---|---|
+| `base` | the whole tip, and the colours its blocks share | `tip_base()` |
+| `heading` | the title lines (a band, with `bleed = TRUE`) | `tip_rect()` |
+| `kicker` | the small line above the title | `tip_font()` |
+| `title` | the title line | `tip_font()` |
+| `meta` | the small line under the title | `tip_font()` |
+| `text` | the words of the body | `tip_font()` |
+| `badge` | a status badge | `tip_rect()` |
+| `label`, `value` | a field's name and its value | `tip_font()` |
+| `code` | a code block | `tip_rect()` |
+| `output` | a live output | `tip_rect()` |
+| `foot` | the words at the foot of a template | `tip_font()` |
+| `more` | the More button | `tip_rect()` |
+| `buttons` | the pin, Close and page buttons | `tip_rect()` |
+
+`tip_base()` takes `fill`, `colour`, `border`, `family`, `size`, `radius`, `shadow` and `space`, and four colours the
+blocks share: `muted` (the kicker, the meta line, a field's label and the foot), `link`, `accent` (More and the buttons) and `focus` (the ring
+around what has the keyboard). `tip_font()` takes `family`, `size`, `weight`, `colour`, `style`, `case`, `tracking` and
+`lineheight`. `tip_rect()` takes `fill`, `colour`, `border`, `radius`, `padding`, `bleed` (for the heading only: its fill
+runs to the tip's edges, as a band) and `font`, a `tip_font()` for the words in the box. `color` is the same argument as
+`colour` in all three.
+
+A bare number is pixels. Text carries its unit: `"14px"`, `"0.85em"` or `"1rem"`. A size is from 12 to 40 pixels, or from
+0.5 to 3 `em` or `rem`, and words are drawn at 12 pixels at least. `1em` is the size of the text around the block, which
+for most blocks is the tip's own text size; in `tip_base(size = )` it is the page's. A colour may be a pair with a dark
+one, `c("#0f766e", dark = "#5eead4")`, and one with no dark colour is used in dark mode too, so a fill given as a pair
+needs words that read on both of its colours.
+
+Here is one theme: a white tip, a teal band for the heading with the title in capitals, small capitals for the labels,
+and a code block in a fixed-width font.
+
+```{r}
+teal <- tip_theme(
+  base = tip_base(
+    fill = c("#ffffff", dark = "#1e293b"),
+    colour = c("#0f172a", dark = "#f1f5f9"),
+    muted = c("#475569", dark = "#cbd5e1"),
+    radius = 10
+  ),
+  heading = tip_rect(
+    fill = c("#0f766e", dark = "#134e4a"),
+    colour = c("#ffffff", dark = "#f0fdfa"),
+    padding = 10,
+    bleed = TRUE
+  ),
+  title = tip_font(weight = 700, case = "upper", tracking = 0.05),
+  label = tip_font(case = "upper", size = "0.8em"),
+  code = tip_rect(
+    fill = c("#f1f5f9", dark = "#0f172a"),
+    colour = c("#0f172a", dark = "#e2e8f0"),
+    radius = 4,
+    font = tip_font(family = "Menlo, monospace", size = "0.85em")
+  )
+)
+class(teal)
+```
+
+It goes to the page or a tag like any theme, and a template's blocks take it:
+
+```{r, eval = FALSE}
+tip_define(
+  metric = tip_template(
+    head = list(tip_title("{{ name }}"), tip_badge("{{ status }}", status = "{{ tone }}")),
+    body = list(tip_fields(Owner = "{{ owner }}"), tip_code("query", language = "r")),
+    foot = tip_text("{{ updated }}")
+  )
+)
+ui <- bslib::page_fluid(
+  use_hovercraft(style = teal),
+  tip_on(
+    htmltools::tags$span("median wait", tabindex = "0"),
+    template = "metric",
+    record = list(
+      name = "Median wait", status = "Rising", tone = "warning", owner = "R. Okafor",
+      query = "median(tickets$wait_hours)", updated = "Updated Monday, 07:30"
+    )
+  )
+)
+```
+
+The roles are a short form of the same thing: `bg` is `tip_base(fill = )`, `text` is `tip_base(colour = )`, `border` is
+`tip_base(border = )`, `font` is `tip_base(family = )`, `radius` and `shadow` are the same words in `tip_base()`, and
+`code_bg` is `code = tip_rect(fill = )`. Give each one way, not both, or `tip_theme()` stops with an error that says
+which. Note that `tip_theme(text = )` is the block of body words, not the colour of the words: that is
+`tip_base(colour = )`.
+
+### Adding themes
+
+`+` adds two themes. The right side wins value by value: a block in both keeps what the left side sets and the right
+side leaves out, and a value the right side sets one way (a role, or a helper) replaces the left side's value given the
+other way, in light and in dark.
+
+```{r}
+quiet <- teal + tip_theme(label = tip_font(case = "none"), foot = tip_font(style = "italic"))
+class(quiet)
+```
+
+Each side is checked for contrast when it is made, so a side built alone may warn about colours that are fine once the two
+are added: a label colour is measured on the tip's fill, and a side with no fill measures it on the default one. To avoid
+the warning, build the colours in one `tip_theme()` call, and add the rest with `+`.
+
 ## Presets and styles
 
 A preset is a named look the engine ships: a corner, a font, colours for light and dark and a shadow. `tip_presets()` lists
@@ -79,8 +187,8 @@ use_hovercraft(style = "sober")[[2]]$name
 ```
 
 `style` takes a preset name, `"none"` (clears a preset set further out), a `tip_style()`, or one part of a style, such as a
-`tip_theme()`. `tip_style()` bundles a preset, a theme, a class for the tip box, and its motion and size: `tip_style("sober", theme = brand)` is
-sober with the roles of `brand` changed. A string that holds `:` or `;` is not a style: `style` takes no CSS, and a list
+`tip_theme()`. `tip_style()` bundles a preset, a theme, a class for the tip box, its buttons' icons, and its motion and size: `tip_style("sober", theme = brand)` is
+sober with the values of `brand` changed. A string that holds `:` or `;` is not a style: `style` takes no CSS, and a list
 goes to `tip_theme()` or `tip_style(theme = list(...))`.
 
 To give every page of an app the same look with no call in its UI, set the style as an option, as
@@ -111,7 +219,8 @@ tip_style("sober", class = c("wide", "audit-tip"))
 
 ## Motion and size
 
-`motion` is how a tip enters (`"fade"`, `"slide"` or `"none"`), `gap` the space between a tag and its tip, `max_width` the
+`motion` is how a tip enters (`"fade"`, `"slide"` or `"none"`). With nothing set a tip fades in and out, unless its
+preset enters another way, and `motion = "none"` turns the fade off. `gap` is the space between a tag and its tip, `max_width` the
 widest a hint grows and `pin_width` the widest a pinned tip grows, in pixels. They are set on the page or on one tag, and
 the nearest value wins, value by value: a tag that sets only `gap` keeps the page's `motion`. A reader's reduced-motion
 setting always wins over a fade or a slide.
@@ -202,6 +311,13 @@ The words of a tip must be readable on its fill. For each mode `tip_theme()` mea
 to be what a bslib page gives by default: Bootstrap's tertiary background with the page's text colour, in that mode.
 In `tip_style()` with a preset, such as `tip_style("dense", theme = brand)`, a role you leave out is taken from the preset,
 its code background included, and the theme is measured against that.
+
+With the helpers, `tip_base(fill = , colour = )` are measured as `bg` and `text` are. The shared colours `muted`, `link` and
+`accent` are measured on the tip's fill. A block that sets its words or its fill is measured on the fill behind it: its own
+fill, the heading's fill for the kicker, title and meta, else the tip's. Words a block leaves out are the base's `muted`
+for `kicker`, `meta`, `label` and `foot`, `accent` for `more` and `buttons`, the heading's words for the title, and else
+the tip's words. In a filled heading, the kicker and meta take the heading's words before `muted`; their `muted` words are
+measured there even when the theme does not name them.
 
 ```{r}
 tip_theme(light = list(bg = "#ffffff", text = "#dddddd")) |>

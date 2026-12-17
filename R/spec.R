@@ -21,7 +21,7 @@
 #'   preset name, a [tip_style()], a [tip_theme()] or a [bslib::bs_theme()]). A row's own style also reaches the cells
 #'   in that row that have none of their own, because the hovercraft tip engine reads the nearest tagged element. A list
 #'   of CSS variables (`tip_style(theme = list("--x" = ...))`) is for the whole page, so a spec refuses it with an
-#'   error: give it to [use_hovercraft()], or use the roles of [tip_theme()].
+#'   error: give it to [use_hovercraft()], or use [tip_theme()].
 #' @param to `r lifecycle::badge("experimental")` Where this target's pinned tip is drawn: `NULL` or `"float"` (the
 #'   default) for a tip that floats beside the row, or `"in_place"` for a panel under the row that holds what any
 #'   pinned tip holds (its blocks, the long form, a [tip_output()]). The hover tip still floats at `placement`. In place

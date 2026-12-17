@@ -113,12 +113,12 @@ book_contents <- list(
     book_section(
       "words",
       "The tip's built-in words (Copy, Close, More)",
-      covers = list(use_hovercraft = "labels", tip_on = "labels")
+      covers = list(use_hovercraft = "labels", tip_on = "labels", tip_style = "icons")
     )
   ),
   book_part(
     "Look",
-    "How tips look: presets, size, your own colours and the marks that show a tip is there.",
+    "How tips look: presets, size, your own colours, each part of a tip and the marks that show a tip is there.",
     book_section(
       "looks",
       "Preset looks for the whole page",
@@ -130,6 +130,14 @@ book_contents <- list(
       )
     ),
     book_section(
+      "presets",
+      "The five presets, as a hint and pinned",
+      covers = list(
+        tip_on = c("style", "template", "record", "pin", "placement"),
+        tip_style = c("preset", "max_width", "pin_width")
+      )
+    ),
+    book_section(
       "size",
       "Size and spacing",
       covers = list(tip_style = c("gap", "max_width", "pin_width", "class"), tip_on = c("style", "more"))
@@ -138,6 +146,46 @@ book_contents <- list(
       "colours",
       "Your own colours",
       covers = list(tip_theme = c("light", "dark", "mode"), tip_style = "theme", tip_on = "style")
+    ),
+    book_section(
+      "parts",
+      "Style each part of a tip",
+      covers = list(
+        tip_title = c("text", "kicker", "meta"),
+        tip_base = c(
+          "fill",
+          "colour",
+          "border",
+          "family",
+          "size",
+          "radius",
+          "shadow",
+          "space",
+          "muted",
+          "link",
+          "accent",
+          "focus",
+          "color"
+        ),
+        tip_font = c("family", "size", "weight", "colour", "style", "case", "tracking", "lineheight", "color"),
+        tip_rect = c("fill", "colour", "border", "radius", "padding", "bleed", "font", "color"),
+        tip_theme = c(
+          "base",
+          "heading",
+          "kicker",
+          "meta",
+          "title",
+          "text",
+          "badge",
+          "label",
+          "value",
+          "code",
+          "output",
+          "foot",
+          "more",
+          "buttons"
+        )
+      )
     ),
     book_section(
       "markers",

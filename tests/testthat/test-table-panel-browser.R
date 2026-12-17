@@ -678,7 +678,8 @@ describe("the buttons of a row's panel", {
           DT::DTOutput("dt"),
           DT::DTOutput("dtt"),
           reactable::reactableOutput("rt"),
-          reactable::reactableOutput("rtt")
+          reactable::reactableOutput("rtt"),
+          DT::DTOutput("topped")
         )
       )
       server <- function(input, output, session) {
@@ -695,6 +696,8 @@ describe("the buttons of a row's panel", {
         output$dtt <- dt(titled(), "dtt")
         output$rt <- rt(plain(), "rt")
         output$rtt <- rt(titled(), "rtt")
+        top <- tip_spec("{{ team }}", pin = TRUE, to = "in_place", more = tip_more(long, where = "top"))
+        output$topped <- dt(top, "topped")
       }
       shiny::shinyApp(ui, server)
     },
@@ -721,7 +724,8 @@ describe("the buttons of a row's panel", {
         const lines = document.createRange();
         lines.selectNodeContents(card.querySelector('.hc-tip-title, .hc-tip-text'));
         const rows = [...lines.getClientRects()];
-        const style = getComputedStyle(card);
+        // A pinned card's padding is on its scrolling part.
+        const style = getComputedStyle(card.querySelector('.hc-tip-scroll'));
         const x = rect(card.querySelector('.hc-tip-close'));
         const texts = [...card.querySelectorAll('.hc-tip-text')];
         return JSON.stringify({
@@ -731,6 +735,9 @@ describe("the buttons of a row's panel", {
           text_bottom: texts[texts.length - 1].getBoundingClientRect().bottom,
           x_centre: (x.top + x.bottom) / 2,
           x_height: x.bottom - x.top,
+          heights: [...card.querySelectorAll('.hc-tip-button')].map((n) => n.getBoundingClientRect().height),
+          x_left: x.left,
+          first_line_right: rows[0].right,
           first_line_centre: (rows[0].top + rows[0].bottom) / 2,
           first_lines: rows.length
         });
@@ -738,6 +745,19 @@ describe("the buttons of a row's panel", {
       id
     )))
   }
+  it("stay inside the card under a preset that puts them over the edge", {
+    withr::defer(close_all())
+    page$pin_key(row_of("dt"))
+    expect_true(page$wait_until("document.querySelector('#dt [data-hovercraft-panel] .hc-tip-buttons') !== null"))
+    past <- page$evaluate(paste0(
+      "(() => { const card = document.querySelector('#dt [data-hovercraft-panel] .hc-tip');",
+      " card.style.setProperty('--hc-tip-slot-at', '-12px');",
+      " return card.querySelector('.hc-tip-buttons').getBoundingClientRect().right -",
+      " card.getBoundingClientRect().right; })()"
+    ))
+    expect_lte(past, 0)
+  })
+
   for (id in c("dt", "dtt", "rt", "rtt")) {
     it(paste("sit inside the card and on its first line:", id), {
       withr::defer(close_all())
@@ -761,11 +781,42 @@ describe("the buttons of a row's panel", {
         expect_lte(abs(m$button$right - m$inner_right), 3, label = info)
         # The x: a target of 28px or more, on the first line.
         expect_gte(m$x_height, 28, label = info)
+        expect_lte(m$first_line_right, m$x_left, label = info)
         expect_lte(abs(m$x_centre - m$first_line_centre), 3, label = info)
         if (id %in% c("dtt", "rtt")) {
           expect_gte(m$first_lines, 2, label = info)
         }
       }
+    })
+  }
+
+  it("draws More in the corner at Close's size", {
+    withr::defer(close_all())
+    page$pin_key("#topped tbody tr[data-hovercraft-tip-id=\"topped/row/2\"]")
+    expect_true(page$wait_until(
+      "document.querySelector('#topped [data-hovercraft-panel] .hovercraft-more-slot') !== null"
+    ))
+    page$settle()
+    sizes <- page$evaluate(
+      "[...document.querySelectorAll('#topped [data-hovercraft-panel] .hc-tip-button')].map((n) => n.getBoundingClientRect().height).join(' ')"
+    )
+    sizes <- as.numeric(strsplit(sizes, " ")[[1]])
+    expect_length(sizes, 2L)
+    expect_identical(sizes[[1]], sizes[[2]])
+  })
+
+  for (id in c("dt", "rt")) {
+    it(paste("opens under its row from the pin button in the hint:", id), {
+      withr::defer(close_all())
+      page$evaluate(sprintf("document.querySelector('%s').scrollIntoView({ block: 'center' }); 0", row_of(id)))
+      page$hover(row_of(id))
+      expect_true(page$wait_pin_button())
+      at <- page$centre(".hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle")
+      page$mouse(at[[1]], at[[2]], click = TRUE)
+      expect_true(page$wait_until(sprintf(
+        "document.querySelector('#%s [data-hovercraft-panel] .hc-tip[data-side=\"in\"]') !== null",
+        id
+      )))
     })
   }
 

@@ -18,8 +18,8 @@
 /* The More button of a pinned tip in a panel is a separate element after the card, in the flow (inst/more/more.js), so a
    redraw of the tip cannot wipe it. It is drawn inside the card, at its bottom-right: the card keeps room under its last
    line, and the button is pulled up into that room by a negative margin (it stays a sibling, in the same tab order, and
-   paints over the card because inline content paints after the block backgrounds before it). The card is a flow-root, so
-   the engine's floated close x cannot narrow the strip beside it. The numbers are set once, here. */
+   paints over the card because inline content paints after the block backgrounds before it). The card is a flow-root.
+   The numbers are set once, here. */
 .hovercraft-panel-box {
   --hovercraft-more-h: 24px;
   --hovercraft-more-gap: 7px;
@@ -44,18 +44,18 @@
 .hovercraft-more-strip-in .hovercraft-more-strip-button {
   block-size: var(--hovercraft-more-h);
 }
-/* The close x is the engine's own button, floated at the card's right edge (or a flex item of the title row). In a panel
-   it is a larger target, and it is centred on the first line of the card (the title line) instead of hanging from the
-   card's top padding: its margin is half the line less half the button, above and below, in the button's own em (its font
-   is 1.4 times the card's, its box 1.6em), so it takes no more room than a line. A title row aligns to the top for it. */
-.hovercraft-panel-box .hc-tip-close {
-  font-size: 1.4em;
-  inline-size: 1.6em;
-  block-size: 1.6em;
-  line-height: 1;
-  margin-block: calc((var(--hovercraft-lineheight-row, 1.35) / 2 / 1.4 - 0.8) * 1em);
-  margin-inline-end: -0.25em;
+/* The buttons in the card's corner (Close, and More with `where = "top"`) are larger targets in a panel, the size the
+   engine gives a coarse pointer, set on the card so the room it keeps for them grows with them. */
+.hovercraft-panel-box > .hc-tip {
+  --hc-tip-button: calc(var(--hovercraft-space-1, 4px) * 8);
 }
-.hovercraft-panel-box .hc-tip-head {
-  align-items: flex-start;
+.hovercraft-panel-box .hc-tip-button {
+  font-size: 1.4em;
+  line-height: 1;
+}
+/* At the card's top edge, so the buttons sit on its first line. */
+.hovercraft-panel-box .hc-tip-buttons {
+  inset-block-start: 0;
+  /* A preset may put them over the edge; a panel's card stays inside its table. */
+  inset-inline-end: max(0px, var(--hc-tip-slot-at));
 }

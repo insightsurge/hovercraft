@@ -38,8 +38,9 @@ pin, and never pins otherwise. \code{TRUE} is only for \code{"button"}, and only
 \item{as}{How the control looks: \code{"button"} (a small button) or \code{"link"} (an italic text link). \code{NULL}, the default,
 is \code{"button"}. Only with \code{on = "button"}; with another moment there is no control, so it is an error.}
 
-\item{where}{Which side of the bottom of the tip the control sits on: \code{"end"} or \code{"start"}, in the reading
-direction. \code{NULL}, the default, puts a button at the end and a link at the start. Only with \code{on = "button"}.}
+\item{where}{Where the control sits: \code{"end"} or \code{"start"} for that side of the bottom of the tip, in the reading
+direction, or \code{"top"} for an icon button in the tip's top corner. \code{NULL}, the default, puts a button at the end
+and a link at the start. \code{"top"} cannot go with \code{as = "link"}. Only with \code{on = "button"}.}
 }
 \value{
 An object of class \code{hovercraft_more}, to give as \code{more} to \code{\link[=tip_on]{tip_on()}} or \code{\link[=tip_spec]{tip_spec()}}.
@@ -66,7 +67,9 @@ scrolls when there is no more room, instead of flipping to the other side; that 
 \code{as} and \code{where} choose the look and the place of the control that opens the long form (only with \code{on = "button"}).
 \code{as = "button"} (the default) is the small button in the bottom corner of the tip, at its end; \code{as = "link"} is an
 italic, underlined text link at the bottom of the tip, at its start. \code{where} says the side, \code{"end"} or \code{"start"},
-and follows the reading direction, so the end is the right in English and the left in Arabic. Both are the same
+and follows the reading direction, so the end is the right in English and the left in Arabic. \code{where = "top"} puts
+More in the tip's top corner instead, as an icon button beside the pin button (beside Close in a pinned tip), with
+the word of \code{label} or \code{labels} as its name for a screen reader; it cannot be a link. Button and link are the same
 control to a keyboard and a screen reader: the link is a real \verb{<button>} styled as a link, which says "button" and
 "expanded" or "collapsed" to a screen reader, takes Enter and Space, and does not navigate; an \verb{<a>} would need
 \code{role = "button"} and its own key handling to do the same. It is a tab stop in a pinned tip, \code{M} and
@@ -140,6 +143,7 @@ tip_on(
 }
 \seealso{
 Other tooltips:
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
 \code{\link[=tip_marker]{tip_marker()}},

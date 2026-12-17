@@ -37,6 +37,7 @@ tip_define(
 }
 \seealso{
 Other tooltips:
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_marker]{tip_marker()}},
 \code{\link[=tip_more]{tip_more()}},

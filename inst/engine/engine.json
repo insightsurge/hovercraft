@@ -1,7 +1,7 @@
 {
   "engine": "0.62.0",
-  "commit": "134a63b90027196d123ed8a35ad92901ec9debad",
-  "branch": "main",
+  "commit": "ac33234ce686fd1f41c509ff28b8622e9f3c5844",
+  "branch": "tip-run-0.2.0",
   "files": [
     "placeholders.json",
     "tip.json",
@@ -15,19 +15,19 @@
   ],
   "sha256": {
     "placeholders.json": "9fcdbb659edddf8664b0d8500814041b7cdd132235de71a085ab905a06f5dd05",
-    "tip.json": "8fad085e167e19cd103dfef748a03fecf07b13be0e4b31c68b5419e592cc3ddb",
-    "www/tip.css": "b0e825d75ed6269cce70a081780749074f3935ae9f26388c81ea7edf69b04111",
-    "www/tip.js": "2125ff00ad47623e747903592ecf07c686ac02d95a7efce8d3fb436b0f153f79",
-    "presets/dense.json": "8447dd84b6f7f49c3588d5159da771fbe5f928ab6b8b6fe18a28c020622556a7",
-    "presets/editorial.json": "a6a9136d30a697c19544a6b1b47b783dee1e6bdacaebafee137258a4d1ec4f24",
-    "presets/lively.json": "204afca9a747f599c3fd319229159e9e28857c736e552bb12a4d4b1f0f6bb338",
-    "presets/modern.json": "9d1097cfbe98b2040f2896f8bcfbfbe1245c518fc1eb0f39301be42f0f423bc3",
-    "presets/sober.json": "1b4f25bdbbca9025c87d6a083c80d9cfb9889d841af9cb94e35b823cbde88f86"
+    "tip.json": "3f2b800673f506395133dc3a16089de620335b452a8c22d09b4adc002b759aaf",
+    "www/tip.css": "07475111fb30204419401348c609003ddb5570f9baf496b42a826b3a71226449",
+    "www/tip.js": "8c0253e5ab86701aeeaec7de15016098de463dceaf9ed562992738540ff36add",
+    "presets/dense.json": "40b5370c5679d417238aac4d24841b41c69c9f44079715c2b5904a0166c048d5",
+    "presets/editorial.json": "96f368a0d0f06133162c05bc37c95139e672cca06614848735892e1200f7ddfd",
+    "presets/lively.json": "8f688789b6be91bc2fd92bc00f7397b51071b6e312863e8dd5e43bd7aafd109f",
+    "presets/modern.json": "9afdfe9b5f6d6403220202ab2bf9c19e201ebac596c2e5a2f417d31464093f2d",
+    "presets/sober.json": "ee3ac2468bc0c7c3800aa2e456eae63d294dd11545b5e560b6011b9ad063536b"
   },
   "core_inputs": {
     "number_format": "64fbf8ae79a78f3f6fccac838402df5ff106e9fb87241ea90c3aa9eaa5095aa9",
     "markdown": "48ca7b3435ce08077f581cd9670fabfeb7da17ea7ab229cb74907ae26868ce8c",
-    "preset_rules": "ae8edd805e30277bc173a5ea8c440740d9a3591e9449fec9c099166fd3b567a3"
+    "preset_rules": "02ea07979d62f4b3adacf53effdc734ba826ba479a04a370fc17661521f2d189"
   },
   "names": {
     "attribute": "data-hovercraft-tip",
@@ -73,6 +73,23 @@
       "arrow": {
         "default": true
       },
+      "join": {
+        "default": "arrow",
+        "values": [
+          "arrow",
+          "none",
+          "line",
+          "leader",
+          "curve",
+          "highlight"
+        ]
+      },
+      "pin_handle": {
+        "default": false
+      },
+      "buttons": {
+        "switch": 3
+      },
       "anchor": {
         "default": "item",
         "values": [
@@ -95,6 +112,7 @@
           "copied": "Copied",
           "copy_failed": "Copy failed",
           "close": "Close",
+          "pin": "Pin",
           "not_available": "Not available:",
           "pinned": "{label}: details pinned. Tab to reach them.",
           "code_line": "code: {first}",
@@ -103,6 +121,57 @@
           "code_lines_empty": "code, {n} lines",
           "more": "More",
           "more_pinned": "More when pinned"
+        }
+      },
+      "icons": {
+        "keys": [
+          "pin",
+          "close",
+          "more"
+        ]
+      },
+      "motion": {
+        "keys": {
+          "enter": {
+            "values": [
+              "fade",
+              "slide",
+              "rise",
+              "scale",
+              "pop",
+              "none"
+            ],
+            "default": "fade"
+          },
+          "exit": {
+            "values": [
+              "mirror",
+              "fade",
+              "none"
+            ],
+            "default": "mirror"
+          },
+          "speed": {
+            "values": [
+              "fast",
+              "normal",
+              "slow"
+            ],
+            "default": "normal"
+          },
+          "move": {
+            "values": [
+              "jump",
+              "glide"
+            ],
+            "default": "jump"
+          }
+        },
+        "defaults": {
+          "enter": "fade",
+          "exit": "mirror",
+          "speed": "normal",
+          "move": "jump"
         }
       },
       "more": {
@@ -406,6 +475,7 @@
           "placement": "-placement",
           "preset": "-preset",
           "arrow": "-arrow",
+          "join": "-join",
           "class": "-class",
           "open": "-open",
           "anchor": "-anchor",
@@ -414,7 +484,8 @@
           "more": "-more",
           "more_template": "-more-template",
           "more_on": "-more-on",
-          "more_cue": "-more-cue"
+          "more_cue": "-more-cue",
+          "pin_handle": "-pin-handle"
         },
         "host_attribute": "host",
         "kind_default": "element",

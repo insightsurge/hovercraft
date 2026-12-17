@@ -19,30 +19,41 @@
 .hovercraft-more-strip-hint {
   z-index: calc(var(--hovercraft-tip-layer, 1100) + 3);
 }
+/* A theme's `more` block (tip_theme(more = tip_rect())) and its accent dress the button; more.js copies them from the
+   box. A variable left out keeps what is drawn today: the tip's own words and fill, and an edge from its words. The
+   size is held to the tip's floor only when a theme sets one: a private variable built from an unset one is not
+   valid, so its fallback is used. */
 .hovercraft-more-strip-button {
+  --hc-more-size: max(var(--hc-tip-floor, 12px), var(--hovercraft-tip-more-size));
+  --hc-more-bg: var(--hovercraft-tip-more-bg, var(--hovercraft-more-bg, Canvas));
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
-  block-size: 24px;
+  min-block-size: 24px;
   margin: 0;
-  padding: 0 8px;
+  padding: 0 var(--hovercraft-tip-more-pad, 8px);
   font: inherit;
-  font-size: 0.85em;
-  font-weight: 600;
+  font-family: var(--hovercraft-tip-more-font, inherit);
+  font-size: var(--hc-more-size, max(12px, 0.85em));
+  font-weight: var(--hovercraft-tip-more-weight, 600);
+  font-style: var(--hovercraft-tip-more-style, inherit);
+  text-transform: var(--hovercraft-tip-more-case, inherit);
+  letter-spacing: var(--hovercraft-tip-more-tracking, inherit);
+  line-height: var(--hovercraft-tip-more-lineheight, inherit);
   min-inline-size: 48px;
   justify-content: center;
-  color: inherit;
-  background: var(--hovercraft-more-bg, Canvas);
-  border: 1px solid color-mix(in srgb, currentcolor 35%, transparent);
-  border-radius: 4px;
+  color: var(--hovercraft-tip-more-ink, var(--hovercraft-tip-accent, inherit));
+  background: var(--hc-more-bg);
+  border: 1px solid var(--hovercraft-tip-more-line, color-mix(in srgb, currentcolor 35%, transparent));
+  border-radius: var(--hovercraft-tip-more-radius, 4px);
   cursor: pointer;
 }
 .hovercraft-more-strip-button:hover,
 .hovercraft-more-strip-button:focus-visible {
-  background: color-mix(in srgb, currentcolor 14%, var(--hovercraft-more-bg, Canvas));
+  background: color-mix(in srgb, currentcolor 14%, var(--hc-more-bg));
 }
 .hovercraft-more-strip-button:focus-visible {
-  outline: 2px solid currentcolor;
+  outline: 2px solid var(--hovercraft-tip-focus, currentcolor);
   outline-offset: 1px;
 }
 /* A text link instead of the button: a real button (it says "button" and "expanded" to a screen reader, takes Enter and
@@ -51,8 +62,8 @@
 .hovercraft-more-strip-link .hovercraft-more-strip-button {
   min-inline-size: 0;
   padding-inline: 4px;
-  font-style: italic;
-  font-weight: 400;
+  font-style: var(--hovercraft-tip-more-style, italic);
+  font-weight: var(--hovercraft-tip-more-weight, 400);
   text-decoration: underline;
   text-underline-offset: 0.15em;
   border-color: transparent;
@@ -68,14 +79,52 @@
     color: CanvasText;
     background: Canvas;
   }
+  .hovercraft-more-strip-button:hover,
+  .hovercraft-more-strip-button:focus-visible {
+    color: HighlightText;
+    background: Highlight;
+  }
   .hovercraft-more-strip-link .hovercraft-more-strip-button {
     border-color: Canvas;
     color: LinkText;
+  }
+  .hovercraft-more-strip-link .hovercraft-more-strip-button:hover,
+  .hovercraft-more-strip-link .hovercraft-more-strip-button:focus-visible {
+    color: LinkText;
+    background: Canvas;
   }
 }
 /* With `tip_more(on = "click")` the strip is there and hidden: a click on the item is the control. */
 .hovercraft-more-strip[hidden] {
   display: none;
+}
+/* `tip_more(where = "top")`: More is one of the corner buttons the engine draws, so it takes the theme's `buttons`
+   block, and the `more` block over it. */
+.hc-tip .hc-tip-button.hovercraft-more-slot {
+  --hc-more-slot-bg: var(--hovercraft-tip-more-bg, var(--hovercraft-tip-buttons-bg, transparent));
+  color: var(--hovercraft-tip-more-ink, var(--hovercraft-tip-buttons-ink, var(--hovercraft-tip-accent, currentcolor)));
+  background-color: var(--hc-more-slot-bg);
+  border-radius: var(
+    --hovercraft-tip-more-radius,
+    var(--hovercraft-tip-buttons-radius, var(--hc-tip-button-radius, var(--hovercraft-radius-s, 6px)))
+  );
+}
+.hc-tip .hc-tip-button.hovercraft-more-slot:not(:hover, :focus-visible) {
+  border-color: var(--hovercraft-tip-more-line, var(--hovercraft-tip-buttons-line, transparent));
+}
+.hc-tip .hc-tip-button.hovercraft-more-slot:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, currentcolor 14%, var(--hc-more-slot-bg));
+}
+@media (forced-colors: active) {
+  .hc-tip .hc-tip-button.hovercraft-more-slot {
+    color: ButtonText;
+    background-color: Canvas;
+    border-color: ButtonText;
+  }
+  .hc-tip .hc-tip-button.hovercraft-more-slot:is(:hover, :focus-visible) {
+    color: HighlightText;
+    background-color: Highlight;
+  }
 }
 /* Room under the last line for the button. */
 .hc-tip[data-hovercraft-more-room] {

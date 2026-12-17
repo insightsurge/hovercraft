@@ -84,6 +84,7 @@ reference:
       - tip_presets
       - tip_style
       - tip_theme
+      - tip_base
       - tip_marker
   - title: Try every feature
     contents:

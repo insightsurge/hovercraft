@@ -40,7 +40,7 @@ or HTML, or a \code{\link[=tip_template]{tip_template()}} with no placeholders.}
 \code{style} beats it for that target. A row's own style also reaches the cells in that row that have none of their
 own, because the hovercraft tip engine reads the nearest tagged element. A list of CSS variables
 (\code{tip_style(theme = list("--x" = ...))}) is for the whole page, so a table refuses it with an error: give it to
-\code{\link[=use_hovercraft]{use_hovercraft()}}, or use the roles of \code{\link[=tip_theme]{tip_theme()}}.}
+\code{\link[=use_hovercraft]{use_hovercraft()}}, or use \code{\link[=tip_theme]{tip_theme()}}.}
 
 \item{placement}{Where the tips show: \code{"auto"}, \code{"top"}, \code{"bottom"}, \code{"left"} or \code{"right"}, or \code{NULL} for the page's
 choice. A \code{\link[=tip_spec]{tip_spec()}} with its own placement beats it. A cell's tip follows this, not its row's.}
@@ -240,6 +240,7 @@ DT::datatable(scores) |>
 }
 \seealso{
 Other tooltips:
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
 \code{\link[=tip_marker]{tip_marker()}},

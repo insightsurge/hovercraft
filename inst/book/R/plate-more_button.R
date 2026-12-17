@@ -2,7 +2,7 @@
 # (`where =`) and whether it pins the tip too (`pin =`), in `tip_more()`.
 
 more_button_as <- c("a button" = "button", "a text link" = "link")
-more_button_where <- c("its usual place" = "usual", "the end" = "end", "the start" = "start")
+more_button_where <- c("its usual place" = "usual", "the end" = "end", "the start" = "start", "the top corner" = "top")
 more_button_label <- c("the built-in words" = "built_in", "your own words" = "own")
 more_button_pin <- c("only opens the long form" = "open", "pins the tip too" = "pin")
 
@@ -19,7 +19,8 @@ more_button_code <- function(settings) {
     )),
     label = if (label == "own") code_call("c", more = code_str("Show all"), less = code_str("Show less")),
     pin = if (pin == "pin") "TRUE",
-    as = code_str(as),
+    # The top corner holds buttons only, so the look there is a button.
+    as = code_str(if (where == "top") "button" else as),
     where = if (where != "usual") code_str(where)
   )
   figure <- code_call(
@@ -49,7 +50,7 @@ more_button_code <- function(settings) {
 more_button_steps <- function() {
   list(
     step(
-      "Rest on *Open tickets*: the control sits at the bottom of the tip, as the choices say.",
+      "Rest on *Open tickets*: the control is where the choices say, at the bottom of the tip or in its top corner.",
       "no control, or it covers the words.",
       tip_target("more_button_open"),
       on_hint("more_button_open")
@@ -69,7 +70,10 @@ more_button_steps <- function() {
       on_pin("more_button_open", when = chose("more_button_pin", "pin", "open"))
     ),
     step(
-      "Choose *a text link* at *the start*: an italic, underlined link starts the bottom line. Tab reaches it.",
+      paste(
+        "Choose *a text link* at *the start*: an italic, underlined link starts the bottom line. Then choose *the top",
+        "corner*: an icon button sits beside the pin button, and beside Close once the tip is pinned."
+      ),
       "the link is a button shape, or Enter does not open it.",
       "#more_button_as"
     ),

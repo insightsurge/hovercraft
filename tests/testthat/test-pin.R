@@ -133,10 +133,10 @@ describe("the pin layer's files", {
   js <- paste(readLines(system.file("pin", "pin.js", package = "hovercraft")), collapse = "\n")
   engine <- paste(readLines(system.file("engine", "www", "tip.js", package = "hovercraft")), collapse = "\n")
 
-  it("spell the strip's class and the engine's hint box, which the room for the strip is reserved on", {
-    expect_true(grepl(".hovercraft-pin-strip", css, fixed = TRUE))
-    expect_true(grepl(paste0(".", tip_names()$css, "[data-hovercraft-pin-room]"), css, fixed = TRUE))
-    expect_true(grepl("hovercraft-pin-strip", js, fixed = TRUE))
+  it("spell the engine's hint box, which the stacking is written on, and leave the pin button to the engine", {
+    expect_true(grepl(paste0(".", tip_names()$css, ":not(.", tip_names()$css, "-pin)"), css, fixed = TRUE))
+    expect_true(grepl("-handle`", js, fixed = TRUE))
+    expect_true(grepl("${CSS}-handle`", engine, fixed = TRUE))
   })
 
   it("test for a field with the same selector as the M key's script", {
@@ -173,7 +173,7 @@ describe("the pin layer's files", {
     expect_true(grepl("const pin = el(doc, 'div', `${CSS} ${CSS}-pin`)", engine, fixed = TRUE))
     expect_true(grepl("hint.setAttribute('role', 'tooltip')", engine, fixed = TRUE))
     expect_true(grepl("`${CSS}-copy`", engine, fixed = TRUE))
-    expect_true(grepl("`${CSS}-close`", engine, fixed = TRUE))
+    expect_true(grepl("${CSS}-close`", engine, fixed = TRUE))
     expect_true(grepl("pin: (el, opts) =>", engine, fixed = TRUE) || grepl("pin: (el", engine, fixed = TRUE))
   })
 })

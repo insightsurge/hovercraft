@@ -111,6 +111,7 @@ tip_strip_tip <- function(tag) {
     tip_theme_attribute(),
     tip_shiny_attribute(),
     tip_labels_attribute(),
+    tip_icons_attribute(),
     more_attrs
   )
   keys <- tip_key_tokens(htmltools::tagGetAttribute(tag, "aria-keyshortcuts"))
@@ -480,7 +481,7 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   [bslib::bs_theme()]. The tag's style beats the page's, and a value set nearer wins, value by value. A list is not
 #'   taken, and neither is a string that holds `:` or `;` (`style` takes no CSS); see [tip_style()]. A list of CSS
 #'   variables (`tip_style(theme = list("--x" = ...))`) is for the whole page, so on one tag it stops with an error:
-#'   give it to [use_hovercraft()], or use the roles of [tip_theme()].
+#'   give it to [use_hovercraft()], or use [tip_theme()].
 #'
 #' @param placement Where the tip opens: `"auto"`, `"top"`, `"bottom"`, `"left"` or
 #'   `"right"`, or `NULL` (the default) for the page's choice, which is `"auto"` unless a tagged ancestor sets a side. A
@@ -583,9 +584,10 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   not a link, a submit or reset button, an `input`, `select`, `textarea`, `summary`, `label` or editable tag;
 #'   put the tip on a `<div>` or `<span>` around it.
 #'
-#'   The pin button is drawn over the corner of the tip as a separate element, so a screen reader still gets a tip
-#'   that it only reads; the first block of the tip keeps room for it, so a one-sentence tip has the button at the
-#'   end of its line. The pin key is `P`, which the tagged item announces as `aria-keyshortcuts`: it pins the tagged
+#'   The pin button sits in the tip's top corner, for a pointer or a tap: the hint itself is one a screen reader only
+#'   reads, so the keyboard uses the pin key. The first block of the tip keeps room for the button, so a one-sentence
+#'   tip has it at the end of its line, and a theme's `buttons` block styles it (see [tip_theme()]). The pin key is
+#'   `P`, which the tagged item announces as `aria-keyshortcuts`: it pins the tagged
 #'   item while the focus is on the item or inside it, or while the pointer rests on it, and does nothing while the
 #'   focus is in a field or while neither holds. When the focus is on one item and the pointer rests on another, the
 #'   key pins the item under the pointer, the tip the reader sees, not an item around it; an item that is pinned and

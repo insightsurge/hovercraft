@@ -29,6 +29,14 @@ describe("the long form's layer files", {
     expect_identical(config$key, "m")
     expect_identical(config$labels$more, "More")
     expect_identical(config$labels$less, "Less")
+    # The theme's variables the button copies from its box: the `more` block's, from the theme's own table, and the
+    # accent; the heading's bleed is not the button's.
+    expect_identical(config$look, tip_more_look())
+    expect_true(all(
+      c(tip_part_var("more", "colour"), tip_part_var("more", "size"), tip_part_var(NULL, "accent")) %in%
+        config$look
+    ))
+    expect_false(tip_part_var("more", "bleed") %in% config$look)
   })
 
   it("rely on the engine's `more` attributes, which it watches and draws again", {
@@ -185,5 +193,17 @@ describe("a tip that holds an output and cannot pin", {
     once <- tip_template(tip_output(paste0("once_", substr(rlang::hash(Sys.time()), 1L, 8L))))
     expect_warning(tip_on(item(), template = once), class = "hovercraft_warning_output_pin")
     expect_no_warning(tip_on(item(), template = once))
+  })
+})
+
+describe("tip_more(where = \"top\")", {
+  it("is a place of its own, which the tag carries", {
+    tag <- tip_on(htmltools::tags$button("Run"), "Runs.", more = tip_more("Long.", where = "top"))
+    expect_true(grepl("data-hovercraft-more-where=\"top\"", as.character(tag), fixed = TRUE))
+  })
+
+  it("holds no link", {
+    expect_error(tip_more("Long.", as = "link", where = "top"), class = "hovercraft_error_argument")
+    expect_snapshot(error = TRUE, tip_more("Long.", as = "link", where = "top"))
   })
 })

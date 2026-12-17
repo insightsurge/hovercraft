@@ -93,36 +93,44 @@ tip_contrast <- function(fg, bg) {
 # Text that is safe in a CSS declaration (a shadow, a font family, a custom property's value): a short set of
 # characters, with nothing that could end the declaration, open a block, add a URL or comment.
 tip_css_text <- function(x) {
-  if (!isTRUE(checkmate::check_string(x, min.chars = 1L))) {
+  # Spaces alone would write a declaration with no value.
+  if (!isTRUE(checkmate::check_string(x)) || !nzchar(trimws(x))) {
     return(NULL)
   }
   bad <- grepl("[^A-Za-z0-9 ,.'\"()#%_+*-]", x) || grepl("url\\(|expression\\(|@import", x, ignore.case = TRUE)
   if (bad || !tip_quotes_balanced(x)) NULL else trimws(x)
 }
 
-# Whether every quote that opens in `x` closes: an unclosed one would swallow the rest of the stylesheet. A quote of the
-# other kind inside a string is text, as in "it's".
+# Whether every quote and bracket that opens in `x` closes: an unclosed one would swallow the rest of the stylesheet.
+# A quote of the other kind or a bracket inside a string is text, as in "it's".
 tip_quotes_balanced <- function(x) {
   open <- ""
+  depth <- 0L
   for (char in strsplit(x, "")[[1]]) {
     if (nzchar(open)) {
       if (char == open) open <- ""
     } else if (char %in% c("'", "\"")) {
       open <- char
+    } else if (char == "(") {
+      depth <- depth + 1L
+    } else if (char == ")") {
+      depth <- depth - 1L
+      if (depth < 0L) {
+        return(FALSE)
+      }
     }
   }
-  !nzchar(open)
+  !nzchar(open) && depth == 0L
 }
 
 # A corner: a number of pixels, a CSS length or a variable.
 tip_length <- function(x) {
-  if (is.numeric(x) && length(x) == 1L && is.finite(x) && x >= 0) {
-    return(paste0(format(x, scientific = FALSE, trim = TRUE), "px"))
+  got <- tip_read_length(x, tip_kinds$radius$with[[1]])
+  if (!is.null(got)) {
+    return(got)
   }
-  if (tip_is_var(x)) {
-    return(tip_var(x))
-  }
-  if (isTRUE(checkmate::check_string(x)) && grepl("^([0-9]+\\.?[0-9]*|\\.[0-9]+)(px|rem|em|%)?$", x)) {
+  # A role has always taken text with no unit too.
+  if (isTRUE(checkmate::check_string(x)) && grepl("^([0-9]+(\\.[0-9]+)?|\\.[0-9]+)$", x)) {
     return(x)
   }
   NULL

@@ -59,7 +59,7 @@ How this tag's tip looks, or \code{NULL} (the default) to take the page's. A pre
 \code{\link[bslib:bs_theme]{bslib::bs_theme()}}. The tag's style beats the page's, and a value set nearer wins, value by value. A list is not
 taken, and neither is a string that holds \code{:} or \verb{;} (\code{style} takes no CSS); see \code{\link[=tip_style]{tip_style()}}. A list of CSS
 variables (\code{tip_style(theme = list("--x" = ...))}) is for the whole page, so on one tag it stops with an error:
-give it to \code{\link[=use_hovercraft]{use_hovercraft()}}, or use the roles of \code{\link[=tip_theme]{tip_theme()}}.}
+give it to \code{\link[=use_hovercraft]{use_hovercraft()}}, or use \code{\link[=tip_theme]{tip_theme()}}.}
 
 \item{placement}{Where the tip opens: \code{"auto"}, \code{"top"}, \code{"bottom"}, \code{"left"} or
 \code{"right"}, or \code{NULL} (the default) for the page's choice, which is \code{"auto"} unless a tagged ancestor sets a side. A
@@ -162,9 +162,10 @@ elsewhere), and a code block with \code{tip_code(copy = TRUE)} shows its Copy bu
 not a link, a submit or reset button, an \code{input}, \code{select}, \code{textarea}, \code{summary}, \code{label} or editable tag;
 put the tip on a \verb{<div>} or \verb{<span>} around it.
 
-The pin button is drawn over the corner of the tip as a separate element, so a screen reader still gets a tip
-that it only reads; the first block of the tip keeps room for it, so a one-sentence tip has the button at the
-end of its line. The pin key is \code{P}, which the tagged item announces as \code{aria-keyshortcuts}: it pins the tagged
+The pin button sits in the tip's top corner, for a pointer or a tap: the hint itself is one a screen reader only
+reads, so the keyboard uses the pin key. The first block of the tip keeps room for the button, so a one-sentence
+tip has it at the end of its line, and a theme's \code{buttons} block styles it (see \code{\link[=tip_theme]{tip_theme()}}). The pin key is
+\code{P}, which the tagged item announces as \code{aria-keyshortcuts}: it pins the tagged
 item while the focus is on the item or inside it, or while the pointer rests on it, and does nothing while the
 focus is in a field or while neither holds. When the focus is on one item and the pointer rests on another, the
 key pins the item under the pointer, the tip the reader sees, not an item around it; an item that is pinned and
@@ -186,7 +187,7 @@ output is only to look at.}
 \item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} The words the tip shows itself, such as "Copy", "Close", "More"
 and the pin button's name, for this tag's tip and every tip inside the tag, or \code{NULL} (the default) to take the
 page's words (see \code{\link[=use_hovercraft]{use_hovercraft()}}). A named character vector, such as \code{c(close = "Dismiss")}; a word left out
-keeps its built-in one. The keys, with their built-in words, are \code{copy} (\code{Copy}), \code{copied} (\code{Copied}), \code{copy_failed} (\verb{Copy failed}), \code{close} (\code{Close}), \code{not_available} (\verb{Not available:}), \code{pinned} (\verb{\{label\}: details pinned. Tab to reach them.}), \code{code_line} (\code{code: {first}}), \code{code_line_empty} (\verb{code, 1 line}), \code{code_lines} (\verb{code, \{n\} lines, starting \{first\}}), \code{code_lines_empty} (\verb{code, \{n\} lines}), \code{more} (\code{More}), \code{more_pinned} (\verb{More when pinned}), \code{less} (\code{Less}), \code{pin} (\verb{Pin this tip}). Four keys take
+keeps its built-in one. The keys, with their built-in words, are \code{copy} (\code{Copy}), \code{copied} (\code{Copied}), \code{copy_failed} (\verb{Copy failed}), \code{close} (\code{Close}), \code{pin} (\code{Pin}), \code{not_available} (\verb{Not available:}), \code{pinned} (\verb{\{label\}: details pinned. Tab to reach them.}), \code{code_line} (\code{code: {first}}), \code{code_line_empty} (\verb{code, 1 line}), \code{code_lines} (\verb{code, \{n\} lines, starting \{first\}}), \code{code_lines_empty} (\verb{code, \{n\} lines}), \code{more} (\code{More}), \code{more_pinned} (\verb{More when pinned}), \code{less} (\code{Less}). Four keys take
 placeholders, which the page fills in: \code{pinned} takes \code{{label}} (the name of the item), \code{code_line} takes \code{{first}}
 (the first line of the code) and \code{code_lines} and \code{code_lines_empty} take \code{{n}} (the number of lines; \code{code_lines}
 takes \code{{first}} too); other braces stay as written. An unknown key, an empty or blank word, or a value that is not
@@ -345,6 +346,7 @@ tip_on(htmltools::tags$button(htmltools::tags$i(class = "icon-gear")), "Open the
 }
 \seealso{
 Other tooltips:
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
 \code{\link[=tip_marker]{tip_marker()}},

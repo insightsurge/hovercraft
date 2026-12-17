@@ -24,6 +24,7 @@ tip_runtime_config <- function() {
       pin = tip_attribute("pin"),
       keysOff = tip_keys_off_attribute(),
       labels = tip_labels_attribute(),
+      icons = tip_icons_attribute(),
       placement = tip_attribute("placement"),
       disabled = tip_disabled_attribute(),
       open = tip_contract()$attributes$open,

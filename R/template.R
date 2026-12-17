@@ -186,7 +186,7 @@ tip_as_block <- function(x, where, call) {
       call = call
     )
   }
-  # A field the engine takes but the constructor does not yet (`kicker`, `meta`, `parent`) waits for a later version.
+  # A field the engine takes but the constructor does not yet (`parent`) waits for a later version.
   later <- setdiff(intersect(names(x), known), takes)
   if (length(later)) {
     tip_abort(

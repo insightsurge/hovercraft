@@ -122,8 +122,8 @@ The guides cover the rest:
 - [Tips on tables](https://insightsurge.github.io/hovercraft/articles/tables.html): a tip on every row, cell and header
   of a `DT` or `reactable` table.
 - [A short tip with a long form](https://insightsurge.github.io/hovercraft/articles/long-form.html): a "More" button.
-- [Themes and looks](https://insightsurge.github.io/hovercraft/articles/themes.html): follow the page, pick a preset, or
-  set your own colours, with a contrast check.
+- [Themes and looks](https://insightsurge.github.io/hovercraft/articles/themes.html): follow the page, pick a preset, set
+  your own colours, or style each part of a tip, with a contrast check.
 
 ## Try every feature
 
@@ -143,8 +143,8 @@ calls and the output (`tip_show()`, `tip_hide()`, `tip_update()`, `tip_output()`
 current ones do not change); and `use_hovercraft(style = )` with a preset name, with `max_pins`.
 
 Experimental, and may change in a later release: tables (`tip_table()`, `tip_spec()`), `events`, `when_disabled`, looks
-given as objects (`tip_style()`, `tip_theme()`, `tip_marker()`), `marker`, `labels`, `tip_more()`, `keys` and
-`hovercraft_book()`.
+given as objects (`tip_style()`, `tip_theme()`, `tip_base()`, `tip_font()`, `tip_rect()`, `tip_marker()`), `marker`,
+`labels`, `tip_more()`, `keys` and `hovercraft_book()`.
 Each help page says which part is which.
 
 ## What is public on the page

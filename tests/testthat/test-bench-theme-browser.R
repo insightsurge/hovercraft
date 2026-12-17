@@ -30,7 +30,7 @@ describe("the bench's theme scenarios", {
     hint <- look(page, paste0(".", tip_names()$css))
     expect_true(visible_border(hint))
     expect_false(identical(hint$colour, hint$background))
-    expect_true(visible_border(look(page, ".hovercraft-pin-strip-button")))
+    expect_true(visible_border(look(page, ".hc-tip-handle")))
 
     page$press("p", wait = 0)
     expect_true(bench_wait_tips(page, "Readable in both"))
