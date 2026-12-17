@@ -3439,7 +3439,28 @@
     const PRESS = 'button, a[href], summary, [role="button"]';
     const TABBABLE = 'a[href], button, input, select, textarea, summary, [tabindex]';
     const FOCUSABLE =
-      'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable="false"])';
+      'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable="false"]), iframe, embed, object, area[href], audio[controls], video[controls]';
+    const deepAll = (root, selector, into = []) => {
+      for (const n of root.querySelectorAll('*')) {
+        if (n.matches(selector)) into.push(n);
+        if (n.shadowRoot) deepAll(n.shadowRoot, selector, into);
+      }
+      return into;
+    };
+    const shadowRoots = (root, into = []) => {
+      for (const n of root.querySelectorAll('*')) {
+        if (n.shadowRoot) {
+          into.push(n.shadowRoot);
+          shadowRoots(n.shadowRoot, into);
+        }
+      }
+      return into;
+    };
+    const activeNow = (doc) => {
+      let a = doc.activeElement;
+      while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+      return a;
+    };
     const PRESSABLE = `${FOCUSABLE}, [role="button"]`;
     const INERT = [
       ':disabled',
@@ -3452,14 +3473,18 @@
     const inOrder = (n) => tabbable(n) || tookOff.has(n);
     const oneGroup = (a, b) =>
       a.type === 'radio' && b.type === 'radio' && !!a.name && a.name === b.name && a.form === b.form;
+    const hiddenUp = (n) => {
+      for (let e = n; e; e = e.parentElement ?? e.getRootNode().host) if (e.matches?.('[hidden], [inert]')) return true;
+      return false;
+    };
     const reachable = (n) =>
-      !n.closest('[hidden], [inert]') &&
+      !hiddenUp(n) &&
       (typeof n.checkVisibility === 'function'
         ? n.checkVisibility({ visibilityProperty: true })
         : n.getClientRects().length > 0 && n.ownerDocument.defaultView?.getComputedStyle(n).visibility !== 'hidden');
     const focusables = (box) => {
       const stops = [];
-      for (const n of box.querySelectorAll(FOCUSABLE)) {
+      for (const n of deepAll(box, FOCUSABLE)) {
         if (!inOrder(n) || n.matches(':disabled') || !reachable(n)) continue;
         const k = stops.findIndex((m) => oneGroup(m, n));
         if (k < 0) stops.push(n);
@@ -3481,7 +3506,7 @@
       return next < 0 ? stops.length : next;
     };
     const stopsOff = (box) => {
-      for (const n of box.querySelectorAll(FOCUSABLE))
+      for (const n of deepAll(box, FOCUSABLE))
         if (tabbable(n)) {
           tookOff.set(n, n.getAttribute('tabindex'));
           n.tabIndex = -1;
@@ -3499,7 +3524,7 @@
       }
     };
     const giveBack = (root) => {
-      for (const n of root.querySelectorAll(FOCUSABLE)) {
+      for (const n of deepAll(root, FOCUSABLE)) {
         if (!tookOff.has(n)) continue;
         const was = tookOff.get(n);
         tookOff.delete(n);
@@ -4386,21 +4411,48 @@
           closePin({ reason: 'escape', by: 'reader', via: 'key' }, true, q);
         } else if (e.key === 'Tab') {
           if (e.defaultPrevented) return;
-          const stops = focusables(q.box);
-          const at = stepFrom(stops, doc.activeElement, e.shiftKey);
-          const stop = () =>
-            (owner === doc.documentElement ? null : owner.querySelector('[tabindex="0"]')) ?? q.focusAt();
-          const to =
-            at >= 0 && at < stops.length
-              ? stops[at]
-              : e.shiftKey
-                ? q.focusAt()
-                : (q.after() ?? (q.box.parentElement?.closest(MODAL) ? stop() : null));
-          if (!to) return;
-          to.focus();
-          if (doc.activeElement === to) used(e);
+          if (tabFrom(q, activeNow(doc), e.shiftKey)) used(e);
         }
       };
+      function tabFrom(q, from, shift) {
+        const stops = focusables(q.box);
+        for (let i = stepFrom(stops, from, shift); i >= 0 && i < stops.length; i += shift ? -1 : 1) {
+          stops[i].focus();
+          if (activeNow(doc) === stops[i]) return true;
+        }
+        const stop = () =>
+          (owner === doc.documentElement ? null : owner.querySelector('[tabindex="0"]')) ?? q.focusAt();
+        const to = shift ? q.focusAt() : (q.after() ?? (q.box.parentElement?.closest(MODAL) ? stop() : null));
+        if (!to) return false;
+        to.focus();
+        return activeNow(doc) === to;
+      }
+      const framed = new WeakSet();
+      function watchFrames(box) {
+        for (const f of deepAll(box, 'iframe')) {
+          if (framed.has(f)) continue;
+          framed.add(f);
+          const hook = () => {
+            let d = null;
+            try {
+              d = f.contentDocument;
+            } catch {}
+            d?.addEventListener?.('keydown', (e) => {
+              const q = pinsHere().find((x) => x.box.contains(f));
+              if (!q || e.key !== 'Tab' || e.defaultPrevented || e.isComposing) return;
+              const own = [...d.querySelectorAll(FOCUSABLE)].filter((n) => n.tabIndex >= 0 && !n.matches(':disabled'));
+              const at = d.activeElement;
+              const bare = !at || at === d.body || at === d.documentElement;
+              const edge = bare ? own.length === 0 || e.shiftKey : at === (e.shiftKey ? own[0] : own.at(-1));
+              if (!edge) return;
+              e.preventDefault();
+              tabFrom(q, f, e.shiftKey);
+            });
+          };
+          f.addEventListener('load', hook);
+          hook();
+        }
+      }
 
       const pinsHere = () => page.pins.filter((q) => q.handle === handle);
       const pinned = () => pinsHere().at(-1)?.id ?? null;
@@ -4676,16 +4728,27 @@
                   for (const n of r.addedNodes) if (n.nodeType === Node.ELEMENT_NODE) put.push(n);
                 }
                 takeOver(put, dropped);
-                stopsOff(pbox);
+                offAndWatch(pbox);
               })
             : null;
-        added?.observe(pbox, {
+        const WATCH = {
           childList: true,
           subtree: true,
           attributes: true,
           attributeOldValue: true,
           attributeFilter: ['tabindex', 'contenteditable'],
-        });
+        };
+        added?.observe(pbox, WATCH);
+        const watched = new WeakSet();
+        function offAndWatch(box) {
+          stopsOff(box);
+          for (const root of shadowRoots(box)) {
+            if (watched.has(root)) continue;
+            watched.add(root);
+            added?.observe(root, WATCH);
+          }
+          watchFrames(box);
+        }
         const p = {
           handle,
           motion: slot.motion,
@@ -4819,7 +4882,7 @@
                   );
                 }
                 startLives(pbox);
-                stopsOff(pbox);
+                offAndWatch(pbox);
                 if (same && slots.length) resizeLives(pbox, true);
                 if (!same) {
                   emitTip('pinned', key, kind, null, p.text, { by: 'data', via: null }, key, a, slots);
@@ -4850,7 +4913,7 @@
         p.place();
         if (pbox.dataset.side === 'sheet') reveal(n, pbox);
         startLives(pbox);
-        stopsOff(pbox);
+        offAndWatch(pbox);
         kit.sizes?.observe(pbox);
         listenPage(doc);
         emitTip('pinned', key, kind, null, text, { by, via: info.via ?? null }, from, n, p.slots);
