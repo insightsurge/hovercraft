@@ -103,10 +103,14 @@ tip_read_colour <- function(x) {
   out[intersect(c("light", "dark"), modes)]
 }
 
-# Text of digits alone is pixels, as a number is (and as shiny::validateCssUnit() takes it); other text is
-# left as it is.
+# Text of whole digits is pixels, as a number is: htmltools::validateCssUnit() says so (shiny re-exports it), and it
+# refuses what is not a CSS length. What it takes beyond hovercraft's units (a keyword, calc()) is refused by the
+# readers that follow; its error is caught here, and the reader's own classed error says what the argument takes.
 tip_bare_pixels <- function(x) {
-  if (isTRUE(checkmate::check_string(x)) && grepl("^([0-9]+(\\.[0-9]+)?|\\.[0-9]+)$", x)) as.numeric(x) else x
+  if (!isTRUE(checkmate::check_string(x)) || tip_is_var(x)) {
+    return(x)
+  }
+  tryCatch(htmltools::validateCssUnit(x), error = function(e) x)
 }
 
 tip_read_size <- function(x) {
@@ -178,7 +182,7 @@ tip_kinds <- list(
   size = list(
     read = "tip_read_size",
     takes = paste(
-      "a number of pixels from 12 to 40 (text of digits alone is pixels too), text with a unit, {.val px} (12 to 40),",
+      "a number of pixels from 12 to 40 (text of whole digits is pixels too), text with a unit, {.val px} (12 to 40),",
       "{.val em} or {.val rem}",
       "(0.5 to 3), such as {.val 14px} or {.val 0.85em}, or a CSS variable"
     )
@@ -186,7 +190,7 @@ tip_kinds <- list(
   length = list(
     read = "tip_read_length",
     takes = paste(
-      "a number of pixels from 0 up (text of digits alone is pixels too), text with a unit, {.val px}, {.val em} or",
+      "a number of pixels from 0 up (text of whole digits is pixels too), text with a unit, {.val px}, {.val em} or",
       "{.val rem}, or a CSS variable"
     )
   ),
@@ -194,7 +198,7 @@ tip_kinds <- list(
     read = "tip_read_length",
     with = list(c("px", "rem", "em", "%")),
     takes = paste(
-      "a number of pixels from 0 up (text of digits alone is pixels too), text with a unit, {.val px}, {.val em},",
+      "a number of pixels from 0 up (text of whole digits is pixels too), text with a unit, {.val px}, {.val em},",
       "{.val rem} or {.val %}, or a CSS variable"
     )
   ),
@@ -334,7 +338,7 @@ tip_rect_font <- function(font, values, call) {
 #' `c("#0f766e", dark = "#5eead4")`. A colour with no dark one is used in dark mode too, so a fill given as a pair
 #' needs words that read on both of its colours.
 #'
-#' A bare number, or text of digits alone, is a number of pixels. Other text carries its unit: `"14px"`,
+#' A bare number, or text of whole digits, is a number of pixels. Other text carries its unit: `"14px"`,
 #'   `"0.85em"` or `"1rem"`. `1em` is the size of
 #' the text around the block, which for most blocks is the tip's text size; in `tip_base(size = )` it is the page's
 #' text size. `rem` is the page's root text size everywhere.
