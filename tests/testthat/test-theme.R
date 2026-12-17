@@ -70,6 +70,15 @@ describe("tip_theme()", {
     expect_identical(tip_theme(light = list(font = "'A (b', serif"))$light$font, "'A (b', serif")
   })
 
+  it("adds a dark-only value as it is when the left side has no light value for it", {
+    got <- quiet(tip_theme(light = list(radius = 4)) + tip_theme(dark = list(bg = "#000000")))
+    expect_null(got$light$bg)
+    expect_identical(got$dark$bg, "#000000")
+    expect_identical(got$light$radius, "4px")
+    pair <- quiet(tip_theme(light = list(radius = 4)) + tip_theme(base = tip_base(fill = c(dark = "#000000"))))
+    expect_identical(pair$base$fill, c(dark = "#000000"))
+  })
+
   it("keeps the light value when the right side of `+` gives only the dark one", {
     both <- tip_theme(base = tip_base(fill = c("#ffffff", dark = "#111111")))
     got <- quiet(both + tip_theme(base = tip_base(fill = c(dark = "#000000"))))
