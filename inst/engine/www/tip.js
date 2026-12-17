@@ -1148,10 +1148,14 @@
       };
     }
     function delayAt(anchor) {
-      const name = presetAt(anchor);
-      if (name) return presetData(name).delay ?? HINT_DELAY;
-      const ms = Number.parseFloat(cssProp(anchor, '--hovercraft-tip-delay'));
-      return Number.isFinite(ms) && ms >= 0 && ms <= 800 ? ms : HINT_DELAY;
+      const at = presetFrom(anchor);
+      const root = anchor.ownerDocument.documentElement;
+      const css = at
+        ? declaredAt(anchor, at.node === root ? root : at.node.parentElement, ['delay']).get('--hovercraft-tip-delay')
+        : cssProp(anchor, '--hovercraft-tip-delay');
+      const ms = Number.parseFloat(css);
+      if (Number.isFinite(ms) && ms >= 0 && ms <= 800) return ms;
+      return (at && presetData(at.name).delay) ?? HINT_DELAY;
     }
     function tooltip(settings, el) {
       const at = el ?? document.documentElement;
@@ -1745,7 +1749,10 @@
       const made = boxesOf(doc);
       const used = pageOf(doc).pins.map((p) => p.box);
       const free = made.pool.find((s) => !used.includes(s.box));
-      if (free) return free;
+      if (free) {
+        if (free.box.hasAttribute('data-leaving')) free.motion.flush();
+        return free;
+      }
       const box = makePin(doc);
       const slot = { box, motion: tipMotion(box) };
       made.pool.push(slot);
@@ -1852,7 +1859,9 @@
       );
     const LEAVING = 'data-leaving';
     function lifted(box, shows) {
+      let ending = null;
       return {
+        flush: () => ending?.(),
         set: (open) => {
           box.removeAttribute(LEAVING);
           if (open) {
@@ -1888,11 +1897,14 @@
             return;
           }
           let ended = false;
-          shows.leave(spec, () => {
+          const end = () => {
+            if (ended) return;
             ended = true;
             box.removeAttribute(LEAVING);
             onDone();
-          });
+          };
+          ending = end;
+          shows.leave(spec, end);
           if (!ended) {
             box.setAttribute(LEAVING, '');
             box.hidden = true;
@@ -3869,7 +3881,8 @@
         for (const w of itemWatchers) w.takeRecords();
       }
       const ROOM = `${CSS}-room`;
-      const isRoom = (x) => x.classList?.contains(ROOM) || x.classList?.contains(JOIN_CLS);
+      const OWN = [ROOM, JOIN_CLS, `${JOIN_CLS}-layer`];
+      const isRoom = (x) => OWN.some((c) => x.classList?.contains(c));
       const watch = new MutationObserver((records) => {
         const ours = records.every(
           (r) =>
@@ -4040,10 +4053,15 @@
         page.skip = false;
         clearTimeout(page.skipTimer);
       }
+      function dropKept() {
+        if (page.hint || kit.hint.hidden) return;
+        kit.hintMotion.set(false);
+        unclass(kit.hint);
+      }
       function showHint(n, how, who = 'reader') {
-        if (pinsHere().some((q) => q.anchor() === n)) return;
+        if (pinsHere().some((q) => q.anchor() === n)) return dropKept();
         const c = contentFor(n);
-        if (!c) return;
+        if (!c) return dropKept();
         const resumed = page.skip ? (page.lastHint ?? null) : null;
         const again = page.hint?.handle === handle && page.hint.anchor === n;
         if (again) endShrunk();
@@ -4122,7 +4140,7 @@
         clearTimeout(timer);
         clearTimeout(leave);
         const c = contentFor(n);
-        if (!c) return;
+        if (!c) return dropKept();
         if (page.hint?.handle === handle && page.hint.anchor === n) return;
         const open = page.hint?.delayed === true;
         const wait = c.blocks.length && !page.skip && !open ? delayAt(n) : 0;
@@ -4447,7 +4465,7 @@
           unclass(p.box);
           for (const slot of p.box.querySelectorAll(`.${CSS}-host`)) slot.remove();
         };
-        const immediate = gone || info.reason === 'replaced';
+        const immediate = gone || ['replaced', 'gone', 'below'].includes(info.reason);
         if (immediate) {
           p.motion.set(false);
           finishPin();
@@ -4461,7 +4479,7 @@
         }
         return true;
       }
-      const inTip = (t) => !!t.closest?.(`.${CSS}-pin`);
+      const inTip = (t) => !!t.closest?.(`.${CSS}`);
       const fromTip = (e) => e.detail !== 0 && page.pressIn === true;
       const containerFor = (c) => {
         if (c == null) return null;
@@ -5198,7 +5216,8 @@
         return;
       }
       const host = box.parentNode;
-      if (host && svg.parentNode !== host) host.insertBefore(svg, box);
+      if (host && st.node.parentNode !== host) host.insertBefore(st.node, box);
+      if (st.node !== svg) lift(st.node);
       if (svg.style.display === 'none') svg.style.display = '';
       const ir = aimAt(item, anchor, lineRow) ?? anchor.getBoundingClientRect();
       const geom = routeJoin(kind, ir, box.getBoundingClientRect(), isPin ? clip : null);
@@ -5235,6 +5254,35 @@
       }
     }
 
+    const animating = (node) => !!node.getAnimations?.().some((a) => a.playState === 'running');
+    function repaintJoin(box) {
+      const st = joins.get(box);
+      const view = box.ownerDocument.defaultView;
+      if (!st || st.raf || typeof view?.requestAnimationFrame !== 'function') return;
+      st.raf = view.requestAnimationFrame(() => {
+        st.raf = 0;
+        if (joins.get(box) !== st || box.hidden) return;
+        paintJoin(st);
+        if (animating(st.box) || animating(st.anchor)) repaintJoin(box);
+      });
+    }
+    function watchJoin(st) {
+      const doc = st.box.ownerDocument;
+      const view = doc.defaultView;
+      if (!st.watch && typeof view?.MutationObserver === 'function') {
+        st.watch = new view.MutationObserver((list) => {
+          if (!list.every((r) => st.svg.contains(r.target))) repaintJoin(st.box);
+        });
+        const all = { subtree: true, childList: true, attributes: true, characterData: true };
+        st.watch.observe(doc.documentElement, all);
+      }
+      if (st.seen === st.anchor || typeof view?.ResizeObserver !== 'function') return;
+      st.sizes ??= new view.ResizeObserver(() => repaintJoin(st.box));
+      st.sizes.disconnect();
+      st.sizes.observe(st.anchor);
+      st.seen = st.anchor;
+    }
+
     function openOverlay(box, anchor, item, lineRow, kind, isPin) {
       const doc = box.ownerDocument;
       const view = doc.defaultView;
@@ -5245,12 +5293,19 @@
         svg.setAttribute('data-hovercraft-keep', '');
         const line = svgNode(doc, 'path', `${JOIN_CLS}-line`);
         svg.append(line);
-        st = { svg, line, dot: null, chev: null, raf: 0, lastD: '', anim: null, cancelDraw: null };
+        st = { svg, node: svg, line, dot: null, chev: null, raf: 0, lastD: '', anim: null, cancelDraw: null };
         joins.set(box, st);
       }
       Object.assign(st, { box, anchor, item, lineRow, kind, isPin });
       const host = box.parentNode;
-      if (host && st.svg.parentNode !== host) host.insertBefore(st.svg, box);
+      if (box.hasAttribute('popover') && st.node === st.svg) {
+        st.node = doc.createElement('div');
+        st.node.className = `${JOIN_CLS}-layer`;
+        st.node.setAttribute('popover', 'manual');
+        st.node.setAttribute('data-hovercraft-keep', '');
+        st.node.append(st.svg);
+      }
+      watchJoin(st);
       const cs = view?.getComputedStyle(box);
       if (cs?.borderTopColor && st.svg.style.getPropertyValue(`--${CSS}-join-line`) !== cs.borderTopColor) {
         st.svg.style.setProperty(`--${CSS}-join-line`, cs.borderTopColor);
@@ -5259,15 +5314,7 @@
       if (layer) st.svg.style.setProperty('--hovercraft-tip-layer', layer);
       else st.svg.style.removeProperty('--hovercraft-tip-layer');
       paintJoin(st);
-      if (!st.raf && typeof view?.requestAnimationFrame === 'function') {
-        const tick = () => {
-          st.raf = 0;
-          if (joins.get(box) !== st || box.hidden) return;
-          paintJoin(st);
-          if (joins.get(box) === st && !box.hidden) st.raf = view.requestAnimationFrame(tick);
-        };
-        st.raf = view.requestAnimationFrame(tick);
-      }
+      repaintJoin(box);
     }
 
     function clearOverlay(box) {
@@ -5276,8 +5323,10 @@
       joins.delete(box);
       if (st.raf) box.ownerDocument.defaultView?.cancelAnimationFrame?.(st.raf);
       st.cancelDraw?.();
+      st.watch?.disconnect();
+      st.sizes?.disconnect();
       delete box.dataset.joinDrawing;
-      st.svg.remove();
+      st.node.remove();
     }
 
     function clearJoin(box) {
@@ -5288,12 +5337,11 @@
     function joinMotionOn(box) {
       const doc = box.ownerDocument;
       if (doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
-      if (
-        box.getAttribute('data-hovercraft-motion-type') === 'none' ||
-        doc.documentElement.getAttribute('data-hovercraft-motion-type') === 'none'
-      ) {
-        return false;
-      }
+      const from = joins.get(box)?.anchor ?? box;
+      const still = '[data-hovercraft-motion-type="none"]';
+      if (from.closest(still) || box.closest(still)) return false;
+      const scale = doc.defaultView?.getComputedStyle(from).getPropertyValue('--hovercraft-motion-scale');
+      if (scale?.trim() === '0') return false;
       return (motionConfigs.get(box) ?? DEFAULT_MOTION).enter !== 'none';
     }
 
@@ -5325,10 +5373,13 @@
         delete box.dataset.joinDrawing;
         st.anim = null;
         st.cancelDraw = null;
-        if (runEnter && !box.hidden) enter();
+        if (runEnter && !box.hidden) {
+          enter();
+          repaintJoin(box);
+        }
       };
       const anim = path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
-        duration: JOIN_DRAW_MS,
+        duration: JOIN_DRAW_MS * (MOTION_SPEC.speeds[(motionConfigs.get(box) ?? DEFAULT_MOTION).speed] ?? 1),
         easing: 'ease-out',
       });
       st.anim = anim;
