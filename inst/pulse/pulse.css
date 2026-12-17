@@ -1,11 +1,24 @@
 /* hovercraft's pulse: a soft glow in the tip's accent colour around an item whose tip is worth seeing. The layer's
-   script stops one item's glow when a pointer or the keyboard comes to it. */
+   script staggers the glows and stops one item's when its tip opens. The glow is the default look, and the rules that
+   draw it are kept apart from the rules that choose the colour, so that another look only adds its own rules. */
 [data-hovercraft-pulse="true"] {
-  --hc-pulse-ink: var(--hovercraft-tip-accent, var(--bs-primary, #1c64d6));
-  animation: hovercraft-pulse-glow 2.2s ease-in-out infinite both;
+  --hc-pulse-ink: var(--hovercraft-tip-accent, var(--hc-pulse-light, var(--bs-primary, #1c64d6)));
 }
 :where([data-bs-theme="dark"]) [data-hovercraft-pulse="true"] {
-  --hc-pulse-ink: var(--hovercraft-tip-accent, var(--bs-primary, #7fb0ff));
+  --hc-pulse-ink: var(--hovercraft-tip-accent, var(--hc-pulse-dark, var(--bs-primary-text-emphasis, #7fb0ff)));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-bs-theme]) [data-hovercraft-pulse="true"] {
+    --hc-pulse-ink: var(--hovercraft-tip-accent, var(--hc-pulse-dark, #7fb0ff));
+  }
+}
+:where([data-bs-theme="light"]) [data-hovercraft-pulse="true"] {
+  --hc-pulse-ink: var(--hovercraft-tip-accent, var(--hc-pulse-light, var(--bs-primary, #1c64d6)));
+}
+
+/* The glow */
+[data-hovercraft-pulse="true"]:is(:not([data-hovercraft-pulse-look]), [data-hovercraft-pulse-look="glow"]) {
+  animation: hovercraft-pulse-glow 2.2s ease-in-out var(--hc-pulse-delay, 0s) infinite both;
 }
 @keyframes hovercraft-pulse-glow {
   0%,
@@ -18,14 +31,14 @@
 }
 /* A still glow where the reader asks for less motion. */
 @media (prefers-reduced-motion: reduce) {
-  [data-hovercraft-pulse="true"] {
+  [data-hovercraft-pulse="true"]:is(:not([data-hovercraft-pulse-look]), [data-hovercraft-pulse-look="glow"]) {
     animation: none;
     box-shadow: 0 0 8px 2px var(--hc-pulse-ink);
   }
 }
 /* A glow is a shadow, which forced colours removes: an outline in the system's highlight takes its place. */
 @media (forced-colors: active) {
-  [data-hovercraft-pulse="true"] {
+  [data-hovercraft-pulse="true"]:is(:not([data-hovercraft-pulse-look]), [data-hovercraft-pulse-look="glow"]) {
     animation: none;
     box-shadow: none;
     outline: 2px solid Highlight;

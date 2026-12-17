@@ -613,7 +613,8 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   to say its tip is worth seeing; `FALSE` (the default) draws none. Several items that glow start one after another.
 #'   A pointer or the keyboard coming to the item shows its tip and stops that item's glow; the next time the app opens,
 #'   every glow starts again, and nothing is kept between visits. A reader who asks for less motion sees a still glow,
-#'   and under forced colours the glow is an outline in the system's highlight colour. There is one look for now.
+#'   and under forced colours the glow is an outline in the system's highlight colour. The glow is a shadow around the
+#'   item's box, so it replaces a shadow the item has while it glows. There is one look for now.
 #' @param labels `r lifecycle::badge("experimental")` The words the tip shows itself, such as "Copy", "Close", "More"
 #'   and the pin button's name, for this tag's tip and every tip inside the tag, or `NULL` (the default) to take the
 #'   page's words (see [use_hovercraft()]). A named character vector, such as `c(close = "Dismiss")`; a word left out

@@ -15,11 +15,13 @@ tables_code <- function(settings) {
   parts <- choice(settings$parts, tables_parts, "rows")
   words <- code_str("**{{ branch }}.** Opened {{ opened }}, {{ staff }} staff.")
   # The pin, its glow and its inputs belong to the rows' spec; the table only gives them its id.
-  rows <- if (pin == "on") {
-    code_call("tip_spec", words, pin = "TRUE", pulse = "TRUE", events = code_chr(c("hint", "pin")))
-  } else {
-    words
-  }
+  rows <- code_call(
+    "tip_spec",
+    words,
+    pin = if (pin == "on") "TRUE",
+    pulse = "TRUE",
+    events = if (pin == "on") code_chr(c("hint", "pin"))
+  )
   tipped <- code_call(
     "tip_table",
     rows = rows,
@@ -73,8 +75,8 @@ plate_tables_ui <- function() {
   plate(
     "tables",
     lede = paste(
-      "Tips on DT and reactable rows, cells and headers, each filled in from its own row. A row's pin and inputs go",
-      "in its tip_spec(); the table's id names the inputs."
+      "Tips on DT and reactable rows, cells and headers, each filled in from its own row. A row's glow (pulse = TRUE), its",
+      "pin and its inputs go in its tip_spec(); a row glows until its tip first opens, and the table's id names the inputs."
     ),
     caption = paste(
       "Three branches and their week. With pinnable, the rows' tip_spec() asks for inputs, and the table sends one per",

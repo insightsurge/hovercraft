@@ -39,12 +39,30 @@ describe("tip_spec(pulse =) on a table", {
 })
 
 describe("the pulse layer's files", {
-  css <- paste(readLines(system.file("pulse", "pulse.css", package = "hovercraft")), collapse = "\n")
+  read <- function(file) paste(readLines(system.file("pulse", file, package = "hovercraft")), collapse = "\n")
+  css <- read("pulse.css")
   it("glows in the accent colour, holds still under reduced motion and has a forced-colours outline", {
-    expect_match(css, "@keyframes", fixed = TRUE)
-    expect_match(css, "--hovercraft-tip-accent", fixed = TRUE)
+    expect_match(css, "@keyframes hovercraft-pulse-glow", fixed = TRUE)
+    expect_match(css, "var(--hovercraft-tip-accent", fixed = TRUE)
     expect_match(css, "prefers-reduced-motion: reduce", fixed = TRUE)
     expect_match(css, "forced-colors: active", fixed = TRUE)
-    expect_match(css, "Highlight", fixed = TRUE)
+    expect_match(css, "outline: 2px solid Highlight", fixed = TRUE)
+  })
+
+  it("has the accent of each preset that has one, as the generator writes it", {
+    squash <- function(x) gsub("[[:space:]]+", "", gsub(";}", "}", x, fixed = TRUE))
+    expect_identical(squash(read("presets.css")), squash(tip_pulse_css()))
+    expect_match(tip_pulse_css(), "--hc-pulse-light: #6d28d9", fixed = TRUE)
+  })
+
+  it("puts the pulse on the cells it is asked for, and only those", {
+    skip_if_not_installed("DT")
+    table <- tip_table(
+      DT::datatable(data.frame(a = 1:2, b = 3:4)),
+      cells = list(a = tip_spec("{{ a }}", pulse = TRUE), b = tip_spec("{{ b }}")),
+      id = "t"
+    )
+    json <- paste(deparse(table$x$options), collapse = " ")
+    expect_equal(lengths(regmatches(json, gregexpr(tip_pulse_attribute(), json, fixed = TRUE))), 1L)
   })
 })

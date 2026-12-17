@@ -1,0 +1,15 @@
+[data-hovercraft-tip-preset="lively"] [data-hovercraft-pulse],
+[data-hovercraft-tip-preset="lively"][data-hovercraft-pulse] {
+  --hc-pulse-light: #6d28d9;
+  --hc-pulse-dark: #c4b5fd;
+}
+[data-hovercraft-tip-preset="modern"] [data-hovercraft-pulse],
+[data-hovercraft-tip-preset="modern"][data-hovercraft-pulse] {
+  --hc-pulse-light: #1d4ed8;
+  --hc-pulse-dark: #60a5fa;
+}
+[data-hovercraft-tip-preset="sober"] [data-hovercraft-pulse],
+[data-hovercraft-tip-preset="sober"][data-hovercraft-pulse] {
+  --hc-pulse-light: #3d4652;
+  --hc-pulse-dark: #b6bfc9;
+}

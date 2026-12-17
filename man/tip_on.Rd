@@ -190,7 +190,8 @@ around this item,
 to say its tip is worth seeing; \code{FALSE} (the default) draws none. Several items that glow start one after another.
 A pointer or the keyboard coming to the item shows its tip and stops that item's glow; the next time the app opens,
 every glow starts again, and nothing is kept between visits. A reader who asks for less motion sees a still glow,
-and under forced colours the glow is an outline in the system's highlight colour. There is one look for now.}
+and under forced colours the glow is an outline in the system's highlight colour. The glow is a shadow around the
+item's box, so it replaces a shadow the item has while it glows. There is one look for now.}
 
 \item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} The words the tip shows itself, such as "Copy", "Close", "More"
 and the pin button's name, for this tag's tip and every tip inside the tag, or \code{NULL} (the default) to take the
