@@ -103,7 +103,7 @@ tip_reset <- function() {
 
 #' The hovercraft tip engine as an HTML dependency
 #'
-#' `keys` and `labels` are `r lifecycle::badge("experimental")`.
+#' `keys`, `labels` and `icons` are `r lifecycle::badge("experimental")`.
 #' The engine's script and CSS, ready to add to a page. [tip_on()] and [tip_define()] attach it for you; use this when
 #' you build the page's head yourself, or to give the page a look. The dependency is versioned with the engine, not
 #' with this package. The engine reads Bootstrap's colours where the page has them (bslib), and plain colours otherwise.
@@ -163,6 +163,12 @@ tip_reset <- function() {
 #'   `keys`, where the first call holds, a second `use_hovercraft(labels = )` adds its words to the first, and a key
 #'   that both give takes the later one. Useful for a page in another language.
 #'
+#' @param icons `r lifecycle::badge("experimental")` The icons of a tip's own buttons on the whole page, or `NULL`
+#'   (the default) for the built-in ones: a named list of icon tags, such as `bsicons::bs_icon()` or
+#'   `fontawesome::fa()`, as `tip_marker(icon = )` takes. The names are `pin` (the pin button), `close`
+#'   (Close, an x with
+#'   no icon given) and `more` (More with `tip_more(where = "top")`). A button's name for a screen reader stays its word
+#'   in `labels`, and the icon is hidden from it. A tag's own `icons` (see [tip_on()]) beat these.
 #' @returns A list of [htmltools::htmlDependency()] objects: the engine's script and style sheet, then
 #'   `hovercraft-style-option` while `options(hovercraft.style = )` is set, then, with a `style` that sets something,
 #'   `hovercraft-style`, which holds the page's theme CSS and sets the page's preset and class as the engine's
@@ -197,8 +203,9 @@ tip_reset <- function() {
 #' use_hovercraft(
 #'   labels = c(copy = "Copy code", close = "Dismiss", more_pinned = "Open to read more")
 #' )
+#' use_hovercraft(icons = list(pin = htmltools::tags$span("*"), more = htmltools::tags$span("+")))
 #' @export
-use_hovercraft <- function(style = NULL, max_pins = 1, keys = TRUE, labels = NULL) {
+use_hovercraft <- function(style = NULL, max_pins = 1, keys = TRUE, labels = NULL, icons = NULL) {
   # What was written: a value left out sends nothing, one that is written (even the default) is seen by the page.
   pins_given <- !missing(max_pins)
   keys_given <- !missing(keys)
@@ -206,6 +213,7 @@ use_hovercraft <- function(style = NULL, max_pins = 1, keys = TRUE, labels = NUL
   max_pins <- tip_check_max_pins(max_pins)
   off <- tip_check_keys(keys)
   labels <- tip_check_labels(labels)
+  icons <- tip_check_icons(icons)
   page <- if (!is.null(style)) tip_style_page(style)
   c(
     list(tip_engine_dependency()),
@@ -214,6 +222,7 @@ use_hovercraft <- function(style = NULL, max_pins = 1, keys = TRUE, labels = NUL
     if (pins_given) list(tip_max_pins_dependency(max_pins)),
     if (keys_given) list(tip_keys_dependency(off)),
     if (!is.null(labels)) list(tip_labels_dependency(labels)),
+    if (!is.null(icons)) c(icons$dependencies, list(tip_icons_dependency(icons))),
     list(tip_runtime_dependency())
   )
 }

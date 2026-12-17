@@ -4,7 +4,13 @@
 \alias{use_hovercraft}
 \title{The hovercraft tip engine as an HTML dependency}
 \usage{
-use_hovercraft(style = NULL, max_pins = 1, keys = TRUE, labels = NULL)
+use_hovercraft(
+  style = NULL,
+  max_pins = 1,
+  keys = TRUE,
+  labels = NULL,
+  icons = NULL
+)
 }
 \arguments{
 \item{style}{A style object is \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}.
@@ -53,6 +59,13 @@ that is not words stops with an error; the unknown key's error lists the keys. A
 \code{\link[=tip_on]{tip_on()}}) beat the page's, key by key, and \code{tip_more(label = )} beats both for the buttons of one tip. Unlike
 \code{keys}, where the first call holds, a second \code{use_hovercraft(labels = )} adds its words to the first, and a key
 that both give takes the later one. Useful for a page in another language.}
+
+\item{icons}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} The icons of a tip's own buttons on the whole page, or \code{NULL}
+(the default) for the built-in ones: a named list of icon tags, such as \code{bsicons::bs_icon()} or
+\code{fontawesome::fa()}, as \code{tip_marker(icon = )} takes. The names are \code{pin} (the pin button), \code{close}
+(Close, an x with
+no icon given) and \code{more} (More with \code{tip_more(where = "top")}). A button's name for a screen reader stays its word
+in \code{labels}, and the icon is hidden from it. A tag's own \code{icons} (see \code{\link[=tip_on]{tip_on()}}) beat these.}
 }
 \value{
 A list of \code{\link[htmltools:htmlDependency]{htmltools::htmlDependency()}} objects: the engine's script and style sheet, then
@@ -82,7 +95,7 @@ nothing else, or the page can use classes and a style sheet instead.
 }
 }
 \description{
-\code{keys} and \code{labels} are \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}.
+\code{keys}, \code{labels} and \code{icons} are \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}.
 The engine's script and CSS, ready to add to a page. \code{\link[=tip_on]{tip_on()}} and \code{\link[=tip_define]{tip_define()}} attach it for you; use this when
 you build the page's head yourself, or to give the page a look. The dependency is versioned with the engine, not
 with this package. The engine reads Bootstrap's colours where the page has them (bslib), and plain colours otherwise.
@@ -109,6 +122,7 @@ use_hovercraft(max_pins = 3, keys = c(pin = FALSE))
 use_hovercraft(
   labels = c(copy = "Copy code", close = "Dismiss", more_pinned = "Open to read more")
 )
+use_hovercraft(icons = list(pin = htmltools::tags$span("*"), more = htmltools::tags$span("+")))
 }
 \seealso{
 Other tooltips:

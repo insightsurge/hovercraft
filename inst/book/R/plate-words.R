@@ -1,7 +1,16 @@
 # Section "words": the words a tip shows itself (Copy, Copied, Close, More, Less, the pin button), for the whole page
-# (`use_hovercraft(labels =)`) or for one tag and the tips inside it (`tip_on(labels =)`).
+# (`use_hovercraft(labels =)`) or for one tag and the tips inside it (`tip_on(labels =)`), and the icons of a tip's own
+# buttons, given the same two ways (`icons =`).
 
 words_sets <- c("the built-in words" = "built_in", "other English words" = "english", "Dutch words" = "dutch")
+words_icons <- c("the built-in icons" = "built_in", "your own icons" = "own")
+
+# The icons as code, or NULL for the built-in ones. Any icon tag does, such as one from an icon package.
+words_icons_code <- function(icons) {
+  if (icons == "own") {
+    "icons <- list(pin = htmltools::tags$span(\"*\"), close = htmltools::tags$span(\"\\u2715\"))"
+  }
+}
 
 # Each set names the keys it changes; a key left out keeps its built-in word. {label} is filled in by the page.
 words_values <- list(
@@ -35,7 +44,7 @@ words_vector_code <- function(set) {
 }
 
 # The figure as code: one template, and two tags that use it. The first carries the words; the second does not.
-words_figure_code <- function(set) {
+words_figure_code <- function(set, icons = "built_in") {
   tag <- function(name, id, own, more) {
     row <- book_columns[book_columns$name == name, c("name", "about", "snippet")]
     code_call(
@@ -47,7 +56,8 @@ words_figure_code <- function(set) {
       pin = "TRUE",
       id = code_str(id),
       events = code_chr(c("pin", "copy")),
-      labels = if (own && set != "built_in") "words"
+      labels = if (own && set != "built_in") "words",
+      icons = if (own && icons == "own") "icons"
     )
   }
   define <- code_call(
@@ -80,25 +90,29 @@ words_figure_code <- function(set) {
 
 # The page's line, shown and not run: the engine merges a page's words into the whole page's, so every other section of
 # the book would change with it.
-words_page_code <- function(set) {
-  if (set == "built_in") {
+words_page_code <- function(set, icons = "built_in") {
+  if (set == "built_in" && icons == "built_in") {
     return("# No words given: every tip says Copy, Copied, Close, More, Less and Pin")
   }
   paste0(
-    "# Once in the page's UI: the words of every tip on the page, such as a page in another language\n",
-    code_call("use_hovercraft", labels = "words")
+    "# Once in the page's UI: the words and icons of every tip on the page, such as a page in another language\n",
+    code_call("use_hovercraft", labels = if (set != "built_in") "words", icons = if (icons == "own") "icons")
   )
 }
 
 words_code <- function(settings) {
   set <- choice(settings$words, words_sets, "built_in")
-  vector <- words_vector_code(set)
-  paste(c(vector, if (!is.null(vector)) "", words_page_code(set), "", words_figure_code(set)), collapse = "\n")
+  icons <- choice(settings$icons, words_icons, "built_in")
+  given <- c(words_vector_code(set), words_icons_code(icons))
+  paste(
+    c(given, if (length(given)) "", words_page_code(set, icons), "", words_figure_code(set, icons)),
+    collapse = "\n"
+  )
 }
 
 # What the figure draws: the words, then the template and the tags. The page's line is left out.
-words_run_code <- function(set) {
-  paste(c(words_vector_code(set), words_figure_code(set)), collapse = "\n")
+words_run_code <- function(set, icons = "built_in") {
+  paste(c(words_vector_code(set), words_icons_code(icons), words_figure_code(set, icons)), collapse = "\n")
 }
 
 words_steps <- function() {
@@ -144,7 +158,9 @@ plate_words_ui <- function() {
       htmltools::tags$code("use_hovercraft(labels =)"),
       "; one tag's words, and those of every tip inside it, in",
       htmltools::tags$code("tip_on(labels =)"),
-      "."
+      ". The icons of the pin button and Close change the same two ways, with",
+      htmltools::tags$code("icons ="),
+      "; each button keeps its name."
     ),
     caption = paste(
       "Two columns. The first carries the words. The page's line is shown and not run: it would change every other",
@@ -155,7 +171,9 @@ plate_words_ui <- function() {
     log_empty = "Nothing yet. Pin a column.",
     controls = htmltools::tagList(
       "Give the first column",
-      choice_set("words_words", "Words", words_sets)
+      choice_set("words_words", "Words", words_sets),
+      "and",
+      choice_set("words_icons", "Icons", words_icons)
     )
   )
 }
@@ -163,13 +181,14 @@ plate_words_ui <- function() {
 plate_words_server <- function(input, output, session) {
   ticks <- steps_server(input, session, "words", words_steps())
   set <- shiny::reactive(choice(input$words_words, words_sets, "built_in"))
+  icons <- shiny::reactive(choice(input$words_icons, words_icons, "built_in"))
   plate_code(
     input,
     output,
     session,
     "words",
-    ui_code = shiny::reactive(words_code(list(words = set()))),
-    figure_code = shiny::reactive(words_run_code(set()))
+    ui_code = shiny::reactive(words_code(list(words = set(), icons = icons()))),
+    figure_code = shiny::reactive(words_run_code(set(), icons()))
   )
   ids <- c("words_wait_min", "words_region")
   log_inputs(input, session, "words", c(paste0(ids, "_pin"), paste0(ids, "_pinned"), paste0(ids, "_copy")))

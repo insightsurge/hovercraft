@@ -115,6 +115,25 @@
     return keysOfEngine;
   };
   const labelsApplied = new WeakMap();
+  // A scope's icons, as HTML by button, in an attribute of their own: the engine takes them all, the nearest scope
+  // winning, so they need no sorting here.
+  const iconsAttribute = config.attributes.icons;
+  const readIcons = (node) => {
+    try {
+      const icons = JSON.parse(node.getAttribute?.(iconsAttribute) ?? 'null');
+      return icons && typeof icons === 'object' && !Array.isArray(icons) ? icons : null;
+    } catch {
+      return null;
+    }
+  };
+  const iconsApplied = new WeakMap();
+  const applyIcons = (node) => {
+    const text = node.getAttribute(iconsAttribute);
+    const icons = readIcons(node);
+    if (!icons || iconsApplied.get(node) === text) return;
+    iconsApplied.set(node, text);
+    engine.tooltip({ tooltip_icons: icons }, node);
+  };
   const applyLabels = (node) => {
     const text = node.getAttribute(labelsAttribute);
     const words = readLabels(node);
@@ -194,6 +213,11 @@
       root.setAttribute(labelsAttribute, JSON.stringify({ ...readLabels(root), ...op.labels }));
       applyLabels(root);
     },
+    // The page's icons: merged into the root's, a later icon over an earlier one.
+    icons: (op) => {
+      root.setAttribute(iconsAttribute, JSON.stringify({ ...readIcons(root), ...op.icons }));
+      applyIcons(root);
+    },
     // The page's own style: attributes on the page's root, which the engine reads before its settings.
     page: (op) => {
       for (const [name, value] of Object.entries(op.attributes ?? {}))
@@ -221,6 +245,8 @@
     for (const element of node.querySelectorAll(SOURCES)) read(element);
     if (node.hasAttribute(labelsAttribute)) applyLabels(node);
     for (const element of node.querySelectorAll(`[${labelsAttribute}]`)) applyLabels(element);
+    if (node.hasAttribute(iconsAttribute)) applyIcons(node);
+    for (const element of node.querySelectorAll(`[${iconsAttribute}]`)) applyIcons(element);
   };
 
   // What is in the page now, what the parser adds, and what Shiny adds later (a dependency's <meta> in the head, a

@@ -16,9 +16,6 @@
     JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0))));
   const STRIP = 'hovercraft-more-strip';
   const SLOT = 'hovercraft-more-slot';
-  // Lucide's ellipsis (ISC licence, see inst/COPYRIGHTS): the More button in the tip's corner.
-  const ICON =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>';
   // How long a button stays after its hint was told to close, so it fades with the hint and never outlives it.
   const LINGER = 600;
   // What is open now: one button for the hint, and one for each pinned tip (the page can keep several pins), so a hint
@@ -303,12 +300,13 @@
   }
 
   // The corner button of `where = "top"`: the engine asks for it each time it draws a hint or a pinned tip, both alike.
-  function topButton(item) {
+  function topButton(item, at) {
     if (!isHeld(item) || !atTop(item)) return null;
     const button = item.ownerDocument.createElement('button');
     button.type = 'button';
     button.className = SLOT;
-    button.innerHTML = ICON;
+    // The engine's `more` icon, or the one `icons =` gives for this item.
+    button.append(at.icon('more'));
     const long = expandedNow(item);
     const text = words(item);
     button.setAttribute('aria-label', long ? text.less : text.more);

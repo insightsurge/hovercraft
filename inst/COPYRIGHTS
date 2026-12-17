@@ -12,8 +12,7 @@ inst/engine/placeholders.json:
   number formatting; its only third-party material is the two icons named below. inst/engine/engine.json records the version and checksums of the copy;
   inst/engine/tip.sha256 holds the same checksums in the form `shasum -c` reads.
 
-Two icons from Lucide (https://lucide.dev), "pin" and "ellipsis", drawn as inline SVG by inst/engine/www/tip.js and, the
-ellipsis, by inst/more/more.js:
+Two icons from Lucide (https://lucide.dev), "pin" and "ellipsis", drawn as inline SVG by inst/engine/www/tip.js:
   ISC License. Copyright (c) 2026 Lucide Icons and Contributors.
   Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted,
   provided that the above copyright notice and this permission notice appear in all copies.
