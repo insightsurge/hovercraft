@@ -263,6 +263,33 @@ tip_table_content <- function(
   )
 }
 
+# A target's theme or preset merged with the table's was checked by neither when it was made: each merged pair is
+# checked here, and the table warns once.
+tip_table_contrast <- function(contents, table, call) {
+  if (is.null(table)) {
+    return(invisible())
+  }
+  look <- c("theme", "preset")
+  found <- new.env(parent = emptyenv())
+  for (content in Filter(Negate(is.null), contents)) {
+    style <- content$style
+    if (is.null(style$theme) || identical(unclass(style)[look], unclass(table)[look])) {
+      next
+    }
+    withCallingHandlers(
+      tip_theme_contrast(style$theme, call, tip_preset_assumed(style$preset) %||% tip_assumed),
+      hovercraft_contrast = function(w) {
+        found$first <- found$first %||% w
+        invokeRestart("muffleWarning")
+      }
+    )
+  }
+  if (!is.null(found$first)) {
+    rlang::cnd_signal(found$first)
+  }
+  invisible()
+}
+
 # The marker of one target as a type, or NULL for none. A spec's own marker beats the table's; a row never takes the
 # table's (a row is not marked), and a marker of its own on the rows stops. Only the corner is drawn in a table for now:
 # the other markers need the widget's own markup (a words span, DT's sort arrows), which hovercraft does not write.
@@ -1171,6 +1198,7 @@ tip_table <- function(
       call = call
     )
   }
+  tip_table_contrast(c(list(plan$rows), plan$cells, plan$headers), style, call)
   # The engine reads a placement from the nearest tagged ancestor, so a cell with none of its own would follow its
   # row's. A cell follows the table's: when the row's differs, the cell says the table's (or "auto") itself.
   if (!is.null(plan$rows$placement) && !identical(plan$rows$placement, placement)) {

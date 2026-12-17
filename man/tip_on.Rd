@@ -351,6 +351,7 @@ Other tooltips:
 \code{\link[=tip_define]{tip_define()}},
 \code{\link[=tip_marker]{tip_marker()}},
 \code{\link[=tip_more]{tip_more()}},
+\code{\link[=tip_motion]{tip_motion()}},
 \code{\link[=tip_output]{tip_output()}},
 \code{\link[=tip_presets]{tip_presets()}},
 \code{\link{tip_server}},

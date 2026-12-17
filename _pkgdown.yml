@@ -83,6 +83,7 @@ reference:
       - use_hovercraft
       - tip_presets
       - tip_style
+      - tip_motion
       - tip_theme
       - tip_base
       - tip_marker

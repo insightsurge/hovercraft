@@ -57,8 +57,9 @@ that both give takes the later one. Useful for a page in another language.}
 \value{
 A list of \code{\link[htmltools:htmlDependency]{htmltools::htmlDependency()}} objects: the engine's script and style sheet, then
 \code{hovercraft-style-option} while \code{options(hovercraft.style = )} is set, then, with a \code{style} that sets something,
-\code{hovercraft-style}, which holds the page's theme CSS and sets the page's preset and class as the engine's
-attributes on the page, with a \code{max_pins}, \code{keys} or \code{labels} that is given one of their own, and last
+\code{hovercraft-style}, which holds the page's theme CSS and sets the page's preset, class and join as the
+engine's attributes on the page, with its icons and motion, with a \code{max_pins}, \code{keys} or \code{labels} that
+is given one of their own, and last
 \code{hovercraft-runtime}, which starts the engine and the layers (the names of these dependencies are internal and may
 change). Put it
 once in the page's UI, for example \code{bslib::page_fluid(use_hovercraft(style = "sober"), ...)}.
@@ -118,6 +119,7 @@ Other tooltips:
 \code{\link[=tip_define]{tip_define()}},
 \code{\link[=tip_marker]{tip_marker()}},
 \code{\link[=tip_more]{tip_more()}},
+\code{\link[=tip_motion]{tip_motion()}},
 \code{\link[=tip_on]{tip_on()}},
 \code{\link[=tip_output]{tip_output()}},
 \code{\link[=tip_presets]{tip_presets()}},

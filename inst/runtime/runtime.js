@@ -139,6 +139,28 @@
     iconsApplied.set(node, text);
     engine.tooltip({ tooltip_icons: icons }, node);
   };
+  // A scope's motion, by the engine's keys, in an attribute like the icons': the parts CSS cannot carry.
+  const motionAttribute = config.attributes.motion;
+  const readMotion = (node) => {
+    try {
+      const motion = JSON.parse(node.getAttribute?.(motionAttribute) ?? 'null');
+      return motion && typeof motion === 'object' && !Array.isArray(motion) ? motion : null;
+    } catch {
+      return null;
+    }
+  };
+  const motionApplied = new WeakMap();
+  const applyMotion = (node) => {
+    const text = node.getAttribute(motionAttribute);
+    if (text === null) {
+      if (motionApplied.delete(node)) engine.tooltip({ tooltip_motion: null }, node);
+      return;
+    }
+    const motion = readMotion(node);
+    if (!motion || motionApplied.get(node) === text) return;
+    motionApplied.set(node, text);
+    engine.tooltip({ tooltip_motion: motion }, node);
+  };
   const applyLabels = (node) => {
     const text = node.getAttribute(labelsAttribute);
     const words = readLabels(node);
@@ -223,6 +245,11 @@
       root.setAttribute(iconsAttribute, JSON.stringify({ ...readIcons(root), ...op.icons }));
       applyIcons(root);
     },
+    // The page's motion: merged into the root's, a later part over an earlier one.
+    motion: (op) => {
+      root.setAttribute(motionAttribute, JSON.stringify({ ...readMotion(root), ...op.motion }));
+      applyMotion(root);
+    },
     // The page's own style: attributes on the page's root, which the engine reads before its settings.
     page: (op) => {
       for (const [name, value] of Object.entries(op.attributes ?? {}))
@@ -252,6 +279,8 @@
     for (const element of node.querySelectorAll(`[${labelsAttribute}]`)) applyLabels(element);
     if (node.hasAttribute(iconsAttribute)) applyIcons(node);
     for (const element of node.querySelectorAll(`[${iconsAttribute}]`)) applyIcons(element);
+    if (node.hasAttribute(motionAttribute)) applyMotion(node);
+    for (const element of node.querySelectorAll(`[${motionAttribute}]`)) applyMotion(element);
   };
 
   // What is in the page now, what the parser adds, and what Shiny adds later (a dependency's <meta> in the head, a
@@ -263,6 +292,7 @@
     for (const record of records) {
       // A table's script writes a row's attributes after the row is drawn.
       if (record.attributeName === iconsAttribute) applyIcons(record.target);
+      else if (record.attributeName === motionAttribute) applyMotion(record.target);
       else if (record.type === 'attributes') stripKeys(record.target);
       for (const node of record.addedNodes) scan(node);
     }
@@ -270,7 +300,7 @@
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['aria-keyshortcuts', iconsAttribute],
+    attributeFilter: ['aria-keyshortcuts', iconsAttribute, motionAttribute],
   });
   document.addEventListener('DOMContentLoaded', () => scan(document.documentElement));
 

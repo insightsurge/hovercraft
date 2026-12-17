@@ -165,8 +165,9 @@ tip_reset <- function() {
 #'
 #' @returns A list of [htmltools::htmlDependency()] objects: the engine's script and style sheet, then
 #'   `hovercraft-style-option` while `options(hovercraft.style = )` is set, then, with a `style` that sets something,
-#'   `hovercraft-style`, which holds the page's theme CSS and sets the page's preset and class as the engine's
-#'   attributes on the page, with a `max_pins`, `keys` or `labels` that is given one of their own, and last
+#'   `hovercraft-style`, which holds the page's theme CSS and sets the page's preset, class and join as the
+#'   engine's attributes on the page, with its icons and motion, with a `max_pins`, `keys` or `labels` that
+#'   is given one of their own, and last
 #'   `hovercraft-runtime`, which starts the engine and the layers (the names of these dependencies are internal and may
 #'   change). Put it
 #'   once in the page's UI, for example `bslib::page_fluid(use_hovercraft(style = "sober"), ...)`.

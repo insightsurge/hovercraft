@@ -125,7 +125,8 @@ book_contents <- list(
       covers = list(
         tip_presets = character(),
         use_hovercraft = "style",
-        tip_style = c("preset", "motion"),
+        tip_style = c("preset", "join", "motion"),
+        tip_motion = c("enter", "exit", "speed", "across", "delay"),
         tip_on = "style"
       )
     ),

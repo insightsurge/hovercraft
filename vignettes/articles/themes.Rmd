@@ -219,15 +219,18 @@ tip_style("sober", class = c("wide", "audit-tip"))
 
 ## Motion and size
 
-`motion` is how a tip enters (`"fade"`, `"slide"` or `"none"`). With nothing set a tip fades in and out, unless its
-preset enters another way, and `motion = "none"` turns the fade off. `gap` is the space between a tag and its tip, `max_width` the
-widest a hint grows and `pin_width` the widest a pinned tip grows, in pixels. They are set on the page or on one tag, and
-the nearest value wins, value by value: a tag that sets only `gap` keeps the page's `motion`. A reader's reduced-motion
-setting always wins over a fade or a slide.
+`motion` is how a tip moves: a word for how it enters (`"fade"`, `"slide"`, `"rise"`, `"scale"`, `"pop"` or `"none"`),
+or a `tip_motion()` that also sets how it leaves, how fast, whether it jumps or glides from one item to the next, and
+the delay before a hint. `join` is how a tip joins its item: an arrow, nothing, a line, a leader, a curve or a
+highlight. `gap` is the space between a tag and its tip, `max_width` the widest a hint grows and `pin_width` the widest a
+pinned tip grows, in pixels. They are set on the page or on one tag, and the nearest value wins, value by value: a tag
+that sets only `gap` keeps the page's `motion`. A reader's reduced-motion setting always wins.
+With nothing set a tip fades in and out, unless its preset enters another way, and `motion = "none"` turns the fade off.
 
 ```{r}
 tip_style("sober", motion = "slide", max_width = 280)
 tip_on(htmltools::tags$button("Run"), "Runs the **check**", style = tip_style(gap = 12))
+tip_style("modern", join = "leader", motion = tip_motion(enter = "rise", across = "glide"))
 ```
 
 ## Markers

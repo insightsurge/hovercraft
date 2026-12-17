@@ -1,5 +1,8 @@
 # hovercraft (development version)
 
+* `tip_style()` gains `join`, how a tip joins its item (`"arrow"`, `"none"`, `"line"`, `"leader"`, `"curve"` or `"highlight"`) (#209).
+
+* `tip_motion()` says how a tip enters and leaves, how fast, whether it jumps or glides between items, and the delay before a hint. Give it to `tip_style(motion =)` or as `style =`; `motion =` also takes `"rise"`, `"scale"` and `"pop"` (#209).
 * A badge with a status keeps its status colours under a preset; a theme's `badge` block still changes them (#302).
 
 * `radius = "50%"` works in `tip_base()` and `tip_rect()` as it does in `tip_theme(light =)`; a table's theme and a row's merge value by value; the contrast check keeps the fill of a preset in a mode the theme's fill says nothing about; the More button takes the theme's `focus` colour and leaves with its tip's exit (#301, #302).

@@ -126,20 +126,28 @@ tip_style_number <- function(x, arg, call) {
   as.integer(x)
 }
 
-# How a tip enters: NULL, or one of the engine's motion words.
+# `motion =`, a word or a tip_motion(), as a tip_motion(): a word is how a tip enters.
 tip_style_motion <- function(x, arg, call) {
+  if (is.null(x) || inherits(x, "hovercraft_motion")) {
+    return(x)
+  }
+  new_tip_motion(list(enter = tip_motion_word(x, "enter", arg, call)))
+}
+
+# `join =`: NULL, or one of the joins the engine draws.
+tip_style_join <- function(x, arg, call) {
   if (is.null(x)) {
     return(NULL)
   }
   tip_arg_string(x, arg, call = call)
-  known <- unlist(tip_size_field("motion")$values)
+  known <- unlist(tip_contract()$join$values)
   if (!x %in% known) {
     tip_style_abort(
       c(
-        "{.arg {arg}} is {.val {x}}, which is not a motion.",
+        "{.arg {arg}} is {.val {x}}, which is not a join.",
         i = paste0("The choices are ", paste0("{.val ", known, "}", collapse = ", "), ".", tip_near(x, known))
       ),
-      class = "hovercraft_error_style_motion",
+      class = "hovercraft_error_style_join",
       call = call
     )
   }
@@ -154,8 +162,16 @@ new_tip_style <- function(
   gap = NULL,
   max_width = NULL,
   pin_width = NULL,
-  icons = NULL
+  icons = NULL,
+  join = NULL
 ) {
+  # A style keeps how a tip enters in `motion`, as a word, and the other parts of a tip_motion() in `moves`.
+  moves <- NULL
+  if (inherits(motion, "hovercraft_motion")) {
+    rest <- unclass(motion)[names(motion) != "enter"]
+    moves <- if (length(rest)) rest
+    motion <- motion$enter
+  }
   structure(
     list(
       preset = preset,
@@ -165,7 +181,9 @@ new_tip_style <- function(
       gap = gap,
       max_width = max_width,
       pin_width = pin_width,
-      icons = icons
+      icons = icons,
+      join = join,
+      moves = moves
     ),
     class = "hovercraft_style"
   )
@@ -188,12 +206,19 @@ tip_style_over <- function(near, far) {
     near$preset %||% far$preset,
     theme,
     near$class %||% far$class,
-    near$motion %||% far$motion,
+    tip_motion_over(tip_style_moving(near), tip_style_moving(far)),
     near$gap %||% far$gap,
     near$max_width %||% far$max_width,
     near$pin_width %||% far$pin_width,
-    tip_icons_over(near$icons, far$icons)
+    tip_icons_over(near$icons, far$icons),
+    near$join %||% far$join
   )
+}
+
+# The motion of a style as one tip_motion(), or NULL.
+tip_style_moving <- function(style) {
+  parts <- new_tip_motion(c(list(enter = style$motion), style$moves))
+  if (length(parts)) parts
 }
 
 #' How the tips look
@@ -227,19 +252,25 @@ tip_style_over <- function(near, far) {
 #' `class = "wide"` replaces a page's `class = "brand"`.
 #'
 #' @section Size and motion:
-#' `motion` is how a tip enters: `"fade"`, `"slide"` (it moves four pixels from its side while it fades) or `"none"`.
+#' `motion` is how a tip moves: a word for how it enters (`"fade"`, `"slide"`, `"rise"`, `"scale"`, `"pop"` or
+#' `"none"`), or a [tip_motion()] with its exit, speed, what happens between two items and the delay. `join`
+#' is how a tip
+#' joins its item: `"arrow"` (the default, unless the preset says otherwise), `"none"`, `"line"`,
+#'   `"leader"` (an elbow with a dot on the item), `"curve"`
+#' or `"highlight"` (an outline and a soft tint on the item).
+#' A table row's tip opens at the pointer and draws no join; the tips of cells and headers draw one.
 #' `gap` is the space between the tag and the tip, `max_width` the widest a hint grows, and `pin_width` the widest a
 #' pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
 #' engine's page contract, so a value outside one stops with an error that names it. A tip is also kept inside the
 #' window.
 #'
 #' They are written the way a theme is, on the page or on one tag, and a value set nearer the tip wins, one value at a
-#' time: a tag that sets only `gap` keeps the page's `motion`. They apply with a preset or without one.
-#' A reader's reduced-motion setting always wins over `"fade"` and `"slide"`, leaving only a very short fade; the
+#' time: a tag that sets only `gap` keeps the page's `motion`, and `motion` merges part by part. They apply with a
+#' preset or without one.
+#' A reader's reduced-motion setting always wins over every entrance but `"none"`, leaving only a very short fade; the
 #' hovercraft tip engine does this, and nothing here switches it off.
 #'
-#' There is no `delay` argument: the hovercraft tip engine reads the delay before a hint shows only from the file of a
-#' preset.
+#' A preset has a delay of its own, which `tip_motion(delay = )` changes.
 #'
 #' @section Icons:
 #' `r lifecycle::badge("experimental")`
@@ -264,8 +295,12 @@ tip_style_over <- function(near, far) {
 #'   (`list(bg = "#1b3a6b")`), a named list of CSS variables, or `NULL` (the default).
 #' @param class Class names for the tip box, `""` to clear an inherited class, or `NULL` (the default) to inherit. See
 #'   the section on the class.
-#' @param motion How a tip enters: `"fade"`, `"slide"` or `"none"`, or `NULL` (the default) to inherit. A page that sets
-#'   no motion fades its tips in and out, unless its preset enters another way. See the section on size and motion.
+#' @param join How a tip joins its item (an arrow, unless the preset says otherwise): `"arrow"`, `"none"`,
+#'   `"line"`, `"leader"`, `"curve"` or
+#'   `"highlight"`, or `NULL`
+#'   (the default) to inherit. See the section on size and motion.
+#' @param motion How a tip moves: a word for how it enters, or a [tip_motion()], or `NULL` (the default) to inherit. A
+#'   page that sets no motion fades its tips in and out, unless its preset enters another way.
 #' @param gap The space between the tag and the tip, in pixels: a whole number from 0 to 24, or `NULL` (the default) to
 #'   inherit.
 #' @param max_width The widest a hint grows, in pixels: a whole number from 160 to 640, or `NULL` (the default) to
@@ -297,6 +332,7 @@ tip_style <- function(
   ...,
   theme = NULL,
   class = NULL,
+  join = NULL,
   motion = NULL,
   gap = NULL,
   max_width = NULL,
@@ -306,7 +342,7 @@ tip_style <- function(
   call <- rlang::current_env()
   tip_check_dots(
     ...,
-    args = c("preset", "theme", "class", "motion", "gap", "max_width", "pin_width", "icons"),
+    args = c("preset", "theme", "class", "join", "motion", "gap", "max_width", "pin_width", "icons"),
     class = "hovercraft_error_style"
   )
   preset <- tip_style_preset(preset, "preset", call)
@@ -332,7 +368,8 @@ tip_style <- function(
     tip_style_number(gap, "gap", call),
     tip_style_number(max_width, "max_width", call),
     tip_style_number(pin_width, "pin_width", call),
-    tip_check_icons(icons, "icons", call)
+    tip_check_icons(icons, "icons", call),
+    tip_style_join(join, "join", call)
   )
 }
 
@@ -365,6 +402,9 @@ tip_as_style <- function(x, arg = "style", call = rlang::caller_env()) {
   if (is.null(x) || inherits(x, "hovercraft_style")) {
     return(x)
   }
+  if (inherits(x, "hovercraft_motion")) {
+    return(new_tip_style(motion = tip_style_motion(x, arg, call)))
+  }
   if (inherits(x, c("hovercraft_theme", "bs_theme"))) {
     return(new_tip_style(theme = tip_as_theme(x, call)))
   }
@@ -387,19 +427,25 @@ tip_theme_attribute <- function() paste0("data-", tip_names()$prefix, "-theme")
 # in px. NULL settings write nothing, so a tag that sets only `gap` keeps the page's `motion`.
 tip_size_css <- function(style, scope) {
   set <- Filter(Negate(is.null), style[tip_size_fields])
-  if (!length(set)) {
+  prefix <- sub("^data-", "", tip_names()$attribute)
+  set$motion <- NULL
+  values <- lapply(stats::setNames(nm = names(set)), function(name) {
+    if (identical(tip_size_field(name)$type, "integer")) paste0(set[[name]], "px") else set[[name]]
+  })
+  names(values) <- vapply(names(set), function(name) tip_size_field(name)$maps_to, "")
+  # A motion has two variables: how a tip enters (`initial` for a word CSS does not carry, so that a motion set farther
+  # out in CSS gives way to the attribute) and the delay before a hint.
+  if (!is.null(style$motion)) {
+    words <- tip_motion_css_words()
+    values[[tip_size_field("motion")$maps_to]] <- if (style$motion %in% words) style$motion else "initial"
+  }
+  if (!is.null(style$moves$delay)) {
+    values[[tip_size_field("delay")$maps_to]] <- paste0(style$moves$delay, "ms")
+  }
+  if (!length(values)) {
     return("")
   }
-  prefix <- sub("^data-", "", tip_names()$attribute)
-  lines <- vapply(
-    names(set),
-    function(name) {
-      field <- tip_size_field(name)
-      value <- if (identical(field$type, "integer")) paste0(set[[name]], "px") else set[[name]]
-      sprintf("  --%s-%s: %s;", prefix, field$maps_to, value)
-    },
-    ""
-  )
+  lines <- sprintf("  --%s-%s: %s;", prefix, names(values), unlist(values))
   sprintf("%s {\n%s\n}\n", scope, paste(lines, collapse = "\n"))
 }
 
@@ -414,12 +460,16 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL) {
   }
   set <- c(
     stats::setNames(list(style$preset), tip_attribute("preset")),
-    stats::setNames(list(style$class), tip_attribute("class"))
+    stats::setNames(list(style$class), tip_attribute("class")),
+    stats::setNames(list(style$join), tip_attribute("join"))
   )
   set <- Filter(Negate(is.null), set)
   ops <- c(
     if (length(set)) list(list(op = "page", attributes = set)),
-    if (!is.null(style$icons)) list(list(op = "icons", icons = style$icons$html))
+    if (!is.null(style$icons)) list(list(op = "icons", icons = style$icons$html)),
+    if (!is.null(tip_motion_data(tip_style_moving(style), style$preset))) {
+      list(list(op = "motion", motion = tip_motion_data(tip_style_moving(style), style$preset)))
+    }
   )
   if (!nzchar(css) && !length(ops)) {
     return(NULL)
@@ -488,12 +538,17 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
   tip_check_style_tokens(style, call)
   attribs[[tip_attribute("preset")]] <- style$preset
   attribs[[tip_attribute("class")]] <- style$class
+  attribs[[tip_attribute("join")]] <- style$join
+  if (!is.null(tip_motion_data(tip_style_moving(style), style$preset))) {
+    attribs[[tip_motion_attribute()]] <- tip_json(tip_motion_data(tip_style_moving(style), style$preset))
+  }
   if (!is.null(style$icons)) {
     attribs[[tip_icons_attribute()]] <- tip_json(style$icons$html)
     deps <- style$icons$dependencies
   }
   # A tag's theme and its size and motion settings share one marker, named by a hash of them all.
   set <- list(theme = style$theme, size = style[tip_size_fields])
+  set$size$moves <- style$moves
   if (!is.null(style$theme) || any(lengths(set$size))) {
     hash <- substr(rlang::hash(set), 1L, 12L)
     marker <- tip_theme_attribute()
@@ -505,6 +560,11 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
     }
   }
   list(attribs = attribs, deps = deps)
+}
+
+# A style's motion as printed: the short word where only the entrance is set.
+tip_motion_shown <- function(motion) {
+  if (identical(names(motion), "enter")) encodeString(motion$enter, quote = "\"") else format(motion)
 }
 
 # The icons as the code that gives them again: each as htmltools::HTML() of what it draws.
@@ -519,7 +579,8 @@ format.hovercraft_style <- function(x, ...) {
     if (!is.null(x$preset)) encodeString(x$preset, quote = "\""),
     if (!is.null(x$theme)) paste0("theme = ", format(x$theme)),
     if (!is.null(x$class)) paste0("class = ", encodeString(x$class, quote = "\"")),
-    if (!is.null(x$motion)) paste0("motion = ", encodeString(x$motion, quote = "\"")),
+    if (!is.null(x$join)) paste0("join = ", encodeString(x$join, quote = "\"")),
+    if (!is.null(tip_style_moving(x))) paste0("motion = ", tip_motion_shown(tip_style_moving(x))),
     if (!is.null(x$gap)) paste0("gap = ", x$gap),
     if (!is.null(x$max_width)) paste0("max_width = ", x$max_width),
     if (!is.null(x$pin_width)) paste0("pin_width = ", x$pin_width),
