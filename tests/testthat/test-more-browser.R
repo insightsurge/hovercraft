@@ -312,12 +312,18 @@ describe("tip_on(more = tip_more(on = )) and tip_spec(more = tip_more(on = )) in
     expect_true(page$wait_until(sprintf("document.querySelector('.%s:not(.%s-pin):not([hidden])') !== null", css, css)))
     page$click_now("#pin_btn")
     expect_true(page$wait_pinned())
-    anim_count <- page$evaluate(sprintf(
-      "document.querySelector('.%s.%s-pin:not([hidden])').getAnimations().length",
+    # A short fade is all that reduced motion keeps: one animation, of opacity only, 80 ms.
+    got <- page$evaluate(sprintf(
+      paste0(
+        "JSON.stringify(document.querySelector('.%s.%s-pin:not([hidden])').getAnimations().map((a) => [",
+        "[...new Set(a.effect.getKeyframes().flatMap(Object.keys))]",
+        ".filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k)).join(),",
+        " a.effect.getTiming().duration]))"
+      ),
       css,
       css
     ))
-    expect_identical(as.integer(anim_count), 0L)
+    expect_identical(got, "[[\"opacity\",80]]")
     page$press("Escape", wait = 0)
     expect_true(page$wait_unpinned())
     page$emulate("prefers-reduced-motion", "no-preference")
