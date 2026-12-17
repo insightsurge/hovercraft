@@ -260,6 +260,7 @@ describe("the code each section shows", {
   })
 
   it("gives the default code for a value the section does not offer", {
+    skip_if_not_installed("shiny")
     hostile <- "x\"); system(\"id\"); \""
     for (id in book$book_sections$id) {
       make <- get0(paste0(id, "_code"), envir = book, mode = "function")

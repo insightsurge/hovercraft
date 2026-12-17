@@ -80,3 +80,139 @@ describe("Escape in a field of a pinned tip", {
     page$press("Escape", until = sprintf("!(%s)", pinned_js))
   })
 })
+
+# Tab in a pinned tip (#237) visits every form field, not only its buttons and links: from Close it goes through the
+# fields of a Shiny form in page order, and Shift+Tab comes back the same way. Both in a long form opened on a pin and in
+# a short form that held the output in its hint before the pin. A selectize in a long form opened on the pin is still
+# skipped (#313); its case waits under a skip, and the other long form holds no select. The row card is not covered.
+describe("Tab through the form fields of a pinned tip", {
+  app <- start_app(function() {
+    form <- function(p, select = TRUE, more = FALSE) {
+      htmltools::tagList(
+        shiny::textInput(paste0(p, "a"), "A"),
+        if (select) shiny::selectInput(paste0(p, "b"), "B", c("x", "y")),
+        shiny::checkboxInput(paste0(p, "c"), "C"),
+        if (more) shiny::radioButtons(paste0(p, "r"), "R", c("one", "two", "three")),
+        if (more) shiny::sliderInput(paste0(p, "s"), "S", min = 0, max = 10, value = 5),
+        if (more) shiny::dateInput(paste0(p, "d"), "D", value = "2026-01-15"),
+        shiny::actionButton(paste0(p, "go"), "Go")
+      )
+    }
+    ui <- shiny::fluidPage(
+      use_hovercraft(),
+      tip_on(
+        shiny::actionButton("item", "Item"),
+        "Item",
+        id = "item_tip",
+        pin = TRUE,
+        more = tip_template(tip_output("form"))
+      ),
+      tip_on(
+        shiny::actionButton("plain", "Plain"),
+        "Plain",
+        id = "plain_tip",
+        pin = TRUE,
+        more = tip_template(tip_output("plain_form"))
+      ),
+      tip_on(
+        shiny::actionButton("two", "Two"),
+        template = tip_template(tip_title("Two"), tip_output("short_form")),
+        id = "two_tip",
+        pin = TRUE
+      ),
+      shiny::uiOutput("form"),
+      shiny::uiOutput("plain_form"),
+      shiny::uiOutput("short_form")
+    )
+    server <- function(input, output, session) {
+      output$form <- shiny::renderUI(form("f_"))
+      output$plain_form <- shiny::renderUI(form("p_", select = FALSE, more = TRUE))
+      output$short_form <- shiny::renderUI(form("s_"))
+    }
+    shiny::shinyApp(ui, server)
+  })
+  page <- local_page(app$url, environment())
+  css <- tip_names()$css
+  pin <- sprintf(".%s-pin:not([hidden])", css)
+  # The focused element's name: its id, the id of the Shiny input it belongs to (a radio, a slider's handle, a date
+  # field), or the engine's class for its own buttons.
+  focused <- "(() => { const e = document.activeElement; const c = e.closest('.shiny-input-container'); return e.id || (c && (c.id || c.querySelector('input[id]')?.id)) || e.className.split(' ')[0] || e.tagName; })()"
+  # Presses Tab (or Shift+Tab) `n` times and gives the name of each element it reaches.
+  tab <- function(n, shift = FALSE) {
+    vapply(
+      seq_len(n),
+      function(i) {
+        page$evaluate("window.hcFrom = document.activeElement; 0")
+        page$press("Tab", shift = shift, until = "document.activeElement !== window.hcFrom")
+        page$evaluate(focused)
+      },
+      character(1)
+    )
+  }
+  # Focuses the tip's Close button, once the form is drawn in the pinned tip.
+  from_close <- function(field) {
+    expect_true(page$wait_until(sprintf("document.querySelector('%s #%s') !== null", pin, field)))
+    page$evaluate(sprintf("document.querySelector('%s .%s-close').focus(); 0", pin, css))
+    expect_true(page$wait_until(sprintf("document.activeElement?.classList.contains('%s-close')", css)))
+  }
+  # Pins `item` by the P key, opens its long form by M, then tabs from Close through `fields` and back.
+  long_form <- function(item, fields) {
+    page$pin_key(paste0("#", item))
+    expect_true(page$wait_pinned())
+    page$press("m", wait = 0)
+    from_close(fields[[1]])
+    forth <- tab(length(fields))
+    expect_identical(forth, fields, label = paste("Tab reached", toString(forth)))
+    page$evaluate(sprintf("document.getElementById('%s').focus(); 0", fields[[length(fields)]]))
+    back <- tab(length(fields), shift = TRUE)
+    expect_identical(
+      back,
+      c(rev(fields)[-1], paste0(css, "-close")),
+      label = paste("Shift+Tab reached", toString(back))
+    )
+    close_pin()
+  }
+  close_pin <- function() {
+    page$evaluate("window.Hovercraft.close(); 0")
+    expect_true(page$wait_unpinned())
+  }
+
+  it("starts", {
+    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
+    expect_true(page$wait_connected())
+  })
+
+  it("visits every field of a long form opened on the pin, in order, and Shift+Tab comes back", {
+    long_form("plain", c("p_a", "p_c", "p_r", "p_s", "p_d", "p_go"))
+  })
+
+  it("visits a selectize in a long form opened on the pin", {
+    skip("selectize in a long form: #313")
+    long_form("item", c("f_a", "f_b-selectized", "f_c", "f_go"))
+  })
+
+  it("visits every field of a short form that showed in the hint before the pin, and Shift+Tab comes back", {
+    page$hover("#two")
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('.%1$s:not(.%1$s-pin):not([hidden]) #s_a') !== null",
+      css
+    )))
+    page$press("p", wait = 0)
+    expect_true(page$wait_pinned())
+    from_close("s_a")
+    fields <- c("s_a", "s_b-selectized", "s_c", "s_go")
+    forth <- tab(4)
+    expect_identical(forth, fields, label = paste("Tab reached", toString(forth)))
+    back <- tab(4, shift = TRUE)
+    expect_identical(
+      back,
+      c(rev(fields)[-1], paste0(css, "-close")),
+      label = paste("Shift+Tab reached", toString(back))
+    )
+    close_pin()
+  })
+
+  it("leaves nothing on the console", {
+    expect_identical(page$problems(), character())
+  })
+})
