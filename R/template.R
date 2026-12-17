@@ -9,6 +9,12 @@ tip_template_fields <- function(template) {
   out <- character()
   for (block in template) {
     spec <- blocks[[block$type]]
+    if (isTRUE(spec$placeholders_in_text_only)) {
+      # An html block: the engine fills the text between the tags only.
+      runs <- unlist(lapply(unlist(spec$placeholders), function(field) tip_html_text_runs(block[[field]])))
+      out <- c(out, unlist(lapply(runs, function(text) tip_parse(text)$fields)))
+      next
+    }
     for (path in unlist(spec$placeholders)) {
       # "text" is a field of the block; "fields.value" is the `value` of each item in its `fields`.
       parts <- strsplit(path, ".", fixed = TRUE)[[1]]
@@ -32,7 +38,14 @@ tip_template_fields <- function(template) {
 # The constructor of each block type this package can make. The engine may have more types (a group, a host): those wait
 # for a later version.
 tip_block_makers <- function() {
-  list(title = tip_title, text = tip_text, badge = tip_badge, fields = tip_fields, code = tip_code)
+  list(
+    title = tip_title,
+    text = tip_text,
+    badge = tip_badge,
+    fields = tip_fields,
+    code = tip_code,
+    html = tip_html_from_list
+  )
 }
 
 # Serializes a template's blocks into plain lists for the engine JSON: strips R attributes, routes dynamic-status
@@ -399,7 +412,7 @@ tip_define <- function(...) {
   }
   htmltools::attachDependencies(
     htmltools::tagList(ui),
-    tip_base_dependencies(),
+    c(tip_base_dependencies(), tip_html_dependencies(built)),
     append = TRUE
   )
 }

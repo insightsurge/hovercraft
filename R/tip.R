@@ -304,6 +304,13 @@ tip_parse_more <- function(more, call) {
   if (inherits(more, "hovercraft_template")) {
     return(list(template = more, fields = tip_template_fields(more)))
   }
+  if (tip_html_empty(more)) {
+    return(NULL)
+  }
+  if (tip_is_html(more)) {
+    template <- tip_template(tip_text(more))
+    return(list(template = template, fields = tip_template_fields(template)))
+  }
   if (is.atomic(more) && length(more) == 1L && is.na(more)) {
     return(NULL)
   }
@@ -319,7 +326,7 @@ tip_parse_more <- function(more, call) {
   }
   tip_abort(
     c(
-      "{.arg more} must be a string or a {.fn tip_template}, not {.obj_type_friendly {more}}.",
+      "{.arg more} must be a string, HTML or a {.fn tip_template}, not {.obj_type_friendly {more}}.",
       i = "Give the words of the long form (with placeholders if you like), a {.fn tip_template}, or {.code NULL}."
     ),
     class = "hovercraft_error_argument",
@@ -445,14 +452,17 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   list of tags, a tag list or text stops with an error. To tip a tab, put the tip on the tag that is its title, and
 #'   give the tab a `value`: `nav_panel(title = tip_on(span("Data"), "..."), value = "data")`. Without `value`, bslib
 #'   writes the tag's HTML into the tab's value.
-#' @param text One string of markdown (strong, emphasis, code, links, short lists), or `NULL`. HTML, such as `tags$b()`
-#'   or `HTML()` text, is not taken: write `"**bold**"`, and use a template for more structure. It is shown as written:
-#'   build it with [paste0()] or [sprintf()]. `NA` and `""` count as none: the tag comes back without a tip. When
-#'   `record` is given, the `{{ field }}` placeholders in the text are filled from it (as in a template, with one filter
-#'   at most, `number:n` or `percent:n`), also when `template` is the name of a defined template, which is then not
-#'   used; when `template` is a [tip_template()], the text is plain words and its braces stay as written, since the text
-#'   beats the template. Without a record, braces stay as written. Words with placeholders give the tag no `aria-label`,
-#'   because they depend on the record.
+#' @param text One string of markdown (strong, emphasis, code, links, short lists), HTML you mark yourself
+#'   `r lifecycle::badge("experimental")` (a tag such as `tags$b("Saved")`, a tag list or `htmltools::HTML()` text,
+#'   drawn as given: see "HTML" in [tip_text()], and never wrap a reader's input or data in `HTML()`), or `NULL`. A
+#'   string is shown as written: build it with [paste0()] or [sprintf()]. `NA` and `""` count as none: the tag comes
+#'   back without a tip. When `record` is given, the `{{ field }}` placeholders in the text are filled from it (as in a
+#'   template, with one filter at most, `number:n` or `percent:n`), also when `template` is the name of a defined
+#'   template, which is then not used; when `template` is a [tip_template()], the text is plain words and its braces
+#'   stay as written, since the text beats the template. Without a record, braces stay as written. Words with
+#'   placeholders give the tag no `aria-label`, because they depend on the record. HTML is always a template of its own,
+#'   so it beats `template` too; its placeholders are filled from `record` in the text between its tags, and need a
+#'   record that holds them. HTML gives the tag no `aria-label`.
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param template The name of a template defined with [tip_define()], a
 #'   [tip_template()] made here, or `NULL`. A `tip_template()` travels with the tag, so it needs no `tip_define()`; its
@@ -548,15 +558,15 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   put the tip on the group instead, and do not give a control in a group a reason. A proposed fix is a reason
 #'   that needs no wrapper, which asks the hovercraft tip engine for a keyboard stop of its own.
 #'
-#' @param more A [tip_more()] is `r lifecycle::badge("experimental")`.
-#'   Extra content for the long form of the tip, or `NULL` (the default)
-#'   for none: words (markdown, optionally with `{{ field }}` placeholders filled from `record`), a [tip_template()], or
-#'   a [tip_more()] that also says when the long form shows. `NA` and `""` count as none. Words and a template are the
-#'   same as `tip_more()` with its default: the tip is short, and a "More" button in it (and the M key) opens the long
-#'   form in the same tip, with no pin and no `id`. See [tip_more()] for `"hover"`, `"pin"`, `"click"` (a click on the
-#'   item opens it; not on a control), `pin = TRUE` (the button pins the tip too), `as` and `where` (a text link, and
-#'   the side the control sits on) and the buttons' words; with `"pin"` or `pin = TRUE` the tag must be able to pin and
-#'   have an `id` (either `id =` or the tag's own HTML `id`), otherwise `tip_on()` stops with an error.
+#' @param more A [tip_more()] is `r lifecycle::badge("experimental")`. Extra content for the long form of the tip, or
+#'   `NULL` (the default) for none: words (markdown, optionally with `{{ field }}` placeholders filled from `record`),
+#'   HTML as in `text`, a [tip_template()], or a [tip_more()] that also says when the long form shows. `NA` and `""`
+#'   count as none. Words and a template are the same as `tip_more()` with its default: the tip is short, and a "More"
+#'   button in it (and the M key) opens the long form in the same tip, with no pin and no `id`. See [tip_more()] for
+#'   `"hover"`, `"pin"`, `"click"` (a click on the item opens it; not on a control), `pin = TRUE` (the button pins the
+#'   tip too), `as` and `where` (a text link, and the side the control sits on) and the buttons' words; with `"pin"` or
+#'   `pin = TRUE` the tag must be able to pin and have an `id` (either `id =` or the tag's own HTML `id`), otherwise
+#'   `tip_on()` stops with an error.
 #'
 #' @param pin Whether a reader can keep this tip open, one at a time: `NULL` (the
 #'   default) or `FALSE` for a tip that only shows on hover or focus (`FALSE` is "never", whatever a level above says),
@@ -740,6 +750,11 @@ tip_on <- function(
   # The old tip's wiring, read before anything is taken off: replacing it whole loses an id, events and a pin.
   wired <- any(names(tag$attribs) %in% c(tip_attribute("id"), tip_attribute("pin"), tip_shiny_attribute()))
   tip_arg_text(text)
+  # HTML words are a template of their own, which beats a template given beside them.
+  html_text <- tip_is_html(text) && !tip_html_empty(text)
+  if (html_text) {
+    template <- NULL
+  }
   # A template is a name from tip_define(), or a tip_template() made here, which travels with the tag.
   inline <- NULL
   if (inherits(template, "hovercraft_template")) {
@@ -841,11 +856,16 @@ tip_on <- function(
     }
   }
   marker <- tip_as_marker(marker, "marker")
-  has_text <- !is.null(text) && !is.na(text) && nzchar(text)
+  has_text <- if (tip_is_html(text)) html_text else !is.null(text) && !is.na(text) && nzchar(text)
+  text_inline <- FALSE
+  if (html_text) {
+    words <- tip_template(tip_text(text))
+    inline <- list(template = words, fields = unique(tip_template_fields(words)), what = "{.arg text}")
+    text_inline <- TRUE
+  }
   # `text` with a record fills its {{ field }} placeholders: the words are made into a template of their own. Without a
   # record, braces stay as written.
-  text_inline <- FALSE
-  if (has_text && !is.null(record) && is.null(inline)) {
+  if (has_text && !html_text && !is.null(record) && is.null(inline)) {
     fields <- tip_check_text(text, "The words of `text`")
     if (length(fields)) {
       inline <- list(template = tip_template(tip_text(text)), fields = unique(fields), what = "{.arg text}")
@@ -920,7 +940,7 @@ tip_on <- function(
   if (!is.null(inline)) {
     built <- tip_more_template_dep(inline$template, "inline")
     template <- built$name
-    inline_deps <- built$deps
+    inline_deps <- c(built$deps, tip_html_dependencies(list(inline$template)))
   }
   if (has_text && !text_inline) {
     values[[attrs[["text"]]]] <- text
@@ -949,7 +969,7 @@ tip_on <- function(
   more_deps <- list()
   if (!is.null(more_info)) {
     built_more <- if (!is.null(more_info$template)) tip_more_template_dep(more_info$template)
-    more_deps <- built_more$deps %||% list()
+    more_deps <- c(built_more$deps %||% list(), tip_html_dependencies(list(more_info$template)))
     values <- c(
       values,
       tip_more_values(
