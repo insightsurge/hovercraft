@@ -18,6 +18,7 @@ tip_on(
   when_disabled = NULL,
   more = NULL,
   pin = NULL,
+  pulse = FALSE,
   labels = NULL,
   focusable = FALSE
 )
@@ -183,6 +184,17 @@ second, and the click that follows lands in a pinned tip; \verb{input$<id>_pin} 
 \code{via = "command"}. It does not pin on a touch, while another tip is pinned, or for a table row that opens in
 place. A tip that holds an output with \code{pin = NULL} warns once: give it \code{pin = TRUE}, or \code{pin = FALSE} if the
 output is only to look at.}
+
+\item{pulse}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} \code{TRUE} draws a soft glow around this item, to say its tip is worth
+seeing; \code{FALSE} (the default) draws none. The glow is in the accent colour of the item's tip theme, else of the
+nearest preset that has one, else Bootstrap's primary colour. Several items that glow start one after another. When
+the item's tip opens, by a pointer, the keyboard or the app, that item's glow stops; the next time the app opens,
+every glow starts again, and nothing is kept between visits. An item the app draws again in the same visit stays
+quiet if it has a tip \code{id} or an \code{id} of its own. A reader who asks for less motion sees a still glow, and under
+forced colours the glow is an outline in the system's highlight colour. The glow is a shadow around the item's
+box, so while it glows it replaces the item's own shadow and CSS animation. It follows the page's
+\code{data-bs-theme}, or the system's setting where there is none; a part of the page with another theme inside it
+still takes the page's. There is one look for now.}
 
 \item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} The words the tip shows itself, such as "Copy", "Close", "More"
 and the pin button's name, for this tag's tip and every tip inside the tag, or \code{NULL} (the default) to take the

@@ -164,11 +164,13 @@ tip_table_content <- function(
   own_more <- NULL
   own_pin <- NULL
   own_pin_off <- FALSE
+  own_pulse <- FALSE
   own_events <- NULL
   own_to <- NULL
   if (inherits(x, "hovercraft_spec")) {
     own_pin <- x$pin
     own_pin_off <- x$pin_off
+    own_pulse <- isTRUE(x$pulse)
     own_events <- x$events
     own_to <- x$to
     placement <- x$placement %||% placement
@@ -258,6 +260,7 @@ tip_table_content <- function(
     style = tip_style_over(own_style, style),
     marker = tip_table_marker(own, marker, arg, row, call),
     pin = own_pin,
+    pulse = own_pulse,
     events = own_events,
     to = own_to
   )
@@ -463,6 +466,9 @@ tip_table_spec <- function(content, target, column = NULL, id = NULL, column_nam
   if (!is.null(content$style)) {
     attrs <- c(attrs, tip_style_tag(content$style)$attribs)
   }
+  if (isTRUE(content$pulse)) {
+    attrs[[tip_pulse_attribute()]] <- "true"
+  }
   # A row that pins takes the engine's manual pin, so a click on it (which selects it) never pins; the pin handle in the
   # tip's corner and the pin key do (inst/pin/pin.js). The row announces the key, as tip_on() does.
   if (!is.null(pin)) {
@@ -536,7 +542,8 @@ tip_table_dependencies <- function(
   pin = FALSE,
   more = FALSE,
   max_pins = NULL,
-  panel = FALSE
+  panel = FALSE,
+  pulse = FALSE
 ) {
   table <- htmltools::htmlDependency(
     name = "hovercraft-table",
@@ -552,6 +559,7 @@ tip_table_dependencies <- function(
     list(table),
     if (marker) list(tip_marker_dependency()),
     if (pin) list(tip_pin_dependency()),
+    if (pulse) list(tip_pulse_dependency()),
     if (!is.null(max_pins)) list(tip_table_pins_dependency(max_pins$id, max_pins$max)),
     if (more) list(tip_more_dependency()),
     looks
@@ -1262,6 +1270,7 @@ tip_table <- function(
     marked,
     htmltools::resolveDependencies(looks),
     pin = !is.null(plan$rows$pin),
+    pulse = any(vapply(c(list(plan$rows), plan$cells, plan$headers), function(content) isTRUE(content$pulse), NA)),
     panel = identical(plan$rows$to, "in_place"),
     more = any(vapply(
       c(list(plan$rows), plan$cells, plan$headers),
