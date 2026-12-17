@@ -93,6 +93,7 @@ is how a tip
 joins its item: \code{"arrow"} (the default, unless the preset says otherwise), \code{"none"}, \code{"line"},
 \code{"leader"} (an elbow with a dot on the item), \code{"curve"}
 or \code{"highlight"} (an outline and a soft tint on the item).
+A table row's tip opens at the pointer and draws no join; the tips of cells and headers draw one.
 \code{gap} is the space between the tag and the tip, \code{max_width} the widest a hint grows, and \code{pin_width} the widest a
 pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
 engine's page contract, so a value outside one stops with an error that names it. A tip is also kept inside the

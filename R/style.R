@@ -258,6 +258,7 @@ tip_style_moving <- function(style) {
 #' joins its item: `"arrow"` (the default, unless the preset says otherwise), `"none"`, `"line"`,
 #'   `"leader"` (an elbow with a dot on the item), `"curve"`
 #' or `"highlight"` (an outline and a soft tint on the item).
+#' A table row's tip opens at the pointer and draws no join; the tips of cells and headers draw one.
 #' `gap` is the space between the tag and the tip, `max_width` the widest a hint grows, and `pin_width` the widest a
 #' pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
 #' engine's page contract, so a value outside one stops with an error that names it. A tip is also kept inside the
