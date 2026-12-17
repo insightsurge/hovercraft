@@ -116,7 +116,7 @@
     Condition
       Error in `tip_style()`:
       ! `motion` is "slid", which is not a motion.
-      i The choices are "fade", "slide", "none". Did you mean "slide"?
+      i The choices are "fade", "slide", "rise", "scale", "pop", "none". Did you mean "slide"?
 
 ---
 
@@ -125,7 +125,7 @@
     Condition
       Error in `tip_style()`:
       ! `motion` is "bounce", which is not a motion.
-      i The choices are "fade", "slide", "none".
+      i The choices are "fade", "slide", "rise", "scale", "pop", "none".
 
 # the style errors / say ... must be empty
 
@@ -135,7 +135,7 @@
       Error in `tip_style()`:
       ! `...` must be empty.
       x Not an argument: "themee".
-      i The arguments are `preset`, `theme`, `class`, `motion`, `gap`, `max_width`, `pin_width`, and `icons`.
+      i The arguments are `preset`, `theme`, `class`, `join`, `motion`, `gap`, `max_width`, `pin_width`, and `icons`.
 
 ---
 
@@ -145,7 +145,7 @@
       Error in `tip_style()`:
       ! `...` must be empty.
       x Not an argument: "delay".
-      i The arguments are `preset`, `theme`, `class`, `motion`, `gap`, `max_width`, `pin_width`, and `icons`.
+      i The arguments are `preset`, `theme`, `class`, `join`, `motion`, `gap`, `max_width`, `pin_width`, and `icons`.
 
 # the style errors / print a style
 
