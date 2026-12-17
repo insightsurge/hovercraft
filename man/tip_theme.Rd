@@ -32,8 +32,8 @@ tip_theme(
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 
 \item{light, dark}{Named lists of roles, or \code{NULL}. Roles: \code{bg}, \code{text}, \code{border}, \code{code_bg}, \code{radius}, \code{shadow},
-\code{font}. \code{radius} is a number of pixels (as a number or as
-text) or a length such as \code{"0.5rem"}; \code{shadow} is CSS \code{box-shadow} text or
+\code{font}. \code{radius} is a number of pixels or text with a unit, such as \code{"8px"} or \code{"0.5rem"} (text with no
+unit is refused); \code{shadow} is CSS \code{box-shadow} text or
 \code{"none"}; \code{font} is CSS \code{font-family} text. Values may only hold letters, digits, spaces and
 \verb{, . ' " ( ) # \% _ + * -}.}
 

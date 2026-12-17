@@ -97,7 +97,7 @@ describe("tip_length()", {
     expect_identical(tip_length(8), "8px")
     expect_identical(tip_length(0), "0px")
     expect_identical(tip_length("0.5rem"), "0.5rem")
-    expect_identical(tip_length("4"), "4")
+    expect_null(tip_length("4"))
     expect_identical(tip_length("50%"), "50%")
     expect_identical(tip_length("--r"), "var(--r)")
   })
