@@ -48,9 +48,9 @@
 #'   `pin = TRUE`, `tip_more(on = "pin")` opens the long form when the row is pinned, and a row tip that holds a
 #'   [tip_output()] pins by itself once the pointer rests in it, as in [tip_on()]. A tip with an output and no pin
 #'   warns once; `pin = FALSE` says the output is only to look at.
-#' @param pulse `TRUE` draws a soft glow around this target's items, as `pulse` does in [tip_on()]; `FALSE`
-#'   (the default)
-#'   draws none. A row, a cell or a header glows until its tip opens, and stays quiet if the table draws it again in the
+#' @param pulse `TRUE` draws a soft glow around this target's items, as `pulse` does in [tip_on()], and a look such as
+#'   `"ring"` draws that look; `FALSE` (the default) draws none. A row, a cell or a header glows until its
+#'   tip opens, and stays quiet if the table draws it again in the
 #'   same visit. Give [tip_table()] an `id` so that rows or cells with the same words are told apart.
 #' @param events The Shiny inputs this target's tips send: one or more of `"hint"`, `"pin"` and `"copy"`, or `NULL` (the
 #'   default) for none. `"pin"` and `"copy"` belong to a pinned tip, so asking for either without a `pin` stops with an
@@ -97,7 +97,7 @@ tip_spec <- function(
 ) {
   call <- rlang::current_env()
   tip_check_dots(..., args = c("content", "style", "placement", "to", "marker", "more", "pin", "pulse", "events"))
-  tip_arg_flag(pulse, "pulse", call)
+  tip_check_pulse(pulse, "pulse", call)
   if (!tip_content_ok(content)) {
     tip_abort(
       c(

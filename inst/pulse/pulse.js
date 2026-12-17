@@ -39,6 +39,8 @@
   };
   const dress = (el) => {
     if (el.getAttribute(names.pulse) !== 'true') return;
+    // The look is the nearest one: the item's own word, else its tag's style, else the page's.
+    el.setAttribute(names.shape, el.closest(`[${names.look}]`)?.getAttribute(names.look) || 'glow');
     // Decided again each time an element is given another item (a table reuses its rows).
     if (isQuiet(el)) {
       el.setAttribute(names.seen, '');
@@ -74,14 +76,18 @@
       scan(document.documentElement);
       new MutationObserver((records) => {
         for (const record of records) {
-          if (record.type === 'attributes') dress(record.target);
+          if (record.type === 'attributes') {
+            // A look that changed reaches the items inside it.
+            if (record.attributeName === names.look) scan(record.target);
+            else dress(record.target);
+          }
           for (const node of record.addedNodes) scan(node);
         }
       }).observe(document.documentElement, {
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: [names.pulse, names.id, names.template, names.record],
+        attributeFilter: [names.pulse, names.look, names.id, names.template, names.record],
       });
       document.addEventListener(names.events.hint, (event) => {
         if (event.detail?.state === 'shown') opened(event);

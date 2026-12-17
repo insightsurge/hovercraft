@@ -134,6 +134,30 @@ tip_style_motion <- function(x, arg, call) {
   new_tip_motion(list(enter = tip_motion_word(x, "enter", arg, call)))
 }
 
+# `pulse =`: NULL, or one of the looks of the pulse. A style says how the pulse is drawn and turns nothing on.
+tip_style_pulse <- function(x, arg, call) {
+  if (is.null(x)) {
+    return(NULL)
+  }
+  if (!isTRUE(checkmate::check_choice(x, tip_pulse_looks))) {
+    tip_style_abort(
+      c(
+        "{.arg {arg}} is {.val {x}}, which is not a look of the pulse.",
+        i = paste0(
+          "The looks are ",
+          paste0("{.val ", tip_pulse_looks, "}", collapse = ", "),
+          ".",
+          tip_near(x, tip_pulse_looks),
+          " {.code tip_style(pulse = )} sets only the look; {.code tip_on(pulse = TRUE)} turns it on."
+        )
+      ),
+      class = "hovercraft_error_style_pulse",
+      call = call
+    )
+  }
+  x
+}
+
 # `join =`: NULL, or one of the joins the engine draws.
 tip_style_join <- function(x, arg, call) {
   if (is.null(x)) {
@@ -163,7 +187,8 @@ new_tip_style <- function(
   max_width = NULL,
   pin_width = NULL,
   icons = NULL,
-  join = NULL
+  join = NULL,
+  pulse = NULL
 ) {
   # A style keeps how a tip enters in `motion`, as a word, and the other parts of a tip_motion() in `moves`.
   moves <- NULL
@@ -183,6 +208,7 @@ new_tip_style <- function(
       pin_width = pin_width,
       icons = icons,
       join = join,
+      pulse = pulse,
       moves = moves
     ),
     class = "hovercraft_style"
@@ -211,7 +237,8 @@ tip_style_over <- function(near, far) {
     near$max_width %||% far$max_width,
     near$pin_width %||% far$pin_width,
     tip_icons_over(near$icons, far$icons),
-    near$join %||% far$join
+    near$join %||% far$join,
+    near$pulse %||% far$pulse
   )
 }
 
@@ -282,6 +309,16 @@ tip_style_moving <- function(style) {
 #' given: never build one from a reader's input. The nearer icon wins one name at a time: a tag
 #' that gives only `pin` keeps the page's `close` and `more`.
 #'
+#' @section The pulse:
+#' `r lifecycle::badge("experimental")`
+#' `pulse` chooses how the glow around an item is drawn; the items that glow are those given `pulse = TRUE` (or a look)
+#' in [tip_on()] and [tip_spec()]. Every look holds still under reduced motion, and under forced colours is
+#'   an outline or
+#' a mark in the system's highlight colour. The `"dot"` and `"underline"` looks draw on the item's `::before`, so an
+#' item that already uses it for something else, such as the sort arrows of a table header, should keep to
+#'   `"glow"`, `"ring"`
+#' or `"halo"`. No preset carries a look yet.
+#'
 #' @section Themes on one tag:
 #' A theme given to a tag sets whatever a [tip_theme()] sets: the roles `bg`, `text`, `border`, `code_bg`, `radius`,
 #' `shadow` and `font`, and the base and blocks given with [tip_base()], [tip_font()] and [tip_rect()]. CSS variables
@@ -295,6 +332,13 @@ tip_style_moving <- function(style) {
 #'   (`list(bg = "#1b3a6b")`), a named list of CSS variables, or `NULL` (the default).
 #' @param class Class names for the tip box, `""` to clear an inherited class, or `NULL` (the default) to inherit. See
 #'   the section on the class.
+#' @param pulse How the pulse of an item is drawn, or `NULL` (the default) to inherit: `"glow"` (the default
+#'   look, a soft
+#'   glow), `"ring"` (a ring that grows out and fades), `"halo"` (a filled band that grows out and fades),
+#'   `"dot"` (a dot
+#'   at the item's top end) or `"underline"` (a bright stretch along its lower edge). It turns nothing on: an item has a
+#'   pulse by `pulse = TRUE` in [tip_on()] or [tip_spec()]. The nearest look wins: an item's own word, then the style of
+#'   its tag, then the page's. See the section on the pulse.
 #' @param join How a tip joins its item (an arrow, unless the preset says otherwise): `"arrow"`, `"none"`,
 #'   `"line"`, `"leader"`, `"curve"` or
 #'   `"highlight"`, or `NULL`
@@ -333,6 +377,7 @@ tip_style <- function(
   theme = NULL,
   class = NULL,
   join = NULL,
+  pulse = NULL,
   motion = NULL,
   gap = NULL,
   max_width = NULL,
@@ -342,7 +387,7 @@ tip_style <- function(
   call <- rlang::current_env()
   tip_check_dots(
     ...,
-    args = c("preset", "theme", "class", "join", "motion", "gap", "max_width", "pin_width", "icons"),
+    args = c("preset", "theme", "class", "join", "pulse", "motion", "gap", "max_width", "pin_width", "icons"),
     class = "hovercraft_error_style"
   )
   preset <- tip_style_preset(preset, "preset", call)
@@ -369,7 +414,8 @@ tip_style <- function(
     tip_style_number(max_width, "max_width", call),
     tip_style_number(pin_width, "pin_width", call),
     tip_check_icons(icons, "icons", call),
-    tip_style_join(join, "join", call)
+    tip_style_join(join, "join", call),
+    tip_style_pulse(pulse, "pulse", call)
   )
 }
 
@@ -461,7 +507,8 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL) {
   set <- c(
     stats::setNames(list(style$preset), tip_attribute("preset")),
     stats::setNames(list(style$class), tip_attribute("class")),
-    stats::setNames(list(style$join), tip_attribute("join"))
+    stats::setNames(list(style$join), tip_attribute("join")),
+    stats::setNames(list(style$pulse), tip_pulse_look_attribute())
   )
   set <- Filter(Negate(is.null), set)
   ops <- c(
@@ -539,6 +586,7 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
   attribs[[tip_attribute("preset")]] <- style$preset
   attribs[[tip_attribute("class")]] <- style$class
   attribs[[tip_attribute("join")]] <- style$join
+  attribs[[tip_pulse_look_attribute()]] <- style$pulse
   if (!is.null(tip_motion_data(tip_style_moving(style), style$preset))) {
     attribs[[tip_motion_attribute()]] <- tip_json(tip_motion_data(tip_style_moving(style), style$preset))
   }
@@ -580,6 +628,7 @@ format.hovercraft_style <- function(x, ...) {
     if (!is.null(x$theme)) paste0("theme = ", format(x$theme)),
     if (!is.null(x$class)) paste0("class = ", encodeString(x$class, quote = "\"")),
     if (!is.null(x$join)) paste0("join = ", encodeString(x$join, quote = "\"")),
+    if (!is.null(x$pulse)) paste0("pulse = ", encodeString(x$pulse, quote = "\"")),
     if (!is.null(tip_style_moving(x))) paste0("motion = ", tip_motion_shown(tip_style_moving(x))),
     if (!is.null(x$gap)) paste0("gap = ", x$gap),
     if (!is.null(x$max_width)) paste0("max_width = ", x$max_width),

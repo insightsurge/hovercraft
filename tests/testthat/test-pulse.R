@@ -66,3 +66,65 @@ describe("the pulse layer's files", {
     expect_equal(lengths(regmatches(json, gregexpr(tip_pulse_attribute(), json, fixed = TRUE))), 1L)
   })
 })
+
+describe("the pulse's look", {
+  looks <- c("glow", "ring", "halo", "dot", "underline")
+  look_attribute <- function() tip_pulse_look_attribute()
+
+  it("is chosen by a word in tip_on(pulse =), which also turns the pulse on", {
+    for (look in looks) {
+      html <- as.character(tag_of(pulse = look))
+      expect_match(html, paste0(tip_pulse_attribute(), "=\"true\""), fixed = TRUE)
+      expect_match(html, paste0(look_attribute(), "=\"", look, "\""), fixed = TRUE)
+    }
+    expect_error(tag_of(pulse = "sonar"), "underline", class = "hovercraft_error_argument")
+    expect_error(tag_of(pulse = c("ring", "dot")), class = "hovercraft_error_argument")
+    expect_no_match(as.character(tag_of(pulse = TRUE)), look_attribute(), fixed = TRUE)
+  })
+
+  it("is chosen by tip_style(pulse =), which turns nothing on", {
+    style <- tip_style(pulse = "ring")
+    expect_identical(style$pulse, "ring")
+    html <- as.character(tag_of(style = style))
+    expect_match(html, paste0(look_attribute(), "=\"ring\""), fixed = TRUE)
+    expect_no_match(html, paste0(tip_pulse_attribute(), "="), fixed = TRUE)
+    expect_false("hovercraft-pulse" %in% dep_names(tag_of(style = style)))
+    expect_error(tip_style(pulse = "sonar"), "underline", class = "hovercraft_error_style_pulse")
+    expect_error(tip_style(pulse = TRUE), class = "hovercraft_error_style_pulse")
+    expect_identical(format(style), "tip_style(pulse = \"ring\")")
+  })
+
+  it("takes the nearer value, and a word on the item over its tag's style", {
+    got <- tip_style_over(tip_style(pulse = "dot"), tip_style(pulse = "ring"))
+    expect_identical(got$pulse, "dot")
+    expect_identical(tip_style_over(tip_style(class = "x"), tip_style(pulse = "ring"))$pulse, "ring")
+    html <- as.character(tag_of(pulse = "dot", style = tip_style(pulse = "ring")))
+    expect_match(html, paste0(look_attribute(), "=\"dot\""), fixed = TRUE)
+    expect_no_match(html, paste0(look_attribute(), "=\"ring\""), fixed = TRUE)
+  })
+
+  it("reaches a page as the engine's page attribute, and a table's row as its own", {
+    page <- tip_style_page(tip_style(pulse = "halo"))
+    ops <- unlist(
+      lapply(Filter(function(dep) !is.null(dep$meta[["hovercraft-ops"]]), page), function(dep) {
+        jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hovercraft-ops"]])), simplifyVector = FALSE)
+      }),
+      recursive = FALSE
+    )
+    expect_identical(Filter(function(op) identical(op$op, "page"), ops)[[1]]$attributes[[look_attribute()]], "halo")
+    expect_error(tip_spec("x", pulse = "sonar"), class = "hovercraft_error_argument")
+    expect_identical(tip_spec("x", pulse = "dot")$pulse, "dot")
+  })
+
+  it("has rules for each look, with a reduced-motion and a forced-colours fallback", {
+    css <- paste(readLines(system.file("pulse", "pulse.css", package = "hovercraft")), collapse = "\n")
+    for (look in setdiff(looks, "glow")) {
+      expect_match(css, paste0("data-hovercraft-pulse-shape=\"", look, "\""), fixed = TRUE, info = look)
+    }
+    expect_match(css, "@keyframes hovercraft-pulse-ring", fixed = TRUE)
+    expect_match(css, "@keyframes hovercraft-pulse-halo", fixed = TRUE)
+    expect_match(css, "@keyframes hovercraft-pulse-dot", fixed = TRUE)
+    expect_match(css, "@keyframes hovercraft-pulse-underline", fixed = TRUE)
+    expect_match(css, "forced-color-adjust: none", fixed = TRUE)
+  })
+})

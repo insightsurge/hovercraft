@@ -165,12 +165,14 @@ tip_table_content <- function(
   own_pin <- NULL
   own_pin_off <- FALSE
   own_pulse <- FALSE
+  own_pulse_look <- NULL
   own_events <- NULL
   own_to <- NULL
   if (inherits(x, "hovercraft_spec")) {
     own_pin <- x$pin
     own_pin_off <- x$pin_off
-    own_pulse <- isTRUE(x$pulse)
+    own_pulse <- !isFALSE(x$pulse)
+    own_pulse_look <- if (is.character(x$pulse)) x$pulse
     own_events <- x$events
     own_to <- x$to
     placement <- x$placement %||% placement
@@ -261,6 +263,7 @@ tip_table_content <- function(
     marker = tip_table_marker(own, marker, arg, row, call),
     pin = own_pin,
     pulse = own_pulse,
+    pulse_look = own_pulse_look,
     events = own_events,
     to = own_to
   )
@@ -468,6 +471,7 @@ tip_table_spec <- function(content, target, column = NULL, id = NULL, column_nam
   }
   if (isTRUE(content$pulse)) {
     attrs[[tip_pulse_attribute()]] <- "true"
+    attrs[[tip_pulse_look_attribute()]] <- content$pulse_look
   }
   # A row that pins takes the engine's manual pin, so a click on it (which selects it) never pins; the pin handle in the
   # tip's corner and the pin key do (inst/pin/pin.js). The row announces the key, as tip_on() does.

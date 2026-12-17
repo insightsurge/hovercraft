@@ -19,10 +19,10 @@
   --hc-pulse-ink: var(--hovercraft-tip-accent, var(--hc-pulse-light, var(--bs-primary, #1c64d6)));
 }
 
-/* The glow */
+/* The glow (the default look) */
 [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen]):is(
-  :not([data-hovercraft-pulse-look]),
-  [data-hovercraft-pulse-look="glow"]
+  :not([data-hovercraft-pulse-shape]),
+  [data-hovercraft-pulse-shape="glow"]
 ) {
   animation: hovercraft-pulse-glow 2.2s ease-in-out var(--hc-pulse-delay, 0s) infinite both;
 }
@@ -38,8 +38,8 @@
 /* A still glow where the reader asks for less motion. */
 @media (prefers-reduced-motion: reduce) {
   [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen]):is(
-    :not([data-hovercraft-pulse-look]),
-    [data-hovercraft-pulse-look="glow"]
+    :not([data-hovercraft-pulse-shape]),
+    [data-hovercraft-pulse-shape="glow"]
   ) {
     animation: none;
     box-shadow: 0 0 8px 2px var(--hc-pulse-ink);
@@ -48,12 +48,139 @@
 /* A glow is a shadow, which forced colours removes: an outline in the system's highlight takes its place. */
 @media (forced-colors: active) {
   [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen]):is(
-    :not([data-hovercraft-pulse-look]),
-    [data-hovercraft-pulse-look="glow"]
+    :not([data-hovercraft-pulse-shape]),
+    [data-hovercraft-pulse-shape="glow"]
   ) {
     animation: none;
     box-shadow: none;
     outline: 2px solid Highlight;
     outline-offset: 2px;
+  }
+}
+
+/* The other looks: each is chosen by the shape the script writes on the item (the nearest look of a style, or of the item's
+   own word). A ring and a halo need no pseudo-element; a dot and an underline use ::before, on an item that is positioned
+   (a position the page gives the item wins over the relative one given here). */
+:where(
+  [data-hovercraft-pulse="true"][data-hovercraft-pulse-shape="dot"],
+  [data-hovercraft-pulse="true"][data-hovercraft-pulse-shape="underline"]
+) {
+  position: relative;
+}
+
+/* A ring that grows out and fades */
+[data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="ring"] {
+  outline: 2px solid var(--hc-pulse-ink);
+  outline-offset: 3px;
+  animation: hovercraft-pulse-ring 1.4s ease-out var(--hc-pulse-delay, 0s) infinite both;
+}
+@keyframes hovercraft-pulse-ring {
+  from {
+    outline-color: color-mix(in srgb, var(--hc-pulse-ink) 90%, transparent);
+    outline-offset: 2px;
+  }
+  to {
+    outline-color: transparent;
+    outline-offset: 10px;
+  }
+}
+
+/* A filled halo that grows out and fades */
+[data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="halo"] {
+  animation: hovercraft-pulse-halo 1.4s ease-out var(--hc-pulse-delay, 0s) infinite both;
+}
+@keyframes hovercraft-pulse-halo {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--hc-pulse-ink) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 13px transparent;
+  }
+}
+
+/* A dot at the item's top end that swells and fades */
+[data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="dot"]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: -5px;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--hc-pulse-ink);
+  pointer-events: none;
+  animation: hovercraft-pulse-dot 1.8s ease-in-out var(--hc-pulse-delay, 0s) infinite both;
+}
+@keyframes hovercraft-pulse-dot {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+/* A bright stretch that travels along the item's lower edge */
+[data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="underline"]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -4px;
+  block-size: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent 0 30%, var(--hc-pulse-ink) 50%, transparent 70% 100%);
+  background-size: 250% 100%;
+  pointer-events: none;
+  animation: hovercraft-pulse-underline 1.9s linear var(--hc-pulse-delay, 0s) infinite both;
+}
+@keyframes hovercraft-pulse-underline {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* Reduced motion: each look stays, still. */
+@media (prefers-reduced-motion: reduce) {
+  [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="ring"] {
+    animation: none;
+    outline-color: color-mix(in srgb, var(--hc-pulse-ink) 70%, transparent);
+  }
+  [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="halo"] {
+    animation: none;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--hc-pulse-ink) 35%, transparent);
+  }
+  [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="dot"]::before {
+    animation: none;
+  }
+  [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="underline"]::before {
+    animation: none;
+    background: var(--hc-pulse-ink);
+  }
+}
+
+/* Forced colours: an outline, or a mark, in the system's highlight colour. */
+@media (forced-colors: active) {
+  [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="ring"] {
+    animation: none;
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+  [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="halo"] {
+    animation: none;
+    box-shadow: none;
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="dot"]::before,
+  [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="underline"]::before {
+    forced-color-adjust: none;
+    animation: none;
+    background: Highlight;
   }
 }

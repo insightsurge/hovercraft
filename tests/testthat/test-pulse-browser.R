@@ -204,3 +204,104 @@ describe("pulse on the rows of a table", {
     expect_identical(state(2L), "true")
   })
 })
+
+describe("each look of the pulse", {
+  looks <- c("glow", "ring", "halo", "dot", "underline")
+  path <- page_file(
+    use_hovercraft(),
+    Map(function(look, top) pulse_item(look, top, pulse = look), looks, seq(60L, by = 80L, length.out = length(looks)))
+  )
+  page <- local_page(path, environment())
+  # The animations that run on the item and on its ::before.
+  moving <- function(id) {
+    page$evaluate(sprintf(
+      paste0(
+        "(() => { const el = document.getElementById('%s');",
+        " return [el.getAnimations({ subtree: true }).length, getComputedStyle(el, '::before').animationName]; })()"
+      ),
+      id
+    ))
+  }
+  style_of <- function(id, pseudo = "") {
+    jsonlite::fromJSON(page$evaluate(sprintf(
+      paste0(
+        "(() => { const s = getComputedStyle(document.getElementById('%s'), %s);",
+        " return JSON.stringify({ animation: s.animationName, shadow: s.boxShadow, outline: s.outlineStyle,",
+        " bg: s.backgroundColor, content: s.content }); })()"
+      ),
+      id,
+      jsonlite::toJSON(pseudo, auto_unbox = TRUE)
+    )))
+  }
+
+  it("moves, each in its own way", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until("document.getElementById('ring').getAnimations().length > 0"))
+    for (look in looks) {
+      expect_true(
+        page$wait_until(sprintf("document.getElementById('%s').getAnimations({ subtree: true }).length > 0", look)),
+        info = look
+      )
+    }
+    expect_match(style_of("ring")$animation, "ring", fixed = TRUE)
+    expect_match(style_of("halo")$animation, "halo", fixed = TRUE)
+    expect_match(style_of("dot", "::before")$animation, "dot", fixed = TRUE)
+    expect_match(style_of("underline", "::before")$animation, "underline", fixed = TRUE)
+    expect_identical(page$evaluate("document.getElementById('dot').getAttribute('data-hovercraft-pulse-shape')"), "dot")
+  })
+
+  it("holds still under reduced motion, with the look kept", {
+    page$emulate("prefers-reduced-motion", "reduce")
+    expect_identical(style_of("ring")$animation, "none")
+    expect_identical(style_of("ring")$outline, "solid")
+    expect_identical(style_of("halo")$animation, "none")
+    expect_false(identical(style_of("halo")$shadow, "none"))
+    expect_identical(style_of("dot", "::before")$animation, "none")
+    expect_identical(style_of("underline", "::before")$animation, "none")
+    expect_false(identical(style_of("underline", "::before")$bg, "rgba(0, 0, 0, 0)"))
+    page$emulate("prefers-reduced-motion", "no-preference")
+  })
+
+  it("draws in the system's highlight under forced colours", {
+    page$emulate("forced-colors", "active")
+    expect_identical(style_of("ring")$outline, "solid")
+    expect_identical(style_of("halo")$outline, "solid")
+    expect_identical(style_of("halo")$shadow, "none")
+    expect_identical(style_of("dot", "::before")$content, "\"\"")
+    page$emulate("forced-colors", "none")
+  })
+
+  it("stops with the item's tip, as the glow does", {
+    page$hover("#ring")
+    expect_true(page$wait_until("document.getElementById('ring').getAnimations().length === 0"))
+    expect_true(page$wait_until("document.getElementById('dot').getAnimations({ subtree: true }).length > 0"))
+  })
+
+  it("has no console error", {
+    expect_identical(page$problems(), character())
+  })
+})
+
+describe("the look from a style", {
+  path <- page_file(
+    use_hovercraft(style = tip_style(pulse = "halo")),
+    pulse_item("page", 60L, pulse = TRUE),
+    pulse_item("tag", 140L, pulse = TRUE, style = tip_style(pulse = "dot")),
+    pulse_item("own", 220L, pulse = "underline", style = tip_style(pulse = "dot")),
+    pulse_item("off", 300L)
+  )
+  page <- local_page(path, environment())
+  shape <- function(id) {
+    page$evaluate(sprintf("document.getElementById('%s').getAttribute('data-hovercraft-pulse-shape')", id))
+  }
+
+  it("is the page's, the tag's over it, and the item's own over both; a style turns nothing on", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(
+      "document.getElementById('page').getAttribute('data-hovercraft-pulse-shape') === 'halo'"
+    ))
+    expect_identical(shape("tag"), "dot")
+    expect_identical(shape("own"), "underline")
+    expect_false(page$evaluate("document.getElementById('off').hasAttribute('data-hovercraft-pulse-shape')"))
+  })
+})
