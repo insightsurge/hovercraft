@@ -110,6 +110,7 @@ describe("where a pinned tip is drawn", {
 # it empty and place it at the window's edge (4 px). However it is pinned, the pin stays where the hint was. A resize
 # event that does not change the window's size leaves a pinned tip where it is, even one wider than its item.
 describe("a pinned tip whose short form holds a tip_output()", {
+  # The app runs in its own process, where the test helpers (`place()`) are not loaded: items are placed inline.
   app <- start_app(function() {
     ui <- shiny::fluidPage(
       use_hovercraft(),
@@ -121,24 +122,24 @@ describe("a pinned tip whose short form holds a tip_output()", {
         )
       ),
       shiny::textOutput("out"),
-      place(
+      htmltools::div(
+        style = "position: absolute; left: 188px; top: 80px;",
         tip_on(
           shiny::actionButton("two", "Item two"),
           template = "short",
           record = list(name = "Item two"),
           id = "tip_two",
           pin = TRUE
-        ),
-        "left: 188px; top: 80px;"
+        )
       ),
-      place(
+      htmltools::div(
+        style = "position: absolute; left: 188px; top: 300px;",
         tip_on(
           shiny::actionButton("three", "Three"),
           "A tip of words alone, with no output in it, and wider than the item it belongs to.",
           id = "tip_three",
           pin = TRUE
-        ),
-        "left: 188px; top: 300px;"
+        )
       )
     )
     server <- function(input, output, session) {
