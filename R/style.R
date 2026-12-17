@@ -222,6 +222,12 @@ tip_style_over <- function(near, far) {
       invokeRestart("muffleWarning")
     })
   }
+  # A nearer preset that carries a look of the pulse beats a farther style's look, and a style on the same element beats
+  # the preset.
+  pulse <- near$pulse
+  if (is.null(pulse) && !is.null(far$pulse) && !is.null(tip_pulse_preset_looks()[[near$preset %||% ""]])) {
+    far$pulse <- NULL
+  }
   new_tip_style(
     near$preset %||% far$preset,
     theme,
@@ -232,7 +238,7 @@ tip_style_over <- function(near, far) {
     near$pin_width %||% far$pin_width,
     tip_icons_over(near$icons, far$icons),
     near$join %||% far$join,
-    near$pulse %||% far$pulse
+    pulse %||% far$pulse
   )
 }
 
@@ -328,12 +334,12 @@ tip_style_moving <- function(style) {
 #' @param class Class names for the tip box, `""` to clear an inherited class, or `NULL` (the default) to inherit. See
 #'   the section on the class.
 #' @param pulse How the pulse of an item is drawn, or `NULL` (the default) to inherit: `"glow"` (the default
-#'   look, a soft
-#'   glow), `"ring"` (a ring that grows out and fades), `"halo"` (a filled band that grows out and fades),
-#'   `"dot"` (a dot
-#'   at the item's top end) or `"underline"` (a bright stretch along its lower edge). It turns nothing on: an item has a
-#'   pulse by `pulse = TRUE` in [tip_on()] or [tip_spec()]. The nearest look wins: an item's own word, then the style of
-#'   its tag, then the page's. See the section on the pulse.
+#'   look, a soft glow),
+#'   `"ring"` (a ring that grows out and fades), `"halo"` (a filled band that grows out and fades), `"dot"` (a dot at
+#'   the item's top end) or `"underline"` (a bright stretch along its lower edge). It turns nothing on: an item has a
+#'   pulse by `pulse = TRUE` in [tip_on()] or [tip_spec()]. The nearest look wins: an item's own word, then the style
+#'   or the preset that carries a look on the element nearest the item (a style beats a preset on one element); the
+#'   preset `"none"` and a preset with no look say nothing, so a farther look stays. See the section on the pulse.
 #' @param join How a tip joins its item (an arrow, unless the preset says otherwise): `"arrow"`, `"none"`,
 #'   `"line"`, `"leader"`, `"curve"` or
 #'   `"highlight"`, or `NULL`
@@ -506,8 +512,13 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL) {
     stats::setNames(list(style$pulse), tip_pulse_look_attribute())
   )
   set <- Filter(Negate(is.null), set)
+  # The page's call beats the option: a preset of the page that carries a look of the pulse clears the look the
+  # option gave.
+  clear <- if (is.null(style$pulse) && !is.null(tip_pulse_preset_looks()[[style$preset %||% ""]])) {
+    list(tip_pulse_look_attribute())
+  }
   ops <- c(
-    if (length(set)) list(list(op = "page", attributes = set)),
+    if (length(set) || length(clear)) list(list(op = "page", attributes = set, clear = clear)),
     if (!is.null(style$icons)) list(list(op = "icons", icons = style$icons$html)),
     if (!is.null(tip_motion_data(tip_style_moving(style), style$preset))) {
       list(list(op = "motion", motion = tip_motion_data(tip_style_moving(style), style$preset)))

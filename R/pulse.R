@@ -56,7 +56,7 @@ tip_pulse_css <- function() {
 # five looks. No
 # preset of the engine carries one yet. The layer takes it from here, since the engine does not draw the pulse.
 tip_pulse_preset_looks <- function() {
-  looks <- lapply(stats::setNames(nm = tip_preset_names()), function(name) tip_preset_file(name)$pulse)
+  looks <- lapply(stats::setNames(nm = tip_preset_names()), function(name) tip_preset_file(name)[["pulse"]])
   Filter(function(look) isTRUE(checkmate::check_choice(look, tip_pulse_looks)), looks)
 }
 

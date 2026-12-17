@@ -36,12 +36,12 @@ the section on the class.}
 (the default) to inherit. See the section on size and motion.}
 
 \item{pulse}{How the pulse of an item is drawn, or \code{NULL} (the default) to inherit: \code{"glow"} (the default
-look, a soft
-glow), \code{"ring"} (a ring that grows out and fades), \code{"halo"} (a filled band that grows out and fades),
-\code{"dot"} (a dot
-at the item's top end) or \code{"underline"} (a bright stretch along its lower edge). It turns nothing on: an item has a
-pulse by \code{pulse = TRUE} in \code{\link[=tip_on]{tip_on()}} or \code{\link[=tip_spec]{tip_spec()}}. The nearest look wins: an item's own word, then the style of
-its tag, then the page's. See the section on the pulse.}
+look, a soft glow),
+\code{"ring"} (a ring that grows out and fades), \code{"halo"} (a filled band that grows out and fades), \code{"dot"} (a dot at
+the item's top end) or \code{"underline"} (a bright stretch along its lower edge). It turns nothing on: an item has a
+pulse by \code{pulse = TRUE} in \code{\link[=tip_on]{tip_on()}} or \code{\link[=tip_spec]{tip_spec()}}. The nearest look wins: an item's own word, then the style
+or the preset that carries a look on the element nearest the item (a style beats a preset on one element); the
+preset \code{"none"} and a preset with no look say nothing, so a farther look stays. See the section on the pulse.}
 
 \item{motion}{How a tip moves: a word for how it enters, or a \code{\link[=tip_motion]{tip_motion()}}, or \code{NULL} (the default) to inherit. A
 page that sets no motion fades its tips in and out, unless its preset enters another way.}

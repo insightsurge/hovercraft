@@ -31,11 +31,12 @@
   // preset carries. On one element a style's look beats the preset on it. A preset that carries none, and the preset
   // "none", say nothing, so the walk goes on; with nothing found the look is the glow.
   const lookOf = (el) => {
+    const carried = names.presetLooks ?? {};
     for (let node = el; node?.nodeType === 1; node = node.parentElement) {
       const word = node.getAttribute(names.look);
       if (LOOKS.includes(word)) return word;
-      const carried = names.presetLooks[node.getAttribute(names.preset)];
-      if (LOOKS.includes(carried)) return carried;
+      const preset = node.getAttribute(names.preset);
+      if (preset && Object.hasOwn(carried, preset) && LOOKS.includes(carried[preset])) return carried[preset];
     }
     return 'glow';
   };

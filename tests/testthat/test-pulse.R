@@ -199,3 +199,49 @@ describe("a preset that carries a pulse look", {
     expect_length(tip_pulse_preset_looks(), 0L)
   })
 })
+
+describe("the nearest look when styles merge", {
+  files <- list(modern = list(pulse = "ring"), lively = list(pulse = "dot"), sober = list())
+  fake <- function(name) files[[name]]
+  page_ops <- function(style) {
+    deps <- tip_style_page(style)
+    unlist(
+      lapply(Filter(function(dep) !is.null(dep$meta[["hovercraft-ops"]]), deps), function(dep) {
+        jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hovercraft-ops"]])), simplifyVector = FALSE)
+      }),
+      recursive = FALSE
+    )
+  }
+
+  it("lets a nearer preset that carries a look beat a farther style's look, and keeps the style where the preset has none", {
+    local_mocked_bindings(tip_preset_names = function() names(files), tip_preset_file = fake)
+    expect_null(tip_style_over(tip_style("lively"), tip_style(pulse = "halo"))$pulse)
+    expect_identical(tip_style_over(tip_style("sober"), tip_style(pulse = "halo"))$pulse, "halo")
+    expect_identical(tip_style_over(tip_style("lively", pulse = "ring"), tip_style(pulse = "halo"))$pulse, "ring")
+    expect_identical(tip_style_over(tip_style(class = "x"), tip_style(pulse = "halo"))$pulse, "halo")
+  })
+
+  it("lets the page's preset that carries a look beat a look the option gave the page", {
+    local_mocked_bindings(tip_preset_names = function() names(files), tip_preset_file = fake)
+    ops <- page_ops(tip_style("modern"))
+    page <- Filter(function(op) identical(op$op, "page"), ops)[[1]]
+    expect_identical(unlist(page$clear), tip_pulse_look_attribute())
+    expect_null(Filter(function(op) identical(op$op, "page"), page_ops(tip_style("sober")))[[1]]$clear)
+    expect_null(Filter(function(op) identical(op$op, "page"), page_ops(tip_style("modern", pulse = "halo")))[[1]]$clear)
+  })
+
+  it("reads only a field named pulse from a preset file", {
+    local_mocked_bindings(
+      tip_preset_names = function() "modern",
+      tip_preset_file = function(name) list(pulse_x = "ring")
+    )
+    expect_length(tip_pulse_preset_looks(), 0L)
+    local_mocked_bindings(tip_preset_file = function(name) list(pulse = list("ring")))
+    expect_length(tip_pulse_preset_looks(), 0L)
+  })
+
+  it("sends an empty list of looks as an object", {
+    config <- rawToChar(jsonlite::base64_dec(tip_pulse_dependency()$meta[["hovercraft-pulse-config"]]))
+    expect_match(config, "\"presetLooks\":{}", fixed = TRUE)
+  })
+})
