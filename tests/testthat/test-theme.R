@@ -778,6 +778,43 @@ describe("the contrast check with the helpers", {
     ))
   })
 
+  it("measures the buttons on a heading that bleeds, unless they have a fill of their own", {
+    band <- tip_rect(fill = "#0f766e", colour = "#ffffff", bleed = TRUE)
+    expect_warning(
+      tip_theme(
+        heading = band,
+        buttons = tip_rect(border = "#0f766e"),
+        base = tip_base(accent = "#0f766e"),
+        mode = "light"
+      ),
+      "buttons words `#0f766e` on the heading fill `#0f766e`",
+      class = "hovercraft_contrast"
+    )
+    # No buttons block: the accent, then the tip's words, are the buttons' words.
+    expect_warning(
+      tip_theme(heading = band, light = list(text = "#0f766e"), mode = "light"),
+      "buttons words `#0f766e` on the heading fill",
+      class = "hovercraft_contrast"
+    )
+    expect_no_warning(tip_theme(
+      heading = band,
+      base = tip_base(fill = "#0f766e", colour = "#ffffff", accent = "#ffffff"),
+      mode = "light"
+    ))
+    expect_no_warning(tip_theme(
+      heading = band,
+      buttons = tip_rect(fill = "#ffffff", colour = "#0f766e"),
+      base = tip_base(accent = "#0f766e"),
+      mode = "light"
+    ))
+    # A heading that does not bleed leaves the corner to the tip's fill.
+    expect_no_warning(tip_theme(
+      heading = tip_rect(fill = "#0f766e", colour = "#ffffff"),
+      base = tip_base(accent = "#0f766e"),
+      mode = "light"
+    ))
+  })
+
   it("measures the code block on the code_bg role or the assumed code background before the tip's fill", {
     expect_warning(
       tip_theme(

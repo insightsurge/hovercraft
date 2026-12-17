@@ -121,7 +121,13 @@ parts_look <- function(look) {
         font = code_call("tip_font", family = code_str("Menlo, monospace"), size = code_str("0.85em"))
       ),
       foot = code_call("tip_font", style = code_str("italic")),
-      buttons = code_call("tip_rect", border = parts_pair("#0f766e", "#5eead4"), radius = "6")
+      # The buttons sit on the band: a chip in the tip's own fill keeps them readable there.
+      buttons = code_call(
+        "tip_rect",
+        fill = parts_pair("#ffffff", "#1e293b"),
+        border = parts_pair("#0f766e", "#5eead4"),
+        radius = "6"
+      )
     ),
     late = c("label", "foot")
   )
@@ -215,10 +221,10 @@ parts_steps <- function() {
     ),
     step(
       paste(
-        "With the *teal band*, pin the tip: More and the buttons take the theme's teal, and each button has a teal",
-        "edge."
+        "With the *teal band*, pin the tip: More takes the theme's teal, and the close button on the band is a white",
+        "chip with a teal edge."
       ),
-      "More or a button keeps the page's colour.",
+      "More keeps the tip's words, or the close button is lost on the band.",
       tip_target("parts_tip"),
       on_pin("parts_tip", when = chose("parts_look", "band", "band"))
     )

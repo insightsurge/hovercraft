@@ -152,6 +152,20 @@
     o.written[key] = value;
     o.strip.style[key] = value;
   };
+  // The theme's `more` block and accent, as the box has them: a theme given to one tag sets them on its box, and the
+  // strip is the box's sibling. An unset one is removed, so more.css falls back to the tip's own colours.
+  const dress = (o, style) => {
+    // The tip's typeface and size, which the strip, outside the box, would otherwise take from the page.
+    put(o, 'fontFamily', style.fontFamily);
+    put(o, 'fontSize', style.fontSize);
+    for (const name of names.look) {
+      const value = style.getPropertyValue(name).trim();
+      if (o.written[name] === value) continue;
+      o.written[name] = value;
+      if (value) o.strip.style.setProperty(name, value);
+      else o.strip.style.removeProperty(name);
+    }
+  };
 
   // A pinned tip outlives its item when the item is drawn again with the same tip id (a table row that `DT::replaceData()`
   // or a redraw builds again, a renderUI() with the same id): the engine keeps the pin on the new element and says
@@ -194,6 +208,7 @@
     }
     // A button in a panel under a table row is in the flow, after the box: it has nowhere to be placed, but it has the
     // box's colours, which the page's own would not give it on a themed or dark panel.
+    dress(o, style);
     if (o.inPanel) {
       put(o, 'color', style.color);
       if (o.written.bg !== style.backgroundColor) {

@@ -29,6 +29,14 @@ describe("the long form's layer files", {
     expect_identical(config$key, "m")
     expect_identical(config$labels$more, "More")
     expect_identical(config$labels$less, "Less")
+    # The theme's variables the button copies from its box: the `more` block's, from the theme's own table, and the
+    # accent; the heading's bleed is not the button's.
+    expect_identical(config$look, tip_more_look())
+    expect_true(all(
+      c(tip_part_var("more", "colour"), tip_part_var("more", "size"), tip_part_var(NULL, "accent")) %in%
+        config$look
+    ))
+    expect_false(tip_part_var("more", "bleed") %in% config$look)
   })
 
   it("rely on the engine's `more` attributes, which it watches and draws again", {

@@ -340,7 +340,8 @@ tip_rect_font <- function(font, values, call) {
 #' @param tracking The space between letters, in em: a number from -0.05 to 0.3.
 #' @param lineheight The height of a line, as a multiple of the text size: a number from 1 to 2.
 #' @param padding The space inside the box: a number of pixels, text with `px`, `em` or `rem`, or a CSS variable.
-#' @param bleed For the `heading` block only: `TRUE` takes its fill to the tip's edges, as a band.
+#' @param bleed For the `heading` block only: `TRUE` takes its fill to the tip's edges, as a band. The corner buttons
+#'   then sit on the band, and their words are measured on its fill unless `buttons` sets a fill of its own.
 #' @param font The words in the box: a `tip_font()`. When the box sets `colour`, the font cannot set it again.
 #'
 #' @returns `tip_base()` a `hovercraft_base` object, `tip_font()` a `hovercraft_font` object and `tip_rect()` a
@@ -354,7 +355,9 @@ tip_rect_font <- function(font, values, call) {
 #'   base = tip_base(fill = "#ffffff", colour = "#0f172a", muted = "#475569", radius = 8),
 #'   heading = tip_rect(fill = "#0f766e", colour = "#ffffff", bleed = TRUE),
 #'   title = tip_font(weight = 700, colour = "#ffffff"),
-#'   label = tip_font(case = "upper", size = "0.8em")
+#'   label = tip_font(case = "upper", size = "0.8em"),
+#'   # The corner buttons sit on the band: a fill of their own keeps them readable there.
+#'   buttons = tip_rect(fill = "#ffffff", border = "#0f766e")
 #' )
 #' @export
 tip_base <- function(

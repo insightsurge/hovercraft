@@ -64,6 +64,79 @@ describe("a page with no theme", {
   })
 })
 
+# The More button sits beside the tip box, so a theme given to one tag reaches it only through more.js, which copies the
+# `more` block and the accent from the box. A tag with no theme keeps the tip's own words.
+describe("a theme's more block and accent on the More button", {
+  boxed <- tip_theme(
+    mode = "light",
+    more = tip_rect(fill = "#fef3c7", colour = "#7c2d12", border = "#7c2d12", radius = 8)
+  )
+  accented <- tip_theme(mode = "light", base = tip_base(accent = "#0f766e"))
+  path <- page_file(
+    use_hovercraft(),
+    place(
+      tip_on(htmltools::tags$button(id = "boxed", "Boxed"), "Short", more = "Long words", style = boxed),
+      "left: 40px; top: 40px;"
+    ),
+    place(
+      tip_on(htmltools::tags$button(id = "accent", "Accent"), "Short", more = "Long words", style = accented),
+      "left: 40px; top: 300px;"
+    ),
+    place(
+      tip_on(htmltools::tags$button(id = "plain", "Plain"), "Short", more = "Long words"),
+      "left: 40px; top: 560px;"
+    )
+  )
+  page <- local_page(path, environment())
+  button <- "document.querySelector('.hovercraft-more-strip-hint:not([hidden]) .hovercraft-more-strip-button')"
+  look <- function() {
+    jsonlite::fromJSON(page$evaluate(sprintf(
+      "(() => { const s = getComputedStyle(%s); return JSON.stringify({ ink: s.color, bg: s.backgroundColor, edge: s.borderTopColor, radius: s.borderTopLeftRadius }); })()",
+      button
+    )))
+  }
+  ink_is <- function(rgb) {
+    page$wait_until(sprintf("!!%s && getComputedStyle(%s).color === '%s'", button, button, rgb))
+  }
+
+  it("draws the button in the tag's more block", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    page$hover("#boxed")
+    expect_true(ink_is("rgb(124, 45, 18)"))
+    got <- look()
+    expect_identical(got$bg, "rgb(254, 243, 199)")
+    expect_identical(got$edge, "rgb(124, 45, 18)")
+    expect_identical(got$radius, "8px")
+  })
+
+  it("gives the button the accent when the theme sets no more block, and the box's own fill", {
+    page$hover("#accent")
+    expect_true(ink_is("rgb(15, 118, 110)"))
+    expect_identical(look()$radius, "4px")
+  })
+
+  it("keeps the tip's own words on a tag with no theme", {
+    page$hover("#plain")
+    tip_ink <- page$evaluate(sprintf(
+      "getComputedStyle(document.querySelector('.%s:not([hidden])')).color",
+      tip_names()$css
+    ))
+    expect_true(ink_is(tip_ink))
+    expect_identical(look()$radius, "4px")
+    # The strip sits outside the box, so it is given the tip's typeface and size, not the page's.
+    fonts <- jsonlite::fromJSON(page$evaluate(sprintf(
+      "JSON.stringify([getComputedStyle(document.querySelector('.%s:not([hidden])')).fontFamily, getComputedStyle(%s.parentNode).fontFamily])",
+      tip_names()$css,
+      button
+    )))
+    expect_identical(fonts[[2]], fonts[[1]])
+  })
+
+  it("has no console error", {
+    expect_identical(page$problems(), character())
+  })
+})
+
 # The foot and the output are drawn by hovercraft's own stylesheet, so a theme's `foot` and `output` blocks show on a
 # tip as soon as the theme is on the page.
 block_app <- function(themed) {

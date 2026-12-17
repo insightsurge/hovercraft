@@ -436,16 +436,28 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
     said <- "In %%s mode the {.field %s} colour {.code %s} on the tip's fill {.code %s} has contrast %%s:1."
     pairs[[length(pairs) + 1L]] <- pair(prop, ink, fill, sprintf(said, prop, ink %||% "", fill %||% ""))
   }
-  for (block in names(theme$blocks)) {
+  # A heading that bleeds to the tip's edges is a band under the corner buttons, so buttons with no fill of their own
+  # are measured on the band, as the hovercraft tip engine's preset check does: their words, the accent, or the tip's.
+  heading <- theme$blocks$heading
+  on_band <- isTRUE(heading$bleed) && !is.null(colour(heading, "fill"))
+  blocks <- union(names(theme$blocks), if (on_band) "buttons")
+  for (block in blocks) {
     x <- theme$blocks[[block]]
     info <- tip_parts$blocks[[block]]
+    banded <- on_band && identical(block, "buttons") && is.null(colour(x, "fill"))
+    if (banded) {
+      info$on <- "heading"
+    }
     inside <- if (!is.null(info$on)) theme$blocks[[info$on]]
     ink <- said_words(x)
     back <- colour(x, "fill")
     # A block that sets neither its words nor its fill is drawn in colours measured elsewhere: a shared colour on the
     # tip's fill, or the words of the block it sits in.
-    if (is.null(ink) && is.null(back)) {
+    if (is.null(ink) && is.null(back) && !banded) {
       next
+    }
+    if (banded) {
+      ink <- ink %||% colour(theme$base, info$words) %||% words
     }
     where <- "its fill"
     if (is.null(back) && !is.null(inside)) {

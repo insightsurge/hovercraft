@@ -86,7 +86,8 @@ keyboard's focus.}
 
 \item{padding}{The space inside the box: a number of pixels, text with \code{px}, \code{em} or \code{rem}, or a CSS variable.}
 
-\item{bleed}{For the \code{heading} block only: \code{TRUE} takes its fill to the tip's edges, as a band.}
+\item{bleed}{For the \code{heading} block only: \code{TRUE} takes its fill to the tip's edges, as a band. The corner buttons
+then sit on the band, and their words are measured on its fill unless \code{buttons} sets a fill of its own.}
 
 \item{font}{The words in the box: a \code{tip_font()}. When the box sets \code{colour}, the font cannot set it again.}
 }
@@ -125,7 +126,9 @@ tip_theme(
   base = tip_base(fill = "#ffffff", colour = "#0f172a", muted = "#475569", radius = 8),
   heading = tip_rect(fill = "#0f766e", colour = "#ffffff", bleed = TRUE),
   title = tip_font(weight = 700, colour = "#ffffff"),
-  label = tip_font(case = "upper", size = "0.8em")
+  label = tip_font(case = "upper", size = "0.8em"),
+  # The corner buttons sit on the band: a fill of their own keeps them readable there.
+  buttons = tip_rect(fill = "#ffffff", border = "#0f766e")
 )
 }
 \seealso{

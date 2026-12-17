@@ -372,6 +372,14 @@ tip_keys_to_add <- function(keys, tag) {
   if (length(new)) paste(new, collapse = " ")
 }
 
+# The theme's variables the More button reads: the `more` block's and the shared accent. The button sits beside the tip
+# box, not in it, so more.js copies them from the box, where a theme given to one tag sets them.
+tip_more_look <- function() {
+  props <- union(tip_helper_props("rect"), tip_helper_props("font"))
+  props <- Filter(function(prop) is.null(tip_parts$props[[prop]]$only), props)
+  unname(c(vapply(props, tip_part_var, character(1), block = "more"), tip_part_var(NULL, "accent")))
+}
+
 tip_more_dependency <- function() {
   attrs <- tip_contract()$attributes
   config <- list(
@@ -397,7 +405,8 @@ tip_more_dependency <- function() {
     css = tip_names()$css,
     global = tip_names()$global,
     key = tip_more_key(),
-    labels = as.list(tip_label_defaults()[c("more", "less")])
+    labels = as.list(tip_label_defaults()[c("more", "less")]),
+    look = tip_more_look()
   )
   htmltools::htmlDependency(
     name = "hovercraft-more",

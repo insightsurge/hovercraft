@@ -19,27 +19,38 @@
 .hovercraft-more-strip-hint {
   z-index: calc(var(--hovercraft-tip-layer, 1100) + 3);
 }
+/* A theme's `more` block (tip_theme(more = tip_rect())) and its accent dress the button; more.js copies them from the
+   box. A variable left out keeps what is drawn today: the tip's own words and fill, and an edge from its words. The
+   size is held to the tip's floor only when a theme sets one: a private variable built from an unset one is not
+   valid, so its fallback is used. */
 .hovercraft-more-strip-button {
+  --hc-more-size: max(var(--hc-tip-floor, 12px), var(--hovercraft-tip-more-size));
+  --hc-more-bg: var(--hovercraft-tip-more-bg, var(--hovercraft-more-bg, Canvas));
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
   block-size: 24px;
   margin: 0;
-  padding: 0 8px;
+  padding: 0 var(--hovercraft-tip-more-pad, 8px);
   font: inherit;
-  font-size: 0.85em;
-  font-weight: 600;
+  font-family: var(--hovercraft-tip-more-font, inherit);
+  font-size: var(--hc-more-size, 0.85em);
+  font-weight: var(--hovercraft-tip-more-weight, 600);
+  font-style: var(--hovercraft-tip-more-style, inherit);
+  text-transform: var(--hovercraft-tip-more-case, inherit);
+  letter-spacing: var(--hovercraft-tip-more-tracking, inherit);
+  line-height: var(--hovercraft-tip-more-lineheight, inherit);
   min-inline-size: 48px;
   justify-content: center;
-  color: inherit;
-  background: var(--hovercraft-more-bg, Canvas);
-  border: 1px solid color-mix(in srgb, currentcolor 35%, transparent);
-  border-radius: 4px;
+  color: var(--hovercraft-tip-more-ink, var(--hovercraft-tip-accent, inherit));
+  background: var(--hc-more-bg);
+  border: 1px solid var(--hovercraft-tip-more-line, color-mix(in srgb, currentcolor 35%, transparent));
+  border-radius: var(--hovercraft-tip-more-radius, 4px);
   cursor: pointer;
 }
 .hovercraft-more-strip-button:hover,
 .hovercraft-more-strip-button:focus-visible {
-  background: color-mix(in srgb, currentcolor 14%, var(--hovercraft-more-bg, Canvas));
+  background: color-mix(in srgb, currentcolor 14%, var(--hc-more-bg));
 }
 .hovercraft-more-strip-button:focus-visible {
   outline: 2px solid currentcolor;
@@ -51,8 +62,8 @@
 .hovercraft-more-strip-link .hovercraft-more-strip-button {
   min-inline-size: 0;
   padding-inline: 4px;
-  font-style: italic;
-  font-weight: 400;
+  font-style: var(--hovercraft-tip-more-style, italic);
+  font-weight: var(--hovercraft-tip-more-weight, 400);
   text-decoration: underline;
   text-underline-offset: 0.15em;
   border-color: transparent;
