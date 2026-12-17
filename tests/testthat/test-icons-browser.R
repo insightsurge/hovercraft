@@ -106,6 +106,17 @@ describe("the icons of a tip's buttons", {
     expect_identical(drawn(page, pin, close), "far-close|Close|true")
   })
 
+  it("goes back to the page's icon when a tag's own is taken off", {
+    page <- local_page(page_of(), environment())
+    open(page, "c")
+    plain <- drawn(page, hint, handle)
+    open(page, "b")
+    expect_identical(drawn(page, hint, handle), "tag-pin|Pin|true")
+    page$evaluate("document.getElementById('b').removeAttribute('data-hovercraft-icons'); 0")
+    open(page, "b")
+    expect_identical(drawn(page, hint, handle), plain)
+  })
+
   it("draws the engine's icons with none given: the x on Close", {
     page <- local_page(page_of(), environment())
     open(page, "a")

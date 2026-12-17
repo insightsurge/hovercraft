@@ -56,4 +56,6 @@
 /* At the card's top edge, so the buttons sit on its first line. */
 .hovercraft-panel-box .hc-tip-buttons {
   inset-block-start: 0;
+  /* A preset may put them over the edge; a panel's card stays inside its table. */
+  inset-inline-end: max(0px, var(--hc-tip-slot-at));
 }

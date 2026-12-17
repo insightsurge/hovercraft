@@ -162,7 +162,7 @@ plate_words_ui <- function() {
       htmltools::tags$code("use_hovercraft(labels =)"),
       "; one tag's words, and those of every tip inside it, in",
       htmltools::tags$code("tip_on(labels =)"),
-      ". The icons of the pin button and Close are look, so they go in a style, with",
+      ". The icons of the pin button, Close and More in the corner are look, so they go in a style, with",
       htmltools::tags$code("tip_style(icons =)"),
       "; each button keeps its name."
     ),

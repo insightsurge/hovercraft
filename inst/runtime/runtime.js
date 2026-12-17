@@ -129,6 +129,11 @@
   const iconsApplied = new WeakMap();
   const applyIcons = (node) => {
     const text = node.getAttribute(iconsAttribute);
+    // The attribute taken off takes its icons off too.
+    if (text === null) {
+      if (iconsApplied.delete(node)) engine.tooltip({ tooltip_icons: null }, node);
+      return;
+    }
     const icons = readIcons(node);
     if (!icons || iconsApplied.get(node) === text) return;
     iconsApplied.set(node, text);

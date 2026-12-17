@@ -745,6 +745,19 @@ describe("the buttons of a row's panel", {
       id
     )))
   }
+  it("stay inside the card under a preset that puts them over the edge", {
+    withr::defer(close_all())
+    page$pin_key(row_of("dt"))
+    expect_true(page$wait_until("document.querySelector('#dt [data-hovercraft-panel] .hc-tip-buttons') !== null"))
+    past <- page$evaluate(paste0(
+      "(() => { const card = document.querySelector('#dt [data-hovercraft-panel] .hc-tip');",
+      " card.style.setProperty('--hc-tip-slot-at', '-12px');",
+      " return card.querySelector('.hc-tip-buttons').getBoundingClientRect().right -",
+      " card.getBoundingClientRect().right; })()"
+    ))
+    expect_lte(past, 0)
+  })
+
   for (id in c("dt", "dtt", "rt", "rtt")) {
     it(paste("sit inside the card and on its first line:", id), {
       withr::defer(close_all())

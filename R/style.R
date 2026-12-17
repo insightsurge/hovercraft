@@ -239,7 +239,8 @@ tip_style_over <- function(near, far) {
 #' `icons` changes the icons of a tip's own buttons: a named list of icon tags, such as `bsicons::bs_icon()` or
 #' `fontawesome::fa()`, as `tip_marker(icon = )` takes. The names are `pin` (the pin button), `close` (Close, an x with
 #' no icon given) and `more` (More with `tip_more(where = "top")`). A button's name for a screen reader stays its word
-#' in `labels` (see [use_hovercraft()]), and the icon is hidden from it. The nearer icon wins one name at a time: a tag
+#' in `labels` (see [use_hovercraft()]) or in `tip_more(label = )`, and the icon is hidden from it. An icon is drawn as
+#' given: never build one from a reader's input. The nearer icon wins one name at a time: a tag
 #' that gives only `pin` keeps the page's `close` and `more`.
 #'
 #' @section Themes on one tag:

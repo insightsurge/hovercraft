@@ -326,7 +326,7 @@ describe("a Shiny page under a strict Content-Security-Policy", {
   })
 })
 
-# The three small icons that the package draws from `data:` images, under a policy that has `default-src` (which covers
+# The small icons that the package draws from `data:` images, under a policy that has `default-src` (which covers
 # `img-src` too). The help page of use_hovercraft() lists them.
 describe("the icons drawn from data: images, under a policy with default-src", {
   build <- function() {
