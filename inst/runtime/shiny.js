@@ -864,19 +864,21 @@
 
   // What a block is, for telling the short form's blocks from the long form's in a pinned box: the engine marks neither.
   const signature = (node) => `${node.tagName}|${node.className}|${node.textContent}`;
-  const isChrome = (node, cls) => node.matches(`.${cls}-head, .${cls}-close, .${cls}-cue, .${cls}-reason`);
+  const isChrome = (node, cls) => node.matches(`.${cls}-buttons, .${cls}-cue, .${cls}-reason`);
+  // A pinned tip's blocks sit in its scrolling part.
+  const partOf = (box, cls) => box.querySelector(`:scope > .${cls}-scroll`) ?? box;
   const shortBlocks = (box) => {
     const cls = names?.css ?? 'hc-tip';
-    return [...box.children].filter((c) => !isChrome(c, cls) && !c.matches(`.${cls}-more`)).map(signature);
+    return [...partOf(box, cls).children].filter((c) => !isChrome(c, cls) && !c.matches(`.${cls}-more`)).map(signature);
   };
 
   // The blocks of a pinned box that the short form did not have, in order. Each short block is matched once, wherever it
-  // sits: a pinned box moves the title into its head, so the short form's list is not a prefix of the pinned one.
+  // sits, so the short form's list need not be a prefix of the pinned one.
   const longBlocks = (pinBox, shorts) => {
     const cls = names?.css ?? 'hc-tip';
     const left = [...shorts];
     const fresh = [];
-    for (const child of pinBox.children) {
+    for (const child of partOf(pinBox, cls).children) {
       if (isChrome(child, cls)) continue;
       const at = left.indexOf(signature(child));
       if (at >= 0) left.splice(at, 1);

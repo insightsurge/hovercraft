@@ -721,7 +721,8 @@ describe("the buttons of a row's panel", {
         const lines = document.createRange();
         lines.selectNodeContents(card.querySelector('.hc-tip-title, .hc-tip-text'));
         const rows = [...lines.getClientRects()];
-        const style = getComputedStyle(card);
+        // A pinned card's padding is on its scrolling part.
+        const style = getComputedStyle(card.querySelector('.hc-tip-scroll'));
         const x = rect(card.querySelector('.hc-tip-close'));
         const texts = [...card.querySelectorAll('.hc-tip-text')];
         return JSON.stringify({

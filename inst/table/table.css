@@ -56,6 +56,3 @@
   margin-block: calc((var(--hovercraft-lineheight-row, 1.35) / 2 / 1.4 - 0.8) * 1em);
   margin-inline-end: -0.25em;
 }
-.hovercraft-panel-box .hc-tip-head {
-  align-items: flex-start;
-}
