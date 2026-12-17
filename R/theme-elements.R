@@ -12,7 +12,9 @@
 tip_parts <- list(
   blocks = list(
     heading = list(helper = "rect"),
+    kicker = list(helper = "font", words = "muted", on = "heading"),
     title = list(helper = "font", on = "heading"),
+    meta = list(helper = "font", words = "muted", on = "heading"),
     text = list(helper = "font"),
     badge = list(helper = "rect"),
     label = list(helper = "font", words = "muted"),
@@ -300,7 +302,8 @@ tip_rect_font <- function(font, values, call) {
 #'
 #' `r lifecycle::badge("experimental")`
 #' Three helpers for [tip_theme()]. `tip_base()` styles the whole tip and sets the colours its parts share.
-#' `tip_font()` styles a block of words: a template's title, text, field labels and values, and its foot. `tip_rect()`
+#' `tip_font()` styles a block of words: a template's kicker, title and meta, its text, field labels and values, and its
+#' foot. `tip_rect()`
 #' styles a block with a box: the heading, a badge, a code block, an output, the More button and the tip's buttons.
 #' Give them to [tip_theme()]: `tip_theme(base = tip_base(...), title = tip_font(...), code = tip_rect(...))`. A
 #' property left out keeps what the tip has without it: the value the page or the preset gives for the base, and the
@@ -315,9 +318,9 @@ tip_rect_font <- function(font, values, call) {
 #' the text around the block, which for most blocks is the tip's text size; in `tip_base(size = )` it is the page's
 #' text size. `rem` is the page's root text size everywhere.
 #'
-#' The colours of a block fall back to the base. `muted` is the words of a field's label and of the foot, `accent` the
-#' words of the More button and of the tip's buttons, and the title takes the heading's words when it has none of its
-#' own. [tip_theme()] measures them for contrast; see its section on contrast warnings.
+#' The colours of a block fall back to the base. `muted` is the words of the kicker, the meta line, a field's label and
+#' the foot, `accent` the words of the More button and of the tip's buttons, and the title takes the heading's words
+#' when it has none of its own. [tip_theme()] measures them for contrast; see its section on contrast warnings.
 #'
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param fill The fill behind the words: a colour, or a light and dark pair.
@@ -331,7 +334,8 @@ tip_rect_font <- function(font, values, call) {
 #' @param radius The corner: a number of pixels, text with `px`, `em` or `rem`, or a CSS variable.
 #' @param shadow The tip's shadow: CSS `box-shadow` text, `"none"`, or a CSS variable.
 #' @param space The space inside the tip: a number of pixels, text with `px`, `em` or `rem`, or a CSS variable.
-#' @param muted,link,accent,focus Colours the blocks share: `muted` for quiet words (a field's label, the foot),
+#' @param muted,link,accent,focus Colours the blocks share: `muted` for quiet words (the kicker, the meta line, a
+#'   field's label, the foot),
 #'   `link` for links, `accent` for the More button and the tip's buttons, `focus` for the ring around what has the
 #'   keyboard's focus.
 #' @param weight How bold: a number from 100 to 900 in steps of 100, or `"normal"` or `"bold"`.

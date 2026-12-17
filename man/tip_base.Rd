@@ -70,7 +70,8 @@ argument; give one.}
 
 \item{space}{The space inside the tip: a number of pixels, text with \code{px}, \code{em} or \code{rem}, or a CSS variable.}
 
-\item{muted, link, accent, focus}{Colours the blocks share: \code{muted} for quiet words (a field's label, the foot),
+\item{muted, link, accent, focus}{Colours the blocks share: \code{muted} for quiet words (the kicker, the meta line, a
+field's label, the foot),
 \code{link} for links, \code{accent} for the More button and the tip's buttons, \code{focus} for the ring around what has the
 keyboard's focus.}
 
@@ -98,7 +99,8 @@ then sit on the band, and their words are measured on its fill unless \code{butt
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 Three helpers for \code{\link[=tip_theme]{tip_theme()}}. \code{tip_base()} styles the whole tip and sets the colours its parts share.
-\code{tip_font()} styles a block of words: a template's title, text, field labels and values, and its foot. \code{tip_rect()}
+\code{tip_font()} styles a block of words: a template's kicker, title and meta, its text, field labels and values, and its
+foot. \code{tip_rect()}
 styles a block with a box: the heading, a badge, a code block, an output, the More button and the tip's buttons.
 Give them to \code{\link[=tip_theme]{tip_theme()}}: \code{tip_theme(base = tip_base(...), title = tip_font(...), code = tip_rect(...))}. A
 property left out keeps what the tip has without it: the value the page or the preset gives for the base, and the
@@ -114,9 +116,9 @@ A bare number is a number of pixels. Text carries its unit: \code{"14px"}, \code
 the text around the block, which for most blocks is the tip's text size; in \code{tip_base(size = )} it is the page's
 text size. \code{rem} is the page's root text size everywhere.
 
-The colours of a block fall back to the base. \code{muted} is the words of a field's label and of the foot, \code{accent} the
-words of the More button and of the tip's buttons, and the title takes the heading's words when it has none of its
-own. \code{\link[=tip_theme]{tip_theme()}} measures them for contrast; see its section on contrast warnings.
+The colours of a block fall back to the base. \code{muted} is the words of the kicker, the meta line, a field's label and
+the foot, \code{accent} the words of the More button and of the tip's buttons, and the title takes the heading's words
+when it has none of its own. \code{\link[=tip_theme]{tip_theme()}} measures them for contrast; see its section on contrast warnings.
 }
 \examples{
 tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#0f172a", dark = "#f1f5f9"), size = 14)

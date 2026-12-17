@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* `tip_title()` gains `kicker` and `meta`, a small line above and below the title, filled from the record like the title, and `tip_theme()` gains `kicker` and `meta` to style them (#302).
+
 * `tip_base()`, `tip_font()` and `tip_rect()` style each part of a tip, and `tip_theme()` gains `base`, `heading`, `title`, `text`, `badge`, `label`, `value`, `code`, `output`, `foot`, `more` and `buttons` to take them. A colour may be a light and dark pair, and a block's contrast is checked when the theme is made (#302).
 
 * `+` adds two themes: the right side wins value by value, and a value it sets as a role or as a helper replaces the left side's value set the other way (#302).

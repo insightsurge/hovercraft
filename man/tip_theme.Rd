@@ -12,7 +12,9 @@ tip_theme(
   mode = "auto",
   base = NULL,
   heading = NULL,
+  kicker = NULL,
   title = NULL,
+  meta = NULL,
   text = NULL,
   badge = NULL,
   label = NULL,
@@ -45,7 +47,9 @@ reach it.}
 title lines (\code{bleed = TRUE} takes its fill to the tip's edges, as a band), \code{badge} a \code{\link[=tip_badge]{tip_badge()}}, \code{code} a code
 block, \code{output} a \code{\link[=tip_output]{tip_output()}}, \code{more} the More button, and \code{buttons} the pin, Close and page buttons.}
 
-\item{title, text, label, value, foot}{Blocks of words: each a \code{\link[=tip_font]{tip_font()}}, or \code{NULL}. \code{title} is the title line,
+\item{kicker, title, meta, text, label, value, foot}{Blocks of words: each a \code{\link[=tip_font]{tip_font()}}, or \code{NULL}. \code{title} is the title
+line, \code{kicker} the line above it and \code{meta} the line under it (see \code{\link[=tip_title]{tip_title()}}; both take \code{muted} with no colour
+of their own, also inside a filled heading),
 \code{text} the words of the body, \code{label} and \code{value} a field's name and value, and \code{foot} the words at the foot of a
 template. \code{text} here is the block, not the \code{text} role of \code{light} and \code{dark}.}
 
@@ -76,8 +80,9 @@ it. A theme can also be a \code{\link[bslib:bs_theme]{bslib::bs_theme()}} or a p
 A role set in \code{light} and not in \code{dark} is used in dark mode too, so a brand colour set once holds in both modes.
 
 To style the parts of a tip one by one, give \code{base = tip_base()} for the whole tip and a block helper for each
-block: a \code{\link[=tip_font]{tip_font()}} for \code{title}, \code{text}, \code{label}, \code{value} and \code{foot}, and a \code{\link[=tip_rect]{tip_rect()}} for \code{heading}, \code{badge},
-\code{code}, \code{output}, \code{more} and \code{buttons}. The roles are a short form of the same: \code{bg} is \code{tip_base(fill = )}, \code{text}
+block: a \code{\link[=tip_font]{tip_font()}} for \code{kicker}, \code{title}, \code{meta}, \code{text}, \code{label}, \code{value} and \code{foot}, and a \code{\link[=tip_rect]{tip_rect()}} for
+\code{heading}, \code{badge}, \code{code}, \code{output}, \code{more} and \code{buttons}. The roles are a short form of the same: \code{bg} is
+\code{tip_base(fill = )}, \code{text}
 is \code{tip_base(colour = )}, \code{border} is \code{tip_base(border = )}, \code{font} is \code{tip_base(family = )}, \code{radius} and \code{shadow}
 are the same words in \code{tip_base()}, and \code{code_bg} is \code{code = tip_rect(fill = )}. Give each one way, not both.
 \code{tip_theme(text = )} is the text block, not the colour of the words: that is \code{tip_base(colour = )}.
