@@ -162,6 +162,21 @@
 :root:has(.modal.show, .modal.in) .hc-tip-join:not(.modal *) {
   z-index: calc(var(--hovercraft-tip-layer, 1100) - 61);
 }
+
+.hc-tip-join-layer:popover-open {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+}
 .hc-tip-join-line {
   fill: none;
   stroke: var(--hc-tip-join-line, var(--hovercraft-tip-line, var(--hovercraft-line-strong)));
