@@ -1,0 +1,96 @@
+// hovercraft's own layer for the pulse, on top of the hovercraft tip engine; it never changes the engine. R marks an item
+// with the pulse attribute; the stylesheet draws the glow. This file staggers the glows of items that start together, and
+// stops one item's glow when its tip opens (the engine's hint and pin events say so, whether a pointer, the keyboard or
+// the app opened it) by writing the seen attribute; the pulse attribute itself is never touched, so a table that writes it
+// again finds nothing changed. Nothing is stored: a new visit starts every glow again, and an item drawn again in the same visit (a
+// table row that pages back in) stays quiet. R gives the names as data in a <meta name="hovercraft-pulse-config">.
+(() => {
+  if (window.HovercraftPulse) return;
+
+  const decode = (content) =>
+    JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0))));
+  const STEP = 0.4;
+  const BEATS = 5;
+  let names = null;
+  let started = 0;
+  // Items that have had their glow stopped. An item with a tip id, a record or an id of its own is known by that, so a
+  // table that draws it again on a new element, or gives its element to another row, is told apart; any other item is
+  // known by its element.
+  const quiet = new Set();
+  const quietEls = new WeakSet();
+
+  const key = (el) => {
+    const id = el.getAttribute(names.id) || el.id;
+    if (id) return `id:${id}`;
+    const template = el.getAttribute(names.template);
+    const record = el.getAttribute(names.record);
+    return template && record ? `row:${template}:${record}` : null;
+  };
+  const isQuiet = (el) => {
+    const k = key(el);
+    return k ? quiet.has(k) : quietEls.has(el);
+  };
+  const stop = (el) => {
+    const k = key(el);
+    if (k) quiet.add(k);
+    else quietEls.add(el);
+    el.setAttribute(names.seen, '');
+    el.style.removeProperty('--hc-pulse-delay');
+  };
+  const dress = (el) => {
+    if (el.getAttribute(names.pulse) !== 'true') return;
+    // Decided again each time an element is given another item (a table reuses its rows).
+    if (isQuiet(el)) {
+      el.setAttribute(names.seen, '');
+      return;
+    }
+    el.removeAttribute(names.seen);
+    // A negative delay starts each glow at once, at its own point of the beat.
+    if (!el.style.getPropertyValue('--hc-pulse-delay'))
+      el.style.setProperty('--hc-pulse-delay', `${-(started++ % BEATS) * STEP}s`);
+  };
+  const scan = (node) => {
+    if (node.nodeType !== 1) return;
+    if (node.matches(`[${names.pulse}]`)) dress(node);
+    for (const el of node.querySelectorAll(`[${names.pulse}]`)) dress(el);
+  };
+  // The item whose tip opened: the element itself, or the glowing control inside a wrapper that took over its tip while
+  // the control is disabled.
+  const opened = (event) => {
+    const item = event.target;
+    if (!item?.matches) return;
+    const glowing = item.matches(`[${names.pulse}="true"]`)
+      ? item
+      : item.matches(`.${names.disabled}`)
+        ? item.querySelector(`[${names.pulse}="true"]`)
+        : null;
+    if (glowing) stop(glowing);
+  };
+
+  window.HovercraftPulse = Object.freeze({
+    start: (config) => {
+      if (names) return;
+      names = config;
+      scan(document.documentElement);
+      new MutationObserver((records) => {
+        for (const record of records) {
+          if (record.type === 'attributes') dress(record.target);
+          for (const node of record.addedNodes) scan(node);
+        }
+      }).observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: [names.pulse, names.id, names.template, names.record],
+      });
+      document.addEventListener(names.events.hint, (event) => {
+        if (event.detail?.state === 'shown') opened(event);
+      });
+      document.addEventListener(names.events.tip, (event) => {
+        if (event.detail?.state === 'pinned') opened(event);
+      });
+    },
+  });
+  const meta = document.querySelector('meta[name="hovercraft-pulse-config"]');
+  if (meta) window.HovercraftPulse.start(decode(meta.content));
+})();
