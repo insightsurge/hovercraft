@@ -54,7 +54,9 @@ of their own, also inside a filled heading; a heading that sets its own \code{co
 template. \code{text} here is the block, not the \code{text} role of \code{light} and \code{dark}.}
 
 \item{e1, e2}{Two themes made by \code{tip_theme()}. In \code{e1 + e2}, \code{e2} wins value by value: each role, each property of
-the base and of each block. A block in both keeps what \code{e1} sets and \code{e2} leaves out. \code{e2}'s \code{mode} wins when its
+the base and of each block. A block in both keeps what \code{e1} sets and \code{e2} leaves out. A colour that \code{e2}
+gives as one
+value is its light and its dark one, so \code{e1}'s dark value is not kept. \code{e2}'s \code{mode} wins when its
 call gave one.}
 }
 \value{
@@ -103,8 +105,13 @@ give one) is measured, and a ratio below 4.5:1, the usual level for text, gives 
 \code{hovercraft_contrast}; the colours are kept. \code{tip_base(fill = , colour = )} are measured as \code{bg} and \code{text} are.
 With the helpers, the \code{muted}, \code{link} and \code{accent} colours are measured on the tip's fill, and a block that sets its
 words or its fill is measured too: its words on the fill behind them (its own fill, the heading's fill behind the
-title, else the tip's). Words a block leaves out are \code{accent} for \code{more} and \code{buttons}, the heading's words for the
-title, and else the tip's words.
+kicker, title and meta, else the tip's). Words a block leaves out are \code{muted} for \code{kicker}, \code{meta}, \code{label} and
+\code{foot}, \code{accent} for \code{more} and \code{buttons}, the heading's words for the title, and else the tip's words. In a filled
+heading, the kicker and meta take the heading's words before \code{muted}; their \code{muted} words are measured there even
+when the theme does not name them.
+
+In \code{\link[=tip_style]{tip_style()}} with a preset, the words a preset colours itself (its kicker or labels, say) are measured too where
+the theme changes the fill behind them.
 
 A role you leave out is taken to be what Bootstrap's default theme gives, a shade of the page: Bootstrap's tertiary
 background with the page's text colour (a \verb{#f8f8f8} fill with \verb{#1d1f21} words in light mode, \verb{#292d34} with

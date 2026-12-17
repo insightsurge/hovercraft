@@ -169,7 +169,7 @@ describe("pins in a Shiny app", {
     page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({ block: 'center', behavior: 'instant' })", id))
     page$settle()
   }
-  strip <- ".hovercraft-pin-strip-button"
+  strip <- ".hc-tip-handle"
   pinned_box <- sprintf(".%s-pin:not([hidden])", css)
   hint_box <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   # Real mouse on the centre of an element, then a press and release: what a reader does.
@@ -177,7 +177,7 @@ describe("pins in a Shiny app", {
     box <- page$rect(selector)
     page$mouse((box$left + box$right) / 2, (box$top + box$bottom) / 2, click)
   }
-  # The first line of the hint's words, as a rectangle, and the second line's top (or NA): where the strip must not be.
+  # The first line of the hint's words, as a rectangle, and the second line's top (or NA): where the button must not be.
   lines <- function() {
     jsonlite::fromJSON(page$evaluate(sprintf(
       "(() => { const hint = document.querySelector('%s'); const rows = new Map(); const walk = document.createTreeWalker(hint, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) { const range = document.createRange(); range.selectNodeContents(n); for (const r of range.getClientRects()) { const key = Math.round(r.top); const row = rows.get(key) ?? { left: Infinity, right: 0 }; row.left = Math.min(row.left, r.left); row.right = Math.max(row.right, r.right); rows.set(key, row); } } const tops = [...rows.keys()].sort((a, b) => a - b); return JSON.stringify({ first_left: rows.get(tops[0]).left, first_right: rows.get(tops[0]).right, second_top: tops[1] ?? null, second_right: tops[1] === undefined ? null : rows.get(tops[1]).right, count: tops.length }); })()",
@@ -205,10 +205,14 @@ describe("pins in a Shiny app", {
   it("draws a button in the corner of the hint of an item that can pin, and none on a hint with no pin", {
     reset()
     page$hover("#row_c")
-    expect_true(page$evaluate("document.querySelector('.hovercraft-pin-strip') === null"))
+    expect_true(page$evaluate(
+      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') === null"
+    ))
     reset()
     expect_identical(page$hover("#row_a"), "Row A says something short.")
-    expect_true(page$wait_until("document.querySelector('.hovercraft-pin-strip') !== null"))
+    expect_true(page$wait_until(
+      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') !== null"
+    ))
     hint <- page$rect(hint_box)
     button <- page$rect(strip)
     expect_gte(button$left, hint$left)
@@ -222,22 +226,29 @@ describe("pins in a Shiny app", {
     expect_equal(lines()$count, 1)
   })
 
-  it("closes the strip at once when moving from a pinnable item to a plain-tip item inside it", {
+  it("drops the button at once when moving from a pinnable item to a plain-tip item inside it", {
     reset()
     view("row_g")
     expect_identical(page$hover("#row_g"), "Row G is pinnable.")
-    expect_true(page$wait_until("document.querySelector('.hovercraft-pin-strip') !== null"))
+    expect_true(page$wait_until(
+      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') !== null"
+    ))
     mouse_at("#cell_g")
     expect_true(page$wait_until(
       sprintf("document.querySelector('%s')?.textContent?.includes('Cell G is a plain tip.')", hint_box)
     ))
-    expect_true(page$wait_until("document.querySelector('.hovercraft-pin-strip') === null", seconds = 0.2))
+    expect_true(page$wait_until(
+      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') === null",
+      seconds = 0.2
+    ))
   })
 
   it("keeps the button beside the first line of a tip of several lines, and the words clear of it", {
     reset()
     page$hover("#row_d")
-    expect_true(page$wait_until("document.querySelector('.hovercraft-pin-strip') !== null"))
+    expect_true(page$wait_until(
+      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') !== null"
+    ))
     expect_gt(lines()$count, 1)
     button <- page$rect(strip)
     expect_lt(lines()$first_right, button$left)
@@ -260,7 +271,9 @@ describe("pins in a Shiny app", {
     mouse_at(strip)
     page$hold(1) # the hint must still be open after the engine's close delay: no signal for that
     expect_true(page$evaluate(sprintf("document.querySelector('%s') !== null", hint_box)))
-    expect_true(page$evaluate("document.querySelector('.hovercraft-pin-strip') !== null"))
+    expect_true(page$evaluate(
+      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') !== null"
+    ))
   })
 
   it("pins when the button is pressed, without a click on the item, and tells the server who and how", {
@@ -275,8 +288,10 @@ describe("pins in a Shiny app", {
       "seen_a",
       "\"pin\":\\{\"state\":\"pinned\",\"text\":\"Row A says something short.\",\"by\":\"reader\",\"via\":\"click\""
     ))
-    # The pinned tip keeps the engine's own close button; the strip belongs to the hint.
-    expect_true(page$evaluate("document.querySelector('.hovercraft-pin-strip') === null"))
+    # The pinned tip keeps the engine's own close button; the pin button belongs to the hint.
+    expect_true(page$evaluate(
+      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') === null"
+    ))
     expect_true(page$evaluate(sprintf("document.querySelector('%s .%s-close') !== null", pinned_box, css)))
     page$press("Escape", wait = 0)
     expect_true(page$wait_text("seen_a", "\"state\":\"closed\""))
@@ -350,66 +365,6 @@ describe("pins in a Shiny app", {
     close_pin()
   })
 
-  # Follows the strip against the hint on every animation frame from now on: where its corner is against the hint's, the two
-  # opacities, and where the hint's own corner is.
-  follow <- function() {
-    page$evaluate(
-      "window.follow = []; (function loop() { const s = document.querySelector('.hovercraft-pin-strip'); const h = document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden])'); if (s && h) { const a = s.getBoundingClientRect(), b = h.getBoundingClientRect(); window.follow.push([a.right - b.right, a.top - b.top, parseFloat(getComputedStyle(s).opacity), parseFloat(getComputedStyle(h).opacity), b.right, b.top]); } if (window.follow.length < 400) requestAnimationFrame(loop); })(); 0"
-    )
-  }
-  followed <- function() jsonlite::fromJSON(page$evaluate("JSON.stringify(window.follow)"))
-
-  it("puts the button in the hint's corner, as visible as the hint, once the hint has slid in", {
-    reset()
-    view("row_f")
-    page$hover("#row_f")
-    expect_true(page$wait_pin_button())
-    page$settle()
-    # `hover()` waits for the slide to end, so this is where the button rests. The hint is still open.
-    expect_true(page$evaluate(sprintf("document.querySelector('%s') !== null", hint_box)))
-    hint <- page$rect(hint_box)
-    button <- page$rect(strip)
-    expect_gte(button$left, hint$left)
-    expect_lte(button$right, hint$right)
-    expect_gte(button$top, hint$top)
-    expect_lte(button$bottom, hint$bottom)
-    expect_lt(hint$right - button$right, 8)
-    expect_lt(button$top - hint$top, 8)
-    opacity <- function(selector) {
-      page$evaluate(sprintf("parseFloat(getComputedStyle(document.querySelector('%s')).opacity)", selector))
-    }
-    expect_equal(opacity(hint_box), 1, tolerance = 0.02)
-    expect_equal(opacity(".hovercraft-pin-strip"), 1, tolerance = 0.02)
-  })
-
-  it("draws the hint and the button without animation when the reader asks for reduced motion", {
-    reset()
-    page$emulate("prefers-reduced-motion", "reduce")
-    follow()
-    view("row_f")
-    page$hover("#row_f")
-    expect_true(page$wait_pin_button())
-    expect_true(page$wait_until("window.follow.length >= 30"))
-    got <- followed()
-    expect_gt(nrow(got), 5)
-    expect_gte(min(got[, 4]), 0.99)
-    expect_gte(min(got[, 3]), 0.99)
-    expect_lt(diff(range(got[, 1])), 1.5)
-    page$emulate("prefers-reduced-motion", "no-preference")
-  })
-
-  it("writes nothing to the button while the hint stands still", {
-    reset()
-    page$hover("#row_a")
-    expect_true(page$wait_pin_button())
-    page$settle()
-    page$evaluate(
-      "window.writes = 0; new MutationObserver((records) => { window.writes += records.length; }).observe(document.querySelector('.hovercraft-pin-strip'), { attributes: true }); 0"
-    )
-    page$hold(0.8) # watch for writes while the hint stands still: nothing happening has no signal
-    expect_equal(page$evaluate("window.writes"), 0)
-  })
-
   it("closes the hint, as a reader's leave, when the pointer goes from the button to the page", {
     reset()
     page$hover("#row_a")
@@ -419,13 +374,15 @@ describe("pins in a Shiny app", {
     expect_true(page$evaluate(sprintf("document.querySelector('%s') !== null", hint_box)))
     page$mouse(690, 520, FALSE)
     expect_true(page$wait_text("seen_a", "\"hint\":\"hidden\",\"hint_by\":\"reader\",\"hint_reason\":\"leave\""))
-    expect_true(page$wait_until("document.querySelector('.hovercraft-pin-strip') === null"))
+    expect_true(page$wait_until(
+      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') === null"
+    ))
   })
 
   it("keeps a hint that the server asked to show open when the pointer passes over the button", {
     reset()
-    view("show_a")
-    page$click_id("show_a")
+    # Not scrolled to the button: the hint of a row that is out of view is not drawn, and so has no button to pass over.
+    page$evaluate("document.getElementById('show_a').click(); 0")
     expect_true(page$wait_pin_button())
     mouse_at(strip)
     page$hold(0.3) # the pointer rests on the button for a moment, as a reader's does
@@ -473,7 +430,7 @@ describe("pins in a Shiny app", {
     expect_true(page$wait_pin_button())
     button <- page$rect(strip)
     top <- page$evaluate(sprintf(
-      "(() => { const e = document.elementFromPoint(%s, %s); return !!e?.closest('.hovercraft-pin-strip-button'); })()",
+      "(() => { const e = document.elementFromPoint(%s, %s); return !!e?.closest('.hc-tip-handle'); })()",
       (button$left + button$right) / 2,
       (button$top + button$bottom) / 2
     ))
@@ -525,7 +482,9 @@ describe("pins in a Shiny app", {
     expect_true(page$wait_pin_button())
     mouse_at(strip, click = TRUE)
     expect_true(page$wait_pinned())
-    expect_true(page$wait_until("document.querySelector('.hovercraft-pin-strip') === null"))
+    expect_true(page$wait_until(
+      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') === null"
+    ))
     page$hover("#stack_b")
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint_box)))
     expect_true(page$wait_pin_button())

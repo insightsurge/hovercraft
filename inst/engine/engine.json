@@ -1,6 +1,6 @@
 {
   "engine": "0.62.0",
-  "commit": "18a61519188a37767d63e87e12d7a82639caab30",
+  "commit": "ac33234ce686fd1f41c509ff28b8622e9f3c5844",
   "branch": "tip-run-0.2.0",
   "files": [
     "placeholders.json",
@@ -16,8 +16,8 @@
   "sha256": {
     "placeholders.json": "9fcdbb659edddf8664b0d8500814041b7cdd132235de71a085ab905a06f5dd05",
     "tip.json": "3f2b800673f506395133dc3a16089de620335b452a8c22d09b4adc002b759aaf",
-    "www/tip.css": "06d6c536e5e38af482e365563991699f2140ac4ccd09c9f12dbf1e93ac5bb09d",
-    "www/tip.js": "2255eca4a8be3fc4f1c7a443e7d6cb888c96a18cecb04b0b401bf5a01493bff0",
+    "www/tip.css": "07475111fb30204419401348c609003ddb5570f9baf496b42a826b3a71226449",
+    "www/tip.js": "8c0253e5ab86701aeeaec7de15016098de463dceaf9ed562992738540ff36add",
     "presets/dense.json": "40b5370c5679d417238aac4d24841b41c69c9f44079715c2b5904a0166c048d5",
     "presets/editorial.json": "96f368a0d0f06133162c05bc37c95139e672cca06614848735892e1200f7ddfd",
     "presets/lively.json": "8f688789b6be91bc2fd92bc00f7397b51071b6e312863e8dd5e43bd7aafd109f",

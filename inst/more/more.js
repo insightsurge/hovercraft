@@ -1,7 +1,8 @@
 // hovercraft's own layer for the long form of a tip, on top of the hovercraft tip engine; it never changes the engine. A tip made
 // with `tip_more()` (the default, `on = "button"`) holds its long form in attributes of its own; this file draws a
 // "More" / "Less" control over the bottom of the tip (a button in the end corner, or with `as = "link"` a text link at
-// the start), and gives the keyboard the M key. Opening the long form
+// the start), and gives the keyboard the M key. With `where = "top"` the control is an icon button that the engine draws
+// in the tip's corner (`slotButtons()`), and nothing is drawn over the tip. Opening the long form
 // copies it onto the attributes the engine watches (`-more`, `-more-template`, `-more-on`), and the engine draws the open
 // tip again in place: it keeps the tip open, on its side and at its edge (engine 0.58.0), and sends no event for a hint.
 // A pinned tip drawn again sends `updated`. Like inst/pin/pin.js the button is a separate element that carries the part
@@ -14,6 +15,7 @@
   const decode = (content) =>
     JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0))));
   const STRIP = 'hovercraft-more-strip';
+  const SLOT = 'hovercraft-more-slot';
   // How long a button stays after its hint was told to close, so it fades with the hint and never outlives it.
   const LINGER = 600;
   // What is open now: one button for the hint, and one for each pinned tip (the page can keep several pins), so a hint
@@ -73,6 +75,8 @@
   // a text link at its start. Both are a real <button>, so a keyboard and a screen reader meet the same control.
   const looksLikeLink = (item) => item.getAttribute(A().as) === 'link';
   const sitsAtStart = (item) => (item.getAttribute(A().where) ?? (looksLikeLink(item) ? 'start' : 'end')) === 'start';
+  // `where = "top"`: the control is in the tip's corner, so no strip of ours is drawn.
+  const atTop = (item) => item.getAttribute(A().where) === 'top' && !isClick(item);
 
   // The words of the two buttons: the item's own (`tip_more(label =)` in R) over the page's and the tag's `labels =` (the
   // nearest scope winning) over the built-in ones.
@@ -85,12 +89,12 @@
     }
   };
 
-  // The blocks of a box that are not its chrome (head, close, cue, reason line), by what they say, so what the long form
-  // adds can be told from what the short form had.
+  // The blocks of a box that are not its chrome (corner buttons, cue, reason line), by what they say, so what the long
+  // form adds can be told from what the short form had. A pinned tip's blocks sit in its scrolling part.
   const signature = (node) => `${node.tagName}|${node.className}|${node.textContent}`;
-  const isChrome = (node) =>
-    node.matches(`.${names.css}-head, .${names.css}-close, .${names.css}-cue, .${names.css}-reason`);
-  const blocksOf = (box) => [...box.children].filter((c) => !isChrome(c));
+  const isChrome = (node) => node.matches(`.${names.css}-buttons, .${names.css}-cue, .${names.css}-reason`);
+  const partOf = (box) => box.querySelector(`:scope > .${names.css}-scroll`) ?? box;
+  const blocksOf = (box) => [...partOf(box).children].filter((c) => !isChrome(c));
   const fresh = (box, before) => {
     const left = [...before];
     return blocksOf(box).filter((child) => {
@@ -191,7 +195,11 @@
     const { strip, box } = o;
     const view = box.ownerDocument.defaultView;
     const style = view.getComputedStyle(box);
-    const faded = box.hidden || !box.isConnected || (o.closing && Number.parseFloat(style.opacity) < 0.02);
+    // A tip that is leaving is hidden already while its exit plays: the button goes with it, not before.
+    const faded =
+      (box.hidden && !box.hasAttribute('data-leaving')) ||
+      !box.isConnected ||
+      (o.closing && Number.parseFloat(style.opacity) < 0.02);
     // A table row that the widget gave to another row (its tip id changed) is not the tip this button was made for: the
     // long form it had goes with the old row, and the new one starts short.
     if (faded) return close(o);
@@ -205,6 +213,11 @@
     if (o.tipId !== o.item.getAttribute(A().id)) {
       setState(o.item, false);
       return close(o, true);
+    }
+    // A hidden strip (`where = "top"`, `on = "click"`) has nothing to draw.
+    if (strip.hidden) {
+      o.frame = view.requestAnimationFrame(() => place(o));
+      return;
     }
     // A button in a panel under a table row is in the flow, after the box: it has nowhere to be placed, but it has the
     // box's colours, which the page's own would not give it on a themed or dark panel.
@@ -295,6 +308,26 @@
     if (window.HovercraftPin?.pin(item, via) && pins.has(item)) announce(pins.get(item), true, before);
   }
 
+  // The corner button of `where = "top"`: the engine asks for it each time it draws a hint or a pinned tip, both alike.
+  function topButton(item, at) {
+    if (!isHeld(item) || !atTop(item)) return null;
+    const button = item.ownerDocument.createElement('button');
+    button.type = 'button';
+    button.className = SLOT;
+    // The engine's `more` icon, or the one `icons =` gives for this item.
+    button.append(at.icon('more'));
+    const long = expandedNow(item);
+    const text = words(item);
+    button.setAttribute('aria-label', long ? text.less : text.more);
+    button.setAttribute('aria-expanded', String(long));
+    button.addEventListener('mousedown', (e) => e.preventDefault());
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      activate(item, e.detail === 0 ? 'key' : 'click');
+    });
+    return button;
+  }
+
   function start(item, box, kind) {
     if (!box || box.hidden) return;
     const doc = item.ownerDocument;
@@ -305,11 +338,12 @@
     const inPanel = box.dataset.side === 'in';
     const strip = doc.createElement('div');
     // With `on = "click"` there is no button: the strip stays, hidden, so the tip's life cycle is the same.
+    // With `where = "top"` the button is in the tip's corner, and this strip stays hidden in the same way.
     const click = isClick(item);
-    strip.hidden = click;
+    strip.hidden = click || atTop(item);
     strip.className = [
       STRIP,
-      inPanel && !click && `${STRIP}-in`,
+      inPanel && !strip.hidden && `${STRIP}-in`,
       kind === 'hint' && `${STRIP}-hint`,
       looksLikeLink(item) && `${STRIP}-link`,
       sitsAtStart(item) && `${STRIP}-start`,
@@ -340,7 +374,7 @@
       });
     }
     // A tip in the top layer (a modal) needs the button there as well, or the tip would cover it.
-    if (!inPanel && box.hasAttribute('popover') && typeof strip.showPopover === 'function')
+    if (!inPanel && !strip.hidden && box.hasAttribute('popover') && typeof strip.showPopover === 'function')
       strip.setAttribute('popover', 'manual');
     if (inPanel) box.after(strip);
     else box.parentNode.append(strip);
@@ -351,7 +385,7 @@
         strip.removeAttribute('popover');
       }
     }
-    if (!inPanel && !click) box.setAttribute(A().room, '');
+    if (!inPanel && !strip.hidden) box.setAttribute(A().room, '');
     const o = {
       strip,
       button,
@@ -415,7 +449,8 @@
       if (detail?.state === 'pinned') {
         close(slots.hint, true);
         start(item, pinBox(item.ownerDocument), 'pin');
-      } else if (detail?.state === 'closed') {
+      } else if (detail?.state === 'closed' && detail.reason !== 'redraw') {
+        // A redraw (the pin's slots changed) says closed and fills the same pin again.
         // The pinned tip is gone: the next one starts short.
         close(pins.get(item), true);
         if (!item.getAttribute(A().open)) setState(item, false);
@@ -478,34 +513,33 @@
     toggle(item);
   };
 
-  // In a pinned tip the button is the last tab stop: Tab from the tip's last button or link goes to it, and Shift+Tab from
-  // it goes back. The engine keeps Tab inside the pinned tip, so it is asked first.
-  // The controls the engine's own Tab order goes through: its buttons and links, that is, and not one that is not drawn (a
-  // control inside a hidden part, such as the Retry button of tip_output() while there is no error, has no layout box and
-  // no reader reaches it).
-  const stops = (box) =>
-    [...box.querySelectorAll('button, a[href]')].filter(
-      (n) => !n.hidden && !n.disabled && n.getClientRects().length > 0,
-    );
+  // In a pinned tip the button is the last tab stop: Tab past the tip's last stop goes to it, and Shift+Tab from it goes
+  // back. The engine orders the stops (buttons, links and form fields) and, past the last one, leaves the tip; so it moves
+  // first, and a reader it took out of the tip is brought to the button.
+  const STOPS =
+    'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable="false"])';
+  // The last stop a reader can reach, for the way back: a part that is not drawn, and the scrolling frame, are none.
+  const lastStop = (box) =>
+    [...box.querySelectorAll(STOPS)]
+      .filter((n) => !n.matches(`:disabled, .${names.css}-scroll`) && n.checkVisibility({ visibilityProperty: true }))
+      .at(-1);
   const onTab = (event) => {
     if (event.key !== 'Tab' || event.defaultPrevented || event.isComposing) return;
-    const active = event.target?.ownerDocument?.activeElement;
+    const doc = event.target?.ownerDocument;
+    const active = doc?.activeElement;
     const o = [...pins.values()].find((q) => q.box.contains(active) || active === q.button);
     // A tip opened by a click has no button to go to.
     if (!o || o.strip.hidden) return;
     if (!event.shiftKey && o.box.contains(active)) {
-      const list = stops(o.box);
-      if (list.length && list[list.length - 1] === active) {
-        event.preventDefault();
-        event.stopPropagation();
-        o.button.focus();
-      }
+      setTimeout(() => {
+        if (current(o) && doc.activeElement !== active && !o.box.contains(doc.activeElement)) o.button.focus();
+      }, 0);
     } else if (event.shiftKey && active === o.button) {
-      const list = stops(o.box);
-      if (list.length) {
+      const last = lastStop(o.box);
+      if (last) {
         event.preventDefault();
         event.stopPropagation();
-        list[list.length - 1].focus();
+        last.focus();
       }
     }
   };
@@ -514,6 +548,7 @@
     start: (config) => {
       if (names) return;
       names = config;
+      window[names.global]?.slotButtons?.('more', topButton);
       document.addEventListener(names.events.hint, onHint);
       document.addEventListener(names.events.tip, onTip);
       document.addEventListener('pointerover', ready, true);

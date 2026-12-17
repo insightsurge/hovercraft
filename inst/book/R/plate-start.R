@@ -27,9 +27,22 @@ start_hero_code <- function() {
     ),
     foot = code_call("tip_text", code_str("Pin it, then Copy: that line is a first tip of your own."))
   )
-  more <- paste(
-    "Each part of this tip is a section of the book: the template, badge and fields (2.1), the pin and Copy",
-    "(3.1), this long form (3.3), the editorial look and the slide (4.1), the book's colours (4.3), the icon (4.5)."
+  # The sections' numbers, read from the contents, so they follow the order.
+  at <- function(id) book_sections$n[[match(id, book_sections$id)]]
+  more <- paste0(
+    "Each part of this tip is a section of the book: the template, badge and fields (",
+    at("templates"),
+    "), the pin and Copy (",
+    at("pins"),
+    "), this long form (",
+    at("more"),
+    "), the editorial look and the slide (",
+    at("looks"),
+    "), the book's colours (",
+    at("colours"),
+    "), the icon (",
+    at("markers"),
+    ")."
   )
   theme <- code_call(
     "tip_theme",

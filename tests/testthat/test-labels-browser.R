@@ -2,7 +2,7 @@ skip_if_no_browser()
 
 # labels = on use_hovercraft() and tip_on(): the words the tip shows itself change on the page, on one tip and on
 # what is inside a tagged scope, and the nearest words win, key by key. The words of the engine ("Close", "More when
-# pinned") and of hovercraft's own scripts ("Pin this tip", "More", "Less") are one set of keys.
+# pinned") and of hovercraft's own script ("More", "Less") are one set of keys.
 describe("labels = changes the words a tip shows itself", {
   app <- start_app(function() {
     row <- function(id, label) {
@@ -108,10 +108,12 @@ describe("labels = changes the words a tip shows itself", {
     page$evaluate("document.activeElement?.blur()")
     page$evaluate(sprintf("document.getElementById('%s').focus(); 0", id))
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint_box)))
-    expect_true(page$wait_until("document.querySelector('.hovercraft-pin-strip-pin') !== null"))
+    expect_true(page$wait_until(
+      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') !== null"
+    ))
     page$settle()
     hint <- jsonlite::fromJSON(page$evaluate(sprintf(
-      "JSON.stringify({ pin: document.querySelector('.hovercraft-pin-strip-pin').getAttribute('aria-label'), cue: document.querySelector('%s .%s-cue')?.textContent ?? '' })",
+      "JSON.stringify({ pin: document.querySelector('.hc-tip-handle').getAttribute('aria-label'), cue: document.querySelector('%s .%s-cue')?.textContent ?? '' })",
       hint_box,
       css
     )))

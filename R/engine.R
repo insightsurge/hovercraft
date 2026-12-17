@@ -179,10 +179,10 @@ tip_reset <- function() {
 #'   a folder of the installed package, so a cached document or a shared cache can use them in another R process.
 #'
 #'   What such a page still needs, because it is not hovercraft's markup:
-#'   * a policy that has `default-src` or `img-src` must also allow `data:` images, or three small icons are not
-#'     drawn: the lock before a reason (`when_disabled`), the pin button (`pin`) and the built-in icon of
-#'     `marker = "icon"`. The words of the first two still show; the marker has no words, so an icon marker is then
-#'     invisible (an icon of your own, given as a tag, is not affected);
+#'   * a policy that has `default-src` or `img-src` must also allow `data:` images, or two small icons are not
+#'     drawn: the lock before a reason (`when_disabled`) and the built-in icon of `marker = "icon"`. The words of the
+#'     first still show; the marker has no words, so an icon marker is then invisible (an icon of your own, given as a
+#'     tag, is not affected);
 #'   * a `style` attribute written in markup, such as the width that [shiny::actionButton()] and [shiny::plotOutput()]
 #'     write, is blocked by `style-src 'self'` whoever writes it. `style-src-attr 'unsafe-inline'` allows them, and
 #'     nothing else, or the page can use classes and a style sheet instead.
@@ -197,6 +197,7 @@ tip_reset <- function() {
 #' use_hovercraft(
 #'   labels = c(copy = "Copy code", close = "Dismiss", more_pinned = "Open to read more")
 #' )
+#' use_hovercraft(style = tip_style(icons = list(pin = htmltools::tags$span("*"))))
 #' @export
 use_hovercraft <- function(style = NULL, max_pins = 1, keys = TRUE, labels = NULL) {
   # What was written: a value left out sends nothing, one that is written (even the default) is seen by the page.
@@ -210,7 +211,7 @@ use_hovercraft <- function(style = NULL, max_pins = 1, keys = TRUE, labels = NUL
   c(
     list(tip_engine_dependency()),
     tip_style_option_dependencies(),
-    if (!is.null(page)) list(page),
+    page,
     if (pins_given) list(tip_max_pins_dependency(max_pins)),
     if (keys_given) list(tip_keys_dependency(off)),
     if (!is.null(labels)) list(tip_labels_dependency(labels)),

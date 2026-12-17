@@ -125,7 +125,7 @@ describe("the vendored engine, after a copy", {
     # `inst/pin/pin.js` and `inst/more/more.js` read the open attribute: "hint" while a hint shows, "pin" while pinned.
     expect_identical(unlist(tip_rules()$open$values), c("hint", "pin"))
     # The part classes of a tip box that the scripts' CSS and the page scripts reach by name (the engine's own class prefix).
-    for (part in c("head", "close", "cue", "more", "group")) {
+    for (part in c("buttons", "scroll", "cue", "more", "group")) {
       class <- paste0(".", names$css, "-", part)
       expect_true(grepl(class, css, fixed = TRUE), info = class)
     }

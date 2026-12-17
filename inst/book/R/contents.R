@@ -113,7 +113,7 @@ book_contents <- list(
     book_section(
       "words",
       "The tip's built-in words (Copy, Close, More)",
-      covers = list(use_hovercraft = "labels", tip_on = "labels")
+      covers = list(use_hovercraft = "labels", tip_on = "labels", tip_style = "icons")
     )
   ),
   book_part(
@@ -127,6 +127,14 @@ book_contents <- list(
         use_hovercraft = "style",
         tip_style = c("preset", "motion"),
         tip_on = "style"
+      )
+    ),
+    book_section(
+      "presets",
+      "The five presets, as a hint and pinned",
+      covers = list(
+        tip_on = c("style", "template", "record", "pin", "placement"),
+        tip_style = c("preset", "max_width", "pin_width")
       )
     ),
     book_section(

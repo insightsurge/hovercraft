@@ -692,3 +692,29 @@ describe("the More button on a page whose only long form comes from renderUI()",
     expect_identical(page$problems(), character())
   })
 })
+
+describe("the More button as its tip closes", {
+  path <- page_file(
+    use_hovercraft(style = tip_style(motion = "slide")),
+    place(tip_on(htmltools::tags$button(id = "go", "Run"), "Short", more = "Long words."), "left: 40px; top: 40px;")
+  )
+  page <- local_page(path, environment())
+
+  it("leaves with the tip's exit, not before it", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    page$hover("#go")
+    expect_true(page$wait_until("!!document.querySelector('.hovercraft-more-strip-button')"))
+    page$evaluate(sprintf(
+      paste0(
+        "window.__gone = null; const box = document.querySelector('.%s:not([hidden])');",
+        " new MutationObserver(() => { const b = document.querySelector('.hovercraft-more-strip-button');",
+        " if (window.__gone === null && (!b || !b.checkVisibility())) window.__gone = box.hasAttribute('data-leaving'); })",
+        ".observe(document.body, { subtree: true, childList: true, attributes: true }); 0"
+      ),
+      tip_names()$css
+    ))
+    page$press("Escape", wait = 0)
+    expect_true(page$wait_until("window.__gone !== null"))
+    expect_false(as.logical(page$evaluate("window.__gone")))
+  })
+})

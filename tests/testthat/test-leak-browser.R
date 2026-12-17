@@ -75,7 +75,7 @@ leak_shim <- "
       mutation_observers: alive('MutationObserver'),
       resize_observers: alive('ResizeObserver'),
       listeners: listeners.filter((e) => !e.once && !e.signal?.aborted && inPage(e.target)).length,
-      strips: document.querySelectorAll('.hovercraft-pin-strip, .hovercraft-more-strip').length,
+      strips: document.querySelectorAll('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle, .hovercraft-more-strip').length,
       parked: document.querySelectorAll('body > .hc-output-park > *').length,
       duplicate_ids: duplicates(),
       panels: window.HovercraftTable?.stats().panels ?? 0,

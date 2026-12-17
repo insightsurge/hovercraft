@@ -195,3 +195,15 @@ describe("a tip that holds an output and cannot pin", {
     expect_no_warning(tip_on(item(), template = once))
   })
 })
+
+describe("tip_more(where = \"top\")", {
+  it("is a place of its own, which the tag carries", {
+    tag <- tip_on(htmltools::tags$button("Run"), "Runs.", more = tip_more("Long.", where = "top"))
+    expect_true(grepl("data-hovercraft-more-where=\"top\"", as.character(tag), fixed = TRUE))
+  })
+
+  it("holds no link", {
+    expect_error(tip_more("Long.", as = "link", where = "top"), class = "hovercraft_error_argument")
+    expect_snapshot(error = TRUE, tip_more("Long.", as = "link", where = "top"))
+  })
+})

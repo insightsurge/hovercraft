@@ -198,7 +198,7 @@ describe("a pinned tip whose short form holds a tip_output()", {
   it("stays where the hint was when pinned by the pin button", {
     before <- open_hint()
     expect_true(page$wait_pin_button())
-    page$click_now(".hovercraft-pin-strip-pin", until = sprintf("document.querySelector('%s') !== null", pin))
+    page$click_now(".hc-tip-handle", until = sprintf("document.querySelector('%s') !== null", pin))
     expect_in_place(before, "button")
   })
 

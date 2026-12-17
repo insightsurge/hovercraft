@@ -78,8 +78,9 @@ that part: `tip_base()` for the whole tip and the colours its parts share, `tip_
 |---|---|---|
 | `base` | the whole tip, and the colours its blocks share | `tip_base()` |
 | `heading` | the title lines (a band, with `bleed = TRUE`) | `tip_rect()` |
-| `kicker`, `meta` | the line above the title and the line under it | `tip_font()` |
+| `kicker` | the small line above the title | `tip_font()` |
 | `title` | the title line | `tip_font()` |
+| `meta` | the small line under the title | `tip_font()` |
 | `text` | the words of the body | `tip_font()` |
 | `badge` | a status badge | `tip_rect()` |
 | `label`, `value` | a field's name and its value | `tip_font()` |
@@ -186,7 +187,7 @@ use_hovercraft(style = "sober")[[2]]$name
 ```
 
 `style` takes a preset name, `"none"` (clears a preset set further out), a `tip_style()`, or one part of a style, such as a
-`tip_theme()`. `tip_style()` bundles a preset, a theme, a class for the tip box, and its motion and size: `tip_style("sober", theme = brand)` is
+`tip_theme()`. `tip_style()` bundles a preset, a theme, a class for the tip box, its buttons' icons, and its motion and size: `tip_style("sober", theme = brand)` is
 sober with the values of `brand` changed. A string that holds `:` or `;` is not a style: `style` takes no CSS, and a list
 goes to `tip_theme()` or `tip_style(theme = list(...))`.
 
@@ -218,7 +219,8 @@ tip_style("sober", class = c("wide", "audit-tip"))
 
 ## Motion and size
 
-`motion` is how a tip enters (`"fade"`, `"slide"` or `"none"`), `gap` the space between a tag and its tip, `max_width` the
+`motion` is how a tip enters (`"fade"`, `"slide"` or `"none"`). With nothing set a tip fades in and out, unless its
+preset enters another way, and `motion = "none"` turns the fade off. `gap` is the space between a tag and its tip, `max_width` the
 widest a hint grows and `pin_width` the widest a pinned tip grows, in pixels. They are set on the page or on one tag, and
 the nearest value wins, value by value: a tag that sets only `gap` keeps the page's `motion`. A reader's reduced-motion
 setting always wins over a fade or a slide.
@@ -312,8 +314,10 @@ its code background included, and the theme is measured against that.
 
 With the helpers, `tip_base(fill = , colour = )` are measured as `bg` and `text` are. The shared colours `muted`, `link` and
 `accent` are measured on the tip's fill. A block that sets its words or its fill is measured on the fill behind it: its own
-fill, the heading's fill for the title, else the tip's. Words a block leaves out are the base's `accent` for `more` and
-`buttons`, the heading's words for the title, and else the tip's words.
+fill, the heading's fill for the kicker, title and meta, else the tip's. Words a block leaves out are the base's `muted`
+for `kicker`, `meta`, `label` and `foot`, `accent` for `more` and `buttons`, the heading's words for the title, and else
+the tip's words. In a filled heading, the kicker and meta take the heading's words before `muted`; their `muted` words are
+measured there even when the theme does not name them.
 
 ```{r}
 tip_theme(light = list(bg = "#ffffff", text = "#dddddd")) |>

@@ -201,6 +201,11 @@ describe("a theme's foot and output blocks", {
     expect_identical(got$output$radius, "6px")
     expect_identical(got$output$pad, "8px")
     expect_identical(got$output$style, "italic")
+    # The words an output shows while it loads take the output's own, which read on its fill.
+    expect_identical(
+      page$evaluate("getComputedStyle(document.querySelector('.hc-tip .hc-output-loading')).color"),
+      "rgb(17, 17, 17)"
+    )
   })
 
   it("holds a block's size to 12 pixels at least", {
@@ -334,5 +339,30 @@ describe("a theme's blocks beside the text block, a status badge and More", {
 
   it("has no console error", {
     expect_identical(page$problems(), character())
+  })
+})
+
+describe("a status badge under a preset", {
+  path <- page_file(
+    use_hovercraft(style = "modern"),
+    place(
+      tip_on(
+        htmltools::tags$button(id = "go", "Run"),
+        template = tip_template(body = tip_badge("Failed", status = "danger")),
+        record = list(run = 1)
+      ),
+      "left: 40px; top: 40px;"
+    )
+  )
+  page <- local_page(path, environment())
+
+  it("takes the status's colours, not the preset's", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    page$hover("#go")
+    got <- jsonlite::fromJSON(page$evaluate(sprintf(
+      "(() => { const s = getComputedStyle(document.querySelector('.%1$s:not([hidden]) .%1$s-badge')); return JSON.stringify([s.color, s.backgroundColor]); })()",
+      tip_names()$css
+    )))
+    expect_identical(got, c("rgb(88, 21, 28)", "rgb(248, 215, 218)"))
   })
 })

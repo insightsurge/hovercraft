@@ -54,7 +54,7 @@ describe("the bench's input scenarios", {
     # next hover with no pin button, #102's CI). Tests cover the inputs hovercraft handles.
     since <- page$mark()
     expect_identical(page$hover("#inp-travel"), "Move onto me and my button")
-    pin <- page$centre(".hovercraft-pin-strip-pin")
+    pin <- page$centre(".hc-tip-handle")
     page$mouse(pin[[1]], pin[[2]])
     press_button(page, pin, "left")
     press_button(page, pin, "left", clicks = 2L)

@@ -30,9 +30,11 @@ tip_assumed <- list(
 # The page colour of each mode that a translucent fill is measured over: bslib's default `--bs-body-bg`.
 tip_page <- list(light = "#ffffff", dark = "#1d1f21")
 
-# What a preset draws for a role the theme leaves out, in the shape of `tip_assumed`, read from the preset's own file:
-# its `bg`, its `ink` (the role `text`) and its `code_bg` where it has one. A theme beats a preset role by role, so a
-# theme given with a preset is measured against these. NULL for no preset or "none".
+# What a preset draws where the theme leaves something out, read from the preset's own file: for light and dark, in the
+# shape of `tip_assumed`, its `bg`, its `ink` (the role `text`), its `code_bg`, `muted` and `accent`; its `blocks`, with
+# their words, fill and band in the shape of a theme's; and `chip`, whether it draws the corner buttons on a chip of the
+# tip's own fill. A theme beats a preset value by value, so a theme given with a preset is measured against these. NULL
+# for no preset or "none".
 tip_preset_assumed <- function(preset) {
   if (is.null(preset) || identical(preset, tip_preset_none())) {
     return(NULL)
@@ -40,9 +42,13 @@ tip_preset_assumed <- function(preset) {
   file <- tip_preset_file(preset)
   roles <- function(mode) {
     got <- file[[mode]]
-    unlist(list(bg = got$bg, text = got$ink, code_bg = got$code_bg))
+    unlist(list(bg = got$bg, text = got$ink, code_bg = got$code_bg, muted = got$muted, accent = got$accent))
   }
-  list(light = roles("light"), dark = roles("dark"))
+  blocks <- lapply(file$blocks, function(block) {
+    pair <- function(key) unlist(list(light = block$light[[key]], dark = block$dark[[key]]))
+    list(colour = pair("ink"), fill = pair("bg"), bleed = block$bleed)
+  })
+  list(light = roles("light"), dark = roles("dark"), blocks = blocks, chip = isTRUE(file$buttons_chip))
 }
 
 tip_theme_abort <- function(message, ..., call, .envir = parent.frame()) {
@@ -178,8 +184,13 @@ new_tip_theme <- function(
 #' `hovercraft_contrast`; the colours are kept. `tip_base(fill = , colour = )` are measured as `bg` and `text` are.
 #' With the helpers, the `muted`, `link` and `accent` colours are measured on the tip's fill, and a block that sets its
 #' words or its fill is measured too: its words on the fill behind them (its own fill, the heading's fill behind the
-#' title, else the tip's). Words a block leaves out are `accent` for `more` and `buttons`, the heading's words for the
-#' title, and else the tip's words.
+#' kicker, title and meta, else the tip's). Words a block leaves out are `muted` for `kicker`, `meta`, `label` and
+#' `foot`, `accent` for `more` and `buttons`, the heading's words for the title, and else the tip's words. In a filled
+#' heading, the kicker and meta take the heading's words before `muted`; their `muted` words are measured there even
+#' when the theme does not name them.
+#'
+#' In [tip_style()] with a preset, the words a preset colours itself (its kicker or labels, say) are measured too where
+#' the theme changes the fill behind them.
 #'
 #' A role you leave out is taken to be what Bootstrap's default theme gives, a shade of the page: Bootstrap's tertiary
 #' background with the page's text colour (a `#f8f8f8` fill with `#1d1f21` words in light mode, `#292d34` with
@@ -281,7 +292,9 @@ tip_theme <- function(
 }
 
 #' @param e1,e2 Two themes made by `tip_theme()`. In `e1 + e2`, `e2` wins value by value: each role, each property of
-#'   the base and of each block. A block in both keeps what `e1` sets and `e2` leaves out. `e2`'s `mode` wins when its
+#'   the base and of each block. A block in both keeps what `e1` sets and `e2` leaves out. A colour that `e2`
+#'   gives as one
+#'   value is its light and its dark one, so `e1`'s dark value is not kept. `e2`'s `mode` wins when its
 #'   call gave one.
 #' @rdname tip_theme
 #' @export
@@ -485,30 +498,69 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
     said <- "In %%s mode the {.field %s} colour {.code %s} on the tip's fill {.code %s} has contrast %%s:1."
     pairs[[length(pairs) + 1L]] <- pair(prop, ink, fill, sprintf(said, prop, ink %||% "", fill %||% ""))
   }
+  # A block as it is drawn: what the theme says, over what the preset draws for the same block.
+  shown <- function(name) {
+    x <- as.list(theme$blocks[[name]])
+    preset <- assumed$blocks[[name]]
+    if (is.null(said_words(x))) {
+      x$colour <- preset$colour
+    }
+    # A fill the theme gives for one mode only leaves the preset's in the other.
+    if (is.null(colour(x, "fill"))) {
+      x$fill <- preset$fill
+    }
+    x$bleed <- x$bleed %||% preset$bleed
+    x
+  }
+  shared <- function(prop) colour(theme$base, prop) %||% as.list(assumed[[mode]])[[prop]]
   # A heading that bleeds to the tip's edges is a band under the corner buttons, so buttons with no fill of their own
   # are measured on the band, as the hovercraft tip engine's preset check does: their words, the accent, or the tip's.
-  heading <- theme$blocks$heading
-  on_band <- isTRUE(heading$bleed) && !is.null(colour(heading, "fill"))
-  # A kicker and a meta line with no words of their own are still drawn in `muted` on a filled heading.
-  quiet_on_fill <- !is.null(colour(heading, "fill")) && is.null(said_words(heading)) && !is.null(theme$base$muted)
-  blocks <- union(names(theme$blocks), c(if (on_band) "buttons", if (quiet_on_fill) c("kicker", "meta")))
+  heading <- shown("heading")
+  # A preset's chip gives the buttons the tip's own fill, so they are not on the band.
+  on_band <- isTRUE(heading$bleed) && !is.null(colour(heading, "fill")) && !isTRUE(assumed$chip)
+  # A kicker or meta in a filled heading is drawn in its own words, else the heading's, else `muted`, so it is measured
+  # there whether or not the theme names it. One that takes the heading's words is measured as the heading is.
+  quiet <- if (!is.null(colour(heading, "fill"))) c("kicker", "meta")
+  # A block the preset colours itself is measured too where the theme changes the fill behind its words.
+  moved <- Filter(
+    function(name) {
+      preset <- assumed$blocks[[name]]
+      on <- tip_parts$blocks[[name]]$on
+      behind <- if (!is.null(on)) shown(on)
+      if (is.null(preset$colour) || !is.null(preset$fill)) {
+        FALSE
+      } else if (!is.null(colour(behind, "fill"))) {
+        !is.null(colour(theme$blocks[[on]], "fill"))
+      } else {
+        !is.null(roles$bg)
+      }
+    },
+    intersect(names(assumed$blocks), names(tip_parts$blocks))
+  )
+  blocks <- union(names(theme$blocks), c(quiet, moved, if (on_band) "buttons"))
   for (block in blocks) {
-    x <- theme$blocks[[block]]
+    set <- theme$blocks[[block]]
+    x <- shown(block)
     info <- tip_parts$blocks[[block]]
     banded <- on_band && identical(block, "buttons") && is.null(colour(x, "fill"))
     if (banded) {
       info$on <- "heading"
     }
-    inside <- if (!is.null(info$on)) theme$blocks[[info$on]]
+    inside <- if (!is.null(info$on)) shown(info$on)
     ink <- said_words(x)
     back <- colour(x, "fill")
     # A block that sets neither its words nor its fill is drawn in colours measured elsewhere: a shared colour on the
     # tip's fill, or the words of the block it sits in.
-    if (is.null(ink) && is.null(back) && !banded && !(quiet_on_fill && block %in% c("kicker", "meta"))) {
+    if (block %in% quiet) {
+      ink <- ink %||% if (is.null(said_words(heading))) shared(info$words)
+      if (is.null(ink)) {
+        next
+      }
+    } else if (!block %in% moved && is.null(said_words(set)) && is.null(colour(set, "fill")) && !banded) {
       next
     }
     if (banded) {
-      ink <- ink %||% colour(theme$base, info$words) %||% words
+      ink <- ink %||% shared(info$words) %||% words
     }
     where <- "its fill"
     if (is.null(back) && !is.null(inside)) {
@@ -518,7 +570,7 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
     # Inside a heading that sets its own words, the kicker and meta take those, not `muted`.
     ink <- ink %||% said_words(inside)
     if (!is.null(info$words)) {
-      ink <- ink %||% colour(theme$base, info$words)
+      ink <- ink %||% shared(info$words)
     }
     ink <- ink %||% words
     if (is.null(back)) {
@@ -557,8 +609,8 @@ tip_fill_over <- function(x, under) {
 tip_theme_css <- function(theme, scope = "body") {
   declare <- function(vars) paste(if (length(vars)) paste0("  ", names(vars), ": ", vars, ";"), collapse = "\n")
   block <- function(selector, body) if (nzchar(body)) paste0(selector, " {\n", body, "\n}\n") else ""
-  light <- tip_theme_vars(theme, "light")
-  dark <- tip_theme_vars(theme, "dark")
+  light <- tip_badge_own(tip_theme_vars(theme, "light"))
+  dark <- tip_badge_own(tip_theme_vars(theme, "dark"))
   differs <- dark[is.na(light[names(dark)]) | dark != light[names(dark)]]
   # The engine reads the page's mode from the root or the body, so the dark rule matches both.
   dark_scope <- paste0("[data-bs-theme=\"dark\"] ", scope)
@@ -581,6 +633,15 @@ tip_theme_css <- function(theme, scope = "body") {
       }
     )
   )
+}
+
+# `vars` with the badge block's colours once more under the names status.css reads, which no preset sets.
+tip_badge_own <- function(vars) {
+  prefix <- tip_names()$prefix
+  public <- paste0("--", prefix, "-tip-badge-", c("bg", "ink", "line"))
+  own <- vars[intersect(public, names(vars))]
+  names(own) <- sub("-tip-badge-", "-badge-own-", names(own), fixed = TRUE)
+  c(vars, own)
 }
 
 # A theme's variables in a mode, as a named character vector (variable to value): the roles, then the base and the
@@ -727,6 +788,7 @@ tip_as_theme <- function(x, call = rlang::caller_env()) {
 
 # CSS variables set as given, for both modes.
 tip_theme_tokens <- function(x, call) {
+  tip_check_named_part(x, "variables", call)
   bad <- names(x)[!grepl("^--[A-Za-z][A-Za-z0-9_-]*$", names(x))]
   if (length(bad)) {
     tip_theme_abort("{.val {bad}} {?is/are} not a CSS variable name.", call = call)

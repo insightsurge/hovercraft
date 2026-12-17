@@ -88,6 +88,13 @@ NULL
 tip_title <- function(text, kicker = NULL, meta = NULL) {
   tip_arg_string(kicker, "kicker", null_ok = TRUE)
   tip_arg_string(meta, "meta", null_ok = TRUE)
+  blank <- c(kicker = !is.null(kicker) && !nzchar(trimws(kicker)), meta = !is.null(meta) && !nzchar(trimws(meta)))
+  if (any(blank)) {
+    tip_abort(
+      c("{.arg {names(which(blank))[[1]]}} is blank.", i = "Give the words, or {.code NULL} for no line."),
+      class = "hovercraft_error_argument"
+    )
+  }
   if (tip_is_html(text)) {
     if (!is.null(kicker) || !is.null(meta)) {
       tip_abort(

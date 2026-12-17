@@ -123,3 +123,10 @@ describe("tip_title(kicker =, meta =)", {
     expect_identical(tip_title(bold)$type, "html")
   })
 })
+
+describe("a blank kicker or meta", {
+  it("is refused", {
+    expect_error(tip_title("a", kicker = "  "), "kicker", class = "hovercraft_error_argument")
+    expect_error(tip_title("a", meta = "\n"), "meta", class = "hovercraft_error_argument")
+  })
+})

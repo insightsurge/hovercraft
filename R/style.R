@@ -153,7 +153,8 @@ new_tip_style <- function(
   motion = NULL,
   gap = NULL,
   max_width = NULL,
-  pin_width = NULL
+  pin_width = NULL,
+  icons = NULL
 ) {
   structure(
     list(
@@ -163,7 +164,8 @@ new_tip_style <- function(
       motion = motion,
       gap = gap,
       max_width = max_width,
-      pin_width = pin_width
+      pin_width = pin_width,
+      icons = icons
     ),
     class = "hovercraft_style"
   )
@@ -175,14 +177,22 @@ tip_style_over <- function(near, far) {
   if (is.null(near) || is.null(far)) {
     return(near %||% far)
   }
+  # A theme on each side merges value by value, the nearer winning; each was checked for contrast when it was made.
+  theme <- near$theme %||% far$theme
+  if (!is.null(near$theme) && !is.null(far$theme)) {
+    theme <- withCallingHandlers(far$theme + near$theme, hovercraft_contrast = function(w) {
+      invokeRestart("muffleWarning")
+    })
+  }
   new_tip_style(
     near$preset %||% far$preset,
-    near$theme %||% far$theme,
+    theme,
     near$class %||% far$class,
     near$motion %||% far$motion,
     near$gap %||% far$gap,
     near$max_width %||% far$max_width,
-    near$pin_width %||% far$pin_width
+    near$pin_width %||% far$pin_width,
+    tip_icons_over(near$icons, far$icons)
   )
 }
 
@@ -190,8 +200,10 @@ tip_style_over <- function(near, far) {
 #'
 #' `r lifecycle::badge("experimental")`
 #' Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner, font and each part
-#' of a tip), a class on the tip box, and how it enters and how big it is. Give the result as `style =` to [tip_on()]
-#' for one tag, or to [use_hovercraft()] for the whole page.
+#' of a tip), the icons of its buttons, a class on the tip box, and how it enters and how big it is. Give the result as
+#' `style =` to [tip_on()] for one tag, to [tip_table()] or [tip_spec()], or to [use_hovercraft()] for the whole page.
+#' A preset is a look to edit: give it with the theme and icons you want changed, as in
+#' `tip_style("modern", theme = tip_theme(heading = tip_rect(fill = "#b91c1c")))`, and it keeps the rest.
 #' A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
 #' every page of an app can also be set once, with `options(hovercraft.style = )`; see [use_hovercraft()].
 #'
@@ -229,6 +241,16 @@ tip_style_over <- function(near, far) {
 #' There is no `delay` argument: the hovercraft tip engine reads the delay before a hint shows only from the file of a
 #' preset.
 #'
+#' @section Icons:
+#' `r lifecycle::badge("experimental")`
+#' `icons` changes the icons of a tip's own buttons: a named list of icon tags, such as `bsicons::bs_icon()` or
+#' `fontawesome::fa()`, as `tip_marker(icon = )` takes. The names are `pin` (the pin button), `close` (Close, an x with
+#' no icon given) and `more` (More with `tip_more(where = "top")`, and the "More when pinned" cue of a long form that
+#' opens with the pin). A button's name for a screen reader stays its word
+#' in `labels` (see [use_hovercraft()]) or in `tip_more(label = )`, and the icon is hidden from it. An icon is drawn as
+#' given: never build one from a reader's input. The nearer icon wins one name at a time: a tag
+#' that gives only `pin` keeps the page's `close` and `more`.
+#'
 #' @section Themes on one tag:
 #' A theme given to a tag sets whatever a [tip_theme()] sets: the roles `bg`, `text`, `border`, `code_bg`, `radius`,
 #' `shadow` and `font`, and the base and blocks given with [tip_base()], [tip_font()] and [tip_rect()]. CSS variables
@@ -250,6 +272,8 @@ tip_style_over <- function(near, far) {
 #'   inherit. It is also kept inside the window.
 #' @param pin_width The widest a pinned tip grows, in pixels: a whole number from 240 to 720, or `NULL` (the default) to
 #'   inherit.
+#' @param icons The icons of the tip's buttons, a named list of icon tags keyed `pin`, `close` and `more`, or `NULL`
+#'   (the default) to inherit. See the section on icons.
 #'
 #' @returns A `hovercraft_style` object, to give as `style =` to [tip_on()] or [use_hovercraft()]. Its fields are
 #'   internal; pass the object on.
@@ -260,6 +284,7 @@ tip_style_over <- function(near, far) {
 #' tip_style(class = "wide")
 #' tip_style(class = "") # clears a class set above
 #' tip_style("sober", motion = "slide", max_width = 280)
+#' tip_style("modern", icons = list(pin = htmltools::tags$span("*")))
 #' use_hovercraft(style = tip_style(motion = "fade", gap = 10))
 #' tip_on(
 #'   htmltools::tags$button("Run"),
@@ -275,12 +300,13 @@ tip_style <- function(
   motion = NULL,
   gap = NULL,
   max_width = NULL,
-  pin_width = NULL
+  pin_width = NULL,
+  icons = NULL
 ) {
   call <- rlang::current_env()
   tip_check_dots(
     ...,
-    args = c("preset", "theme", "class", "motion", "gap", "max_width", "pin_width"),
+    args = c("preset", "theme", "class", "motion", "gap", "max_width", "pin_width", "icons"),
     class = "hovercraft_error_style"
   )
   preset <- tip_style_preset(preset, "preset", call)
@@ -305,7 +331,8 @@ tip_style <- function(
     tip_style_motion(motion, "motion", call),
     tip_style_number(gap, "gap", call),
     tip_style_number(max_width, "max_width", call),
-    tip_style_number(pin_width, "pin_width", call)
+    tip_style_number(pin_width, "pin_width", call),
+    tip_check_icons(icons, "icons", call)
   )
 }
 
@@ -376,10 +403,10 @@ tip_size_css <- function(style, scope) {
   sprintf("%s {\n%s\n}\n", scope, paste(lines, collapse = "\n"))
 }
 
-# A page's style: its theme as CSS on `body`, and its preset and class as the engine's own attributes on the page,
-# set by the runtime script from data. The engine reads a preset from the attribute before its settings. Its own
-# dependency, not part of the engine's, so that the plain engine dependency every tag attaches can never replace it.
-# NULL when the style sets nothing.
+# A page's style: its theme as CSS on `body`, its preset and class as the engine's own attributes on the page, and its
+# icons, all set by the runtime script from data. The engine reads a preset from the attribute before its settings. Its
+# own dependency, not part of the engine's, so that the plain engine dependency every tag attaches can never replace it,
+# with the dependencies of the icon tags after it. NULL when the style sets nothing.
 tip_style_page <- function(style, name = "hovercraft-style", layer = NULL) {
   css <- paste0(if (is.null(style$theme)) "" else tip_theme_css(style$theme, "body"), tip_size_css(style, "body"))
   if (!is.null(layer) && nzchar(css)) {
@@ -390,10 +417,14 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL) {
     stats::setNames(list(style$class), tip_attribute("class"))
   )
   set <- Filter(Negate(is.null), set)
-  if (!nzchar(css) && !length(set)) {
+  ops <- c(
+    if (length(set)) list(list(op = "page", attributes = set)),
+    if (!is.null(style$icons)) list(list(op = "icons", icons = style$icons$html))
+  )
+  if (!nzchar(css) && !length(ops)) {
     return(NULL)
   }
-  tip_gen_dependency(name, css, if (length(set)) list(list(op = "page", attributes = set)))
+  c(list(tip_gen_dependency(name, css, ops)), style$icons$dependencies)
 }
 
 # `options(hovercraft.style = )`: a style for every page, read when a tag is built, as reactable reads
@@ -423,10 +454,9 @@ tip_style_option <- function(call = rlang::caller_env()) {
   tip_style_cache$style
 }
 
-# The option's dependency as a list of none or one, to put right after the engine's.
+# The option's dependencies, none when it is not set, to put right after the engine's.
 tip_style_option_dependencies <- function(call = rlang::caller_env()) {
-  dep <- tip_style_option(call)
-  if (is.null(dep)) list() else list(dep)
+  tip_style_option(call) %||% list()
 }
 
 # A style given to one tag, one tip or one table target cannot hold a list of CSS variables: a tip is drawn away from
@@ -458,6 +488,10 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
   tip_check_style_tokens(style, call)
   attribs[[tip_attribute("preset")]] <- style$preset
   attribs[[tip_attribute("class")]] <- style$class
+  if (!is.null(style$icons)) {
+    attribs[[tip_icons_attribute()]] <- tip_json(style$icons$html)
+    deps <- style$icons$dependencies
+  }
   # A tag's theme and its size and motion settings share one marker, named by a hash of them all.
   set <- list(theme = style$theme, size = style[tip_size_fields])
   if (!is.null(style$theme) || any(lengths(set$size))) {
@@ -467,10 +501,16 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
     css <- paste0(if (is.null(style$theme)) "" else tip_theme_css(style$theme, scope), tip_size_css(style, scope))
     if (nzchar(css)) {
       attribs[[marker]] <- hash
-      deps <- list(tip_gen_dependency(paste0("hovercraft-theme-", hash), css))
+      deps <- c(deps, list(tip_gen_dependency(paste0("hovercraft-theme-", hash), css)))
     }
   }
   list(attribs = attribs, deps = deps)
+}
+
+# The icons as the code that gives them again: each as htmltools::HTML() of what it draws.
+tip_icons_shown <- function(html) {
+  code <- vapply(html, function(icon) paste0("htmltools::HTML(", encodeString(icon, quote = "\""), ")"), "")
+  paste0(names(html), " = ", code, collapse = ", ")
 }
 
 #' @export
@@ -482,7 +522,8 @@ format.hovercraft_style <- function(x, ...) {
     if (!is.null(x$motion)) paste0("motion = ", encodeString(x$motion, quote = "\"")),
     if (!is.null(x$gap)) paste0("gap = ", x$gap),
     if (!is.null(x$max_width)) paste0("max_width = ", x$max_width),
-    if (!is.null(x$pin_width)) paste0("pin_width = ", x$pin_width)
+    if (!is.null(x$pin_width)) paste0("pin_width = ", x$pin_width),
+    if (!is.null(x$icons)) paste0("icons = list(", tip_icons_shown(x$icons$html), ")")
   )
   paste0("tip_style(", paste(args, collapse = ", "), ")")
 }
