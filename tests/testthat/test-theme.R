@@ -91,6 +91,31 @@ describe("tip_theme()", {
     )
   })
 
+  it("reads a number, or text of whole digits, as pixels in every length, as htmltools::validateCssUnit() does (#327)", {
+    for (text in c("8", "12", "0", "100000", "99999999999")) {
+      expect_identical(tip_theme(light = list(radius = text))$light$radius, paste0(text, "px"))
+      expect_identical(tip_theme(dark = list(radius = text))$dark$radius, paste0(text, "px"))
+      expect_identical(tip_base(radius = text)$radius, paste0(text, "px"))
+      expect_identical(tip_rect(padding = text)$padding, paste0(text, "px"))
+      expect_identical(tip_base(space = text)$space, paste0(text, "px"))
+    }
+    expect_identical(tip_base(radius = "007")$radius, "7px")
+    expect_identical(tip_base(size = "14")$size, "14px")
+    expect_identical(tip_font(size = "14")$size, "14px")
+    expect_identical(tip_base(radius = "50%")$radius, "50%")
+    # What validateCssUnit() refuses, and what it takes that a length here does not (a sign, a keyword, calc()).
+    for (bad in c("14.px", "1.5", ".5", "8 px", "-8", "8;", "eight", "", "auto", "calc(1px + 2px)", "inherit", "8vh")) {
+      expect_error(tip_theme(light = list(radius = bad)), class = "hovercraft_error_theme")
+      expect_error(tip_base(radius = bad), class = "hovercraft_error_theme")
+      expect_error(tip_rect(padding = bad), class = "hovercraft_error_theme")
+    }
+  })
+
+  it("keeps a size of text that is not a size: \"1.1\" is 1.1 px, which is under the 12 px floor", {
+    expect_error(tip_base(size = "1.1"), "12", class = "hovercraft_error_theme")
+    expect_error(tip_font(size = "1.1"), "12", class = "hovercraft_error_theme")
+  })
+
   it("checks its other arguments", {
     expect_error(tip_theme(mode = "x"), class = "hovercraft_error_theme")
     expect_error(tip_theme(mode = 1), "mode", class = "hovercraft_error_argument")

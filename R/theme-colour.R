@@ -125,13 +125,5 @@ tip_quotes_balanced <- function(x) {
 
 # A corner: a number of pixels, a CSS length or a variable.
 tip_length <- function(x) {
-  got <- tip_read_length(x, tip_kinds$radius$with[[1]])
-  if (!is.null(got)) {
-    return(got)
-  }
-  # A role has always taken text with no unit too.
-  if (isTRUE(checkmate::check_string(x)) && grepl("^([0-9]+(\\.[0-9]+)?|\\.[0-9]+)$", x)) {
-    return(x)
-  }
-  NULL
+  tip_read_length(x, tip_kinds$radius$with[[1]])
 }

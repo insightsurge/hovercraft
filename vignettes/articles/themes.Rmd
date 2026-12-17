@@ -35,7 +35,7 @@ has no bslib.
 | `text` | its words | a colour |
 | `border` | its border, seen in forced-colours mode and in a tip that stays open | a colour |
 | `code_bg` | behind code | a colour |
-| `radius` | the corner | pixels, or a length such as `"0.5rem"` |
+| `radius` | the corner | pixels (`8` or `"8"`), or a length such as `"0.5rem"` |
 | `shadow` | the shadow | CSS `box-shadow` text, or `"none"` |
 | `font` | the typeface | CSS `font-family` text |
 
@@ -97,7 +97,7 @@ around what has the keyboard). `tip_font()` takes `family`, `size`, `weight`, `c
 runs to the tip's edges, as a band) and `font`, a `tip_font()` for the words in the box. `color` is the same argument as
 `colour` in all three.
 
-A bare number is pixels. Text carries its unit: `"14px"`, `"0.85em"` or `"1rem"`. A size is from 12 to 40 pixels, or from
+A bare number, or text of whole digits, is pixels. Other text carries its unit: `"14px"`, `"0.85em"` or `"1rem"`. A size is from 12 to 40 pixels, or from
 0.5 to 3 `em` or `rem`, and words are drawn at 12 pixels at least. `1em` is the size of the text around the block, which
 for most blocks is the tip's own text size; in `tip_base(size = )` it is the page's. A colour may be a pair with a dark
 one, `c("#0f766e", dark = "#5eead4")`, and one with no dark colour is used in dark mode too, so a fill given as a pair

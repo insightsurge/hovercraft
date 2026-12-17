@@ -1,5 +1,6 @@
 # hovercraft (development version)
 
+* A length or size given as text of whole digits, such as `radius = "8"`, is pixels, as a number is (it is read with `htmltools::validateCssUnit()`), in `tip_theme(light =, dark =)`, `tip_base()`, `tip_font()` and `tip_rect()`; before, `tip_theme()` wrote `8`, which the browser dropped, and the helpers refused it. Other text needs a unit: text with a decimal point and no unit, such as `"8.5"` or `".5"`, is refused, as is `"1.1"` for a size (#327).
 * `tip_on(pulse = TRUE)` and `tip_spec(pulse = TRUE)` draw a soft glow in the accent colour around an item whose tip is worth seeing. Several glows start one after another; a pointer or the keyboard coming to an item shows its tip and stops that glow, and the next time the app opens they start again, with nothing stored. Under reduced motion the glow is still, and under forced colours it is an outline. Its colour is the accent of the tip's theme or preset (#199).
 
 * `tip_style(pulse = )` chooses the look of the pulse: `"glow"` (the default), `"ring"`, `"halo"`, `"dot"` or `"underline"`, each with a still form under reduced motion and a highlight outline or mark under forced colours. `tip_on(pulse = "ring")` and `tip_spec(pulse = "ring")` turn the pulse on with that look; a style alone turns nothing on (#199).

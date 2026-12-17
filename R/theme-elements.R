@@ -103,7 +103,22 @@ tip_read_colour <- function(x) {
   out[intersect(c("light", "dark"), modes)]
 }
 
+# Text of whole digits is pixels, as a number is: htmltools::validateCssUnit() says so (shiny re-exports it), and it
+# refuses what is not a CSS length. What it takes beyond hovercraft's units (a keyword, calc()) is refused by the
+# readers that follow; its error is caught here, and the reader's own classed error says what the argument takes.
+tip_bare_pixels <- function(x) {
+  if (!isTRUE(checkmate::check_string(x)) || tip_is_var(x)) {
+    return(x)
+  }
+  # Whole digits are written here, since validateCssUnit() turns a long one into a number (1e+05px).
+  if (grepl("^[0-9]+$", x)) {
+    return(paste0(sub("^0+(?=[0-9])", "", x, perl = TRUE), "px"))
+  }
+  tryCatch(htmltools::validateCssUnit(x), error = function(e) x)
+}
+
 tip_read_size <- function(x) {
+  x <- tip_bare_pixels(x)
   if (tip_is_var(x)) {
     return(tip_var(x))
   }
@@ -119,6 +134,7 @@ tip_read_size <- function(x) {
 }
 
 tip_read_length <- function(x, units = c("px", "rem", "em")) {
+  x <- tip_bare_pixels(x)
   if (tip_is_var(x)) {
     return(tip_var(x))
   }
@@ -170,19 +186,24 @@ tip_kinds <- list(
   size = list(
     read = "tip_read_size",
     takes = paste(
-      "a number of pixels from 12 to 40, text with a unit, {.val px} (12 to 40), {.val em} or {.val rem}",
+      "a number of pixels from 12 to 40 (text of whole digits is pixels too), text with a unit, {.val px} (12 to 40),",
+      "{.val em} or {.val rem}",
       "(0.5 to 3), such as {.val 14px} or {.val 0.85em}, or a CSS variable"
     )
   ),
   length = list(
     read = "tip_read_length",
-    takes = "a number of pixels from 0 up, text with a unit, {.val px}, {.val em} or {.val rem}, or a CSS variable"
+    takes = paste(
+      "a number of pixels from 0 up (text of whole digits is pixels too), text with a unit, {.val px}, {.val em} or",
+      "{.val rem}, or a CSS variable"
+    )
   ),
   radius = list(
     read = "tip_read_length",
     with = list(c("px", "rem", "em", "%")),
     takes = paste(
-      "a number of pixels from 0 up, text with a unit, {.val px}, {.val em}, {.val rem} or {.val %}, or a CSS variable"
+      "a number of pixels from 0 up (text of whole digits is pixels too), text with a unit, {.val px}, {.val em},",
+      "{.val rem} or {.val %}, or a CSS variable"
     )
   ),
   weight = list(
@@ -321,7 +342,8 @@ tip_rect_font <- function(font, values, call) {
 #' `c("#0f766e", dark = "#5eead4")`. A colour with no dark one is used in dark mode too, so a fill given as a pair
 #' needs words that read on both of its colours.
 #'
-#' A bare number is a number of pixels. Text carries its unit: `"14px"`, `"0.85em"` or `"1rem"`. `1em` is the size of
+#' A bare number, or text of whole digits, is a number of pixels. Other text carries its unit: `"14px"`,
+#'   `"0.85em"` or `"1rem"`. `1em` is the size of
 #' the text around the block, which for most blocks is the tip's text size; in `tip_base(size = )` it is the page's
 #' text size. `rem` is the page's root text size everywhere.
 #'
@@ -336,12 +358,15 @@ tip_rect_font <- function(font, values, call) {
 #'   argument; give one.
 #' @param border The colour of the edge: a colour, or a light and dark pair.
 #' @param family The typeface: CSS `font-family` text such as `"Georgia, serif"`, or a CSS variable.
-#' @param size The size of the words: a number of pixels from 12 to 40, or text such as `"14px"` (12 to 40),
+#' @param size The size of the words: a number of pixels from 12 to 40 (as a number or as text of whole digits), or
+#'   text such as `"14px"` (12 to 40),
 #'   `"0.85em"` or `"1rem"` (0.5 to 3), or a CSS variable. Words are drawn at 12 pixels at least, so a small `em` or
 #'   `rem` size may be drawn larger.
-#' @param radius The corner: a number of pixels, text with `px`, `em`, `rem` or `%`, or a CSS variable.
+#' @param radius The corner: a number of pixels (as a number or as text of whole digits), text with `px`, `em`, `rem` or
+#'   `%`, or a CSS variable.
 #' @param shadow The tip's shadow: CSS `box-shadow` text, `"none"`, or a CSS variable.
-#' @param space The space inside the tip: a number of pixels, text with `px`, `em` or `rem`, or a CSS variable.
+#' @param space The space inside the tip: a number of pixels (as a number or as text of whole digits), text with `px`,
+#'   `em` or `rem`, or a CSS variable.
 #' @param muted,link,accent,focus Colours the blocks share: `muted` for quiet words (the kicker, the meta line, a
 #'   field's label, the foot),
 #'   `link` for links, `accent` for the More button and the tip's buttons, `focus` for the ring around what has the
@@ -351,7 +376,8 @@ tip_rect_font <- function(font, values, call) {
 #' @param case `"upper"`, `"lower"`, `"title"` (each word starts with a capital) or `"none"`.
 #' @param tracking The space between letters, in em: a number from -0.05 to 0.3.
 #' @param lineheight The height of a line, as a multiple of the text size: a number from 1 to 2.
-#' @param padding The space inside the box: a number of pixels, text with `px`, `em` or `rem`, or a CSS variable. Every
+#' @param padding The space inside the box: a number of pixels (as a number or as text of whole digits), text with `px`,
+#'   `em` or `rem`, or a CSS variable. Every
 #'   length is one value, for all four sides or corners.
 #' @param bleed For the `heading` block only: `TRUE` takes its fill to the tip's edges, as a band. The corner buttons
 #'   then sit on the band, and their words are measured on its fill unless `buttons` sets a fill of its own.
@@ -704,7 +730,7 @@ tip_theme_fold <- function(theme) {
   tip_theme_tidy(theme)
 }
 
-# Whether a role's value folds into the helper property at `path`. A percentage, or a length with no unit, stays a
+# Whether a role's value folds into the helper property at `path`. A percentage stays a
 # role, so that the data keeps its shape and reads back.
 tip_prop_takes <- function(value, path) {
   if (is.character(value) && any(endsWith(value, "%"))) {
