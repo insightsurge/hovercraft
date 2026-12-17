@@ -2,14 +2,16 @@
 
 * In a pinned tip, Tab and Shift+Tab now also reach a frame holding another page, the controls of a video or audio element, and fields inside a shadow root (#308).
 
-* A length or size given as text of whole digits, such as `radius = "8"`, is pixels, as a number is (it is read with `htmltools::validateCssUnit()`), in `tip_theme(light =, dark =)`, `tip_base()`, `tip_font()` and `tip_rect()`; before, `tip_theme()` wrote `8`, which the browser dropped, and the helpers refused it. Other text needs a unit: text with a decimal point and no unit, such as `"8.5"` or `".5"`, is refused, as is `"1.1"` for a size (#327).
+* A length or size given as text of whole digits, such as `radius = "8"`, is pixels, as a number is, in `tip_theme(light =, dark =)`, `tip_base()`, `tip_font()` and `tip_rect()`. Before, `tip_theme()` wrote `8`, which the browser dropped, and the helpers refused it. Other text needs a unit (`px`, `em`, `rem`, and `%` for a radius): text with a decimal point and no unit, such as `"8.5"`, is refused, as is `"1.1"` for a size (#327).
+
 * `tip_on(pulse = TRUE)` and `tip_spec(pulse = TRUE)` draw a soft glow in the accent colour around an item whose tip is worth seeing. Several glows start one after another; a pointer or the keyboard coming to an item shows its tip and stops that glow, and the next time the app opens they start again, with nothing stored. Under reduced motion the glow is still, and under forced colours it is an outline. Its colour is the accent of the tip's theme or preset (#199).
 
 * `tip_style(pulse = )` chooses the look of the pulse: `"glow"` (the default), `"ring"`, `"halo"`, `"dot"` or `"underline"`, each with a still form under reduced motion and a highlight outline or mark under forced colours. `tip_on(pulse = "ring")` and `tip_spec(pulse = "ring")` turn the pulse on with that look; a style alone turns nothing on (#199).
 
 * `tip_style()` gains `join`, how a tip joins its item (`"arrow"`, `"none"`, `"line"`, `"leader"`, `"curve"` or `"highlight"`) (#209).
 
-* `tip_motion()` says how a tip enters and leaves, how fast, whether it jumps or glides between items, and the delay before a hint. Give it to `tip_style(motion =)` or as `style =`; `motion =` also takes `"rise"`, `"scale"` and `"pop"` (#209).
+* `tip_motion(enter, exit, speed, across, delay)` says how a tip enters and leaves, how fast, whether it jumps (`"jump"`) or glides (`"glide"`) from one item to the next, and how many milliseconds a pointer rests before a hint shows; the delay works with a preset too. Give it to `tip_style(motion =)` or as `style =`, and a part left out is inherited. `motion =` also takes `"rise"`, `"scale"` and `"pop"` (#209).
+
 * A badge with a status keeps its status colours under a preset; a theme's `badge` block still changes them (#302).
 
 * `radius = "50%"` works in `tip_base()` and `tip_rect()` as it does in `tip_theme(light =)`; a table's theme and a row's merge value by value; the contrast check keeps the fill of a preset in a mode the theme's fill says nothing about; the More button takes the theme's `focus` colour and leaves with its tip's exit (#301, #302).
@@ -22,7 +24,7 @@
 
 * The More button uses the tip's typeface and 0.85 of its text size, never under 12 pixels; before, it took the size of the page. The `accent` of a preset colours it, and the `muted` of a preset colours the words at the foot of a template (#302).
 
-* With nothing set, a tip now fades in and out; before, it showed at once. `tip_style(motion = "none")` turns the fade off (#302).
+* With nothing set, a tip now fades in and out; before, it showed at once. `tip_style(motion = "none")` turns the fade off, and a reader who asks for less motion sees only a very short fade (80 ms) (#302).
 
 * `tip_theme(light =, dark =)` refuses a radius such as `"14.px"`, which the browser dropped (#311).
 
@@ -51,7 +53,6 @@
 * `tip_table()`: an output in a row's tip (`tip_output()`) waits for a tip to open when the table is placed in the page's UI, now checked in a browser for `DT` and `reactable`. The help pages say that a table drawn by `renderDT()` or `renderReactable()` runs each such output once when the page loads, before any tip opens (#241).
 
 * `tip_table()`: a template the table asks for before the hovercraft tip engine is on the page is defined when the table asks again, instead of being skipped as already defined (#174).
-
 # hovercraft 0.1.0
 
 First CRAN release.
