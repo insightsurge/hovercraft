@@ -357,6 +357,14 @@ main {
 }
 
 /* ==== Pins ====================================================================================================== */
+/* Two words as far apart as the figure allows, so the tips under them sit side by side. */
+.beside {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 24px;
+  padding-inline: 12px;
+}
 .cols {
   display: flex;
   flex-wrap: wrap;
