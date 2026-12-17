@@ -17,10 +17,11 @@ tip_motion_word <- function(x, part, arg, call) {
   }
   tip_arg_string(x, arg, call = call)
   known <- tip_motion_words(part)
+  what <- if (identical(part, "enter")) "a motion" else "a choice for it"
   if (!x %in% known) {
     tip_style_abort(
       c(
-        "{.arg {arg}} is {.val {x}}, which is not a choice for it.",
+        sprintf("{.arg {arg}} is {.val {x}}, which is not %s.", what),
         i = paste0("The choices are ", paste0("{.val ", known, "}", collapse = ", "), ".", tip_near(x, known))
       ),
       class = "hovercraft_error_style_motion",
