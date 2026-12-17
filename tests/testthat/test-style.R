@@ -636,3 +636,14 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
     )
   })
 })
+
+describe("the size settings as CSS", {
+  it("writes the whole-number settings in pixels, as the engine's variables", {
+    css <- tip_size_css(tip_style(gap = 12, max_width = 300, pin_width = 400), "body")
+    prefix <- sub("^data-", "", tip_names()$attribute)
+    for (line in c("gap: 12px;", "max-width: 300px;", "pin-width: 400px;")) {
+      expect_match(css, paste0("--", prefix, "-", line), fixed = TRUE)
+    }
+    expect_identical(tip_size_css(tip_style(), "body"), "")
+  })
+})
