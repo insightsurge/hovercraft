@@ -86,6 +86,8 @@ click: it pins with the pin button or the `P` key.
 
 ## Pins and the server
 
+A `tip_spec(pulse = TRUE)` draws a soft glow around the rows, cells or headers it covers until their tips open; give the table an `id` so that rows with the same words are told apart.
+
 Give the table an `id` and a `tip_spec(pin = TRUE)` for `rows`, and a reader can pin the tip of a row. Add `events = "pin"` to the spec and the
 server gets `input$scores_pin`. `max_pins` in `tip_table()` sets how many of the table's rows stay open at once, apart from
 `use_hovercraft(max_pins = )`; all pins on a page together stop at 10, and at one on a screen narrower than 600 pixels.

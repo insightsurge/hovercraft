@@ -233,6 +233,20 @@ tip_on(htmltools::tags$button("Run"), "Runs the **check**", style = tip_style(ga
 tip_style("modern", join = "leader", motion = tip_motion(enter = "rise", across = "glide"))
 ```
 
+## The pulse
+
+A tip is out of sight until the pointer rests on its item. `tip_on(pulse = TRUE)` draws a soft glow around an item whose tip is
+worth seeing, in the accent colour of its tip, and `tip_spec(pulse = TRUE)` does the same for the rows, cells or headers of a
+table. Items that glow start one after another; when a tip opens, that item stops glowing, and the next time the app
+opens they start again, with nothing stored. `tip_style(pulse = )` chooses how the glow is drawn and turns nothing on:
+`"glow"` (the default), `"ring"`, `"halo"`, `"dot"` or `"underline"`; `tip_on(pulse = "ring")` turns the pulse on with that look.
+A reader who asks for less motion sees each look held still.
+
+```{r}
+tip_on(htmltools::tags$button("Export"), "Writes the rows on screen", pulse = "ring")
+tip_style("modern", pulse = "dot")
+```
+
 ## Markers
 
 A tip is out of sight until the pointer rests on its tag, so a reader cannot tell which words hold one. A marker is a
