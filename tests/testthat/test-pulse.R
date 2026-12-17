@@ -168,3 +168,34 @@ describe("the pulse's look on tables, disabled controls and odd input", {
     expect_match(js, "LOOKS", fixed = TRUE)
   })
 })
+
+describe("a preset that carries a pulse look", {
+  # A preset file of the engine's with a `pulse` key, as a temporary file in the folder the package reads presets from.
+  files <- list(
+    modern = list(pulse = "ring", light = list(accent = "#1d4ed8")),
+    lively = list(pulse = "dot"),
+    sober = list()
+  )
+  fake <- function(name) files[[name]]
+
+  it("is read from the preset's JSON, and a preset with none, or with an unknown word, says nothing", {
+    local_mocked_bindings(tip_preset_names = function() names(files), tip_preset_file = fake)
+    expect_identical(tip_pulse_preset_looks(), list(modern = "ring", lively = "dot"))
+    files$sober <- list(pulse = "sonar")
+    expect_identical(tip_pulse_preset_looks(), list(modern = "ring", lively = "dot"))
+  })
+
+  it("reaches the layer as data, with the engine's preset attribute", {
+    local_mocked_bindings(tip_preset_names = function() names(files), tip_preset_file = fake)
+    config <- jsonlite::fromJSON(
+      rawToChar(jsonlite::base64_dec(tip_pulse_dependency()$meta[["hovercraft-pulse-config"]])),
+      simplifyVector = FALSE
+    )
+    expect_identical(config$presetLooks, list(modern = "ring", lively = "dot"))
+    expect_identical(config$preset, tip_attribute("preset"))
+  })
+
+  it("has the real presets say none yet", {
+    expect_length(tip_pulse_preset_looks(), 0L)
+  })
+})

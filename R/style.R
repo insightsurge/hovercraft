@@ -305,13 +305,14 @@ tip_style_moving <- function(style) {
 #'
 #' @section The pulse:
 #' `r lifecycle::badge("experimental")`
-#' `pulse` chooses how the glow around an item is drawn; the items that glow are those given `pulse = TRUE` (or a look)
-#' in [tip_on()] and [tip_spec()]. Every look holds still under reduced motion, and under forced colours is
-#'   an outline or
-#' a mark in the system's highlight colour. The `"dot"` and `"underline"` looks draw on the item's `::before`, so an
-#' item that already uses it for something else, such as the sort arrows of a table header, should keep to
-#'   `"glow"`, `"ring"`
-#' or `"halo"`. No preset carries a look yet.
+#' `pulse` chooses how the glow around an item is drawn; the items that glow are those given `pulse = TRUE` (or a
+#' look) in [tip_on()] and [tip_spec()]. Every look holds still under reduced motion, and under forced colours is
+#' an outline or a mark in the system's highlight colour. The `"dot"` and `"underline"` looks draw on the item's
+#' `::before`, so an item that already uses it for something else, such as the sort arrows of a table header,
+#' should keep to `"glow"`, `"ring"` or `"halo"`. A preset can carry a look of its own, the engine's preset files
+#' taking a `pulse` key; no preset of the package carries one yet. The nearest look wins: an item's own word,
+#' then a style's `pulse` or the look of a preset, on the element nearest the item; a style beats a preset on one
+#' element.
 #'
 #' @section Themes on one tag:
 #' A theme given to a tag sets whatever a [tip_theme()] sets: the roles `bg`, `text`, `border`, `code_bg`, `radius`,

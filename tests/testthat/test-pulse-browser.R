@@ -305,3 +305,36 @@ describe("the look from a style", {
     expect_false(page$evaluate("document.getElementById('off').hasAttribute('data-hovercraft-pulse-shape')"))
   })
 })
+
+describe("the look a preset carries", {
+  # The layer is told that modern carries a ring and lively a dot, as a preset file with a `pulse` key would.
+  local_mocked_bindings(tip_pulse_preset_looks = function() list(modern = "ring", lively = "dot"))
+  preset_attribute <- tip_attribute("preset")
+  item <- function(id, top, ..., style = NULL) pulse_item(id, top, pulse = TRUE, style = style, ...)
+  path <- page_file(
+    use_hovercraft(style = "modern"),
+    item("page", 60L),
+    item("tag", 140L, style = "lively"),
+    item("own", 220L, style = tip_style("lively", pulse = "underline")),
+    item("none", 300L, style = "none"),
+    item("sober", 380L, style = "sober")
+  )
+  page <- local_page(path, environment())
+  shape <- function(id) {
+    page$evaluate(sprintf("document.getElementById('%s').getAttribute('data-hovercraft-pulse-shape')", id))
+  }
+
+  it("is the nearest element's: the page's preset, a tag's preset over it, a style over a preset", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(
+      "document.getElementById('page').getAttribute('data-hovercraft-pulse-shape') === 'ring'"
+    ))
+    expect_identical(shape("tag"), "dot")
+    expect_identical(shape("own"), "underline")
+  })
+
+  it("says nothing for a preset that carries none, or none, and the walk goes on to the page's", {
+    expect_identical(shape("none"), "ring")
+    expect_identical(shape("sober"), "ring")
+  })
+})

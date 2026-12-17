@@ -132,13 +132,14 @@ that gives only \code{pin} keeps the page's \code{close} and \code{more}.
 \section{The pulse}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-\code{pulse} chooses how the glow around an item is drawn; the items that glow are those given \code{pulse = TRUE} (or a look)
-in \code{\link[=tip_on]{tip_on()}} and \code{\link[=tip_spec]{tip_spec()}}. Every look holds still under reduced motion, and under forced colours is
-an outline or
-a mark in the system's highlight colour. The \code{"dot"} and \code{"underline"} looks draw on the item's \verb{::before}, so an
-item that already uses it for something else, such as the sort arrows of a table header, should keep to
-\code{"glow"}, \code{"ring"}
-or \code{"halo"}. No preset carries a look yet.
+\code{pulse} chooses how the glow around an item is drawn; the items that glow are those given \code{pulse = TRUE} (or a
+look) in \code{\link[=tip_on]{tip_on()}} and \code{\link[=tip_spec]{tip_spec()}}. Every look holds still under reduced motion, and under forced colours is
+an outline or a mark in the system's highlight colour. The \code{"dot"} and \code{"underline"} looks draw on the item's
+\verb{::before}, so an item that already uses it for something else, such as the sort arrows of a table header,
+should keep to \code{"glow"}, \code{"ring"} or \code{"halo"}. A preset can carry a look of its own, the engine's preset files
+taking a \code{pulse} key; no preset of the package carries one yet. The nearest look wins: an item's own word,
+then a style's \code{pulse} or the look of a preset, on the element nearest the item; a style beats a preset on one
+element.
 }
 
 \section{Themes on one tag}{
