@@ -19,7 +19,6 @@ tip_on(
   more = NULL,
   pin = NULL,
   labels = NULL,
-  icons = NULL,
   focusable = FALSE
 )
 }
@@ -199,11 +198,6 @@ The words go with the tag, so \code{labels} needs a tip on the call (\code{text}
 \code{tip_on()} on the tag replaces them with its own. With \code{when_disabled}, they are also on the wrapper, so
 "Not available:" changes while the control is off. For a \code{\link[=tip_table]{tip_table()}}, give the words to \code{\link[=use_hovercraft]{use_hovercraft()}}: a
 table is marked by its own script, and only a tag that has a tip of its own can carry \code{labels} around it.}
-
-\item{icons}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} The icons of the tip's own buttons, for this tag's tip and every
-tip inside the tag, or \code{NULL} (the default) to take the page's: a named list of icon tags keyed \code{pin}, \code{close} and
-\code{more}, as for \code{\link[=use_hovercraft]{use_hovercraft()}}. A tag's \code{icons} beat the page's, and a tag inside another tag with \code{icons} uses
-the nearer one. Like \code{labels}, they need a tip on the call.}
 
 \item{focusable}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} \code{TRUE} or \code{FALSE} (the default). \code{TRUE} makes a tag with
 nothing focusable in it a tab stop, with \code{tabindex = "0"}, so the keyboard reaches its tip; a tag that can already

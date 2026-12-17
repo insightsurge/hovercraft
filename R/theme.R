@@ -30,9 +30,11 @@ tip_assumed <- list(
 # The page colour of each mode that a translucent fill is measured over: bslib's default `--bs-body-bg`.
 tip_page <- list(light = "#ffffff", dark = "#1d1f21")
 
-# What a preset draws for a role the theme leaves out, in the shape of `tip_assumed`, read from the preset's own file:
-# its `bg`, its `ink` (the role `text`) and its `code_bg` where it has one. A theme beats a preset role by role, so a
-# theme given with a preset is measured against these. NULL for no preset or "none".
+# What a preset draws where the theme leaves something out, read from the preset's own file: for light and dark, in the
+# shape of `tip_assumed`, its `bg`, its `ink` (the role `text`), its `code_bg`, `muted` and `accent`; its `blocks`, with
+# their words, fill and band in the shape of a theme's; and `chip`, whether it draws the corner buttons on a chip of the
+# tip's own fill. A theme beats a preset value by value, so a theme given with a preset is measured against these. NULL
+# for no preset or "none".
 tip_preset_assumed <- function(preset) {
   if (is.null(preset) || identical(preset, tip_preset_none())) {
     return(NULL)
@@ -40,9 +42,13 @@ tip_preset_assumed <- function(preset) {
   file <- tip_preset_file(preset)
   roles <- function(mode) {
     got <- file[[mode]]
-    unlist(list(bg = got$bg, text = got$ink, code_bg = got$code_bg))
+    unlist(list(bg = got$bg, text = got$ink, code_bg = got$code_bg, muted = got$muted, accent = got$accent))
   }
-  list(light = roles("light"), dark = roles("dark"))
+  blocks <- lapply(file$blocks, function(block) {
+    pair <- function(key) unlist(list(light = block$light[[key]], dark = block$dark[[key]]))
+    list(colour = pair("ink"), fill = pair("bg"), bleed = block$bleed)
+  })
+  list(light = roles("light"), dark = roles("dark"), blocks = blocks, chip = isTRUE(file$buttons_chip))
 }
 
 tip_theme_abort <- function(message, ..., call, .envir = parent.frame()) {
@@ -182,6 +188,9 @@ new_tip_theme <- function(
 #' `foot`, `accent` for `more` and `buttons`, the heading's words for the title, and else the tip's words. In a filled
 #' heading, the kicker and meta take the heading's words before `muted`; their `muted` words are measured there even
 #' when the theme does not name them.
+#'
+#' In [tip_style()] with a preset, the words a preset colours itself (its kicker or labels, say) are measured too where
+#' the theme changes the fill behind them.
 #'
 #' A role you leave out is taken to be what Bootstrap's default theme gives, a shade of the page: Bootstrap's tertiary
 #' background with the page's text colour (a `#f8f8f8` fill with `#1d1f21` words in light mode, `#292d34` with
@@ -443,36 +452,66 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
     said <- "In %%s mode the {.field %s} colour {.code %s} on the tip's fill {.code %s} has contrast %%s:1."
     pairs[[length(pairs) + 1L]] <- pair(prop, ink, fill, sprintf(said, prop, ink %||% "", fill %||% ""))
   }
+  # A block as it is drawn: what the theme says, over what the preset draws for the same block.
+  shown <- function(name) {
+    x <- as.list(theme$blocks[[name]])
+    preset <- assumed$blocks[[name]]
+    if (is.null(said_words(x))) {
+      x$colour <- preset$colour
+    }
+    x$fill <- x$fill %||% preset$fill
+    x$bleed <- x$bleed %||% preset$bleed
+    x
+  }
+  shared <- function(prop) colour(theme$base, prop) %||% as.list(assumed[[mode]])[[prop]]
   # A heading that bleeds to the tip's edges is a band under the corner buttons, so buttons with no fill of their own
   # are measured on the band, as the hovercraft tip engine's preset check does: their words, the accent, or the tip's.
-  heading <- theme$blocks$heading
-  on_band <- isTRUE(heading$bleed) && !is.null(colour(heading, "fill"))
+  heading <- shown("heading")
+  # A preset's chip gives the buttons the tip's own fill, so they are not on the band.
+  on_band <- isTRUE(heading$bleed) && !is.null(colour(heading, "fill")) && !isTRUE(assumed$chip)
   # A kicker or meta in a filled heading is drawn in its own words, else the heading's, else `muted`, so it is measured
   # there whether or not the theme names it. One that takes the heading's words is measured as the heading is.
   quiet <- if (!is.null(colour(heading, "fill"))) c("kicker", "meta")
-  blocks <- union(names(theme$blocks), c(quiet, if (on_band) "buttons"))
+  # A block the preset colours itself is measured too where the theme changes the fill behind its words.
+  moved <- Filter(
+    function(name) {
+      preset <- assumed$blocks[[name]]
+      on <- tip_parts$blocks[[name]]$on
+      behind <- if (!is.null(on)) shown(on)
+      if (is.null(preset$colour) || !is.null(preset$fill)) {
+        FALSE
+      } else if (!is.null(colour(behind, "fill"))) {
+        !is.null(colour(theme$blocks[[on]], "fill"))
+      } else {
+        !is.null(roles$bg)
+      }
+    },
+    intersect(names(assumed$blocks), names(tip_parts$blocks))
+  )
+  blocks <- union(names(theme$blocks), c(quiet, moved, if (on_band) "buttons"))
   for (block in blocks) {
-    x <- theme$blocks[[block]]
+    set <- theme$blocks[[block]]
+    x <- shown(block)
     info <- tip_parts$blocks[[block]]
     banded <- on_band && identical(block, "buttons") && is.null(colour(x, "fill"))
     if (banded) {
       info$on <- "heading"
     }
-    inside <- if (!is.null(info$on)) theme$blocks[[info$on]]
+    inside <- if (!is.null(info$on)) shown(info$on)
     ink <- said_words(x)
     back <- colour(x, "fill")
     # A block that sets neither its words nor its fill is drawn in colours measured elsewhere: a shared colour on the
     # tip's fill, or the words of the block it sits in.
     if (block %in% quiet) {
-      ink <- ink %||% if (is.null(said_words(heading))) colour(theme$base, info$words)
+      ink <- ink %||% if (is.null(said_words(heading))) shared(info$words)
       if (is.null(ink)) {
         next
       }
-    } else if (is.null(ink) && is.null(back) && !banded) {
+    } else if (!block %in% moved && is.null(said_words(set)) && is.null(colour(set, "fill")) && !banded) {
       next
     }
     if (banded) {
-      ink <- ink %||% colour(theme$base, info$words) %||% words
+      ink <- ink %||% shared(info$words) %||% words
     }
     where <- "its fill"
     if (is.null(back) && !is.null(inside)) {
@@ -480,7 +519,7 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
       where <- paste0("the {.field ", info$on, "} fill")
     }
     if (!is.null(info$words)) {
-      ink <- ink %||% colour(theme$base, info$words)
+      ink <- ink %||% shared(info$words)
     }
     ink <- ink %||% said_words(inside) %||% words
     if (is.null(back)) {

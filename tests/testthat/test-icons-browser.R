@@ -1,6 +1,7 @@
 skip_if_no_browser()
 
-# icons = in the page: the page's icons everywhere, a tag's own over them, and the engine's where neither gives one.
+# tip_style(icons = ) in the page: the page's icons everywhere, a tag's own over them, and the engine's where neither gives
+# one. A preset edited by a theme and icons keeps what they leave out.
 describe("the icons of a tip's buttons", {
   icon <- function(class) htmltools::tags$span("*", class = class)
   item <- function(id, top, ..., icons = NULL, more = NULL) {
@@ -11,7 +12,7 @@ describe("the icons of a tip's buttons", {
         id = paste0(id, "_tip"),
         pin = TRUE,
         more = more,
-        icons = icons
+        style = if (!is.null(icons)) tip_style(icons = icons)
       ),
       sprintf("top: %dpx; left: 40px;", top)
     )
@@ -58,7 +59,7 @@ describe("the icons of a tip's buttons", {
 
   it("draws the page's icons, with a tag's own winning, in the hint and the pinned tip", {
     file <- page_of(use_hovercraft(
-      icons = list(pin = icon("page-pin"), close = icon("page-close"), more = icon("page-more"))
+      style = tip_style(icons = list(pin = icon("page-pin"), close = icon("page-close"), more = icon("page-more")))
     ))
     page <- local_page(file, environment())
     open(page, "a")
@@ -89,7 +90,7 @@ describe("the icons of a tip's buttons", {
           "Words.",
           id = "inner_tip",
           pin = TRUE,
-          icons = list(pin = icon("near-pin"))
+          style = tip_style(icons = list(pin = icon("near-pin")))
         ),
         `data-hovercraft-icons` = tip_json(list(
           pin = "<span class=\"far-pin\">*</span>",
@@ -114,5 +115,85 @@ describe("the icons of a tip's buttons", {
     expect_identical(page$evaluate(sprintf("document.querySelector('%s %s').textContent", pin, close)), "×")
     open(page, "c")
     expect_identical(drawn(page, hint, handle), "svg|Pin|true")
+  })
+
+  # A preset is a look to edit, not to take or leave: a theme and icons given with its name replace what they say, and
+  # the preset keeps the rest.
+  it("edits a preset value by value with theme = and icons =", {
+    card <- tip_template(
+      head = tip_title("Median wait", kicker = "Desk"),
+      body = list(tip_badge("Rising", status = "warning"), tip_fields(Owner = "R. Okafor"))
+    )
+    one <- function(id, top, style) {
+      place(
+        tip_on(
+          htmltools::tags$div(id, id = id, tabindex = "0", style = "width: 8rem"),
+          template = card,
+          record = list(a = 1),
+          id = paste0(id, "_tip"),
+          pin = TRUE,
+          style = style
+        ),
+        sprintf("top: %dpx; left: 40px;", top)
+      )
+    }
+    edited <- tip_style(
+      "modern",
+      theme = tip_theme(
+        heading = tip_rect(fill = "#b91c1c"),
+        label = tip_font(colour = c("#065f46", dark = "#6ee7b7"))
+      ),
+      icons = list(pin = icon("own-pin"))
+    )
+    page <- local_page(page_file(one("plain", 300L, "modern"), one("edited", 520L, edited)), environment())
+    look <- function(id) {
+      open(page, id)
+      page$settle()
+      jsonlite::fromJSON(page$evaluate(sprintf(
+        "(() => { const t = document.querySelector('%s'); const s = (q) => getComputedStyle(t.querySelector(q)); return JSON.stringify({ heading: s('.%2$s-heading').backgroundColor, label: s('dt').color, badge: s('.%2$s-badge').backgroundColor, kicker: s('.%2$s-kicker').color, radius: getComputedStyle(t).borderTopLeftRadius, chip: s('.%2$s-handle').borderTopLeftRadius, icon: t.querySelector('.%2$s-handle').firstElementChild.getAttribute('class') ?? 'svg' }); })()",
+        hint,
+        css
+      )))
+    }
+    plain <- look("plain")
+    got <- look("edited")
+    expect_identical(c(got$heading, got$label), c("rgb(185, 28, 28)", "rgb(6, 95, 70)"))
+    expect_false(identical(plain$heading, got$heading))
+    expect_identical(got$icon, "own-pin")
+    expect_identical(plain$icon, "svg")
+    for (kept in c("badge", "kicker", "radius", "chip")) {
+      expect_identical(got[[kept]], plain[[kept]], info = kept)
+    }
+    expect_identical(page$problems(), character())
+  })
+
+  it("gives the rows of a table their style's icons", {
+    skip_if_not_installed("shiny")
+    skip_if_not_installed("DT")
+    app <- start_app(function() {
+      ui <- bslib::page_fluid(DT::DTOutput("t"))
+      server <- function(input, output, session) {
+        output$t <- DT::renderDT(
+          tip_table(
+            DT::datatable(data.frame(team = c("Owls", "Hares")), rownames = FALSE, options = list(dom = "t")),
+            rows = tip_spec(
+              "{{ team }}",
+              pin = TRUE,
+              style = tip_style(icons = list(pin = htmltools::tags$span("*", class = "row-pin")))
+            ),
+            id = "t"
+          ),
+          server = FALSE
+        )
+      }
+      shiny::shinyApp(ui, server)
+    })
+    page <- local_page(app$url, environment())
+    row <- "#t tbody tr[data-hovercraft-tip-id=\"t/row/1\"]"
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", row)))
+    page$settle()
+    page$hover(row)
+    expect_true(page$wait_pin_button())
+    expect_identical(drawn(page, hint, handle), "row-pin|Pin|true")
   })
 })

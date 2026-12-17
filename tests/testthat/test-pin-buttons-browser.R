@@ -56,7 +56,7 @@ describe("the buttons in a tip's corner", {
   slot_more <- ".hovercraft-more-slot"
   rest <- function() {
     # Through the engine's door: Escape in a field of a pinned tip is the field's first.
-    page$evaluate(sprintf("window.%s.close(); 0", tip_names()$global))
+    page$evaluate(sprintf("window.%s?.close(); 0", tip_names()$global))
     # Closing a pinned tip returns the focus to its item, so it is taken off after the pin has gone.
     expect_true(page$wait_unpinned())
     page$evaluate("document.activeElement?.blur()")

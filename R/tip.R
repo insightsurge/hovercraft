@@ -620,10 +620,6 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   `tip_on()` on the tag replaces them with its own. With `when_disabled`, they are also on the wrapper, so
 #'   "Not available:" changes while the control is off. For a [tip_table()], give the words to [use_hovercraft()]: a
 #'   table is marked by its own script, and only a tag that has a tip of its own can carry `labels` around it.
-#' @param icons `r lifecycle::badge("experimental")` The icons of the tip's own buttons, for this tag's tip and every
-#'   tip inside the tag, or `NULL` (the default) to take the page's: a named list of icon tags keyed `pin`, `close` and
-#'   `more`, as for [use_hovercraft()]. A tag's `icons` beat the page's, and a tag inside another tag with `icons` uses
-#'   the nearer one. Like `labels`, they need a tip on the call.
 #' @param focusable `r lifecycle::badge("experimental")` `TRUE` or `FALSE` (the default). `TRUE` makes a tag with
 #'   nothing focusable in it a tab stop, with `tabindex = "0"`, so the keyboard reaches its tip; a tag that can already
 #'   take focus, or holds one that can, is left as it is. A screen reader says what a tab stop is from its role and its
@@ -724,7 +720,6 @@ tip_on <- function(
   more = NULL,
   pin = NULL,
   labels = NULL,
-  icons = NULL,
   focusable = FALSE
 ) {
   tip_check_one_tag(tag)
@@ -744,7 +739,6 @@ tip_on <- function(
       "more",
       "pin",
       "labels",
-      "icons",
       "focusable"
     )
   )
@@ -774,7 +768,6 @@ tip_on <- function(
   style <- tip_as_style(style, "style")
   tip_check_placement(placement)
   labels <- tip_check_labels(labels)
-  icons <- tip_check_icons(icons)
   tip_check_id(id)
   events <- tip_check_events(events)
   tip_check_when_disabled(when_disabled, tag)
@@ -895,15 +888,6 @@ tip_on <- function(
         class = "hovercraft_error_labels"
       )
     }
-    if (!is.null(icons)) {
-      tip_abort(
-        c(
-          "{.arg icons} goes with a tip, and this call gives none: {.arg text} is empty.",
-          i = "Give {.arg text} or {.arg template}, or give the icons to {.fn use_hovercraft} for the whole page."
-        ),
-        class = "hovercraft_error_icons"
-      )
-    }
     return(tip_strip_tip(tag)) # a missing or empty text is no tip: the earlier one, if any, goes
   }
   if (!has_text && is.null(template) && is.null(inline) && !identical(marker$type, "none")) {
@@ -984,9 +968,6 @@ tip_on <- function(
   if (!is.null(labels)) {
     values[[tip_labels_attribute()]] <- tip_json(labels)
   }
-  if (!is.null(icons)) {
-    values[[tip_icons_attribute()]] <- tip_json(icons$html)
-  }
   more_deps <- list()
   if (!is.null(more_info)) {
     built_more <- if (!is.null(more_info$template)) tip_more_template_dep(more_info$template)
@@ -1038,7 +1019,6 @@ tip_on <- function(
   }
   tag <- tip_marker_apply(tag, marker, rlang::current_env())
   deps <- c(list(tip_engine_dependency()), tip_style_option_dependencies(), look$deps, inline_deps, more_deps)
-  deps <- c(deps, icons$dependencies)
   if (!is.null(pin_value)) {
     deps <- c(deps, list(tip_pin_dependency()))
   }
@@ -1048,10 +1028,7 @@ tip_on <- function(
   if (!is.null(when_disabled)) {
     place <- if (!is.null(placement)) stats::setNames(list(placement), tip_attribute("placement"))
     # The wrapper is the tip's item while the control is disabled, so the words go on it too.
-    words <- c(
-      if (!is.null(labels)) stats::setNames(list(tip_json(labels)), tip_labels_attribute()),
-      if (!is.null(icons)) stats::setNames(list(tip_json(icons$html)), tip_icons_attribute())
-    )
+    words <- if (!is.null(labels)) stats::setNames(list(tip_json(labels)), tip_labels_attribute())
     tag <- tip_disabled_wrap(tag, when_disabled, c(look$attribs, place, words), wrapper)
     deps <- c(deps, list(tip_disabled_dependency()))
   }

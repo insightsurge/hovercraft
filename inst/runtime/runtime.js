@@ -256,14 +256,16 @@
   // attribute is watched too.
   new MutationObserver((records) => {
     for (const record of records) {
-      if (record.type === 'attributes') stripKeys(record.target);
+      // A table's script writes a row's attributes after the row is drawn.
+      if (record.attributeName === iconsAttribute) applyIcons(record.target);
+      else if (record.type === 'attributes') stripKeys(record.target);
       for (const node of record.addedNodes) scan(node);
     }
   }).observe(document.documentElement, {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['aria-keyshortcuts'],
+    attributeFilter: ['aria-keyshortcuts', iconsAttribute],
   });
   document.addEventListener('DOMContentLoaded', () => scan(document.documentElement));
 

@@ -1,7 +1,9 @@
 # The icons of a tip's own buttons: the pin button, Close and More. The engine draws its own, and takes others, as HTML
 # keyed by button, from a setting of a scope (`tooltip_icons`), the nearest scope winning, as it takes the words
-# (R/labels.R). A user changes them with `icons = ` on `use_hovercraft()` or `tip_on()`. R checks that each is a tag,
-# renders it and writes it as data; the page script (inst/runtime/runtime.js) hands it to the engine.
+# (R/labels.R). Icons are look, so a user changes them with `tip_style(icons = )`, and they travel wherever a style
+# goes. R checks that each is a tag, renders it and writes it as data; the page script (inst/runtime/runtime.js)
+# hands it
+# to the engine.
 
 # The buttons that have an icon, read from engine.json. This is the only list.
 tip_icon_keys <- function() unlist(tip_rules()$icons$keys)
@@ -57,10 +59,12 @@ tip_check_icons <- function(icons, arg = "icons", call = rlang::caller_env()) {
   )
 }
 
-# `use_hovercraft(icons = )` as a dependency of data, named by its content, as the one for the words is.
-tip_icons_dependency <- function(icons) {
-  tip_gen_dependency(
-    paste0("hovercraft-icons-", substr(rlang::hash(icons$html), 1L, 12L)),
-    ops = list(list(op = "icons", icons = icons$html))
-  )
+# The icons of two styles, the nearer winning one button at a time; either may be NULL.
+tip_icons_over <- function(near, far) {
+  if (is.null(near) || is.null(far)) {
+    return(near %||% far)
+  }
+  html <- far$html
+  html[names(near$html)] <- near$html
+  list(html = html, dependencies = c(far$dependencies, near$dependencies))
 }

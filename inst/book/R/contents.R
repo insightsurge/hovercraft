@@ -113,7 +113,7 @@ book_contents <- list(
     book_section(
       "words",
       "The tip's built-in words (Copy, Close, More)",
-      covers = list(use_hovercraft = c("labels", "icons"), tip_on = c("labels", "icons"))
+      covers = list(use_hovercraft = "labels", tip_on = "labels", tip_style = "icons")
     )
   ),
   book_part(

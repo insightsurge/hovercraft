@@ -838,18 +838,23 @@ describe("the contrast check with the helpers", {
       light = list(bg = "#ffffff", text = "#111111", code_bg = "#111111"),
       code = tip_rect(colour = "#ffffff")
     ))
-    # A preset's code background is replaced by the block's fill.
+    # A preset's code background is replaced by the block's fill. The tip stays light and in one mode, where the words
+    # the preset colours itself still read.
     expect_no_warning(tip_style(
       "dense",
       theme = tip_theme(
-        base = tip_base(fill = "#111111", colour = "#ffffff"),
+        base = tip_base(fill = "#ffffff", colour = "#111111"),
         code = tip_rect(fill = "#111111", colour = "#ffffff"),
         mode = "light"
       )
     ))
     got <- warnings_of(tip_style(
       "dense",
-      theme = tip_theme(base = tip_base(fill = "#ffffff", colour = "#111111"), code = tip_rect(fill = "#111111"))
+      theme = tip_theme(
+        base = tip_base(fill = "#ffffff", colour = "#111111"),
+        code = tip_rect(fill = "#111111"),
+        mode = "light"
+      )
     ))
     expect_length(got, 1L)
     expect_match(conditionMessage(got[[1]]), "code words `#111111` on its fill `#111111`")
@@ -971,5 +976,41 @@ describe("adding themes with +", {
     expect_error(tip_theme() + 1, "two themes", class = "hovercraft_error_theme")
     expect_error(1 + tip_theme(), class = "hovercraft_error_theme")
     expect_error(+tip_theme(), class = "hovercraft_error_theme")
+  })
+})
+
+describe("the contrast check of a theme given with a preset that draws its buttons on a chip", {
+  # Built against bslib's default tip, so on its own it warns; the checks below are of the style that holds it.
+  band <- withCallingHandlers(
+    tip_theme(heading = tip_rect(fill = "#b91c1c", bleed = TRUE, colour = "#ffffff")),
+    hovercraft_contrast = function(w) invokeRestart("muffleWarning")
+  )
+
+  it("measures the buttons on the chip, the tip's own fill, not on the band", {
+    expect_no_warning(tip_style("modern", theme = tip_theme(heading = tip_rect(fill = "#b91c1c", bleed = TRUE))))
+    expect_no_warning(tip_style("lively", theme = band))
+  })
+
+  it("still measures them on the band for a preset with no chip", {
+    got <- testthat::capture_warnings(tip_style("sober", theme = band))
+    expect_match(got, "buttons words", all = TRUE)
+    expect_gte(length(got), 1L)
+  })
+})
+
+describe("the contrast check of a preset's own words on a fill the theme changes", {
+  it("warns for the kicker a preset colours itself, on a band the theme paints", {
+    got <- testthat::capture_warnings(tip_style(
+      "dense",
+      theme = tip_theme(heading = tip_rect(fill = "#b91c1c", colour = "#ffffff", bleed = TRUE))
+    ))
+    expect_match(got, "kicker words", all = FALSE)
+    expect_match(got, "on the heading fill `#b91c1c`", all = TRUE)
+  })
+
+  it("warns for a preset's words on a tip fill the theme changes, and not for a preset left as it is", {
+    expect_no_warning(tip_style("dense", theme = tip_theme(title = tip_font(weight = 700))))
+    got <- testthat::capture_warnings(tip_style("dense", theme = tip_theme(base = tip_base(fill = "#0f766e"))))
+    expect_match(got, "kicker words", all = FALSE)
   })
 })
