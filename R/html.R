@@ -170,5 +170,9 @@ tip_html_dependencies <- function(templates) {
 # Dependencies sent from the server with tip_update(), in Shiny's own form: the page loads them as the message arrives
 # (inst/runtime/shiny.js, `update`).
 tip_html_web_dependencies <- function(deps) {
-  lapply(deps, shiny::createWebDependency)
+  # Only words with dependencies need shiny here: every other update works without it.
+  if (!length(deps)) {
+    return(list())
+  }
+  lapply(deps, function(dep) shiny::createWebDependency(dep))
 }
