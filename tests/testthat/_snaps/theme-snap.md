@@ -23,7 +23,7 @@
     Condition
       Error in `tip_theme()`:
       ! The radius role in `dark` is not valid: "1;}".
-      i It takes a number of pixels, a length such as "0.5rem", or a CSS variable.
+      i It takes a number of pixels from 0 up (text of whole digits is pixels too), text with a unit, "px", "em", "rem" or "%", or a CSS variable.
 
 ---
 

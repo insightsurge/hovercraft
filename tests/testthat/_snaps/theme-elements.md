@@ -5,7 +5,7 @@
     Condition
       Error in `tip_font()`:
       ! `size` is not valid: `"110%"`.
-      i It takes a number of pixels from 12 to 40, text with a unit, "px" (12 to 40), "em" or "rem" (0.5 to 3), such as "14px" or "0.85em", or a CSS variable.
+      i It takes a number of pixels from 12 to 40 (text of whole digits is pixels too), text with a unit, "px" (12 to 40), "em" or "rem" (0.5 to 3), such as "14px" or "0.85em", or a CSS variable.
 
 ---
 
@@ -32,7 +32,7 @@
     Condition
       Error in `tip_rect()`:
       ! `padding` is not valid: `"50%"`.
-      i It takes a number of pixels from 0 up, text with a unit, "px", "em" or "rem", or a CSS variable.
+      i It takes a number of pixels from 0 up (text of whole digits is pixels too), text with a unit, "px", "em" or "rem", or a CSS variable.
 
 ---
 

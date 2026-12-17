@@ -60,15 +60,18 @@ argument; give one.}
 
 \item{family}{The typeface: CSS \code{font-family} text such as \code{"Georgia, serif"}, or a CSS variable.}
 
-\item{size}{The size of the words: a number of pixels from 12 to 40, or text such as \code{"14px"} (12 to 40),
+\item{size}{The size of the words: a number of pixels from 12 to 40 (as a number or as text of whole digits), or
+text such as \code{"14px"} (12 to 40),
 \code{"0.85em"} or \code{"1rem"} (0.5 to 3), or a CSS variable. Words are drawn at 12 pixels at least, so a small \code{em} or
 \code{rem} size may be drawn larger.}
 
-\item{radius}{The corner: a number of pixels, text with \code{px}, \code{em}, \code{rem} or \verb{\%}, or a CSS variable.}
+\item{radius}{The corner: a number of pixels (as a number or as text of whole digits), text with \code{px}, \code{em}, \code{rem} or
+\verb{\%}, or a CSS variable.}
 
 \item{shadow}{The tip's shadow: CSS \code{box-shadow} text, \code{"none"}, or a CSS variable.}
 
-\item{space}{The space inside the tip: a number of pixels, text with \code{px}, \code{em} or \code{rem}, or a CSS variable.}
+\item{space}{The space inside the tip: a number of pixels (as a number or as text of whole digits), text with \code{px},
+\code{em} or \code{rem}, or a CSS variable.}
 
 \item{muted, link, accent, focus}{Colours the blocks share: \code{muted} for quiet words (the kicker, the meta line, a
 field's label, the foot),
@@ -85,7 +88,8 @@ keyboard's focus.}
 
 \item{lineheight}{The height of a line, as a multiple of the text size: a number from 1 to 2.}
 
-\item{padding}{The space inside the box: a number of pixels, text with \code{px}, \code{em} or \code{rem}, or a CSS variable. Every
+\item{padding}{The space inside the box: a number of pixels (as a number or as text of whole digits), text with \code{px},
+\code{em} or \code{rem}, or a CSS variable. Every
 length is one value, for all four sides or corners.}
 
 \item{bleed}{For the \code{heading} block only: \code{TRUE} takes its fill to the tip's edges, as a band. The corner buttons

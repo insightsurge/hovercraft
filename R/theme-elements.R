@@ -110,6 +110,10 @@ tip_bare_pixels <- function(x) {
   if (!isTRUE(checkmate::check_string(x)) || tip_is_var(x)) {
     return(x)
   }
+  # Whole digits are written here, since validateCssUnit() turns a long one into a number (1e+05px).
+  if (grepl("^[0-9]+$", x)) {
+    return(paste0(sub("^0+(?=[0-9])", "", x, perl = TRUE), "px"))
+  }
   tryCatch(htmltools::validateCssUnit(x), error = function(e) x)
 }
 
@@ -354,12 +358,15 @@ tip_rect_font <- function(font, values, call) {
 #'   argument; give one.
 #' @param border The colour of the edge: a colour, or a light and dark pair.
 #' @param family The typeface: CSS `font-family` text such as `"Georgia, serif"`, or a CSS variable.
-#' @param size The size of the words: a number of pixels from 12 to 40, or text such as `"14px"` (12 to 40),
+#' @param size The size of the words: a number of pixels from 12 to 40 (as a number or as text of whole digits), or
+#'   text such as `"14px"` (12 to 40),
 #'   `"0.85em"` or `"1rem"` (0.5 to 3), or a CSS variable. Words are drawn at 12 pixels at least, so a small `em` or
 #'   `rem` size may be drawn larger.
-#' @param radius The corner: a number of pixels, text with `px`, `em`, `rem` or `%`, or a CSS variable.
+#' @param radius The corner: a number of pixels (as a number or as text of whole digits), text with `px`, `em`, `rem` or
+#'   `%`, or a CSS variable.
 #' @param shadow The tip's shadow: CSS `box-shadow` text, `"none"`, or a CSS variable.
-#' @param space The space inside the tip: a number of pixels, text with `px`, `em` or `rem`, or a CSS variable.
+#' @param space The space inside the tip: a number of pixels (as a number or as text of whole digits), text with `px`,
+#'   `em` or `rem`, or a CSS variable.
 #' @param muted,link,accent,focus Colours the blocks share: `muted` for quiet words (the kicker, the meta line, a
 #'   field's label, the foot),
 #'   `link` for links, `accent` for the More button and the tip's buttons, `focus` for the ring around what has the
@@ -369,7 +376,8 @@ tip_rect_font <- function(font, values, call) {
 #' @param case `"upper"`, `"lower"`, `"title"` (each word starts with a capital) or `"none"`.
 #' @param tracking The space between letters, in em: a number from -0.05 to 0.3.
 #' @param lineheight The height of a line, as a multiple of the text size: a number from 1 to 2.
-#' @param padding The space inside the box: a number of pixels, text with `px`, `em` or `rem`, or a CSS variable. Every
+#' @param padding The space inside the box: a number of pixels (as a number or as text of whole digits), text with `px`,
+#'   `em` or `rem`, or a CSS variable. Every
 #'   length is one value, for all four sides or corners.
 #' @param bleed For the `heading` block only: `TRUE` takes its fill to the tip's edges, as a band. The corner buttons
 #'   then sit on the band, and their words are measured on its fill unless `buttons` sets a fill of its own.

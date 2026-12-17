@@ -92,13 +92,14 @@ describe("tip_theme()", {
   })
 
   it("reads a number, or text of whole digits, as pixels in every length, as htmltools::validateCssUnit() does (#327)", {
-    for (text in c("8", "12", "0")) {
+    for (text in c("8", "12", "0", "100000", "99999999999")) {
       expect_identical(tip_theme(light = list(radius = text))$light$radius, paste0(text, "px"))
       expect_identical(tip_theme(dark = list(radius = text))$dark$radius, paste0(text, "px"))
       expect_identical(tip_base(radius = text)$radius, paste0(text, "px"))
       expect_identical(tip_rect(padding = text)$padding, paste0(text, "px"))
       expect_identical(tip_base(space = text)$space, paste0(text, "px"))
     }
+    expect_identical(tip_base(radius = "007")$radius, "7px")
     expect_identical(tip_base(size = "14")$size, "14px")
     expect_identical(tip_font(size = "14")$size, "14px")
     expect_identical(tip_base(radius = "50%")$radius, "50%")

@@ -254,8 +254,8 @@ plate_parts_ui <- function() {
       "and the foot, `link`, `accent` for More and the buttons, and `focus`). A block of words takes a `tip_font()`:",
       "`kicker`, `title`, `meta`, `text`, `label`, `value` and `foot`; `tip_title(kicker =, meta =)` writes the lines",
       "above and below the title. A block with a box takes a `tip_rect()`: `heading`, `badge`,",
-      "`code`, `output`, `more` and `buttons`. A colour may be a pair with a dark one, a bare number is pixels, and",
-      "text carries its unit. Two themes add up with `+`, and the right side wins value by value."
+      "`code`, `output`, `more` and `buttons`. A colour may be a pair with a dark one, a bare number or text of whole digits is pixels, and",
+      "other text carries its unit. Two themes add up with `+`, and the right side wins value by value."
     )),
     caption = paste(
       "One tag and one template, dressed in two looks. Each colour is a light and dark pair, and each is measured for",
