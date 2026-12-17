@@ -1,6 +1,6 @@
 {
   "engine": "0.62.0",
-  "commit": "2e423265fadf6f30c1efe7bd93ad782ec632bf70",
+  "commit": "2cb7088782d35a085b3e71fceaf0c43d064e7d90",
   "branch": "tip-run-0.2.0",
   "files": [
     "placeholders.json",
@@ -15,7 +15,7 @@
   ],
   "sha256": {
     "placeholders.json": "9fcdbb659edddf8664b0d8500814041b7cdd132235de71a085ab905a06f5dd05",
-    "tip.json": "3f2b800673f506395133dc3a16089de620335b452a8c22d09b4adc002b759aaf",
+    "tip.json": "8a40da36e0658ace5cd9ab3096e02d0419916f1a1e3d8677a3919501c0325534",
     "www/tip.css": "07475111fb30204419401348c609003ddb5570f9baf496b42a826b3a71226449",
     "www/tip.js": "4b16fc196bdc1396e87115ab1a4634a1de3e751bb363a04e465f3872eb49b7a8",
     "presets/dense.json": "40b5370c5679d417238aac4d24841b41c69c9f44079715c2b5904a0166c048d5",
@@ -27,7 +27,7 @@
   "core_inputs": {
     "number_format": "64fbf8ae79a78f3f6fccac838402df5ff106e9fb87241ea90c3aa9eaa5095aa9",
     "markdown": "48ca7b3435ce08077f581cd9670fabfeb7da17ea7ab229cb74907ae26868ce8c",
-    "preset_rules": "02ea07979d62f4b3adacf53effdc734ba826ba479a04a370fc17661521f2d189"
+    "preset_rules": "35e3c7a6c5d387d4b4dcc7be1759cb41b77589c99844b68d7e66160ddfd75f3f"
   },
   "names": {
     "attribute": "data-hovercraft-tip",

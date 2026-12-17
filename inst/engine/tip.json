@@ -251,6 +251,20 @@
         "maps_to": "arrow-size",
         "about": "The width and height of the arrow square in px, from 8 (the default) to 12."
       },
+      "pulse": {
+        "type": "enum",
+        "required": false,
+        "values": [
+          "glow",
+          "ring",
+          "halo",
+          "dot",
+          "underline"
+        ],
+        "default": "glow",
+        "maps_to": "pulse",
+        "about": "How the pulse of an item in this look is drawn; the pulse itself is turned on per item."
+      },
       "gap": {
         "type": "integer",
         "required": false,
@@ -958,6 +972,6 @@
   "core_inputs": {
     "number_format": "64fbf8ae79a78f3f6fccac838402df5ff106e9fb87241ea90c3aa9eaa5095aa9",
     "markdown": "48ca7b3435ce08077f581cd9670fabfeb7da17ea7ab229cb74907ae26868ce8c",
-    "preset_rules": "02ea07979d62f4b3adacf53effdc734ba826ba479a04a370fc17661521f2d189"
+    "preset_rules": "35e3c7a6c5d387d4b4dcc7be1759cb41b77589c99844b68d7e66160ddfd75f3f"
   }
 }
