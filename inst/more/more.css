@@ -88,6 +88,29 @@
 .hovercraft-more-strip[hidden] {
   display: none;
 }
+/* `tip_more(where = "top")`: More is one of the corner buttons the engine draws, so it takes the theme's `buttons`
+   block, and the `more` block over it. */
+.hc-tip .hc-tip-button.hovercraft-more-slot {
+  color: var(--hovercraft-tip-more-ink, var(--hovercraft-tip-buttons-ink, var(--hovercraft-tip-accent, currentcolor)));
+  background-color: var(
+    --hovercraft-tip-more-bg,
+    var(--hovercraft-more-bg, var(--hovercraft-tip-buttons-bg, transparent))
+  );
+  border-radius: var(
+    --hovercraft-tip-more-radius,
+    var(--hovercraft-tip-buttons-radius, var(--hc-tip-button-radius, var(--hovercraft-radius-s, 6px)))
+  );
+}
+.hc-tip .hc-tip-button.hovercraft-more-slot:not(:hover, :focus-visible) {
+  border-color: var(--hovercraft-tip-more-line, var(--hovercraft-tip-buttons-line, transparent));
+}
+@media (forced-colors: active) {
+  .hc-tip .hc-tip-button.hovercraft-more-slot {
+    color: ButtonText;
+    background-color: Canvas;
+    border-color: ButtonText;
+  }
+}
 /* Room under the last line for the button. */
 .hc-tip[data-hovercraft-more-room] {
   padding-block-end: 36px;

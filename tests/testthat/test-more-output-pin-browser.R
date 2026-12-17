@@ -136,7 +136,7 @@ describe("A hint that holds an output, with the pointer resting in it", {
 
   it("does not replace a tip that is pinned already", {
     page$hover("#plain")
-    page$click_now(".hovercraft-pin-strip-pin", until = paste(pinned_js, "=== 1"))
+    page$click_now(".hc-tip-handle", until = paste(pinned_js, "=== 1"))
     page$hover("#rest")
     expect_true(page$wait_until(sprintf("document.querySelector('%s #go') !== null", hint)))
     rest_in_hint()

@@ -1,7 +1,8 @@
 // hovercraft's own layer for the long form of a tip, on top of the hovercraft tip engine; it never changes the engine. A tip made
 // with `tip_more()` (the default, `on = "button"`) holds its long form in attributes of its own; this file draws a
 // "More" / "Less" control over the bottom of the tip (a button in the end corner, or with `as = "link"` a text link at
-// the start), and gives the keyboard the M key. Opening the long form
+// the start), and gives the keyboard the M key. With `where = "top"` the control is an icon button that the engine draws
+// in the tip's corner (`slotButtons()`), and nothing is drawn over the tip. Opening the long form
 // copies it onto the attributes the engine watches (`-more`, `-more-template`, `-more-on`), and the engine draws the open
 // tip again in place: it keeps the tip open, on its side and at its edge (engine 0.58.0), and sends no event for a hint.
 // A pinned tip drawn again sends `updated`. Like inst/pin/pin.js the button is a separate element that carries the part
@@ -14,6 +15,10 @@
   const decode = (content) =>
     JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0))));
   const STRIP = 'hovercraft-more-strip';
+  const SLOT = 'hovercraft-more-slot';
+  // Lucide's ellipsis (ISC licence, see inst/COPYRIGHTS): the More button in the tip's corner.
+  const ICON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>';
   // How long a button stays after its hint was told to close, so it fades with the hint and never outlives it.
   const LINGER = 600;
   // What is open now: one button for the hint, and one for each pinned tip (the page can keep several pins), so a hint
@@ -73,6 +78,8 @@
   // a text link at its start. Both are a real <button>, so a keyboard and a screen reader meet the same control.
   const looksLikeLink = (item) => item.getAttribute(A().as) === 'link';
   const sitsAtStart = (item) => (item.getAttribute(A().where) ?? (looksLikeLink(item) ? 'start' : 'end')) === 'start';
+  // `where = "top"`: the control is in the tip's corner, so no strip of ours is drawn.
+  const atTop = (item) => item.getAttribute(A().where) === 'top' && !isClick(item);
 
   // The words of the two buttons: the item's own (`tip_more(label =)` in R) over the page's and the tag's `labels =` (the
   // nearest scope winning) over the built-in ones.
@@ -85,12 +92,12 @@
     }
   };
 
-  // The blocks of a box that are not its chrome (head, close, cue, reason line), by what they say, so what the long form
-  // adds can be told from what the short form had.
+  // The blocks of a box that are not its chrome (corner buttons, cue, reason line), by what they say, so what the long
+  // form adds can be told from what the short form had. A pinned tip's blocks sit in its scrolling part.
   const signature = (node) => `${node.tagName}|${node.className}|${node.textContent}`;
-  const isChrome = (node) =>
-    node.matches(`.${names.css}-head, .${names.css}-close, .${names.css}-cue, .${names.css}-reason`);
-  const blocksOf = (box) => [...box.children].filter((c) => !isChrome(c));
+  const isChrome = (node) => node.matches(`.${names.css}-buttons, .${names.css}-cue, .${names.css}-reason`);
+  const partOf = (box) => box.querySelector(`:scope > .${names.css}-scroll`) ?? box;
+  const blocksOf = (box) => [...partOf(box).children].filter((c) => !isChrome(c));
   const fresh = (box, before) => {
     const left = [...before];
     return blocksOf(box).filter((child) => {
@@ -295,6 +302,25 @@
     if (window.HovercraftPin?.pin(item, via) && pins.has(item)) announce(pins.get(item), true, before);
   }
 
+  // The corner button of `where = "top"`: the engine asks for it each time it draws a hint or a pinned tip, both alike.
+  function topButton(item) {
+    if (!isHeld(item) || !atTop(item)) return null;
+    const button = item.ownerDocument.createElement('button');
+    button.type = 'button';
+    button.className = SLOT;
+    button.innerHTML = ICON;
+    const long = expandedNow(item);
+    const text = words(item);
+    button.setAttribute('aria-label', long ? text.less : text.more);
+    button.setAttribute('aria-expanded', String(long));
+    button.addEventListener('mousedown', (e) => e.preventDefault());
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      activate(item, e.detail === 0 ? 'key' : 'click');
+    });
+    return button;
+  }
+
   function start(item, box, kind) {
     if (!box || box.hidden) return;
     const doc = item.ownerDocument;
@@ -305,11 +331,12 @@
     const inPanel = box.dataset.side === 'in';
     const strip = doc.createElement('div');
     // With `on = "click"` there is no button: the strip stays, hidden, so the tip's life cycle is the same.
+    // With `where = "top"` the button is in the tip's corner, and this strip stays hidden in the same way.
     const click = isClick(item);
-    strip.hidden = click;
+    strip.hidden = click || atTop(item);
     strip.className = [
       STRIP,
-      inPanel && !click && `${STRIP}-in`,
+      inPanel && !strip.hidden && `${STRIP}-in`,
       kind === 'hint' && `${STRIP}-hint`,
       looksLikeLink(item) && `${STRIP}-link`,
       sitsAtStart(item) && `${STRIP}-start`,
@@ -351,7 +378,7 @@
         strip.removeAttribute('popover');
       }
     }
-    if (!inPanel && !click) box.setAttribute(A().room, '');
+    if (!inPanel && !strip.hidden) box.setAttribute(A().room, '');
     const o = {
       strip,
       button,
@@ -514,6 +541,7 @@
     start: (config) => {
       if (names) return;
       names = config;
+      window[names.global]?.slotButtons?.('more', topButton);
       document.addEventListener(names.events.hint, onHint);
       document.addEventListener(names.events.tip, onTip);
       document.addEventListener('pointerover', ready, true);

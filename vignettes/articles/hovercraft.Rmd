@@ -196,7 +196,7 @@ keep their own templates.
 
 ## The words a tip shows itself
 
-A tip says "Copy", "Close", "More" and "Pin this tip" in places. For a page in another language, change them once with
+A tip says "Copy", "Close", "More" and "Pin" in places. For a page in another language, change them once with
 `use_hovercraft(labels = c(close = "Dismiss", copy = "Copy code"))`, or for one tip and what is inside it with
 `tip_on(labels = )`. The nearest words win, and a wrong key stops with an error that lists the right ones.
 

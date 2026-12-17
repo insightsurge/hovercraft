@@ -82,7 +82,7 @@ words_figure_code <- function(set) {
 # the book would change with it.
 words_page_code <- function(set) {
   if (set == "built_in") {
-    return("# No words given: every tip says Copy, Copied, Close, More, Less and \"Pin this tip\"")
+    return("# No words given: every tip says Copy, Copied, Close, More, Less and Pin")
   }
   paste0(
     "# Once in the page's UI: the words of every tip on the page, such as a page in another language\n",

@@ -301,7 +301,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   }
   # Waits until the hint on show has its Pin button.
   wait_pin_button <- function() {
-    wait_until("document.querySelector('.hovercraft-pin-strip-button') !== null")
+    wait_until("document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') !== null")
   }
   # Waits until the text of the element with this id matches the regular expression `pattern`: an output of the app
   # under test that reports what the server heard.

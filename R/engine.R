@@ -179,10 +179,10 @@ tip_reset <- function() {
 #'   a folder of the installed package, so a cached document or a shared cache can use them in another R process.
 #'
 #'   What such a page still needs, because it is not hovercraft's markup:
-#'   * a policy that has `default-src` or `img-src` must also allow `data:` images, or three small icons are not
-#'     drawn: the lock before a reason (`when_disabled`), the pin button (`pin`) and the built-in icon of
-#'     `marker = "icon"`. The words of the first two still show; the marker has no words, so an icon marker is then
-#'     invisible (an icon of your own, given as a tag, is not affected);
+#'   * a policy that has `default-src` or `img-src` must also allow `data:` images, or two small icons are not
+#'     drawn: the lock before a reason (`when_disabled`) and the built-in icon of `marker = "icon"`. The words of the
+#'     first still show; the marker has no words, so an icon marker is then invisible (an icon of your own, given as a
+#'     tag, is not affected);
 #'   * a `style` attribute written in markup, such as the width that [shiny::actionButton()] and [shiny::plotOutput()]
 #'     write, is blocked by `style-src 'self'` whoever writes it. `style-src-attr 'unsafe-inline'` allows them, and
 #'     nothing else, or the page can use classes and a style sheet instead.

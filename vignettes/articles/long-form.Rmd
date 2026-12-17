@@ -52,6 +52,8 @@ These apply only with the default `on = "button"`; with another moment they stop
 - `label =` changes the words: one string for "More", or `c(more = "Show all", less = "Show less")`.
 - `as = "link"` draws an italic text link in place of a button, and `where = "start"` or `"end"` puts the control on the
   side you choose. A link sits at the start by default, a button at the end.
+- `where = "top"` puts More in the tip's top corner as an icon button, beside the pin button (beside Close in a pinned
+  tip). It cannot be a link.
 - `pin = TRUE` makes the button pin the tip too, so the long form stays when the pointer leaves. It needs a tip that can
   pin: `pin = TRUE` and an `id` on the tag, or `rows = tip_spec(pin = TRUE)` and an `id` on `tip_table()`.
 

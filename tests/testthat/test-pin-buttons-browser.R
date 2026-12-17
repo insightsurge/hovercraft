@@ -1,0 +1,177 @@
+skip_if_no_browser()
+
+# The buttons in a tip's corner: the engine's pin handle in a hint, and More where `tip_more(where = "top")` puts it,
+# beside the handle in a hint and beside Close in a pinned tip.
+describe("the buttons in a tip's corner", {
+  item <- function(id, label, ..., top, left, more = NULL, pin = TRUE, style = NULL, labels = NULL) {
+    place(
+      tip_on(
+        htmltools::tags$div(label, id = id, tabindex = "0", ...),
+        paste(label, "says something short."),
+        id = paste0(id, "_tip"),
+        pin = pin,
+        more = more,
+        style = style,
+        labels = labels
+      ),
+      sprintf("top: %dpx; left: %dpx;", top, left)
+    )
+  }
+  file <- page_file(
+    htmltools::tags$style(".hovercraft-more-slot { --hovercraft-more-bg: rgb(0, 128, 0); }"),
+    item("a", "Plain pin", top = 60L, left = 40L),
+    item("b", "No pin", top = 60L, left = 500L, pin = FALSE),
+    item("c", "Disabled", `aria-disabled` = "true", top = 160L, left = 40L),
+    item("d", "More below", top = 160L, left = 500L, more = "Long words for the bottom."),
+    item("e", "More above", top = 300L, left = 40L, more = tip_more("Long words for the top.", where = "top")),
+    item(
+      "f",
+      "Themed",
+      top = 300L,
+      left = 500L,
+      style = tip_style(theme = tip_theme(buttons = tip_rect(colour = c("#b91c1c", dark = "#fca5a5"))))
+    ),
+    item("g", "Own word", top = 440L, left = 40L, labels = c(pin = "Keep"))
+  )
+  page <- local_page(file, environment())
+  css <- tip_names()$css
+  hint <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
+  pin <- sprintf(".%s.%s-pin:not([hidden])", css, css)
+  handle <- sprintf("%s .%s-handle", hint, css)
+  slot_more <- ".hovercraft-more-slot"
+  rest <- function() {
+    page$press("Escape", wait = 0)
+    # Closing a pinned tip returns the focus to its item, so it is taken off after the pin has gone.
+    expect_true(page$wait_unpinned())
+    page$evaluate("document.activeElement?.blur()")
+    page$mouse(890, 5, FALSE)
+    expect_true(page$wait_until(sprintf("document.querySelector('%s, %s') === null", hint, pin)))
+    # The engine's own open and close delays for the tip the pointer just left: no signal says they have run out.
+    page$hold(0.4)
+  }
+  count <- function(selector) page$evaluate(sprintf("document.querySelectorAll('%s').length", selector))
+  attribute <- function(selector, name) {
+    page$evaluate(sprintf("document.querySelector('%s')?.getAttribute('%s')", selector, name))
+  }
+  # The class names of the slot's buttons, in order.
+  slot_of <- function(box) {
+    page$evaluate(sprintf(
+      "[...document.querySelectorAll('%s .%s-buttons > *')].map((b) => [...b.classList].find((c) => c !== '%s-button') ?? '').join(' ')",
+      box,
+      css,
+      css
+    ))
+  }
+  click <- function(selector, until) {
+    at <- page$centre(selector)
+    page$mouse(at[[1]], at[[2]], click = TRUE)
+    expect_true(page$wait_until(until))
+  }
+
+  it("draws the handle in the hint of an item that can pin, which pins it without a click on the item", {
+    rest()
+    page$hover("#a")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", handle)))
+    expect_identical(attribute(handle, "aria-label"), "Pin")
+    expect_identical(attribute(handle, "tabindex"), "-1")
+    expect_identical(count(".hovercraft-pin-strip"), 0L)
+    click(handle, sprintf("document.querySelector('%s') !== null", pin))
+    expect_identical(slot_of(pin), sprintf("%s-close", css))
+  })
+
+  it("draws no handle on an item with no pin, or on a disabled one", {
+    for (id in c("#b", "#c")) {
+      rest()
+      page$hover(id)
+      expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint)))
+      expect_identical(count(handle), 0L, info = id)
+    }
+  })
+
+  it("still pins with the P key", {
+    rest()
+    page$evaluate("document.getElementById('a').focus()")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint)))
+    page$press("p", wait = 0)
+    expect_true(page$wait_pinned())
+  })
+
+  it("keeps More at the bottom by default, in the hint and the pin, and out of the corner", {
+    rest()
+    page$hover("#d")
+    expect_true(page$wait_until("document.querySelector('.hovercraft-more-strip-hint:not([hidden])') !== null"))
+    expect_identical(count(slot_more), 0L)
+    expect_identical(slot_of(hint), sprintf("%s-handle", css))
+    click(handle, sprintf("document.querySelector('%s') !== null", pin))
+    expect_true(page$wait_until("document.querySelector('.hovercraft-more-strip:not([hidden])') !== null"))
+    expect_identical(slot_of(pin), sprintf("%s-close", css))
+  })
+
+  it("puts More in the corner with where = \"top\", the same count in the hint and the pin", {
+    rest()
+    page$hover("#e")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s %s') !== null", hint, slot_more)))
+    expect_identical(slot_of(hint), sprintf("hovercraft-more-slot %s-handle", css))
+    expect_identical(attribute(paste(hint, slot_more), "aria-label"), "More")
+    expect_identical(attribute(paste(hint, slot_more), "aria-expanded"), "false")
+    expect_identical(page$evaluate("document.querySelector('.hovercraft-more-strip:not([hidden])') === null"), TRUE)
+    expect_identical(attribute(hint, "data-buttons"), "corner")
+    long <- "Long words for the top."
+    shows <- function(box, has = "true") {
+      sprintf("document.querySelector('%s')?.textContent.includes('%s') === %s", box, long, has)
+    }
+    click(paste(hint, slot_more), shows(hint))
+    expect_identical(attribute(paste(hint, slot_more), "aria-label"), "Less")
+    expect_identical(attribute(paste(hint, slot_more), "aria-expanded"), "true")
+    click(handle, shows(pin))
+    expect_identical(slot_of(pin), sprintf("hovercraft-more-slot %s-close", css))
+    expect_identical(count(".hovercraft-more-strip:not([hidden])"), 0L)
+    click(paste(pin, slot_more), shows(pin, "false"))
+    expect_identical(attribute(paste(pin, slot_more), "aria-label"), "More")
+  })
+
+  it("keeps the keyboard focus on More in a pinned tip when the tip is drawn again", {
+    rest()
+    page$evaluate("document.getElementById('e').focus()")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint)))
+    page$press("p", wait = 0)
+    expect_true(page$wait_pinned())
+    page$evaluate(sprintf("document.querySelector('%s %s').focus()", pin, slot_more))
+    # The M key, not Enter: the helper's key press gives a button no click of its own.
+    page$press("m", wait = 0)
+    expect_true(page$wait_until(sprintf(
+      "document.activeElement?.classList.contains('hovercraft-more-slot') && document.activeElement.getAttribute('aria-expanded') === 'true'"
+    )))
+    # One Escape closes the tip from there: an open More is not a list that takes the key.
+    page$press("Escape", wait = 0)
+    expect_true(page$wait_unpinned())
+  })
+
+  it("colours the handle by the theme's buttons block", {
+    rest()
+    page$hover("#f")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", handle)))
+    expect_identical(
+      page$evaluate(sprintf("getComputedStyle(document.querySelector('%s')).color", handle)),
+      "rgb(185, 28, 28)"
+    )
+  })
+
+  it("names the handle by a tag's own pin label", {
+    rest()
+    page$hover("#g")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", handle)))
+    expect_identical(attribute(handle, "aria-label"), "Keep")
+  })
+
+  it("still paints More from --hovercraft-more-bg", {
+    rest()
+    page$hover("#e")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s %s') !== null", hint, slot_more)))
+    expect_identical(
+      page$evaluate(sprintf("getComputedStyle(document.querySelector('%s %s')).backgroundColor", hint, slot_more)),
+      "rgb(0, 128, 0)"
+    )
+    expect_identical(page$problems(), character())
+  })
+})

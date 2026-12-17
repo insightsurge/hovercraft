@@ -5,7 +5,7 @@
 
 tip_more_ons <- function() c("button", "hover", "pin", "click")
 tip_more_looks <- function() c("button", "link")
-tip_more_places <- function() c("end", "start")
+tip_more_places <- function() c("end", "start", "top")
 
 #' The long form of a tip, and when it shows
 #'
@@ -30,7 +30,9 @@ tip_more_places <- function() c("end", "start")
 #' `as` and `where` choose the look and the place of the control that opens the long form (only with `on = "button"`).
 #' `as = "button"` (the default) is the small button in the bottom corner of the tip, at its end; `as = "link"` is an
 #' italic, underlined text link at the bottom of the tip, at its start. `where` says the side, `"end"` or `"start"`,
-#' and follows the reading direction, so the end is the right in English and the left in Arabic. Both are the same
+#' and follows the reading direction, so the end is the right in English and the left in Arabic. `where = "top"` puts
+#' More in the tip's top corner instead, as an icon button beside the pin button (beside Close in a pinned tip), with
+#' the word of `label` or `labels` as its name for a screen reader; it cannot be a link. Button and link are the same
 #' control to a keyboard and a screen reader: the link is a real `<button>` styled as a link, which says "button" and
 #' "expanded" or "collapsed" to a screen reader, takes Enter and Space, and does not navigate; an `<a>` would need
 #' `role = "button"` and its own key handling to do the same. It is a tab stop in a pinned tip, `M` and
@@ -74,8 +76,9 @@ tip_more_places <- function() c("end", "start")
 #'   of `labels` (see [tip_on()] and [use_hovercraft()]) for this tip.
 #' @param as How the control looks: `"button"` (a small button) or `"link"` (an italic text link). `NULL`, the default,
 #'   is `"button"`. Only with `on = "button"`; with another moment there is no control, so it is an error.
-#' @param where Which side of the bottom of the tip the control sits on: `"end"` or `"start"`, in the reading
-#'   direction. `NULL`, the default, puts a button at the end and a link at the start. Only with `on = "button"`.
+#' @param where Where the control sits: `"end"` or `"start"` for that side of the bottom of the tip, in the reading
+#'   direction, or `"top"` for an icon button in the tip's top corner. `NULL`, the default, puts a button at the end
+#'   and a link at the start. `"top"` cannot go with `as = "link"`. Only with `on = "button"`.
 #' @param pin `TRUE` makes the "More" button (and the M key) pin the tip as well as open its long form, so the long form
 #'   stays. `FALSE` never pins. `NULL`, the default, pins when the long form holds a [tip_output()] and the tip can
 #'   pin, and never pins otherwise. `TRUE` is only for `"button"`, and only on a tip that can pin: [tip_on()] with
@@ -155,6 +158,16 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
   pin <- tip_check_more_pin(pin, on, call)
   as <- tip_check_more_choice(as, "as", tip_more_looks(), on, call)
   where <- tip_check_more_choice(where, "where", tip_more_places(), on, call)
+  if (identical(where, "top") && identical(as, "link")) {
+    tip_abort(
+      c(
+        "{.code where = \"top\"} puts More in the row of buttons in the tip's corner, which holds no link.",
+        i = "Take {.arg as} out, or use {.code where = \"end\"} or {.code \"start\"}."
+      ),
+      class = "hovercraft_error_argument",
+      call = call
+    )
+  }
   given <- c(label = !is.null(label), pin = !is.null(pin), as = !is.null(as), where = !is.null(where))
   if (any(given) && tip_more_empty(content)) {
     first <- names(given)[given][[1]]

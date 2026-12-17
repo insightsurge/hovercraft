@@ -2,15 +2,15 @@ describe("the keys of the page's words", {
   it("are the engine's, read from its rules, then hovercraft's own, in one list", {
     defaults <- tip_label_defaults()
     engine_keys <- names(tip_rules()$labels$defaults)
-    expect_identical(names(defaults), c(engine_keys, "less", "pin"))
+    expect_identical(names(defaults), c(engine_keys, "less"))
     expect_false(anyDuplicated(names(defaults)) > 0L)
-    expect_identical(defaults[["pin"]], "Pin this tip")
+    expect_identical(sum(names(defaults) == "pin"), 1L)
+    expect_identical(defaults[["pin"]], "Pin")
     expect_identical(defaults[["less"]], "Less")
     expect_identical(defaults[["close"]], tip_rules()$labels$defaults$close)
   })
 
-  it("give the pin and More scripts the same built-in words as the list", {
-    expect_identical(dep_config(tip_pin_dependency(), "hovercraft-pin-config")$labels$pin, "Pin this tip")
+  it("give the More script the same built-in words as the list", {
     more <- dep_config(tip_more_dependency(), "hovercraft-more-config")$labels
     expect_identical(more$more, tip_label_defaults()[["more"]])
     expect_identical(more$less, tip_label_defaults()[["less"]])

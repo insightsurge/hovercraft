@@ -45,7 +45,7 @@ holds.}
 
 \item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} The words the tips show themselves on the whole page, or \code{NULL}
 (the default) for the built-in ones. A named character vector, such as \code{c(copy = "Copy code", close = "Dismiss")};
-a word left out keeps its built-in one. The keys, with their built-in words, are \code{copy} (\code{Copy}), \code{copied} (\code{Copied}), \code{copy_failed} (\verb{Copy failed}), \code{close} (\code{Close}), \code{not_available} (\verb{Not available:}), \code{pinned} (\verb{\{label\}: details pinned. Tab to reach them.}), \code{code_line} (\code{code: {first}}), \code{code_line_empty} (\verb{code, 1 line}), \code{code_lines} (\verb{code, \{n\} lines, starting \{first\}}), \code{code_lines_empty} (\verb{code, \{n\} lines}), \code{more} (\code{More}), \code{more_pinned} (\verb{More when pinned}), \code{less} (\code{Less}), \code{pin} (\verb{Pin this tip}). Four keys
+a word left out keeps its built-in one. The keys, with their built-in words, are \code{copy} (\code{Copy}), \code{copied} (\code{Copied}), \code{copy_failed} (\verb{Copy failed}), \code{close} (\code{Close}), \code{pin} (\code{Pin}), \code{not_available} (\verb{Not available:}), \code{pinned} (\verb{\{label\}: details pinned. Tab to reach them.}), \code{code_line} (\code{code: {first}}), \code{code_line_empty} (\verb{code, 1 line}), \code{code_lines} (\verb{code, \{n\} lines, starting \{first\}}), \code{code_lines_empty} (\verb{code, \{n\} lines}), \code{more} (\code{More}), \code{more_pinned} (\verb{More when pinned}), \code{less} (\code{Less}). Four keys
 take placeholders, which the page fills in: \code{pinned} takes \code{{label}} (the name of the item), \code{code_line} takes
 \code{{first}} (the first line of the code) and \code{code_lines} and \code{code_lines_empty} take \code{{n}} (the number of lines;
 \code{code_lines} takes \code{{first}} too); other braces stay as written. An unknown key, an empty or blank word, or a value
@@ -72,10 +72,10 @@ a folder of the installed package, so a cached document or a shared cache can us
 
 What such a page still needs, because it is not hovercraft's markup:
 \itemize{
-\item a policy that has \code{default-src} or \code{img-src} must also allow \verb{data:} images, or three small icons are not
-drawn: the lock before a reason (\code{when_disabled}), the pin button (\code{pin}) and the built-in icon of
-\code{marker = "icon"}. The words of the first two still show; the marker has no words, so an icon marker is then
-invisible (an icon of your own, given as a tag, is not affected);
+\item a policy that has \code{default-src} or \code{img-src} must also allow \verb{data:} images, or two small icons are not
+drawn: the lock before a reason (\code{when_disabled}) and the built-in icon of \code{marker = "icon"}. The words of the
+first still show; the marker has no words, so an icon marker is then invisible (an icon of your own, given as a
+tag, is not affected);
 \item a \code{style} attribute written in markup, such as the width that \code{\link[shiny:actionButton]{shiny::actionButton()}} and \code{\link[shiny:plotOutput]{shiny::plotOutput()}}
 write, is blocked by \verb{style-src 'self'} whoever writes it. \verb{style-src-attr 'unsafe-inline'} allows them, and
 nothing else, or the page can use classes and a style sheet instead.

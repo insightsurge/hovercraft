@@ -89,6 +89,8 @@
   // The pin listener is registered before the Shiny layer's, so a pin that goes past its pool's limit has closed the
   // oldest one before the layer hears of the new pin: `_pinned` is never over the limit.
   engine?.attach(document);
+  // The pin button in a hint's corner: the engine draws it, for every item that can pin, once the page asks.
+  engine?.tooltip?.({ tooltip_pin_handle: true }, root);
   layer()?.start(config);
 
   // The words the page shows itself. A scope (the page's root, or a tag that `tip_on(labels = )` marked) holds its words as
