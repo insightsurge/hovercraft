@@ -704,7 +704,7 @@ tip_theme_fold <- function(theme) {
   tip_theme_tidy(theme)
 }
 
-# Whether a role's value folds into the helper property at `path`. A percentage, or a length with no unit, stays a
+# Whether a role's value folds into the helper property at `path`. A percentage stays a
 # role, so that the data keeps its shape and reads back.
 tip_prop_takes <- function(value, path) {
   if (is.character(value) && any(endsWith(value, "%"))) {

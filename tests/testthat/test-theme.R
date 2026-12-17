@@ -91,6 +91,13 @@ describe("tip_theme()", {
     )
   })
 
+  it("reads a radius given as text with no unit as pixels, which CSS drops as written (#327)", {
+    for (text in c("8", "1.5", ".5", "0")) {
+      expect_identical(tip_theme(light = list(radius = text))$light$radius, paste0(text, "px"))
+    }
+    expect_match(tip_theme_css(tip_theme(light = list(radius = "8"))), "radius: 8px;", fixed = TRUE)
+  })
+
   it("checks its other arguments", {
     expect_error(tip_theme(mode = "x"), class = "hovercraft_error_theme")
     expect_error(tip_theme(mode = 1), "mode", class = "hovercraft_error_argument")

@@ -62,6 +62,10 @@ tip_role_value <- function(value, role, where, call) {
     fix <- "a colour name, hex, {.code rgb()} or {.code rgba()} text, three numbers from 0 to 255, or a CSS variable"
   } else if (role == "radius") {
     got <- tip_length(value)
+    # A role has always taken text with no unit too: it is pixels, as a bare number is (CSS drops it as written).
+    if (!is.null(got) && grepl("^[0-9.]+$", got)) {
+      got <- paste0(got, "px")
+    }
     fix <- "a number of pixels, a length such as {.val 0.5rem}, or a CSS variable"
   } else if (tip_is_var(value)) {
     got <- tip_var(value)
@@ -210,7 +214,8 @@ new_tip_theme <- function(
 #'
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param light,dark Named lists of roles, or `NULL`. Roles: `bg`, `text`, `border`, `code_bg`, `radius`, `shadow`,
-#'   `font`. `radius` is a number of pixels or a length such as `"0.5rem"`; `shadow` is CSS `box-shadow` text or
+#'   `font`. `radius` is a number of pixels (as a number or as
+#'   text) or a length such as `"0.5rem"`; `shadow` is CSS `box-shadow` text or
 #'   `"none"`; `font` is CSS `font-family` text. Values may only hold letters, digits, spaces and
 #'   `, . ' " ( ) # % _ + * -`.
 #' @param mode `"auto"` (the default) follows the page: the `data-bs-theme` attribute that `input_dark_mode()` in

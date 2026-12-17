@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* `tip_theme(light =, dark =)` reads a radius given as text with no unit, such as `"8"`, as pixels; before, the browser dropped it (#327).
+
 * `tip_style()` gains `join`, how a tip joins its item (`"arrow"`, `"none"`, `"line"`, `"leader"`, `"curve"` or `"highlight"`) (#209).
 
 * `tip_motion()` says how a tip enters and leaves, how fast, whether it jumps or glides between items, and the delay before a hint. Give it to `tip_style(motion =)` or as `style =`; `motion =` also takes `"rise"`, `"scale"` and `"pop"` (#209).
