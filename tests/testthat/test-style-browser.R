@@ -137,9 +137,10 @@ size_tag <- function(id, ..., text = "A short tip", pin = FALSE) {
 watch_animations <- function(page) {
   page$evaluate(
     paste0(
-      "window.__animations = []; const start = Element.prototype.animate;",
+      "window.__animations = []; window.__durations = []; const start = Element.prototype.animate;",
       " Element.prototype.animate = function (keyframes, options) {",
-      " window.__animations.push(JSON.stringify(keyframes)); return start.call(this, keyframes, options); }; 0"
+      " window.__animations.push(JSON.stringify(keyframes)); window.__durations.push(options.duration ?? options);",
+      " return start.call(this, keyframes, options); }; 0"
     )
   )
 }
@@ -151,7 +152,7 @@ open_tip <- function(page, id, click = FALSE) {
   page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({block: 'center', behavior: 'instant'}); 0", id))
   page$settle(0.3)
   expect_true(bench_close_tips(page))
-  page$evaluate("window.__animations = []; 0")
+  page$evaluate("window.__animations = []; window.__durations = []; 0")
   if (click) {
     page$click(paste0("#", id), wait = 0)
     expect_true(page$wait_open())
@@ -167,7 +168,7 @@ open_tip <- function(page, id, click = FALSE) {
         " const open = [...document.querySelectorAll('.%s')].filter((b) => !b.hidden);",
         " const r = open[0].getBoundingClientRect();",
         " return JSON.stringify({ open: open.length, gap: r.top - a.bottom, width: r.width,",
-        " animations: window.__animations }); })()"
+        " animations: window.__animations, durations: window.__durations }); })()"
       ),
       id,
       tip_names()$css
@@ -178,6 +179,7 @@ open_tip <- function(page, id, click = FALSE) {
   expect_identical(info$open, 1L)
   info$shown <- shown
   info$animations <- unlist(info$animations)
+  info$durations <- unlist(info$durations)
   info
 }
 
@@ -234,13 +236,22 @@ describe("size and motion on one tag", {
     expect_length(slide$animations, 1L)
     expect_match(slide$animations, "translateY(-4px)", fixed = TRUE)
     expect_length(open_tip(page, "none")$animations, 0L)
-    expect_length(open_tip(page, "unset")$animations, 0L)
+    # With nothing set a tip fades in: opacity only, nothing moves or grows.
+    unset <- open_tip(page, "unset")$animations
+    expect_length(unset, 1L)
+    expect_match(unset, "\"opacity\":0", fixed = TRUE)
+    expect_no_match(unset, "translate|scale|width|height")
   })
 
   it("lets a reader's reduced-motion setting win over fade and slide", {
     page$emulate("prefers-reduced-motion", "reduce")
-    expect_length(open_tip(page, "slide")$animations, 0L)
-    expect_length(open_tip(page, "fade")$animations, 0L)
+    # Reduced motion keeps only a short fade, 80 ms, with nothing moving.
+    for (id in c("slide", "fade")) {
+      got <- open_tip(page, id)
+      expect_identical(got$animations, "[{\"opacity\":0},{\"opacity\":1}]")
+      expect_equal(got$durations, 80)
+    }
+    expect_length(open_tip(page, "none")$animations, 0L)
     page$emulate("prefers-reduced-motion", "no-preference")
     expect_length(open_tip(page, "slide")$animations, 1L)
   })
