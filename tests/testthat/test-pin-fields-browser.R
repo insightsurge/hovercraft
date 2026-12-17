@@ -83,8 +83,7 @@ describe("Escape in a field of a pinned tip", {
 
 # Tab in a pinned tip (#237) visits every form field, not only its buttons and links: from Close it goes through the
 # fields of a Shiny form in page order, and Shift+Tab comes back the same way. Both in a long form opened on a pin and in
-# a short form that held the output in its hint before the pin. A selectize in a long form opened on the pin is still
-# skipped (#313); its case waits under a skip, and the other long form holds no select. The row card is not covered.
+# a short form that held the output in its hint before the pin. The row card is not covered.
 describe("Tab through the form fields of a pinned tip", {
   app <- start_app(function() {
     form <- function(p, select = TRUE, more = FALSE) {
@@ -136,7 +135,7 @@ describe("Tab through the form fields of a pinned tip", {
   pin <- sprintf(".%s-pin:not([hidden])", css)
   # The focused element's name: its id, the id of the Shiny input it belongs to (a radio, a slider's handle, a date
   # field), or the engine's class for its own buttons.
-  focused <- "(() => { const e = document.activeElement; const c = e.closest('.shiny-input-container'); return e.id || (c && (c.id || c.querySelector('input[id]')?.id)) || e.className.split(' ')[0] || e.tagName; })()"
+  focused <- "(() => { const e = document.activeElement; const c = e.closest('.shiny-input-container'); return e.id || (c && (c.id || c.querySelector('input[id]')?.id)) || [...e.classList].at(-1) || e.tagName; })()"
   # Presses Tab (or Shift+Tab) `n` times and gives the name of each element it reaches.
   tab <- function(n, shift = FALSE) {
     vapply(
@@ -187,7 +186,6 @@ describe("Tab through the form fields of a pinned tip", {
   })
 
   it("visits a selectize in a long form opened on the pin", {
-    skip("selectize in a long form: #313")
     long_form("item", c("f_a", "f_b-selectized", "f_c", "f_go"))
   })
 
