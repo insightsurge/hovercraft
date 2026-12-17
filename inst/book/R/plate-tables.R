@@ -14,8 +14,12 @@ tables_code <- function(settings) {
   widget <- choice(settings$widget, table_widgets, table_default())
   parts <- choice(settings$parts, tables_parts, "rows")
   words <- code_str("**{{ branch }}.** Opened {{ opened }}, {{ staff }} staff.")
-  # The pin and its inputs belong to the rows' spec; the table only gives them its id.
-  rows <- if (pin == "on") code_call("tip_spec", words, pin = "TRUE", events = code_chr(c("hint", "pin"))) else words
+  # The pin, its glow and its inputs belong to the rows' spec; the table only gives them its id.
+  rows <- if (pin == "on") {
+    code_call("tip_spec", words, pin = "TRUE", pulse = "TRUE", events = code_chr(c("hint", "pin")))
+  } else {
+    words
+  }
   tipped <- code_call(
     "tip_table",
     rows = rows,

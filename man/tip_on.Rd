@@ -18,6 +18,7 @@ tip_on(
   when_disabled = NULL,
   more = NULL,
   pin = NULL,
+  pulse = FALSE,
   labels = NULL,
   focusable = FALSE
 )
@@ -183,6 +184,13 @@ second, and the click that follows lands in a pinned tip; \verb{input$<id>_pin} 
 \code{via = "command"}. It does not pin on a touch, while another tip is pinned, or for a table row that opens in
 place. A tip that holds an output with \code{pin = NULL} warns once: give it \code{pin = TRUE}, or \code{pin = FALSE} if the
 output is only to look at.}
+
+\item{pulse}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} \code{TRUE} draws a soft glow in the tip's accent colour
+around this item,
+to say its tip is worth seeing; \code{FALSE} (the default) draws none. Several items that glow start one after another.
+A pointer or the keyboard coming to the item shows its tip and stops that item's glow; the next time the app opens,
+every glow starts again, and nothing is kept between visits. A reader who asks for less motion sees a still glow,
+and under forced colours the glow is an outline in the system's highlight colour. There is one look for now.}
 
 \item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} The words the tip shows itself, such as "Copy", "Close", "More"
 and the pin button's name, for this tag's tip and every tip inside the tag, or \code{NULL} (the default) to take the

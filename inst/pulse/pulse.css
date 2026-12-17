@@ -1,0 +1,34 @@
+/* hovercraft's pulse: a soft glow in the tip's accent colour around an item whose tip is worth seeing. The layer's
+   script stops one item's glow when a pointer or the keyboard comes to it. */
+[data-hovercraft-pulse="true"] {
+  --hc-pulse-ink: var(--hovercraft-tip-accent, var(--bs-primary, #1c64d6));
+  animation: hovercraft-pulse-glow 2.2s ease-in-out infinite both;
+}
+:where([data-bs-theme="dark"]) [data-hovercraft-pulse="true"] {
+  --hc-pulse-ink: var(--hovercraft-tip-accent, var(--bs-primary, #7fb0ff));
+}
+@keyframes hovercraft-pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 2px 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 12px 3px var(--hc-pulse-ink);
+  }
+}
+/* A still glow where the reader asks for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  [data-hovercraft-pulse="true"] {
+    animation: none;
+    box-shadow: 0 0 8px 2px var(--hc-pulse-ink);
+  }
+}
+/* A glow is a shadow, which forced colours removes: an outline in the system's highlight takes its place. */
+@media (forced-colors: active) {
+  [data-hovercraft-pulse="true"] {
+    animation: none;
+    box-shadow: none;
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

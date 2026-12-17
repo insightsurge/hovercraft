@@ -51,6 +51,7 @@ looks_figure_code <- function() {
       code_word("joined word"),
       code_str("A **leader** joins this tip to its word."),
       style = code_call("tip_style", join = code_str("leader")),
+      pulse = "TRUE",
       id = code_str("look_join"),
       events = code_str("hint")
     ),

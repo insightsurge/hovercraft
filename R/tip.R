@@ -113,6 +113,7 @@ tip_strip_tip <- function(tag) {
     tip_labels_attribute(),
     tip_icons_attribute(),
     tip_motion_attribute(),
+    tip_pulse_attribute(),
     more_attrs
   )
   keys <- tip_key_tokens(htmltools::tagGetAttribute(tag, "aria-keyshortcuts"))
@@ -607,6 +608,12 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   place. A tip that holds an output with `pin = NULL` warns once: give it `pin = TRUE`, or `pin = FALSE` if the
 #'   output is only to look at.
 #'
+#' @param pulse `r lifecycle::badge("experimental")` `TRUE` draws a soft glow in the tip's accent colour
+#'   around this item,
+#'   to say its tip is worth seeing; `FALSE` (the default) draws none. Several items that glow start one after another.
+#'   A pointer or the keyboard coming to the item shows its tip and stops that item's glow; the next time the app opens,
+#'   every glow starts again, and nothing is kept between visits. A reader who asks for less motion sees a still glow,
+#'   and under forced colours the glow is an outline in the system's highlight colour. There is one look for now.
 #' @param labels `r lifecycle::badge("experimental")` The words the tip shows itself, such as "Copy", "Close", "More"
 #'   and the pin button's name, for this tag's tip and every tip inside the tag, or `NULL` (the default) to take the
 #'   page's words (see [use_hovercraft()]). A named character vector, such as `c(close = "Dismiss")`; a word left out
@@ -720,10 +727,12 @@ tip_on <- function(
   when_disabled = NULL,
   more = NULL,
   pin = NULL,
+  pulse = FALSE,
   labels = NULL,
   focusable = FALSE
 ) {
   tip_check_one_tag(tag)
+  tip_arg_flag(pulse, "pulse")
   tip_check_dots(
     ...,
     args = c(
@@ -739,6 +748,7 @@ tip_on <- function(
       "when_disabled",
       "more",
       "pin",
+      "pulse",
       "labels",
       "focusable"
     )
@@ -969,6 +979,9 @@ tip_on <- function(
   if (!is.null(labels)) {
     values[[tip_labels_attribute()]] <- tip_json(labels)
   }
+  if (pulse) {
+    values[[tip_pulse_attribute()]] <- "true"
+  }
   more_deps <- list()
   if (!is.null(more_info)) {
     built_more <- if (!is.null(more_info$template)) tip_more_template_dep(more_info$template)
@@ -1022,6 +1035,9 @@ tip_on <- function(
   deps <- c(list(tip_engine_dependency()), tip_style_option_dependencies(), look$deps, inline_deps, more_deps)
   if (!is.null(pin_value)) {
     deps <- c(deps, list(tip_pin_dependency()))
+  }
+  if (pulse) {
+    deps <- c(deps, list(tip_pulse_dependency()))
   }
   if (isTRUE(more_on %in% c("button", "click"))) {
     deps <- c(deps, list(tip_more_dependency()))

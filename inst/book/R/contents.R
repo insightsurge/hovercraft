@@ -127,7 +127,7 @@ book_contents <- list(
         use_hovercraft = "style",
         tip_style = c("preset", "join", "motion"),
         tip_motion = c("enter", "exit", "speed", "across", "delay"),
-        tip_on = "style"
+        tip_on = c("style", "pulse")
       )
     ),
     book_section(
@@ -227,7 +227,8 @@ book_contents <- list(
       "tables",
       "Tips on table rows, cells and headers",
       covers = list(
-        tip_table = c("widget", "rows", "cells", "headers", "style", "placement", "marker", "id")
+        tip_table = c("widget", "rows", "cells", "headers", "style", "placement", "marker", "id"),
+        tip_spec = "pulse"
       )
     ),
     book_section(
