@@ -455,7 +455,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
   # something, pass `until`, a JavaScript expression the test waits for instead of holding (it fails when it never
   # holds), or `wait = 0` where the test goes on to wait for a signal itself (`wait_open()`, `wait_closed()`,
   # `wait_until()`).
-  press <- function(key, ctrl = FALSE, wait = 0.6, until = NULL) {
+  press <- function(key, ctrl = FALSE, wait = 0.6, until = NULL, shift = FALSE) {
     front()
     codes <- c(
       Tab = 9,
@@ -479,7 +479,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
         key
       },
       windowsVirtualKeyCode = if (key %in% names(codes)) unname(codes[[key]]) else utf8ToInt(toupper(key)),
-      modifiers = if (ctrl) 2L else 0L
+      modifiers = (if (ctrl) 2L else 0L) + (if (shift) 8L else 0L)
     )
     do.call(session$Input$dispatchKeyEvent, c(list(type = "rawKeyDown"), args))
     do.call(session$Input$dispatchKeyEvent, c(list(type = "keyUp"), args))
