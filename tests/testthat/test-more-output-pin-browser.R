@@ -134,6 +134,19 @@ describe("A hint that holds an output, with the pointer resting in it", {
     expect_identical(page$evaluate(pinned_js), 0L)
   })
 
+  it("does not pin while the pointer rests on a button in the corner", {
+    page$hover("#rest")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s #go') !== null", hint)))
+    spot <- page$centre(".hc-tip-handle")
+    page$mouse(spot[[1]], spot[[2]])
+    # Nothing to wait for: the rest timer (250 ms) runs out with no pin, which would put Close under the click.
+    page$hold(0.6)
+    expect_identical(page$evaluate(pinned_js), 0L)
+    page$evaluate("window.Hovercraft.close(); 0")
+    page$mouse(5, 5)
+    expect_true(page$wait_closed())
+  })
+
   it("does not replace a tip that is pinned already", {
     page$hover("#plain")
     page$click_now(".hc-tip-handle", until = paste(pinned_js, "=== 1"))

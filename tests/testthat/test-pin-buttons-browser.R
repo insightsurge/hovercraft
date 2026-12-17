@@ -31,7 +31,15 @@ describe("the buttons in a tip's corner", {
       left = 500L,
       style = tip_style(theme = tip_theme(buttons = tip_rect(colour = c("#b91c1c", dark = "#fca5a5"))))
     ),
-    item("g", "Own word", top = 440L, left = 40L, labels = c(pin = "Keep"))
+    item("g", "Own word", top = 440L, left = 40L, labels = c(pin = "Keep")),
+    item(
+      "h",
+      "Themed More",
+      top = 440L,
+      left = 500L,
+      more = tip_more("Long words.", where = "top"),
+      style = tip_style(theme = tip_theme(more = tip_rect(colour = c("#1d4ed8", dark = "#93c5fd"))))
+    )
   )
   page <- local_page(file, environment())
   css <- tip_names()$css
@@ -163,6 +171,59 @@ describe("the buttons in a tip's corner", {
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", handle)))
     expect_identical(attribute(handle, "aria-label"), "Keep")
   })
+
+  it("colours the top More by the theme's more block", {
+    rest()
+    page$hover("#h")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s %s') !== null", hint, slot_more)))
+    expect_identical(
+      page$evaluate(sprintf("getComputedStyle(document.querySelector('%s %s')).color", hint, slot_more)),
+      "rgb(29, 78, 216)"
+    )
+  })
+
+  it("reaches the top More with Tab in a pinned tip", {
+    rest()
+    page$evaluate("document.getElementById('e').focus()")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint)))
+    page$press("p", wait = 0)
+    expect_true(page$wait_pinned())
+    on_more <- "document.activeElement?.classList.contains('hovercraft-more-slot')"
+    # The pin's own order: at most one press for each of its stops.
+    for (i in 1:4) {
+      if (isTRUE(page$evaluate(on_more))) {
+        break
+      }
+      page$press("Tab", wait = 0)
+      page$settle()
+    }
+    expect_true(page$wait_until(on_more))
+  })
+
+  # Where the first block sits inside its box, and the box's height: the same in a hint and in its pinned tip.
+  shape <- function(box) {
+    page$settle()
+    jsonlite::fromJSON(page$evaluate(sprintf(
+      "(() => { const box = document.querySelector('%s'); const b = box.getBoundingClientRect(); const t = box.querySelector('.%s-text').getBoundingClientRect(); return JSON.stringify([t.left - b.left, t.top - b.top, b.height]); })()",
+      box,
+      css
+    )))
+  }
+  for (dir in c("ltr", "rtl")) {
+    for (id in c("a", "e")) {
+      it(paste("keeps the words and the height as the hint is pinned:", id, dir), {
+        rest()
+        page$evaluate(sprintf("document.documentElement.dir = '%s'", dir))
+        withr::defer(page$evaluate("document.documentElement.dir = 'ltr'; 0"))
+        page$hover(paste0("#", id))
+        expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", handle)))
+        before <- shape(hint)
+        click(handle, sprintf("document.querySelector('%s') !== null", pin))
+        after <- shape(pin)
+        expect_lt(max(abs(after - before)), 1.01, label = paste(c(before, "->", after), collapse = " "))
+      })
+    }
+  }
 
   it("still paints More from --hovercraft-more-bg", {
     rest()

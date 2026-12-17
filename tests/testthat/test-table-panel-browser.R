@@ -732,6 +732,8 @@ describe("the buttons of a row's panel", {
           text_bottom: texts[texts.length - 1].getBoundingClientRect().bottom,
           x_centre: (x.top + x.bottom) / 2,
           x_height: x.bottom - x.top,
+          x_left: x.left,
+          first_line_right: rows[0].right,
           first_line_centre: (rows[0].top + rows[0].bottom) / 2,
           first_lines: rows.length
         });
@@ -762,11 +764,26 @@ describe("the buttons of a row's panel", {
         expect_lte(abs(m$button$right - m$inner_right), 3, label = info)
         # The x: a target of 28px or more, on the first line.
         expect_gte(m$x_height, 28, label = info)
+        expect_lte(m$first_line_right, m$x_left, label = info)
         expect_lte(abs(m$x_centre - m$first_line_centre), 3, label = info)
         if (id %in% c("dtt", "rtt")) {
           expect_gte(m$first_lines, 2, label = info)
         }
       }
+    })
+  }
+
+  for (id in c("dt", "rt")) {
+    it(paste("opens under its row from the pin button in the hint:", id), {
+      withr::defer(close_all())
+      page$hover(row_of(id))
+      expect_true(page$wait_pin_button())
+      at <- page$centre(".hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle")
+      page$mouse(at[[1]], at[[2]], click = TRUE)
+      expect_true(page$wait_until(sprintf(
+        "document.querySelector('#%s [data-hovercraft-panel] .hc-tip[data-side=\"in\"]') !== null",
+        id
+      )))
     })
   }
 
