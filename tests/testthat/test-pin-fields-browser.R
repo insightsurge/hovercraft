@@ -87,11 +87,14 @@ describe("Escape in a field of a pinned tip", {
 # skipped (#313); its case waits under a skip, and the other long form holds no select. The row card is not covered.
 describe("Tab through the form fields of a pinned tip", {
   app <- start_app(function() {
-    form <- function(p, select = TRUE) {
+    form <- function(p, select = TRUE, more = FALSE) {
       htmltools::tagList(
         shiny::textInput(paste0(p, "a"), "A"),
         if (select) shiny::selectInput(paste0(p, "b"), "B", c("x", "y")),
         shiny::checkboxInput(paste0(p, "c"), "C"),
+        if (more) shiny::radioButtons(paste0(p, "r"), "R", c("one", "two", "three")),
+        if (more) shiny::sliderInput(paste0(p, "s"), "S", min = 0, max = 10, value = 5),
+        if (more) shiny::dateInput(paste0(p, "d"), "D", value = "2026-01-15"),
         shiny::actionButton(paste0(p, "go"), "Go")
       )
     }
@@ -123,7 +126,7 @@ describe("Tab through the form fields of a pinned tip", {
     )
     server <- function(input, output, session) {
       output$form <- shiny::renderUI(form("f_"))
-      output$plain_form <- shiny::renderUI(form("p_", select = FALSE))
+      output$plain_form <- shiny::renderUI(form("p_", select = FALSE, more = TRUE))
       output$short_form <- shiny::renderUI(form("s_"))
     }
     shiny::shinyApp(ui, server)
@@ -131,8 +134,9 @@ describe("Tab through the form fields of a pinned tip", {
   page <- local_page(app$url, environment())
   css <- tip_names()$css
   pin <- sprintf(".%s-pin:not([hidden])", css)
-  # The focused element's name: its id, or the engine's class for its own buttons.
-  focused <- "(() => { const e = document.activeElement; return e.id || e.className.split(' ')[0] || e.tagName; })()"
+  # The focused element's name: its id, the id of the Shiny input it belongs to (a radio, a slider's handle, a date
+  # field), or the engine's class for its own buttons.
+  focused <- "(() => { const e = document.activeElement; const c = e.closest('.shiny-input-container'); return e.id || (c && (c.id || c.querySelector('input[id]')?.id)) || e.className.split(' ')[0] || e.tagName; })()"
   # Presses Tab (or Shift+Tab) `n` times and gives the name of each element it reaches.
   tab <- function(n, shift = FALSE) {
     vapply(
@@ -153,14 +157,12 @@ describe("Tab through the form fields of a pinned tip", {
   }
   # Pins `item` by the P key, opens its long form by M, then tabs from Close through `fields` and back.
   long_form <- function(item, fields) {
-    page$evaluate(sprintf("document.getElementById('%s').focus(); 0", item))
-    page$press("p", wait = 0)
+    page$pin_key(paste0("#", item))
     expect_true(page$wait_pinned())
     page$press("m", wait = 0)
     from_close(fields[[1]])
-    forth <- tab(length(fields) + 1L)
-    expect_identical(forth[forth %in% fields], fields, label = paste("Tab reached", toString(forth)))
-    expect_identical(forth[seq_along(fields)], fields, label = paste("Tab reached", toString(forth)))
+    forth <- tab(length(fields))
+    expect_identical(forth, fields, label = paste("Tab reached", toString(forth)))
     page$evaluate(sprintf("document.getElementById('%s').focus(); 0", fields[[length(fields)]]))
     back <- tab(length(fields), shift = TRUE)
     expect_identical(
@@ -181,7 +183,7 @@ describe("Tab through the form fields of a pinned tip", {
   })
 
   it("visits every field of a long form opened on the pin, in order, and Shift+Tab comes back", {
-    long_form("plain", c("p_a", "p_c", "p_go"))
+    long_form("plain", c("p_a", "p_c", "p_r", "p_s", "p_d", "p_go"))
   })
 
   it("visits a selectize in a long form opened on the pin", {
@@ -191,7 +193,10 @@ describe("Tab through the form fields of a pinned tip", {
 
   it("visits every field of a short form that showed in the hint before the pin, and Shift+Tab comes back", {
     page$hover("#two")
-    expect_true(page$wait_until("document.querySelector('#s_a') !== null"))
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('.%1$s:not(.%1$s-pin):not([hidden]) #s_a') !== null",
+      css
+    )))
     page$press("p", wait = 0)
     expect_true(page$wait_pinned())
     from_close("s_a")
