@@ -223,7 +223,7 @@ new_tip_theme <- function(
 #'   block, `output` a [tip_output()], `more` the More button, and `buttons` the pin, Close and page buttons.
 #' @param kicker,title,meta,text,label,value,foot Blocks of words: each a [tip_font()], or `NULL`. `title` is the title
 #'   line, `kicker` the line above it and `meta` the line under it (see [tip_title()]; both take `muted` with no colour
-#'   of their own, also inside a filled heading),
+#'   of their own, also inside a filled heading; a heading that sets its own `colour` gives them that),
 #'   `text` the words of the body, `label` and `value` a field's name and value, and `foot` the words at the foot of a
 #'   template. `text` here is the block, not the `text` role of `light` and `dark`.
 #'
@@ -304,6 +304,7 @@ tip_theme <- function(
       call = call
     )
   }
+  e2 <- tip_theme_keep_light(e1, e2)
   left <- tip_theme_entries(e1)
   right <- tip_theme_entries(e2)
   # A value the right side sets in one form takes the place of the left side's value for it in any other form.
@@ -323,6 +324,49 @@ tip_theme <- function(
   out <- tip_theme_tidy(e1)
   tip_theme_contrast(out, call)
   out
+}
+
+# `e2` with `e1`'s light value added wherever `e2` gives only the dark one, so that `+` doesn't take the light one away
+# with it.
+tip_theme_keep_light <- function(e1, e2) {
+  left <- tip_theme_entries(e1)
+  light_of <- function(variable) {
+    for (entry in Filter(function(e) e$variable == variable, left)) {
+      value <- tip_path_get(e1, entry$path)
+      if (entry$group == "roles") {
+        if (entry$path[[1]] == "light") {
+          return(value)
+        }
+      } else if (is.null(names(value))) {
+        return(value)
+      } else if ("light" %in% names(value)) {
+        return(value[["light"]])
+      }
+    }
+    NULL
+  }
+  right <- tip_theme_entries(e2)
+  lit <- unlist(lapply(right, function(e) {
+    if (e$group == "roles" && e$path[[1]] == "light") e$variable
+  }))
+  for (entry in right) {
+    value <- tip_path_get(e2, entry$path)
+    dark_role <- entry$group == "roles" && entry$path[[1]] == "dark"
+    dark_pair <- entry$group != "roles" && identical(names(value), "dark")
+    if (!(dark_role && !entry$variable %in% lit) && !dark_pair) {
+      next
+    }
+    light <- light_of(entry$variable)
+    if (is.null(light)) {
+      next
+    }
+    if (dark_role) {
+      e2$light[[entry$path[[2]]]] <- light
+    } else {
+      e2 <- tip_path_set(e2, entry$path, c(light = light, value))
+    }
+  }
+  e2
 }
 
 # A role's value in a mode: dark falls back to light, role by role.
@@ -518,10 +562,12 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
       back <- colour(inside, "fill")
       where <- paste0("the {.field ", info$on, "} fill")
     }
+    # Inside a heading that sets its own words, the kicker and meta take those, not `muted`.
+    ink <- ink %||% said_words(inside)
     if (!is.null(info$words)) {
       ink <- ink %||% shared(info$words)
     }
-    ink <- ink %||% said_words(inside) %||% words
+    ink <- ink %||% words
     if (is.null(back)) {
       role <- tip_fill_role(block)
       back <- if (length(role)) roles[[role]] %||% as.list(assumed[[mode]])[[role]]

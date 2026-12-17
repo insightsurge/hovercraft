@@ -49,7 +49,7 @@ block, \code{output} a \code{\link[=tip_output]{tip_output()}}, \code{more} the 
 
 \item{kicker, title, meta, text, label, value, foot}{Blocks of words: each a \code{\link[=tip_font]{tip_font()}}, or \code{NULL}. \code{title} is the title
 line, \code{kicker} the line above it and \code{meta} the line under it (see \code{\link[=tip_title]{tip_title()}}; both take \code{muted} with no colour
-of their own, also inside a filled heading),
+of their own, also inside a filled heading; a heading that sets its own \code{colour} gives them that),
 \code{text} the words of the body, \code{label} and \code{value} a field's name and value, and \code{foot} the words at the foot of a
 template. \code{text} here is the block, not the \code{text} role of \code{light} and \code{dark}.}
 

@@ -215,6 +215,14 @@
   line-height: var(--hovercraft-tip-foot-lineheight, inherit);
 }
 
+/* A text block in the foot keeps the foot's words, not the theme's `text` block. */
+.hc-tip .hc-slot-divider + .hc-tip-group .hc-tip-text {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
 /* ---- Short/long form (`more =`) visual consistency across presets, light and dark -------------------------------- */
 
 .hc-tip-more {

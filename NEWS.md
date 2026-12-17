@@ -5,6 +5,8 @@
 * The pin button in a hint is now the hovercraft tip engine's own, in the tip's corner beside its other buttons, so a theme's `buttons` block styles it and a pinned tip keeps its words where the hint had them. It is named "Pin" (it was "Pin this tip"); `labels = c(pin = )` still renames it. Page CSS aimed at `.hovercraft-pin-strip`, `.hovercraft-pin-strip-button` or `.hovercraft-pin-strip-pin` no longer matches: use `.hc-tip-handle`, or `tip_theme(buttons = tip_rect())`. A pinned tip's blocks now sit in `.hc-tip-scroll`, so a rule on `.hc-tip-head` or on `.hc-tip > .hc-tip-title` needs `.hc-tip-heading` or `.hc-tip-scroll >` (#301).
 
 * `tip_more()` gains `where = "top"`: More is an icon button in the tip's top corner, beside the pin button (beside Close in a pinned tip). It takes the theme's `buttons` block with the `more` block over it, and cannot be a link (#301).
+* The More button uses the tip's typeface and 0.85 of its text size, never under 12 pixels; before, it took the size of the page. The `accent` of a preset colours it, and the `muted` of a preset colours the words at the foot of a template (#302).
+
 * With nothing set, a tip now fades in and out; before, it showed at once. `tip_style(motion = "none")` turns the fade off (#302).
 
 * `tip_theme(light =, dark =)` refuses a radius such as `"14.px"`, which the browser dropped (#311).

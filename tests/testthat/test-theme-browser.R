@@ -285,3 +285,59 @@ describe("a title's kicker and meta", {
     expect_identical(page$problems(), character())
   })
 })
+
+describe("a theme's blocks beside the text block, a status badge and More", {
+  theme <- tip_theme(
+    text = tip_font(colour = "#111827", size = 16),
+    foot = tip_font(colour = "#0f766e", size = 13),
+    badge = tip_rect(fill = "#f5d0fe", colour = "#3b0764")
+  )
+  path <- page_file(
+    use_hovercraft(style = theme),
+    place(
+      tip_on(
+        htmltools::tags$button(id = "go", "Run"),
+        template = tip_template(body = tip_badge("Done", status = "success"), foot = tip_text("Source: audit")),
+        record = list(run = 1)
+      ),
+      "left: 40px; top: 40px;"
+    ),
+    place(
+      tip_on(htmltools::tags$button(id = "plain", "Plain"), "Short", more = "Long words"),
+      "left: 40px; top: 400px;"
+    )
+  )
+  page <- local_page(path, environment())
+  css <- tip_names()$css
+  look <- function(selector) {
+    jsonlite::fromJSON(page$evaluate(sprintf(
+      "(() => { const s = getComputedStyle(document.querySelector('%s')); return JSON.stringify({ ink: s.color, bg: s.backgroundColor, size: s.fontSize }); })()",
+      selector
+    )))
+  }
+
+  it("draws the foot's words in the foot block, not the text block", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    page$hover("#go")
+    got <- look(sprintf(".%s:not([hidden]) .hc-slot-divider + .hc-tip-group .%s-text", css, css))
+    expect_identical(c(got$ink, got$size), c("rgb(15, 118, 110)", "13px"))
+  })
+
+  it("keeps the badge block's colours on a badge with a status, in dark mode too", {
+    page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark')")
+    page$hover("#go")
+    got <- look(sprintf(".%s:not([hidden]) .%s-badge", css, css))
+    expect_identical(c(got$ink, got$bg), c("rgb(59, 7, 100)", "rgb(245, 208, 254)"))
+  })
+
+  it("holds More's button to 12 pixels at least", {
+    page$hover("#plain")
+    button <- ".hovercraft-more-strip-hint:not([hidden]) .hovercraft-more-strip-button"
+    expect_true(page$wait_until(sprintf("!!document.querySelector('%s')", button)))
+    expect_identical(look(button)$size, "12px")
+  })
+
+  it("has no console error", {
+    expect_identical(page$problems(), character())
+  })
+})

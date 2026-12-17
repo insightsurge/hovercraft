@@ -34,7 +34,7 @@
   padding: 0 var(--hovercraft-tip-more-pad, 8px);
   font: inherit;
   font-family: var(--hovercraft-tip-more-font, inherit);
-  font-size: var(--hc-more-size, 0.85em);
+  font-size: var(--hc-more-size, max(12px, 0.85em));
   font-weight: var(--hovercraft-tip-more-weight, 600);
   font-style: var(--hovercraft-tip-more-style, inherit);
   text-transform: var(--hovercraft-tip-more-case, inherit);
