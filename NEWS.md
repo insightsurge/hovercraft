@@ -3,12 +3,16 @@
 * `tip_style()` gains `join`, how a tip joins its item (`"arrow"`, `"none"`, `"line"`, `"leader"`, `"curve"` or `"highlight"`) (#209).
 
 * `tip_motion()` says how a tip enters and leaves, how fast, whether it jumps or glides between items, and the delay before a hint. Give it to `tip_style(motion =)` or as `style =`; `motion =` also takes `"rise"`, `"scale"` and `"pop"` (#209).
+* A badge with a status keeps its status colours under a preset; a theme's `badge` block still changes them (#302).
+
+* `radius = "50%"` works in `tip_base()` and `tip_rect()` as it does in `tip_theme(light =)`; a table's theme and a row's merge value by value; the contrast check keeps the fill of a preset in a mode the theme's fill says nothing about; the More button takes the theme's `focus` colour and leaves with its tip's exit (#301, #302).
 
 * `tip_style()` gains `icons`, a named list of icon tags for the pin button (`pin`), Close (`close`) and More in the corner (`more`). They go wherever a style goes, the nearer icon winning one button at a time, and each button keeps its name for a screen reader (#312).
 
 * The pin button in a hint is now the hovercraft tip engine's own, in the tip's corner beside its other buttons, so a theme's `buttons` block styles it and a pinned tip keeps its words where the hint had them. It is named "Pin" (it was "Pin this tip"); `labels = c(pin = )` still renames it. Page CSS aimed at `.hovercraft-pin-strip`, `.hovercraft-pin-strip-button` or `.hovercraft-pin-strip-pin` no longer matches: use `.hc-tip-handle`, or `tip_theme(buttons = tip_rect())`. A pinned tip's blocks now sit in `.hc-tip-scroll`, so a rule on `.hc-tip-head` or on `.hc-tip > .hc-tip-title` needs `.hc-tip-heading` or `.hc-tip-scroll >` (#301).
 
 * `tip_more()` gains `where = "top"`: More is an icon button in the tip's top corner, beside the pin button (beside Close in a pinned tip). It takes the theme's `buttons` block, with the colours, edge and corner of the `more` block over it, and cannot be a link (#301).
+
 * The More button uses the tip's typeface and 0.85 of its text size, never under 12 pixels; before, it took the size of the page. The `accent` of a preset colours it, and the `muted` of a preset colours the words at the foot of a template (#302).
 
 * With nothing set, a tip now fades in and out; before, it showed at once. `tip_style(motion = "none")` turns the fade off (#302).
@@ -20,6 +24,7 @@
 * `tip_base()`, `tip_font()` and `tip_rect()` style each part of a tip, and `tip_theme()` gains `base`, `heading`, `title`, `text`, `badge`, `label`, `value`, `code`, `output`, `foot`, `more` and `buttons` to take them. A colour may be a light and dark pair, and a block's contrast is checked when the theme is made (#302).
 
 * `+` adds two themes: the right side wins value by value, and a value it sets as a role or as a helper replaces the left side's value set the other way (#302).
+
 * In a pinned tip, the Tab key now reaches every form field (a text field, a select, a checkbox, a radio group as one stop, a slider, a date field) in page order, not only buttons and links, and Shift+Tab comes back (#237, #313).
 
 * A tip whose short form holds a `tip_output()` now stays where its hint was when it is pinned, by the `P` key, the pin button or a pointer resting in it. Before, the pinned tip jumped to the left edge of the window (#285).

@@ -62,8 +62,11 @@ describe("tip_style(icons = )", {
     expect_error(tip_on(button(), "Runs", icons = list(pin = star)), class = "hovercraft_error_argument")
   })
 
-  it("shows its keys when the style is printed", {
-    expect_identical(format(tip_style(icons = list(pin = star, more = plus))), "tip_style(icons = list(pin, more))")
+  it("prints as a call that gives the same icons again", {
+    style <- tip_style(icons = list(pin = star, more = plus))
+    printed <- format(style)
+    expect_match(printed, "pin = htmltools::HTML(", fixed = TRUE)
+    expect_identical(eval(parse(text = printed))$icons$html, style$icons$html)
   })
 
   it("refuses what is not a named list of icon tags, and says what it takes", {

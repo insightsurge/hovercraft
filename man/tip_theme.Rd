@@ -54,7 +54,9 @@ of their own, also inside a filled heading; a heading that sets its own \code{co
 template. \code{text} here is the block, not the \code{text} role of \code{light} and \code{dark}.}
 
 \item{e1, e2}{Two themes made by \code{tip_theme()}. In \code{e1 + e2}, \code{e2} wins value by value: each role, each property of
-the base and of each block. A block in both keeps what \code{e1} sets and \code{e2} leaves out. \code{e2}'s \code{mode} wins when its
+the base and of each block. A block in both keeps what \code{e1} sets and \code{e2} leaves out. A colour that \code{e2}
+gives as one
+value is its light and its dark one, so \code{e1}'s dark value is not kept. \code{e2}'s \code{mode} wins when its
 call gave one.}
 }
 \value{

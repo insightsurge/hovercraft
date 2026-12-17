@@ -64,7 +64,7 @@ argument; give one.}
 \code{"0.85em"} or \code{"1rem"} (0.5 to 3), or a CSS variable. Words are drawn at 12 pixels at least, so a small \code{em} or
 \code{rem} size may be drawn larger.}
 
-\item{radius}{The corner: a number of pixels, text with \code{px}, \code{em} or \code{rem}, or a CSS variable.}
+\item{radius}{The corner: a number of pixels, text with \code{px}, \code{em}, \code{rem} or \verb{\%}, or a CSS variable.}
 
 \item{shadow}{The tip's shadow: CSS \code{box-shadow} text, \code{"none"}, or a CSS variable.}
 
@@ -85,7 +85,8 @@ keyboard's focus.}
 
 \item{lineheight}{The height of a line, as a multiple of the text size: a number from 1 to 2.}
 
-\item{padding}{The space inside the box: a number of pixels, text with \code{px}, \code{em} or \code{rem}, or a CSS variable.}
+\item{padding}{The space inside the box: a number of pixels, text with \code{px}, \code{em} or \code{rem}, or a CSS variable. Every
+length is one value, for all four sides or corners.}
 
 \item{bleed}{For the \code{heading} block only: \code{TRUE} takes its fill to the tip's edges, as a band. The corner buttons
 then sit on the band, and their words are measured on its fill unless \code{buttons} sets a fill of its own.}

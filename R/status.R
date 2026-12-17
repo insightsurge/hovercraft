@@ -64,8 +64,9 @@ tip_status_css <- function() {
     danger = c("#2c0b0e", "#ea868f", "#842029"),
     info = c("#032830", "#6edff6", "#087990")
   )
-  # A theme's `badge` block wins over the tone in every mode.
-  themed <- paste0("--", tip_names()$prefix, "-tip-badge")
+  # A theme's `badge` block wins over the tone; a preset's does not. A preset sets the block's public variables, so a
+  # theme's are read from private ones that tip_theme_css() writes beside them.
+  themed <- paste0("--", tip_names()$prefix, "-badge-own")
   # `scopes` are the selector prefixes of one rule: its selectors share the declarations.
   rule <- function(status, fallback, scopes = "") {
     sprintf(
@@ -73,7 +74,8 @@ tip_status_css <- function() {
         "%s{background:var(%s-bg,var(--bs-%s-bg-subtle,%s));",
         "color:var(%s-ink,var(--bs-%s-text-emphasis,%s));border-color:var(%s-line,var(--bs-%s-border-subtle,%s))}"
       ),
-      paste0(scopes, badge, "[data-tone=\"", status, "\"]", collapse = ","),
+      # The two `[data-tone]` put a status over the engine's rules for a badge block.
+      paste0(scopes, badge, "[data-tone=\"", status, "\"][data-tone][data-tone]", collapse = ","),
       themed,
       status,
       fallback[[1]],

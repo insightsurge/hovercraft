@@ -292,7 +292,9 @@ tip_theme <- function(
 }
 
 #' @param e1,e2 Two themes made by `tip_theme()`. In `e1 + e2`, `e2` wins value by value: each role, each property of
-#'   the base and of each block. A block in both keeps what `e1` sets and `e2` leaves out. `e2`'s `mode` wins when its
+#'   the base and of each block. A block in both keeps what `e1` sets and `e2` leaves out. A colour that `e2`
+#'   gives as one
+#'   value is its light and its dark one, so `e1`'s dark value is not kept. `e2`'s `mode` wins when its
 #'   call gave one.
 #' @rdname tip_theme
 #' @export
@@ -503,7 +505,10 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
     if (is.null(said_words(x))) {
       x$colour <- preset$colour
     }
-    x$fill <- x$fill %||% preset$fill
+    # A fill the theme gives for one mode only leaves the preset's in the other.
+    if (is.null(colour(x, "fill"))) {
+      x$fill <- preset$fill
+    }
     x$bleed <- x$bleed %||% preset$bleed
     x
   }
@@ -604,8 +609,8 @@ tip_fill_over <- function(x, under) {
 tip_theme_css <- function(theme, scope = "body") {
   declare <- function(vars) paste(if (length(vars)) paste0("  ", names(vars), ": ", vars, ";"), collapse = "\n")
   block <- function(selector, body) if (nzchar(body)) paste0(selector, " {\n", body, "\n}\n") else ""
-  light <- tip_theme_vars(theme, "light")
-  dark <- tip_theme_vars(theme, "dark")
+  light <- tip_badge_own(tip_theme_vars(theme, "light"))
+  dark <- tip_badge_own(tip_theme_vars(theme, "dark"))
   differs <- dark[is.na(light[names(dark)]) | dark != light[names(dark)]]
   # The engine reads the page's mode from the root or the body, so the dark rule matches both.
   dark_scope <- paste0("[data-bs-theme=\"dark\"] ", scope)
@@ -628,6 +633,15 @@ tip_theme_css <- function(theme, scope = "body") {
       }
     )
   )
+}
+
+# `vars` with the badge block's colours once more under the names status.css reads, which no preset sets.
+tip_badge_own <- function(vars) {
+  prefix <- tip_names()$prefix
+  public <- paste0("--", prefix, "-tip-badge-", c("bg", "ink", "line"))
+  own <- vars[intersect(public, names(vars))]
+  names(own) <- sub("-tip-badge-", "-badge-own-", names(own), fixed = TRUE)
+  c(vars, own)
 }
 
 # A theme's variables in a mode, as a named character vector (variable to value): the roles, then the base and the

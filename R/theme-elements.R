@@ -36,7 +36,7 @@ tip_parts <- list(
     case = list(helpers = "font", suffix = "case", kind = "case"),
     tracking = list(helpers = "font", suffix = "tracking", kind = "tracking"),
     lineheight = list(helpers = "font", suffix = "lineheight", kind = "lineheight"),
-    radius = list(helpers = c("rect", "base"), suffix = "radius", kind = "length"),
+    radius = list(helpers = c("rect", "base"), suffix = "radius", kind = "radius"),
     padding = list(helpers = "rect", suffix = "pad", kind = "length"),
     space = list(helpers = "base", suffix = "space", kind = "length"),
     shadow = list(helpers = "base", suffix = "shadow", kind = "shadow"),
@@ -118,14 +118,14 @@ tip_read_size <- function(x) {
   if (got$number >= range[[1]] && got$number <= range[[2]]) x
 }
 
-tip_read_length <- function(x) {
+tip_read_length <- function(x, units = c("px", "rem", "em")) {
   if (tip_is_var(x)) {
     return(tip_var(x))
   }
   if (tip_is_number(x)) {
     return(if (x >= 0) paste0(tip_number_css(x), "px"))
   }
-  if (!is.null(tip_unit(x, c("px", "rem", "em")))) x
+  if (!is.null(tip_unit(x, units))) x
 }
 
 tip_read_weight <- function(x) {
@@ -177,6 +177,13 @@ tip_kinds <- list(
   length = list(
     read = "tip_read_length",
     takes = "a number of pixels from 0 up, text with a unit, {.val px}, {.val em} or {.val rem}, or a CSS variable"
+  ),
+  radius = list(
+    read = "tip_read_length",
+    with = list(c("px", "rem", "em", "%")),
+    takes = paste(
+      "a number of pixels from 0 up, text with a unit, {.val px}, {.val em}, {.val rem} or {.val %}, or a CSS variable"
+    )
   ),
   weight = list(
     read = "tip_read_weight",
@@ -332,7 +339,7 @@ tip_rect_font <- function(font, values, call) {
 #' @param size The size of the words: a number of pixels from 12 to 40, or text such as `"14px"` (12 to 40),
 #'   `"0.85em"` or `"1rem"` (0.5 to 3), or a CSS variable. Words are drawn at 12 pixels at least, so a small `em` or
 #'   `rem` size may be drawn larger.
-#' @param radius The corner: a number of pixels, text with `px`, `em` or `rem`, or a CSS variable.
+#' @param radius The corner: a number of pixels, text with `px`, `em`, `rem` or `%`, or a CSS variable.
 #' @param shadow The tip's shadow: CSS `box-shadow` text, `"none"`, or a CSS variable.
 #' @param space The space inside the tip: a number of pixels, text with `px`, `em` or `rem`, or a CSS variable.
 #' @param muted,link,accent,focus Colours the blocks share: `muted` for quiet words (the kicker, the meta line, a
@@ -344,7 +351,8 @@ tip_rect_font <- function(font, values, call) {
 #' @param case `"upper"`, `"lower"`, `"title"` (each word starts with a capital) or `"none"`.
 #' @param tracking The space between letters, in em: a number from -0.05 to 0.3.
 #' @param lineheight The height of a line, as a multiple of the text size: a number from 1 to 2.
-#' @param padding The space inside the box: a number of pixels, text with `px`, `em` or `rem`, or a CSS variable.
+#' @param padding The space inside the box: a number of pixels, text with `px`, `em` or `rem`, or a CSS variable. Every
+#'   length is one value, for all four sides or corners.
 #' @param bleed For the `heading` block only: `TRUE` takes its fill to the tip's edges, as a band. The corner buttons
 #'   then sit on the band, and their words are measured on its fill unless `buttons` sets a fill of its own.
 #' @param font The words in the box: a `tip_font()`. When the box sets `colour`, the font cannot set it again.
@@ -696,9 +704,12 @@ tip_theme_fold <- function(theme) {
   tip_theme_tidy(theme)
 }
 
-# Whether the helper property at `path` takes a role's value. A role is looser in places (`radius = "50%"`), and
-# such a value stays a role, so that the data reads back.
+# Whether a role's value folds into the helper property at `path`. A percentage, or a length with no unit, stays a
+# role, so that the data keeps its shape and reads back.
 tip_prop_takes <- function(value, path) {
+  if (is.character(value) && any(endsWith(value, "%"))) {
+    return(FALSE)
+  }
   kind <- tip_kinds[[tip_parts$props[[path[[length(path)]]]]$kind]]
   !is.null(do.call(kind$read, c(list(value), kind$with)))
 }

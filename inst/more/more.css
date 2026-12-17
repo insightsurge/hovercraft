@@ -53,7 +53,7 @@
   background: color-mix(in srgb, currentcolor 14%, var(--hc-more-bg));
 }
 .hovercraft-more-strip-button:focus-visible {
-  outline: 2px solid currentcolor;
+  outline: 2px solid var(--hovercraft-tip-focus, currentcolor);
   outline-offset: 1px;
 }
 /* A text link instead of the button: a real button (it says "button" and "expanded" to a screen reader, takes Enter and

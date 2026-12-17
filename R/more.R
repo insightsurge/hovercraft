@@ -391,7 +391,8 @@ tip_keys_to_add <- function(keys, tag) {
 tip_more_look <- function() {
   props <- union(tip_helper_props("rect"), tip_helper_props("font"))
   props <- Filter(function(prop) is.null(tip_parts$props[[prop]]$only), props)
-  unname(c(vapply(props, tip_part_var, character(1), block = "more"), tip_part_var(NULL, "accent")))
+  shared <- vapply(c("accent", "focus"), function(prop) tip_part_var(NULL, prop), "")
+  unname(c(vapply(props, tip_part_var, character(1), block = "more"), shared))
 }
 
 tip_more_dependency <- function() {
