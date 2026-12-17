@@ -471,7 +471,9 @@ tip_table_spec <- function(content, target, column = NULL, id = NULL, column_nam
   }
   if (isTRUE(content$pulse)) {
     attrs[[tip_pulse_attribute()]] <- "true"
-    attrs[[tip_pulse_look_attribute()]] <- content$pulse_look
+    if (!is.null(content$pulse_look)) {
+      attrs[[tip_pulse_look_attribute()]] <- content$pulse_look
+    }
   }
   # A row that pins takes the engine's manual pin, so a click on it (which selects it) never pins; the pin handle in the
   # tip's corner and the pin key do (inst/pin/pin.js). The row announces the key, as tip_on() does.

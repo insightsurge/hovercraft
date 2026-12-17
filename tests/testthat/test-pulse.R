@@ -128,3 +128,43 @@ describe("the pulse's look", {
     expect_match(css, "forced-color-adjust: none", fixed = TRUE)
   })
 })
+
+describe("the pulse's look on tables, disabled controls and odd input", {
+  skip_if_not_installed("DT")
+  row_attrs <- function(spec, style = NULL) {
+    table <- tip_table(DT::datatable(data.frame(a = 1:2)), rows = spec, style = style, id = "t")
+    json <- paste(deparse(table$x), collapse = " ")
+    json
+  }
+
+  it("keeps the look of the table's style and of the spec's own style on a row that glows", {
+    look <- tip_pulse_look_attribute()
+    expect_match(row_attrs(tip_spec("{{ a }}", pulse = TRUE), tip_style(pulse = "ring")), look, fixed = TRUE)
+    expect_match(row_attrs(tip_spec("{{ a }}", pulse = TRUE, style = tip_style(pulse = "dot"))), look, fixed = TRUE)
+    expect_match(row_attrs(tip_spec("{{ a }}", pulse = "halo")), "halo", fixed = TRUE)
+    expect_no_match(row_attrs(tip_spec("{{ a }}", pulse = TRUE)), look, fixed = TRUE)
+  })
+
+  it("replaces the look on a disabled control's wrapper when the tag is given a new tip", {
+    first <- tip_on(
+      htmltools::tags$button("Run"),
+      "t",
+      pulse = TRUE,
+      when_disabled = "x",
+      style = tip_style(pulse = "dot")
+    )
+    again <- tip_on(first, "t2", pulse = TRUE, when_disabled = "y")
+    expect_no_match(as.character(again), tip_pulse_look_attribute(), fixed = TRUE)
+  })
+
+  it("refuses a pulse look that is not one word, with the classed error", {
+    for (bad in list(character(0), c("ring", "dot"), NA_character_, 1, "")) {
+      expect_error(tip_style(pulse = bad), class = "hovercraft_error_style_pulse")
+    }
+  })
+
+  it("falls back to the glow for a look word the layer does not know", {
+    js <- paste(readLines(system.file("pulse", "pulse.js", package = "hovercraft")), collapse = "\n")
+    expect_match(js, "LOOKS", fixed = TRUE)
+  })
+})

@@ -62,8 +62,8 @@
    own word). A ring and a halo need no pseudo-element; a dot and an underline use ::before, on an item that is positioned
    (a position the page gives the item wins over the relative one given here). */
 :where(
-  [data-hovercraft-pulse="true"][data-hovercraft-pulse-shape="dot"],
-  [data-hovercraft-pulse="true"][data-hovercraft-pulse-shape="underline"]
+  [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="dot"],
+  [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="underline"]
 ) {
   position: relative;
 }

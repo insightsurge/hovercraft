@@ -58,6 +58,7 @@ tip_pulse_dependency <- function() {
     pulse = tip_pulse_attribute(),
     seen = tip_pulse_seen_attribute(),
     look = tip_pulse_look_attribute(),
+    looks = tip_pulse_looks,
     shape = paste0(tip_pulse_attribute(), "-shape"),
     id = tip_attribute("id"),
     template = tip_attribute("template"),

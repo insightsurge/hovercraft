@@ -609,18 +609,19 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   place. A tip that holds an output with `pin = NULL` warns once: give it `pin = TRUE`, or `pin = FALSE` if the
 #'   output is only to look at.
 #'
-#' @param pulse `r lifecycle::badge("experimental")` `TRUE` draws a soft glow around this item, to say its tip is
-#'   worth seeing;
+#' @param pulse `r lifecycle::badge("experimental")` `TRUE` draws a soft glow around this item, to say its tip
+#'   is worth seeing;
 #'   `FALSE` (the default) draws none. One of the looks `"glow"`, `"ring"`, `"halo"`, `"dot"` or `"underline"` turns
 #'   the pulse on with that look (see the section on the pulse in [tip_style()]). The glow is in the accent colour of
 #'   the item's tip theme, else of the nearest preset that has one, else Bootstrap's primary colour. Several items that
 #'   glow start one after another. When the item's tip opens, by a pointer, the keyboard or the app, that item's glow
 #'   stops; the next time the app opens, every glow starts again, and nothing is kept between visits. An item the app
 #'   draws again in the same visit stays quiet if it has a tip `id` or an `id` of its own. A reader who asks for less
-#'   motion sees a still glow, and under forced colours the glow is an outline in the system's highlight colour. The
-#'   glow is a shadow around the item's box, so while it glows it replaces the item's own shadow and CSS animation. It
-#'   follows the page's `data-bs-theme`, or the system's setting where there is none; a part of the page with another
-#'   theme inside it still takes the page's.
+#'   motion sees the look held still, and under forced colours it is an outline or a mark in the system's highlight
+#'   colour. While an item glows, the glow and the halo replace its own shadow and CSS animation, the ring replaces its
+#'   own outline (a focus outline too), and the dot and underline draw on its `::before`, where they overlap a corner
+#'   marker and show nothing on an image or an input. It follows the page's `data-bs-theme`, or the system's setting
+#'   where there is none; a part of the page with another theme inside it still takes the page's.
 #' @param labels `r lifecycle::badge("experimental")` The words the tip shows itself, such as "Copy", "Close", "More"
 #'   and the pin button's name, for this tag's tip and every tip inside the tag, or `NULL` (the default) to take the
 #'   page's words (see [use_hovercraft()]). A named character vector, such as `c(close = "Dismiss")`; a word left out

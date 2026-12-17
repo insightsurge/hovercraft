@@ -135,7 +135,7 @@
       Error in `tip_style()`:
       ! `...` must be empty.
       x Not an argument: "themee".
-      i The arguments are `preset`, `theme`, `class`, `join`, `motion`, `gap`, `max_width`, `pin_width`, and `icons`.
+      i The arguments are `preset`, `theme`, `class`, `join`, `pulse`, `motion`, `gap`, `max_width`, `pin_width`, and `icons`.
 
 ---
 
@@ -145,7 +145,7 @@
       Error in `tip_style()`:
       ! `...` must be empty.
       x Not an argument: "delay".
-      i The arguments are `preset`, `theme`, `class`, `join`, `motion`, `gap`, `max_width`, `pin_width`, and `icons`.
+      i The arguments are `preset`, `theme`, `class`, `join`, `pulse`, `motion`, `gap`, `max_width`, `pin_width`, and `icons`.
 
 # the style errors / print a style
 
