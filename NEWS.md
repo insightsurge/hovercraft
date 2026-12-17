@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* The More button uses the tip's typeface and 0.85 of its text size, never under 12 pixels; before, it took the size of the page. The `accent` of a preset colours it, and the `muted` of a preset colours the words at the foot of a template (#302).
+
 * With nothing set, a tip now fades in and out; before, it showed at once. `tip_style(motion = "none")` turns the fade off (#302).
 
 * `tip_theme(light =, dark =)` refuses a radius such as `"14.px"`, which the browser dropped (#311).

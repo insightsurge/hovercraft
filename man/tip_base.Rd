@@ -118,7 +118,8 @@ text size. \code{rem} is the page's root text size everywhere.
 
 The colours of a block fall back to the base. \code{muted} is the words of the kicker, the meta line, a field's label and
 the foot, \code{accent} the words of the More button and of the tip's buttons, and the title takes the heading's words
-when it has none of its own. \code{\link[=tip_theme]{tip_theme()}} measures them for contrast; see its section on contrast warnings.
+when it has none of its own; a heading that sets its own words gives them to the kicker and meta line.
+\code{\link[=tip_theme]{tip_theme()}} measures them for contrast; see its section on contrast warnings.
 }
 \examples{
 tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#0f172a", dark = "#f1f5f9"), size = 14)

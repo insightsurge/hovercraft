@@ -78,6 +78,7 @@ that part: `tip_base()` for the whole tip and the colours its parts share, `tip_
 |---|---|---|
 | `base` | the whole tip, and the colours its blocks share | `tip_base()` |
 | `heading` | the title lines (a band, with `bleed = TRUE`) | `tip_rect()` |
+| `kicker`, `meta` | the line above the title and the line under it | `tip_font()` |
 | `title` | the title line | `tip_font()` |
 | `text` | the words of the body | `tip_font()` |
 | `badge` | a status badge | `tip_rect()` |
@@ -89,7 +90,7 @@ that part: `tip_base()` for the whole tip and the colours its parts share, `tip_
 | `buttons` | the pin, Close and page buttons | `tip_rect()` |
 
 `tip_base()` takes `fill`, `colour`, `border`, `family`, `size`, `radius`, `shadow` and `space`, and four colours the
-blocks share: `muted` (a field's label and the foot), `link`, `accent` (More and the buttons) and `focus` (the ring
+blocks share: `muted` (the kicker, the meta line, a field's label and the foot), `link`, `accent` (More and the buttons) and `focus` (the ring
 around what has the keyboard). `tip_font()` takes `family`, `size`, `weight`, `colour`, `style`, `case`, `tracking` and
 `lineheight`. `tip_rect()` takes `fill`, `colour`, `border`, `radius`, `padding`, `bleed` (for the heading only: its fill
 runs to the tip's edges, as a band) and `font`, a `tip_font()` for the words in the box. `color` is the same argument as

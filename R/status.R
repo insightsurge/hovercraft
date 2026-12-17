@@ -48,7 +48,8 @@ tip_check_status <- function(status, call = rlang::caller_env()) {
 # colours after the commas are used, a light set, and a dark set under `data-bs-theme="dark"`, a tip's dark mode and the
 # operating system's dark mode. It only names the
 # engine's own public door, the badge's class and its `data-tone` attribute, and the class prefix comes from the
-# engine's names; the after-copy check in test-engine.R fails when a copy of the engine lacks either.
+# engine's names. A theme's `badge` block is read first. The after-copy check in test-engine.R fails when a
+# copy of the engine lacks either.
 tip_status_css <- function() {
   badge <- paste0(".", tip_names()$css, "-badge")
   light <- list(
@@ -63,18 +64,23 @@ tip_status_css <- function() {
     danger = c("#2c0b0e", "#ea868f", "#842029"),
     info = c("#032830", "#6edff6", "#087990")
   )
+  # A theme's `badge` block wins over the tone in every mode.
+  themed <- paste0("--", tip_names()$prefix, "-tip-badge")
   # `scopes` are the selector prefixes of one rule: its selectors share the declarations.
   rule <- function(status, fallback, scopes = "") {
     sprintf(
       paste0(
-        "%s{background:var(--bs-%s-bg-subtle,%s);",
-        "color:var(--bs-%s-text-emphasis,%s);border-color:var(--bs-%s-border-subtle,%s)}"
+        "%s{background:var(%s-bg,var(--bs-%s-bg-subtle,%s));",
+        "color:var(%s-ink,var(--bs-%s-text-emphasis,%s));border-color:var(%s-line,var(--bs-%s-border-subtle,%s))}"
       ),
       paste0(scopes, badge, "[data-tone=\"", status, "\"]", collapse = ","),
+      themed,
       status,
       fallback[[1]],
+      themed,
       status,
       fallback[[2]],
+      themed,
       status,
       fallback[[3]]
     )

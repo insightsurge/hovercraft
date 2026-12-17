@@ -101,18 +101,26 @@ tip_css_text <- function(x) {
   if (bad || !tip_quotes_balanced(x)) NULL else trimws(x)
 }
 
-# Whether every quote that opens in `x` closes: an unclosed one would swallow the rest of the stylesheet. A quote of the
-# other kind inside a string is text, as in "it's".
+# Whether every quote and bracket that opens in `x` closes: an unclosed one would swallow the rest of the stylesheet.
+# A quote of the other kind or a bracket inside a string is text, as in "it's".
 tip_quotes_balanced <- function(x) {
   open <- ""
+  depth <- 0L
   for (char in strsplit(x, "")[[1]]) {
     if (nzchar(open)) {
       if (char == open) open <- ""
     } else if (char %in% c("'", "\"")) {
       open <- char
+    } else if (char == "(") {
+      depth <- depth + 1L
+    } else if (char == ")") {
+      depth <- depth - 1L
+      if (depth < 0L) {
+        return(FALSE)
+      }
     }
   }
-  !nzchar(open)
+  !nzchar(open) && depth == 0L
 }
 
 # A corner: a number of pixels, a CSS length or a variable.

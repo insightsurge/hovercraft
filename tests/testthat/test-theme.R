@@ -63,6 +63,34 @@ describe("tip_theme()", {
     expect_identical(tip_theme(light = list(radius = "50%"))$light$radius, "50%")
   })
 
+  it("refuses text with an unbalanced bracket, which would swallow the rules after it", {
+    expect_error(tip_theme(light = list(shadow = "0 0 4px rgba(0,0,0")), "box-shadow", class = "hovercraft_error_theme")
+    expect_error(tip_theme(base = tip_base(family = "Georgia (")), class = "hovercraft_error_theme")
+    expect_error(tip_theme(light = list(shadow = ") 0 (")), "box-shadow", class = "hovercraft_error_theme")
+    expect_identical(tip_theme(light = list(font = "'A (b', serif"))$light$font, "'A (b', serif")
+  })
+
+  it("keeps the light value when the right side of `+` gives only the dark one", {
+    both <- tip_theme(base = tip_base(fill = c("#ffffff", dark = "#111111")))
+    got <- quiet(both + tip_theme(base = tip_base(fill = c(dark = "#000000"))))
+    expect_identical(got$base$fill, c(light = "#ffffff", dark = "#000000"))
+    got <- quiet(tip_theme(base = tip_base(fill = "#ffffff")) + tip_theme(dark = list(bg = "#000000")))
+    expect_identical(c(got$light$bg, got$dark$bg), c("#ffffff", "#000000"))
+    got <- quiet(tip_theme(base = tip_base(radius = 8)) + tip_theme(dark = list(radius = 4)))
+    expect_identical(c(got$light$radius, got$dark$radius), c("8px", "4px"))
+    roles <- tip_theme(light = list(bg = "#ffffff"), dark = list(bg = "#111111"))
+    got <- quiet(roles + tip_theme(base = tip_base(fill = c(dark = "#000000"))))
+    expect_identical(got$base$fill, c(light = "#ffffff", dark = "#000000"))
+  })
+
+  it("measures the kicker and meta on a filled heading", {
+    expect_warning(
+      tip_theme(mode = "light", base = tip_base(muted = "#6b7280"), heading = tip_rect(fill = "#d1d5db")),
+      "kicker",
+      class = "hovercraft_contrast"
+    )
+  })
+
   it("checks its other arguments", {
     expect_error(tip_theme(mode = "x"), class = "hovercraft_error_theme")
     expect_error(tip_theme(mode = 1), "mode", class = "hovercraft_error_argument")

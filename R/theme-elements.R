@@ -320,7 +320,8 @@ tip_rect_font <- function(font, values, call) {
 #'
 #' The colours of a block fall back to the base. `muted` is the words of the kicker, the meta line, a field's label and
 #' the foot, `accent` the words of the More button and of the tip's buttons, and the title takes the heading's words
-#' when it has none of its own. [tip_theme()] measures them for contrast; see its section on contrast warnings.
+#' when it has none of its own; a heading that sets its own words gives them to the kicker and meta line.
+#' [tip_theme()] measures them for contrast; see its section on contrast warnings.
 #'
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param fill The fill behind the words: a colour, or a light and dark pair.
