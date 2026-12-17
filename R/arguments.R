@@ -42,20 +42,11 @@ tip_arg_string <- function(x, arg, min_chars = 1L, null_ok = FALSE, na_ok = FALS
   tip_arg(checkmate::check_string(x, min.chars = min_chars, null.ok = null_ok, na.ok = na_ok), arg, fix, call)
 }
 
-# The words of a tip, as tip_on() and tip_update() take them: one string of markdown. A tag, the shape
-# bslib::tooltip() takes, or `HTML()` text, gets its own message: checkmate's "Must be of type 'string'" does not say
-# what to do, and `HTML()` text would pass as a string and show its tags as written.
+# The words of a tip, as tip_on() and tip_update() take them: one string of markdown, or HTML the app author marks (a
+# tag, a tag list or `HTML()` text, see R/html.R).
 tip_arg_text <- function(x, arg = "text", call = rlang::caller_env()) {
-  if (inherits(x, c("shiny.tag", "shiny.tag.list", "html"))) {
-    tip_abort(
-      c(
-        "{.arg {arg}} is not right: it is HTML, and the words of a tip are one string of markdown.",
-        i = "Write the marks in the string, such as {.code \"**bold**\"}; HTML tags are not taken.",
-        i = "For a tip with more structure, use a template: {.fn tip_template} with {.fn tip_title} and {.fn tip_text}."
-      ),
-      class = "hovercraft_error_argument",
-      call = call
-    )
+  if (tip_is_html(x)) {
+    return(invisible())
   }
   tip_arg_string(x, arg, min_chars = 0L, null_ok = TRUE, na_ok = TRUE, call = call)
 }

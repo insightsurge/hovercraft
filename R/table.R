@@ -53,6 +53,11 @@ tip_table_template_part <- function(x, arg, columns, header, call) {
   if (inherits(x, "hovercraft_template")) {
     template <- x
     fields <- tip_template_fields(template)
+  } else if (tip_html_empty(x)) {
+    return(NULL)
+  } else if (tip_is_html(x)) {
+    template <- tip_template(tip_text(x))
+    fields <- tip_template_fields(template)
   } else if (length(x) == 1L && is.na(x)) {
     return(NULL)
   } else if (is.character(x) && length(x) == 1L) {
@@ -74,7 +79,7 @@ tip_table_template_part <- function(x, arg, columns, header, call) {
   } else {
     tip_abort(
       c(
-        "{.arg {arg}} must be a string or a {.fn tip_template}, not {.obj_type_friendly {x}}.",
+        "{.arg {arg}} must be a string, HTML or a {.fn tip_template}, not {.obj_type_friendly {x}}.",
         i = paste0(
           "Give the words of the tip, with {.code ",
           tip_escape("{{ column }}"),
@@ -138,7 +143,8 @@ tip_table_template_part <- function(x, arg, columns, header, call) {
     name = paste0("table_", substr(rlang::hash(body), 1L, 12L)),
     body = body,
     fields = unique(fields),
-    outputs = tip_output_ids(list(template))
+    outputs = tip_output_ids(list(template)),
+    html_deps = tip_html_dependencies(list(template))
   )
 }
 
@@ -247,6 +253,7 @@ tip_table_content <- function(
     more_as = if (!is.null(more_part)) more_given$as,
     more_where = if (!is.null(more_part)) more_given$where,
     outputs = unique(c(part$outputs, more_part$outputs)),
+    html_deps = c(part$html_deps, more_part$html_deps),
     placement = placement,
     style = tip_style_over(own_style, style),
     marker = tip_table_marker(own, marker, arg, row, call),
@@ -1015,15 +1022,17 @@ tip_table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 #'
 #' @param widget A table made by `DT::datatable()` or by `reactable::reactable()`.
 #' @param ... Must be empty. It makes a misspelt argument an error.
-#' @param rows One string, [tip_template()] or [tip_spec()] for every row, or `NULL`. `NA` and `""` are no tip. A
+#' @param rows One string, HTML you mark yourself `r lifecycle::badge("experimental")` (see "HTML" in [tip_text()]),
+#'   [tip_template()] or [tip_spec()] for every row, or `NULL`. `NA` and `""` are no tip. A
 #'   [tip_spec()] here may also set `pin` and `events`. A [tip_template()] is given as an object: the name of a template
 #'   made with [tip_define()] stops with an error that says so.
 #' @param cells A named vector or list, one entry per column (by the column's name; a name given twice is an error), for
-#'   the cells of that column. Each entry is a string, a
-#'   [tip_template()] or a [tip_spec()]; `NA` and `""` give that column no tip. Use a list to mix them:
-#'   `list(status = tip_spec("{{ note }}", placement = "right"), wins = "{{ wins }} wins")`.
-#' @param headers The same for the header cells; a header has no row to read from, so a [tip_spec()] here holds words
-#'   or a [tip_template()] with no placeholders.
+#'   the cells of that column. Each entry is a string, HTML `r lifecycle::badge("experimental")`, a [tip_template()] or
+#'   a [tip_spec()]. Give HTML in a list: [c()] turns it into a plain string, read as markdown; `NA` and `""` give that
+#'   column no tip. Use a list to mix them: `list(status = tip_spec("{{ note }}", placement = "right"), wins = "{{ wins
+#'   }} wins")`.
+#' @param headers The same for the header cells; a header has no row to read from, so a [tip_spec()] here holds words,
+#'   or HTML, or a [tip_template()] with no placeholders.
 #' @param style How every tip in the table looks, or `NULL` (the default) to take the page's: whatever `style` takes in
 #'   [tip_on()] (a preset name, a [tip_style()], a [tip_theme()] or a [bslib::bs_theme()]). A [tip_spec()] with its own
 #'   `style` beats it for that target. A row's own style also reaches the cells in that row that have none of their
@@ -1214,13 +1223,16 @@ tip_table <- function(
   }
   widget <- if (kind == "dt") tip_table_dt(widget, plan, call) else tip_table_reactable(widget, plan, call)
   looks <- unlist(
-    lapply(c(list(plan$rows), plan$cells, plan$headers), function(content) tip_style_tag(content$style)$deps),
+    lapply(
+      c(list(plan$rows), plan$cells, plan$headers),
+      function(content) c(tip_style_tag(content$style)$deps, content$html_deps)
+    ),
     recursive = FALSE
   )
   tip_table_dependencies(
     widget,
     marked,
-    looks[!duplicated(vapply(looks, function(dep) dep$name, ""))],
+    htmltools::resolveDependencies(looks),
     pin = !is.null(plan$rows$pin),
     panel = identical(plan$rows$to, "in_place"),
     more = any(vapply(

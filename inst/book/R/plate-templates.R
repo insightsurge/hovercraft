@@ -9,6 +9,7 @@ templates_kinds <- c(
   "numbers" = "number",
   "head, body and foot" = "parts",
   "steps" = "steps",
+  "HTML you mark" = "html",
   "plain words with fields" = "words"
 )
 
@@ -95,6 +96,18 @@ templates_kind_code <- function(kind) {
       ),
       record = list(key = "SUP-2291")
     ),
+    html = list(
+      name = "ticket_html",
+      template = code_call(
+        "tip_template",
+        code_call("tip_title", code_str("{{ key }}")),
+        code_call(
+          "tip_text",
+          code_call("htmltools::HTML", code_str("With <b>{{ owner }}</b>, on the <em>{{ region }}</em> desk."))
+        )
+      ),
+      record = list(key = "SUP-2291", owner = "R. Okafor", region = "Coast")
+    ),
     words = list(
       name = NULL,
       template = NULL,
@@ -115,6 +128,7 @@ templates_code <- function(settings) {
     steps = "# A workaround: the engine has no steps block, so a list in a text block does the job",
     badge = "# The badge's status comes from the record: one of success, warning, danger, info",
     words = "# No template: text fills {{ field }} from the record (without a record the braces stay as written)",
+    html = "# HTML you mark is drawn as HTML; the record fills the text between its tags, as text",
     NULL
   )
   define <- if (named) {
@@ -196,12 +210,13 @@ plate_templates_ui <- function() {
     lede = inline_code(paste(
       "A template names the parts of a tip: title, text, badge, fields, code and live output.",
       "Text is markdown, so a list or steps go in a text block, and a link is a link only in a pinned tip.",
+      "HTML you mark with a tag or `HTML()` is drawn as HTML, and the record fills only the text between its tags.",
       "Name it once with `tip_define()` and fill it from a record, or make it on the tag, where it travels with the",
       "tag. A record's values show as written, never as markdown. Plain words need no template: `text` fills",
       "`{{ field }}` from `record`, and without a record the braces stay as written."
     )),
     caption = paste(
-      "One tag, one record, eight ways to build the tip. The engine has no sparkline, image or progress bar block:",
+      "One tag, one record, nine ways to build the tip. The engine has no sparkline, image or progress bar block:",
       "a workaround is tip_output(), in section 5.2."
     ),
     steps = templates_steps(),

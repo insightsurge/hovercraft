@@ -21,7 +21,7 @@
       tip_template(list(type = "blink"))
     Condition
       Error in `tip_template()`:
-      ! Block 1 has the type "blink", which is not a block. The types are "title", "text", "badge", "fields", and "code".
+      ! Block 1 has the type "blink", which is not a block. The types are "title", "text", "html", "badge", "fields", and "code".
 
 ---
 
