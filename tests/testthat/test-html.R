@@ -153,6 +153,14 @@ describe("tip_on() given HTML", {
     expect_match(tag$attribs[[tip_attributes()[["template"]]]], "^inline_")
   })
 
+  it("refuses placeholders with no record to fill them", {
+    expect_error(
+      tip_on(button(), htmltools::tags$b("{{ team }}")),
+      "No record was given",
+      class = "hovercraft_error_field"
+    )
+  })
+
   it("takes HTML as the long form, as a template", {
     tag <- tip_on(button(), "Short", more = htmltools::attachDependencies(htmltools::tags$i("Long"), demo_dep()))
     expect_true("demo-html" %in% dep_names(tag))
@@ -223,6 +231,18 @@ describe("tip_update() given HTML", {
     expect_true(tip_attributes()[["text"]] %in% unlist(message$remove))
   })
 
+  it("refuses placeholders with no record to fill them, as tip_on() does", {
+    session <- fake_session()
+    expect_error(
+      tip_update("run", text = htmltools::tags$b("{{ team }}"), session = session),
+      "No record was given",
+      class = "hovercraft_error_field"
+    )
+    expect_length(session$sent(), 0L)
+    tip_update("run", text = htmltools::tags$b("{{ team }}"), record = list(team = "Owls"), session = session)
+    expect_length(session$sent(), 1L)
+  })
+
   it("counts empty HTML as no words, as for \"\"", {
     session <- fake_session()
     tip_update("run", text = htmltools::tagList(), session = session)
@@ -240,5 +260,16 @@ describe("tip_update() given HTML", {
       expect_true(tip_attributes()[["text"]] %in% unlist(message$remove))
       expect_identical(message$set[[tip_attributes()[["template"]]]], message$define[[1]]$name)
     }
+  })
+})
+
+describe("character references in HTML", {
+  it("reads named and numeric references as the engine does", {
+    expect_identical(tip_html_decode("a &lt; b &amp; c"), "a < b & c")
+    expect_identical(tip_html_decode("&#123;&#123; x &#x7D;&#x7d;"), "{{ x }}")
+  })
+
+  it("leaves a reference to no character as written", {
+    expect_identical(tip_html_decode("&#xD800; &#x110000; &#0; &nosuch;"), "&#xD800; &#x110000; &#0; &nosuch;")
   })
 })

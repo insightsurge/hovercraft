@@ -53,7 +53,7 @@ cannot know which ones the template names: choose the columns yourself. \code{te
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}, as in \code{\link[=tip_on]{tip_on()}}, drawn as given (see "HTML" in \code{\link[=tip_text]{tip_text()}}; never wrap a
 reader's input or data in \code{HTML()}): it is sent as a template of its own, which beats \code{template}, and the
 dependencies of its tags (a style sheet they need) are sent with it and loaded by the page before the tip changes.
-Empty HTML is no words, as \code{""} is.}
+Its placeholders need \code{record} in the same call, as in \code{\link[=tip_on]{tip_on()}}. Empty HTML is no words, as \code{""} is.}
 }
 \value{
 \code{NULL}, invisibly. These functions are called for their effect on the page.

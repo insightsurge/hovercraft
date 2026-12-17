@@ -1062,9 +1062,18 @@
     });
   };
 
+  // The messages apply in the order the server sent them. `update` can wait for style sheets; Shiny 1.7.5 and later wait
+  // for a handler before the next message, an older Shiny does not, so one queue keeps a later message from landing first.
+  let queue = Promise.resolve();
+  const inOrder = (handler) => (message) => {
+    const run = queue.then(() => handler(message));
+    queue = run.catch(() => {});
+    return run;
+  };
+
   const register = () => {
     for (const [what, handler] of Object.entries(handlers)) {
-      window.Shiny.addCustomMessageHandler(names.messages[what], handler);
+      window.Shiny.addCustomMessageHandler(names.messages[what], inOrder(handler));
     }
     attachOutputListeners();
   };

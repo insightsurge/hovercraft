@@ -56,7 +56,9 @@ tip_html_decode <- function(text) {
         body <- substr(ref, 2L, nchar(ref) - 1L)
         if (startsWith(body, "#")) {
           code <- if (grepl("^#[xX]", body)) strtoi(substring(body, 3L), 16L) else strtoi(substring(body, 2L), 10L)
-          return(if (is.na(code) || code <= 0L) ref else intToUtf8(code))
+          # A reference to no character (a surrogate, past U+10FFFF) stays as written.
+          out <- if (is.na(code) || code <= 0L) NA_character_ else intToUtf8(code)
+          return(if (is.na(out)) ref else out)
         }
         if (body %in% names(tip_html_entities)) tip_html_entities[[body]] else ref
       },

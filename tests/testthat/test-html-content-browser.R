@@ -175,13 +175,27 @@ describe("author HTML sent by tip_update()", {
     dir.create(dir2)
     writeLines(".hc-late-dep { color: rgb(7, 8, 9); }", file.path(dir2, "newer.css"))
     newer <- htmltools::htmlDependency("hc-late-dep", "2.0.0", src = c(file = dir2), stylesheet = "newer.css")
+    dir3 <- tempfile("order-dep-")
+    dir.create(dir3)
+    writeLines(".hc-order-dep { color: rgb(1, 2, 3); }", file.path(dir3, "order.css"))
+    order <- htmltools::htmlDependency("hc-order-dep", "1.0.0", src = c(file = dir3), stylesheet = "order.css")
     ui <- shiny::fluidPage(
       tip_on(shiny::actionButton("run", "Run"), "Runs the check", id = "run_tip"),
       shiny::actionButton("later", "Later"),
       shiny::actionButton("newer", "Newer"),
+      shiny::actionButton("twice", "Twice"),
       shiny::textOutput("done")
     )
     server <- function(input, output, session) {
+      # Two updates in one flush: the first waits for its stylesheet, and the second must still land last.
+      shiny::observeEvent(input$twice, {
+        tip_update(
+          "run_tip",
+          text = htmltools::attachDependencies(htmltools::tags$span(class = "hc-order-dep", "First"), order)
+        )
+        tip_update("run_tip", text = "Second")
+        output$done <- shiny::renderText("twice")
+      })
       shiny::observeEvent(input$newer, {
         tip_update(
           "run_tip",
@@ -243,6 +257,17 @@ describe("author HTML sent by tip_update()", {
       )),
       "rgb(4, 5, 6)"
     )
+    expect_identical(page$problems(), character())
+  })
+
+  it("applies two updates in the order they were sent, though the first waits for its stylesheet", {
+    page$mouse(5, 5)
+    expect_true(page$wait_closed())
+    page$click_now("#twice", until = "document.getElementById('done').textContent === 'twice'")
+    expect_true(page$wait_until("[...document.styleSheets].some((s) => (s.href ?? '').includes('order.css'))"))
+    # The first update applies once its sheet has loaded: let the page go quiet before reading the tip.
+    page$settle()
+    expect_identical(page$hover("#run"), "Second")
     expect_identical(page$problems(), character())
   })
 })

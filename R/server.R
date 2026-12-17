@@ -315,7 +315,7 @@ tip_send <- function(session, what, build) {
 #'   `r lifecycle::badge("experimental")`, as in [tip_on()], drawn as given (see "HTML" in [tip_text()]; never wrap a
 #'   reader's input or data in `HTML()`): it is sent as a template of its own, which beats `template`, and the
 #'   dependencies of its tags (a style sheet they need) are sent with it and loaded by the page before the tip changes.
-#'   Empty HTML is no words, as `""` is.
+#'   Its placeholders need `record` in the same call, as in [tip_on()]. Empty HTML is no words, as `""` is.
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param row,column The address of a table's tip: `row` the row's position in the data, `column` a data column's name
 #'   or position. Both `NULL` (the default) for a tip on a tag.
@@ -415,7 +415,7 @@ tip_update <- function(
   if (tip_is_html(text) && !tip_html_empty(text)) {
     # HTML words are an html block of their own, as in tip_on(); they beat a template given beside them, and the text
     # attribute goes, since the words are in the template.
-    inline <- list(template = tip_template(tip_text(text)), what = "{.arg text}")
+    inline <- list(template = tip_template(tip_text(text)), what = "{.arg text}", html = TRUE)
     template <- NULL
     given <- setdiff(given, "template")
     removed <- union(setdiff(removed, "template"), "text")
@@ -478,8 +478,9 @@ tip_update <- function(
     if (is.null(template)) {
       removed <- union(removed, "text")
     }
-    if (!is.null(record)) {
-      tip_check_more_fields(fields, names(record), id, call, what = inline$what)
+    # HTML placeholders need the record that fills them, as in tip_on(): without one the engine would show a dash.
+    if (!is.null(record) || isTRUE(inline$html)) {
+      tip_check_more_fields(fields, names(record) %||% character(), id, call, what = inline$what)
     }
   }
   # A template given without words: the tag's plain text would beat it, so the text goes (as for words that became one).
