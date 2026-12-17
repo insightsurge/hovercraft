@@ -476,31 +476,61 @@ describe("join and tip_motion() in the page", {
   })
 })
 
+# When a hint shows after the pointer comes over `id`, in milliseconds, measured in the page.
+hint_delay <- function(page, id) {
+  page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+  expect_true(bench_close_tips(page))
+  page$evaluate(sprintf(
+    paste0(
+      "window.__at = null; window.__shown = null;",
+      " document.getElementById('%s').addEventListener('pointerover',",
+      " () => { window.__at ??= performance.now(); }, { once: true });",
+      " new MutationObserver((records, watch) => { const t = document.querySelector('.%s:not([hidden])');",
+      " if (t && window.__at !== null) { window.__shown = performance.now() - window.__at; watch.disconnect(); } })",
+      ".observe(document.body, { subtree: true, childList: true, attributes: true }); 0"
+    ),
+    id,
+    tip_names()$css
+  ))
+  page$hover(paste0("#", id))
+  expect_true(page$wait_until("window.__shown !== null"))
+  as.numeric(page$evaluate("window.__shown"))
+}
+
 describe("tip_motion(delay =)", {
+  item <- function(id, top, style = NULL) {
+    place(
+      tip_on(htmltools::tags$button(id = id, id), "Words.", style = style),
+      sprintf("top: %dpx; left: 300px;", top)
+    )
+  }
   path <- page_file(
     use_hovercraft(),
-    place(
-      tip_on(htmltools::tags$button(id = "late", "Late"), "Words.", style = tip_motion(delay = 800)),
-      "top: 80px; left: 300px;"
-    )
+    item("late", 80L, tip_motion(delay = 800)),
+    item("dense", 180L, tip_style("dense", motion = tip_motion(delay = 800))),
+    item("plain", 280L, tip_style("dense"))
   )
   page <- local_page(path, environment())
 
-  it("rests the pointer that long before the hint shows", {
+  it("rests the pointer that long before the hint shows, under a preset too", {
     expect_true(wait_for_engine(page))
-    page$evaluate(sprintf(
-      paste0(
-        "window.__at = null; const tag = document.getElementById('late');",
-        " tag.addEventListener('pointerover', () => { window.__at ??= performance.now(); });",
-        " new MutationObserver(() => { const t = document.querySelector('.%s:not([hidden])');",
-        " if (t && !window.__shown) window.__shown = performance.now() - window.__at; })",
-        ".observe(document.body, { subtree: true, childList: true, attributes: true }); 0"
-      ),
-      tip_names()$css
-    ))
-    page$hover("#late")
-    expect_true(page$wait_until("window.__shown > 0"))
-    expect_gte(as.numeric(page$evaluate("window.__shown")), 750)
+    expect_gte(hint_delay(page, "late"), 750)
+    # dense waits 350 ms of its own.
+    expect_lt(hint_delay(page, "plain"), 700)
+    expect_gte(hint_delay(page, "dense"), 750)
+  })
+})
+
+describe("the page's delay over the page's preset", {
+  path <- page_file(
+    use_hovercraft(style = tip_style("modern", motion = tip_motion(delay = 800))),
+    place(tip_on(htmltools::tags$button(id = "go", "Run"), "Words."), "top: 80px; left: 300px;")
+  )
+  page <- local_page(path, environment())
+
+  it("applies", {
+    expect_true(wait_for_engine(page))
+    expect_gte(hint_delay(page, "go"), 750)
   })
 })
 
@@ -510,6 +540,10 @@ describe("motion = \"none\" on a tag with a preset that moves, under a page that
     place(
       tip_on(htmltools::tags$button(id = "still", "Still"), "Words.", style = tip_style("lively", motion = "none")),
       "top: 80px; left: 300px;"
+    ),
+    place(
+      tip_on(htmltools::tags$button(id = "modern", "Modern"), "Words.", style = tip_style("modern", motion = "none")),
+      "top: 280px; left: 300px;"
     )
   )
   page <- local_page(path, environment())
@@ -518,6 +552,7 @@ describe("motion = \"none\" on a tag with a preset that moves, under a page that
     expect_true(wait_for_engine(page))
     watch_animations(page)
     expect_length(open_tip(page, "still")$animations, 0L)
+    expect_length(open_tip(page, "modern")$animations, 0L)
   })
 })
 
@@ -563,5 +598,43 @@ describe("join and motion on a table, in light and dark", {
 
   it("has no console error", {
     expect_identical(page$problems(), character())
+  })
+})
+
+describe("a status badge under each preset", {
+  presets <- tip_presets()$name
+  path <- page_file(
+    use_hovercraft(),
+    Map(
+      function(preset, top) {
+        place(
+          tip_on(
+            htmltools::tags$button(id = preset, preset),
+            template = tip_template(body = tip_badge("Failed", status = "danger")),
+            record = list(run = 1),
+            style = preset
+          ),
+          sprintf("top: %dpx; left: 300px;", top)
+        )
+      },
+      presets,
+      seq(80L, by = 100L, length.out = length(presets))
+    )
+  )
+  page <- local_page(path, environment())
+
+  it("is drawn in the status's colours", {
+    expect_true(wait_for_engine(page))
+    badge <- sprintf(".%1$s:not([hidden]) .%1$s-badge", tip_names()$css)
+    for (preset in presets) {
+      page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+      expect_true(bench_close_tips(page))
+      page$hover(paste0("#", preset))
+      got <- jsonlite::fromJSON(page$evaluate(sprintf(
+        "(() => { const s = getComputedStyle(document.querySelector('%s')); return JSON.stringify([s.color, s.backgroundColor]); })()",
+        badge
+      )))
+      expect_identical(got, c("rgb(88, 21, 28)", "rgb(248, 215, 218)"), label = preset)
+    }
   })
 })
