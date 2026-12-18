@@ -1,0 +1,38 @@
+---
+title: "Where the tip opens"
+description: >
+  Open a tip on the side that leaves the most important part of the page in view.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "placement"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Tips under a row of filters cover the table below. They should open to the side instead.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`placement = "right"` opens the tip on that side: `"top"`, `"bottom"`, `"left"` or `"right"`. When there is no
+room on that side, the tip moves to the side that has room.
+
+## See also
+
+`r recipe_book(id)`

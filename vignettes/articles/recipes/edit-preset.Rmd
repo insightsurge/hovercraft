@@ -1,0 +1,40 @@
+---
+title: "Edit a preset one value at a time"
+description: >
+  Start from a preset and change only what you need, such as the corners or the width.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "edit-preset"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A preset is almost right: the corners should be rounder and the tips narrower.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_style()` takes a preset and changes on top of it: `theme = tip_theme(light = list(radius = 12))` changes one
+value and keeps the rest of the preset, and `max_width = 220` narrows the tip. Every value you leave out comes from the preset.
+
+Give the style to one tag, or to the whole page with `use_hovercraft(style = mine)`.
+
+## See also
+
+`r recipe_book(id)`

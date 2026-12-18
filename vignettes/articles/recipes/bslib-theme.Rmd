@@ -1,0 +1,41 @@
+---
+title: "Tips that follow a bslib theme"
+description: >
+  On a page with a bslib theme, the tips take the theme's colours and corners with no extra code.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "bslib-theme"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The app already has a `bslib::bs_theme()`. The tips should match it without a second set of colours.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+A tip reads the page's Bootstrap variables, so on a page built with `bslib::page_fluid(theme = ...)` it takes the
+theme's background, text, border and corner radius. Nothing else is needed.
+
+To give tips a different bslib theme from the page, pass it as a style: `use_hovercraft(style = other_theme)` reads
+that theme's variables instead.
+
+## See also
+
+`r recipe_book(id)`

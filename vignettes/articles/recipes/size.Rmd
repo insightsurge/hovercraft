@@ -1,0 +1,40 @@
+---
+title: "Size and spacing"
+description: >
+  Set how far a tip sits from its item and how wide it may grow, as a hint and when pinned.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "size"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Some tips hold a long sentence. They should wrap in a narrow column and sit a little away from the button.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_style(gap = 14)` is the space between the item and the tip, in pixels. `max_width = 220` is how wide a
+hint may grow before its words wrap, and `pin_width` is the width of a pinned tip, which often holds more.
+
+Give the style to one tag or, with `use_hovercraft(style =)`, to every tip on the page.
+
+## See also
+
+`r recipe_book(id)`

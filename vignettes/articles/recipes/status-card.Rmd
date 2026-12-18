@@ -1,0 +1,39 @@
+---
+title: "A status card with a badge and fields"
+description: >
+  A tip that reads like a small card: a title, a coloured badge and a few labelled values.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "status-card"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Each dataset button should show its state at a glance: a status and a few numbers, not a sentence.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_badge("{{ status }}", status = "{{ tone }}")` draws a badge coloured from the page's Bootstrap colours for
+`"success"`, `"warning"`, `"danger"` or `"info"`; say the same in its words, as colour alone is not enough.
+`tip_fields(Records = "...")` lays out labels and values in two columns.
+
+## See also
+
+`r recipe_book(id)`

@@ -3,8 +3,13 @@
 # _template.Rmd), its app apps/<id>.R and its picture figures/<id>.png (`Rscript tools/make-figures.R recipes`).
 # Files that start with "_" are not built as pages.
 
+# The categories in the order the gallery shows them; a recipe's category must be one of them.
+recipe_categories <- c("Looks", "Content and templates", "Behaviour", "Server-side updates", "Tables")
+
+# The recipes, by category, and in the list's order within one.
 recipes <- function() {
-  as.data.frame(read.dcf("_recipes.dcf"), stringsAsFactors = FALSE)
+  all <- as.data.frame(read.dcf("_recipes.dcf"), stringsAsFactors = FALSE)
+  all[order(match(all$category, recipe_categories)), , drop = FALSE]
 }
 
 recipe <- function(id) {
@@ -23,9 +28,44 @@ recipe_needs <- function(id) {
     paste(
       "Needs hovercraft",
       recipe(id)$needs,
-      "or later. The picture shows the look of the development version; an older version looks different."
+      "or later. The tips and pictures here show the look of the development version; an older version looks different."
     )
   )
+}
+
+# What the recipe shows: its real tips, built here from the app's own `demo` tags, when the recipe is `live`; otherwise
+# its pictures, one for each mode of the site (extra.css shows the one that matches). A live recipe needs no server, so
+# its app keeps the tags with tips in `demo` and its page is `bslib::page_fluid(demo)`.
+recipe_show <- function(id) {
+  r <- recipe(id)
+  if (identical(r$live, "yes")) {
+    return(htmltools::div(
+      class = "recipe-live",
+      htmltools::p(class = "recipe-live-label", "Try it here: these are the app's own tips, on this page."),
+      recipe_demo(id)
+    ))
+  }
+  htmltools::div(
+    class = "recipe-pictures",
+    lapply(c("", "-dark"), function(suffix) {
+      htmltools::tags$img(
+        class = if (nzchar(suffix)) "recipe-dark" else "recipe-light",
+        src = file.path("figures", paste0(id, suffix, ".png")),
+        alt = r$alt
+      )
+    })
+  )
+}
+
+# The app's `demo`: every line of the app file but the last, `shinyApp(ui, server)`, which a page without a server
+# cannot run.
+recipe_demo <- function(id) {
+  lines <- parse(file.path("apps", paste0(id, ".R")))
+  env <- new.env(parent = globalenv())
+  for (line in lines[-length(lines)]) {
+    eval(line, env)
+  }
+  env$demo
 }
 
 # The app as the reader copies it: the same file tools/make-figures.R runs for the picture.
@@ -46,7 +86,7 @@ recipe_book <- function(id) {
 # The gallery: a search box, a chip per category, and a card per recipe. pkgdown/extra.js does the filtering.
 recipe_gallery <- function() {
   all <- recipes()
-  categories <- unique(all$category)
+  categories <- intersect(recipe_categories, all$category)
   chip <- function(label, value, pressed = FALSE) {
     htmltools::tags$button(
       type = "button",
@@ -60,7 +100,7 @@ recipe_gallery <- function() {
     htmltools::tags$li(
       class = "recipe-card",
       `data-category` = r$category,
-      `data-search` = tolower(paste(r$title, r$category, r$summary, r$tags)),
+      `data-search` = tolower(paste(r$title, r$category, r$summary, r$tags, if (identical(r$live, "yes")) "live")),
       # A picture for each mode of the site; extra.css shows the one that matches, and the browser loads only that one
       lapply(c(light = "", dark = "-dark"), function(suffix) {
         htmltools::tags$img(
@@ -72,7 +112,11 @@ recipe_gallery <- function() {
       }),
       htmltools::div(
         class = "recipe-card-body",
-        htmltools::p(class = "recipe-category", r$category),
+        htmltools::p(
+          class = "recipe-category",
+          r$category,
+          if (identical(r$live, "yes")) htmltools::span(class = "recipe-live-mark", "Live")
+        ),
         htmltools::h2(htmltools::a(class = "stretched-link", href = paste0(r$id, ".html"), r$title)),
         htmltools::p(r$summary),
         htmltools::p(class = "recipe-needs", paste("Needs hovercraft", r$needs))

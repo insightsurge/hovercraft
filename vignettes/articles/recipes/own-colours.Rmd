@@ -1,0 +1,41 @@
+---
+title: "Your own colours in light and dark"
+description: >
+  Give the tips your brand's colours, with a pair for dark mode, and a warning if the words get hard to read.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "own-colours"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The tips should wear the app's brand colours, and still be easy to read when the page turns dark.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_theme()` takes the roles of a tip for each mode: `light = list(bg =, text =, radius =)` and the same for
+`dark`. With `mode = "auto"`, the default, the tip follows the page's light or dark mode.
+
+Give the theme to one tag as `style =`, or to the whole page as `use_hovercraft(style = brand)`. When the words fall
+below 4.5:1 contrast on their fill, `tip_theme()` warns, with the class `hovercraft_contrast`.
+
+## See also
+
+`r recipe_book(id)`

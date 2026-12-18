@@ -2,7 +2,7 @@
 # pictures and the picture script must agree. The folder is website only and not in the built package, so this skips
 # where it is absent (R CMD check) and on CRAN.
 
-recipe_fields <- c("id", "title", "category", "tags", "summary", "needs", "book", "alt")
+recipe_fields <- c("id", "title", "category", "tags", "summary", "needs", "book", "alt", "live")
 
 # Every way the folder `dir` can disagree with itself, as sentences; `script` is the picture script and `sections` the
 # book's section ids. No problem is character(0).
@@ -12,6 +12,10 @@ recipe_problems <- function(dir, script, sections) {
     return("no _recipes.dcf")
   }
   all <- as.data.frame(read.dcf(list_file), stringsAsFactors = FALSE)
+  # The gallery's categories, from the helpers the pages use
+  helpers <- new.env()
+  sys.source(file.path(dir, "_recipes.R"), envir = helpers)
+  recipe_categories <- helpers$recipe_categories
   problems <- character()
   missing_fields <- setdiff(recipe_fields, names(all))
   if (length(missing_fields) > 0L) {
@@ -37,6 +41,15 @@ recipe_problems <- function(dir, script, sections) {
     }
     if (!is.null(r$needs) && !is.na(r$needs) && !grepl("^[0-9]+\\.[0-9]+\\.[0-9]+$", r$needs)) {
       problems <- c(problems, sprintf("%s: needs '%s' is not a version", id, r$needs))
+    }
+    if (!is.null(r$category) && !is.na(r$category) && !r$category %in% recipe_categories) {
+      problems <- c(problems, sprintf("%s: category '%s' is not one of the gallery's", id, r$category))
+    }
+    if (!is.null(r$live) && !is.na(r$live) && !r$live %in% c("yes", "no")) {
+      problems <- c(problems, sprintf("%s: live '%s' is not yes or no", id, r$live))
+    }
+    if (identical(r$live, "yes") && file.exists(app) && !any(grepl("^demo <- ", readLines(app)))) {
+      problems <- c(problems, sprintf("%s: is live, but apps/%s.R has no `demo <- `", id, id))
     }
     if (!is.null(r$book) && !is.na(r$book) && !r$book %in% sections) {
       problems <- c(problems, sprintf("%s: book '%s' is no section of the book", id, r$book))
@@ -86,6 +99,10 @@ describe("the website's recipes", {
     all[1, "needs"] <- "soon"
     all[1, "book"] <- "no_such_section"
     all[2, "summary"] <- ""
+    all[3, "category"] <- "Odds and ends"
+    all[4, "live"] <- "maybe"
+    writeLines("library(shiny)", file.path(broken, "apps", "approve-row.R"))
+    all[all[, "id"] == "approve-row", "live"] <- "yes"
     write.dcf(all[, setdiff(colnames(all), "alt")], file.path(broken, "_recipes.dcf"))
     file.remove(file.path(broken, "figures", paste0(first, "-dark.png")))
     writeLines("library(shiny", file.path(broken, "apps", paste0(all[2, "id"], ".R")))
@@ -97,7 +114,10 @@ describe("the website's recipes", {
         sprintf("%s: book 'no_such_section' is no section of the book", first),
         sprintf("%s: no figures/%s-dark.png", first, first),
         sprintf("%s: empty summary", all[2, "id"]),
-        sprintf("%s: apps/%s.R does not parse", all[2, "id"], all[2, "id"])
+        sprintf("%s: apps/%s.R does not parse", all[2, "id"], all[2, "id"]),
+        sprintf("%s: category 'Odds and ends' is not one of the gallery's", all[3, "id"]),
+        sprintf("%s: live 'maybe' is not yes or no", all[4, "id"]),
+        "approve-row: is live, but apps/approve-row.R has no `demo <- `"
       ) %in%
         problems
     ))

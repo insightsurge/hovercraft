@@ -1,0 +1,39 @@
+---
+title: "Tips in a Shiny module"
+description: >
+  A tip inside a Shiny module: give its id through ns(), and read its input in the module's server.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "module"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The app repeats one module for each site. Each copy has a tip, and each copy must hear only its own.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+In the module's UI, give the tip's `id` through `ns()`: `tip_on(..., id = ns("run"), events = "pin")`. In its
+server, read the input by the plain name, `input$run_pin`, as for any input of the module. `tip_show()` and the other
+server calls add the module's prefix themselves.
+
+## See also
+
+`r recipe_book(id)`

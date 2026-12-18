@@ -1,0 +1,41 @@
+---
+title: "Draw the eye to a tip worth seeing"
+description: >
+  A soft pulse around a new button says it has a tip worth reading; it stops once the reader looks.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "pulse"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A new feature has a tip that explains it, and readers should notice it once, without a pop-up.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`pulse = TRUE` in `tip_on()` draws a soft pulse around the item until its tip opens. `tip_style(pulse = )`
+chooses the look: `"glow"` (the default), `"ring"`, `"halo"`, `"dot"` or `"underline"`, and `tip_theme(pulse = )` its
+colour, with a pair for dark mode. The pulse comes back the next time the app opens: nothing is stored.
+
+Under reduced motion the pulse is still, and under forced colours it is an outline.
+
+## See also
+
+`r recipe_book(id)`

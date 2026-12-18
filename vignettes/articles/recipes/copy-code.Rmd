@@ -1,0 +1,39 @@
+---
+title: "A tip that copies code"
+description: >
+  Show a line of code in a tip with a Copy button, so a reader can paste it into R.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "copy-code"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Readers keep asking how to rerun an import. The answer is one line of code they should be able to copy.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_code("call", language = "r", copy = TRUE)` shows the record's `call` as code with a Copy button under it. The
+button lives in a tip that stays open, so the tag needs `pin = TRUE` and an `id`: the reader pins the tip (its pin
+button or the `P` key), then presses Copy. With `events = "copy"`, the server hears each copy as `input$<id>_copy`.
+
+## See also
+
+`r recipe_book(id)`

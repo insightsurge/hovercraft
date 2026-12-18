@@ -5,7 +5,8 @@
 # An article must build with no Chrome, so its pictures are made here and kept in the repository. Run this again
 # when a tip's look changes. Needs chromote, bslib, pkgload and a Chrome; the Shiny pictures also need callr and shiny.
 # Name parts to make only those, such as `Rscript tools/make-figures.R shiny`: default, theme, bs-theme, template,
-# shiny, recipes. The recipes part runs each app in vignettes/articles/recipes/apps/ as it is shown on the website and
+# shiny, recipes; or recipe ids, such as `Rscript tools/make-figures.R pin markers`, for those recipes only. The
+# recipes part runs each app in vignettes/articles/recipes/apps/ as it is shown on the website and
 # saves its picture in vignettes/articles/recipes/figures/; the website's Recipes gallery uses the same pictures.
 
 stopifnot(
@@ -314,11 +315,164 @@ recipes <- list(
     },
     done = "document.getElementById('decided').textContent === 'R-103: approved' &&
       !!document.querySelector('#decide')?.offsetParent"
+  ),
+  `presets` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#run")
+    },
+    done = "document.body.innerText.includes('Runs the check on every dataset')"
+  ),
+  `own-colours` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#run")
+    },
+    done = "document.body.innerText.includes('Runs the check on every dataset')"
+  ),
+  `bslib-theme` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#run")
+    },
+    done = "document.body.innerText.includes('Runs the check on every dataset')"
+  ),
+  `edit-preset` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#run")
+    },
+    done = "document.body.innerText.includes('prints a summary')"
+  ),
+  `parts` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#job")
+    },
+    done = "document.body.innerText.includes('Runs every night')"
+  ),
+  `size` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#note")
+    },
+    done = "document.body.innerText.includes('lists each change')"
+  ),
+  `markers` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "span[tabindex]")
+    },
+    done = "document.body.innerText.includes('screening value')"
+  ),
+  `join` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#join_curve")
+    },
+    done = "document.body.innerText.includes('Joined by curve')"
+  ),
+  `motion` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#copy")
+    },
+    done = "document.body.innerText.includes('Copies the rows')"
+  ),
+  `pulse` = list(
+    steps = function(session, evaluate, wait_for) {
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
+    },
+    done = "!!document.getElementById('excel')"
+  ),
+  `template` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#ds_2")
+    },
+    done = "document.body.innerText.includes('differences in')"
+  ),
+  `status-card` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#adae")
+    },
+    done = "document.body.innerText.includes('Differences')"
+  ),
+  `copy-code` = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#rerun")
+    },
+    done = "document.body.innerText.includes('Copy') && document.body.innerText.includes('import_all')"
+  ),
+  `more` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#run")
+      evaluate("[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'More')?.click()")
+    },
+    done = "document.body.innerText.includes('prints a summary')"
+  ),
+  `pin` = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#run")
+    },
+    done = "document.body.innerText.includes('Runs the check')"
+  ),
+  `pin-keys` = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#north")
+      pin_by_key(session, evaluate, "#south")
+      pin_by_key(session, evaluate, "#east")
+    },
+    done = "['North:', 'South:', 'East:'].every(w => document.body.innerText.includes(w))"
+  ),
+  `placement` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#to_right")
+    },
+    done = "document.body.innerText.includes('Opens to the right')"
+  ),
+  `words` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#run")
+    },
+    done = "document.body.innerText.includes('Read on')"
+  ),
+  `which-pinned` = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#run")
+    },
+    done = "document.getElementById('state').textContent === 'The tip of Run is pinned'"
+  ),
+  `retry` = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#run")
+    },
+    done = "document.body.innerText.includes('Retry')"
+  ),
+  `module` = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#north-run")
+    },
+    done = "document.getElementById('north-state').textContent === 'North: pinned'"
+  ),
+  `columns-headers` = list(
+    steps = function(session, evaluate, wait_for) {
+      wait_for("!!document.querySelector('tbody tr')")
+      rest_on(session, evaluate, "tbody tr:nth-child(1) td:nth-child(3)")
+    },
+    done = "document.body.innerText.includes('of the league')"
+  ),
+  `row-from-server` = list(
+    steps = function(session, evaluate, wait_for) {
+      wait_for("!!document.querySelector('tbody tr')")
+      evaluate("document.getElementById('leader').click()")
+    },
+    done = "document.body.innerText.includes('7 wins')"
+  ),
+  `compare-rows` = list(
+    steps = function(session, evaluate, wait_for) {
+      wait_for("!!document.querySelector('tbody tr')")
+      pin_by_key(session, evaluate, "tbody tr:nth-child(1)")
+      pin_by_key(session, evaluate, "tbody tr:nth-child(4)")
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 400)
+    },
+    done = "document.body.innerText.includes('coached by Ada') && document.body.innerText.includes('coached by Cy')"
   )
 )
-if (want("recipes")) {
+chosen <- intersect(only, names(recipes))
+if (want("recipes") || length(chosen) > 0L) {
   recipe_dir <- file.path("vignettes", "articles", "recipes")
-  for (id in names(recipes)) {
+  for (id in if (length(chosen) > 0L) chosen else names(recipes)) {
     for (mode in c("light", "dark")) {
       r <- recipes[[id]]
       # The app's page takes the mode first, as a page under bslib's dark mode does; the site shows the matching one

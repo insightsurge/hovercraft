@@ -1,0 +1,39 @@
+---
+title: "Several pinned tips, and the keyboard keys"
+description: >
+  Let a reader keep up to three tips open side by side, and choose which letter keys the tips answer to.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "pin-keys"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A reader compares three sites and wants their three tips open at once.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`use_hovercraft(max_pins = 3)` lets three tips stay pinned on the page; pinning a fourth closes the oldest. On a
+screen narrower than 600 pixels the page keeps one pin at a time. `keys` switches the letter keys for every reader:
+`keys = c(more = FALSE)` turns off `M` and keeps `P`. `Escape` always closes a tip.
+
+## See also
+
+`r recipe_book(id)`

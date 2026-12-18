@@ -1,0 +1,41 @@
+---
+title: "Style each part of a tip"
+description: >
+  Change one part of a tip, such as the title's letters or the code's box, and leave the rest alone.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "parts"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The title of a template should stand out, and the code in it should sit in a softer box than the default.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_theme()` takes a block for each part of a tip: `base` for the whole tip (`tip_base()`), `title` and the
+other words (`tip_font()`), and `code` and other boxes (`tip_rect()`). A colour given as `c("#f1f5f9", dark =
+"#0f172a")` is a pair for light and dark mode.
+
+A part you leave out keeps its look, so a theme can change just one thing.
+
+## See also
+
+`r recipe_book(id)`

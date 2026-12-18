@@ -1,0 +1,38 @@
+---
+title: "How a tip joins its item"
+description: >
+  An arrow, a line, a curve or a highlight: choose how a tip points at the item it belongs to.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "join"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The arrow under a tip is fine for buttons, but on a busy chart the tip should point at its item more clearly.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_style(join = )` says how a tip joins its item: `"arrow"` (the default), `"none"`, `"line"`, `"leader"`,
+`"curve"` or `"highlight"`. Rest on each button to compare them. Give the style to one tag or to the whole page.
+
+## See also
+
+`r recipe_book(id)`

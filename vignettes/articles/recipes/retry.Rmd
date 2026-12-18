@@ -1,0 +1,39 @@
+---
+title: "Retry an output that failed"
+description: >
+  When an output in a tip fails, the tip shows the error with a Retry button the server can answer.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "retry"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A report in a tip sometimes fails on the first try, for example when a service is slow. The reader should be able to try again.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+If a render in `tip_output()` fails, the tip shows the error with a Retry button. Retry sets
+`input$<output>_retry`; Shiny runs a render again only when something it reads changes, so the render must read that
+input: put `input$report_text_retry` on a line of its own at the top.
+
+## See also
+
+`r recipe_book(id)`

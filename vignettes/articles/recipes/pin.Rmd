@@ -1,0 +1,39 @@
+---
+title: "Let the reader keep a tip open"
+description: >
+  A pin button and the P key keep a tip open while the reader works, until they close it.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "pin"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A tip holds a few lines the reader wants to keep in view while they use the rest of the page.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`pin = TRUE` gives the tip a pin button, and the `P` key pins it too while the pointer rests on the item or the
+keyboard is on it. A pinned tip stays until the reader closes it (its close button or `Escape`). Give the tag an `id`
+when the server should hear about it (`events = "pin"`).
+
+## See also
+
+`r recipe_book(id)`

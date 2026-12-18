@@ -2,6 +2,8 @@
 title: "Why is this button off?"
 description: >
   A switched-off button still shows a tip, with the reason it is off, until the app switches it on.
+resource_files:
+  - figures
 ---
 
 ```{r, include = FALSE}
@@ -18,8 +20,9 @@ recipe_needs(id)
 A button is switched off until the reader picks a dataset, and the reader cannot tell why. A switched-off button gets no
 pointer events, so a plain tooltip never shows on it.
 
-![The button Run the check is switched off, and its tip says, with a small lock, Not available: pick a dataset first.](figures/disabled.png){.recipe-light}\
-![The button Run the check is switched off, and its tip says, with a small lock, Not available: pick a dataset first.](figures/disabled-dark.png){.recipe-dark}\
+```{r, echo = FALSE}
+recipe_show(id)
+```
 
 ## The app
 

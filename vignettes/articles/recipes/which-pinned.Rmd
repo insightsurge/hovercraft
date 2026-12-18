@@ -1,0 +1,39 @@
+---
+title: "Know which tip the reader pinned"
+description: >
+  Tell the server when a reader pins or closes a tip, to log it or load more.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "which-pinned"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The server should know when a reader pins a tip, to load its details or count what readers look at.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`events = "pin"` sends `input$<id>_pin` each time the tip is pinned or closed: a list whose `state` is
+`"pinned"`, `"closed"` or `"updated"`, with `by` (who did it) and `reason`. `events = "hint"` sends `input$<id>_hint` when
+a hint shows or hides. `input$<id>_pinned` is `TRUE` while the tip is pinned.
+
+## See also
+
+`r recipe_book(id)`

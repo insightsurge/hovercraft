@@ -6,6 +6,7 @@ summary: A pinned tip holds a select and a Save button, and the server reads the
 needs: 0.2.0
 book: output
 alt: A pinned tip under the button Review request 14 holds a Verdict select set to Approve and a Save button; above, the app says Saved: Approve.
+live: no
 
 id: disabled
 title: Why is this button off?
@@ -15,6 +16,7 @@ summary: A switched-off button still shows a tip, with the reason it is off, unt
 needs: 0.1.0
 book: disabled
 alt: The button Run the check is switched off, and its tip says, with a small lock, Not available: pick a dataset first.
+live: yes
 
 id: live-chart
 title: A chart drawn only while the tip is open
@@ -24,6 +26,7 @@ summary: A plot in a tip that Shiny draws when the tip opens and throws away whe
 needs: 0.1.0
 book: output
 alt: The tip of the button North clinic shows the title North: visits a week and a line chart of visits rising over eight weeks.
+live: no
 
 id: from-server
 title: Open a tip from the server
@@ -33,6 +36,7 @@ summary: When something happens on the server, change what a tip says and open i
 needs: 0.1.0
 book: server
 alt: After the upload, the app says Upload done: 120 new rows, and the tip of the Export button has opened by itself saying Your file is in. Export saves the new rows too.
+live: no
 
 id: approve-row
 title: Approve or reject a table row
@@ -42,3 +46,244 @@ summary: Pin a row of a table to open a card under it with Approve, Reject and S
 needs: 0.2.0
 book: in_place
 alt: A table of four requests; under the row R-103 a card says R-103: Hares, 3800 and holds the choices Approve and Reject and a Save button, and the app says R-103: approved.
+live: no
+
+id: presets
+title: Pick a preset for the whole page
+category: Looks
+tags: use_hovercraft, style, preset, tip_presets, modern, sober, dense, lively, editorial
+summary: One line gives every tip on the page a finished look, from five presets.
+needs: 0.1.0
+book: looks
+alt: Two buttons, Run and Export; the tip of Run, in the modern preset, says Runs the check on every dataset.
+live: yes
+
+id: own-colours
+title: Your own colours in light and dark
+category: Looks
+tags: tip_theme, light, dark, colours, brand, contrast, style
+summary: Give the tips your brand's colours, with a pair for dark mode, and a warning if the words get hard to read.
+needs: 0.1.0
+book: colours
+alt: The tip of the button Run has a navy fill with white words, Runs the check on every dataset, and rounder corners.
+live: yes
+
+id: bslib-theme
+title: Tips that follow a bslib theme
+category: Looks
+tags: bslib, bs_theme, theme, colours, fonts, page_fluid
+summary: On a page with a bslib theme, the tips take the theme's colours and corners with no extra code.
+needs: 0.1.0
+book: colours
+alt: On a cream page with a blue Run button, the tip takes the theme: a cream fill, dark teal words and round corners.
+live: no
+
+id: edit-preset
+title: Edit a preset one value at a time
+category: Looks
+tags: tip_style, preset, theme, radius, max_width, sober
+summary: Start from a preset and change only what you need, such as the corners or the width.
+needs: 0.1.0
+book: presets
+alt: The tip of the button Run in the sober preset, with rounder corners and a narrower width, says Runs the check on every dataset and prints a summary.
+live: yes
+
+id: parts
+title: Style each part of a tip
+category: Looks
+tags: tip_base, tip_font, tip_rect, tip_theme, title, code, kicker
+summary: Change one part of a tip, such as the title's letters or the code's box, and leave the rest alone.
+needs: 0.2.0
+book: parts
+alt: The tip of the button Nightly import has a small upper-case title, a line of text and the command in a grey box with round corners.
+live: yes
+
+id: size
+title: Size and spacing
+category: Looks
+tags: tip_style, gap, max_width, pin_width, width, space
+summary: Set how far a tip sits from its item and how wide it may grow, as a hint and when pinned.
+needs: 0.1.0
+book: size
+alt: The tip of the button Read the note sits a little further from the button and wraps its long sentence in a narrow column.
+live: yes
+
+id: markers
+title: Mark the words that have a tip
+category: Looks
+tags: marker, tip_marker, underline, dashed, icon, words, text
+summary: Underline or mark the words in a sentence that hold a tip, so a reader knows to rest on them.
+needs: 0.1.0
+book: markers
+alt: A sentence where the word baseline has a dotted underline and last visit a dashed one; the tip of baseline says The first screening value.
+live: yes
+
+id: join
+title: How a tip joins its item
+category: Looks
+tags: tip_style, join, arrow, line, curve, leader, highlight, none
+summary: An arrow, a line, a curve or a highlight: choose how a tip points at the item it belongs to.
+needs: 0.2.0
+book: looks
+alt: Four buttons named arrow, line, curve and highlight; the tip of curve is joined to its button by a curved line.
+live: yes
+
+id: motion
+title: How a tip enters and leaves
+category: Looks
+tags: tip_motion, motion, enter, exit, speed, glide, delay, rise
+summary: Choose how a tip enters, how fast, whether it glides from one item to the next, and how long a pointer rests first.
+needs: 0.2.0
+book: looks
+alt: A row of three toolbar buttons; the tip of Copy has risen into place under it.
+live: yes
+
+id: pulse
+title: Draw the eye to a tip worth seeing
+category: Looks
+tags: pulse, tip_style, tip_theme, ring, glow, new, onboarding
+summary: A soft pulse around a new button says it has a tip worth reading; it stops once the reader looks.
+needs: 0.2.0
+book: looks
+alt: The button New: export to Excel with a pink ring growing out around it.
+live: yes
+
+id: template
+title: A template filled from a record
+category: Content and templates
+tags: tip_define, tip_template, record, placeholder, number, data frame, rows
+summary: Write a tip once as a template, then fill it from each row of a data frame.
+needs: 0.1.0
+book: templates
+alt: Three buttons, ADSL, ADAE and ADLB; the tip of ADAE has the title ADAE and says 3 differences in 5,304 records.
+live: yes
+
+id: status-card
+title: A status card with a badge and fields
+category: Content and templates
+tags: tip_badge, tip_fields, status, warning, success, template, card
+summary: A tip that reads like a small card: a title, a coloured badge and a few labelled values.
+needs: 0.1.0
+book: templates
+alt: The tip of the button ADAE shows the title ADAE, an amber badge Check, and two lines: Records 5,304 and Differences 3.
+live: yes
+
+id: copy-code
+title: A tip that copies code
+category: Content and templates
+tags: tip_code, copy, code, clipboard, pin, snippet
+summary: Show a line of code in a tip with a Copy button, so a reader can paste it into R.
+needs: 0.1.0
+book: inputs
+alt: A pinned tip under the button How to rerun shows the title Rerun the import, a line of R code and a Copy button.
+live: yes
+
+id: more
+title: A short tip with more on request
+category: Content and templates
+tags: more, tip_more, long form, details, button
+summary: Keep the tip short, and let a More button open the longer explanation in the same tip.
+needs: 0.1.0
+book: more
+alt: The tip of the button Run, opened to its long form: Runs the check, then a paragraph on what it compares, and a Less button.
+live: yes
+
+id: pin
+title: Let the reader keep a tip open
+category: Behaviour
+tags: pin, P key, pinned, close, keep open
+summary: A pin button and the P key keep a tip open while the reader works, until they close it.
+needs: 0.1.0
+book: pins
+alt: A pinned tip under the button Run, with a close button in its corner, says Runs the check on every dataset.
+live: yes
+
+id: pin-keys
+title: Several pinned tips, and the keyboard keys
+category: Behaviour
+tags: use_hovercraft, max_pins, keys, P, M, Escape, compare
+summary: Let a reader keep up to three tips open side by side, and choose which letter keys the tips answer to.
+needs: 0.1.0
+book: pin_limits
+alt: Three buttons, North, South and East, each with its own pinned tip open under it at once.
+live: yes
+
+id: placement
+title: Where the tip opens
+category: Behaviour
+tags: placement, top, bottom, left, right, side
+summary: Open a tip on the side that leaves the most important part of the page in view.
+needs: 0.1.0
+book: placement
+alt: A button named right, with its tip open to its right side.
+live: yes
+
+id: words
+title: Change the tips' own words
+category: Behaviour
+tags: use_hovercraft, labels, Copy, Close, More, Pin, words, language
+summary: Rename the words the tips show themselves, such as Copy, Close and More, for your readers or your language.
+needs: 0.1.0
+book: words
+alt: A tip under the button Run, with a button that says Read on instead of More.
+live: yes
+
+id: which-pinned
+title: Know which tip the reader pinned
+category: Server-side updates
+tags: events, pin, input, _pin, hint, observeEvent, server
+summary: Tell the server when a reader pins or closes a tip, to log it or load more.
+needs: 0.1.0
+book: inputs
+alt: The button Run with its pinned tip; above, the app says The tip of Run is pinned.
+live: no
+
+id: retry
+title: Retry an output that failed
+category: Server-side updates
+tags: tip_output, retry, error, _retry, renderText
+summary: When an output in a tip fails, the tip shows the error with a Retry button the server can answer.
+needs: 0.1.0
+book: output
+alt: A pinned tip under the button Report shows the error The first try fails with a Retry button.
+live: no
+
+id: module
+title: Tips in a Shiny module
+category: Server-side updates
+tags: module, ns, moduleServer, id, events, pin
+summary: A tip inside a Shiny module: give its id through ns(), and read its input in the module's server.
+needs: 0.1.0
+book: inputs
+alt: Two copies of one module, North and South; the tip of North is pinned and its line says North: pinned.
+live: no
+
+id: columns-headers
+title: A different tip per column, and tips on headers
+category: Tables
+tags: tip_table, cells, headers, tip_spec, marker, corner, DT, column
+summary: Give a column's cells their own tip, explain a header, and mark the cells that have one.
+needs: 0.1.0
+book: columns
+alt: A table of teams; the note cell of Owls has a small corner mark and its tip says Owls: Top of the league.
+live: yes
+
+id: row-from-server
+title: Open a row's tip from the server
+category: Tables
+tags: tip_show, tip_table, row, column, server, DT
+summary: Point a reader at one row of a table by opening that row's tip from the server.
+needs: 0.1.0
+book: table_server
+alt: A table of teams; after a click on Show the leader, the tip of the row Owls has opened by itself.
+live: no
+
+id: compare-rows
+title: Compare two pinned rows
+category: Tables
+tags: tip_table, max_pins, pin, in_place, compare, rows
+summary: Pin two rows of a table to read their details one under the other.
+needs: 0.1.0
+book: table_pins
+alt: A table of teams with two rows pinned, Owls and Hares, each with a card of details open under it.
+live: yes

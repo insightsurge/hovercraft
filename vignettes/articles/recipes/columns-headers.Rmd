@@ -1,0 +1,39 @@
+---
+title: "A different tip per column, and tips on headers"
+description: >
+  Give a column's cells their own tip, explain a header, and mark the cells that have one.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "columns-headers"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Two columns of a table need explaining: what a header means, and the note behind each cell.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_table()` takes `cells`, one entry per column, and `headers`, one per header. Each is words with `{{ column }}`
+placeholders, a template or a `tip_spec()` with its own side or look. `marker = "corner"` draws a small triangle in
+each cell and header that has a tip, as a spreadsheet does for a note.
+
+## See also
+
+`r recipe_book(id)`

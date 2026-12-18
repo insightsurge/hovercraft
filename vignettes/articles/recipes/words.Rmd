@@ -1,0 +1,39 @@
+---
+title: "Change the tips' own words"
+description: >
+  Rename the words the tips show themselves, such as Copy, Close and More, for your readers or your language.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "words"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The app is for a team that says 'Read on', not 'More', and its tips should use the team's words.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`use_hovercraft(labels = c(more = "Read on", copy = "Copy code", close = "Dismiss"))` renames the words the tips
+show themselves, on the whole page; a word left out keeps its built-in one. The help page of `use_hovercraft()` lists
+every key, such as `pin`, `less` and `not_available`. A tag can also take its own `labels`.
+
+## See also
+
+`r recipe_book(id)`

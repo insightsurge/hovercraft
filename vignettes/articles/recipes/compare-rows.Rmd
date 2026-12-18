@@ -1,0 +1,39 @@
+---
+title: "Compare two pinned rows"
+description: >
+  Pin two rows of a table to read their details one under the other.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "compare-rows"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A reader wants to compare two rows in detail, with both open at once.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_spec(pin = TRUE, to = "in_place")` opens a pinned row as a card under the row, and `max_pins = 2` in
+`tip_table()` lets two rows stay open; pinning a third closes the oldest. The table needs an `id`. On a screen
+narrower than 600 pixels the page keeps one pin at a time.
+
+## See also
+
+`r recipe_book(id)`

@@ -1,0 +1,39 @@
+---
+title: "A short tip with more on request"
+description: >
+  Keep the tip short, and let a More button open the longer explanation in the same tip.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "more"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A short tip is enough for most readers, but some want the full explanation without leaving the page.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`more = "..."` adds a long form: the tip shows its short text with a More button, and More opens the rest in the same
+tip (Less closes it; the `M` key does both). `tip_more()` chooses when the long form shows: `on = "button"` (the
+default), `"hover"`, `"pin"` or `"click"`, and what the button says.
+
+## See also
+
+`r recipe_book(id)`

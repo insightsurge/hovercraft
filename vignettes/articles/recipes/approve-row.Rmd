@@ -2,6 +2,8 @@
 title: "Approve or reject a table row"
 description: >
   Pin a row of a table to open a card under it with Approve, Reject and Save; one row at a time.
+resource_files:
+  - figures
 ---
 
 ```{r, include = FALSE}
@@ -18,8 +20,9 @@ recipe_needs(id)
 A reviewer works down a queue of requests in a table and wants to approve or reject each one where it is, not in a
 separate panel.
 
-![A table of four requests; under the row R-103 a card says R-103: Hares, 3800 and holds the choices Approve and Reject and a Save button, and the app says R-103: approved.](figures/approve-row.png){.recipe-light}\
-![A table of four requests; under the row R-103 a card says R-103: Hares, 3800 and holds the choices Approve and Reject and a Save button, and the app says R-103: approved.](figures/approve-row-dark.png){.recipe-dark}\
+```{r, echo = FALSE}
+recipe_show(id)
+```
 
 ## The app
 

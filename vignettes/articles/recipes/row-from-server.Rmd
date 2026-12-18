@@ -1,0 +1,39 @@
+---
+title: "Open a row's tip from the server"
+description: >
+  Point a reader at one row of a table by opening that row's tip from the server.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "row-from-server"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A summary button should show the reader where the leader is in a long table, without them hunting for it.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+Give the table an `id`, then call `tip_show("scores", row = 1)`: `row` alone is a row, `row` with `column` a cell,
+and `column` alone a header. `row` is the row's place in the data the table has now; a row that is not on the
+current page has no element yet, and nothing opens.
+
+## See also
+
+`r recipe_book(id)`

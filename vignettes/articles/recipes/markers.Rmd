@@ -1,0 +1,39 @@
+---
+title: "Mark the words that have a tip"
+description: >
+  Underline or mark the words in a sentence that hold a tip, so a reader knows to rest on them.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "markers"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A paragraph has a few words with a tip. A reader cannot tell which ones without a mark.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`marker = "underline"` draws a line under the item; `tip_marker("underline", line = "dashed")` chooses the line,
+and `tip_marker("icon")` puts a small mark after it. A word is not a control, so give it `tabindex = "0"`: the keyboard
+can then reach it and open its tip too.
+
+## See also
+
+`r recipe_book(id)`

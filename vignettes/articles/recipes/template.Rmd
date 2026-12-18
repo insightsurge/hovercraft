@@ -1,0 +1,42 @@
+---
+title: "A template filled from a record"
+description: >
+  Write a tip once as a template, then fill it from each row of a data frame.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "template"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Many buttons show the same kind of tip with different values. Writing each tip by hand is slow and error-prone.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_define()` names a template once; `tip_template()` builds it from blocks, with `{{ field }}` placeholders.
+Each tag then takes `template = "diff"` and its own `record`, one row or a named list. A filter formats a number:
+`{{ records | number:0 }}` or `{{ share | percent:1 }}`.
+
+Once a template is defined, a tag's record keeps only the fields the template names, so the page does not carry the
+whole row.
+
+## See also
+
+`r recipe_book(id)`

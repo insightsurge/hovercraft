@@ -1,0 +1,41 @@
+---
+title: "How a tip enters and leaves"
+description: >
+  Choose how a tip enters, how fast, whether it glides from one item to the next, and how long a pointer rests first.
+resource_files:
+  - figures
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "motion"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Tips on a toolbar should slide from one button to the next instead of closing and opening again.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_motion()` sets each part of the motion: `enter` (such as `"rise"`), `exit`, `speed`, `across` (`"glide"`
+moves one tip from item to item, `"jump"` closes and opens) and `delay`, how many milliseconds the pointer rests
+before a hint shows. Give it to `tip_style(motion =)`, or as `style =` itself. A part left out is inherited.
+
+Under the reader's reduced-motion setting, the tip does not move.
+
+## See also
+
+`r recipe_book(id)`
