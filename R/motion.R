@@ -69,13 +69,16 @@ tip_motion_data <- function(motion, preset = NULL) {
 #' inherited: from the preset, the page, or the hovercraft tip engine's own motion, a fade. The nearer value wins, one
 #' part at a time.
 #'
+#' `delay` does not reach the pulse of an item; `speed` does.
+#'
 #' A reader's reduced-motion setting always wins: a tip then only fades, very briefly, and `enter = "none"` shows it at
 #' once.
 #'
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param enter How a tip comes in: `"fade"`, `"slide"`, `"rise"`, `"scale"`, `"pop"` or `"none"`.
 #' @param exit How it leaves: `"mirror"` (the reverse of how it came in), `"fade"` or `"none"`.
-#' @param speed `"fast"`, `"normal"` or `"slow"`.
+#' @param speed `"fast"`, `"normal"` or `"slow"`. It also sets how fast the pulse of an item beats (see the section
+#'   on the pulse in [tip_style()]); the default speed leaves its times as they are.
 #' @param across What happens when the pointer goes from one item to the next while a tip is open: `"jump"` to the next
 #'   item, or `"glide"` there.
 #' @param delay The milliseconds a pointer or focus rests on an item before its hint shows: a whole number

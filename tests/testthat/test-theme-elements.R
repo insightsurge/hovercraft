@@ -68,7 +68,7 @@ describe("the table of names", {
     expect_setequal(tip_formal_names(tip_font), c(tip_helper_props("font"), "color"))
     expect_setequal(tip_formal_names(tip_rect), c(tip_helper_props("rect"), "font", "color"))
     expect_identical(
-      setdiff(tip_formal_names(tip_theme), c("light", "dark", "mode", "base")),
+      setdiff(tip_formal_names(tip_theme), c("light", "dark", "pulse", "mode", "base")),
       names(tip_parts$blocks)
     )
   })
@@ -308,6 +308,22 @@ describe("a theme as plain data", {
       for (mode in c("light", "dark")) {
         expect_identical(tip_theme_vars(back, mode), tip_theme_vars(theme, mode))
       }
+    }
+  })
+
+  it("keeps the pulse role a role, since no helper sets it, and reads it back", {
+    theme <- quiet(tip_theme(light = list(bg = "#ffffff", pulse = "#c026d3"), dark = list(pulse = "#f0abfc")))
+    data <- tip_theme_data(theme)
+    expect_identical(data$light, list(pulse = "#c026d3"))
+    expect_identical(data$dark, list(pulse = "#f0abfc"))
+    expect_identical(data$base$fill, list(light = "#ffffff"))
+    back <- quiet(tip_theme_from_data(jsonlite::fromJSON(
+      jsonlite::toJSON(data, auto_unbox = TRUE),
+      simplifyVector = FALSE
+    )))
+    for (mode in c("light", "dark")) {
+      vars <- tip_theme_vars(theme, mode)
+      expect_identical(tip_theme_vars(back, mode)[names(vars)], vars)
     }
   })
 

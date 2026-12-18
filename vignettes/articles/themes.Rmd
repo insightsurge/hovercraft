@@ -35,6 +35,7 @@ has no bslib.
 | `text` | its words | a colour |
 | `border` | its border, seen in forced-colours mode and in a tip that stays open | a colour |
 | `code_bg` | behind code | a colour |
+| `pulse` | the glow around an item given `pulse = TRUE` (see "The pulse" below) | a colour; also `tip_theme(pulse = )`, one colour or a pair |
 | `radius` | the corner | pixels (`8` or `"8"`), or a length such as `"0.5rem"` |
 | `shadow` | the shadow | CSS `box-shadow` text, or `"none"` |
 | `font` | the typeface | CSS `font-family` text |
@@ -236,8 +237,12 @@ tip_style("modern", join = "leader", motion = tip_motion(enter = "rise", across 
 ## The pulse
 
 A tip is out of sight until the pointer rests on its item. `tip_on(pulse = TRUE)` draws a soft glow around an item whose tip is
-worth seeing, in the accent colour of its tip, and `tip_spec(pulse = TRUE)` does the same for the rows, cells or headers of a
-table. Items that glow start one after another; when a tip opens, that item stops glowing, and the next time the app
+worth seeing, and `tip_spec(pulse = TRUE)` does the same for the rows, cells or headers of a table. The glow takes the
+`pulse` role of the theme, `tip_theme(pulse = c("#c026d3", dark = "#f0abfc"))` (one colour is that colour in light and dark;
+`tip_theme(light = list(pulse = ), dark = list(pulse = ))` says the same), and without one the
+accent colour of the tip; a `pulse` colour set farther out (the page's) beats the accent a nearer preset brings with it.
+`tip_motion(speed = )` sets how fast every look beats (`"fast"`, `"normal"` or `"slow"`; its `delay` does not reach the
+pulse). Items that glow start one after another; when a tip opens, that item stops glowing, and the next time the app
 opens they start again, with nothing stored. `tip_style(pulse = )` chooses how the glow is drawn and turns nothing on:
 `"glow"` (the default), `"ring"`, `"halo"`, `"dot"` or `"underline"`; `tip_on(pulse = "ring")` turns the pulse on with that look.
 A reader who asks for less motion sees each look held still.

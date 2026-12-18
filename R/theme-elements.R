@@ -713,7 +713,12 @@ tip_theme_fold <- function(theme) {
   prefix <- tip_names()$prefix
   for (role in union(names(theme$light), names(theme$dark))) {
     variable <- paste0("--", prefix, "-", tip_roles[[role]])
-    path <- Filter(function(e) e$variable == variable, slots)[[1]]$path
+    slot <- Filter(function(e) e$variable == variable, slots)
+    # A role no helper sets (`pulse`) stays a role.
+    if (!length(slot)) {
+      next
+    }
+    path <- slot[[1]]$path
     light <- theme$light[[role]]
     dark <- theme$dark[[role]]
     if (tip_parts$props[[path[[length(path)]]]]$kind == "colour") {

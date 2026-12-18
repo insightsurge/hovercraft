@@ -245,3 +245,153 @@ describe("the nearest look when styles merge", {
     expect_match(config, "\"presetLooks\":{}", fixed = TRUE)
   })
 })
+
+describe("the pulse's speed", {
+  speed_of <- function(...) tip_style(motion = tip_motion(...))
+  page_ops <- function(style) {
+    unlist(
+      lapply(Filter(function(dep) !is.null(dep$meta[["hovercraft-ops"]]), tip_style_page(style)), function(dep) {
+        jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hovercraft-ops"]])), simplifyVector = FALSE)
+      }),
+      recursive = FALSE
+    )
+  }
+  page_attributes <- function(style) Filter(function(op) identical(op$op, "page"), page_ops(style))[[1]]$attributes
+  speed <- function() tip_pulse_speed_attribute()
+
+  it("has a multiplier for each word of the engine's motion speed, and normal changes nothing", {
+    expect_setequal(names(tip_pulse_speeds), tip_motion_words("speed"))
+    expect_identical(tip_pulse_speeds[["normal"]], 1)
+  })
+
+  it("repeats the engine's own multipliers, number for number", {
+    js <- paste(readLines(tip_path("www", "tip.js"), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    found <- regmatches(js, regexpr("speeds: \\{[^}]*\\}", js))
+    expect_length(found, 1L)
+    pairs <- regmatches(found, gregexpr("[a-z]+: [0-9.]+", found))[[1]]
+    engine <- stats::setNames(
+      as.numeric(sub("^[a-z]+: ", "", pairs)),
+      sub(": .*$", "", pairs)
+    )
+    expect_identical(engine[order(names(engine))], tip_pulse_speeds[order(names(tip_pulse_speeds))])
+  })
+
+  it("is written on a tag from its style's tip_motion(speed =), and on nothing else", {
+    for (word in tip_motion_words("speed")) {
+      expect_match(
+        as.character(tag_of(pulse = TRUE, style = speed_of(speed = word))),
+        paste0(speed(), "=\"", word, "\""),
+        fixed = TRUE
+      )
+    }
+    expect_no_match(as.character(tag_of(pulse = TRUE)), speed(), fixed = TRUE)
+    expect_no_match(as.character(tag_of(pulse = TRUE, style = speed_of(enter = "rise"))), speed(), fixed = TRUE)
+    expect_no_match(as.character(tag_of(pulse = TRUE, style = "modern")), speed(), fixed = TRUE)
+  })
+
+  it("is the page's preset over the speed the option gave, as the look is", {
+    local_mocked_bindings(
+      tip_preset_names = function() c("dense", "sober"),
+      tip_preset_file = function(name) if (name == "dense") list(motion = list(speed = "fast")) else list()
+    )
+    clear <- function(style) Filter(function(op) identical(op$op, "page"), page_ops(style))[[1]]$clear
+    expect_identical(unlist(clear(tip_style("dense"))), speed())
+    expect_null(clear(tip_style("sober")))
+    expect_null(clear(tip_style("dense", motion = tip_motion(speed = "slow"))))
+    expect_null(clear(speed_of(speed = "slow")))
+  })
+
+  it("is the same through a motion given alone to style =, and does not change the engine's motion", {
+    alone <- tag_of(pulse = TRUE, style = tip_motion(speed = "slow"))
+    expect_match(as.character(alone), paste0(speed(), "=\"slow\""), fixed = TRUE)
+    expect_match(
+      as.character(alone),
+      paste0(tip_motion_attribute(), "=\"{&quot;speed&quot;:&quot;slow&quot;}\""),
+      fixed = TRUE
+    )
+  })
+
+  it("takes the nearer value when styles merge, one part at a time", {
+    got <- tip_style_over(speed_of(speed = "fast"), speed_of(speed = "slow", enter = "rise"))
+    expect_identical(got$moves$speed, "fast")
+    expect_identical(got$motion, "rise")
+    expect_identical(tip_style_over(speed_of(enter = "pop"), speed_of(speed = "slow"))$moves$speed, "slow")
+  })
+
+  it("reaches a page as the layer's page attribute, and a tag with no speed has none", {
+    expect_identical(page_attributes(speed_of(speed = "fast"))[[speed()]], "fast")
+    expect_null(page_attributes(tip_style(class = "x"))[[speed()]])
+  })
+
+  it("is replaced, not kept, when a tag gets a second tip, also inside a disabled control's wrapper", {
+    first <- tip_on(htmltools::tags$button("Run"), "t", pulse = TRUE, style = speed_of(speed = "slow"))
+    expect_no_match(as.character(tip_on(first, "t2", pulse = TRUE)), speed(), fixed = TRUE)
+    off <- tip_on(
+      htmltools::tags$button("Run"),
+      "t",
+      pulse = TRUE,
+      when_disabled = "x",
+      style = speed_of(speed = "slow")
+    )
+    again <- tip_on(off, "t2", pulse = TRUE, when_disabled = "y")
+    expect_no_match(as.character(again), speed(), fixed = TRUE)
+  })
+
+  it("is kept on a table row's target", {
+    skip_if_not_installed("DT")
+    table <- tip_table(
+      DT::datatable(data.frame(a = 1:2)),
+      rows = tip_spec("{{ a }}", pulse = TRUE),
+      style = speed_of(speed = "slow"),
+      id = "t"
+    )
+    expect_match(paste(deparse(table$x), collapse = " "), paste0(speed(), "\\\":\\\"slow"), fixed = TRUE)
+  })
+})
+
+describe("the speed a preset carries", {
+  files <- list(
+    modern = list(motion = list(enter = "fade", speed = "fast")),
+    lively = list(motion = "pop"),
+    sober = list()
+  )
+  fake <- function(name) files[[name]]
+
+  it("is read from the preset's motion, and a preset with none, a word of enter only or an unknown word says nothing", {
+    local_mocked_bindings(tip_preset_names = function() names(files), tip_preset_file = fake)
+    expect_identical(tip_pulse_preset_speeds(), list(modern = "fast"))
+    files$sober <- list(motion = list(speed = "sprint"))
+    expect_identical(tip_pulse_preset_speeds(), list(modern = "fast"))
+  })
+
+  it("reaches the layer as data, with the multipliers and the attribute it reads", {
+    local_mocked_bindings(tip_preset_names = function() names(files), tip_preset_file = fake)
+    config <- jsonlite::fromJSON(
+      rawToChar(jsonlite::base64_dec(tip_pulse_dependency()$meta[["hovercraft-pulse-config"]])),
+      simplifyVector = FALSE
+    )
+    expect_identical(config$presetSpeeds, list(modern = "fast"))
+    expect_equal(config$speeds, as.list(tip_pulse_speeds))
+    expect_identical(config$speed, tip_pulse_speed_attribute())
+  })
+
+  it("is the engine's own for dense and editorial, the presets that set a speed", {
+    expect_identical(tip_pulse_preset_speeds(), list(dense = "fast", editorial = "slow"))
+  })
+
+  it("sends an empty list as an object", {
+    local_mocked_bindings(tip_preset_names = function() "sober", tip_preset_file = function(name) list())
+    config <- rawToChar(jsonlite::base64_dec(tip_pulse_dependency()$meta[["hovercraft-pulse-config"]]))
+    expect_match(config, "\"presetSpeeds\":{}", fixed = TRUE)
+  })
+})
+
+describe("the pulse's colour", {
+  it("is read from the pulse role before the accent, in all four rules of the stylesheet", {
+    css <- paste(readLines(system.file("pulse", "pulse.css", package = "hovercraft")), collapse = " ")
+    css <- gsub("[[:space:]]+", " ", css)
+    inks <- regmatches(css, gregexpr("--hc-pulse-ink: var\\([^;]*;", css))[[1]]
+    expect_length(inks, 4L)
+    expect_true(all(grepl("^--hc-pulse-ink: var\\( ?--hovercraft-tip-pulse, var\\(--hovercraft-tip-accent, ", inks)))
+  })
+})

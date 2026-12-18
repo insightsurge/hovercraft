@@ -2,29 +2,43 @@
    script staggers the glows and marks an item whose tip has opened with the seen attribute, which stops its glow. The
    glow is the default look, and the rules that draw it are kept apart from the rules that choose the colour, so that
    another look only adds its own rules. */
-/* The colour: a tip theme's accent, else the nearest preset's (presets.css), else Bootstrap's. Dark applies under
-   data-bs-theme="dark", and on a page with none when the system is dark. */
+/* The colour: a tip theme's pulse role, else its accent, else the nearest preset's (presets.css), else Bootstrap's.
+   Dark applies under data-bs-theme="dark", and on a page with none when the system is dark. */
 [data-hovercraft-pulse="true"] {
-  --hc-pulse-ink: var(--hovercraft-tip-accent, var(--hc-pulse-light, var(--bs-primary, #1c64d6)));
+  --hc-pulse-ink: var(
+    --hovercraft-tip-pulse,
+    var(--hovercraft-tip-accent, var(--hc-pulse-light, var(--bs-primary, #1c64d6)))
+  );
 }
 :where([data-bs-theme="dark"]) [data-hovercraft-pulse="true"] {
-  --hc-pulse-ink: var(--hovercraft-tip-accent, var(--hc-pulse-dark, var(--bs-primary-text-emphasis, #7fb0ff)));
+  --hc-pulse-ink: var(
+    --hovercraft-tip-pulse,
+    var(--hovercraft-tip-accent, var(--hc-pulse-dark, var(--bs-primary-text-emphasis, #7fb0ff)))
+  );
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-bs-theme]) [data-hovercraft-pulse="true"] {
-    --hc-pulse-ink: var(--hovercraft-tip-accent, var(--hc-pulse-dark, #7fb0ff));
+    --hc-pulse-ink: var(--hovercraft-tip-pulse, var(--hovercraft-tip-accent, var(--hc-pulse-dark, #7fb0ff)));
   }
 }
 :where([data-bs-theme="light"]) [data-hovercraft-pulse="true"] {
-  --hc-pulse-ink: var(--hovercraft-tip-accent, var(--hc-pulse-light, var(--bs-primary, #1c64d6)));
+  --hc-pulse-ink: var(
+    --hovercraft-tip-pulse,
+    var(--hovercraft-tip-accent, var(--hc-pulse-light, var(--bs-primary, #1c64d6)))
+  );
 }
+
+/* The speed: each look's time below is multiplied by --hc-pulse-speed, which the layer's script writes on the item from
+   tip_motion(speed =) (fast 0.6, normal 1, slow 1.8, as the engine moves a tip). Left unwritten it is 1, today's times. A
+   reader who asks for less motion gets no animation at all, so the speed has nothing to change there. */
 
 /* The glow (the default look) */
 [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen]):is(
   :not([data-hovercraft-pulse-shape]),
   [data-hovercraft-pulse-shape="glow"]
 ) {
-  animation: hovercraft-pulse-glow 2.2s ease-in-out var(--hc-pulse-delay, 0s) infinite both;
+  animation: hovercraft-pulse-glow calc(2.2s * var(--hc-pulse-speed, 1)) ease-in-out var(--hc-pulse-delay, 0s) infinite
+    both;
 }
 @keyframes hovercraft-pulse-glow {
   0%,
@@ -72,7 +86,8 @@
 [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="ring"] {
   outline: 2px solid var(--hc-pulse-ink);
   outline-offset: 3px;
-  animation: hovercraft-pulse-ring 1.4s ease-out var(--hc-pulse-delay, 0s) infinite both;
+  animation: hovercraft-pulse-ring calc(1.4s * var(--hc-pulse-speed, 1)) ease-out var(--hc-pulse-delay, 0s) infinite
+    both;
 }
 @keyframes hovercraft-pulse-ring {
   from {
@@ -87,7 +102,8 @@
 
 /* A filled halo that grows out and fades */
 [data-hovercraft-pulse="true"]:not([data-hovercraft-pulse-seen])[data-hovercraft-pulse-shape="halo"] {
-  animation: hovercraft-pulse-halo 1.4s ease-out var(--hc-pulse-delay, 0s) infinite both;
+  animation: hovercraft-pulse-halo calc(1.4s * var(--hc-pulse-speed, 1)) ease-out var(--hc-pulse-delay, 0s) infinite
+    both;
 }
 @keyframes hovercraft-pulse-halo {
   from {
@@ -109,7 +125,8 @@
   border-radius: 50%;
   background: var(--hc-pulse-ink);
   pointer-events: none;
-  animation: hovercraft-pulse-dot 1.8s ease-in-out var(--hc-pulse-delay, 0s) infinite both;
+  animation: hovercraft-pulse-dot calc(1.8s * var(--hc-pulse-speed, 1)) ease-in-out var(--hc-pulse-delay, 0s) infinite
+    both;
 }
 @keyframes hovercraft-pulse-dot {
   0%,
@@ -134,7 +151,8 @@
   background: linear-gradient(90deg, transparent 0 30%, var(--hc-pulse-ink) 50%, transparent 70% 100%);
   background-size: 250% 100%;
   pointer-events: none;
-  animation: hovercraft-pulse-underline 1.9s linear var(--hc-pulse-delay, 0s) infinite both;
+  animation: hovercraft-pulse-underline calc(1.9s * var(--hc-pulse-speed, 1)) linear var(--hc-pulse-delay, 0s) infinite
+    both;
 }
 @keyframes hovercraft-pulse-underline {
   from {

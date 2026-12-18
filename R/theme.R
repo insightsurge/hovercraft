@@ -10,11 +10,14 @@ tip_roles <- c(
   text = "tip-ink",
   border = "tip-line",
   code_bg = "tip-code-bg",
+  pulse = "tip-pulse",
   radius = "tip-radius",
   shadow = "tip-shadow",
   font = "tip-font"
 )
-tip_colour_roles <- c("bg", "text", "border", "code_bg")
+# `pulse` is the colour of the glow around an item (inst/pulse/pulse.css reads it); no helper sets it, and no contrast
+# is measured for it.
+tip_colour_roles <- c("bg", "text", "border", "code_bg", "pulse")
 
 # What the engine draws by default on a bslib page, for a role the theme leaves out when a pair is measured: a shade of
 # the page, Bootstrap's tertiary background with the page's own text colour, in the page's mode (a little darker than a
@@ -53,6 +56,57 @@ tip_preset_assumed <- function(preset) {
 
 tip_theme_abort <- function(message, ..., call, .envir = parent.frame()) {
   tip_abort(message, class = "hovercraft_error_theme", ..., call = call, .envir = .envir)
+}
+
+# `pulse =` of tip_theme(): the colour of the pulse, one colour for both modes or a light and dark pair, as the helpers
+# take a colour. It is the `pulse` role of `light` and `dark`, given another way, and not both ways at once. Returns
+# `light` and `dark` with the role in them.
+tip_pulse_colour <- function(pulse, light, dark, call) {
+  if (is.null(pulse)) {
+    return(list(light = light, dark = dark))
+  }
+  got <- tip_read_colour(pulse)
+  if (is.null(got)) {
+    tip_theme_abort(
+      c(
+        "{.arg pulse} is not valid: {.val {paste(format(pulse), collapse = ' ')}}.",
+        i = paste0("It takes ", tip_kinds$colour$takes, ".")
+      ),
+      call = call
+    )
+  }
+  if (!is.null(light$pulse) || !is.null(dark$pulse)) {
+    tip_theme_abort(
+      c(
+        "{.arg pulse} and the {.val pulse} role of {.arg light} or {.arg dark} set the same thing.",
+        i = "Give the pulse colour one way."
+      ),
+      call = call
+    )
+  }
+  # One colour is that colour in both modes, so a theme added to this one cannot leave a dark value of its own behind.
+  mode <- function(name) if (name %in% names(got)) got[[name]]
+  light$pulse <- mode("light")
+  dark$pulse <- mode("dark") %||% mode("light")
+  list(light = light, dark = dark)
+}
+
+# A role given as an argument (`tip_theme(bg = )`): the roles go inside `light` and `dark`, so say that.
+tip_check_role_arguments <- function(..., args, call) {
+  roles <- setdiff(intersect(...names(), names(tip_roles)), "pulse")
+  if (length(roles)) {
+    role <- roles[[1]]
+    tip_theme_abort(
+      c(
+        "{.arg ...} must be empty.",
+        x = paste0("{.arg ", role, "} is a role, not an argument of {.fn tip_theme}."),
+        i = paste0("Give it as {.code light = list(", role, " = )} and {.code dark = list(", role, " = )}."),
+        i = "The arguments are {.arg {args}}."
+      ),
+      call = call
+    )
+  }
+  invisible()
 }
 
 # One role's value as CSS, or an error that says what the role takes.
@@ -155,12 +209,18 @@ new_tip_theme <- function(
 #' page's UI, or to [tip_on()] for one tag, as `style =`.
 #'
 #' The roles are `bg` (the tip's fill), `text` (its words), `border` (its border, seen in forced-colours mode and in a
-#' tip that stays open), `code_bg` (behind code), `radius` (the corner), `shadow` and `font`. Colours may be names, hex,
+#' tip that stays open), `code_bg` (behind code), `pulse` (the colour of the glow around an item given
+#' `pulse = TRUE`, see [tip_on()]), `radius` (the corner), `shadow` and `font`. Colours may be names, hex,
 #' [grDevices::rgb()] output, `"rgba(0, 0, 0, 0.8)"` text or three numbers from 0 to 255. A value that is a CSS
 #' variable, `"--team-blue"` or `"var(--team-blue)"`, is read by the browser where the page defines it; R cannot check
-#' it. A theme can also be a [bslib::bs_theme()] or a plain list, see [tip_style()].
+#' it. A theme can also be a [bslib::bs_theme()] or a plain list, see [tip_style()]. A role is given inside `light`
+#' and `dark`; only `pulse` also has an argument of its own.
 #'
 #' A role set in `light` and not in `dark` is used in dark mode too, so a brand colour set once holds in both modes.
+#'
+#' `pulse` has no helper of its own and is not checked for contrast. A pulse with no `pulse` role keeps the accent
+#' colour of the tip, as it always did. A `pulse` colour set farther out, on the page, beats the accent that a preset
+#' on a nearer element brings with it, as a theme's accent does.
 #'
 #' To style the parts of a tip one by one, give `base = tip_base()` for the whole tip and a block helper for each
 #' block: a [tip_font()] for `kicker`, `title`, `meta`, `text`, `label`, `value` and `foot`, and a [tip_rect()] for
@@ -210,11 +270,15 @@ new_tip_theme <- function(
 #' ```
 #'
 #' @param ... Must be empty. It makes a misspelt argument an error.
-#' @param light,dark Named lists of roles, or `NULL`. Roles: `bg`, `text`, `border`, `code_bg`, `radius`, `shadow`,
-#'   `font`. `radius` is a number of pixels, text of digits alone (also pixels), or a length such as
+#' @param light,dark Named lists of roles, or `NULL`. Roles: `bg`, `text`, `border`, `code_bg`, `pulse`, `radius`,
+#'   `shadow`, `font`. `radius` is a number of pixels, text of digits alone (also pixels), or a length such as
 #'   `"0.5rem"`; `shadow` is CSS `box-shadow` text or
 #'   `"none"`; `font` is CSS `font-family` text. Values may only hold letters, digits, spaces and
 #'   `, . ' " ( ) # % _ + * -`.
+#' @param pulse The colour of the pulse, as the `pulse` role of `light` and `dark` gives it, in a shorter way: one
+#'   colour, used in light and in dark mode, or a light and dark pair such as `c("#c026d3", dark = "#f0abfc")`
+#'   (`c(light = , dark = )` works too). Give the colour one way, not both. `NULL` (the default) leaves it as the
+#'   roles say, and without one the pulse keeps the accent colour.
 #' @param mode `"auto"` (the default) follows the page: the `data-bs-theme` attribute that `input_dark_mode()` in
 #'   bslib sets on the page, and with none, the visitor's own setting. `"light"` and `"dark"` use that mode whatever
 #'   the page says. A tip is drawn at the page level, so a `data-bs-theme` on a smaller part of the page does not
@@ -241,6 +305,9 @@ new_tip_theme <- function(
 #'   mode = "auto"
 #' )
 #' tip_theme(light = list(bg = "--brand-blue", font = "Georgia, serif"))
+#' tip_theme(light = list(pulse = "#c026d3"), dark = list(pulse = "#f0abfc"))
+#' tip_theme(pulse = c("#c026d3", dark = "#f0abfc"))
+#' tip_theme(pulse = "#c026d3")
 #' tip_theme(
 #'   base = tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#0f172a", dark = "#f1f5f9")),
 #'   title = tip_font(weight = 700),
@@ -252,6 +319,7 @@ tip_theme <- function(
   ...,
   light = NULL,
   dark = NULL,
+  pulse = NULL,
   mode = "auto",
   base = NULL,
   heading = NULL,
@@ -269,9 +337,13 @@ tip_theme <- function(
   buttons = NULL
 ) {
   call <- rlang::current_env()
+  tip_check_role_arguments(..., args = tip_formal_names(sys.function()), call = call)
   tip_check_dots(..., args = tip_formal_names(sys.function()), class = "hovercraft_error_theme")
   tip_arg_list(light, "light", null_ok = TRUE, fix = "Give a named list of roles, or {.code NULL}.")
   tip_arg_list(dark, "dark", null_ok = TRUE, fix = "Give a named list of roles, or {.code NULL}.")
+  given <- tip_pulse_colour(pulse, light, dark, call)
+  light <- given$light
+  dark <- given$dark
   tip_arg_string(mode, "mode")
   if (!mode %in% c("auto", "light", "dark")) {
     tip_theme_abort(

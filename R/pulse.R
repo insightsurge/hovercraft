@@ -5,6 +5,14 @@ tip_pulse_attribute <- function() paste0("data-", tip_names()$prefix, "-pulse")
 
 tip_pulse_look_attribute <- function() paste0(tip_pulse_attribute(), "-look")
 
+# The speed word of a style, `tip_motion(speed = )`, as the layer reads it, walking up from the item like the look.
+tip_pulse_speed_attribute <- function() paste0(tip_pulse_attribute(), "-speed")
+
+# What each speed word multiplies the pulse's durations by: the hovercraft tip engine's own multipliers for the same
+# words (its motion speeds), so one setting slows or quickens a tip and a pulse alike. `normal` is today's durations.
+# The engine does not publish these numbers; the words are held to its page contract (test-pulse.R).
+tip_pulse_speeds <- c(fast = 0.6, normal = 1, slow = 1.8)
+
 # The looks of the pulse, the first being the default. They are hovercraft's own (inst/pulse/pulse.css); the engine
 # knows none of them.
 tip_pulse_looks <- c("glow", "ring", "halo", "dot", "underline")
@@ -60,6 +68,16 @@ tip_pulse_preset_looks <- function() {
   Filter(function(look) isTRUE(checkmate::check_choice(look, tip_pulse_looks)), looks)
 }
 
+# The speed each preset carries, by the preset's name: the `speed` of the `motion` key of its file, where it has one.
+# The engine reads it in its own code, so the layer takes it from here, as it takes a preset's look.
+tip_pulse_preset_speeds <- function() {
+  speeds <- lapply(stats::setNames(nm = tip_preset_names()), function(name) {
+    motion <- tip_preset_file(name)$motion
+    if (is.list(motion)) motion$speed
+  })
+  Filter(function(speed) isTRUE(checkmate::check_choice(speed, names(tip_pulse_speeds))), speeds)
+}
+
 tip_pulse_dependency <- function() {
   contract <- tip_contract()
   config <- list(
@@ -69,6 +87,9 @@ tip_pulse_dependency <- function() {
     looks = tip_pulse_looks,
     preset = tip_attribute("preset"),
     presetLooks = tip_pulse_preset_looks(),
+    speed = tip_pulse_speed_attribute(),
+    speeds = as.list(tip_pulse_speeds),
+    presetSpeeds = tip_pulse_preset_speeds(),
     shape = paste0(tip_pulse_attribute(), "-shape"),
     id = tip_attribute("id"),
     template = tip_attribute("template"),

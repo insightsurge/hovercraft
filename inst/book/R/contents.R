@@ -146,7 +146,7 @@ book_contents <- list(
     book_section(
       "colours",
       "Your own colours",
-      covers = list(tip_theme = c("light", "dark", "mode"), tip_style = "theme", tip_on = "style")
+      covers = list(tip_theme = c("light", "dark", "pulse", "mode"), tip_style = "theme", tip_on = "style")
     ),
     book_section(
       "parts",

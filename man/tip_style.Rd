@@ -140,14 +140,23 @@ should keep to \code{"glow"}, \code{"ring"} or \code{"halo"}. A preset can carry
 taking a \code{pulse} key; no preset of the package carries one yet. The nearest look wins: an item's own word,
 then a style's \code{pulse} or the look of a preset, on the element nearest the item; a style beats a preset on one
 element.
+
+The colour of the glow is the \code{pulse} role of the theme (\code{tip_theme(pulse = c("#c026d3", dark = "#f0abfc"))}, or one
+colour for both modes: \code{tip_theme(pulse = "#c026d3")}), else the accent colour of the theme or the preset, else
+Bootstrap's primary colour. The speed of every look is the \code{speed} of \code{\link[=tip_motion]{tip_motion()}}: \code{"fast"} makes each look take
+0.6 of the time it takes by default, \code{"slow"} 1.8 times as long, and \code{"normal"} (the default) leaves it. Neither the
+colour nor the speed is a part of \verb{pulse =}: both come through the style's \code{theme} and \code{motion}, so a tag, a page
+and \code{options(hovercraft.style)} all give them, the nearest value winning. A \code{delay} in \code{\link[=tip_motion]{tip_motion()}} does not
+reach the pulse, whose own stagger spaces items that start together. A reader who asks for less motion sees the
+pulse held still, at any speed.
 }
 
 \section{Themes on one tag}{
 
-A theme given to a tag sets whatever a \code{\link[=tip_theme]{tip_theme()}} sets: the roles \code{bg}, \code{text}, \code{border}, \code{code_bg}, \code{radius},
-\code{shadow} and \code{font}, and the base and blocks given with \code{\link[=tip_base]{tip_base()}}, \code{\link[=tip_font]{tip_font()}} and \code{\link[=tip_rect]{tip_rect()}}. CSS variables
-given as a list of names that start with \verb{--} reach the tip only from the page, not from a tag, because a tip is
-drawn away from its tag.
+A theme given to a tag sets whatever a \code{\link[=tip_theme]{tip_theme()}} sets: the roles \code{bg}, \code{text}, \code{border}, \code{code_bg}, \code{pulse},
+\code{radius}, \code{shadow} and \code{font}, and the base and blocks given with \code{\link[=tip_base]{tip_base()}}, \code{\link[=tip_font]{tip_font()}} and \code{\link[=tip_rect]{tip_rect()}}. CSS
+variables given as a list of names that start with \verb{--} reach the tip only from the page, not from a tag, because a
+tip is drawn away from its tag.
 }
 
 \examples{

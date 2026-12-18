@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* The pulse has a colour of its own and follows the speed of motion. `tip_theme()` gains a `pulse` role, with a light and a dark value, given as `tip_theme(pulse = c("#c026d3", dark = "#f0abfc"))` (one colour is that colour in both modes) or as `tip_theme(light = list(pulse = ), dark = list(pulse = ))`, which colours the glow of every look through a tag's style, a page and `options(hovercraft.style)`, the nearest value winning; with none the pulse keeps the accent colour, as before, and no contrast is measured for it. `tip_motion(speed = )` makes every look quicker (`"fast"`, 0.6 of its times) or slower (`"slow"`, 1.8 times), and `"normal"` leaves its times as they are; `delay` does not reach the pulse, and under reduced motion it stays still at any speed (#342).
+
 * A preset can carry a look for the pulse: the engine's preset files take a `pulse` key (`"glow"`, `"ring"`, `"halo"`, `"dot"` or `"underline"`), and an item takes the look of the nearest element that has one, whether from a preset, from `tip_style(pulse = )` or from its own word; a style beats a preset on the same element. No preset of the package carries one yet (#329).
 
 * In a pinned tip, Tab and Shift+Tab now also reach a frame holding another page, the controls of a video or audio element, and fields inside a shadow root (#308).

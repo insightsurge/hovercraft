@@ -57,7 +57,8 @@ describe("the vendored engine, after a copy", {
   names <- tip_names()
 
   it("still has the CSS variable of every theme role, which tip_theme() writes", {
-    for (role in names(tip_roles)) {
+    # Not `pulse`: the pulse layer of hovercraft draws it, the engine does not.
+    for (role in setdiff(names(tip_roles), "pulse")) {
       variable <- paste0("--", names$prefix, "-", tip_roles[[role]])
       expect_true(grepl(variable, css, fixed = TRUE) || grepl(variable, js, fixed = TRUE), info = variable)
     }
