@@ -664,7 +664,7 @@ toolbar_look <- function(page, id) {
       " const area = getComputedStyle(box.querySelector('.%1$s-buttons'));",
       " const corner = getComputedStyle(box.querySelector('.%1$s-handle')).borderTopLeftRadius;",
       " return JSON.stringify({ offset: area.insetBlockStart, fill: area.backgroundColor, shadow: area.boxShadow,",
-      " box: getComputedStyle(box).backgroundColor, round: corner === '50%%' }); })()"
+      " box: getComputedStyle(box).backgroundColor, corner: corner, round: corner === '50%%' }); })()"
     ),
     tip_names()$css
   )))
@@ -685,6 +685,10 @@ describe("tip_toolbar() edits a preset on one tag", {
       toolbar_tag("sober-offset", tip_style("sober", toolbar = tip_toolbar(offset = -8))),
       toolbar_tag("sober-chip", tip_style("sober", toolbar = tip_toolbar(chip = TRUE))),
       toolbar_tag("sober-round", tip_style("sober", toolbar = tip_toolbar(rounded = TRUE))),
+      toolbar_tag(
+        "sober-own",
+        tip_style("sober", theme = tip_theme(buttons = tip_rect(radius = 5)), toolbar = tip_toolbar(rounded = TRUE))
+      ),
       toolbar_tag("alone", tip_toolbar(chip = TRUE, rounded = TRUE, offset = -4))
     ),
     environment()
@@ -736,6 +740,14 @@ describe("tip_toolbar() edits a preset on one tag", {
     expect_true(round$round)
     expect_false(chipped(round))
     expect_identical(round$offset, plain$offset)
+  })
+
+  it("keeps sober's own corner for square buttons, and lets a corner the theme gives beat rounded", {
+    expect_identical(toolbar_look(page, "sober")$corner, "2px")
+    expect_identical(toolbar_look(page, "modern-square")$corner, "6px")
+    own <- toolbar_look(page, "sober-own")
+    expect_false(own$round)
+    expect_identical(own$corner, "5px")
   })
 
   it("works alone as a style, with no preset", {
