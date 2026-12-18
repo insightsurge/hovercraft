@@ -332,7 +332,9 @@ The words of a tip must be readable on its fill. For each mode `tip_theme()` mea
 `code_bg`, if you give one). Below 4.5:1, the usual level for text, it warns and keeps the colours. A role you leave out is taken
 to be what a bslib page gives by default: Bootstrap's tertiary background with the page's text colour, in that mode.
 In `tip_style()` with a preset, such as `tip_style("dense", theme = brand)`, a role you leave out is taken from the preset,
-its code background included, and the theme is measured against that.
+its code background included, and the theme is measured against that. The `muted`, `link` and `accent` colours of the preset that the
+theme leaves out are measured on the fill the theme gives too: a dark `bg` over the grey `muted` of a preset warns, and giving
+`muted` and `accent` in `tip_base()` settles it.
 
 With the helpers, `tip_base(fill = , colour = )` are measured as `bg` and `text` are. The shared colours `muted`, `link` and
 `accent` are measured on the tip's fill. A block that sets its words or its fill is measured on the fill behind it: its own
