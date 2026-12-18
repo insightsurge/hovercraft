@@ -2,8 +2,6 @@
 title: "Approve or reject a table row"
 description: >
   Pin a row of a table to open a card under it with Approve, Reject and Save; one row at a time.
-resource_files:
-  - figures
 ---
 
 ```{r, include = FALSE}

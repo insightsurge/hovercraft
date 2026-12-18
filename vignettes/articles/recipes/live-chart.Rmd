@@ -2,8 +2,6 @@
 title: "A chart drawn only while the tip is open"
 description: >
   A plot in a tip that Shiny draws when the tip opens and throws away when it closes, one plot for two buttons.
-resource_files:
-  - figures
 ---
 
 ```{r, include = FALSE}

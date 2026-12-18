@@ -2,14 +2,12 @@
 title: "The recipe's title, as in the list of recipes"
 description: >
   The recipe's summary, as in the list of recipes.
-resource_files:
-  - figures
 ---
 
 <!-- A new recipe: copy this file to <id>.Rmd, add a record to `_recipes.dcf`, write apps/<id>.R, add the reader's steps
 to the recipes part of tools/make-figures.R, and run `Rscript tools/make-figures.R recipes` for figures/<id>.png. A
-recipe whose tips need no server is `live: yes`: its app keeps those tags in `demo`, and this page shows them for real.
--->
+recipe whose tips need no server is `live: yes`: its app keeps those tags in `demo`, and this page shows them for real;
+then say in "The problem" what the app's server does that this page cannot. -->
 
 ```{r, include = FALSE}
 source("_recipes.R")

@@ -5,7 +5,7 @@
 # An article must build with no Chrome, so its pictures are made here and kept in the repository. Run this again
 # when a tip's look changes. Needs chromote, bslib, pkgload and a Chrome; the Shiny pictures also need callr and shiny.
 # Name parts to make only those, such as `Rscript tools/make-figures.R shiny`: default, theme, bs-theme, template,
-# shiny, recipes; or recipe ids, such as `Rscript tools/make-figures.R pin markers`, for those recipes only. The
+# shiny, recipes; or recipe ids, such as `Rscript tools/make-figures.R disabled form`, for those recipes only. The
 # recipes part runs each app in vignettes/articles/recipes/apps/ as it is shown on the website and
 # saves its picture in vignettes/articles/recipes/figures/; the website's Recipes gallery uses the same pictures.
 
@@ -318,6 +318,10 @@ recipes <- list(
   )
 )
 chosen <- intersect(only, names(recipes))
+unknown <- setdiff(only, c("default", "theme", "bs-theme", "template", "shiny", "recipes", names(recipes)))
+if (length(unknown) > 0L) {
+  warning("Not a part or a recipe, so nothing is made for it: ", paste(unknown, collapse = ", "), call. = FALSE)
+}
 if (want("recipes") || length(chosen) > 0L) {
   recipe_dir <- file.path("vignettes", "articles", "recipes")
   for (id in if (length(chosen) > 0L) chosen else names(recipes)) {

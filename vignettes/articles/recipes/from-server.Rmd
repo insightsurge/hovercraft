@@ -2,8 +2,6 @@
 title: "Open a tip from the server"
 description: >
   When something happens on the server, change what a tip says and open it, so the reader sees what is new.
-resource_files:
-  - figures
 ---
 
 ```{r, include = FALSE}

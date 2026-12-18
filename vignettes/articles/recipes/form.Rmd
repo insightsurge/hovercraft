@@ -2,8 +2,6 @@
 title: "A form in a tip"
 description: >
   A pinned tip holds a select and a Save button, and the server reads them like any other input.
-resource_files:
-  - figures
 ---
 
 ```{r, include = FALSE}

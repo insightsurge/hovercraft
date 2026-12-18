@@ -23,12 +23,16 @@ recipe <- function(id) {
 
 # The line that says which version a recipe needs, and that the picture shows the look of today.
 recipe_needs <- function(id) {
+  r <- recipe(id)
+  shown <- if (identical(r$live, "yes")) "The tips and pictures here show" else "The pictures here show"
   htmltools::p(
     class = "recipe-needs",
-    paste(
-      "Needs hovercraft",
-      recipe(id)$needs,
-      "or later. The tips and pictures here show the look of the development version; an older version looks different."
+    paste0(
+      "Needs hovercraft ",
+      r$needs,
+      " or later. ",
+      shown,
+      " the look of the development version; an older version looks different."
     )
   )
 }
@@ -41,7 +45,7 @@ recipe_show <- function(id) {
   if (identical(r$live, "yes")) {
     return(htmltools::div(
       class = "recipe-live",
-      htmltools::p(class = "recipe-live-label", "Try it here: these are the app's own tips, on this page."),
+      htmltools::p(class = "recipe-live-label", "The app's own tips, on this page:"),
       recipe_demo(id)
     ))
   }
@@ -57,13 +61,30 @@ recipe_show <- function(id) {
   )
 }
 
-# The app's `demo`: every line of the app file but the last, `shinyApp(ui, server)`, which a page without a server
-# cannot run.
-recipe_demo <- function(id) {
-  lines <- parse(file.path("apps", paste0(id, ".R")))
-  env <- new.env(parent = globalenv())
-  for (line in lines[-length(lines)]) {
+# The app's `demo`: the app file is run line by line up to the line that makes `demo`, so `ui`, `server` and the last
+# line, `shinyApp(ui, server)`, which a page without a server cannot run, are not. It stops when the file does not end
+# in that call or makes no `demo`, or `demo` is no tags. `parent` is where the app's names are looked up.
+recipe_demo <- function(id, parent = globalenv()) {
+  file <- file.path("apps", paste0(id, ".R"))
+  lines <- parse(file)
+  last <- lines[[length(lines)]]
+  if (!is.call(last) || !identical(last[[1]], as.name("shinyApp"))) {
+    stop(file, " does not end in shinyApp(ui, server)")
+  }
+  makes_demo <- vapply(
+    lines,
+    function(line) is.call(line) && identical(line[[1]], as.name("<-")) && identical(line[[2]], as.name("demo")),
+    logical(1)
+  )
+  if (!any(makes_demo)) {
+    stop(file, " makes no `demo`")
+  }
+  env <- new.env(parent = parent)
+  for (line in lines[seq_len(which(makes_demo)[[1]])]) {
     eval(line, env)
+  }
+  if (!inherits(env$demo, c("shiny.tag", "shiny.tag.list"))) {
+    stop(file, ": `demo` is not tags")
   }
   env$demo
 }
