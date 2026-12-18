@@ -30,7 +30,7 @@ has no bslib.
 - `tip_base()`, `tip_font()` and `tip_rect()` style each block of a tip in `tip_theme()` (including `kicker`, `meta`, `more` and `buttons`), themes add with `+`, and `options(hovercraft.style = )` sets a style for every page.
 - Whole-digit strings such as `"8"` work as pixels for `radius`, `space`, `padding` and `size` across `tip_theme()`, `tip_base()`, `tip_font()` and `tip_rect()`, and `radius = "50%"` now works in `tip_base()` and `tip_rect()` (0.1.0 already took `%` in `tip_theme(light = )`).
 - Badges with a `status` keep their status colours under a preset unless a theme's `badge` block changes them.
-- `tip_more(where = "top")` places More in the tip's top corner beside the pin button in a hint (beside Close in a pinned tip), styled by `buttons` and `more`; `tip_style(icons = )` swaps those button icons.
+- `tip_more(where = "top")` places More in the tip's top corner beside the pin button in a hint (beside Close in a pinned tip), styled by `buttons` and `more`; `tip_toolbar(icons = )` swaps those button icons.
 - `tip_style(join = )` sets how a tip joins its item (`"arrow"`, `"none"`, `"line"`, `"leader"`, `"curve"`, `"highlight"`).
 - Tips now fade in and out by default (`motion = "none"` turns the fade off), `tip_motion()` sets `enter`, `exit`, `speed`, `across` and `delay`, and presets carry their own motion and join.
 - `tip_on(pulse = TRUE)` (and `tip_spec(pulse = TRUE)`) turns the pulse on, while `tip_style(pulse = )` only picks the look (`"glow"`, `"ring"`, `"halo"`, `"dot"`, `"underline"`), coloured by `tip_theme(pulse = )` and timed by `tip_motion(speed = )`.
@@ -223,7 +223,7 @@ use_hovercraft(style = "sober")[[2]]$name
 ```
 
 `style` takes a preset name, `"none"` (clears a preset set further out), a `tip_style()`, or one part of a style, such as a
-`tip_theme()` or a `tip_motion()`. `tip_style()` bundles a preset, a theme, a class for the tip box, `motion`, size, and (new in hovercraft 0.2.0) `join`, `pulse` and `icons` (`pin`, `close` and `more` tags): `tip_style("sober", theme = brand)` is
+`tip_theme()` or a `tip_motion()`. `tip_style()` bundles a preset, a theme, a class for the tip box, `motion`, size, and (new in hovercraft 0.2.0) `join`, `pulse` and `toolbar` (a `tip_toolbar()`: how far the buttons area sits from the tip's edges, a chip behind it, round buttons, and the `pin`, `close` and `more` icons): `tip_style("sober", theme = brand)` is
 sober with the values of `brand` changed. A string that holds `:` or `;` is not a style: `style` takes no CSS, and a list
 goes to `tip_theme()` or `tip_style(theme = list(...))`.
 

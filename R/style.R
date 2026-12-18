@@ -100,13 +100,13 @@ tip_size_fields <- c("motion", "gap", "max_width", "pin_width")
 
 tip_size_field <- function(name) tip_contract()$presets_fields$fields[[name]]
 
-# A whole number in the engine's range for `arg` (px): NULL, or the number as an integer. A number outside the range, or
-# with a fraction, is a classed error that names the range.
-tip_style_number <- function(x, arg, call) {
+# A whole number in the engine's range for `arg` (px), whose preset field is `field`: NULL, or the number as an
+# integer. A number outside the range, or with a fraction, is a classed error that names the range.
+tip_style_number <- function(x, arg, call, field = arg) {
   if (is.null(x)) {
     return(NULL)
   }
-  field <- tip_size_field(arg)
+  field <- tip_size_field(field)
   tip_arg(
     checkmate::check_number(x, finite = TRUE),
     arg,
@@ -117,7 +117,7 @@ tip_style_number <- function(x, arg, call) {
     tip_style_abort(
       c(
         "{.arg {arg}} is {.val {x}}, which is not a whole number from {field$min} to {field$max}.",
-        i = tip_escape(field$about)
+        i = tip_escape(sub(" Also a page and tag setting:.*$", "", field$about))
       ),
       class = "hovercraft_error_style_range",
       call = call
@@ -132,6 +132,21 @@ tip_style_motion <- function(x, arg, call) {
     return(x)
   }
   new_tip_motion(list(enter = tip_motion_word(x, "enter", arg, call)))
+}
+
+# `toolbar =`: NULL, or a tip_toolbar().
+tip_style_toolbar_arg <- function(x, arg, call) {
+  if (is.null(x) || inherits(x, "hovercraft_toolbar")) {
+    return(x)
+  }
+  tip_style_abort(
+    c(
+      "{.arg {arg}} must be made with {.fn tip_toolbar}, not {.obj_type_friendly {x}}.",
+      i = "Give {.code tip_toolbar(offset = , chip = , rounded = , icons = )}, or {.code NULL} to inherit."
+    ),
+    class = "hovercraft_error_style_toolbar",
+    call = call
+  )
 }
 
 # `pulse =`: NULL, or one of the looks of the pulse. A style says how the pulse is drawn and turns nothing on.
@@ -180,7 +195,7 @@ new_tip_style <- function(
   gap = NULL,
   max_width = NULL,
   pin_width = NULL,
-  icons = NULL,
+  toolbar = NULL,
   join = NULL,
   pulse = NULL
 ) {
@@ -191,6 +206,9 @@ new_tip_style <- function(
     moves <- if (length(rest)) rest
     motion <- motion$enter
   }
+  # The icons of a tip_toolbar() are kept in `icons`, and its other parts in `buttons`.
+  icons <- toolbar$icons
+  buttons <- unclass(toolbar)[setdiff(names(toolbar), "icons")]
   structure(
     list(
       preset = preset,
@@ -200,6 +218,7 @@ new_tip_style <- function(
       gap = gap,
       max_width = max_width,
       pin_width = pin_width,
+      buttons = if (length(buttons)) buttons,
       icons = icons,
       join = join,
       pulse = pulse,
@@ -236,10 +255,16 @@ tip_style_over <- function(near, far) {
     near$gap %||% far$gap,
     near$max_width %||% far$max_width,
     near$pin_width %||% far$pin_width,
-    tip_icons_over(near$icons, far$icons),
+    tip_toolbar_over(tip_style_toolbar(near), tip_style_toolbar(far)),
     near$join %||% far$join,
     pulse %||% far$pulse
   )
+}
+
+# The toolbar of a style as one tip_toolbar(), or NULL.
+tip_style_toolbar <- function(style) {
+  parts <- new_tip_toolbar(c(style$buttons, list(icons = style$icons)))
+  if (length(parts)) parts
 }
 
 # The motion of a style as one tip_motion(), or NULL.
@@ -252,9 +277,10 @@ tip_style_moving <- function(style) {
 #'
 #' `r lifecycle::badge("experimental")`
 #' Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner, font and each part
-#' of a tip), the icons of its buttons, a class on the tip box, and how it enters and how big it is. Give the result as
-#' `style =` to [tip_on()] for one tag, to [tip_table()] or [tip_spec()], or to [use_hovercraft()] for the whole page.
-#' A preset is a look to edit: give it with the theme and icons you want changed, as in
+#' of a tip), the look of its buttons area, a class on the tip box, and how it enters and how big it is. Give the
+#' result as `style =` to [tip_on()] for one tag, to [tip_table()] or [tip_spec()], or to [use_hovercraft()] for the
+#' whole page.
+#' A preset is a look to edit: give it with the theme and toolbar you want changed, as in
 #' `tip_style("modern", theme = tip_theme(heading = tip_rect(fill = "#b91c1c")))`, and it keeps the rest.
 #' A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
 #' every page of an app can also be set once, with `options(hovercraft.style = )`; see [use_hovercraft()].
@@ -301,15 +327,12 @@ tip_style_moving <- function(style) {
 #'
 #' A preset has a delay of its own, which `tip_motion(delay = )` changes.
 #'
-#' @section Icons:
+#' @section The buttons area:
 #' `r lifecycle::badge("experimental")`
-#' `icons` changes the icons of a tip's own buttons: a named list of icon tags, such as `bsicons::bs_icon()` or
-#' `fontawesome::fa()`, as `tip_marker(icon = )` takes. The names are `pin` (the pin button), `close` (Close, an x with
-#' no icon given) and `more` (More with `tip_more(where = "top")`, and the "More when pinned" cue of a long form that
-#' opens with the pin). A button's name for a screen reader stays its word
-#' in `labels` (see [use_hovercraft()]) or in `tip_more(label = )`, and the icon is hidden from it. An icon is drawn as
-#' given: never build one from a reader's input. The nearer icon wins one name at a time: a tag
-#' that gives only `pin` keeps the page's `close` and `more`.
+#' `toolbar` is a [tip_toolbar()]: how far the buttons area (the pin button, Close and More) sits in from the tip's
+#' edges, whether a chip sits behind it, whether its buttons are round, and their icons. The values a preset sets for
+#' these are changed one at a time, as `gap` is. A [tip_toolbar()] given alone as `style =` means the same as
+#' `tip_style(toolbar = )`.
 #'
 #' @section The pulse:
 #' `r lifecycle::badge("experimental")`
@@ -363,8 +386,8 @@ tip_style_moving <- function(style) {
 #'   inherit. It is also kept inside the window.
 #' @param pin_width The widest a pinned tip grows, in pixels: a whole number from 240 to 720, or `NULL` (the default) to
 #'   inherit.
-#' @param icons The icons of the tip's buttons, a named list of icon tags keyed `pin`, `close` and `more`, or `NULL`
-#'   (the default) to inherit. See the section on icons.
+#' @param toolbar The look of the buttons area, a [tip_toolbar()] (its offset, chip, rounded corners and icons), or
+#'   `NULL` (the default) to inherit. See the section on the buttons area.
 #'
 #' @returns A `hovercraft_style` object, to give as `style =` to [tip_on()] or [use_hovercraft()]. Its fields are
 #'   internal; pass the object on.
@@ -375,7 +398,7 @@ tip_style_moving <- function(style) {
 #' tip_style(class = "wide")
 #' tip_style(class = "") # clears a class set above
 #' tip_style("sober", motion = "slide", max_width = 280)
-#' tip_style("modern", icons = list(pin = htmltools::tags$span("*")))
+#' tip_style("modern", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = TRUE))
 #' use_hovercraft(style = tip_style(motion = "fade", gap = 10))
 #' tip_on(
 #'   htmltools::tags$button("Run"),
@@ -394,18 +417,20 @@ tip_style <- function(
   gap = NULL,
   max_width = NULL,
   pin_width = NULL,
-  icons = NULL
+  toolbar = NULL
 ) {
   call <- rlang::current_env()
   tip_check_dots(
     ...,
-    args = c("preset", "theme", "class", "join", "pulse", "motion", "gap", "max_width", "pin_width", "icons"),
+    args = c("preset", "theme", "class", "join", "pulse", "motion", "gap", "max_width", "pin_width", "toolbar"),
     class = "hovercraft_error_style"
   )
   preset <- tip_style_preset(preset, "preset", call)
+  toolbar <- tip_style_toolbar_arg(toolbar, "toolbar", call)
   # A theme given with a preset takes the roles it leaves out from that preset, so it is measured against the preset's
-  # fill: the check the theme made on its own, against bslib's default tip, is muffled and made again here.
-  assumed <- tip_preset_assumed(preset)
+  # fill: the check the theme made on its own, against bslib's default tip, is muffled and made again here. A chip the
+  # toolbar sets (or clears) is the chip the buttons are measured on.
+  assumed <- tip_preset_assumed(preset, toolbar$chip)
   if (is.null(assumed)) {
     theme <- tip_as_theme(theme, call)
   } else {
@@ -425,7 +450,7 @@ tip_style <- function(
     tip_style_number(gap, "gap", call),
     tip_style_number(max_width, "max_width", call),
     tip_style_number(pin_width, "pin_width", call),
-    tip_check_icons(icons, "icons", call),
+    toolbar,
     tip_style_join(join, "join", call),
     tip_style_pulse(pulse, "pulse", call)
   )
@@ -463,6 +488,9 @@ tip_as_style <- function(x, arg = "style", call = rlang::caller_env()) {
   if (inherits(x, "hovercraft_motion")) {
     return(new_tip_style(motion = tip_style_motion(x, arg, call)))
   }
+  if (inherits(x, "hovercraft_toolbar")) {
+    return(new_tip_style(toolbar = x))
+  }
   if (inherits(x, c("hovercraft_theme", "bs_theme"))) {
     return(new_tip_style(theme = tip_as_theme(x, call)))
   }
@@ -499,6 +527,7 @@ tip_size_css <- function(style, scope) {
   if (!is.null(style$moves$delay)) {
     values[[tip_size_field("delay")$maps_to]] <- paste0(style$moves$delay, "ms")
   }
+  values <- c(values, tip_toolbar_values(style$buttons))
   if (!length(values)) {
     return("")
   }
@@ -617,6 +646,7 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
   # A tag's theme and its size and motion settings share one marker, named by a hash of them all.
   set <- list(theme = style$theme, size = style[tip_size_fields])
   set$size$moves <- style$moves
+  set$size$buttons <- style$buttons
   if (!is.null(style$theme) || any(lengths(set$size))) {
     hash <- substr(rlang::hash(set), 1L, 12L)
     marker <- tip_theme_attribute()
@@ -653,7 +683,7 @@ format.hovercraft_style <- function(x, ...) {
     if (!is.null(x$gap)) paste0("gap = ", x$gap),
     if (!is.null(x$max_width)) paste0("max_width = ", x$max_width),
     if (!is.null(x$pin_width)) paste0("pin_width = ", x$pin_width),
-    if (!is.null(x$icons)) paste0("icons = list(", tip_icons_shown(x$icons$html), ")")
+    if (!is.null(tip_style_toolbar(x))) paste0("toolbar = ", format(tip_style_toolbar(x)))
   )
   paste0("tip_style(", paste(args, collapse = ", "), ")")
 }

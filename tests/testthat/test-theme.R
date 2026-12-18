@@ -1073,6 +1073,41 @@ describe("the contrast check of a theme given with a preset that draws its butto
   })
 })
 
+describe("the contrast check follows the chip a toolbar sets", {
+  band <- withCallingHandlers(
+    tip_theme(heading = tip_rect(fill = "#b91c1c", bleed = TRUE, colour = "#ffffff")),
+    hovercraft_contrast = function(w) invokeRestart("muffleWarning")
+  )
+
+  it("measures the buttons on the chip when the toolbar turns one on, with a preset that has none or with none", {
+    expect_no_warning(tip_style("sober", theme = band, toolbar = tip_toolbar(chip = TRUE)))
+    expect_no_warning(tip_style(theme = band, toolbar = tip_toolbar(chip = TRUE)))
+  })
+
+  it("measures them on the band again when the toolbar turns a preset's chip off", {
+    expect_no_warning(tip_style("modern", theme = band))
+    got <- testthat::capture_warnings(tip_style("modern", theme = band, toolbar = tip_toolbar(chip = FALSE)))
+    expect_match(got, "buttons words", all = TRUE)
+    expect_gte(length(got), 1L)
+    none <- testthat::capture_warnings(tip_style(theme = band, toolbar = tip_toolbar(chip = FALSE)))
+    expect_match(none, "buttons words", all = TRUE)
+  })
+
+  it("leaves a toolbar without a chip as it was", {
+    expect_no_warning(tip_style("modern", theme = band, toolbar = tip_toolbar(offset = 0, rounded = TRUE)))
+    got <- testthat::capture_warnings(tip_style("sober", theme = band, toolbar = tip_toolbar(offset = 0)))
+    expect_match(got, "buttons words", all = TRUE)
+  })
+
+  it("measures a table's target on the chip of its own toolbar", {
+    expect_identical(tip_preset_assumed("sober", TRUE)$chip, TRUE)
+    expect_identical(tip_preset_assumed("modern", FALSE)$chip, FALSE)
+    expect_identical(tip_preset_assumed("modern")$chip, TRUE)
+    expect_null(tip_preset_assumed("none"))
+    expect_identical(tip_preset_assumed(NULL, TRUE)$light, tip_assumed$light)
+  })
+})
+
 describe("the contrast check of a preset's own words on a fill the theme changes", {
   it("warns for the kicker a preset colours itself, on a band the theme paints", {
     got <- testthat::capture_warnings(tip_style(
@@ -1256,7 +1291,7 @@ describe("the looks stack's review findings", {
   })
 
   it("prints a style's icons as a call that makes them again", {
-    style <- tip_style(icons = list(pin = htmltools::tags$span("*", class = "p")))
+    style <- tip_style(toolbar = tip_toolbar(icons = list(pin = htmltools::tags$span("*", class = "p"))))
     again <- eval(parse(text = format(style)))
     expect_identical(again$icons$html, style$icons$html)
   })

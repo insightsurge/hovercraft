@@ -12,8 +12,10 @@ How the tips look on the whole page, or \code{NULL} (the default) to take the pa
 so a page with a \code{bslib::bs_theme()} follows it, light and dark, with nothing more. One of:
 \itemize{
 \item a preset name from \code{\link[=tip_presets]{tip_presets()}}, such as \code{"sober"};
-\item a \code{\link[=tip_style]{tip_style()}}, which bundles a preset, a theme, a class for the tip box, and its motion and size;
-\item one part of a style, read as \verb{tip_style(<part>)}: a \code{\link[=tip_theme]{tip_theme()}}, or a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}, read through its
+\item a \code{\link[=tip_style]{tip_style()}}, which bundles a preset, a theme, a class for the tip box, its buttons area, and its motion and
+size;
+\item one part of a style, read as \verb{tip_style(<part>)}: a \code{\link[=tip_theme]{tip_theme()}}, a \code{\link[=tip_motion]{tip_motion()}}, a \code{\link[=tip_toolbar]{tip_toolbar()}}, or a
+\code{\link[bslib:bs_theme]{bslib::bs_theme()}}, read through its
 variables (bslib 0.6.0 or later). The tip is a shade of the page: its fill is the theme's tertiary background
 and its words the theme's text colour, with the border colour, corner and font.
 }
@@ -110,7 +112,7 @@ use_hovercraft(max_pins = 3, keys = c(pin = FALSE))
 use_hovercraft(
   labels = c(copy = "Copy code", close = "Dismiss", more_pinned = "Open to read more")
 )
-use_hovercraft(style = tip_style(icons = list(pin = htmltools::tags$span("*"))))
+use_hovercraft(style = tip_toolbar(icons = list(pin = htmltools::tags$span("*"))))
 }
 \seealso{
 Other tooltips:
@@ -128,6 +130,7 @@ Other tooltips:
 \code{\link[=tip_style]{tip_style()}},
 \code{\link[=tip_table]{tip_table()}},
 \code{\link[=tip_template]{tip_template()}},
-\code{\link[=tip_theme]{tip_theme()}}
+\code{\link[=tip_theme]{tip_theme()}},
+\code{\link[=tip_toolbar]{tip_toolbar()}}
 }
 \concept{tooltips}

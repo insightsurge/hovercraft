@@ -135,7 +135,7 @@
       Error in `tip_style()`:
       ! `...` must be empty.
       x Not an argument: "themee".
-      i The arguments are `preset`, `theme`, `class`, `join`, `pulse`, `motion`, `gap`, `max_width`, `pin_width`, and `icons`.
+      i The arguments are `preset`, `theme`, `class`, `join`, `pulse`, `motion`, `gap`, `max_width`, `pin_width`, and `toolbar`.
 
 ---
 
@@ -145,7 +145,7 @@
       Error in `tip_style()`:
       ! `...` must be empty.
       x Not an argument: "delay".
-      i The arguments are `preset`, `theme`, `class`, `join`, `pulse`, `motion`, `gap`, `max_width`, `pin_width`, and `icons`.
+      i The arguments are `preset`, `theme`, `class`, `join`, `pulse`, `motion`, `gap`, `max_width`, `pin_width`, and `toolbar`.
 
 # the style errors / print a style
 
@@ -167,4 +167,18 @@
       tip_style("modern", motion = "slide", gap = 12, max_width = 280, pin_width = 500)
     Output
       tip_style("modern", motion = "slide", gap = 12, max_width = 280, pin_width = 500)
+
+---
+
+    Code
+      tip_style("sober", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = FALSE))
+    Output
+      tip_style("sober", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = FALSE))
+
+---
+
+    Code
+      tip_style(toolbar = tip_toolbar(icons = list(pin = htmltools::tags$b("*"))))
+    Output
+      tip_style(toolbar = tip_toolbar(icons = list(pin = htmltools::HTML("<b>*</b>"))))
 

@@ -1,6 +1,6 @@
 # The icons of a tip's own buttons: the pin button, Close and More. The engine draws its own, and takes others, as HTML
 # keyed by button, from a setting of a scope (`tooltip_icons`), the nearest scope winning, as it takes the words
-# (R/labels.R). Icons are look, so a user changes them with `tip_style(icons = )`, and they travel wherever a style
+# (R/labels.R). Icons are look, so a user changes them with `tip_toolbar(icons = )`, and they travel wherever a style
 # goes. R checks that each is a tag, renders it and writes it as data; the page script (inst/runtime/runtime.js)
 # hands it
 # to the engine.

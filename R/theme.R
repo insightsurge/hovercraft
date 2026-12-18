@@ -37,10 +37,11 @@ tip_page <- list(light = "#ffffff", dark = "#1d1f21")
 # shape of `tip_assumed`, its `bg`, its `ink` (the role `text`), its `code_bg`, `muted`, `link` and `accent`; its
 # `blocks`, with their words, fill and band in the shape of a theme's; and `chip`, whether it draws the corner buttons
 # on a chip of the tip's own fill. A theme beats a preset value by value, so a theme given with a preset is measured
-# against these. NULL for no preset or "none".
-tip_preset_assumed <- function(preset) {
+# against these. A `chip` the style's toolbar sets (tip_toolbar(chip = )) replaces the preset's. NULL for no preset or
+# "none", unless the toolbar sets a chip: then the tip bslib draws by default, with that chip.
+tip_preset_assumed <- function(preset, chip = NULL) {
   if (is.null(preset) || identical(preset, tip_preset_none())) {
-    return(NULL)
+    return(if (!is.null(chip)) c(tip_assumed, list(chip = chip)))
   }
   file <- tip_preset_file(preset)
   roles <- function(mode) {
@@ -58,7 +59,7 @@ tip_preset_assumed <- function(preset) {
     pair <- function(key) unlist(list(light = block$light[[key]], dark = block$dark[[key]]))
     list(colour = pair("ink"), fill = pair("bg"), bleed = block$bleed)
   })
-  list(light = roles("light"), dark = roles("dark"), blocks = blocks, chip = isTRUE(file$buttons_chip))
+  list(light = roles("light"), dark = roles("dark"), blocks = blocks, chip = chip %||% isTRUE(file$buttons_chip))
 }
 
 tip_theme_abort <- function(message, ..., call, .envir = parent.frame()) {

@@ -18,7 +18,8 @@
 #' @param placement Where this tip shows: `"auto"`, `"top"`, `"bottom"`, `"left"` or `"right"`, or `NULL` to take the
 #'   table's. A cell or header cell with no placement of its own follows the table's, not its row's.
 #' @param style How this target's tips look, or `NULL` to take the table's: whatever `style` takes in [tip_on()] (a
-#'   preset name, a [tip_style()], a [tip_theme()] or a [bslib::bs_theme()]). A row's own style also reaches the cells
+#'   preset name, a [tip_style()], a [tip_theme()], a [tip_motion()], a [tip_toolbar()] or a [bslib::bs_theme()]). A
+#'   row's own style also reaches the cells
 #'   in that row that have none of their own, because the hovercraft tip engine reads the nearest tagged element. A list
 #'   of CSS variables (`tip_style(theme = list("--x" = ...))`) is for the whole page, so a spec refuses it with an
 #'   error: give it to [use_hovercraft()], or use [tip_theme()].

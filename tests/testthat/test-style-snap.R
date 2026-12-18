@@ -33,5 +33,7 @@ describe("the style errors", {
     expect_snapshot(tip_style("dense", theme = tip_theme(light = list(radius = 6)), class = "wide"))
     expect_snapshot(tip_style())
     expect_snapshot(tip_style("modern", motion = "slide", gap = 12, max_width = 280, pin_width = 500))
+    expect_snapshot(tip_style("sober", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = FALSE)))
+    expect_snapshot(tip_style(toolbar = tip_toolbar(icons = list(pin = htmltools::tags$b("*")))))
   })
 })

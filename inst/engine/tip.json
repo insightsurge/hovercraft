@@ -346,14 +346,14 @@
         "max": 8,
         "default": 3,
         "maps_to": "buttons-offset",
-        "about": "How far the button area sits in from the tip's top and end edges, in px. Below 0 it sits over the edge (half outside at about minus half a button), and a floating tip keeps that much more room from the window's top and end edges."
+        "about": "How far the button area sits in from the tip's top and end edges, in px. Below 0 it sits over the edge (half outside at about minus half a button), and a floating tip keeps that much more room from the window's top and end edges. Also a page and tag setting: the CSS variable --hovercraft-tip-buttons-offset (a whole number of px, bare or Npx, -16 to 8, nothing else; the nearest value wins, a setting beats a preset on the same element, also on <html>)."
       },
       "buttons_chip": {
         "type": "boolean",
         "required": false,
         "default": false,
         "maps_to": "buttons-chip",
-        "about": "A small fill, edge and shadow behind the button area in the tip's own colours, so buttons over the edge read against the page. Its words are the tip's ink on its fill, the pair ink/bg checks."
+        "about": "A small fill, edge and shadow behind the button area in the tip's own colours, so buttons over the edge read against the page. Its words are the tip's ink on its fill, the pair ink/bg checks. Also a page and tag setting: the CSS variable --hovercraft-tip-buttons-chip (1 or 0 only; the nearest value wins, a setting beats a preset on the same element, also on <html>, and 0 switches a preset's chip off)."
       },
       "buttons_shape": {
         "type": "enum",
@@ -364,7 +364,7 @@
         ],
         "default": "square",
         "maps_to": "buttons-shape",
-        "about": "The corners of the buttons in the button area: square (the page's small corner) or round."
+        "about": "The corners of the buttons in the button area: square (the page's small corner) or round. Also a page and tag setting: the CSS variable --hovercraft-tip-buttons-shape (square or round, lower case; the nearest value wins, a setting beats a preset on the same element, also on <html>, and square switches a preset's round off)."
       },
       "icons": {
         "type": "icons",
@@ -779,7 +779,10 @@
       "pin-width",
       "more-max-height",
       "cue",
-      "size"
+      "size",
+      "buttons-offset",
+      "buttons-chip",
+      "buttons-shape"
     ]
   },
   "refused": [
@@ -972,6 +975,6 @@
   "core_inputs": {
     "number_format": "64fbf8ae79a78f3f6fccac838402df5ff106e9fb87241ea90c3aa9eaa5095aa9",
     "markdown": "48ca7b3435ce08077f581cd9670fabfeb7da17ea7ab229cb74907ae26868ce8c",
-    "preset_rules": "35e3c7a6c5d387d4b4dcc7be1759cb41b77589c99844b68d7e66160ddfd75f3f"
+    "preset_rules": "fc79c7cb0c8a364ff2670abdb008c15efbb36f946e06fb84d8f543d9e3e2440b"
   }
 }

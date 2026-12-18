@@ -1,6 +1,6 @@
 # Section "words": the words a tip shows itself (Copy, Copied, Close, More, Less, the pin button), for the whole page
 # (`use_hovercraft(labels =)`) or for one tag and the tips inside it (`tip_on(labels =)`), and the icons of a tip's own
-# buttons, which are look and go in a style (`tip_style(icons =)`).
+# buttons, which are look and go in a style (`tip_toolbar(icons =)`).
 
 words_sets <- c("the built-in words" = "built_in", "other English words" = "english", "Dutch words" = "dutch")
 words_icons <- c("the built-in icons" = "built_in", "your own icons" = "own")
@@ -57,7 +57,7 @@ words_figure_code <- function(set, icons = "built_in") {
       id = code_str(id),
       events = code_chr(c("pin", "copy")),
       labels = if (own && set != "built_in") "words",
-      style = if (own && icons == "own") code_call("tip_style", icons = "icons")
+      style = if (own && icons == "own") code_call("tip_toolbar", icons = "icons")
     )
   }
   define <- code_call(
@@ -99,7 +99,7 @@ words_page_code <- function(set, icons = "built_in") {
     code_call(
       "use_hovercraft",
       labels = if (set != "built_in") "words",
-      style = if (icons == "own") code_call("tip_style", icons = "icons")
+      style = if (icons == "own") code_call("tip_toolbar", icons = "icons")
     )
   )
 }
@@ -162,8 +162,8 @@ plate_words_ui <- function() {
       htmltools::tags$code("use_hovercraft(labels =)"),
       "; one tag's words, and those of every tip inside it, in",
       htmltools::tags$code("tip_on(labels =)"),
-      ". The icons of the pin button, Close and More in the corner are look, so they go in a style, with",
-      htmltools::tags$code("tip_style(icons =)"),
+      ". The icons of the pin button, Close and More in the corner are look, so they go in a style, in",
+      htmltools::tags$code("tip_toolbar(icons =)"),
       "; each button keeps its name."
     ),
     caption = paste(

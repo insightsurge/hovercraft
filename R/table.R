@@ -275,15 +275,17 @@ tip_table_contrast <- function(contents, table, call) {
   if (is.null(table)) {
     return(invisible())
   }
-  look <- c("theme", "preset")
+  # What the contrast depends on: the theme, the preset, and whether a chip sits behind the buttons. The offset and the
+  # corners of the buttons change no colour, so a target that sets only those is not measured again.
+  look <- function(style) c(unclass(style)[c("theme", "preset")], list(chip = style$buttons$chip))
   found <- new.env(parent = emptyenv())
   for (content in Filter(Negate(is.null), contents)) {
     style <- content$style
-    if (is.null(style$theme) || identical(unclass(style)[look], unclass(table)[look])) {
+    if (is.null(style$theme) || identical(look(style), look(table))) {
       next
     }
     withCallingHandlers(
-      tip_theme_contrast(style$theme, call, tip_preset_assumed(style$preset) %||% tip_assumed),
+      tip_theme_contrast(style$theme, call, tip_preset_assumed(style$preset, style$buttons$chip) %||% tip_assumed),
       hovercraft_contrast = function(w) {
         found$first <- found$first %||% w
         invokeRestart("muffleWarning")
@@ -1075,7 +1077,8 @@ tip_table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 #' @param headers The same for the header cells; a header has no row to read from, so a [tip_spec()] here holds words,
 #'   or HTML, or a [tip_template()] with no placeholders.
 #' @param style How every tip in the table looks, or `NULL` (the default) to take the page's: whatever `style` takes in
-#'   [tip_on()] (a preset name, a [tip_style()], a [tip_theme()] or a [bslib::bs_theme()]). A [tip_spec()] with its own
+#'   [tip_on()] (a preset name, a [tip_style()], a [tip_theme()], a [tip_motion()], a [tip_toolbar()] or a
+#'   [bslib::bs_theme()]). A [tip_spec()] with its own
 #'   `style` beats it for that target. A row's own style also reaches the cells in that row that have none of their
 #'   own, because the hovercraft tip engine reads the nearest tagged element. A list of CSS variables
 #'   (`tip_style(theme = list("--x" = ...))`) is for the whole page, so a table refuses it with an error: give it to

@@ -13,8 +13,9 @@
 #' current ones do not change). The names of the inputs (`_hint`, `_pin`, `_pinned`, `_copy`, `_retry`) do not change.
 #'
 #' `r lifecycle::badge("experimental")` and free to change: [tip_table()] and [tip_spec()]; `events` and the fields of
-#' the input values; `when_disabled`; `focusable` of [tip_on()]; [tip_style()], [tip_theme()] and [tip_marker()], and
-#' `style` or `marker` given those objects; [tip_more()]; `keys` of [use_hovercraft()]; and [hovercraft_book()].
+#' the input values; `when_disabled`; `focusable` of [tip_on()]; [tip_style()], [tip_theme()], [tip_motion()],
+#' [tip_toolbar()] and [tip_marker()], and `style` or `marker` given those objects; [tip_more()]; `keys` of
+#' [use_hovercraft()]; and [hovercraft_book()].
 #'
 #' @section Known limits:
 #' Each is also on the page of the function it belongs to. Server calls reach only tags that are on the page and drawn
