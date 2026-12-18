@@ -2,10 +2,14 @@
 title: "The recipe's title, as in the list of recipes"
 description: >
   The recipe's summary, as in the list of recipes.
+resource_files:
+  - figures
 ---
 
 <!-- A new recipe: copy this file to <id>.Rmd, add a record to `_recipes.dcf`, write apps/<id>.R, add the reader's steps
-to the recipes part of tools/make-figures.R, and run `Rscript tools/make-figures.R recipes` for figures/<id>.png. -->
+to the recipes part of tools/make-figures.R, and run `Rscript tools/make-figures.R recipes` for figures/<id>.png. A
+recipe whose tips need no server is `live: yes`: its app keeps those tags in `demo`, and this page shows them for real.
+-->
 
 ```{r, include = FALSE}
 source("_recipes.R")
@@ -20,8 +24,9 @@ recipe_needs(id)
 
 One or two sentences: what the reader wants, in their words.
 
-![The picture in words, as in the list of recipes.](figures/the-id.png){.recipe-light}\
-![The picture in words, as in the list of recipes.](figures/the-id-dark.png){.recipe-dark}\
+```{r, echo = FALSE}
+recipe_show(id)
+```
 
 ## The app
 

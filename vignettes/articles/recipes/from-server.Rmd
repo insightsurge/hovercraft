@@ -2,6 +2,8 @@
 title: "Open a tip from the server"
 description: >
   When something happens on the server, change what a tip says and open it, so the reader sees what is new.
+resource_files:
+  - figures
 ---
 
 ```{r, include = FALSE}
@@ -18,8 +20,9 @@ recipe_needs(id)
 After an upload finishes on the server, the reader should learn that Export now saves the new rows, without a pop-up
 window in their way.
 
-![After the upload, the app says Upload done: 120 new rows, and the tip of the Export button has opened by itself saying Your file is in. Export saves the new rows too.](figures/from-server.png){.recipe-light}\
-![After the upload, the app says Upload done: 120 new rows, and the tip of the Export button has opened by itself saying Your file is in. Export saves the new rows too.](figures/from-server-dark.png){.recipe-dark}\
+```{r, echo = FALSE}
+recipe_show(id)
+```
 
 ## The app
 
