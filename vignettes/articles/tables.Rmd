@@ -71,6 +71,8 @@ tip_table(
 )
 ```
 
+A `style` on `tip_table()` and a `style` on `tip_spec()` merge theme values one by one, and a row's own `style` reaches cells in that row that have none (needs hovercraft 0.2.0 for theme merging; a row's tip opens at the pointer with no join while cell and header tips draw one). `rows`, `cells`, `headers` and `tip_spec()` also draw HTML you mark yourself (`htmltools::tags`, tag lists or `htmltools::HTML()` text; experimental, needs hovercraft 0.2.0): put HTML in `cells` or `headers` inside `list(...)`, not `c(...)`, and fill data values through `{{ column }}` placeholders rather than wrapping data in `HTML()`.
+
 ## Show where the tips are
 
 A cell with a tip looks like any other until the reader rests the pointer on it. `marker = "corner"` draws a small triangle in the corner
@@ -86,7 +88,7 @@ click: it pins with the pin button or the `P` key.
 
 ## Pins and the server
 
-A `tip_spec(pulse = TRUE)` draws a soft glow around the rows, cells or headers it covers until their tips open; give the table an `id` so that rows with the same words are told apart.
+A `tip_spec(pulse = TRUE)` (or a look such as `"ring"`) draws a pulse around the rows, cells or headers it covers until their tips open; give the table an `id` so that rows with the same words are told apart. Needs hovercraft 0.2.0. (`"dot"` and `"underline"` draw on `::before`, so table headers with sort arrows should use `"glow"`, `"ring"` or `"halo"`.)
 
 Give the table an `id` and a `tip_spec(pin = TRUE)` for `rows`, and a reader can pin the tip of a row. Add `events = "pin"` to the spec and the
 server gets `input$scores_pin`. `max_pins` in `tip_table()` sets how many of the table's rows stay open at once, apart from
@@ -99,6 +101,22 @@ the address of the tip: `row` alone is a row, `row` with `column` is a cell, and
 observeEvent(input$jump, tip_show("scores", row = 2, column = "wins"))
 ```
 
+## Row cards in place
+
+With `to = "in_place"` on `rows = tip_spec()`, a pinned row opens as a card under its row in `DT` and `reactable` while the hover tip still floats. It needs `pin = TRUE` and the table's `id`, opens from the pin button or `P`, ignores clicks outside the card, and counts against `max_pins`. In `DT`, sorting moves the card with its row and `DT::replaceData()` keeps it on the same row number (`FixedColumns` is refused with an error); filtering the row off the page or hiding the table closes it.
+
+```{r}
+DT::datatable(scores, rownames = FALSE) |>
+  tip_table(
+    rows = tip_spec("{{ team }}: {{ wins }} wins", pin = TRUE, events = "pin", to = "in_place"),
+    id = "scores"
+  )
+```
+
+In a `DT` card shown in place, clicks and double-clicks reach the page's jQuery handlers, so a button using a handler delegated on `document` works while `DT` still ignores them for its own cells and row selection (`document.addEventListener()` listeners see these events only in the capture phase). Needs hovercraft 0.2.0.
+
+A `tip_output()` inside a row's tip waits for a tip to open when the table is placed directly in the page's UI (in both `DT` and `reactable`). When the table is drawn by `renderDT()` or `renderReactable()`, Shiny binds after the page loads, so each output in the tips runs once on load before any tip opens.
+
 ## Limits worth knowing
 
 - `row` is the row's place in the data the table has now. A row that is not on the current page has no element yet, so
@@ -106,7 +124,7 @@ observeEvent(input$jump, tip_show("scores", row = 2, column = "wins"))
   current page on screen.
 - The table's script does some work for each row on screen, so page a long table. In R, `tip_table()` reads the data once to
   check the columns, so it takes longer the more rows you give it.
-- `tip_table()` is experimental in 0.1.0. Its shape may change, and the help page lists what was tried in a browser
+- `tip_table()` is experimental. Its shape may change, and the help page lists what was tried in a browser
   (`DT` with `scrollX`, `scrollY`, `fixedHeader`, `colReorder`, `responsive` and server mode, `reactable` with selection,
   `groupBy` and `details`).
 

@@ -38,6 +38,8 @@
 
 * `tip_base()`, `tip_font()` and `tip_rect()` style each part of a tip, and `tip_theme()` gains `base`, `heading`, `title`, `text`, `badge`, `label`, `value`, `code`, `output`, `foot`, `more` and `buttons` to take them. A colour may be a light and dark pair, and a block's contrast is checked when the theme is made (#302).
 
+* Every tip title written as text is now wrapped in a `.hc-tip-heading` element so a theme's `heading` block can style it (#300).
+
 * `+` adds two themes: the right side wins value by value, and a value it sets as a role or as a helper replaces the left side's value set the other way (#302).
 
 * In a pinned tip, the Tab key now reaches every form field (a text field, a select, a checkbox, a radio group as one stop, a slider, a date field) in page order, not only buttons and links, and Shift+Tab comes back (#237, #313).

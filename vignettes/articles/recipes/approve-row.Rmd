@@ -1,0 +1,46 @@
+---
+title: "Approve or reject a table row"
+description: >
+  Pin a row of a table to open a card under it with Approve, Reject and Save; one row at a time.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "approve-row"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A reviewer works down a queue of requests in a table and wants to approve or reject each one where it is, not in a
+separate panel.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_table()` puts a short tip on every row from a `tip_spec()`. Its long form holds the form,
+`tip_output("decision_form")`, and `tip_more(on = "pin")` shows it only once the row is pinned. `pin = TRUE` and
+`to = "in_place"` open a pinned row as a card under the row, and `events = "pin"` sends `input$requests_pin`, whose
+`row` says which request is open.
+
+`max_pins = 1` keeps one row pinned at a time, because the form is one Shiny output and one output sits in one place:
+a second pinned row could not hold the same form, so pinning another row closes the first.
+
+Keeping the form out of the short tip matters: if every row's hint held the output, resting the pointer on another row
+would move the form into that hint, and the pinned card would lose it, and the reader's choice with it. With the form
+in the pinned long form only, a hint shows just the request.
+
+## See also
+
+`r recipe_book(id)`
