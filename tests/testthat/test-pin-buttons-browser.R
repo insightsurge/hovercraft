@@ -295,3 +295,102 @@ describe("the buttons in a tip's corner", {
     expect_identical(page$problems(), character())
   })
 })
+
+# The button area holds one, three and four buttons (#299): up to three sit in the corner beside the title, four take a row
+# of their own above it, in the hint and the pinned tip alike, and none overlaps another or the title. Extra buttons come
+# through the engine's public slot door; the drawn result is what is checked.
+describe("the number of buttons in a tip's button area", {
+  path <- page_file(
+    use_hovercraft(),
+    place(
+      tip_on(
+        htmltools::tags$button(id = "item", "Item"),
+        template = tip_template(tip_title("A title that runs long enough to wrap onto a second line of the tip")),
+        record = list(x = 1),
+        pin = TRUE
+      ),
+      "top: 60px; left: 300px;"
+    )
+  )
+  page <- local_page(path, environment())
+  css <- tip_names()$css
+  hint <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
+  pin <- sprintf(".%s-pin:not([hidden])", css)
+  # The buttons' layout in one tip box: how its button area is laid out, how many buttons there are, whether any overlaps
+  # another, whether they all sit inside the box, and whether the buttons are clear of the title.
+  layout <- function(box) {
+    jsonlite::fromJSON(page$evaluate(sprintf(
+      paste0(
+        "(() => { const tip = document.querySelector('%1$s'); const area = tip.querySelector('.%2$s-buttons');",
+        " const rects = [...area.querySelectorAll('.%2$s-button')].map((b) => b.getBoundingClientRect());",
+        " const box = tip.getBoundingClientRect(); const title = tip.querySelector('.%2$s-title').getBoundingClientRect();",
+        " const apart = (a, b) => a.right <= b.left + 0.5 || b.right <= a.left + 0.5 || a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5;",
+        " const overlap = rects.some((a, i) => rects.some((b, j) => j > i && !apart(a, b)));",
+        " const inside = rects.every((r) => r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1);",
+        " const clear = rects.every((r) => apart(r, title));",
+        " const above = rects.every((r) => r.bottom <= title.top + 1);",
+        " return JSON.stringify({ layout: tip.getAttribute('data-buttons'), count: rects.length, overlap, inside, clear, above }); })()"
+      ),
+      box,
+      css
+    )))
+  }
+  extra <- function(n) {
+    page$evaluate(sprintf("window.__extra = %d; 0", n))
+  }
+
+  it("registers stand-in buttons through the engine's slot door", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    page$evaluate(sprintf(
+      paste0(
+        "window.__extra = 0; window.%s.slotButtons('standin', () => Array.from({ length: window.__extra }, (_, i) => {",
+        " const b = document.createElement('button'); b.type = 'button'; b.textContent = 'x'; b.setAttribute('aria-label', 'Extra ' + i);",
+        " return b; })); 0"
+      ),
+      tip_names()$global
+    ))
+    expect_true(page$wait_until(sprintf("typeof window.%s.slotButtons === 'function'", tip_names()$global)))
+  })
+
+  for (case in list(
+    list(n = 0L, buttons = 1L, area = "corner"),
+    list(n = 2L, buttons = 3L, area = "corner"),
+    list(n = 3L, buttons = 4L, area = "row")
+  )) {
+    local({
+      case <- case
+      it(
+        sprintf(
+          "holds %d buttons in the %s, in the hint and the pin, clear of each other and of the title",
+          case$buttons,
+          case$area
+        ),
+        {
+          page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+          expect_true(bench_close_tips(page))
+          extra(case$n)
+          page$hover("#item")
+          expect_true(page$wait_pin_button())
+          got <- layout(hint)
+          expect_identical(c(got$layout, got$count), c(case$area, case$buttons), label = "the hint")
+          expect_false(got$overlap)
+          expect_true(got$inside)
+          expect_true(got$clear)
+          if (case$area == "row") {
+            expect_true(got$above)
+          }
+          page$press("p", wait = 0)
+          expect_true(page$wait_pinned())
+          page$settle()
+          got <- layout(pin)
+          expect_identical(c(got$layout, got$count), c(case$area, case$buttons), label = "the pinned tip")
+          expect_false(got$overlap)
+          expect_true(got$inside)
+          expect_true(got$clear)
+          page$press("Escape", wait = 0)
+          expect_true(page$wait_unpinned())
+        }
+      )
+    })
+  }
+})
