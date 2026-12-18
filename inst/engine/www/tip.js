@@ -1021,8 +1021,11 @@
       const set = preset ? presetValues(preset, mode) : {};
       const root = anchor.ownerDocument.documentElement;
       const above = preset ? (at.node === root ? root : at.node.parentElement) : box.parentElement;
-      for (const [prop, value] of declaredAt(anchor, above, CARRIED)) set[prop] = value;
+      const carried = declaredAt(anchor, above, CARRIED);
+      for (const [prop, value] of carried) set[prop] = value;
       Object.assign(set, buttonSettings(anchor, preset, at, root));
+      if (preset && set[`--${CSS}-button-radius`] === '50%' && !carried.has('--hovercraft-tip-buttons-radius'))
+        set['buttons-radius'] = 'initial';
       for (const [prop, value] of declaredAt(anchor, box.parentElement, ['layer'])) set[prop] = value;
       const made = Object.entries(set)
         .filter(([, value]) => value !== undefined && value !== null)

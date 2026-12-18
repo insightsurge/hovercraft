@@ -1,6 +1,6 @@
 {
   "engine": "0.62.0",
-  "commit": "dd02aa3f5b9495b15ad28baf924118e31ec4e11a",
+  "commit": "625cd1337f83ed910444e01de8e96ee1c2743855",
   "branch": "tip-run-0.2.0",
   "files": [
     "placeholders.json",
@@ -17,7 +17,7 @@
     "placeholders.json": "9fcdbb659edddf8664b0d8500814041b7cdd132235de71a085ab905a06f5dd05",
     "tip.json": "b592a8a2b080f4839c520dd5de41b639060d6e96ca5ec9c65a95427c7a99146b",
     "www/tip.css": "07475111fb30204419401348c609003ddb5570f9baf496b42a826b3a71226449",
-    "www/tip.js": "ede67e2f01a425bf36fb39e18d600c0f49777bc04a37d7a152022e3f1ffbce81",
+    "www/tip.js": "51457bdf82b40892e4a1b218e71cda9776624c0cf1b242266fb79d54120d9269",
     "presets/dense.json": "40b5370c5679d417238aac4d24841b41c69c9f44079715c2b5904a0166c048d5",
     "presets/editorial.json": "96f368a0d0f06133162c05bc37c95139e672cca06614848735892e1200f7ddfd",
     "presets/lively.json": "8f688789b6be91bc2fd92bc00f7397b51071b6e312863e8dd5e43bd7aafd109f",
