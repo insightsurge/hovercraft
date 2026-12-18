@@ -1022,6 +1022,7 @@
       const root = anchor.ownerDocument.documentElement;
       const above = preset ? (at.node === root ? root : at.node.parentElement) : box.parentElement;
       for (const [prop, value] of declaredAt(anchor, above, CARRIED)) set[prop] = value;
+      Object.assign(set, buttonSettings(anchor, preset, at, root));
       for (const [prop, value] of declaredAt(anchor, box.parentElement, ['layer'])) set[prop] = value;
       const made = Object.entries(set)
         .filter(([, value]) => value !== undefined && value !== null)
@@ -1118,6 +1119,66 @@
       if (css === 'fade' || css === 'slide' || css === 'none') out.enter = css;
       return out;
     }
+    const BUTTON_SETTINGS = [
+      {
+        key: 'buttons_offset',
+        set: 'buttons-offset',
+        say: 'a whole number of px from -16 to 8',
+        read: (text) => {
+          const m = /^(-?\d+)(?:px)?$/.exec(text);
+          return m && Number(m[1]) >= -16 && Number(m[1]) <= 8 ? Number(m[1]) : undefined;
+        },
+        vars: (n) => ({ [`--${CSS}-buttons-offset`]: Number.isFinite(n) ? `${n}px` : null }),
+      },
+      {
+        key: 'buttons_chip',
+        set: 'buttons-chip',
+        say: '1 or 0',
+        read: (text) => (text === '1' ? true : text === '0' ? false : undefined),
+        vars: (on) => ({
+          [`--${CSS}-buttons-fill`]: on === true ? `var(--${CSS}-bg)` : null,
+          [`--${CSS}-buttons-edge`]: on === true ? `var(--${CSS}-edge)` : null,
+          [`--${CSS}-buttons-shadow`]: on === true ? 'var(--hovercraft-shadow-1)' : null,
+        }),
+      },
+      {
+        key: 'buttons_shape',
+        set: 'buttons-shape',
+        say: 'square or round',
+        read: (text) => (text === 'square' || text === 'round' ? text : undefined),
+        vars: (shape) => ({
+          [`--${CSS}-button-radius`]: shape === 'round' ? '50%' : null,
+          [`--${CSS}-buttons-corner`]:
+            shape === 'round' ? `calc(var(--${CSS}-button) / 2 + var(--hovercraft-line-width, 1px))` : null,
+        }),
+      },
+    ];
+    function buttonSettings(anchor, preset, at, root) {
+      const above = preset && at.node !== root ? at.node.parentElement : null;
+      const keys = BUTTON_SETTINGS.map((row) => row.set);
+      const found = declaredAt(anchor, above, keys);
+      const out = {};
+      for (const row of BUTTON_SETTINGS) {
+        const prop = `--hovercraft-tip-${row.set}`;
+        const text = found.get(prop) ?? setInline(anchor, above ? at.node : null, prop);
+        if (text === undefined || text === 'initial') continue;
+        const value = row.read(text);
+        if (value === undefined) note(`setting|${prop}|${text}`, `${prop} must be ${row.say}; "${text}" is ignored.`);
+        else Object.assign(out, row.vars(value));
+      }
+      return out;
+    }
+    function setInline(anchor, stop, prop) {
+      if (!stop) return undefined;
+      for (let node = anchor; node; node = node.parentElement) {
+        if (node.style?.getPropertyValue(prop).trim()) {
+          const text = anchor.ownerDocument.defaultView.getComputedStyle(anchor).getPropertyValue(prop).trim();
+          return text === '' ? undefined : text;
+        }
+        if (node === stop) break;
+      }
+      return undefined;
+    }
     function presetValues(p, mode) {
       const s = p[mode] ?? p.light;
       const theme = presetTheme(p, mode);
@@ -1136,13 +1197,7 @@
         'max-width': `${p.max_width ?? 320}px`,
         'pin-width': `${p.pin_width ?? 420}px`,
         motion: 'initial',
-        [`--${CSS}-buttons-offset`]: Number.isFinite(p.buttons_offset) ? `${p.buttons_offset}px` : null,
-        [`--${CSS}-buttons-fill`]: p.buttons_chip === true ? `var(--${CSS}-bg)` : null,
-        [`--${CSS}-buttons-edge`]: p.buttons_chip === true ? `var(--${CSS}-edge)` : null,
-        [`--${CSS}-buttons-shadow`]: p.buttons_chip === true ? 'var(--hovercraft-shadow-1)' : null,
-        [`--${CSS}-button-radius`]: p.buttons_shape === 'round' ? '50%' : null,
-        [`--${CSS}-buttons-corner`]:
-          p.buttons_shape === 'round' ? `calc(var(--${CSS}-button) / 2 + var(--hovercraft-line-width, 1px))` : null,
+        ...Object.assign({}, ...BUTTON_SETTINGS.map((row) => row.vars(p[row.key]))),
         [`--${CSS}-arrow-size`]: Number.isFinite(p.arrow_size) ? `${p.arrow_size}px` : null,
         [`--${CSS}-arrow-radius`]: p.arrow_shape === 'round' ? '3px' : null,
       };
