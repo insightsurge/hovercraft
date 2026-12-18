@@ -124,6 +124,7 @@ for (mode in if (want("template")) c("light", "dark")) {
     bslib::page_fluid(templates, htmltools::tags$div(style = "padding: 16px", templated)),
     paste0("template-", mode),
     mode,
+    height = 200
   )
 }
 
@@ -318,17 +319,24 @@ recipes <- list(
 if (want("recipes")) {
   recipe_dir <- file.path("vignettes", "articles", "recipes")
   for (id in names(recipes)) {
-    r <- recipes[[id]]
-    shoot_app(
-      normalizePath(file.path(recipe_dir, "apps", paste0(id, ".R"))),
-      id,
-      r$steps,
-      r$done,
-      # 16:9, the shape of a gallery card's picture
-      width = 720,
-      height = 405,
-      crop = 16 / 9,
-      dir = file.path(recipe_dir, "figures")
-    )
+    for (mode in c("light", "dark")) {
+      r <- recipes[[id]]
+      # The app's page takes the mode first, as a page under bslib's dark mode does; the site shows the matching one
+      steps <- function(session, evaluate, wait_for) {
+        evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s')", mode))
+        r$steps(session, evaluate, wait_for)
+      }
+      shoot_app(
+        normalizePath(file.path(recipe_dir, "apps", paste0(id, ".R"))),
+        if (mode == "dark") paste0(id, "-dark") else id,
+        steps,
+        r$done,
+        # 16:9, the shape of a gallery card's picture
+        width = 720,
+        height = 405,
+        crop = 16 / 9,
+        dir = file.path(recipe_dir, "figures")
+      )
+    }
   }
 }

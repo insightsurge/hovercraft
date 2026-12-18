@@ -20,7 +20,8 @@ recipe_needs(id)
 
 One or two sentences: what the reader wants, in their words.
 
-![The picture in words, as in the list of recipes.](figures/the-id.png)\
+![The picture in words, as in the list of recipes.](figures/the-id.png){.recipe-light}\
+![The picture in words, as in the list of recipes.](figures/the-id-dark.png){.recipe-dark}\
 
 ## The app
 

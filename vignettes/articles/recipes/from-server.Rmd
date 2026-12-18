@@ -18,7 +18,8 @@ recipe_needs(id)
 After an upload finishes on the server, the reader should learn that Export now saves the new rows, without a pop-up
 window in their way.
 
-![After the upload, the app says Upload done: 120 new rows, and the tip of the Export button has opened by itself saying Your file is in. Export saves the new rows too.](figures/from-server.png)\
+![After the upload, the app says Upload done: 120 new rows, and the tip of the Export button has opened by itself saying Your file is in. Export saves the new rows too.](figures/from-server.png){.recipe-light}\
+![After the upload, the app says Upload done: 120 new rows, and the tip of the Export button has opened by itself saying Your file is in. Export saves the new rows too.](figures/from-server-dark.png){.recipe-dark}\
 
 ## The app
 

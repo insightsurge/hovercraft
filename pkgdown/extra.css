@@ -569,6 +569,18 @@ main:has(.notfound-hex) .page-header :is(img.logo, .dont-index) {
 .recipe-none {
   margin-top: 1rem;
 }
+.recipe-card:has(.stretched-link:focus-visible) {
+  outline: 3px solid var(--bs-link-color);
+  outline-offset: 2px;
+}
+.recipe-card .stretched-link:focus-visible {
+  outline: none;
+}
+/* One picture per mode of the site: the light one, or the dark one when the light switch says dark */
+[data-bs-theme="dark"] .recipe-light,
+:root:not([data-bs-theme="dark"]) .recipe-dark {
+  display: none;
+}
 .recipe-card[hidden],
 .recipe-none[hidden] {
   display: none;

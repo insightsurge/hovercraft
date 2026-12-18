@@ -7,7 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const chips = Array.from(document.querySelectorAll('.recipe-chip'));
   const count = document.querySelector('.recipe-count');
   const none = document.querySelector('.recipe-none');
-  let category = '';
+  // The pressed chip says where to start; a reload or Back can also bring back the search box's words
+  let category = chips.find((chip) => chip.getAttribute('aria-pressed') === 'true')?.dataset.category ?? '';
 
   const filter = () => {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -31,4 +32,5 @@ document.addEventListener('DOMContentLoaded', () => {
       filter();
     });
   }
+  filter();
 });

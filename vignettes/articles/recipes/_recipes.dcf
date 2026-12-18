@@ -3,7 +3,7 @@ title: A form in a tip
 category: Content and templates
 tags: tip_output, pin, select, button, form, input, review
 summary: A pinned tip holds a select and a Save button, and the server reads them like any other input.
-needs: 0.1.0
+needs: 0.2.0
 book: output
 alt: A pinned tip under the button Review request 14 holds a Verdict select set to Approve and a Save button; above, the app says Saved: Approve.
 
@@ -39,6 +39,6 @@ title: Approve or reject a table row
 category: Tables
 tags: tip_table, tip_spec, max_pins, in_place, DT, row, approve, reject, form
 summary: Pin a row of a table to open a card under it with Approve, Reject and Save; one row at a time.
-needs: 0.1.0
+needs: 0.2.0
 book: in_place
-alt: A table of four requests; under the row R-103, Hares, a card holds the choices Approve and Reject and a Save button, and the app says R-103: approved.
+alt: A table of four requests; under the row R-103 a card says R-103: Hares, 3800 and holds the choices Approve and Reject and a Save button, and the app says R-103: approved.

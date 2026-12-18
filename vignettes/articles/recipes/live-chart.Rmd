@@ -15,10 +15,12 @@ recipe_needs(id)
 
 ## The problem
 
-Each clinic's button should show a small chart of its visits, but drawing every chart when the page loads is slow, and
-most are never looked at.
+Each clinic's button shows a small chart of its visits in its tip. By default the chart, once drawn, is kept in the
+page, hidden, while its tip is closed. Here the chart should go when the tip closes and be drawn again, fresh, the next
+time a tip opens.
 
-![The tip of the button North clinic shows the title North: visits a week and a line chart of visits rising over eight weeks.](figures/live-chart.png)\
+![The tip of the button North clinic shows the title North: visits a week and a line chart of visits rising over eight weeks.](figures/live-chart.png){.recipe-light}\
+![The tip of the button North clinic shows the title North: visits a week and a line chart of visits rising over eight weeks.](figures/live-chart-dark.png){.recipe-dark}\
 
 ## The app
 
@@ -27,10 +29,13 @@ most are never looked at.
 
 ## How it works
 
-The template holds `tip_output("trend_plot", keep_alive = FALSE)`. With `keep_alive = FALSE` the output is bound
-only while its tip is open: Shiny draws the plot when the tip opens and drops it when the tip closes, so a closed tip
-costs nothing. The default, `keep_alive = TRUE`, keeps the drawn output parked in the page, which suits a form whose
-inputs must keep their values.
+The template holds `tip_output("trend_plot", keep_alive = FALSE)`. Until a tip first opens, the output waits out of
+sight in the page, with either setting. The difference is what happens when the tip closes:
+
+- `keep_alive = TRUE`, the default, parks the drawn output in a hidden holder. Opening the tip again shows it at once,
+  and it is drawn again only if something it reads has changed. This suits a form whose inputs must keep their values.
+- `keep_alive = FALSE` unbinds the output and removes it from the page; the next open builds it again, and Shiny draws
+  the plot again.
 
 Both buttons share one plot. `events = "hint"` sends `input$north_hint` and `input$south_hint` when a tip
 shows, and the server keeps the open clinic in a `reactiveVal()` that the plot reads. The tips do not pin

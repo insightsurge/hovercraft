@@ -18,7 +18,8 @@ recipe_needs(id)
 A reviewer works down a queue of requests in a table and wants to approve or reject each one where it is, not in a
 separate panel.
 
-![A table of four requests; under the row R-103, Hares, a card holds the choices Approve and Reject and a Save button, and the app says R-103: approved.](figures/approve-row.png)\
+![A table of four requests; under the row R-103 a card says R-103: Hares, 3800 and holds the choices Approve and Reject and a Save button, and the app says R-103: approved.](figures/approve-row.png){.recipe-light}\
+![A table of four requests; under the row R-103 a card says R-103: Hares, 3800 and holds the choices Approve and Reject and a Save button, and the app says R-103: approved.](figures/approve-row-dark.png){.recipe-dark}\
 
 ## The app
 
@@ -27,15 +28,17 @@ separate panel.
 
 ## How it works
 
-`tip_table()` puts the tip on every row, from a `tip_spec()` whose template holds `tip_output("decision_form")`.
-`pin = TRUE` and `to = "in_place"` open a pinned row as a card under the row, and `events = "pin"` sends
-`input$requests_pin`, whose `row` says which request is open.
+`tip_table()` puts a short tip on every row from a `tip_spec()`. Its long form holds the form,
+`tip_output("decision_form")`, and `tip_more(on = "pin")` shows it only once the row is pinned. `pin = TRUE` and
+`to = "in_place"` open a pinned row as a card under the row, and `events = "pin"` sends `input$requests_pin`, whose
+`row` says which request is open.
 
 `max_pins = 1` keeps one row pinned at a time, because the form is one Shiny output and one output sits in one place:
 a second pinned row could not hold the same form, so pinning another row closes the first.
 
-While a row is pinned, a hover on another row shows that row's hint, which holds the same output; the pinned card shows
-"Loading" until the hint closes and the form comes back.
+Keeping the form out of the short tip matters: if every row's hint held the output, resting the pointer on another row
+would move the form into that hint, and the pinned card would lose it, and the reader's choice with it. With the form
+in the pinned long form only, a hint shows just the request.
 
 ## See also
 

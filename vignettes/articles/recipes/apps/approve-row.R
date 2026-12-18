@@ -18,7 +18,9 @@ server <- function(input, output, session) {
     DT::datatable(requests, rownames = FALSE, options = list(dom = "t")) |>
       tip_table(
         rows = tip_spec(
-          tip_template(tip_title("{{ request }}: {{ team }}"), tip_output("decision_form")),
+          "**{{ request }}**: {{ team }}, {{ amount | number:0 }}",
+          # The form shows only in a pinned row's tip, so resting on another row never takes it away
+          more = tip_more(tip_template(tip_output("decision_form")), on = "pin"),
           pin = TRUE,
           events = "pin",
           # The pinned tip opens as a card under its row
@@ -43,7 +45,8 @@ server <- function(input, output, session) {
   })
   output$decided <- renderText({
     req(input$decide)
-    isolate(paste0(requests$request[[row()]], ": ", tolower(input$verdict), "d"))
+    done <- c(Approve = "approved", Reject = "rejected")[[isolate(input$verdict)]]
+    paste0(requests$request[[isolate(row())]], ": ", done)
   })
 }
 

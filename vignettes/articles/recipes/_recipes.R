@@ -16,9 +16,16 @@ recipe <- function(id) {
   as.list(found)
 }
 
-# The line that says which version a recipe needs.
+# The line that says which version a recipe needs, and that the picture shows the look of today.
 recipe_needs <- function(id) {
-  htmltools::p(class = "recipe-needs", paste("Needs hovercraft", recipe(id)$needs, "or later."))
+  htmltools::p(
+    class = "recipe-needs",
+    paste(
+      "Needs hovercraft",
+      recipe(id)$needs,
+      "or later. The picture shows the look of the development version; an older version looks different."
+    )
+  )
 }
 
 # The app as the reader copies it: the same file tools/make-figures.R runs for the picture.
@@ -28,11 +35,12 @@ recipe_code <- function(id) {
 
 # Where the book shows the same feature, live.
 recipe_book <- function(id) {
-  section <- recipe(id)$book
-  htmltools::HTML(sprintf(
-    "The book shows this feature live, with every choice it has: run <code>hovercraft::hovercraft_book(section = \"%s\")</code>.",
-    section
-  ))
+  call <- sprintf("hovercraft::hovercraft_book(section = \"%s\")", recipe(id)$book)
+  htmltools::HTML(as.character(htmltools::tagList(
+    "The book shows this feature live, with every choice it has: run ",
+    htmltools::code(call),
+    "."
+  )))
 }
 
 # The gallery: a search box, a chip per category, and a card per recipe. pkgdown/extra.js does the filtering.
@@ -53,11 +61,15 @@ recipe_gallery <- function() {
       class = "recipe-card",
       `data-category` = r$category,
       `data-search` = tolower(paste(r$title, r$category, r$summary, r$tags)),
-      htmltools::tags$img(
-        src = file.path("figures", paste0(r$id, ".png")),
-        alt = r$alt,
-        loading = "lazy"
-      ),
+      # A picture for each mode of the site; extra.css shows the one that matches, and the browser loads only that one
+      lapply(c(light = "", dark = "-dark"), function(suffix) {
+        htmltools::tags$img(
+          class = if (nzchar(suffix)) "recipe-dark" else "recipe-light",
+          src = file.path("figures", paste0(r$id, suffix, ".png")),
+          alt = r$alt,
+          loading = "lazy"
+        )
+      }),
       htmltools::div(
         class = "recipe-card-body",
         htmltools::p(class = "recipe-category", r$category),
@@ -91,6 +103,8 @@ recipe_gallery <- function() {
     htmltools::tags$ul(
       id = "recipe-list",
       class = "recipe-grid",
+      # The grid's list-style: none makes some screen readers drop the list, so say it is one
+      role = "list",
       lapply(split(all, seq_len(nrow(all))), function(r) card(as.list(r)))
     ),
     htmltools::p(class = "recipe-none", hidden = NA, "No recipe matches. Clear the search or pick All.")
