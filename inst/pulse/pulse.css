@@ -2,8 +2,8 @@
    script staggers the glows and marks an item whose tip has opened with the seen attribute, which stops its glow. The
    glow is the default look, and the rules that draw it are kept apart from the rules that choose the colour, so that
    another look only adds its own rules. */
-/* The colour: a tip theme's pulse role, else its accent, else the nearest preset's (presets.css), else Bootstrap's. Dark applies under
-   data-bs-theme="dark", and on a page with none when the system is dark. */
+/* The colour: a tip theme's pulse role, else its accent, else the nearest preset's (presets.css), else Bootstrap's.
+   Dark applies under data-bs-theme="dark", and on a page with none when the system is dark. */
 [data-hovercraft-pulse="true"] {
   --hc-pulse-ink: var(
     --hovercraft-tip-pulse,

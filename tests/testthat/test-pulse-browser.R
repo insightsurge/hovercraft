@@ -415,7 +415,7 @@ pulse_dark <- function(page, dark = TRUE) {
   ))
 }
 pulse_theme <- function(light, dark = NULL) {
-  tip_style(theme = tip_theme(light = list(pulse = light), dark = if (!is.null(dark)) list(pulse = dark)))
+  tip_style(theme = tip_theme(pulse = c(light, dark = dark)))
 }
 
 describe("the pulse's own colour", {
@@ -424,6 +424,7 @@ describe("the pulse's own colour", {
     pulse_item("page", 60L, pulse = "dot"),
     pulse_item("tag", 140L, pulse = "dot", style = pulse_theme("#0891b2")),
     pulse_item("both", 220L, pulse = "dot", style = tip_style(class = "x")),
+    pulse_item("preset", 380L, pulse = "dot", style = "modern"),
     pulse_item("off", 300L)
   )
   page <- local_page(path, environment())
@@ -434,6 +435,10 @@ describe("the pulse's own colour", {
     expect_identical(dot_colour(page, "page"), "rgb(192, 38, 211)")
     expect_identical(dot_colour(page, "tag"), "rgb(8, 145, 178)")
     expect_identical(dot_colour(page, "both"), "rgb(192, 38, 211)")
+  })
+
+  it("beats the accent of a preset on a nearer element, as a theme's accent does (documented)", {
+    expect_identical(dot_colour(page, "preset"), "rgb(192, 38, 211)")
   })
 
   it("takes the dark value when the page is dark, and the light one again after", {
@@ -509,6 +514,25 @@ describe("the pulse's colour from options(hovercraft.style)", {
   })
 })
 
+describe("a page's light-only pulse role and the option's light and dark ones", {
+  withr::local_options(hovercraft.style = pulse_theme("#c026d3", "#f0abfc"))
+  path <- page_file(
+    use_hovercraft(style = tip_style(theme = tip_theme(light = list(pulse = "#16a34a")))),
+    pulse_item("item", 60L, pulse = "dot")
+  )
+  page <- local_page(path, environment())
+
+  it("keeps the page's light value in dark mode: the page's call beats the option, even its dark value", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(
+      "getComputedStyle(document.getElementById('item'), '::before').backgroundColor === 'rgb(22, 163, 74)'"
+    ))
+    pulse_dark(page)
+    expect_true(page$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'dark'"))
+    expect_identical(dot_colour(page, "item"), "rgb(22, 163, 74)")
+  })
+})
+
 describe("the page's pulse colour over the option's", {
   withr::local_options(hovercraft.style = pulse_theme("#c026d3"))
   path <- page_file(use_hovercraft(style = pulse_theme("#16a34a")), pulse_item("item", 60L, pulse = "dot"))
@@ -576,10 +600,7 @@ describe("the pulse's speed from a page", {
     look_item("dot", 260L),
     look_item("underline", 340L),
     pulse_item("fast_tag", 420L, pulse = "ring", style = tip_motion(speed = "fast")),
-    pulse_item("normal_tag", 500L, pulse = "ring", style = tip_motion(speed = "normal")),
-    pulse_item("dense", 580L, pulse = "ring", style = "dense"),
-    pulse_item("editorial", 660L, pulse = "ring", style = "editorial"),
-    pulse_item("preset_set", 740L, pulse = "ring", style = tip_style("dense", motion = tip_motion(speed = "slow")))
+    pulse_item("normal_tag", 500L, pulse = "ring", style = tip_motion(speed = "normal"))
   )
   page <- local_page(path, environment())
   slow <- 1.8
@@ -597,15 +618,16 @@ describe("the pulse's speed from a page", {
     expect_equal(cycle(page, "normal_tag"), 1.4)
   })
 
-  it("is a preset's where the preset carries one, over the page's setting farther out", {
-    expect_equal(cycle(page, "dense"), 1.4 * 0.6)
-    expect_equal(cycle(page, "editorial"), 1.4 * slow)
-    # A setting on the same element beats its preset.
-    expect_equal(cycle(page, "preset_set"), 1.4 * slow)
-  })
-
-  it("follows a speed that changes later, and leaves the stagger alone", {
-    delay <- page$evaluate("getComputedStyle(document.getElementById('glow')).animationDelay")
+  it("follows a speed that changes later, and the stagger's delay changes with the cycle", {
+    delay <- function(id) {
+      as.numeric(sub(
+        "s$",
+        "",
+        page$evaluate(sprintf("getComputedStyle(document.getElementById('%s')).animationDelay", id))
+      ))
+    }
+    before <- delay("ring")
+    expect_true(before < 0)
     page$evaluate(paste0(
       "document.documentElement.setAttribute(",
       jsonlite::toJSON(tip_pulse_speed_attribute(), auto_unbox = TRUE),
@@ -615,7 +637,8 @@ describe("the pulse's speed from a page", {
       "getComputedStyle(document.getElementById('ring')).animationDuration === '0.84s'"
     ))
     expect_equal(cycle(page, "glow"), 2.2 * 0.6)
-    expect_identical(page$evaluate("getComputedStyle(document.getElementById('glow')).animationDelay"), delay)
+    # From slow (1.8) to fast (0.6): the cycle is a third as long, and so is the delay.
+    expect_equal(delay("ring"), before * 0.6 / 1.8)
   })
 
   it("holds the pulse still under reduced motion, whatever the speed", {
@@ -637,6 +660,88 @@ describe("the pulse's speed from a page", {
 
   it("has no console error", {
     expect_identical(page$problems(), character())
+  })
+})
+
+describe("the speed a preset carries", {
+  # The page says `normal` itself, so a preset's own speed on a nearer element is what changes a time.
+  path <- page_file(
+    use_hovercraft(style = tip_motion(speed = "normal")),
+    pulse_item("dense", 60L, pulse = "ring", style = "dense"),
+    pulse_item("editorial", 140L, pulse = "ring", style = "editorial"),
+    pulse_item("sober", 220L, pulse = "ring", style = "sober"),
+    pulse_item("set", 300L, pulse = "ring", style = tip_style("dense", motion = tip_motion(speed = "slow")))
+  )
+  page <- local_page(path, environment())
+
+  it("is the nearest element's: a preset with a speed over the page's, a style over the preset on one element", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until("document.getElementById('dense').getAnimations().length > 0"))
+    expect_equal(cycle(page, "dense"), 1.4 * 0.6)
+    expect_equal(cycle(page, "editorial"), 1.4 * 1.8)
+    expect_equal(cycle(page, "set"), 1.4 * 1.8)
+  })
+
+  it("says nothing for a preset that carries none, and the walk goes on to the page's", {
+    expect_equal(cycle(page, "sober"), 1.4)
+  })
+})
+
+describe("the page's preset over the option's speed", {
+  withr::local_options(hovercraft.style = tip_motion(speed = "slow"))
+  path <- page_file(use_hovercraft(style = "dense"), pulse_item("item", 60L, pulse = "ring"))
+  page <- local_page(path, environment())
+
+  it("is the page's call that wins: the preset's fast, not the option's slow", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until("getComputedStyle(document.getElementById('item')).animationDuration === '0.84s'"))
+  })
+})
+
+# The smallest gap between the points of a cycle that items start at, as shares of the cycle, round the circle.
+smallest_gap <- function(page, ids) {
+  got <- jsonlite::fromJSON(page$evaluate(sprintf(
+    paste0(
+      "JSON.stringify([%s].map((id) => { const s = getComputedStyle(document.getElementById(id));",
+      " return [parseFloat(s.animationDelay), parseFloat(s.animationDuration)]; }))"
+    ),
+    paste0("'", ids, "'", collapse = ", ")
+  )))
+  phase <- sort((-got[, 1] / got[, 2]) %% 1)
+  min(diff(phase), 1 - max(phase) + min(phase))
+}
+
+describe("the stagger of items that start together", {
+  speeds <- c("fast", "normal", "slow")
+  # Five items at each speed, in page order, so each group takes the five beats of the stagger once.
+  items <- unlist(
+    lapply(seq_along(speeds), function(group) {
+      lapply(1:5, function(k) {
+        place(
+          tip_on(
+            htmltools::tags$button(id = paste0(speeds[[group]], k), "x"),
+            "Words",
+            id = paste0(speeds[[group]], k, "_tip"),
+            pulse = "ring",
+            style = tip_motion(speed = speeds[[group]])
+          ),
+          sprintf("top: %dpx; left: %dpx;", 20L + 60L * (k - 1L), 40L + 200L * (group - 1L))
+        )
+      })
+    }),
+    recursive = FALSE
+  )
+  path <- do.call(page_file, c(list(use_hovercraft()), items))
+  page <- local_page(path, environment())
+
+  it("keeps the five glows spread round the cycle at fast, normal and slow", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until("document.getElementById('slow5').getAnimations().length > 0"))
+    for (speed in speeds) {
+      gap <- smallest_gap(page, paste0(speed, 1:5))
+      # Five evenly spread points are 0.2 apart; the stagger's own are 0.14 at least. Clumped ones are under 0.05.
+      expect_true(gap > 0.1, info = paste(speed, round(gap, 3)))
+    }
   })
 })
 

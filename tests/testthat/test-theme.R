@@ -1147,11 +1147,15 @@ describe("the pulse role", {
     expect_error(tip_theme(light = list(pulsee = "#fff")), "pulse", class = "hovercraft_error_theme")
   })
 
-  it("is measured for no contrast, even a colour as pale as the tip's fill", {
-    expect_no_warning(
-      tip_theme(light = list(bg = "#ffffff", text = "#111111", pulse = "#fefefe")),
-      class = "hovercraft_contrast"
-    )
+  it("is a role, not an argument: every role given as an argument says where it goes", {
+    for (role in setdiff(names(tip_roles), c("text", "pulse"))) {
+      args <- stats::setNames(list("#c026d3"), role)
+      error <- expect_error(do.call(tip_theme, args), class = "hovercraft_error_theme", info = role)
+      expect_match(conditionMessage(error), sprintf("light = list(%s = )", role), fixed = TRUE, info = role)
+      expect_match(conditionMessage(error), sprintf("dark = list(%s = )", role), fixed = TRUE, info = role)
+    }
+    # An argument that is no role keeps the plain message.
+    expect_error(tip_theme(colour = "#fff"), "must be empty", class = "hovercraft_error_theme")
   })
 
   it("adds with +, the right side winning, as another role does", {
@@ -1178,5 +1182,49 @@ describe("the pulse role", {
     tag <- tip_style_tag(tip_style(theme = tip_theme(light = list(pulse = "#c026d3"))))
     expect_match(ops_css(tag$deps), "--hovercraft-tip-pulse: #c026d3;", fixed = TRUE)
     expect_match(ops_css(tag$deps), tag$attribs[[tip_theme_attribute()]], fixed = TRUE)
+  })
+})
+
+describe("tip_theme(pulse =)", {
+  it("is one colour for both modes, or a light and dark pair, and means the role", {
+    same <- tip_theme(light = list(pulse = "#c026d3"), dark = list(pulse = "#f0abfc"))
+    expect_identical(tip_theme(pulse = c("#c026d3", dark = "#f0abfc")), same)
+    expect_identical(tip_theme(pulse = c(light = "#c026d3", dark = "#f0abfc")), same)
+    one <- tip_theme(pulse = "#c026d3")
+    expect_identical(one$light$pulse, "#c026d3")
+    expect_identical(one$dark$pulse, "#c026d3")
+    expect_identical(tip_theme_vars(one, "dark")[["--hovercraft-tip-pulse"]], "#c026d3")
+    expect_identical(tip_theme(pulse = c(light = "#c026d3"))$dark$pulse, "#c026d3")
+    expect_identical(tip_theme(pulse = c(dark = "#f0abfc"))$dark$pulse, "#f0abfc")
+    expect_null(tip_theme(pulse = c(dark = "#f0abfc"))$light$pulse)
+    expect_identical(tip_theme(pulse = "navy")$light$pulse, "#000080")
+    expect_identical(tip_theme(pulse = "--brand")$light$pulse, "var(--brand)")
+    expect_identical(tip_theme(pulse = NULL), tip_theme())
+  })
+
+  it("keeps the other roles and merges with +, the right side winning in both modes", {
+    got <- tip_theme(light = list(radius = 8), pulse = "#c026d3") + tip_theme(pulse = c("#0891b2", dark = "#67e8f9"))
+    expect_identical(got$light, list(radius = "8px", pulse = "#0891b2"))
+    expect_identical(got$dark$pulse, "#67e8f9")
+    expect_identical(tip_theme(pulse = "#c026d3", mode = "dark")$mode, "dark")
+  })
+
+  it("is given one way, and a bad value says what a colour takes", {
+    expect_error(
+      tip_theme(light = list(pulse = "#c026d3"), pulse = "#0891b2"),
+      "same thing",
+      class = "hovercraft_error_theme"
+    )
+    expect_error(tip_theme(dark = list(pulse = "#c026d3"), pulse = "#0891b2"), class = "hovercraft_error_theme")
+    expect_error(tip_theme(pulse = "wobbly"), "colour name", class = "hovercraft_error_theme")
+    expect_error(tip_theme(pulse = c("#fff", "#000", "#111")), class = "hovercraft_error_theme")
+    expect_error(tip_theme(pulse = c(bright = "#fff")), class = "hovercraft_error_theme")
+  })
+
+  it("prints as the roles it means", {
+    expect_identical(
+      format(tip_theme(pulse = c("#c026d3", dark = "#f0abfc"))),
+      "tip_theme(light = list(pulse = \"#c026d3\"), dark = list(pulse = \"#f0abfc\"))"
+    )
   })
 })

@@ -248,21 +248,32 @@ describe("the nearest look when styles merge", {
 
 describe("the pulse's speed", {
   speed_of <- function(...) tip_style(motion = tip_motion(...))
-  page_attributes <- function(style) {
-    ops <- unlist(
+  page_ops <- function(style) {
+    unlist(
       lapply(Filter(function(dep) !is.null(dep$meta[["hovercraft-ops"]]), tip_style_page(style)), function(dep) {
         jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hovercraft-ops"]])), simplifyVector = FALSE)
       }),
       recursive = FALSE
     )
-    Filter(function(op) identical(op$op, "page"), ops)[[1]]$attributes
   }
+  page_attributes <- function(style) Filter(function(op) identical(op$op, "page"), page_ops(style))[[1]]$attributes
   speed <- function() tip_pulse_speed_attribute()
 
   it("has a multiplier for each word of the engine's motion speed, and normal changes nothing", {
     expect_setequal(names(tip_pulse_speeds), tip_motion_words("speed"))
     expect_identical(tip_pulse_speeds[["normal"]], 1)
-    expect_true(tip_pulse_speeds[["fast"]] < 1 && tip_pulse_speeds[["slow"]] > 1)
+  })
+
+  it("repeats the engine's own multipliers, number for number", {
+    js <- paste(readLines(tip_path("www", "tip.js"), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    found <- regmatches(js, regexpr("speeds: \\{[^}]*\\}", js))
+    expect_length(found, 1L)
+    pairs <- regmatches(found, gregexpr("[a-z]+: [0-9.]+", found))[[1]]
+    engine <- stats::setNames(
+      as.numeric(sub("^[a-z]+: ", "", pairs)),
+      sub(": .*$", "", pairs)
+    )
+    expect_identical(engine[order(names(engine))], tip_pulse_speeds[order(names(tip_pulse_speeds))])
   })
 
   it("is written on a tag from its style's tip_motion(speed =), and on nothing else", {
@@ -276,6 +287,18 @@ describe("the pulse's speed", {
     expect_no_match(as.character(tag_of(pulse = TRUE)), speed(), fixed = TRUE)
     expect_no_match(as.character(tag_of(pulse = TRUE, style = speed_of(enter = "rise"))), speed(), fixed = TRUE)
     expect_no_match(as.character(tag_of(pulse = TRUE, style = "modern")), speed(), fixed = TRUE)
+  })
+
+  it("is the page's preset over the speed the option gave, as the look is", {
+    local_mocked_bindings(
+      tip_preset_names = function() c("dense", "sober"),
+      tip_preset_file = function(name) if (name == "dense") list(motion = list(speed = "fast")) else list()
+    )
+    clear <- function(style) Filter(function(op) identical(op$op, "page"), page_ops(style))[[1]]$clear
+    expect_identical(unlist(clear(tip_style("dense"))), speed())
+    expect_null(clear(tip_style("sober")))
+    expect_null(clear(tip_style("dense", motion = tip_motion(speed = "slow"))))
+    expect_null(clear(speed_of(speed = "slow")))
   })
 
   it("is the same through a motion given alone to style =, and does not change the engine's motion", {

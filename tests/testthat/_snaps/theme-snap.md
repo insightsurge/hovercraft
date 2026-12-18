@@ -41,8 +41,9 @@
     Condition
       Error in `tip_theme()`:
       ! `...` must be empty.
-      x Not an argument: "bg".
-      i The arguments are `light`, `dark`, `mode`, `base`, `heading`, `kicker`, `title`, `meta`, `text`, `badge`, `label`, `value`, `code`, `output`, `foot`, `more`, and `buttons`.
+      x `bg` is a role, not an argument of `tip_theme()`.
+      i Give it as `light = list(bg = )` and `dark = list(bg = )`.
+      i The arguments are `light`, `dark`, `pulse`, `mode`, `base`, `heading`, `kicker`, `title`, `meta`, `text`, `badge`, `label`, `value`, `code`, `output`, `foot`, `more`, and `buttons`.
 
 # the theme errors and warnings / say a mode is not one
 

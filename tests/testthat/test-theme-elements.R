@@ -68,7 +68,7 @@ describe("the table of names", {
     expect_setequal(tip_formal_names(tip_font), c(tip_helper_props("font"), "color"))
     expect_setequal(tip_formal_names(tip_rect), c(tip_helper_props("rect"), "font", "color"))
     expect_identical(
-      setdiff(tip_formal_names(tip_theme), c("light", "dark", "mode", "base")),
+      setdiff(tip_formal_names(tip_theme), c("light", "dark", "pulse", "mode", "base")),
       names(tip_parts$blocks)
     )
   })

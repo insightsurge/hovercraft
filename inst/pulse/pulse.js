@@ -14,6 +14,8 @@
   let names = null;
   let LOOKS = [];
   let started = 0;
+  // The beat an item starts at, kept so that a change of speed moves its delay with the cycle.
+  const slots = new WeakMap();
   // Items that have had their glow stopped. An item with a tip id, a record or an id of its own is known by that, so a
   // table that draws it again on a new element, or gives its element to another row, is told apart; any other item is
   // known by its element.
@@ -57,17 +59,20 @@
   };
   const dress = (el) => {
     if (el.getAttribute(names.pulse) !== 'true') return;
+    const speed = speedOf(el);
     el.setAttribute(names.shape, lookOf(el));
-    el.style.setProperty('--hc-pulse-speed', speedOf(el));
+    el.style.setProperty('--hc-pulse-speed', speed);
     // Decided again each time an element is given another item (a table reuses its rows).
     if (isQuiet(el)) {
       el.setAttribute(names.seen, '');
       return;
     }
     el.removeAttribute(names.seen);
-    // A negative delay starts each glow at once, at its own point of the beat.
-    if (!el.style.getPropertyValue('--hc-pulse-delay'))
-      el.style.setProperty('--hc-pulse-delay', `${-(started++ % BEATS) * STEP}s`);
+    // A negative delay starts each glow at once, at its own point of the beat. It is a share of the cycle, so it is
+    // scaled by the speed as the times are: the glows stay as far apart in the cycle at any speed. A delay the app
+    // wrote on the item itself is left alone.
+    if (!slots.has(el) && !el.style.getPropertyValue('--hc-pulse-delay')) slots.set(el, started++ % BEATS);
+    if (slots.has(el)) el.style.setProperty('--hc-pulse-delay', `${-slots.get(el) * STEP * speed}s`);
   };
   const scan = (node) => {
     if (node.nodeType !== 1) return;

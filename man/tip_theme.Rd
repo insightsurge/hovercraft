@@ -9,6 +9,7 @@ tip_theme(
   ...,
   light = NULL,
   dark = NULL,
+  pulse = NULL,
   mode = "auto",
   base = NULL,
   heading = NULL,
@@ -36,6 +37,11 @@ tip_theme(
 \code{"0.5rem"}; \code{shadow} is CSS \code{box-shadow} text or
 \code{"none"}; \code{font} is CSS \code{font-family} text. Values may only hold letters, digits, spaces and
 \verb{, . ' " ( ) # \% _ + * -}.}
+
+\item{pulse}{The colour of the pulse, as the \code{pulse} role of \code{light} and \code{dark} gives it, in a shorter way: one
+colour, used in light and in dark mode, or a light and dark pair such as \code{c("#c026d3", dark = "#f0abfc")}
+(\code{c(light = , dark = )} works too). Give the colour one way, not both. \code{NULL} (the default) leaves it as the
+roles say, and without one the pulse keeps the accent colour.}
 
 \item{mode}{\code{"auto"} (the default) follows the page: the \code{data-bs-theme} attribute that \code{input_dark_mode()} in
 bslib sets on the page, and with none, the visitor's own setting. \code{"light"} and \code{"dark"} use that mode whatever
@@ -75,16 +81,18 @@ page's UI, or to \code{\link[=tip_on]{tip_on()}} for one tag, as \verb{style =}.
 }
 \details{
 The roles are \code{bg} (the tip's fill), \code{text} (its words), \code{border} (its border, seen in forced-colours mode and in a
-tip that stays open), \code{code_bg} (behind code), \code{pulse} (the colour of the glow around an item given \code{pulse = TRUE},
-see \code{\link[=tip_on]{tip_on()}}), \code{radius} (the corner), \code{shadow} and \code{font}. Colours may be names, hex,
+tip that stays open), \code{code_bg} (behind code), \code{pulse} (the colour of the glow around an item given
+\code{pulse = TRUE}, see \code{\link[=tip_on]{tip_on()}}), \code{radius} (the corner), \code{shadow} and \code{font}. Colours may be names, hex,
 \code{\link[grDevices:rgb]{grDevices::rgb()}} output, \code{"rgba(0, 0, 0, 0.8)"} text or three numbers from 0 to 255. A value that is a CSS
 variable, \code{"--team-blue"} or \code{"var(--team-blue)"}, is read by the browser where the page defines it; R cannot check
-it. A theme can also be a \code{\link[bslib:bs_theme]{bslib::bs_theme()}} or a plain list, see \code{\link[=tip_style]{tip_style()}}.
+it. A theme can also be a \code{\link[bslib:bs_theme]{bslib::bs_theme()}} or a plain list, see \code{\link[=tip_style]{tip_style()}}. A role is given inside \code{light}
+and \code{dark}; only \code{pulse} also has an argument of its own.
 
 A role set in \code{light} and not in \code{dark} is used in dark mode too, so a brand colour set once holds in both modes.
 
 \code{pulse} has no helper of its own and is not checked for contrast. A pulse with no \code{pulse} role keeps the accent
-colour of the tip, as it always did.
+colour of the tip, as it always did. A \code{pulse} colour set farther out, on the page, beats the accent that a preset
+on a nearer element brings with it, as a theme's accent does.
 
 To style the parts of a tip one by one, give \code{base = tip_base()} for the whole tip and a block helper for each
 block: a \code{\link[=tip_font]{tip_font()}} for \code{kicker}, \code{title}, \code{meta}, \code{text}, \code{label}, \code{value} and \code{foot}, and a \code{\link[=tip_rect]{tip_rect()}} for
@@ -145,6 +153,8 @@ tip_theme(
 )
 tip_theme(light = list(bg = "--brand-blue", font = "Georgia, serif"))
 tip_theme(light = list(pulse = "#c026d3"), dark = list(pulse = "#f0abfc"))
+tip_theme(pulse = c("#c026d3", dark = "#f0abfc"))
+tip_theme(pulse = "#c026d3")
 tip_theme(
   base = tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#0f172a", dark = "#f1f5f9")),
   title = tip_font(weight = 700),
