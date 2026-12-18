@@ -1,6 +1,6 @@
 # hovercraft (development version)
 
-* The contrast check of `tip_table()` measures each row and cell with the style that reaches it: a cell's own theme is now measured against its row's preset when the table has no style, and a target that fails more than one check warns for each (the same message once), where only the first was signalled. A cell with a preset of its own, or under the table's, is not measured against its row's theme, which the engine does not draw there (#387).
+* The contrast check of `tip_table()` measures each row and cell with the style that reaches it: a cell's own theme is now measured against its row's preset when the table has no style, and a table warns once for each distinct failing check, where only the first was signalled and the rest were dropped. A cell with a preset of its own, or under the table's, is not measured against its row's theme, which the engine does not draw there (#387).
 
 * The contrast check of `tip_style(<preset>, theme = )` measures the `muted`, `link` and `accent` colours of the preset itself, the ones the theme leaves out, on the fill the theme gives, in light and dark. The grey `muted` of the modern preset, drawn on a dark `bg`, now warns (class `hovercraft_contrast`), naming the colour, the fill and the ratio, and the colours to give in `tip_theme(base = tip_base(muted = , link = , accent = ))`; a preset on its own fill, or a theme that gives its own, does not (#382).
 
