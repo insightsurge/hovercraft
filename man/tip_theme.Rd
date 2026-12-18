@@ -125,9 +125,10 @@ when the theme does not name them.
 
 In \code{\link[=tip_style]{tip_style()}} with a preset, the words a preset colours itself (its kicker or labels, say) are measured too where
 the theme changes the fill behind them. So are the \code{muted}, \code{link} and \code{accent} colours of the preset itself, each
-one the theme leaves out, on the fill the theme gives: a dark \code{bg} over the grey \code{muted} of a preset can fail,
-though the theme names no colour of its own. The warning names the colour, the fill and the ratio; give \code{muted} and
-\code{accent} (and \code{link}) in \code{tip_base()} to settle it. A preset on its own fill is not measured again.
+one the theme leaves out, on the fill the theme gives: the grey \code{muted} of a preset drawn on a dark \code{bg} can fail,
+though the theme names no colour of its own. The warning names the colour, the fill and the ratio, and the colours
+to give: \code{tip_theme(base = tip_base(muted = , link = , accent = ))}, the ones it names. A preset on its own fill is
+not measured again.
 
 A role you leave out is taken to be what Bootstrap's default theme gives, a shade of the page: Bootstrap's tertiary
 background with the page's text colour (a \verb{#f8f8f8} fill with \verb{#1d1f21} words in light mode, \verb{#292d34} with

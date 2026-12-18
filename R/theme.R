@@ -259,9 +259,10 @@ new_tip_theme <- function(
 #'
 #' In [tip_style()] with a preset, the words a preset colours itself (its kicker or labels, say) are measured too where
 #' the theme changes the fill behind them. So are the `muted`, `link` and `accent` colours of the preset itself, each
-#' one the theme leaves out, on the fill the theme gives: a dark `bg` over the grey `muted` of a preset can fail,
-#' though the theme names no colour of its own. The warning names the colour, the fill and the ratio; give `muted` and
-#' `accent` (and `link`) in `tip_base()` to settle it. A preset on its own fill is not measured again.
+#' one the theme leaves out, on the fill the theme gives: the grey `muted` of a preset drawn on a dark `bg` can fail,
+#' though the theme names no colour of its own. The warning names the colour, the fill and the ratio, and the colours
+#' to give: `tip_theme(base = tip_base(muted = , link = , accent = ))`, the ones it names. A preset on its own fill is
+#' not measured again.
 #'
 #' A role you leave out is taken to be what Bootstrap's default theme gives, a shade of the page: Bootstrap's tertiary
 #' background with the page's text colour (a `#f8f8f8` fill with `#1d1f21` words in light mode, `#292d34` with
@@ -499,11 +500,17 @@ tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
   invisible()
 }
 
-# The advice under a warning for a preset's own colour on a fill the theme gives.
-tip_preset_hint <- paste(
-  "Text needs 4.5:1. The colours are kept; give {.field muted} and {.field accent} in",
-  "{.code tip_theme(base = tip_base(muted = , accent = ))}, or change the fill."
-)
+# The advice under a warning for a preset's own colours on a fill the theme gives: give those colours, the ones the
+# warning names, in the theme's base.
+tip_preset_hint <- function(props) {
+  paste0(
+    "Text needs 4.5:1. The colours are kept; give ",
+    paste(sprintf("{.field %s}", props), collapse = " and "),
+    " in {.code tip_theme(base = tip_base(",
+    paste(props, "= ", collapse = ", "),
+    "))}, or change the fill."
+  )
+}
 
 # A pair to measure, or one more mode for a pair found already. `said` is the message, with `%s` for the modes and for
 # the ratio; `hint` replaces the usual advice under it.
@@ -606,7 +613,7 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
       if (length(props) > 1L) "have" else "has"
     )
     pairs[[length(pairs) + 1L]] <- pair(paste(c("preset", props), collapse = " "), ink, fill, said)
-    pairs[[length(pairs)]]$hint <- tip_preset_hint
+    pairs[[length(pairs)]]$hint <- tip_preset_hint(props)
   }
   # A block as it is drawn: what the theme says, over what the preset draws for the same block.
   shown <- function(name) {

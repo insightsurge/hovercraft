@@ -267,10 +267,10 @@ tip_style_moving <- function(style) {
 #'
 #' A theme given with a preset is checked for contrast against that preset: a role the theme leaves out, such as the
 #' fill or the code background, is taken from the preset, and so are its `muted`, `link` and `accent` colours, which are
-#' measured on the fill the theme gives. Give your own in [tip_base()] to settle a warning about them. A theme made
-#' beforehand and kept in a variable was already checked against the default tip of bslib when it was made. A preset
-#' set for the whole page in [use_hovercraft()] is not known to a tag's theme, which is checked against the default of
-#' bslib.
+#' measured on the fill the theme gives. The warning names the ones to give in `tip_theme(base = tip_base())`. A theme
+#' made beforehand and kept in a variable was already checked against the default tip of bslib when it was made. A
+#' preset set for the whole page in [use_hovercraft()] is not known to a tag's theme, which is checked against the
+#' default of bslib.
 #'
 #' @section The class:
 #' `class` puts class names on the tip box, so your own CSS can restyle it. Give class names as a vector

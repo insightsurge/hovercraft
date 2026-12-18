@@ -1102,7 +1102,7 @@ describe("the contrast check of a preset's muted, link and accent colours on the
     expect_length(got, 2L)
     for (w in got) {
       expect_s3_class(w, "hovercraft_contrast")
-      expect_match(oneline(conditionMessage(w)), "tip_theme(base = tip_base(muted = , accent = ))", fixed = TRUE)
+      expect_match(oneline(conditionMessage(w)), "give (muted|link and accent) in `tip_theme\\(base = tip_base\\(")
     }
     text <- oneline(vapply(got, conditionMessage, ""))
     expect_match(
@@ -1119,7 +1119,7 @@ describe("the contrast check of a preset's muted, link and accent colours on the
     )
   })
 
-  it("warns in dark mode, and and measures a fill given for light alone in dark too", {
+  it("warns in dark mode, and measures a fill given for light alone in dark too", {
     got <- oneline(said(tip_style(
       "modern",
       theme = tip_theme(dark = list(bg = "#f5f5f5", text = "#111111"), mode = "dark")
@@ -1154,10 +1154,16 @@ describe("the contrast check of a preset's muted, link and accent colours on the
       "modern",
       theme = tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), base = own, mode = "light")
     ))
-    expect_no_warning(tip_style(
-      "modern",
-      theme = tip_theme(dark = list(bg = "#101418", text = "#f2f2f2"), base = own, mode = "dark")
-    ))
+    # In dark mode a light fill is where the preset's own pale colours fail, so only `base = own` can prevent the
+    # warning: the same theme without it warns, and with dark colours of its own it does not.
+    pale <- list(dark = list(bg = "#f5f5f5", text = "#111111"), mode = "dark")
+    expect_warning(
+      tip_style("modern", theme = do.call(tip_theme, pale)),
+      "In dark mode the preset's muted colour",
+      class = "hovercraft_contrast"
+    )
+    own_dark <- tip_base(muted = "#334155", link = "#1e3a8a", accent = "#1e3a8a")
+    expect_no_warning(tip_style("modern", theme = do.call(tip_theme, c(pale, list(base = own_dark)))))
   })
 
   it("measures only the colours the theme leaves out, and its own as before", {
@@ -1180,6 +1186,61 @@ describe("the contrast check of a preset's muted, link and accent colours on the
       )
     )))
     expect_match(own, "the muted colour `#222222` on the tip's fill", all = FALSE)
+  })
+
+  it("names in its advice the colours that fail, and following it clears the warning", {
+    # What a theme gives for each colour the advice names: a pale colour, readable on the dark fill.
+    follow <- function(preset, ...) {
+      theme <- function(base = NULL) {
+        tip_theme(
+          light = list(bg = "#101418", text = "#f2f2f2", code_bg = "#222a33"),
+          base = base,
+          mode = "light"
+        )
+      }
+      text <- paste(oneline(said(tip_style(preset, theme = theme()))), collapse = " ")
+      advised <- regmatches(text, gregexpr("(muted|link|accent)(?= = )", text, perl = TRUE))[[1]]
+      expect_gt(length(advised), 0L)
+      expect_no_warning(tip_style(
+        preset,
+        theme = theme(do.call(tip_base, stats::setNames(rep(list("#ffffff"), length(advised)), unique(advised))))
+      ))
+      unique(advised)
+    }
+    expect_setequal(follow("modern"), c("muted", "link", "accent"))
+    # Editorial has no accent colour of its own, so the advice never names one.
+    expect_setequal(follow("editorial"), c("muted", "link"))
+    # Giving only muted and accent leaves link measured, and the advice then names link alone.
+    got <- oneline(said(tip_style(
+      "modern",
+      theme = tip_theme(
+        light = list(bg = "#101418", text = "#f2f2f2"),
+        base = tip_base(muted = "#cbd5e1", accent = "#ffffff"),
+        mode = "light"
+      )
+    )))
+    expect_match(got, "give link in `tip_theme(base = tip_base(link = ))`", fixed = TRUE)
+  })
+
+  it("is made by tip_on() as by tip_style(), and not for the preset \"none\"", {
+    style <- tip_style(
+      "modern",
+      theme = quiet(tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light"))
+    )
+    expect_length(
+      warnings_of(tip_style("modern", theme = tip_theme(light = list(bg = "#101418", text = "#f2f2f2")))),
+      2L
+    )
+    expect_no_warning(tip_on(htmltools::tags$button("Go"), "Hi", style = style))
+    got <- warnings_of(tip_on(
+      htmltools::tags$button("Go"),
+      "Hi",
+      style = tip_style("modern", theme = tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light"))
+    ))
+    expect_length(got, 2L)
+    expect_s3_class(got[[1]], "hovercraft_contrast")
+    theme <- tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light")
+    expect_no_warning(tip_style("none", theme = theme))
   })
 
   it("is measured with no preset as before: the bslib default has no muted colour to measure", {
