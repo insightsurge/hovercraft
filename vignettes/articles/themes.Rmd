@@ -25,6 +25,16 @@ knitr::include_graphics(c("figures/default-light.png", "figures/default-dark.png
 Use a theme when the tips must look different from the page, when the brand is not in a `bs_theme()`, or when the page
 has no bslib.
 
+## New since 0.1.0
+
+- `tip_base()`, `tip_font()` and `tip_rect()` style each block of a tip in `tip_theme()` (including `kicker`, `meta`, `more` and `buttons`), themes add with `+`, and `options(hovercraft.style = )` sets a style for every page.
+- Whole-digit strings such as `"8"` work as pixels for `radius`, `space`, `padding` and `size` across `tip_theme()`, `tip_base()`, `tip_font()` and `tip_rect()`, and `radius = "50%"` now works in `tip_base()` and `tip_rect()` (0.1.0 already took `%` in `tip_theme(light = )`).
+- Badges with a `status` keep their status colours under a preset unless a theme's `badge` block changes them.
+- `tip_more(where = "top")` places More in the tip's top corner beside the pin button in a hint (beside Close in a pinned tip), styled by `buttons` and `more`; `tip_style(icons = )` swaps those button icons.
+- `tip_style(join = )` sets how a tip joins its item (`"arrow"`, `"none"`, `"line"`, `"leader"`, `"curve"`, `"highlight"`).
+- Tips now fade in and out by default (`motion = "none"` turns the fade off), `tip_motion()` sets `enter`, `exit`, `speed`, `across` and `delay`, and presets carry their own motion and join.
+- `tip_on(pulse = TRUE)` (and `tip_spec(pulse = TRUE)`) turns the pulse on, while `tip_style(pulse = )` only picks the look (`"glow"`, `"ring"`, `"halo"`, `"dot"`, `"underline"`), coloured by `tip_theme(pulse = )` and timed by `tip_motion(speed = )`.
+
 ## Your own roles
 
 `tip_theme()` takes named roles, in a list for light and one for dark. A role you leave out keeps what the page gives.
@@ -35,8 +45,8 @@ has no bslib.
 | `text` | its words | a colour |
 | `border` | its border, seen in forced-colours mode and in a tip that stays open | a colour |
 | `code_bg` | behind code | a colour |
-| `pulse` | the glow around an item given `pulse = TRUE` (see "The pulse" below) | a colour; also `tip_theme(pulse = )`, one colour or a pair |
-| `radius` | the corner | pixels (`8` or `"8"`), or a length such as `"0.5rem"` |
+| `pulse` | the glow around an item given `pulse = TRUE` (see "The pulse" below); needs hovercraft 0.2.0 | a colour; also `tip_theme(pulse = )`, one colour or a pair |
+| `radius` | the corner | pixels (`8`, or `"8"` which needs hovercraft 0.2.0), or a length such as `"0.5rem"` or `"50%"` |
 | `shadow` | the shadow | CSS `box-shadow` text, or `"none"` |
 | `font` | the typeface | CSS `font-family` text |
 
@@ -71,6 +81,8 @@ A tip is drawn at the page level, so a `data-bs-theme` on a smaller part of the 
 
 ## Style each part
 
+Needs hovercraft 0.2.0.
+
 The roles set the colours, corner and font of the whole tip. To style one part of it, give `tip_theme()` a helper for
 that part: `tip_base()` for the whole tip and the colours its parts share, `tip_font()` for a block of words and
 `tip_rect()` for a block with a box.
@@ -98,7 +110,7 @@ around what has the keyboard). `tip_font()` takes `family`, `size`, `weight`, `c
 runs to the tip's edges, as a band) and `font`, a `tip_font()` for the words in the box. `color` is the same argument as
 `colour` in all three.
 
-A bare number, or text of whole digits, is pixels. Other text carries its unit: `"14px"`, `"0.85em"` or `"1rem"`. A size is from 12 to 40 pixels, or from
+A bare number, or text of whole digits (such as `"8"`), is pixels. Other text carries its unit: `"14px"`, `"0.85em"` or `"1rem"`, and `radius` also takes `"%"`, so `radius = "50%"` works in `tip_base()` and `tip_rect()` as it does in `tip_theme(light = )` for round badges or corner buttons. A size is from 12 to 40 pixels, or from
 0.5 to 3 `em` or `rem`, and words are drawn at 12 pixels at least. `1em` is the size of the text around the block, which
 for most blocks is the tip's own text size; in `tip_base(size = )` it is the page's. A colour may be a pair with a dark
 one, `c("#0f766e", dark = "#5eead4")`, and one with no dark colour is used in dark mode too, so a fill given as a pair
@@ -162,6 +174,29 @@ The roles are a short form of the same thing: `bg` is `tip_base(fill = )`, `text
 which. Note that `tip_theme(text = )` is the block of body words, not the colour of the words: that is
 `tip_base(colour = )`.
 
+### Corner buttons, More and status badges
+
+A hint has no Close button (Close exists only in a pinned tip, and the pin button only in a hint): the hovercraft tip engine draws the pin button in a hint's top corner, and `tip_more(where = "top")` places More as an icon button beside the pin button in a hint, and beside Close in a pinned tip (it cannot be a link). The `buttons` block (`tip_rect()`) styles those corner buttons, with `more` overriding the More button's look, and `tip_base(focus = )` sets their keyboard focus ring. Needs hovercraft 0.2.0.
+
+The bottom More button or link uses the tip's typeface and 0.85 of its text size (at least 12 pixels; `where = "top"` is sized as a corner icon button), and More leaves with the tip's exit. Under a preset, `accent` colours the More button while `muted` colours the template foot. Every tip title written as text is also wrapped in `.hc-tip-heading` so a theme's `heading` block can style it (needs hovercraft 0.2.0; an HTML `tip_title()` uses `.hc-tip-title` without `.hc-tip-heading`).
+
+A `tip_badge()` with a `status` (`"success"`, `"warning"`, `"danger"` or `"info"`) keeps its Bootstrap or fallback status colours under a preset; a theme's `badge` block still overrides them. Needs hovercraft 0.2.0.
+
+```{r}
+pill_buttons <- tip_theme(
+  badge = tip_rect(radius = "50%", padding = 6),
+  buttons = tip_rect(fill = c("#ffffff", dark = "#1e293b"), border = c("#0f766e", dark = "#5eead4"), radius = "50%")
+)
+tip_on(
+  htmltools::tags$button("Details"),
+  "Short note",
+  more = tip_more("Longer note", where = "top"),
+  pin = TRUE,
+  id = "details_tip",
+  style = pill_buttons
+) |> invisible()
+```
+
 ### Adding themes
 
 `+` adds two themes. The right side wins value by value: a block in both keeps what the left side sets and the right
@@ -179,7 +214,7 @@ the warning, build the colours in one `tip_theme()` call, and add the rest with 
 
 ## Presets and styles
 
-A preset is a named look the engine ships: a corner, a font, colours for light and dark and a shadow. `tip_presets()` lists
+A preset is a named look the engine ships: colours for light and dark, a corner, a font and a shadow, along with block styles and how it joins and moves. `tip_presets()` lists
 them, and a name is all `style` needs:
 
 ```{r}
@@ -188,11 +223,11 @@ use_hovercraft(style = "sober")[[2]]$name
 ```
 
 `style` takes a preset name, `"none"` (clears a preset set further out), a `tip_style()`, or one part of a style, such as a
-`tip_theme()`. `tip_style()` bundles a preset, a theme, a class for the tip box, its buttons' icons, and its motion and size: `tip_style("sober", theme = brand)` is
+`tip_theme()` or a `tip_motion()`. `tip_style()` bundles a preset, a theme, a class for the tip box, `motion`, size, and (new in hovercraft 0.2.0) `join`, `pulse` and `icons` (`pin`, `close` and `more` tags): `tip_style("sober", theme = brand)` is
 sober with the values of `brand` changed. A string that holds `:` or `;` is not a style: `style` takes no CSS, and a list
 goes to `tip_theme()` or `tip_style(theme = list(...))`.
 
-To give every page of an app the same look with no call in its UI, set the style as an option, as
+To give every page of an app the same look with no call in its UI, set the style as an option (needs hovercraft 0.2.0), as
 `options(reactable.theme = )` does for `reactable()` tables. It takes what `style` takes, and is read when `tip_on()`
 builds a tag, so set it before the UI is built, at the top of `app.R` or in `global.R`:
 
@@ -220,13 +255,26 @@ tip_style("sober", class = c("wide", "audit-tip"))
 
 ## Motion and size
 
+Needs hovercraft 0.2.0 for `tip_motion()`, `join`, `"rise"`, `"scale"`, `"pop"` and the default fade.
+
 `motion` is how a tip moves: a word for how it enters (`"fade"`, `"slide"`, `"rise"`, `"scale"`, `"pop"` or `"none"`),
-or a `tip_motion()` that also sets how it leaves, how fast, whether it jumps or glides from one item to the next, and
-the delay before a hint. `join` is how a tip joins its item: an arrow, nothing, a line, a leader, a curve or a
-highlight. `gap` is the space between a tag and its tip, `max_width` the widest a hint grows and `pin_width` the widest a
+or a `tip_motion(enter, exit, speed, across, delay)` that sets how it enters, how it leaves (`"mirror"`, `"fade"` or
+`"none"`), how fast (`"fast"`, `"normal"` or `"slow"`), whether it jumps (`"jump"`) or glides (`"glide"`) from one item to
+the next, and the delay before a hint (0 to 800 ms, which overrides the delay a preset sets). `tip_motion()` works inside
+`tip_style(motion = )` or directly as `style = tip_motion(...)`, and any part left out is inherited.
+
+`join` is how a tip joins its item: `"arrow"`, `"none"`, `"line"`, `"leader"` (an elbow with a dot on the item), `"curve"` or
+`"highlight"` (an outline and a soft tint on the item). A table row's tip opens at the pointer and draws no join, while cell
+and header tips draw one.
+
+The presets ship their own motion and join: `"modern"` enters with `"rise"` and an `"arrow"` join, `"lively"` uses `"pop"`
+and `"curve"`, `"editorial"` fades `"slow"` with `"line"`, `"dense"` fades `"fast"` with `"none"`, and `"sober"` fades at
+`"normal"` speed with `"arrow"`. With nothing set, a tip now fades in and out instead of appearing at once, `motion = "none"`
+turns the fade off, and a reader's reduced-motion setting always wins, leaving only an 80 ms fade.
+
+`gap` is the space between a tag and its tip, `max_width` the widest a hint grows and `pin_width` the widest a
 pinned tip grows, in pixels. They are set on the page or on one tag, and the nearest value wins, value by value: a tag
-that sets only `gap` keeps the page's `motion`. A reader's reduced-motion setting always wins.
-With nothing set a tip fades in and out, unless its preset enters another way, and `motion = "none"` turns the fade off.
+that sets only `gap` keeps the page's `motion`.
 
 ```{r}
 tip_style("sober", motion = "slide", max_width = 280)
@@ -235,6 +283,8 @@ tip_style("modern", join = "leader", motion = tip_motion(enter = "rise", across 
 ```
 
 ## The pulse
+
+Needs hovercraft 0.2.0.
 
 A tip is out of sight until the pointer rests on its item. `tip_on(pulse = TRUE)` draws a soft glow around an item whose tip is
 worth seeing, and `tip_spec(pulse = TRUE)` does the same for the rows, cells or headers of a table. The glow takes the
