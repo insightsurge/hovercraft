@@ -83,7 +83,7 @@ describe("Escape in a field of a pinned tip", {
 
 # Tab in a pinned tip (#237) visits every form field, not only its buttons and links: from Close it goes through the
 # fields of a Shiny form in page order, and Shift+Tab comes back the same way. Both in a long form opened on a pin and in
-# a short form that held the output in its hint before the pin. The row card is not covered.
+# a short form that held the output in its hint before the pin. A table row's card is covered below.
 describe("Tab through the form fields of a pinned tip", {
   app <- start_app(function() {
     form <- function(p, select = TRUE, more = FALSE) {
@@ -212,5 +212,83 @@ describe("Tab through the form fields of a pinned tip", {
 
   it("leaves nothing on the console", {
     expect_identical(page$problems(), character())
+  })
+})
+
+# The card a table row's pin is drawn as (`to = "in_place"`) holds a long form, and Tab and Shift+Tab reach every field of it,
+# as they do in a floating tip (#237).
+describe("Tab through the form fields of a row's card", {
+  skip_if_not_installed("DT")
+  app <- start_app(function() {
+    scores <- data.frame(team = c("Owls", "Foxes"), wins = c(7, 5))
+    ui <- shiny::fluidPage(use_hovercraft(), DT::DTOutput("dt"), shiny::uiOutput("form"))
+    server <- function(input, output, session) {
+      output$dt <- DT::renderDT(
+        tip_table(
+          DT::datatable(scores, rownames = FALSE, options = list(dom = "t")),
+          rows = tip_spec(
+            "{{ team }}",
+            pin = TRUE,
+            to = "in_place",
+            more = tip_more(tip_template(tip_output("form")), on = "button")
+          ),
+          id = "dt"
+        ),
+        server = FALSE
+      )
+      output$form <- shiny::renderUI(htmltools::tagList(
+        shiny::textInput("g_a", "A"),
+        shiny::selectInput("g_b", "B", c("x", "y")),
+        shiny::checkboxInput("g_c", "C"),
+        shiny::actionButton("g_go", "Go")
+      ))
+    }
+    shiny::shinyApp(ui, server)
+  })
+  page <- local_page(app$url, environment())
+  css <- tip_names()$css
+  card <- "[data-hovercraft-panel] .hc-tip"
+  focused <- paste0(
+    "(() => { const e = document.activeElement; const c = e.closest('.shiny-input-container');",
+    " return e.id || (c && (c.id || c.querySelector('[id]')?.id)) || [...e.classList].join(' '); })()"
+  )
+  tab <- function(n, shift = FALSE) {
+    vapply(
+      seq_len(n),
+      function(i) {
+        page$evaluate("window.hcFrom = document.activeElement; 0")
+        page$press("Tab", shift = shift, until = "document.activeElement !== window.hcFrom")
+        page$evaluate(focused)
+      },
+      character(1)
+    )
+  }
+
+  it("starts", {
+    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
+    expect_true(page$wait_connected())
+  })
+
+  it("visits every field of a long form opened in the card, and Shift+Tab comes back", {
+    row <- "#dt tbody tr:nth-child(2)"
+    expect_true(page$wait_until(sprintf("document.querySelector('%s')?.hasAttribute('tabindex') === true", row)))
+    page$pin_key(row)
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", card)))
+    button <- "[data-hovercraft-panel] .hovercraft-more-strip-in button"
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", button)))
+    page$evaluate(sprintf("document.querySelector('%s').click(); 0", button))
+    fields <- c("g_a", "g_b-selectized", "g_c", "g_go")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s #g_go') !== null", card)))
+    page$evaluate(sprintf("document.querySelector('%s .%s-close').focus(); 0", card, css))
+    expect_true(page$wait_until(sprintf("document.activeElement?.classList.contains('%s-close')", css)))
+    forth <- tab(length(fields))
+    expect_identical(forth, fields, label = paste("Tab reached", toString(forth)))
+    page$evaluate(sprintf("document.getElementById('%s').focus(); 0", fields[[length(fields)]]))
+    back <- tab(length(fields), shift = TRUE)
+    expect_identical(
+      back,
+      c(rev(fields)[-1], paste("hc-tip-button", paste0(css, "-close"))),
+      label = paste("Shift+Tab reached", toString(back))
+    )
   })
 })

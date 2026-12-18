@@ -202,3 +202,55 @@ describe("a theme's block values on the drawn tip, given to a table row", {
     check_modes(page, function() page$hover("table.dataTable tbody tr:nth-child(1) td:nth-child(1)"))
   })
 })
+
+# The tip's shadow (the `shadow` role, `--hovercraft-tip-shadow`, #300) reaches the box the page draws, in light and dark.
+shadow_theme <- function() {
+  tip_theme(
+    light = list(shadow = "0 0 0 3px rgba(255, 0, 0, 0.5)"),
+    dark = list(shadow = "0 0 0 4px rgba(0, 255, 0, 0.5)")
+  )
+}
+shadow_drawn <- function(page) {
+  page$evaluate(sprintf(
+    "getComputedStyle(document.querySelector('.%s:not(.%s-pin):not([hidden])')).boxShadow",
+    tip_names()$css,
+    tip_names()$css
+  ))
+}
+check_shadow <- function(page, open) {
+  want <- c(light = "rgba(255, 0, 0, 0.5) 0px 0px 0px 3px", dark = "rgba(0, 255, 0, 0.5) 0px 0px 0px 4px")
+  for (mode in c("light", "dark")) {
+    page$evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s'); 0", mode))
+    page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+    expect_true(bench_close_tips(page))
+    open()
+    expect_identical(shadow_drawn(page), want[[mode]], label = paste("the shadow,", mode))
+  }
+}
+
+describe("a theme's shadow on the drawn tip", {
+  it("reaches the box, given to the page, in light and dark", {
+    page <- local_page(page_file(use_hovercraft(style = shadow_theme()), item()), environment())
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    check_shadow(page, function() page$hover("#go"))
+  })
+
+  it("reaches the box, given to one tag, in light and dark", {
+    page <- local_page(page_file(use_hovercraft(), item(style = shadow_theme())), environment())
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    check_shadow(page, function() page$hover("#go"))
+  })
+
+  it("reaches the box, given to a table row, in light and dark", {
+    skip_if_not_installed("DT")
+    data <- data.frame(t = "Title", k = "Kicker", m = "Meta", v = "Value", c = "x <- 1")
+    table <- tip_table(
+      DT::datatable(data, rownames = FALSE, options = list(dom = "t")),
+      rows = tip_spec(blocks_template(), style = shadow_theme()),
+      id = "shadows"
+    )
+    page <- local_page(page_file(use_hovercraft(), table), environment())
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    check_shadow(page, function() page$hover("table.dataTable tbody tr:nth-child(1) td:nth-child(1)"))
+  })
+})
