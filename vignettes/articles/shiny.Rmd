@@ -15,7 +15,7 @@ yourself (`interactive()`), and does nothing when the page is built.
 ## Let the reader keep a tip open
 
 Give the tag `pin = TRUE` and an `id`. The tip gets a small pin button, and the `P` key pins it too. A pinned tip stays
-until the reader closes it, so they can read it while they work.
+until the reader closes it, so they can read it while they work. The pin button sits in the tip's top corner beside its other buttons (named "Pin" in 0.2.0, where 0.1.0 used "Pin this tip"), so a pinned tip keeps its words where the hint had them (needs hovercraft 0.2.0).
 
 `events = "pin"` sends what happened to the server, as `input$<id>_pin`. The `id` names the tip, not the button: here it
 is the button's own id, which `tip_on()` also takes when you leave `id` out, and a different one such as `"run_tip"`
@@ -115,6 +115,8 @@ the tip as a hint, which the server does not hear about, since `events = "pin"` 
 away. Two rules: a `template` given without `text` also drops the old plain text, because plain text beats a template,
 and a `record` needs a `template` (or `text` with placeholders) in the same call.
 
+Both `tip_on()` and `tip_update(text = )` also draw HTML you mark yourself (`htmltools::tags$b("Saved")`, a tag list, or `htmltools::HTML()` text), sending any tag dependencies to the page before the tip changes. Plain strings stay markdown, and values from data belong in `record` placeholders rather than `HTML()`. Needs hovercraft 0.2.0 (experimental).
+
 `tip_hide()` closes a tip that shows on hover or focus, or one opened with `tip_show()`. It never closes a pin, and no
 server call pins a tip. A tip opened with `tip_show()` also closes when the reader clicks away, opens another tip or
 presses Escape.
@@ -191,7 +193,9 @@ if (interactive()) shinyApp(ui, server)
 
 A click in a tip that is not pinned closes it, so give a tip that holds an output `pin = TRUE`: it then pins by itself
 once the pointer rests in it, and a click on the plot or on a control in it keeps it open. A tip whose output is only to
-look at takes `pin = FALSE`; with neither, hovercraft warns once.
+look at takes `pin = FALSE`; with neither, hovercraft warns once. When a tip whose short form holds a `tip_output()` is pinned (by the `P` key, the pin button, or the pointer resting in it), it stays where its hint was instead of jumping to the left edge of the window (needs hovercraft 0.2.0).
+
+In a pinned tip, `Tab` and `Shift+Tab` move through every form field in page order (text fields, selects, checkboxes, radio groups as one stop, sliders, date fields, buttons, links, a frame holding another page, the controls of a video or audio element, and fields inside a shadow root). A `selectize` list with `dropdownParent = "body"` and a `shinyWidgets::airDatepickerInput()` calendar open above the pinned tip, and clicking in them leaves the tip pinned. Needs hovercraft 0.2.0.
 
 When the tip closes, the output is parked out of sight, still bound, so the next open shows it at once and computes
 again only if its inputs changed. `tip_output(keep_alive = FALSE)` removes it on close instead and builds it again on
@@ -300,6 +304,8 @@ server <- function(input, output, session) {
 if (interactive()) shinyApp(ui, server)
 ```
 
+In a `DT` row card shown in place (`to = "in_place"`), clicks and double-clicks reach the page's jQuery handlers, so a button using a handler delegated on `document` works while `DT` leaves row selection and cell clicks alone (`document.addEventListener()` listeners see these events only in the capture phase; needs hovercraft 0.2.0). A `tip_output()` in a row's tip waits for a tip to open when the table is in the page's UI; when the table is drawn by `renderDT()` or `renderReactable()`, Shiny binds after load so each such output runs once on page load before any tip opens.
+
 [Tips on tables](tables.html) has the rest: cells and headers, the keyboard, and how many rows stay pinned.
 
 When not to: a card under each row is for a few rows at a time. To compare many rows, add columns to the table instead.
@@ -355,5 +361,5 @@ if (interactive()) shinyApp(ui, server)
 
 `tip_on(pin = TRUE)` with an `id`, `tip_show()`, `tip_hide()`, `tip_update()`, `tip_output()` and
 `use_hovercraft(max_pins = )` are stable: arguments may be added later, the current ones do not change. `events`,
-`when_disabled`, `tip_more()`, `tip_table()` and `tip_spec()` are experimental in 0.1.0 and may change in a later
+`when_disabled`, `tip_more()`, `tip_table()` and `tip_spec()` are experimental and may change in a later
 release. Each help page says which part is which.
