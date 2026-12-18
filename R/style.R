@@ -117,7 +117,7 @@ tip_style_number <- function(x, arg, call, field = arg) {
     tip_style_abort(
       c(
         "{.arg {arg}} is {.val {x}}, which is not a whole number from {field$min} to {field$max}.",
-        i = tip_escape(field$about)
+        i = tip_escape(sub(" Also a page and tag setting:.*$", "", field$about))
       ),
       class = "hovercraft_error_style_range",
       call = call
