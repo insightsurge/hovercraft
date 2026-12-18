@@ -15,7 +15,7 @@ tip_style(
   gap = NULL,
   max_width = NULL,
   pin_width = NULL,
-  icons = NULL
+  toolbar = NULL
 )
 }
 \arguments{
@@ -55,8 +55,8 @@ inherit. It is also kept inside the window.}
 \item{pin_width}{The widest a pinned tip grows, in pixels: a whole number from 240 to 720, or \code{NULL} (the default) to
 inherit.}
 
-\item{icons}{The icons of the tip's buttons, a named list of icon tags keyed \code{pin}, \code{close} and \code{more}, or \code{NULL}
-(the default) to inherit. See the section on icons.}
+\item{toolbar}{The look of the buttons area, a \code{\link[=tip_toolbar]{tip_toolbar()}} (its offset, chip, rounded corners and icons), or
+\code{NULL} (the default) to inherit. See the section on the buttons area.}
 }
 \value{
 A \code{hovercraft_style} object, to give as \verb{style =} to \code{\link[=tip_on]{tip_on()}} or \code{\link[=use_hovercraft]{use_hovercraft()}}. Its fields are
@@ -65,9 +65,10 @@ internal; pass the object on.
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner, font and each part
-of a tip), the icons of its buttons, a class on the tip box, and how it enters and how big it is. Give the result as
-\verb{style =} to \code{\link[=tip_on]{tip_on()}} for one tag, to \code{\link[=tip_table]{tip_table()}} or \code{\link[=tip_spec]{tip_spec()}}, or to \code{\link[=use_hovercraft]{use_hovercraft()}} for the whole page.
-A preset is a look to edit: give it with the theme and icons you want changed, as in
+of a tip), the look of its buttons area, a class on the tip box, and how it enters and how big it is. Give the
+result as \verb{style =} to \code{\link[=tip_on]{tip_on()}} for one tag, to \code{\link[=tip_table]{tip_table()}} or \code{\link[=tip_spec]{tip_spec()}}, or to \code{\link[=use_hovercraft]{use_hovercraft()}} for the
+whole page.
+A preset is a look to edit: give it with the theme and toolbar you want changed, as in
 \code{tip_style("modern", theme = tip_theme(heading = tip_rect(fill = "#b91c1c")))}, and it keeps the rest.
 A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
 every page of an app can also be set once, with \code{options(hovercraft.style = )}; see \code{\link[=use_hovercraft]{use_hovercraft()}}.
@@ -117,16 +118,13 @@ hovercraft tip engine does this, and nothing here switches it off.
 A preset has a delay of its own, which \code{tip_motion(delay = )} changes.
 }
 
-\section{Icons}{
+\section{The buttons area}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-\code{icons} changes the icons of a tip's own buttons: a named list of icon tags, such as \code{bsicons::bs_icon()} or
-\code{fontawesome::fa()}, as \code{tip_marker(icon = )} takes. The names are \code{pin} (the pin button), \code{close} (Close, an x with
-no icon given) and \code{more} (More with \code{tip_more(where = "top")}, and the "More when pinned" cue of a long form that
-opens with the pin). A button's name for a screen reader stays its word
-in \code{labels} (see \code{\link[=use_hovercraft]{use_hovercraft()}}) or in \code{tip_more(label = )}, and the icon is hidden from it. An icon is drawn as
-given: never build one from a reader's input. The nearer icon wins one name at a time: a tag
-that gives only \code{pin} keeps the page's \code{close} and \code{more}.
+\code{toolbar} is a \code{\link[=tip_toolbar]{tip_toolbar()}}: how far the buttons area (the pin button, Close and More) sits in from the tip's
+edges, whether a chip sits behind it, whether its buttons are round, and their icons. The values a preset sets for
+these are changed one at a time, as \code{gap} is. A \code{\link[=tip_toolbar]{tip_toolbar()}} given alone as \verb{style =} means the same as
+\code{tip_style(toolbar = )}.
 }
 
 \section{The pulse}{
@@ -165,7 +163,7 @@ tip_style("sober", theme = tip_theme(light = list(bg = "#1b3a6b", text = "#fffff
 tip_style(class = "wide")
 tip_style(class = "") # clears a class set above
 tip_style("sober", motion = "slide", max_width = 280)
-tip_style("modern", icons = list(pin = htmltools::tags$span("*")))
+tip_style("modern", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = TRUE))
 use_hovercraft(style = tip_style(motion = "fade", gap = 10))
 tip_on(
   htmltools::tags$button("Run"),
@@ -189,6 +187,7 @@ Other tooltips:
 \code{\link[=tip_table]{tip_table()}},
 \code{\link[=tip_template]{tip_template()}},
 \code{\link[=tip_theme]{tip_theme()}},
+\code{\link[=tip_toolbar]{tip_toolbar()}},
 \code{\link[=use_hovercraft]{use_hovercraft()}}
 }
 \concept{tooltips}

@@ -638,3 +638,194 @@ describe("a status badge under each preset", {
     }
   })
 })
+
+# The buttons area (#347): tip_toolbar() edits what a preset sets, one part at a time. The pin button of a hint sits in
+# the area, so a tag that can be pinned shows it: its distance from the tip's top edge, whether a chip (a fill and a
+# shadow) sits behind it, and the corners of its buttons are what is read.
+toolbar_tag <- function(id, style = NULL) {
+  htmltools::tags$div(
+    style = "height: 160px; padding-top: 60px",
+    tip_on(htmltools::tags$button(id = id, id), "A short tip", placement = "bottom", pin = TRUE, id = id, style = style)
+  )
+}
+
+# What the buttons area of the hint a tag opens looks like.
+toolbar_look <- function(page, id) {
+  # As open_tip() does: the pointer to the corner, the tag into view, and no tip left open from the last one.
+  page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+  page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({block: 'center', behavior: 'instant'}); 0", id))
+  page$settle(0.3)
+  expect_true(bench_close_tips(page))
+  page$hover(paste0("#", id))
+  expect_true(page$wait_pin_button())
+  jsonlite::fromJSON(page$evaluate(sprintf(
+    paste0(
+      "(() => { const box = document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])');",
+      " const area = getComputedStyle(box.querySelector('.%1$s-buttons'));",
+      " const corner = getComputedStyle(box.querySelector('.%1$s-handle')).borderTopLeftRadius;",
+      " return JSON.stringify({ offset: area.insetBlockStart, fill: area.backgroundColor, shadow: area.boxShadow,",
+      " box: getComputedStyle(box).backgroundColor, round: corner === '50%%' }); })()"
+    ),
+    tip_names()$css
+  )))
+}
+chipped <- function(look) look$fill != "rgba(0, 0, 0, 0)" && look$shadow != "none"
+
+describe("tip_toolbar() edits a preset on one tag", {
+  dir <- withr::local_tempdir()
+  page <- local_page(
+    style_page(
+      dir,
+      NULL,
+      toolbar_tag("modern", "modern"),
+      toolbar_tag("modern-offset", tip_style("modern", toolbar = tip_toolbar(offset = 5))),
+      toolbar_tag("modern-chip", tip_style("modern", toolbar = tip_toolbar(chip = FALSE))),
+      toolbar_tag("modern-square", tip_style("modern", toolbar = tip_toolbar(rounded = FALSE))),
+      toolbar_tag("sober", "sober"),
+      toolbar_tag("sober-offset", tip_style("sober", toolbar = tip_toolbar(offset = -8))),
+      toolbar_tag("sober-chip", tip_style("sober", toolbar = tip_toolbar(chip = TRUE))),
+      toolbar_tag("sober-round", tip_style("sober", toolbar = tip_toolbar(rounded = TRUE))),
+      toolbar_tag("alone", tip_toolbar(chip = TRUE, rounded = TRUE, offset = -4))
+    ),
+    environment()
+  )
+
+  it("shows what modern draws: over the edge, on a chip, round", {
+    expect_true(wait_for_engine(page))
+    got <- toolbar_look(page, "modern")
+    expect_identical(got$offset, "-12px")
+    expect_true(chipped(got))
+    expect_true(got$round)
+  })
+
+  it("changes the offset and keeps the chip and the round corners", {
+    got <- toolbar_look(page, "modern-offset")
+    expect_identical(got$offset, "5px")
+    expect_true(chipped(got))
+    expect_true(got$round)
+  })
+
+  it("turns the chip off and keeps the offset and the round corners", {
+    got <- toolbar_look(page, "modern-chip")
+    expect_false(chipped(got))
+    expect_identical(got$offset, "-12px")
+    expect_true(got$round)
+  })
+
+  it("makes the buttons square and keeps the offset and the chip", {
+    got <- toolbar_look(page, "modern-square")
+    expect_false(got$round)
+    expect_identical(got$offset, "-12px")
+    expect_true(chipped(got))
+  })
+
+  it("edits sober, which sets no offset, no chip and square buttons, the same way", {
+    plain <- toolbar_look(page, "sober")
+    expect_false(chipped(plain))
+    expect_false(plain$round)
+    offset <- toolbar_look(page, "sober-offset")
+    expect_identical(offset$offset, "-8px")
+    expect_false(chipped(offset))
+    expect_false(offset$round)
+    chip <- toolbar_look(page, "sober-chip")
+    expect_true(chipped(chip))
+    expect_identical(chip$fill, chip$box)
+    expect_identical(chip$offset, plain$offset)
+    expect_false(chip$round)
+    round <- toolbar_look(page, "sober-round")
+    expect_true(round$round)
+    expect_false(chipped(round))
+    expect_identical(round$offset, plain$offset)
+  })
+
+  it("works alone as a style, with no preset", {
+    got <- toolbar_look(page, "alone")
+    expect_identical(got$offset, "-4px")
+    expect_true(chipped(got))
+    expect_true(got$round)
+  })
+
+  it("has no console error", {
+    expect_identical(page$problems(), character())
+  })
+})
+
+describe("tip_toolbar() on the page, a tag over it, and a preset nearer than it", {
+  dir <- withr::local_tempdir()
+  page <- local_page(
+    style_page(
+      dir,
+      tip_style("sober", toolbar = tip_toolbar(offset = 6, chip = TRUE, rounded = TRUE)),
+      toolbar_tag("base"),
+      toolbar_tag("own-offset", tip_style(toolbar = tip_toolbar(offset = 0))),
+      toolbar_tag("own-chip", tip_toolbar(chip = FALSE)),
+      toolbar_tag("modern", "modern"),
+      toolbar_tag("sober", "sober")
+    ),
+    environment()
+  )
+
+  it("gives a tag with no style of its own the page's toolbar, beside the page's preset", {
+    expect_true(wait_for_engine(page))
+    got <- toolbar_look(page, "base")
+    expect_identical(got$offset, "6px")
+    expect_true(chipped(got))
+    expect_true(got$round)
+  })
+
+  it("lets a tag change one part and keeps the page's others", {
+    offset <- toolbar_look(page, "own-offset")
+    expect_identical(offset$offset, "0px")
+    expect_true(chipped(offset))
+    expect_true(offset$round)
+    chip <- toolbar_look(page, "own-chip")
+    expect_false(chipped(chip))
+    expect_identical(chip$offset, "6px")
+    expect_true(chip$round)
+  })
+
+  it("lets a preset on the tag beat the page's toolbar, the nearer winning as a whole", {
+    modern <- toolbar_look(page, "modern")
+    expect_identical(modern$offset, "-12px")
+    sober <- toolbar_look(page, "sober")
+    expect_false(chipped(sober))
+    expect_false(sober$round)
+    expect_false(identical(sober$offset, "6px"))
+  })
+
+  it("draws the chip in the tip's own fill in dark mode too", {
+    page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark'); 0")
+    expect_true(page$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'dark'"))
+    got <- toolbar_look(page, "base")
+    expect_true(chipped(got))
+    expect_identical(got$fill, got$box)
+    expect_identical(got$offset, "6px")
+  })
+
+  it("has no console error", {
+    expect_identical(page$problems(), character())
+  })
+})
+
+describe("tip_toolbar() on a page with no preset", {
+  dir <- withr::local_tempdir()
+  page <- local_page(
+    style_page(
+      dir,
+      tip_toolbar(chip = TRUE, offset = -6),
+      toolbar_tag("base"),
+      toolbar_tag("own", tip_toolbar(chip = FALSE))
+    ),
+    environment()
+  )
+
+  it("reaches a tip from the page and from the tag", {
+    expect_true(wait_for_engine(page))
+    base <- toolbar_look(page, "base")
+    expect_true(chipped(base))
+    expect_identical(base$offset, "-6px")
+    own <- toolbar_look(page, "own")
+    expect_false(chipped(own))
+    expect_identical(own$offset, "-6px")
+  })
+})

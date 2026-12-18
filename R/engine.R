@@ -115,8 +115,10 @@ tip_reset <- function() {
 #'   How the tips look on the whole page, or `NULL` (the default) to take the page's own bslib variables,
 #'   so a page with a `bslib::bs_theme()` follows it, light and dark, with nothing more. One of:
 #'   * a preset name from [tip_presets()], such as `"sober"`;
-#'   * a [tip_style()], which bundles a preset, a theme, a class for the tip box, and its motion and size;
-#'   * one part of a style, read as `tip_style(<part>)`: a [tip_theme()], or a [bslib::bs_theme()], read through its
+#'   * a [tip_style()], which bundles a preset, a theme, a class for the tip box, its buttons area, and its motion and
+#'     size;
+#'   * one part of a style, read as `tip_style(<part>)`: a [tip_theme()], a [tip_motion()], a [tip_toolbar()], or a
+#'     [bslib::bs_theme()], read through its
 #'     variables (bslib 0.6.0 or later). The tip is a shade of the page: its fill is the theme's tertiary background
 #'     and its words the theme's text colour, with the border colour, corner and font.
 #'
@@ -198,7 +200,7 @@ tip_reset <- function() {
 #' use_hovercraft(
 #'   labels = c(copy = "Copy code", close = "Dismiss", more_pinned = "Open to read more")
 #' )
-#' use_hovercraft(style = tip_style(icons = list(pin = htmltools::tags$span("*"))))
+#' use_hovercraft(style = tip_toolbar(icons = list(pin = htmltools::tags$span("*"))))
 #' @export
 use_hovercraft <- function(style = NULL, max_pins = 1, keys = TRUE, labels = NULL) {
   # What was written: a value left out sends nothing, one that is written (even the default) is seen by the page.

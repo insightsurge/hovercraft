@@ -275,7 +275,7 @@ tip_table_contrast <- function(contents, table, call) {
   if (is.null(table)) {
     return(invisible())
   }
-  look <- c("theme", "preset")
+  look <- c("theme", "preset", "buttons")
   found <- new.env(parent = emptyenv())
   for (content in Filter(Negate(is.null), contents)) {
     style <- content$style
@@ -283,7 +283,7 @@ tip_table_contrast <- function(contents, table, call) {
       next
     }
     withCallingHandlers(
-      tip_theme_contrast(style$theme, call, tip_preset_assumed(style$preset) %||% tip_assumed),
+      tip_theme_contrast(style$theme, call, tip_preset_assumed(style$preset, style$buttons$chip) %||% tip_assumed),
       hovercraft_contrast = function(w) {
         found$first <- found$first %||% w
         invokeRestart("muffleWarning")

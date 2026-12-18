@@ -113,7 +113,7 @@ book_contents <- list(
     book_section(
       "words",
       "The tip's built-in words (Copy, Close, More)",
-      covers = list(use_hovercraft = "labels", tip_on = "labels", tip_style = "icons")
+      covers = list(use_hovercraft = "labels", tip_on = "labels", tip_toolbar = "icons")
     )
   ),
   book_part(
@@ -142,6 +142,15 @@ book_contents <- list(
       "size",
       "Size and spacing",
       covers = list(tip_style = c("gap", "max_width", "pin_width", "class"), tip_on = c("style", "more"))
+    ),
+    book_section(
+      "toolbar",
+      "The buttons area: offset, chip and corners",
+      covers = list(
+        tip_style = c("preset", "toolbar"),
+        tip_toolbar = c("offset", "chip", "rounded"),
+        tip_on = c("style", "pin", "id", "events")
+      )
     ),
     book_section(
       "colours",
