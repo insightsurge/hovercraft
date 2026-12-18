@@ -47,3 +47,13 @@ needs: 0.2.0
 book: in_place
 alt: A table of four requests; under the row R-103 a card says R-103: Hares, 3800 and holds the choices Approve and Reject and a Save button, and the app says R-103: approved.
 live: no
+
+id: presets
+title: Pick a preset for the whole page
+category: Looks
+tags: use_hovercraft, style, preset, tip_presets, modern, sober, dense, lively, editorial
+summary: One line gives every tip on the page a finished look, from five presets.
+needs: 0.1.0
+book: looks
+alt: Two buttons, Run and Export; the tip of Run, in the modern preset, says Runs the check on every dataset.
+live: yes

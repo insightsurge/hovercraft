@@ -1,0 +1,38 @@
+---
+title: "Pick a preset for the whole page"
+description: >
+  One line gives every tip on the page a finished look, from five presets.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "presets"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Every tip on the page should share one look that fits the app, without styling each tip.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`use_hovercraft(style = "modern")` sets the look of every tip on the page. `tip_presets()` lists the five presets
+with a sentence on what each is for: `"dense"`, `"editorial"`, `"lively"`, `"modern"` and `"sober"`.
+
+A tag's own `style =` beats the page's, so one tip can differ: `tip_on(tag, "...", style = "sober")`.
+
+## See also
+
+`r recipe_book(id)`
