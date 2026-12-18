@@ -1,0 +1,39 @@
+---
+title: "Open a tip from the server"
+description: >
+  When something happens on the server, change what a tip says and open it, so the reader sees what is new.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "from-server"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+After an upload finishes on the server, the reader should learn that Export now saves the new rows, without a pop-up
+window in their way.
+
+![After the upload, the app says Upload done: 120 new rows, and the tip of the Export button has opened by itself saying Your file is in. Export saves the new rows too.](figures/from-server.png){.recipe-light}\
+![After the upload, the app says Upload done: 120 new rows, and the tip of the Export button has opened by itself saying Your file is in. Export saves the new rows too.](figures/from-server-dark.png){.recipe-dark}\
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+Give the tag an `id` (here `"export_tip"`), then call `tip_update()` and `tip_show()` with that id from an
+observer. `tip_update()` changes the words, `tip_show()` opens the tip, and `tip_hide()` closes it. The tag needs no
+reader action first: the server finds it by its id.
+
+These calls go to the browser of the session they run in, so each reader sees only the tip about their own upload.
+
+## See also
+
+`r recipe_book(id)`

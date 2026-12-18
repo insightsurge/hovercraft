@@ -457,3 +457,144 @@ body::before {
 main:has(.notfound-hex) .page-header :is(img.logo, .dont-index) {
   display: none;
 }
+
+/* Recipes gallery (vignettes/articles/recipes/index.Rmd): a search box, category chips and a grid of cards. Colours
+   come from Bootstrap's own variables, so the light switch needs nothing more. */
+/* The gallery page has no table of contents, so its main column takes the whole row. */
+.row > main:has(.recipe-gallery) {
+  width: 100%;
+  max-width: none;
+}
+.recipe-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  margin: 1.5rem 0 0.5rem;
+}
+.recipe-tools #recipe-search {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+.recipe-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.recipe-chip {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 999px;
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  padding: 0.2rem 0.85rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.recipe-chip:hover {
+  border-color: var(--bs-link-color);
+}
+.recipe-chip[aria-pressed="true"] {
+  background: var(--bs-link-color);
+  border-color: var(--bs-link-color);
+  color: var(--bs-body-bg);
+}
+.recipe-count {
+  color: var(--bs-secondary-color);
+  font-size: 0.9rem;
+  margin: 0 0 0.75rem;
+}
+.recipe-grid {
+  max-width: none;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1.25rem;
+}
+.recipe-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background: var(--bs-body-bg);
+  transition: box-shadow 0.15s ease;
+}
+/* A soft glow in the link colour when the pointer rests on a card */
+.recipe-card:hover {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--bs-link-color) 45%, transparent),
+    0 0.35rem 1.4rem color-mix(in srgb, var(--bs-link-color) 35%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .recipe-card {
+    transition: none;
+  }
+}
+.recipe-card img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  /* A margin round the app's picture, in the app's own page colour, so it does not touch the card's edge */
+  padding: 0.9rem 1rem 0.4rem;
+  object-fit: cover;
+  object-position: left top;
+  background: #fff;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+.recipe-card img.recipe-dark {
+  background: #1d1f21;
+}
+.recipe-card-body {
+  padding: 0.75rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.recipe-card-body h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.4rem;
+}
+.recipe-card-body .stretched-link {
+  text-decoration: none;
+}
+.recipe-card-body p {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+.recipe-card-body .recipe-category {
+  color: var(--bs-secondary-color);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.recipe-needs {
+  color: var(--bs-secondary-color);
+  font-size: 0.85rem;
+}
+.recipe-card-body .recipe-needs {
+  margin-top: auto;
+  margin-bottom: 0;
+  font-size: 0.85rem;
+}
+.recipe-none {
+  margin-top: 1rem;
+}
+.recipe-card:has(.stretched-link:focus-visible) {
+  outline: 3px solid var(--bs-link-color);
+  outline-offset: 2px;
+}
+.recipe-card .stretched-link:focus-visible {
+  outline: none;
+}
+/* One picture per mode of the site: the light one, or the dark one when the light switch says dark */
+[data-bs-theme="dark"] .recipe-light,
+:root:not([data-bs-theme="dark"]) .recipe-dark {
+  display: none;
+}
+.recipe-card[hidden],
+.recipe-none[hidden] {
+  display: none;
+}
