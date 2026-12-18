@@ -394,3 +394,107 @@ describe("the number of buttons in a tip's button area", {
     })
   }
 })
+
+# A pinned tip taller than the window scrolls in its frame and clips nothing (#299): the four buttons stay in view and apart
+# from each other, Close can be reached, and the last line of a long body can be scrolled to. Both with the default look
+# and with a preset that puts the buttons half outside the tip's edge.
+describe("a tall pinned tip with four buttons", {
+  body <- paste(sprintf("Line %d of a long body.", 1:70), collapse = "\n\n")
+  for (look in list(
+    list(name = "the default look", style = NULL),
+    list(name = "modern, with the buttons over the edge", style = "modern")
+  )) {
+    local({
+      look <- look
+      path <- page_file(
+        use_hovercraft(),
+        place(
+          tip_on(
+            htmltools::tags$button(id = "item", "Item"),
+            template = tip_template(tip_title("A tall tip"), tip_text(body)),
+            record = list(x = 1),
+            pin = TRUE,
+            style = look$style
+          ),
+          "top: 80px; left: 300px;"
+        )
+      )
+      page <- local_page(path, environment())
+      css <- tip_names()$css
+      pin <- sprintf(".%s-pin:not([hidden])", css)
+      state <- function() {
+        jsonlite::fromJSON(page$evaluate(sprintf(
+          paste0(
+            "(() => { const tip = document.querySelector('%1$s'); const frame = tip.querySelector('.%2$s-scroll');",
+            " const buttons = [...tip.querySelectorAll('.%2$s-button')];",
+            " const rects = buttons.map((b) => b.getBoundingClientRect());",
+            " const apart = (a, b) => a.right <= b.left + 0.5 || b.right <= a.left + 0.5 || a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5;",
+            " const overlap = rects.some((a, i) => rects.some((b, j) => j > i && !apart(a, b)));",
+            " const seen = buttons.every((b) => { const r = b.getBoundingClientRect();",
+            " const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return at === b || b.contains(at); });",
+            " const inView = rects.every((r) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight);",
+            " const last = [...tip.querySelectorAll('.%2$s-text p')].at(-1).getBoundingClientRect();",
+            " const f = frame.getBoundingClientRect();",
+            " return JSON.stringify({ count: buttons.length, overlap, seen, inView, box: tip.getBoundingClientRect().height,",
+            " scrolls: frame.scrollHeight > frame.clientHeight + 1, window: innerHeight, top: frame.scrollTop,",
+            " lastShown: last.bottom <= f.bottom + 1 && last.top >= f.top - 1, rects }); })()"
+          ),
+          pin,
+          css
+        )))
+      }
+      it(paste("keeps every button in view and clear of the others, with the body scrolling, in", look$name), {
+        expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+        page$evaluate(sprintf(
+          paste0(
+            "window.%s.slotButtons('standin', () => [0, 1, 2].map((i) => { const b = document.createElement('button');",
+            " b.type = 'button'; b.textContent = 'x'; b.setAttribute('aria-label', 'Extra ' + i); return b; })); 0"
+          ),
+          tip_names()$global
+        ))
+        page$hover("#item")
+        expect_true(page$wait_pin_button())
+        page$press("p", wait = 0)
+        expect_true(page$wait_pinned())
+        page$settle()
+        got <- state()
+        expect_identical(got$count, 4L)
+        expect_false(got$overlap)
+        expect_true(got$seen, label = "each button is the element at its own centre")
+        expect_true(got$inView, label = "each button is inside the window")
+        expect_lte(got$box, got$window)
+        expect_true(got$scrolls, label = "the body scrolls in its frame")
+      })
+
+      it(
+        paste(
+          "keeps the buttons in place and reaches the last line when the body is scrolled to its end, in",
+          look$name
+        ),
+        {
+          before <- state()
+          page$evaluate(sprintf(
+            "(() => { const f = document.querySelector('%s .%s-scroll'); f.scrollTop = f.scrollHeight; })()",
+            pin,
+            css
+          ))
+          expect_true(page$wait_until(sprintf(
+            "(() => { const f = document.querySelector('%s .%s-scroll'); return f.scrollTop + f.clientHeight >= f.scrollHeight - 1; })()",
+            pin,
+            css
+          )))
+          after <- state()
+          expect_true(after$lastShown, label = "the last line is shown")
+          expect_identical(after$rects, before$rects, label = "the buttons did not move with the body")
+          expect_true(after$seen)
+          expect_false(after$overlap)
+        }
+      )
+
+      it(paste("closes with the Close button in", look$name), {
+        page$evaluate(sprintf("document.querySelector('%s .%s-close').click(); 0", pin, css))
+        expect_true(page$wait_unpinned())
+      })
+    })
+  }
+})
