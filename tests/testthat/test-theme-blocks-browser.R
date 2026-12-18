@@ -1,0 +1,204 @@
+skip_if_no_browser()
+
+# Every block of a tip takes its theme value on the drawn page (#300): the colours and weights a theme gives each block
+# reach the computed style of the element that block draws, in light and in dark, when the theme is given to the page,
+# to one tag and to a table row. The check reads computed styles, not the variables.
+
+# Each block with the element it draws (inside the hint's box), and the computed properties a theme sets on it, as the
+# light and the dark value. Colours are hex; the page reads them back as `rgb()`.
+block_specs <- list(
+  list(block = "heading", select = ".hc-tip-heading", prop = "backgroundColor", light = "#fef3c7", dark = "#422006"),
+  list(block = "kicker", select = ".hc-tip-kicker", prop = "color", light = "#0f766e", dark = "#5eead4"),
+  list(block = "kicker", select = ".hc-tip-kicker", prop = "fontWeight", light = "800", dark = "800"),
+  list(block = "title", select = ".hc-tip-title", prop = "color", light = "#7c2d12", dark = "#fdba74"),
+  list(block = "title", select = ".hc-tip-title", prop = "fontWeight", light = "700", dark = "700"),
+  list(block = "meta", select = ".hc-tip-meta", prop = "color", light = "#1d4ed8", dark = "#93c5fd"),
+  list(block = "meta", select = ".hc-tip-meta", prop = "fontWeight", light = "300", dark = "300"),
+  list(block = "text", select = ".hc-tip-text", prop = "color", light = "#14532d", dark = "#86efac"),
+  list(block = "text", select = ".hc-tip-text", prop = "fontWeight", light = "500", dark = "500"),
+  list(block = "badge", select = ".hc-tip-badge", prop = "color", light = "#5b21b6", dark = "#c4b5fd"),
+  list(block = "badge", select = ".hc-tip-badge", prop = "backgroundColor", light = "#ede9fe", dark = "#2e1065"),
+  list(block = "label", select = ".hc-tip-fields dt", prop = "color", light = "#9d174d", dark = "#f9a8d4"),
+  list(block = "label", select = ".hc-tip-fields dt", prop = "fontWeight", light = "600", dark = "600"),
+  list(block = "value", select = ".hc-tip-fields dd", prop = "color", light = "#164e63", dark = "#67e8f9"),
+  list(block = "value", select = ".hc-tip-fields dd", prop = "fontWeight", light = "900", dark = "900"),
+  list(block = "code", select = ".hc-tip-code pre", prop = "backgroundColor", light = "#e2e8f0", dark = "#1e293b"),
+  list(block = "code", select = ".hc-tip-code pre", prop = "color", light = "#0f172a", dark = "#e2e8f0"),
+  list(
+    block = "foot",
+    select = ".hc-slot-divider + .hc-tip-group",
+    prop = "color",
+    light = "#854d0e",
+    dark = "#fde047"
+  ),
+  list(
+    block = "foot",
+    select = ".hc-slot-divider + .hc-tip-group .hc-tip-text",
+    prop = "color",
+    light = "#854d0e",
+    dark = "#fde047"
+  ),
+  list(block = "buttons", select = ".hc-tip-handle", prop = "color", light = "#166534", dark = "#86efac"),
+  list(block = "buttons", select = ".hc-tip-handle", prop = "backgroundColor", light = "#dcfce7", dark = "#052e16"),
+  list(block = "more", select = ".hovercraft-more-slot", prop = "color", light = "#991b1b", dark = "#fca5a5"),
+  list(block = "more", select = ".hovercraft-more-slot", prop = "backgroundColor", light = "#fee2e2", dark = "#450a0a")
+)
+
+# The theme that gives each block the values in `block_specs`.
+blocks_theme <- function() {
+  at <- function(block, prop) {
+    spec <- Filter(function(s) identical(c(s$block, s$prop), c(block, prop)), block_specs)[[1]]
+    c(spec$light, dark = spec$dark)
+  }
+  weight <- function(block) as.numeric(at(block, "fontWeight")[[1]])
+  suppressWarnings(tip_theme(
+    heading = tip_rect(fill = at("heading", "backgroundColor")),
+    kicker = tip_font(colour = at("kicker", "color"), weight = weight("kicker")),
+    title = tip_font(colour = at("title", "color"), weight = weight("title")),
+    meta = tip_font(colour = at("meta", "color"), weight = weight("meta")),
+    text = tip_font(colour = at("text", "color"), weight = weight("text")),
+    badge = tip_rect(fill = at("badge", "backgroundColor"), colour = at("badge", "color")),
+    label = tip_font(colour = at("label", "color"), weight = weight("label")),
+    value = tip_font(colour = at("value", "color"), weight = weight("value")),
+    code = tip_rect(fill = at("code", "backgroundColor"), colour = at("code", "color")),
+    foot = tip_font(colour = at("foot", "color")),
+    buttons = tip_rect(fill = at("buttons", "backgroundColor"), colour = at("buttons", "color")),
+    more = tip_rect(fill = at("more", "backgroundColor"), colour = at("more", "color"))
+  ))
+}
+
+# One tip with a block of every kind.
+blocks_template <- function() {
+  tip_template(
+    tip_title("{{ t }}", kicker = "{{ k }}", meta = "{{ m }}"),
+    tip_text("Words of the text"),
+    tip_badge("Done", status = "success"),
+    tip_fields(Label = "{{ v }}"),
+    tip_code("c"),
+    foot = tip_text("Foot words")
+  )
+}
+blocks_record <- list(t = "Title", k = "Kicker", m = "Meta", v = "Value", c = "x <- 1")
+
+rgb_of <- function(hex) paste0("rgb(", paste(grDevices::col2rgb(hex), collapse = ", "), ")")
+
+# What each spec reads in the open hint, as one named vector.
+drawn <- function(page, pinned = FALSE) {
+  css <- tip_names()$css
+  # A pinned tip has Close where the hint has the pin handle, and its own box.
+  specs <- lapply(block_specs, function(s) {
+    list(select = if (pinned) sub("hc-tip-handle", "hc-tip-close", s$select, fixed = TRUE) else s$select, prop = s$prop)
+  })
+  box <- if (pinned) sprintf(".%s-pin:not([hidden])", css) else sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
+  got <- jsonlite::fromJSON(page$evaluate(sprintf(
+    paste0(
+      "(() => { const box = document.querySelector('%s');",
+      " return JSON.stringify(%s.map((s) => { const el = box.querySelector(s.select);",
+      " return el ? getComputedStyle(el)[s.prop] : null; })); })()"
+    ),
+    box,
+    jsonlite::toJSON(specs, auto_unbox = TRUE)
+  )))
+  stats::setNames(
+    vapply(got, function(x) if (is.null(x)) NA_character_ else as.character(x), ""),
+    vapply(block_specs, function(s) paste(s$block, s$prop, sub("^.*? ", "", s$select)), "")
+  )
+}
+expected <- function(mode) {
+  stats::setNames(
+    vapply(
+      block_specs,
+      function(s) {
+        value <- s[[mode]]
+        if (startsWith(value, "#")) rgb_of(value) else value
+      },
+      ""
+    ),
+    vapply(block_specs, function(s) paste(s$block, s$prop, sub("^.*? ", "", s$select)), "")
+  )
+}
+
+# Closes any tip, sets the page's mode, opens the tip with `open()` and compares what is drawn with what the theme says.
+check_modes <- function(page, open, pin = FALSE) {
+  for (mode in c("light", "dark")) {
+    page$evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s'); 0", mode))
+    page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+    expect_true(bench_close_tips(page))
+    open()
+    expect_true(page$wait_until(sprintf(
+      "!!document.querySelector('.%s:not(.%s-pin):not([hidden]) .hc-tip-code pre')",
+      tip_names()$css,
+      tip_names()$css
+    )))
+    expect_identical(drawn(page), expected(mode), label = paste("the drawn blocks,", mode))
+    if (pin) {
+      page$press("p", wait = 0)
+      expect_true(page$wait_pinned())
+      expect_true(page$wait_until(sprintf(
+        "!!document.querySelector('.%s-pin:not([hidden]) .hc-tip-code pre')",
+        tip_names()$css
+      )))
+      page$settle()
+      expect_identical(drawn(page, pinned = TRUE), expected(mode), label = paste("the pinned blocks,", mode))
+      page$press("Escape", wait = 0)
+      expect_true(page$wait_unpinned())
+    }
+  }
+}
+
+item <- function(...) {
+  place(
+    tip_on(
+      htmltools::tags$button(id = "go", "Go"),
+      template = blocks_template(),
+      record = blocks_record,
+      pin = TRUE,
+      more = tip_more("Long form words.", where = "top"),
+      ...
+    ),
+    "top: 40px; left: 300px;"
+  )
+}
+
+describe("a theme's block values on the drawn tip, given to the page", {
+  page <- local_page(page_file(use_hovercraft(style = blocks_theme()), item()), environment())
+
+  it("reach the computed style of every block, in light and dark", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    check_modes(page, function() page$hover("#go"), pin = TRUE)
+  })
+
+  it("has no console error", {
+    expect_identical(page$problems(), character())
+  })
+})
+
+describe("a theme's block values on the drawn tip, given to one tag", {
+  page <- local_page(page_file(use_hovercraft(), item(style = blocks_theme())), environment())
+
+  it("reach the computed style of every block, in light and dark", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    check_modes(page, function() page$hover("#go"))
+  })
+})
+
+describe("a theme's block values on the drawn tip, given to a table row", {
+  skip_if_not_installed("DT")
+  data <- data.frame(t = "Title", k = "Kicker", m = "Meta", v = "Value", c = "x <- 1")
+  table <- tip_table(
+    DT::datatable(data, rownames = FALSE, options = list(dom = "t")),
+    rows = tip_spec(
+      blocks_template(),
+      pin = TRUE,
+      more = tip_more("Long form words.", where = "top"),
+      style = blocks_theme()
+    ),
+    id = "blocks"
+  )
+  page <- local_page(page_file(use_hovercraft(), table), environment())
+
+  it("reach the computed style of every block, in light and dark", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    check_modes(page, function() page$hover("table.dataTable tbody tr:nth-child(1) td:nth-child(1)"))
+  })
+})
