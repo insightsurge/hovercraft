@@ -2,7 +2,7 @@
 # pictures and the picture script must agree. The folder is website only and not in the built package, so this skips
 # where it is absent (R CMD check) and on CRAN.
 
-recipe_fields <- c("id", "title", "category", "tags", "summary", "needs", "book", "alt")
+recipe_fields <- c("id", "title", "category", "tags", "summary", "needs", "book", "alt", "live")
 
 # Every way the folder `dir` can disagree with itself, as sentences; `script` is the picture script and `sections` the
 # book's section ids. No problem is character(0).
@@ -12,6 +12,10 @@ recipe_problems <- function(dir, script, sections) {
     return("no _recipes.dcf")
   }
   all <- as.data.frame(read.dcf(list_file), stringsAsFactors = FALSE)
+  # The gallery's categories, from the helpers the pages use
+  helpers <- new.env()
+  sys.source(file.path(dir, "_recipes.R"), envir = helpers)
+  recipe_categories <- helpers$recipe_categories
   problems <- character()
   missing_fields <- setdiff(recipe_fields, names(all))
   if (length(missing_fields) > 0L) {
@@ -37,6 +41,15 @@ recipe_problems <- function(dir, script, sections) {
     }
     if (!is.null(r$needs) && !is.na(r$needs) && !grepl("^[0-9]+\\.[0-9]+\\.[0-9]+$", r$needs)) {
       problems <- c(problems, sprintf("%s: needs '%s' is not a version", id, r$needs))
+    }
+    if (!is.null(r$category) && !is.na(r$category) && !r$category %in% recipe_categories) {
+      problems <- c(problems, sprintf("%s: category '%s' is not one of the gallery's", id, r$category))
+    }
+    if (!is.null(r$live) && !is.na(r$live) && !r$live %in% c("yes", "no")) {
+      problems <- c(problems, sprintf("%s: live '%s' is not yes or no", id, r$live))
+    }
+    if (identical(r$live, "yes")) {
+      problems <- c(problems, live_problems(dir, id, helpers))
     }
     if (!is.null(r$book) && !is.na(r$book) && !r$book %in% sections) {
       problems <- c(problems, sprintf("%s: book '%s' is no section of the book", id, r$book))
@@ -64,12 +77,48 @@ recipe_problems <- function(dir, script, sections) {
   problems
 }
 
+# What a live recipe must hold, so the tips on its page are the app's own: the app makes `demo` and builds `ui` from it,
+# the page shows it with recipe_show(id), and recipe_demo(id) gives tags.
+live_problems <- function(dir, id, helpers) {
+  app <- file.path(dir, "apps", paste0(id, ".R"))
+  lines <- tryCatch(as.list(parse(app)), error = function(e) list())
+  assigned <- function(name) {
+    Filter(function(e) is.call(e) && identical(e[[1]], as.name("<-")) && identical(e[[2]], as.name(name)), lines)
+  }
+  if (length(assigned("demo")) == 0L) {
+    return(sprintf("%s: is live, but apps/%s.R has no `demo <- `", id, id))
+  }
+  problems <- character()
+  ui <- assigned("ui")
+  if (length(ui) == 0L || !"demo" %in% all.names(ui[[1]][[3]])) {
+    problems <- c(problems, sprintf("%s: is live, but its `ui` is not built from `demo`", id))
+  }
+  page <- file.path(dir, paste0(id, ".Rmd"))
+  if (file.exists(page) && !any(grepl("recipe_show(id)", readLines(page), fixed = TRUE))) {
+    problems <- c(problems, sprintf("%s: is live, but its page does not call recipe_show(id)", id))
+  }
+  # The app's library(hovercraft) is a no-op here: the package under test is already loaded
+  shim <- new.env(parent = globalenv())
+  shim$library <- function(package, ...) {
+    package <- as.character(substitute(package))
+    if (package != "hovercraft") base::library(package, character.only = TRUE)
+  }
+  demo <- tryCatch(
+    withr::with_dir(dir, helpers$recipe_demo(id, parent = shim)),
+    error = function(e) NULL
+  )
+  if (!inherits(demo, c("shiny.tag", "shiny.tag.list"))) {
+    problems <- c(problems, sprintf("%s: is live, but recipe_demo() gives no tags", id))
+  }
+  problems
+}
+
 describe("the website's recipes", {
   root <- test_path("..", "..")
   dir <- file.path(root, "vignettes", "articles", "recipes")
   script <- file.path(root, "tools", "make-figures.R")
 
-  it("agree: list, pages, apps, pictures, versions, book sections and the picture script", {
+  it("agree: list, pages, apps, pictures, versions, book sections, live tips and the picture script", {
     skip_on_cran()
     skip_if_not(dir.exists(dir), "vignettes/articles is not here (it is left out of the built package)")
     expect_identical(recipe_problems(dir, script, book_section_ids()), character())
@@ -82,25 +131,45 @@ describe("the website's recipes", {
     file.copy(dir, copy, recursive = TRUE)
     broken <- file.path(copy, "recipes")
     all <- read.dcf(file.path(broken, "_recipes.dcf"))
-    first <- all[1, "id"]
-    all[1, "needs"] <- "soon"
-    all[1, "book"] <- "no_such_section"
-    all[2, "summary"] <- ""
-    write.dcf(all[, setdiff(colnames(all), "alt")], file.path(broken, "_recipes.dcf"))
-    file.remove(file.path(broken, "figures", paste0(first, "-dark.png")))
-    writeLines("library(shiny", file.path(broken, "apps", paste0(all[2, "id"], ".R")))
-    problems <- recipe_problems(broken, script, book_section_ids())
-    expect_true(all(
+    set <- function(id, field, value) all[all[, "id"] == id, field] <<- value
+    set("form", "needs", "soon")
+    set("form", "book", "no_such_section")
+    file.remove(file.path(broken, "figures", "form-dark.png"))
+    set("live-chart", "summary", "")
+    set("live-chart", "live", "yes")
+    set("from-server", "category", "Odds and ends")
+    writeLines("library(shiny", file.path(broken, "apps", "from-server.R"))
+    set("approve-row", "live", "maybe")
+    # A live recipe whose demo is no tags, whose ui does not use it, and whose page does not show it
+    writeLines(
       c(
-        "no field alt",
-        sprintf("%s: needs 'soon' is not a version", first),
-        sprintf("%s: book 'no_such_section' is no section of the book", first),
-        sprintf("%s: no figures/%s-dark.png", first, first),
-        sprintf("%s: empty summary", all[2, "id"]),
-        sprintf("%s: apps/%s.R does not parse", all[2, "id"], all[2, "id"])
-      ) %in%
-        problems
-    ))
+        "library(shiny)",
+        "demo <- NULL",
+        "ui <- bslib::page_fluid()",
+        "server <- function(input, output) {}",
+        "shinyApp(ui, server)"
+      ),
+      file.path(broken, "apps", "disabled.R")
+    )
+    page <- file.path(broken, "disabled.Rmd")
+    writeLines(sub("recipe_show(id)", "NULL", readLines(page), fixed = TRUE), page)
+    write.dcf(all[, setdiff(colnames(all), "alt")], file.path(broken, "_recipes.dcf"))
+    problems <- recipe_problems(broken, script, book_section_ids())
+    expected <- c(
+      "no field alt",
+      "form: needs 'soon' is not a version",
+      "form: book 'no_such_section' is no section of the book",
+      "form: no figures/form-dark.png",
+      "live-chart: empty summary",
+      "live-chart: is live, but apps/live-chart.R has no `demo <- `",
+      "from-server: apps/from-server.R does not parse",
+      "from-server: category 'Odds and ends' is not one of the gallery's",
+      "approve-row: live 'maybe' is not yes or no",
+      "disabled: is live, but its `ui` is not built from `demo`",
+      "disabled: is live, but its page does not call recipe_show(id)",
+      "disabled: is live, but recipe_demo() gives no tags"
+    )
+    expect_identical(setdiff(expected, problems), character())
     one <- withr::local_tempfile(fileext = ".R")
     writeLines("recipes <- list(form = list())", one)
     expect_match(

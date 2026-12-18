@@ -19,8 +19,9 @@ Each clinic's button shows a small chart of its visits in its tip. By default th
 page, hidden, while its tip is closed. Here the chart should go when the tip closes and be drawn again, fresh, the next
 time a tip opens.
 
-![The tip of the button North clinic shows the title North: visits a week and a line chart of visits rising over eight weeks.](figures/live-chart.png){.recipe-light}\
-![The tip of the button North clinic shows the title North: visits a week and a line chart of visits rising over eight weeks.](figures/live-chart-dark.png){.recipe-dark}\
+```{r, echo = FALSE}
+recipe_show(id)
+```
 
 ## The app
 

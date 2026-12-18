@@ -594,6 +594,32 @@ main:has(.notfound-hex) .page-header :is(img.logo, .dont-index) {
 :root:not([data-bs-theme="dark"]) .recipe-dark {
   display: none;
 }
+.recipe-live-mark {
+  margin-left: 0.5rem;
+  padding: 0 0.45rem;
+  border: 1px solid var(--bs-link-color);
+  border-radius: 999px;
+  color: var(--bs-link-color);
+  letter-spacing: 0.02em;
+}
+/* A recipe page's real tips: the app's own tags, in a framed area of the page */
+.recipe-live {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.6rem;
+  padding: 1rem 1.25rem 1.25rem;
+  margin: 1rem 0 1.5rem;
+}
+.recipe-live-label {
+  color: var(--bs-secondary-color);
+  font-size: 0.9rem;
+}
+.recipe-pictures img {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.6rem;
+  margin: 1rem 0 1.5rem;
+}
 .recipe-card[hidden],
 .recipe-none[hidden] {
   display: none;

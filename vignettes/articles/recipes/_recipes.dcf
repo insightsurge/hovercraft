@@ -6,6 +6,7 @@ summary: A pinned tip holds a select and a Save button, and the server reads the
 needs: 0.2.0
 book: output
 alt: A pinned tip under the button Review request 14 holds a Verdict select set to Approve and a Save button; above, the app says Saved: Approve.
+live: no
 
 id: disabled
 title: Why is this button off?
@@ -15,6 +16,7 @@ summary: A switched-off button still shows a tip, with the reason it is off, unt
 needs: 0.1.0
 book: disabled
 alt: The button Run the check is switched off, and its tip says, with a small lock, Not available: pick a dataset first.
+live: yes
 
 id: live-chart
 title: A chart drawn only while the tip is open
@@ -24,6 +26,7 @@ summary: A plot in a tip that Shiny draws when the tip opens and throws away whe
 needs: 0.1.0
 book: output
 alt: The tip of the button North clinic shows the title North: visits a week and a line chart of visits rising over eight weeks.
+live: no
 
 id: from-server
 title: Open a tip from the server
@@ -33,6 +36,7 @@ summary: When something happens on the server, change what a tip says and open i
 needs: 0.1.0
 book: server
 alt: After the upload, the app says Upload done: 120 new rows, and the tip of the Export button has opened by itself saying Your file is in. Export saves the new rows too.
+live: no
 
 id: approve-row
 title: Approve or reject a table row
@@ -42,3 +46,4 @@ summary: Pin a row of a table to open a card under it with Approve, Reject and S
 needs: 0.2.0
 book: in_place
 alt: A table of four requests; under the row R-103 a card says R-103: Hares, 3800 and holds the choices Approve and Reject and a Save button, and the app says R-103: approved.
+live: no

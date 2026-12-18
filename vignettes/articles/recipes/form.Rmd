@@ -17,8 +17,9 @@ recipe_needs(id)
 
 A reviewer wants to give a verdict on a request without leaving the page: open the request's tip, pick a verdict, save.
 
-![A pinned tip under the button Review request 14 holds a Verdict select set to Approve and a Save button; above, the app says Saved: Approve.](figures/form.png){.recipe-light}\
-![A pinned tip under the button Review request 14 holds a Verdict select set to Approve and a Save button; above, the app says Saved: Approve.](figures/form-dark.png){.recipe-dark}\
+```{r, echo = FALSE}
+recipe_show(id)
+```
 
 ## The app
 
