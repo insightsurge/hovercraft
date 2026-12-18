@@ -1090,6 +1090,103 @@ describe("the contrast check of a preset's own words on a fill the theme changes
   })
 })
 
+describe("the contrast check of a preset's muted, link and accent colours on the theme's fill (#382)", {
+  said <- function(code) vapply(warnings_of(code), conditionMessage, "")
+  oneline <- function(x) gsub("\\s+", " ", x)
+
+  it("warns in light mode, naming the colour, the fill and the ratio, and says to give muted and accent", {
+    got <- warnings_of(tip_style(
+      "modern",
+      theme = tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light")
+    ))
+    expect_length(got, 2L)
+    for (w in got) {
+      expect_s3_class(w, "hovercraft_contrast")
+      expect_match(oneline(conditionMessage(w)), "tip_theme(base = tip_base(muted = , accent = ))", fixed = TRUE)
+    }
+    text <- oneline(vapply(got, conditionMessage, ""))
+    expect_match(
+      text,
+      "In light mode the preset's muted colour `#525B6C` on the tip's fill `#101418` has contrast 2.71:1",
+      fixed = TRUE,
+      all = FALSE
+    )
+    expect_match(
+      text,
+      "preset's link and accent colours `#1D4ED8` on the tip's fill `#101418` have contrast 2.76:1",
+      fixed = TRUE,
+      all = FALSE
+    )
+  })
+
+  it("warns in dark mode, and and measures a fill given for light alone in dark too", {
+    got <- oneline(said(tip_style(
+      "modern",
+      theme = tip_theme(dark = list(bg = "#f5f5f5", text = "#111111"), mode = "dark")
+    )))
+    expect_match(got, "In dark mode the preset's muted colour `#9AA3B5` on the tip's fill `#f5f5f5`", all = FALSE)
+    expect_match(got, "preset's link and accent colours `#60A5FA` on the tip's fill `#f5f5f5`", all = FALSE)
+    # A fill given for light alone is the fill in dark too, so the dark colours are measured on it.
+    both <- oneline(said(tip_style("modern", theme = tip_theme(light = list(bg = "#9AA3B5", text = "#000000")))))
+    expect_match(both, "In light mode the preset's muted colour `#525B6C` on the tip's fill `#9aa3b5`", all = FALSE)
+    expect_match(both, "In dark mode the preset's muted colour `#9AA3B5` on the tip's fill `#9aa3b5`", all = FALSE)
+  })
+
+  it("measures a fill given with tip_base() as the fill", {
+    got <- said(tip_style(
+      "modern",
+      theme = tip_theme(base = tip_base(fill = "#101418", colour = "#f2f2f2"), mode = "light")
+    ))
+    expect_match(got, "preset's muted colour `#525B6C` on the tip's fill `#101418`", all = FALSE)
+  })
+
+  it("does not warn for a preset on its own fill, nor for a theme that leaves the fill alone", {
+    for (preset in tip_preset_names()) {
+      expect_no_warning(tip_style(preset))
+      expect_no_warning(tip_style(preset, theme = tip_theme(title = tip_font(weight = 700))))
+    }
+    expect_no_warning(tip_style("modern", theme = tip_theme(light = list(bg = "#ffffff"), dark = list(bg = "#171A22"))))
+  })
+
+  it("does not warn when the theme gives its own muted, link and accent", {
+    own <- tip_base(muted = "#cbd5e1", link = "#ffffff", accent = "#ffffff")
+    expect_no_warning(tip_style(
+      "modern",
+      theme = tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), base = own, mode = "light")
+    ))
+    expect_no_warning(tip_style(
+      "modern",
+      theme = tip_theme(dark = list(bg = "#101418", text = "#f2f2f2"), base = own, mode = "dark")
+    ))
+  })
+
+  it("measures only the colours the theme leaves out, and its own as before", {
+    got <- oneline(said(tip_style(
+      "modern",
+      theme = tip_theme(
+        light = list(bg = "#101418", text = "#f2f2f2"),
+        base = tip_base(muted = "#cbd5e1"),
+        mode = "light"
+      )
+    )))
+    expect_no_match(got, "preset's muted")
+    expect_match(got, "link and accent colours `#1D4ED8`", all = FALSE)
+    own <- oneline(said(tip_style(
+      "modern",
+      theme = tip_theme(
+        light = list(bg = "#101418", text = "#f2f2f2"),
+        base = tip_base(muted = "#222222"),
+        mode = "light"
+      )
+    )))
+    expect_match(own, "the muted colour `#222222` on the tip's fill", all = FALSE)
+  })
+
+  it("is measured with no preset as before: the bslib default has no muted colour to measure", {
+    expect_no_warning(tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light"))
+  })
+})
+
 describe("the looks stack's review findings", {
   it("takes a radius of 50% in a helper as in a role, and still no percentage for padding", {
     expect_identical(tip_base(radius = "50%")$radius, "50%")

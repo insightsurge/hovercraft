@@ -34,10 +34,10 @@ tip_assumed <- list(
 tip_page <- list(light = "#ffffff", dark = "#1d1f21")
 
 # What a preset draws where the theme leaves something out, read from the preset's own file: for light and dark, in the
-# shape of `tip_assumed`, its `bg`, its `ink` (the role `text`), its `code_bg`, `muted` and `accent`; its `blocks`, with
-# their words, fill and band in the shape of a theme's; and `chip`, whether it draws the corner buttons on a chip of the
-# tip's own fill. A theme beats a preset value by value, so a theme given with a preset is measured against these. NULL
-# for no preset or "none".
+# shape of `tip_assumed`, its `bg`, its `ink` (the role `text`), its `code_bg`, `muted`, `link` and `accent`; its
+# `blocks`, with their words, fill and band in the shape of a theme's; and `chip`, whether it draws the corner buttons
+# on a chip of the tip's own fill. A theme beats a preset value by value, so a theme given with a preset is measured
+# against these. NULL for no preset or "none".
 tip_preset_assumed <- function(preset) {
   if (is.null(preset) || identical(preset, tip_preset_none())) {
     return(NULL)
@@ -45,7 +45,14 @@ tip_preset_assumed <- function(preset) {
   file <- tip_preset_file(preset)
   roles <- function(mode) {
     got <- file[[mode]]
-    unlist(list(bg = got$bg, text = got$ink, code_bg = got$code_bg, muted = got$muted, accent = got$accent))
+    unlist(list(
+      bg = got$bg,
+      text = got$ink,
+      code_bg = got$code_bg,
+      muted = got$muted,
+      link = got$link,
+      accent = got$accent
+    ))
   }
   blocks <- lapply(file$blocks, function(block) {
     pair <- function(key) unlist(list(light = block$light[[key]], dark = block$dark[[key]]))
@@ -251,7 +258,10 @@ new_tip_theme <- function(
 #' when the theme does not name them.
 #'
 #' In [tip_style()] with a preset, the words a preset colours itself (its kicker or labels, say) are measured too where
-#' the theme changes the fill behind them.
+#' the theme changes the fill behind them. So are the `muted`, `link` and `accent` colours of the preset itself, each
+#' one the theme leaves out, on the fill the theme gives: a dark `bg` over the grey `muted` of a preset can fail,
+#' though the theme names no colour of its own. The warning names the colour, the fill and the ratio; give `muted` and
+#' `accent` (and `link`) in `tip_base()` to settle it. A preset on its own fill is not measured again.
 #'
 #' A role you leave out is taken to be what Bootstrap's default theme gives, a shade of the page: Bootstrap's tertiary
 #' background with the page's text colour (a `#f8f8f8` fill with `#1d1f21` words in light mode, `#292d34` with
@@ -480,7 +490,7 @@ tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
     if (ratio < 4.5) {
       said <- sprintf(pair$said, paste(pair$modes, collapse = " and "), format(round(ratio, 2), nsmall = 2))
       tip_warn(
-        c(said, i = "Text needs 4.5:1. The colours are kept; change one of them."),
+        c(said, i = pair$hint %||% "Text needs 4.5:1. The colours are kept; change one of them."),
         class = "hovercraft_contrast",
         call = call
       )
@@ -489,10 +499,16 @@ tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
   invisible()
 }
 
+# The advice under a warning for a preset's own colour on a fill the theme gives.
+tip_preset_hint <- paste(
+  "Text needs 4.5:1. The colours are kept; give {.field muted} and {.field accent} in",
+  "{.code tip_theme(base = tip_base(muted = , accent = ))}, or change the fill."
+)
+
 # A pair to measure, or one more mode for a pair found already. `said` is the message, with `%s` for the modes and for
-# the ratio.
-tip_pair_add <- function(found, key, ink, fill, mode, said) {
-  found[[key]] <- list(ink = ink, fill = fill, modes = c(found[[key]]$modes, mode), said = said)
+# the ratio; `hint` replaces the usual advice under it.
+tip_pair_add <- function(found, key, ink, fill, mode, said, hint = NULL) {
+  found[[key]] <- list(ink = ink, fill = fill, modes = c(found[[key]]$modes, mode), said = said, hint = hint)
   found
 }
 
@@ -567,10 +583,30 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
   said_words <- function(x) colour(x, "colour") %||% colour(x[["font"]], "colour")
   pairs <- list()
   pair <- function(key, ink, back, said) list(key = key, ink = ink, back = back, said = said)
+  drawn <- character()
   for (prop in names(Filter(function(p) isTRUE(p$contrast), tip_parts$props))) {
     ink <- colour(theme$base, prop)
     said <- "In %%s mode the {.field %s} colour {.code %s} on the tip's fill {.code %s} has contrast %%s:1."
     pairs[[length(pairs) + 1L]] <- pair(prop, ink, fill, sprintf(said, prop, ink %||% "", fill %||% ""))
+    # A colour the theme leaves out stays the preset's, and it is drawn on the fill the theme gives (#382).
+    if (is.null(ink) && !is.null(roles$bg) && !is.null(as.list(assumed[[mode]])[[prop]])) {
+      drawn <- c(drawn, prop)
+    }
+  }
+  # One pair for each colour the preset draws, naming every shared colour that has it (`accent` and `link` often do).
+  inks <- vapply(drawn, function(prop) as.list(assumed[[mode]])[[prop]], "")
+  for (ink in unique(inks)) {
+    props <- drawn[inks == ink]
+    said <- sprintf(
+      "In %%s mode the preset's %s %s {.code %s} on the tip's fill {.code %s} %s contrast %%s:1.",
+      paste(sprintf("{.field %s}", props), collapse = " and "),
+      if (length(props) > 1L) "colours" else "colour",
+      ink,
+      fill %||% "",
+      if (length(props) > 1L) "have" else "has"
+    )
+    pairs[[length(pairs) + 1L]] <- pair(paste(c("preset", props), collapse = " "), ink, fill, said)
+    pairs[[length(pairs)]]$hint <- tip_preset_hint
   }
   # A block as it is drawn: what the theme says, over what the preset draws for the same block.
   shown <- function(name) {
@@ -658,7 +694,7 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
   }
   for (p in pairs) {
     if (!is.null(p$ink) && !is.null(p$back) && !tip_is_var(p$ink)) {
-      found <- tip_pair_add(found, paste(p$key, p$ink, p$back), p$ink, p$back, mode, p$said)
+      found <- tip_pair_add(found, paste(p$key, p$ink, p$back), p$ink, p$back, mode, p$said, p$hint)
     }
   }
   found
