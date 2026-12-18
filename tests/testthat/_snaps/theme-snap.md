@@ -5,7 +5,7 @@
     Condition
       Error in `tip_theme()`:
       ! `light` has "bgg", which is not a role.
-      i The roles are "bg", "text", "border", "code_bg", "radius", "shadow", "font". Did you mean "bg" or "border" or "code_bg"?
+      i The roles are "bg", "text", "border", "code_bg", "pulse", "radius", "shadow", "font". Did you mean "bg" or "border" or "code_bg"?
 
 # the theme errors and warnings / say what a role takes
 
