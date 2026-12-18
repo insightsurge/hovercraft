@@ -52,6 +52,11 @@ tip_toolbar_values <- function(buttons) {
 #' the preset, the page, or the hovercraft tip engine's own look. The nearer value wins, one part at a time, and a value
 #' set beside a preset beats the value the preset gives.
 #'
+#' R writes the three settings as the hovercraft tip engine reads them: a whole number of pixels, `1` or `0`, and
+#' `square` or `round`. If you write their CSS variables yourself, note that the engine is stricter here than for `gap`:
+#' a decimal, a unit other than `px`, a `calc()` or a capital letter is ignored, with one note in the browser's console.
+#' A setting beats a preset on the same element, and a preset on an element nearer the tip beats a setting farther out.
+#'
 #' The colours, border and corner of each button stay in [tip_theme()] (`buttons = `); the words Copy, Close and More
 #' stay in `labels` (see [use_hovercraft()]); where More sits on one item stays in [tip_more()] (`where =`).
 #'

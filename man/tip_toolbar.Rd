@@ -33,6 +33,11 @@ the preset, the page, or the hovercraft tip engine's own look. The nearer value 
 set beside a preset beats the value the preset gives.
 }
 \details{
+R writes the three settings as the hovercraft tip engine reads them: a whole number of pixels, \code{1} or \code{0}, and
+\code{square} or \code{round}. If you write their CSS variables yourself, note that the engine is stricter here than for \code{gap}:
+a decimal, a unit other than \code{px}, a \code{calc()} or a capital letter is ignored, with one note in the browser's console.
+A setting beats a preset on the same element, and a preset on an element nearer the tip beats a setting farther out.
+
 The colours, border and corner of each button stay in \code{\link[=tip_theme]{tip_theme()}} (\verb{buttons = }); the words Copy, Close and More
 stay in \code{labels} (see \code{\link[=use_hovercraft]{use_hovercraft()}}); where More sits on one item stays in \code{\link[=tip_more]{tip_more()}} (\verb{where =}).
 }
