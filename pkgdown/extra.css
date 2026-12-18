@@ -520,19 +520,32 @@ main:has(.notfound-hex) .page-header :is(img.logo, .dont-index) {
   border-radius: 0.6rem;
   overflow: hidden;
   background: var(--bs-body-bg);
+  transition: box-shadow 0.15s ease;
 }
-.recipe-card:hover,
-.recipe-card:focus-within {
-  border-color: var(--bs-link-color);
+/* A soft glow in the link colour when the pointer rests on a card */
+.recipe-card:hover {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--bs-link-color) 45%, transparent),
+    0 0.35rem 1.4rem color-mix(in srgb, var(--bs-link-color) 35%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .recipe-card {
+    transition: none;
+  }
 }
 .recipe-card img {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   aspect-ratio: 16 / 9;
+  /* A margin round the app's picture, in the app's own page colour, so it does not touch the card's edge */
+  padding: 0.9rem 1rem 0.4rem;
   object-fit: cover;
   object-position: left top;
   background: #fff;
   border-bottom: 1px solid var(--bs-border-color);
+}
+.recipe-card img.recipe-dark {
+  background: #1d1f21;
 }
 .recipe-card-body {
   padding: 0.75rem 1rem 1rem;
