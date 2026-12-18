@@ -10,11 +10,14 @@ tip_roles <- c(
   text = "tip-ink",
   border = "tip-line",
   code_bg = "tip-code-bg",
+  pulse = "tip-pulse",
   radius = "tip-radius",
   shadow = "tip-shadow",
   font = "tip-font"
 )
-tip_colour_roles <- c("bg", "text", "border", "code_bg")
+# `pulse` is the colour of the glow around an item (inst/pulse/pulse.css reads it); no helper sets it, and no contrast
+# is measured for it.
+tip_colour_roles <- c("bg", "text", "border", "code_bg", "pulse")
 
 # What the engine draws by default on a bslib page, for a role the theme leaves out when a pair is measured: a shade of
 # the page, Bootstrap's tertiary background with the page's own text colour, in the page's mode (a little darker than a
@@ -155,12 +158,16 @@ new_tip_theme <- function(
 #' page's UI, or to [tip_on()] for one tag, as `style =`.
 #'
 #' The roles are `bg` (the tip's fill), `text` (its words), `border` (its border, seen in forced-colours mode and in a
-#' tip that stays open), `code_bg` (behind code), `radius` (the corner), `shadow` and `font`. Colours may be names, hex,
+#' tip that stays open), `code_bg` (behind code), `pulse` (the colour of the glow around an item given `pulse = TRUE`,
+#' see [tip_on()]), `radius` (the corner), `shadow` and `font`. Colours may be names, hex,
 #' [grDevices::rgb()] output, `"rgba(0, 0, 0, 0.8)"` text or three numbers from 0 to 255. A value that is a CSS
 #' variable, `"--team-blue"` or `"var(--team-blue)"`, is read by the browser where the page defines it; R cannot check
 #' it. A theme can also be a [bslib::bs_theme()] or a plain list, see [tip_style()].
 #'
 #' A role set in `light` and not in `dark` is used in dark mode too, so a brand colour set once holds in both modes.
+#'
+#' `pulse` has no helper of its own and is not checked for contrast. A pulse with no `pulse` role keeps the accent
+#' colour of the tip, as it always did.
 #'
 #' To style the parts of a tip one by one, give `base = tip_base()` for the whole tip and a block helper for each
 #' block: a [tip_font()] for `kicker`, `title`, `meta`, `text`, `label`, `value` and `foot`, and a [tip_rect()] for
@@ -210,8 +217,8 @@ new_tip_theme <- function(
 #' ```
 #'
 #' @param ... Must be empty. It makes a misspelt argument an error.
-#' @param light,dark Named lists of roles, or `NULL`. Roles: `bg`, `text`, `border`, `code_bg`, `radius`, `shadow`,
-#'   `font`. `radius` is a number of pixels, text of digits alone (also pixels), or a length such as
+#' @param light,dark Named lists of roles, or `NULL`. Roles: `bg`, `text`, `border`, `code_bg`, `pulse`, `radius`,
+#'   `shadow`, `font`. `radius` is a number of pixels, text of digits alone (also pixels), or a length such as
 #'   `"0.5rem"`; `shadow` is CSS `box-shadow` text or
 #'   `"none"`; `font` is CSS `font-family` text. Values may only hold letters, digits, spaces and
 #'   `, . ' " ( ) # % _ + * -`.
@@ -241,6 +248,7 @@ new_tip_theme <- function(
 #'   mode = "auto"
 #' )
 #' tip_theme(light = list(bg = "--brand-blue", font = "Georgia, serif"))
+#' tip_theme(light = list(pulse = "#c026d3"), dark = list(pulse = "#f0abfc"))
 #' tip_theme(
 #'   base = tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#0f172a", dark = "#f1f5f9")),
 #'   title = tip_font(weight = 700),

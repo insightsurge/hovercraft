@@ -188,8 +188,9 @@ output is only to look at.}
 \item{pulse}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} \code{TRUE} draws a soft glow around this item, to say its tip
 is worth seeing;
 \code{FALSE} (the default) draws none. One of the looks \code{"glow"}, \code{"ring"}, \code{"halo"}, \code{"dot"} or \code{"underline"} turns
-the pulse on with that look (see the section on the pulse in \code{\link[=tip_style]{tip_style()}}). The glow is in the accent colour of
-the item's tip theme, else of the nearest preset that has one, else Bootstrap's primary colour. Several items that
+the pulse on with that look (see the section on the pulse in \code{\link[=tip_style]{tip_style()}}). The glow is in the \code{pulse}
+colour of the item's tip theme, else its accent colour, else the accent of the nearest preset that has one, else
+Bootstrap's primary colour, and its times follow the \code{speed} of \code{\link[=tip_motion]{tip_motion()}}. Several items that
 glow start one after another. When the item's tip opens, by a pointer, the keyboard or the app, that item's glow
 stops; the next time the app opens, every glow starts again, and nothing is kept between visits. An item the app
 draws again in the same visit stays quiet if it has a tip \code{id} or an \code{id} of its own. A reader who asks for less

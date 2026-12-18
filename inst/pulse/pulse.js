@@ -27,19 +27,23 @@
     const record = el.getAttribute(names.record);
     return template && record ? `row:${template}:${record}` : null;
   };
-  // The look is the nearest one, walking up from the item: a look given by a style or by the item's own word, or the look a
-  // preset carries. On one element a style's look beats the preset on it. A preset that carries none, and the preset
-  // "none", say nothing, so the walk goes on; with nothing found the look is the glow.
-  const lookOf = (el) => {
-    const carried = names.presetLooks ?? {};
+  // A look, or a speed word, is the nearest one, walking up from the item: a word given by a style or by the item's own
+  // word, or the one a preset carries. On one element a style's word beats the preset on it. A preset that carries none,
+  // and the preset "none", say nothing, so the walk goes on; with nothing found the caller's default applies.
+  const nearest = (el, attribute, carried, valid) => {
     for (let node = el; node?.nodeType === 1; node = node.parentElement) {
-      const word = node.getAttribute(names.look);
-      if (LOOKS.includes(word)) return word;
+      const word = node.getAttribute(attribute);
+      if (valid.includes(word)) return word;
       const preset = node.getAttribute(names.preset);
-      if (preset && Object.hasOwn(carried, preset) && LOOKS.includes(carried[preset])) return carried[preset];
+      if (preset && Object.hasOwn(carried ?? {}, preset) && valid.includes(carried[preset])) return carried[preset];
     }
-    return 'glow';
+    return null;
   };
+  const lookOf = (el) => nearest(el, names.look, names.presetLooks, LOOKS) ?? 'glow';
+  // The durations are the glow's own times multiplied by this, in the stylesheet: the speed of tip_motion(), by the
+  // engine's multipliers. The default is `normal`, which leaves the times as they are.
+  const speedOf = (el) =>
+    names.speeds[nearest(el, names.speed, names.presetSpeeds, Object.keys(names.speeds)) ?? 'normal'];
   const isQuiet = (el) => {
     const k = key(el);
     return k ? quiet.has(k) : quietEls.has(el);
@@ -54,6 +58,7 @@
   const dress = (el) => {
     if (el.getAttribute(names.pulse) !== 'true') return;
     el.setAttribute(names.shape, lookOf(el));
+    el.style.setProperty('--hc-pulse-speed', speedOf(el));
     // Decided again each time an element is given another item (a table reuses its rows).
     if (isQuiet(el)) {
       el.setAttribute(names.seen, '');
@@ -87,12 +92,14 @@
       if (names) return;
       names = config;
       LOOKS = config.looks;
+      // What an item takes from the elements around it: a change of one reaches every item inside.
+      const inherited = [names.look, names.speed, names.preset];
       scan(document.documentElement);
       new MutationObserver((records) => {
         for (const record of records) {
           if (record.type === 'attributes') {
-            // A look that changed reaches the items inside it.
-            if (record.attributeName === names.look || record.attributeName === names.preset) scan(record.target);
+            // A look or a speed that changed reaches the items inside it.
+            if (inherited.includes(record.attributeName)) scan(record.target);
             else dress(record.target);
           }
           for (const node of record.addedNodes) scan(node);
@@ -101,7 +108,7 @@
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: [names.pulse, names.look, names.preset, names.id, names.template, names.record],
+        attributeFilter: [names.pulse, ...inherited, names.id, names.template, names.record],
       });
       document.addEventListener(names.events.hint, (event) => {
         if (event.detail?.state === 'shown') opened(event);

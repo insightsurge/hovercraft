@@ -31,8 +31,8 @@ tip_theme(
 \arguments{
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 
-\item{light, dark}{Named lists of roles, or \code{NULL}. Roles: \code{bg}, \code{text}, \code{border}, \code{code_bg}, \code{radius}, \code{shadow},
-\code{font}. \code{radius} is a number of pixels, text of digits alone (also pixels), or a length such as
+\item{light, dark}{Named lists of roles, or \code{NULL}. Roles: \code{bg}, \code{text}, \code{border}, \code{code_bg}, \code{pulse}, \code{radius},
+\code{shadow}, \code{font}. \code{radius} is a number of pixels, text of digits alone (also pixels), or a length such as
 \code{"0.5rem"}; \code{shadow} is CSS \code{box-shadow} text or
 \code{"none"}; \code{font} is CSS \code{font-family} text. Values may only hold letters, digits, spaces and
 \verb{, . ' " ( ) # \% _ + * -}.}
@@ -75,12 +75,16 @@ page's UI, or to \code{\link[=tip_on]{tip_on()}} for one tag, as \verb{style =}.
 }
 \details{
 The roles are \code{bg} (the tip's fill), \code{text} (its words), \code{border} (its border, seen in forced-colours mode and in a
-tip that stays open), \code{code_bg} (behind code), \code{radius} (the corner), \code{shadow} and \code{font}. Colours may be names, hex,
+tip that stays open), \code{code_bg} (behind code), \code{pulse} (the colour of the glow around an item given \code{pulse = TRUE},
+see \code{\link[=tip_on]{tip_on()}}), \code{radius} (the corner), \code{shadow} and \code{font}. Colours may be names, hex,
 \code{\link[grDevices:rgb]{grDevices::rgb()}} output, \code{"rgba(0, 0, 0, 0.8)"} text or three numbers from 0 to 255. A value that is a CSS
 variable, \code{"--team-blue"} or \code{"var(--team-blue)"}, is read by the browser where the page defines it; R cannot check
 it. A theme can also be a \code{\link[bslib:bs_theme]{bslib::bs_theme()}} or a plain list, see \code{\link[=tip_style]{tip_style()}}.
 
 A role set in \code{light} and not in \code{dark} is used in dark mode too, so a brand colour set once holds in both modes.
+
+\code{pulse} has no helper of its own and is not checked for contrast. A pulse with no \code{pulse} role keeps the accent
+colour of the tip, as it always did.
 
 To style the parts of a tip one by one, give \code{base = tip_base()} for the whole tip and a block helper for each
 block: a \code{\link[=tip_font]{tip_font()}} for \code{kicker}, \code{title}, \code{meta}, \code{text}, \code{label}, \code{value} and \code{foot}, and a \code{\link[=tip_rect]{tip_rect()}} for
@@ -140,6 +144,7 @@ tip_theme(
   mode = "auto"
 )
 tip_theme(light = list(bg = "--brand-blue", font = "Georgia, serif"))
+tip_theme(light = list(pulse = "#c026d3"), dark = list(pulse = "#f0abfc"))
 tip_theme(
   base = tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#0f172a", dark = "#f1f5f9")),
   title = tip_font(weight = 700),

@@ -311,6 +311,22 @@ describe("a theme as plain data", {
     }
   })
 
+  it("keeps the pulse role a role, since no helper sets it, and reads it back", {
+    theme <- quiet(tip_theme(light = list(bg = "#ffffff", pulse = "#c026d3"), dark = list(pulse = "#f0abfc")))
+    data <- tip_theme_data(theme)
+    expect_identical(data$light, list(pulse = "#c026d3"))
+    expect_identical(data$dark, list(pulse = "#f0abfc"))
+    expect_identical(data$base$fill, list(light = "#ffffff"))
+    back <- quiet(tip_theme_from_data(jsonlite::fromJSON(
+      jsonlite::toJSON(data, auto_unbox = TRUE),
+      simplifyVector = FALSE
+    )))
+    for (mode in c("light", "dark")) {
+      vars <- tip_theme_vars(theme, mode)
+      expect_identical(tip_theme_vars(back, mode)[names(vars)], vars)
+    }
+  })
+
   it("folds the roles into the base and the code block", {
     theme <- quiet(tip_theme(
       light = list(bg = "#ffffff", text = "#111111", code_bg = "#eeeeee", radius = 4, font = "Georgia, serif"),

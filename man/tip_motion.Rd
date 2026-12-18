@@ -20,7 +20,8 @@ tip_motion(
 
 \item{exit}{How it leaves: \code{"mirror"} (the reverse of how it came in), \code{"fade"} or \code{"none"}.}
 
-\item{speed}{\code{"fast"}, \code{"normal"} or \code{"slow"}.}
+\item{speed}{\code{"fast"}, \code{"normal"} or \code{"slow"}. It also sets how fast the pulse of an item beats (see the section
+on the pulse in \code{\link[=tip_style]{tip_style()}}); the default speed leaves its times as they are.}
 
 \item{across}{What happens when the pointer goes from one item to the next while a tip is open: \code{"jump"} to the next
 item, or \code{"glide"} there.}
@@ -40,6 +41,8 @@ inherited: from the preset, the page, or the hovercraft tip engine's own motion,
 part at a time.
 }
 \details{
+\code{delay} does not reach the pulse of an item; \code{speed} does.
+
 A reader's reduced-motion setting always wins: a tip then only fades, very briefly, and \code{enter = "none"} shows it at
 once.
 }

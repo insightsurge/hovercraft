@@ -115,6 +115,7 @@ tip_strip_tip <- function(tag) {
     tip_motion_attribute(),
     tip_pulse_attribute(),
     tip_pulse_look_attribute(),
+    tip_pulse_speed_attribute(),
     more_attrs
   )
   keys <- tip_key_tokens(htmltools::tagGetAttribute(tag, "aria-keyshortcuts"))
@@ -612,8 +613,9 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #' @param pulse `r lifecycle::badge("experimental")` `TRUE` draws a soft glow around this item, to say its tip
 #'   is worth seeing;
 #'   `FALSE` (the default) draws none. One of the looks `"glow"`, `"ring"`, `"halo"`, `"dot"` or `"underline"` turns
-#'   the pulse on with that look (see the section on the pulse in [tip_style()]). The glow is in the accent colour of
-#'   the item's tip theme, else of the nearest preset that has one, else Bootstrap's primary colour. Several items that
+#'   the pulse on with that look (see the section on the pulse in [tip_style()]). The glow is in the `pulse`
+#'   colour of the item's tip theme, else its accent colour, else the accent of the nearest preset that has one, else
+#'   Bootstrap's primary colour, and its times follow the `speed` of [tip_motion()]. Several items that
 #'   glow start one after another. When the item's tip opens, by a pointer, the keyboard or the app, that item's glow
 #'   stops; the next time the app opens, every glow starts again, and nothing is kept between visits. An item the app
 #'   draws again in the same visit stays quiet if it has a tip `id` or an `id` of its own. A reader who asks for less

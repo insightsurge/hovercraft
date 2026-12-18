@@ -320,11 +320,20 @@ tip_style_moving <- function(style) {
 #' then a style's `pulse` or the look of a preset, on the element nearest the item; a style beats a preset on one
 #' element.
 #'
+#' The colour of the glow is the `pulse` role of the theme (`tip_theme(light = list(pulse = "#c026d3"), dark =
+#' list(pulse = "#f0abfc"))`), else the accent colour of the theme or the preset, else Bootstrap's primary colour. The
+#' speed of every look is the `speed` of [tip_motion()]: `"fast"` makes each look take 0.6 of the time it takes by
+#' default, `"slow"` 1.8 times as long, and `"normal"` (the default) leaves it. Neither the colour nor the speed is a
+#' part of `pulse =`: both come through the style's `theme` and `motion`, so a tag, a page and
+#' `options(hovercraft.style)` all give them, the nearest value winning. A `delay` in [tip_motion()] does not reach
+#' the pulse, whose own stagger spaces items that start together. A reader who asks for less motion sees the pulse held
+#' still, at any speed.
+#'
 #' @section Themes on one tag:
-#' A theme given to a tag sets whatever a [tip_theme()] sets: the roles `bg`, `text`, `border`, `code_bg`, `radius`,
-#' `shadow` and `font`, and the base and blocks given with [tip_base()], [tip_font()] and [tip_rect()]. CSS variables
-#' given as a list of names that start with `--` reach the tip only from the page, not from a tag, because a tip is
-#' drawn away from its tag.
+#' A theme given to a tag sets whatever a [tip_theme()] sets: the roles `bg`, `text`, `border`, `code_bg`, `pulse`,
+#' `radius`, `shadow` and `font`, and the base and blocks given with [tip_base()], [tip_font()] and [tip_rect()]. CSS
+#' variables given as a list of names that start with `--` reach the tip only from the page, not from a tag, because a
+#' tip is drawn away from its tag.
 #'
 #' @param preset A preset name from [tip_presets()], `"none"` to clear an inherited preset, or `NULL` (the default) to
 #'   inherit. A string with `:` or `;` is not a preset: `style` is not CSS.
@@ -508,7 +517,8 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL) {
     stats::setNames(list(style$preset), tip_attribute("preset")),
     stats::setNames(list(style$class), tip_attribute("class")),
     stats::setNames(list(style$join), tip_attribute("join")),
-    stats::setNames(list(style$pulse), tip_pulse_look_attribute())
+    stats::setNames(list(style$pulse), tip_pulse_look_attribute()),
+    stats::setNames(list(style$moves$speed), tip_pulse_speed_attribute())
   )
   set <- Filter(Negate(is.null), set)
   # The page's call beats the option: a preset of the page that carries a look of the pulse clears the look the
@@ -592,6 +602,7 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
   attribs[[tip_attribute("class")]] <- style$class
   attribs[[tip_attribute("join")]] <- style$join
   attribs[[tip_pulse_look_attribute()]] <- style$pulse
+  attribs[[tip_pulse_speed_attribute()]] <- style$moves$speed
   if (!is.null(tip_motion_data(tip_style_moving(style), style$preset))) {
     attribs[[tip_motion_attribute()]] <- tip_json(tip_motion_data(tip_style_moving(style), style$preset))
   }
