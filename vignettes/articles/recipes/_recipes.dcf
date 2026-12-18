@@ -1,0 +1,44 @@
+id: form
+title: A form in a tip
+category: Content and templates
+tags: tip_output, pin, select, button, form, input, review
+summary: A pinned tip holds a select and a Save button, and the server reads them like any other input.
+needs: 0.1.0
+book: output
+alt: A pinned tip under the button Review request 14 holds a Verdict select set to Approve and a Save button; above, the app says Saved: Approve.
+
+id: disabled
+title: Why is this button off?
+category: Behaviour
+tags: when_disabled, disabled, reason, button, lock, updateActionButton
+summary: A switched-off button still shows a tip, with the reason it is off, until the app switches it on.
+needs: 0.1.0
+book: disabled
+alt: The button Run the check is switched off, and its tip says, with a small lock, Not available: pick a dataset first.
+
+id: live-chart
+title: A chart drawn only while the tip is open
+category: Content and templates
+tags: tip_output, keep_alive, plot, chart, hint, renderPlot
+summary: A plot in a tip that Shiny draws when the tip opens and throws away when it closes, one plot for two buttons.
+needs: 0.1.0
+book: output
+alt: The tip of the button North clinic shows the title North: visits a week and a line chart of visits rising over eight weeks.
+
+id: from-server
+title: Open a tip from the server
+category: Server-side updates
+tags: tip_show, tip_update, server, observer, upload, pin
+summary: When something happens on the server, change what a tip says and open it, so the reader sees what is new.
+needs: 0.1.0
+book: server
+alt: After the upload, the app says Upload done: 120 new rows, and the tip of the Export button has opened by itself saying Your file is in. Export saves the new rows too.
+
+id: approve-row
+title: Approve or reject a table row
+category: Tables
+tags: tip_table, tip_spec, max_pins, in_place, DT, row, approve, reject, form
+summary: Pin a row of a table to open a card under it with Approve, Reject and Save; one row at a time.
+needs: 0.1.0
+book: in_place
+alt: A table of four requests; under the row R-103, Hares, a card holds the choices Approve and Reject and a Save button, and the app says R-103: approved.

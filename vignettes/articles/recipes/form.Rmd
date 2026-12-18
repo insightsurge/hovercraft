@@ -1,0 +1,41 @@
+---
+title: "A form in a tip"
+description: >
+  A pinned tip holds a select and a Save button, and the server reads them like any other input.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "form"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A reviewer wants to give a verdict on a request without leaving the page: open the request's tip, pick a verdict, save.
+
+![A pinned tip under the button Review request 14 holds a Verdict select set to Approve and a Save button; above, the app says Saved: Approve.](figures/form.png)\
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+The tip's template holds `tip_output("review_form")`. The server draws that output with `renderUI()` as it would
+anywhere else, and the tip shows it while it is open. Because the controls live in the page, `input$verdict` and
+`input$save` reach the server as usual.
+
+`pin = TRUE` lets the reader keep the tip open (the pin button or the `P` key), so they can move the pointer into the
+form. A tip that holds an output and cannot pin warns, since the reader could not reach the controls.
+
+One output id sits in one place. If several tags show the same form, only the open tip holds it; for a form per row of a
+table, see [Approve or reject a table row](approve-row.html).
+
+## See also
+
+`r recipe_book(id)`

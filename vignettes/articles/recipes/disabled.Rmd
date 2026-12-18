@@ -1,0 +1,39 @@
+---
+title: "Why is this button off?"
+description: >
+  A switched-off button still shows a tip, with the reason it is off, until the app switches it on.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "disabled"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A button is switched off until the reader picks a dataset, and the reader cannot tell why. A switched-off button gets no
+pointer events, so a plain tooltip never shows on it.
+
+![The button Run the check is switched off, and its tip says, with a small lock, Not available: pick a dataset first.](figures/disabled.png)\
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`when_disabled` gives the reason. While the button is switched off, its tip shows only the reason, after a small lock
+and the words "Not available:". When the server switches it on with `updateActionButton(disabled = FALSE)`, the
+reason goes and the button's own tip comes back. Since a switched-off button takes no pointer, `tip_on()` wraps it, and
+the wrapper shows the reason while the button is off.
+
+Write the reason as the step the reader is missing ("pick a dataset first."), not as a fault.
+
+## See also
+
+`r recipe_book(id)`

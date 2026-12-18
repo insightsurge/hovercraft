@@ -1,0 +1,17 @@
+---
+title: "Recipes"
+description: >
+  Short, complete apps that do one thing with a tip. Search them, or pick a category.
+toc: false
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+```
+
+Each recipe is a complete Shiny app that does one thing with a tip: copy it, run it, then change it. Each says the
+oldest hovercraft it runs with. For every feature with all its choices, see the book: `hovercraft::hovercraft_book()`.
+
+```{r, echo = FALSE}
+recipe_gallery()
+```
