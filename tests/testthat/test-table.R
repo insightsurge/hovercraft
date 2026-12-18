@@ -1432,7 +1432,8 @@ describe("tip_table() with a toolbar", {
         style = table_style
       )
     )
-    expect_length(got, 1L)
+    # Light and dark modes both draw the buttons on the band, so both fail.
+    expect_length(got, 2L)
     expect_match(conditionMessage(got[[1]]), "buttons words")
     # And the other way round: sober has no chip, so a target that adds one clears the warning.
     plain <- quiet(tip_style("sober", theme = band))
@@ -1455,5 +1456,87 @@ describe("tip_table() with a toolbar", {
       )
     )
     expect_length(got, 0L)
+  })
+
+  it("measures a cell's theme against its row's preset when the table has no style", {
+    dark_fill <- tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light")
+    got <- contrast_warnings(
+      tip_table(
+        dt(),
+        rows = tip_spec("{{ team }}", style = "modern"),
+        cells = list(team = tip_spec("{{ team }}", style = dark_fill))
+      )
+    )
+    messages <- vapply(got, conditionMessage, "")
+    expect_length(got, 2L)
+    expect_s3_class(got[[1L]], "hovercraft_contrast")
+    expect_true(any(grepl("muted", messages, fixed = TRUE)))
+    expect_true(any(grepl("accent", messages, fixed = TRUE)))
+  })
+
+  it("signals every failing check once per distinct message across cells", {
+    dark_fill <- tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light")
+    got <- contrast_warnings(
+      tip_table(
+        dt(),
+        cells = list(
+          team = tip_spec("{{ team }}", style = dark_fill),
+          wins = tip_spec("{{ wins }}", style = dark_fill)
+        ),
+        style = "modern"
+      )
+    )
+    messages <- vapply(got, conditionMessage, "")
+    expect_length(got, 2L)
+    expect_true(any(grepl("muted", messages, fixed = TRUE)))
+    expect_true(any(grepl("accent", messages, fixed = TRUE)))
+  })
+
+  it("warns nothing when effective styles pass or when only a header has a theme under a row preset", {
+    dark_fill <- tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light")
+    light_fill <- tip_theme(light = list(bg = "#ffffff", text = "#101418"), mode = "light")
+    expect_length(
+      contrast_warnings(
+        tip_table(
+          dt(),
+          rows = tip_spec("{{ team }}", style = "modern"),
+          cells = list(team = tip_spec("{{ team }}", style = light_fill)),
+          headers = list(wins = tip_spec("Wins", style = dark_fill))
+        )
+      ),
+      0L
+    )
+    expect_length(
+      contrast_warnings(
+        tip_table(dt(), rows = "{{ team }}", cells = c(wins = "{{ wins }}"), headers = c(losses = "Losses"))
+      ),
+      0L
+    )
+  })
+
+  it("does not pass a row's theme to a cell whose own or table preset stops it", {
+    dark_fill <- tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light")
+    expect_length(
+      contrast_warnings(
+        tip_table(
+          dt(),
+          rows = tip_spec("{{ team }}", style = dark_fill),
+          cells = list(team = tip_spec("{{ team }}", style = "modern"))
+        )
+      ),
+      0L
+    )
+    row_only <- contrast_warnings(
+      tip_table(dt(), rows = tip_spec("{{ team }}", style = dark_fill), style = "modern")
+    )
+    with_cell <- contrast_warnings(
+      tip_table(
+        dt(),
+        rows = tip_spec("{{ team }}", style = dark_fill),
+        cells = c(team = "{{ team }}"),
+        style = "modern"
+      )
+    )
+    expect_length(with_cell, length(row_only))
   })
 })

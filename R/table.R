@@ -269,31 +269,43 @@ tip_table_content <- function(
   )
 }
 
-# A target's theme or preset merged with the table's was checked by neither when it was made: each merged pair is
-# checked here, and the table warns once.
-tip_table_contrast <- function(contents, table, call) {
-  if (is.null(table)) {
-    return(invisible())
-  }
+# Each target's effective style may pair a theme and preset checked separately when made. A cell inherits its row's
+# style only when neither the cell nor the table sets a preset: the engine drops settings farther out than the nearest
+# preset. Measure each target and signal every distinct warning once.
+tip_table_contrast <- function(plan, table, call) {
   # What the contrast depends on: the theme, the preset, and whether a chip sits behind the buttons. The offset and the
   # corners of the buttons change no colour, so a target that sets only those is not measured again.
   look <- function(style) c(unclass(style)[c("theme", "preset")], list(chip = style$buttons$chip))
+  row_style <- plan$rows$style
+  cell_style <- function(content) {
+    if (is.null(content$style$preset)) tip_style_over(content$style, row_style) else content$style
+  }
+  styles <- c(
+    if (!is.null(plan$rows)) list(row_style),
+    lapply(plan$cells, cell_style),
+    lapply(plan$headers, function(content) content$style)
+  )
   found <- new.env(parent = emptyenv())
-  for (content in Filter(Negate(is.null), contents)) {
-    style <- content$style
+  found$warnings <- list()
+  found$seen <- character()
+  for (style in styles) {
     if (is.null(style$theme) || identical(look(style), look(table))) {
       next
     }
     withCallingHandlers(
       tip_theme_contrast(style$theme, call, tip_preset_assumed(style$preset, style$buttons$chip) %||% tip_assumed),
       hovercraft_contrast = function(w) {
-        found$first <- found$first %||% w
+        text <- conditionMessage(w)
+        if (!text %in% found$seen) {
+          found$seen <- c(found$seen, text)
+          found$warnings[[length(found$warnings) + 1L]] <- w
+        }
         invokeRestart("muffleWarning")
       }
     )
   }
-  if (!is.null(found$first)) {
-    rlang::cnd_signal(found$first)
+  for (w in found$warnings) {
+    rlang::cnd_signal(w)
   }
   invisible()
 }
@@ -1215,7 +1227,7 @@ tip_table <- function(
       call = call
     )
   }
-  tip_table_contrast(c(list(plan$rows), plan$cells, plan$headers), style, call)
+  tip_table_contrast(plan, style, call)
   # The engine reads a placement from the nearest tagged ancestor, so a cell with none of its own would follow its
   # row's. A cell follows the table's: when the row's differs, the cell says the table's (or "auto") itself.
   if (!is.null(plan$rows$placement) && !identical(plan$rows$placement, placement)) {

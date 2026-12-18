@@ -113,14 +113,18 @@ describe("a row's style merged into its table's", {
     )
   }
 
-  it("has its contrast checked as merged, with one warning for the table", {
+  it("has its contrast checked as merged, with one warning for each distinct failing check", {
     warnings <- list()
     withCallingHandlers(dark_on_dark(), hovercraft_contrast = function(w) {
       warnings[[length(warnings) + 1L]] <<- w
       invokeRestart("muffleWarning")
     })
-    expect_length(warnings, 1L)
-    expect_match(conditionMessage(warnings[[1]]), "#0f172a", fixed = TRUE)
+    # The rows' text (#111111) and the cell's (#222222) each fail on the table's fill, and each is said.
+    expect_length(warnings, 2L)
+    messages <- vapply(warnings, conditionMessage, "")
+    expect_true(all(grepl("#0f172a", messages, fixed = TRUE)))
+    expect_true(any(grepl("#111111", messages, fixed = TRUE)))
+    expect_true(any(grepl("#222222", messages, fixed = TRUE)))
   })
 
   it("measures a row's theme against the table's preset", {
