@@ -168,3 +168,17 @@
     Output
       tip_style("modern", motion = "slide", gap = 12, max_width = 280, pin_width = 500)
 
+---
+
+    Code
+      tip_style("sober", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = FALSE))
+    Output
+      tip_style("sober", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = FALSE))
+
+---
+
+    Code
+      tip_style(toolbar = tip_toolbar(icons = list(pin = htmltools::tags$b("*"))))
+    Output
+      tip_style(toolbar = tip_toolbar(icons = list(pin = htmltools::HTML("<b>*</b>"))))
+

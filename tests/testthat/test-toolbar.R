@@ -31,6 +31,9 @@ describe("tip_toolbar()", {
     expect_error(tip_toolbar(offset = 2.5), class = "hovercraft_error_style_range")
     expect_error(tip_toolbar(offset = "3"), class = "hovercraft_error_argument")
     expect_error(tip_toolbar(offset = c(1, 2)), class = "hovercraft_error_argument")
+    for (bad in list(NA, NA_real_, Inf, -Inf, TRUE, NaN, list(1))) {
+      expect_error(tip_toolbar(offset = bad), "offset", class = "hovercraft_error_argument")
+    }
   })
 
   it("takes chip and rounded as TRUE or FALSE", {

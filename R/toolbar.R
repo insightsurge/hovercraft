@@ -57,8 +57,9 @@ tip_toolbar_values <- function(buttons) {
 #' a decimal, a unit other than `px`, a `calc()` or a capital letter is ignored, with one note in the browser's console.
 #' A setting beats a preset on the same element, and a preset on an element nearer the tip beats a setting farther out.
 #'
-#' The colours, border and corner of each button stay in [tip_theme()] (`buttons = `); the words Copy, Close and More
-#' stay in `labels` (see [use_hovercraft()]); where More sits on one item stays in [tip_more()] (`where =`).
+#' The colours, border and corner of each button stay in [tip_theme()] (`buttons = `); the names of the buttons (Copy,
+#' Close, Pin and More, and the others) stay in `labels` (see [use_hovercraft()]); where More sits on one item stays in
+#' [tip_more()] (`where =`).
 #'
 #' @section Icons:
 #' `r lifecycle::badge("experimental")`

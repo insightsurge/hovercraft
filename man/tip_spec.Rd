@@ -25,7 +25,8 @@ HTML you mark yourself \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 
 \item{style}{How this target's tips look, or \code{NULL} to take the table's: whatever \code{style} takes in \code{\link[=tip_on]{tip_on()}} (a
-preset name, a \code{\link[=tip_style]{tip_style()}}, a \code{\link[=tip_theme]{tip_theme()}} or a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}). A row's own style also reaches the cells
+preset name, a \code{\link[=tip_style]{tip_style()}}, a \code{\link[=tip_theme]{tip_theme()}}, a \code{\link[=tip_motion]{tip_motion()}}, a \code{\link[=tip_toolbar]{tip_toolbar()}} or a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}). A
+row's own style also reaches the cells
 in that row that have none of their own, because the hovercraft tip engine reads the nearest tagged element. A list
 of CSS variables (\code{tip_style(theme = list("--x" = ...))}) is for the whole page, so a spec refuses it with an
 error: give it to \code{\link[=use_hovercraft]{use_hovercraft()}}, or use \code{\link[=tip_theme]{tip_theme()}}.}

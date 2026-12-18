@@ -1344,3 +1344,116 @@ describe("tip_spec(to = ) for the rows of tip_table()", {
     expect_true(grepl("data-hovercraft-panel", js, fixed = TRUE))
   })
 })
+
+describe("tip_table() with a toolbar", {
+  look_of <- function(got, column = 1L) {
+    cells <- Filter(function(def) !is.null(def$createdCell), got$x$options$columnDefs)
+    js(cells[[column]]$createdCell)
+  }
+  # The CSS the stylesheet of the marker a cell carries holds.
+  css_of <- function(got, column = 1L) {
+    hash <- sub(
+      paste0(".*\"", tip_theme_attribute(), "\":\"([0-9a-f]+)\".*"),
+      "\\1",
+      look_of(got, column)
+    )
+    dep <- Filter(function(d) identical(d$name, paste0("hovercraft-theme-", hash)), got$dependencies)
+    dep_css(dep[[1]])
+  }
+  setting <- function(name) paste0("--", sub("^data-", "", tip_names()$attribute), "-buttons-", name)
+  quiet <- function(x) withCallingHandlers(x, hovercraft_contrast = function(w) invokeRestart("muffleWarning"))
+  contrast_warnings <- function(expr) {
+    found <- list()
+    withCallingHandlers(
+      expr,
+      hovercraft_contrast = function(w) {
+        found[[length(found) + 1L]] <<- w
+        invokeRestart("muffleWarning")
+      }
+    )
+    found
+  }
+  # A heading band under the corner buttons: measured on the band unless a chip sits behind them.
+  band <- quiet(tip_theme(heading = tip_rect(fill = "#b91c1c", bleed = TRUE, colour = "#ffffff")))
+  faint <- quiet(tip_theme(light = list(bg = "#ffffff", text = "#eeeeee")))
+
+  it("writes the toolbar of the table's style on every cell", {
+    got <- tip_table(
+      dt(),
+      cells = c(wins = "{{ wins }}", losses = "{{ losses }}"),
+      style = tip_style("modern", toolbar = tip_toolbar(offset = 4, chip = FALSE, rounded = FALSE))
+    )
+    for (column in 1:2) {
+      css <- css_of(got, column)
+      expect_match(css, paste0(setting("offset"), ": 4px;"), fixed = TRUE)
+      expect_match(css, paste0(setting("chip"), ": 0;"), fixed = TRUE)
+      expect_match(css, paste0(setting("shape"), ": square;"), fixed = TRUE)
+    }
+  })
+
+  it("gives a row and a cell the toolbar of their own tip_spec(style =), over the table's, part by part", {
+    got <- tip_table(
+      dt(),
+      rows = tip_spec("{{ team }}", style = tip_toolbar(chip = TRUE)),
+      cells = list(
+        wins = tip_spec("{{ wins }}", style = tip_toolbar(offset = -6, rounded = TRUE)),
+        losses = tip_spec("{{ losses }}")
+      ),
+      style = tip_toolbar(offset = 2, chip = FALSE)
+    )
+    own <- css_of(got, 1L)
+    expect_match(own, paste0(setting("offset"), ": -6px;"), fixed = TRUE)
+    expect_match(own, paste0(setting("chip"), ": 0;"), fixed = TRUE)
+    expect_match(own, paste0(setting("shape"), ": round;"), fixed = TRUE)
+    kept <- css_of(got, 2L)
+    expect_match(kept, paste0(setting("offset"), ": 2px;"), fixed = TRUE)
+    expect_no_match(kept, setting("shape"), fixed = TRUE)
+    row_css <- paste(
+      vapply(got$dependencies, function(d) if (startsWith(d$name, "hovercraft-theme-")) dep_css(d) else "", ""),
+      collapse = "\n"
+    )
+    expect_match(row_css, paste0(setting("chip"), ": 1;"), fixed = TRUE)
+  })
+
+  it("writes the toolbar on a reactable table as well", {
+    got <- tip_table(rt(), cells = c(wins = "{{ wins }}"), style = tip_toolbar(offset = 3))
+    cfg <- got$jsHooks$render[[1]]$data
+    expect_true(nzchar(cfg$cells[["1"]]$attrs[[tip_theme_attribute()]]))
+  })
+
+  it("measures a target's theme on the chip of its own toolbar", {
+    # Modern draws a chip, so the band is not under the buttons; a target that turns the chip off puts them on it.
+    table_style <- quiet(tip_style("modern", theme = band))
+    expect_length(contrast_warnings(tip_table(dt(), cells = c(wins = "x"), style = table_style)), 0L)
+    got <- contrast_warnings(
+      tip_table(
+        dt(),
+        cells = list(wins = tip_spec("x", style = tip_toolbar(chip = FALSE))),
+        style = table_style
+      )
+    )
+    expect_length(got, 1L)
+    expect_match(conditionMessage(got[[1]]), "buttons words")
+    # And the other way round: sober has no chip, so a target that adds one clears the warning.
+    plain <- quiet(tip_style("sober", theme = band))
+    expect_length(
+      contrast_warnings(
+        tip_table(dt(), cells = list(wins = tip_spec("x", style = tip_toolbar(chip = TRUE))), style = plain)
+      ),
+      0L
+    )
+  })
+
+  it("does not measure the contrast again for a target that only moves or rounds the buttons", {
+    table_style <- quiet(tip_style("sober", theme = faint))
+    got <- contrast_warnings(
+      tip_table(
+        dt(),
+        rows = tip_spec("{{ team }}", style = tip_toolbar(offset = 4)),
+        cells = list(wins = tip_spec("x", style = tip_toolbar(rounded = TRUE))),
+        style = table_style
+      )
+    )
+    expect_length(got, 0L)
+  })
+})
