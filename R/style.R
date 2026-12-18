@@ -476,9 +476,8 @@ tip_size_css <- function(style, scope) {
   set <- Filter(Negate(is.null), style[tip_size_fields])
   prefix <- sub("^data-", "", tip_names()$attribute)
   set$motion <- NULL
-  values <- lapply(stats::setNames(nm = names(set)), function(name) {
-    if (identical(tip_size_field(name)$type, "integer")) paste0(set[[name]], "px") else set[[name]]
-  })
+  # What is left are the whole-number settings (`gap`, `max_width`, `pin_width`), in pixels.
+  values <- lapply(set, function(value) paste0(value, "px"))
   names(values) <- vapply(names(set), function(name) tip_size_field(name)$maps_to, "")
   # A motion has two variables: how a tip enters (`initial` for a word CSS does not carry, so that a motion set farther
   # out in CSS gives way to the attribute) and the delay before a hint.
