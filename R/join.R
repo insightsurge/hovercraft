@@ -127,8 +127,10 @@ tip_join_values <- function(style) {
 #' have no point of entry, so they join at the centre. A table row's tip opens at the pointer and draws no join; the
 #' tips of cells and headers draw one.
 #'
-#' The nearest value wins, one part at a time: a tag that sets only the `size` of its join keeps the page's `anchor`.
-#' A size set farther out is dropped when the nearer join cannot take it.
+#' A `tip_join()` always sets its type and its anchor (the centre when `anchor` is left out), and sets its size only
+#' when `size` is given; a plain word sets only the type. What it does not set is inherited, the nearest value winning:
+#' `tip_style(join = "line")` on a tag keeps the page's anchor, and its size when a line can take it. A size set
+#' farther out is dropped when the nearer join cannot take it.
 #'
 #' @param type How the tip joins its item: `"arrow"` (the default), `"line"`, `"leader"`, `"curve"` or `"none"`.
 #' @param ... Must be empty. It makes a misspelt argument an error.
