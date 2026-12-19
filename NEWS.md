@@ -2,7 +2,7 @@
 
 * `tip_presets()` lists four more presets of the hovercraft tip engine, `"bubble"`, `"hud"`, `"swiss"` and `"terminal"`, which `style =` takes as it takes the others; an underline marker is dotted under them (#404).
 
-* A preset given to `use_hovercraft(style = )` is the page's whole look over `options(hovercraft.style = )`: every setting the option gave and the page leaves out gives way to the preset, as the join, its size and anchor and the shape already did. Before, the option's `gap`, `max_width`, `pin_width`, motion and delay, `tip_toolbar()` settings, icons and theme (its colours, corner, font and blocks) still beat the page's preset (#404).
+* A preset given to `use_hovercraft(style = )` is the page's whole look over `options(hovercraft.style = )`: every setting the option gave and the page leaves out gives way to the preset, as the join, its size and anchor and the shape already did. Before, the option's `gap`, `max_width`, `pin_width`, motion and delay, `tip_toolbar()` settings, icons, the pulse's look and speed, and theme (its colours, corner, font and blocks, and a status badge's colours) still beat the page's preset (#404).
 
 * A size, toolbar or theme value a tag's `style` sets beside its own preset holds even when it equals the page's: `tip_on(style = tip_style("hud", gap = 20))` under a page with `gap = 20` keeps 20, where the gap of the preset won before. The tag carries `data-hovercraft-tip-set`, naming what its rule sets (#404).
 
