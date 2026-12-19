@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "name": "swiss",
+  "label": "Swiss",
+  "about": "High-contrast block placard with square corners, a red accent, a line join and no motion. For guides and portfolios.",
+  "radius": 0,
+  "font": "\"Helvetica Neue\", Arial, system-ui, sans-serif",
+  "size": 1,
+  "delay": 300,
+  "space": 8,
+  "space_x": 11,
+  "gap": 0,
+  "join": "line",
+  "join_size": 2,
+  "join_anchor": "start",
+  "shape": "block",
+  "motion": { "enter": "none" },
+  "buttons_offset": 3,
+  "buttons_chip": false,
+  "buttons_shape": "square",
+  "icons": {
+    "close": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>"
+  },
+  "light": {
+    "bg": "#FFFFFF",
+    "ink": "#111111",
+    "line": "#111111",
+    "muted": "#525252",
+    "link": "#C81E2B",
+    "accent": "#C81E2B",
+    "focus": "#C81E2B",
+    "join_colour": "#C81E2B",
+    "shape_colour": "#111111"
+  },
+  "dark": {
+    "bg": "#161616",
+    "ink": "#F5F5F5",
+    "line": "#F5F5F5",
+    "muted": "#B0B0B0",
+    "link": "#FF6B74",
+    "accent": "#FF6B74",
+    "focus": "#FF6B74",
+    "join_colour": "#FF6B74",
+    "shape_colour": "#52525B"
+  },
+  "blocks": {
+    "title": {
+      "size": "1.04em",
+      "weight": 800,
+      "tracking": -0.01,
+      "lineheight": 1.4
+    },
+    "text": {
+      "lineheight": 1.4
+    },
+    "label": {
+      "size": 12,
+      "weight": 600,
+      "lineheight": 1.4
+    },
+    "value": {
+      "size": 12,
+      "lineheight": 1.4
+    },
+    "code": {
+      "radius": 0
+    },
+    "buttons": {
+      "radius": 0
+    },
+    "more": {
+      "radius": 0
+    }
+  }
+}

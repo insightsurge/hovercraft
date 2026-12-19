@@ -43,7 +43,7 @@ tip_runtime_config <- function() {
     pinnedType = tip_pinned_input_type(),
     parkClass = tip_output_park_class(),
     statuses = as.list(tip_statuses),
-    # The engine's `open` attribute holds the kind of tip that is open; engine.json lists "hint" first, then "pin".
+    # The engine's `open` attribute holds the kind of tip that is open; tip.json lists "hint" first, then "pin".
     states = list(hint = tip_rules()$open$values[[1]], pin = tip_rules()$open$values[[2]]),
     events = list(
       hint = tip_contract()$events$hint$name,

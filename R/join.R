@@ -18,64 +18,20 @@ new_tip_join <- function(type, size = NULL, anchor = NULL) {
 # `size =`: NULL, or one number in the contract's range for `type`. An arrow takes a whole number, the lines decimals; a
 # join of none has no size, so a size with it warns and is dropped, as the engine would ignore it.
 tip_join_size <- function(x, type, arg, call) {
-  if (is.null(x)) {
-    return(NULL)
-  }
-  tip_arg(
-    checkmate::check_number(x, finite = TRUE),
-    arg,
-    "Give one number (px), or {.code NULL} for the default size of the join.",
-    call
-  )
-  rule <- tip_join_size_rule(type)
-  if (is.null(rule)) {
-    sized <- names(tip_size_field("join_size")$by_join)
-    tip_warn(
-      c(
-        "{.arg {arg}} is ignored: a join of {.val {type}} has no size.",
-        i = paste0("Give a size with a join of ", paste0("{.val ", sized, "}", collapse = ", "), ".")
-      ),
-      class = "hovercraft_warning_join_size",
-      call = call
-    )
-    return(NULL)
-  }
-  whole <- isTRUE(rule$whole)
-  if (x < rule$min || x > rule$max || (whole && x != round(x))) {
-    tip_style_abort(
-      c(
-        "{.arg {arg}} is {.val {x}}, which a join of {.val {type}} cannot take.",
-        i = paste0(
-          "A size for {.val {type}} is ",
-          if (whole) "a whole number" else "a number (decimals allowed)",
-          " from {rule$min} to {rule$max} (px)."
-        )
-      ),
-      class = c("hovercraft_error_style_range", "hovercraft_error_style_join_size"),
-      call = call
-    )
-  }
-  if (whole) as.integer(x) else x
+  # The settings row says what the size depends on; the preset field holds only the widest range.
+  tip_check_value(tip_contract()$settings$join_size, x, arg, call, on = type)
 }
 
 # `anchor =`: NULL, or one of the contract's anchors.
 tip_join_anchor <- function(x, arg, call) {
-  if (is.null(x)) {
-    return(NULL)
-  }
-  tip_arg_string(x, arg, call = call)
-  known <- tip_join_anchors()
-  if (!x %in% known) {
-    tip_style_abort(
-      c(
-        "{.arg {arg}} is {.val {x}}, which is not an anchor.",
-        i = paste0("The choices are ", paste0("{.val ", known, "}", collapse = ", "), ".", tip_near(x, known))
-      ),
-      class = "hovercraft_error_style_join_anchor",
-      call = call
-    )
-  }
-  x
+  tip_check_value(
+    tip_size_field("join_anchor"),
+    x,
+    arg,
+    call,
+    what = "an anchor",
+    class = "hovercraft_error_style_join_anchor"
+  )
 }
 
 # `near` over `far`, part by part, for the size and the anchor of a style (its `join` word is merged by the caller). A

@@ -1,7 +1,7 @@
 quiet <- function(code) suppressWarnings(code)
 read <- function(prop, value) tip_read_prop(value, prop, rlang::current_env())
 css_in <- function(prop, value, mode = "light") {
-  tip_value_css(read(prop, value), tip_parts$props[[prop]]$kind, mode)
+  tip_value_css(read(prop, value), tip_part_props[[prop]]$kind, mode)
 }
 refuses <- function(prop, value) {
   expect_error(read(prop, value), class = "hovercraft_error_theme", label = paste(prop, deparse(value)))
@@ -69,17 +69,17 @@ describe("the table of names", {
     expect_setequal(tip_formal_names(tip_rect), c(tip_helper_props("rect"), "font", "color"))
     expect_identical(
       setdiff(tip_formal_names(tip_theme), c("light", "dark", "pulse", "mode", "base")),
-      names(tip_parts$blocks)
+      names(tip_theme_blocks())
     )
   })
 
   it("gives every block a helper and every property a kind with a reader", {
-    helpers <- vapply(tip_parts$blocks, function(block) block$helper, "")
+    helpers <- vapply(tip_theme_blocks(), function(block) block$helper, "")
     expect_setequal(unique(helpers), c("font", "rect"))
     expect_identical(names(helpers)[helpers == "rect"], c("heading", "badge", "code", "output", "more", "buttons"))
-    kinds <- vapply(tip_parts$props, function(prop) prop$kind, "")
-    expect_true(all(kinds %in% names(tip_kinds)))
-    for (kind in tip_kinds) {
+    kinds <- vapply(tip_part_props, function(prop) prop$kind, "")
+    expect_true(all(kinds %in% names(tip_kinds())))
+    for (kind in tip_kinds()) {
       expect_true(is.function(get(kind$read)))
       expect_true(nzchar(kind$takes))
     }
@@ -299,7 +299,7 @@ describe("a theme as plain data", {
   it("survives JSON with every helper and property, and gives the same variables in both modes", {
     theme <- every_theme()
     data <- tip_theme_data(theme)
-    expect_named(data, c("mode", "base", names(tip_parts$blocks)))
+    expect_named(data, c("mode", "base", names(tip_theme_blocks())))
     expect_identical(data$base$fill, list(light = "#ffffff", dark = "#1e293b"))
     for (unbox in c(TRUE, FALSE)) {
       json <- jsonlite::toJSON(data, auto_unbox = unbox)

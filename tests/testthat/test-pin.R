@@ -38,6 +38,24 @@ describe("tip_on(pin = )", {
     expect_no_error(tip_on(htmltools::tags$button("Go", id = "a", type = "button"), "x", pin = TRUE))
   })
 
+  it("reads the refused tags from the engine's contract, one selector at a time", {
+    tag <- function(name, ...) htmltools::tag(name, list(...))
+    for (name in c("input", "select", "textarea", "summary", "label")) {
+      expect_true(tip_pin_refused(tag(name)), info = name)
+    }
+    expect_true(tip_pin_refused(tag("button", type = "RESET")))
+    expect_true(tip_pin_refused(tag("a", href = "#")))
+    # An editable tag is refused whatever its name, as the engine refuses it.
+    expect_true(tip_pin_refused(tag("a", contenteditable = NA)))
+    expect_false(tip_pin_refused(tag("button")))
+    expect_false(tip_pin_refused(tag("span", contenteditable = "False")))
+  })
+
+  it("stops on a refused selector it cannot read, so a new form in the engine is not missed", {
+    local_mocked_bindings(tip_contract = function() list(refused = list("div > a")))
+    expect_error(tip_pin_refused(htmltools::tags$div()), class = "hovercraft_error_pin")
+  })
+
   it("attaches the pin layer only for a tag that can pin, and replaces an earlier pin", {
     names_of <- function(tag) vapply(htmltools::findDependencies(tag), function(x) x$name, "")
     expect_true("hovercraft-pin" %in% names_of(tip_on(button(), "Runs", pin = TRUE)))

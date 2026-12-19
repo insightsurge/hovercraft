@@ -61,8 +61,8 @@ new_tip_marker <- function(type, line = NULL, icon = NULL) {
 #'
 #' @section The types:
 #' * `"underline"` draws a line under the tag's words. It takes no room, so nothing moves. The line follows the tip
-#'   preset in use (see [tip_style()]): dotted for `"none"`, `"sober"` and `"dense"`, dashed for `"modern"` and
-#'   `"editorial"`, and a long gentle wave for `"lively"`. Choose one with `line`.
+#'   preset in use (see [tip_style()]): dashed for `"modern"` and `"editorial"`, a long gentle wave for `"lively"`, and
+#'   dotted for `"none"` and every other preset. Choose one with `line`.
 #' * `"icon"` adds a small icon after the words: a circle with an `i`, or the icon you give. It takes a little room.
 #' * `"corner"` draws a small triangle in the top corner of the tag, as a spreadsheet does for a note. It takes no room
 #'   and suits a table cell or a card; on a single word it can look like a stray mark, so prefer `"underline"` there.

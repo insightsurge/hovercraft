@@ -589,9 +589,8 @@
     const NAMES = TIP_NAMES;
     const CSS = NAMES.css;
     const HINT_DELAY = 300;
-    const PLACEMENTS = ['auto', 'top', 'bottom', 'left', 'right'];
-    const JOINS = ['arrow', 'none', 'line', 'leader', 'curve'];
     const LINE_JOINS = ['line', 'leader', 'curve'];
+    const JOINS = ['arrow', 'none', 'line', 'leader', 'curve'];
     const SHAPES = ['card', 'cut', 'pill', 'block', 'edge'];
     const JOIN_ANCHORS = ['center', 'start', 'end', 'auto'];
     const JOIN_SIZES = {
@@ -600,20 +599,98 @@
       leader: { min: 1, max: 4, whole: false, size: 1.25 },
       curve: { min: 1, max: 4, whole: false, size: 1.25 },
     };
+    const SHAPE_SIZES = {
+      block: { min: 0, max: 12, size: 4 },
+      cut: { min: 4, max: 24, size: 12 },
+      edge: { min: 2, max: 12, size: 4 },
+      pill: { min: 0, max: 24, size: 12 },
+    };
+    const MOTION_WORDS = {
+      enter: ['fade', 'slide', 'rise', 'scale', 'pop', 'none'],
+      exit: ['mirror', 'fade', 'none'],
+      speed: ['fast', 'normal', 'slow'],
+      move: ['jump', 'glide'],
+    };
+    const DEFAULT_MOTION = Object.freeze({ enter: 'fade', exit: 'mirror', speed: 'normal', move: 'jump' });
+    const MOTION_ENTER = {
+      fade: { ms: 120, tier: 's', ease: 'out', travel: 0, scale: 1 },
+      slide: { ms: 120, tier: 's', ease: 'out', travel: 4, scale: 1 },
+      rise: { ms: 160, tier: 'm', ease: 'emphasized', travel: 10, scale: 1 },
+      scale: { ms: 140, tier: 's', ease: 'emphasized', travel: 0, scale: 0.95 },
+      pop: { ms: 240, tier: 'l', ease: 'spring', travel: 6, scale: 0.88 },
+    };
+    const MOTION_SPEEDS = { fast: 0.6, normal: 1, slow: 1.8 };
+    const PIN_LIMIT = { min: 1, max: 10, default: 1 };
+    const PLACEMENTS = ['auto', 'top', 'bottom', 'left', 'right'];
+    const ANCHORS = ['item', 'content'];
+    const MORE_ON = ['pin', 'hover'];
+    const MORE_CUE = ['icon', 'none'];
+    const BUTTON_SHAPES = ['square', 'round'];
+    const MOTION_CSS = ['fade', 'slide', 'none'];
+    const SETTINGS = {
+      join_size: {
+        set: 'join-size',
+        type: 'number',
+        min: 1,
+        max: 12,
+        whole: false,
+        outOfRange: 'default',
+        say: 'a number or Npx: 8 to 12 (whole) for an arrow, 1 to 4 for a line, leader or curve',
+      },
+      join_anchor: { set: 'join-anchor', type: 'word', values: JOIN_ANCHORS, say: 'one of center, start, end, auto' },
+      gap: {
+        set: 'gap',
+        type: 'number',
+        min: 0,
+        max: 24,
+        whole: false,
+        outOfRange: 'clamp',
+        grammar: 'css_length',
+        say: 'a number of px, bare or Npx',
+      },
+      buttons_offset: {
+        set: 'buttons-offset',
+        type: 'number',
+        min: -16,
+        max: 8,
+        whole: true,
+        outOfRange: 'refuse',
+        say: 'a whole number of px from -16 to 8',
+      },
+      buttons_chip: { set: 'buttons-chip', type: 'flag', say: '1 or 0' },
+      buttons_shape: { set: 'buttons-shape', type: 'word', values: BUTTON_SHAPES, say: 'square or round' },
+      shape: { set: 'shape', type: 'word', values: SHAPES, say: 'one of card, cut, pill, block, edge' },
+      shape_size: {
+        set: 'shape-size',
+        type: 'number',
+        min: 0,
+        max: 24,
+        whole: false,
+        outOfRange: 'default',
+        say: 'a number or Npx: 0 to 12 for a block, 4 to 24 for a cut, 2 to 12 for an edge, 0 to 24 for a pill',
+      },
+    };
     const PRESET_TEXT = {
+      bubble:
+        '{"radius":16,"line_width":1.5,"font":"ui-rounded, \\"Hiragino Maru Gothic ProN\\", system-ui, sans-serif","size":1,"delay":300,"space":14,"space_x":22,"join":"arrow","join_anchor":"start","shape":"card","motion":{"enter":"pop"},"buttons_offset":-12,"buttons_chip":true,"buttons_shape":"round","icons":{"close":"<svg viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"M18 6 6 18\\"/><path d=\\"m6 6 12 12\\"/></svg>"},"light":{"bg":"#E6F7F4","ink":"#12332F","line":"#50998E","shadow":"0 8px 20px -6px rgba(15, 118, 110, 0.28)","muted":"#3D625D","link":"#0F766E","accent":"#0F766E","focus":"#0F766E"},"dark":{"bg":"#15302D","ink":"#D9F5F0","line":"#3F8F84","shadow":"0 8px 20px -6px rgba(15, 118, 110, 0.28)","muted":"#A5CFC8","link":"#5EEAD4","accent":"#5EEAD4","focus":"#5EEAD4"},"blocks":{"title":{"size":"1.04em","weight":700,"lineheight":1.4},"text":{"lineheight":1.4},"label":{"size":12,"weight":600,"lineheight":1.4},"value":{"size":12,"lineheight":1.4},"code":{"radius":10},"more":{"radius":16}}}',
       dense:
         '{"radius":3,"font":"ui-sans-serif, system-ui, -apple-system, \\"Segoe UI\\", sans-serif","size":0.95,"delay":350,"space":5,"join":"none","motion":{"enter":"fade","speed":"fast"},"light":{"bg":"#FBFAF4","ink":"#141A20","line":"#1C2530","code_bg":"#E6F4F1","shadow":"0 1px 0 rgba(20, 26, 32, 0.08), 0 6px 14px -6px rgba(20, 26, 32, 0.45)"},"dark":{"bg":"#1A2129","ink":"#E8EDF2","line":"#6C7E90","code_bg":"#12302C","shadow":"0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 16px -6px rgba(0, 0, 0, 0.8)"},"blocks":{"kicker":{"size":"0.78em","weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"title":{"size":"1em","weight":700},"meta":{"font":"ui-monospace, Menlo, monospace","size":"0.85em"},"text":{"size":"0.95em"},"label":{"size":12,"weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"value":{"font":"ui-monospace, Menlo, monospace","size":"0.95em","weight":600},"badge":{"radius":2,"size":"0.78em","weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"code":{"size":12,"radius":2},"output":{"pad":4,"radius":2},"buttons":{"radius":2}}}',
       editorial:
         '{"radius":2,"font":"Charter, \\"Iowan Old Style\\", Georgia, serif","size":1.15,"delay":300,"space":12,"join":"line","motion":{"enter":"fade","speed":"slow"},"light":{"bg":"#FBF8F3","ink":"#2B2622","line":"#8A7F6C","code_bg":"#F1EBE1","shadow":"none","muted":"#7A6F64","link":"#8A3B12"},"dark":{"bg":"#24211D","ink":"#ECE6DC","line":"#8A806B","code_bg":"#2F2B25","shadow":"none","muted":"#A89D90","link":"#E0A47A"},"blocks":{"heading":{"bleed":false},"kicker":{"size":"0.72em","case":"uppercase","tracking":0.12},"title":{"size":"1.45em","weight":400},"meta":{"size":"0.9em"},"text":{"size":"1.05em","lineheight":1.55},"label":{"style":"italic"},"badge":{"radius":2,"size":"0.85em","light":{"bg":"#EFE6D8"},"dark":{"bg":"#3A342C"}},"code":{"radius":0},"output":{"pad":8}}}',
+      hud: '{"radius":0,"line_width":1.5,"font":"ui-monospace, \\"SF Mono\\", Menlo, Consolas, monospace","size":0.96,"delay":300,"space":9,"space_x":15,"gap":0,"join":"leader","join_anchor":"start","shape":"cut","motion":{"enter":"slide","speed":"fast"},"buttons_offset":3,"buttons_chip":true,"buttons_shape":"square","icons":{"close":"<svg viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"M18 6 6 18\\"/><path d=\\"m6 6 12 12\\"/></svg>"},"light":{"bg":"#EDF5FA","ink":"#092234","line":"#5893B8","shadow":"0 4px 8px rgba(9, 34, 52, 0.14)","muted":"#335973","link":"#005F99","accent":"#005F99","focus":"#005F99","join_colour":"#005F99"},"dark":{"bg":"#09141F","ink":"#DCF4FF","line":"#336789","shadow":"0 4px 8px rgba(0, 0, 0, 0.5)","muted":"#82B3CC","link":"#38BDF8","accent":"#38BDF8","focus":"#38BDF8","join_colour":"#38BDF8"},"blocks":{"kicker":{"font":"ui-monospace, \\"SF Mono\\", Menlo, Consolas, monospace","size":"0.72em","case":"uppercase"},"title":{"size":"1.04em","weight":700,"lineheight":1.4},"text":{"lineheight":1.4},"label":{"size":12,"weight":600,"lineheight":1.4},"value":{"size":12,"lineheight":1.4},"code":{"radius":0},"buttons":{"radius":0},"more":{"radius":0}}}',
       lively:
         '{"radius":12,"font":"ui-rounded, \\"Hiragino Maru Gothic ProN\\", Nunito, system-ui, sans-serif","size":1.05,"delay":300,"space":6,"join":"curve","motion":{"enter":"pop"},"buttons_offset":3,"buttons_chip":true,"buttons_shape":"round","light":{"bg":"#FFFFFF","ink":"#1B2234","line":"#8493B8","shadow":"0 14px 30px -10px rgba(27, 34, 52, 0.18), 0 4px 10px -3px rgba(27, 34, 52, 0.09)","muted":"#4E5B78","link":"#6D28D9","accent":"#6D28D9","focus":"#6D28D9"},"dark":{"bg":"#222940","ink":"#F4F6FC","line":"#6B7DB3","shadow":"0 18px 36px -8px rgba(5, 8, 18, 0.62), 0 4px 12px -2px rgba(5, 8, 18, 0.45)","muted":"#B4C0DE","link":"#C4B5FD","accent":"#C4B5FD","focus":"#C4B5FD"},"blocks":{"heading":{"bleed":true,"pad":8,"light":{"bg":"#6D28D9","ink":"#FFFFFF"},"dark":{"bg":"#5B21B6","ink":"#FFFFFF"}},"kicker":{"size":"0.85em","weight":700,"case":"uppercase","tracking":0.08,"light":{"ink":"#EDE9FE"},"dark":{"ink":"#EDE9FE"}},"title":{"size":"1.2em","weight":800},"meta":{"size":"0.85em","light":{"ink":"#EDE9FE"},"dark":{"ink":"#EDE9FE"}},"text":{"lineheight":1.45},"badge":{"radius":16,"size":"0.88em","weight":700,"case":"uppercase","tracking":0.05,"light":{"bg":"#FEF3C7","ink":"#92400E","line":"#B45309"},"dark":{"bg":"#FDE047","ink":"#1B2234","line":"#FACC15"}},"label":{"weight":700,"light":{"ink":"#6D28D9"},"dark":{"ink":"#C4B5FD"}},"value":{"weight":600},"code":{"radius":10},"buttons":{"weight":700}}}',
       modern:
         '{"radius":8,"font":"ui-sans-serif, system-ui, -apple-system, \\"Segoe UI\\", Roboto, sans-serif","size":1,"delay":300,"space":10,"join":"arrow","motion":{"enter":"rise"},"buttons_offset":-12,"buttons_chip":true,"buttons_shape":"round","light":{"bg":"#FFFFFF","ink":"#14171F","line":"#8A92A3","shadow":"0 1px 2px rgba(15, 20, 30, 0.05), 0 8px 24px -6px rgba(15, 20, 30, 0.1)","muted":"#525B6C","link":"#1D4ED8","accent":"#1D4ED8","focus":"#1D4ED8"},"dark":{"bg":"#171A22","ink":"#EEF1F6","line":"#6F7A90","shadow":"0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 28px -6px rgba(0, 0, 0, 0.55)","muted":"#9AA3B5","link":"#60A5FA","accent":"#60A5FA","focus":"#60A5FA"},"blocks":{"heading":{"bleed":true,"pad":8,"light":{"bg":"#1D4ED8","ink":"#FFFFFF"},"dark":{"bg":"#1E40AF","ink":"#FFFFFF"}},"kicker":{"size":"0.85em","weight":600,"case":"uppercase","tracking":0.08,"light":{"ink":"#E0E7FF"},"dark":{"ink":"#E0E7FF"}},"title":{"size":"1.15em","weight":700},"meta":{"size":"0.9em","light":{"ink":"#DBEAFE"},"dark":{"ink":"#DBEAFE"}},"text":{"lineheight":1.45},"badge":{"radius":16,"size":"0.9em","weight":600,"light":{"bg":"#EFF6FF","ink":"#1D4ED8","line":"#3B82F6"},"dark":{"bg":"#1E293B","ink":"#93C5FD","line":"#60A5FA"}},"label":{"weight":600},"value":{"weight":500},"code":{"radius":6},"buttons":{"weight":600}}}',
       sober:
         '{"radius":2,"font":"ui-sans-serif, system-ui, sans-serif","size":1,"delay":300,"space":8,"join":"arrow","motion":{"enter":"fade"},"buttons_shape":"square","light":{"bg":"#FBFAF6","ink":"#1C2128","line":"#59626D","shadow":"2px 2px 0 rgba(28, 33, 40, 0.16)","muted":"#59626D","link":"#2C4A6E","accent":"#3D4652"},"dark":{"bg":"#181C21","ink":"#E8E5DD","line":"#7F8994","shadow":"2px 2px 0 rgba(0, 0, 0, 0.55)","muted":"#9DA5AF","link":"#8FB3D9","accent":"#B6BFC9"},"blocks":{"heading":{"bleed":false},"kicker":{"size":12,"weight":600,"tracking":0.04},"title":{"size":14,"weight":600},"meta":{"size":12},"text":{"lineheight":1.45},"badge":{"radius":2,"size":12,"weight":500,"light":{"bg":"#F1EFE9","ink":"#3D4652","line":"#59626D"},"dark":{"bg":"#22272E","ink":"#D0D6DC","line":"#7F8994"}},"label":{"size":12,"weight":500,"tracking":0.02},"value":{"weight":500},"code":{"radius":2,"size":12},"buttons":{"radius":2}}}',
+      swiss:
+        '{"radius":0,"font":"\\"Helvetica Neue\\", Arial, system-ui, sans-serif","size":1,"delay":300,"space":8,"space_x":11,"gap":0,"join":"line","join_size":2,"join_anchor":"start","shape":"block","motion":{"enter":"none"},"buttons_offset":3,"buttons_chip":false,"buttons_shape":"square","icons":{"close":"<svg viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"M18 6 6 18\\"/><path d=\\"m6 6 12 12\\"/></svg>"},"light":{"bg":"#FFFFFF","ink":"#111111","line":"#111111","muted":"#525252","link":"#C81E2B","accent":"#C81E2B","focus":"#C81E2B","join_colour":"#C81E2B","shape_colour":"#111111"},"dark":{"bg":"#161616","ink":"#F5F5F5","line":"#F5F5F5","muted":"#B0B0B0","link":"#FF6B74","accent":"#FF6B74","focus":"#FF6B74","join_colour":"#FF6B74","shape_colour":"#52525B"},"blocks":{"title":{"size":"1.04em","weight":800,"tracking":-0.01,"lineheight":1.4},"text":{"lineheight":1.4},"label":{"size":12,"weight":600,"lineheight":1.4},"value":{"size":12,"lineheight":1.4},"code":{"radius":0},"buttons":{"radius":0},"more":{"radius":0}}}',
+      terminal:
+        '{"radius":4,"font":"ui-monospace, \\"SF Mono\\", Menlo, Consolas, monospace","size":0.96,"delay":300,"space":7,"space_x":11,"gap":6,"join":"none","shape":"card","motion":{"enter":"slide","speed":"fast"},"buttons_offset":4,"buttons_chip":false,"buttons_shape":"square","icons":{"title":"<svg viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"m4 17 6-6-6-6\\"/><path d=\\"M12 19h8\\"/></svg>","close":"<svg viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"M18 6 6 18\\"/><path d=\\"m6 6 12 12\\"/></svg>"},"light":{"bg":"#FAFAF7","ink":"#1F2328","line":"#91918A","shadow":"0 6px 18px -4px rgba(0, 0, 0, 0.28)","muted":"#5C6370","link":"#6A3FC9","accent":"#6A3FC9","focus":"#6A3FC9"},"dark":{"bg":"#282A36","ink":"#F8F8F2","line":"#6F7287","shadow":"0 6px 18px -4px rgba(0, 0, 0, 0.28)","muted":"#A3ACD0","link":"#BD93F9","accent":"#BD93F9","focus":"#BD93F9"},"blocks":{"heading":{"bleed":true,"light":{"bg":"#ECEBE5","ink":"#1F2328","line":"#91918A"},"dark":{"bg":"#21222C","ink":"#F8F8F2","line":"#6F7287"}},"title":{"weight":600,"lineheight":1.4},"text":{"lineheight":1.4},"label":{"size":12,"weight":500,"case":"lowercase","lineheight":1.4},"value":{"size":12,"lineheight":1.4},"code":{"radius":3},"buttons":{"radius":3},"more":{"radius":3}}}',
     };
     const THEME_TEXT =
-      '{"base":["bg","ink","line","font","font-size","radius","shadow","space","muted","link","accent","focus"],"blocks":{"heading":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight","bleed"],"kicker":["ink","font","size","weight","style","case","tracking","lineheight"],"title":["ink","font","size","weight","style","case","tracking","lineheight"],"meta":["ink","font","size","weight","style","case","tracking","lineheight"],"text":["ink","font","size","weight","style","case","tracking","lineheight"],"badge":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"label":["ink","font","size","weight","style","case","tracking","lineheight"],"value":["ink","font","size","weight","style","case","tracking","lineheight"],"code":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"output":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"foot":["ink","font","size","weight","style","case","tracking","lineheight"],"more":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"buttons":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"]},"colours":["bg","ink","line"],"bare":{"size":"px","font-size":"px","tracking":"em","radius":"px","pad":"px","space":"px"}}';
+      '{"base":["bg","ink","line","font","font-size","radius","line-width","shadow","space","space-x","muted","link","accent","focus","join-colour","shape-colour"],"blocks":{"heading":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight","bleed"],"kicker":["ink","font","size","weight","style","case","tracking","lineheight"],"title":["ink","font","size","weight","style","case","tracking","lineheight"],"meta":["ink","font","size","weight","style","case","tracking","lineheight"],"text":["ink","font","size","weight","style","case","tracking","lineheight"],"badge":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"label":["ink","font","size","weight","style","case","tracking","lineheight"],"value":["ink","font","size","weight","style","case","tracking","lineheight"],"code":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"output":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"foot":["ink","font","size","weight","style","case","tracking","lineheight"],"more":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"buttons":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"]},"colours":["bg","ink","line"],"bare":{"size":"px","font-size":"px","tracking":"em","radius":"px","line-width":"px","pad":"px","space":"px","space-x":"px"}}';
     const THEME = JSON.parse(THEME_TEXT);
     const PHONE = 600;
     const LEAVE_MS = 100;
@@ -641,41 +718,39 @@
     });
     const formatLabel = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (tipOwn(v, k) ? String(v[k]) : m));
     function labelsAt(from) {
-      const out = { ...DEFAULT_LABELS };
-      const stack = [];
-      for (let n = from; n; n = n.parentElement) if (own.get(n)?.labels) stack.push(own.get(n).labels);
-      while (stack.length) for (const [k, v] of stack.pop()) out[k] = v;
-      return out;
+      return merged(from, ({ mine }) => (mine?.labels ? [mine.labels] : []), DEFAULT_LABELS);
     }
     function iconsAt(from) {
-      const out = { ...ICONS };
       const pf = presetFrom(from);
       const set = pf ? presetData(pf.name)?.icons : null;
-      const stack = [];
-      for (let n = from; n; n = n.parentElement) {
-        if (own.get(n)?.icons) stack.push(own.get(n).icons);
-        if (n === pf?.node && tipObject(set))
-          stack.push(new Map(Object.keys(ICONS).flatMap((k) => (tipText(set[k]) ? [[k, set[k]]] : []))));
-      }
-      while (stack.length) for (const [k, v] of stack.pop()) out[k] = v;
-      return out;
+      return merged(
+        from,
+        ({ node, mine }) => {
+          const parts = [];
+          if (mine?.icons) parts.push(mine.icons);
+          if (node === pf?.node && tipObject(set))
+            parts.push(new Map(Object.keys(ICONS).flatMap((k) => (tipText(set[k]) ? [[k, set[k]]] : []))));
+          return parts;
+        },
+        ICONS,
+      );
     }
     const RESERVED = [
       'title',
       'text',
+      'html',
       'badge',
       'fields',
       'code',
       'group',
       'host',
-      'html',
-      'visual',
-      'part',
-      'widget',
       'rows',
       'steps',
       'spark',
       'actions',
+      'visual',
+      'part',
+      'widget',
       'compare',
       'need',
     ];
@@ -702,6 +777,27 @@
     const own = new WeakMap();
     const handles = new Set();
     const inner = new WeakMap();
+    function* walk(from) {
+      for (let node = from; node?.nodeType === 1; node = node.parentElement)
+        yield { node, mine: own.get(node), attr: (name) => node.getAttribute(name) };
+    }
+    function first(from, pick) {
+      for (const step of walk(from)) {
+        const found = pick(step);
+        if (found !== undefined) return found;
+      }
+      return undefined;
+    }
+    function layers(from, pick) {
+      const out = [];
+      for (const step of walk(from)) for (const entries of pick(step) ?? []) out.push({ node: step.node, entries });
+      return out.reverse();
+    }
+    function merged(from, pick, base) {
+      const out = { ...base };
+      for (const { entries } of layers(from, pick)) for (const [key, value] of entries) out[key] = value;
+      return out;
+    }
     const tidyBlocks = (name, value) => {
       const list = Array.isArray(value) ? value : tipObject(value) ? [value] : null;
       if (!list) {
@@ -826,6 +922,7 @@
     }
     const PRESET_NONE = 'none';
     const PRESET_ATTR = `${NAMES.attr}-preset`;
+    const SET_ATTR = `${NAMES.attr}-set`;
     const presetCache = new Map();
     const presetData = (name) => {
       if (!Object.hasOwn(PRESET_TEXT, name)) return null;
@@ -845,20 +942,19 @@
       return presetFrom(from)?.name ?? null;
     }
     function presetFrom(from) {
-      for (let node = from; node?.nodeType === 1; node = node.parentElement) {
-        const attr = node.getAttribute(PRESET_ATTR);
-        const mine = own.get(node);
-        let word = null;
-        if (attr !== null) word = presetWord(attr, PRESET_ATTR);
-        else if (mine && tipOwn(mine, 'preset')) word = mine.preset;
-        if (word) return word === PRESET_NONE ? null : { name: word, node };
-      }
-      return null;
+      return (
+        first(from, ({ node, mine, attr }) => {
+          const text = attr(PRESET_ATTR);
+          let word = null;
+          if (text !== null) word = presetWord(text, PRESET_ATTR);
+          else if (mine && tipOwn(mine, 'preset')) word = mine.preset;
+          if (word) return word === PRESET_NONE ? null : { name: word, node };
+          return undefined;
+        }) ?? null
+      );
     }
     const CLASS_ATTR = `${NAMES.attr}-class`;
     const CLASS_TOKEN = /^-?[_a-zA-Z][_a-zA-Z0-9-]*$/;
-    const MORE_ON = ['pin', 'hover'];
-    const MORE_CUE = ['icon', 'none'];
     const MORE_ON_ATTR = `${NAMES.attr}-more-on`;
     const MORE_CUE_ATTR = `${NAMES.attr}-more-cue`;
     function moreWord(v, words, where) {
@@ -888,13 +984,14 @@
       return out;
     }
     function classesAt(from) {
-      for (let node = from; node?.nodeType === 1; node = node.parentElement) {
-        const attr = node.getAttribute(CLASS_ATTR);
-        if (attr !== null) return classWord(attr, CLASS_ATTR);
-        const mine = own.get(node);
-        if (mine && tipOwn(mine, 'class')) return mine.class;
-      }
-      return [];
+      return (
+        first(from, ({ mine, attr }) => {
+          const text = attr(CLASS_ATTR);
+          if (text !== null) return classWord(text, CLASS_ATTR);
+          if (mine && tipOwn(mine, 'class')) return mine.class;
+          return undefined;
+        }) ?? []
+      );
     }
     const classAdded = new WeakMap();
     function classed(box, anchor) {
@@ -923,7 +1020,6 @@
     function unmarkOpen(el, kind) {
       if (el?.nodeType === 1 && el.getAttribute(OPEN_ATTR) === kind) el.removeAttribute(OPEN_ATTR);
     }
-    const ANCHORS = ['item', 'content'];
     const ANCHOR_ATTR = `${NAMES.attr}-anchor`;
     const JOIN_ATTR = `${NAMES.attr}-join`;
     const ARROW_ATTR = `${NAMES.attr}-arrow`;
@@ -941,23 +1037,24 @@
     function joinAt(from) {
       const pf = presetFrom(from);
       const pd = pf ? presetData(pf.name) : null;
-      for (let node = from; node?.nodeType === 1; node = node.parentElement) {
-        const jAttr = node.getAttribute(JOIN_ATTR);
-        if (jAttr !== null) return joinWord(jAttr, JOIN_ATTR);
-        const mine = own.get(node);
-        if (mine && tipOwn(mine, 'join')) return mine.join;
-        const aAttr = node.getAttribute(ARROW_ATTR);
-        if (aAttr !== null) {
-          const on = aAttr.trim().toLowerCase() !== 'false';
-          return on && pd?.arrow !== false ? 'arrow' : 'none';
-        }
-        if (mine && tipOwn(mine, 'arrow')) return mine.arrow && pd?.arrow !== false ? 'arrow' : 'none';
-        if (pf && node === pf.node) {
-          if (pd.join) return pd.join;
-          if (pd.arrow === false) return 'none';
-        }
-      }
-      return JOINS[0];
+      return (
+        first(from, ({ node, mine, attr }) => {
+          const joinText = attr(JOIN_ATTR);
+          if (joinText !== null) return joinWord(joinText, JOIN_ATTR);
+          if (mine && tipOwn(mine, 'join')) return mine.join;
+          const arrowText = attr(ARROW_ATTR);
+          if (arrowText !== null) {
+            const on = arrowText.trim().toLowerCase() !== 'false';
+            return on && pd?.arrow !== false ? 'arrow' : 'none';
+          }
+          if (mine && tipOwn(mine, 'arrow')) return mine.arrow && pd?.arrow !== false ? 'arrow' : 'none';
+          if (pf && node === pf.node) {
+            if (pd.join) return pd.join;
+            if (pd.arrow === false) return 'none';
+          }
+          return undefined;
+        }) ?? JOINS[0]
+      );
     }
     function anchorWord(v, where) {
       const word = typeof v === 'string' ? v.trim() : '';
@@ -971,13 +1068,14 @@
       return ANCHORS[0];
     }
     function anchorAt(from) {
-      for (let node = from; node?.nodeType === 1; node = node.parentElement) {
-        const attr = node.getAttribute(ANCHOR_ATTR);
-        if (attr !== null) return anchorWord(attr, ANCHOR_ATTR);
-        const mine = own.get(node);
-        if (mine && tipOwn(mine, 'anchor')) return mine.anchor;
-      }
-      return ANCHORS[0];
+      return (
+        first(from, ({ mine, attr }) => {
+          const text = attr(ANCHOR_ATTR);
+          if (text !== null) return anchorWord(text, ANCHOR_ATTR);
+          if (mine && tipOwn(mine, 'anchor')) return mine.anchor;
+          return undefined;
+        }) ?? ANCHORS[0]
+      );
     }
     const REPLACED = 'img, svg, canvas, video, iframe, input, select, textarea, button, meter, progress, object, embed';
     function contentBox(el) {
@@ -1030,12 +1128,15 @@
       const set = preset ? presetValues(preset, mode) : {};
       const root = anchor.ownerDocument.documentElement;
       const above = preset ? (at.node === root ? root : at.node.parentElement) : box.parentElement;
-      const carried = declaredAt(anchor, above, CARRIED);
+      const carried = declaredAt(anchor, above, CARRIED, { stop: preset ? at.node : null });
       for (const [prop, value] of carried) set[prop] = value;
       Object.assign(set, buttonSettings(anchor, preset, at, root));
       if (preset && set[`--${CSS}-button-radius`] === '50%' && !carried.has('--hovercraft-tip-buttons-radius'))
         set['buttons-radius'] = 'initial';
       for (const [prop, value] of declaredAt(anchor, box.parentElement, ['layer'])) set[prop] = value;
+      const shapeSize = `--${CSS}-shape-size`;
+      if (set[shapeSize] !== undefined && set[shapeSize] !== null)
+        set[shapeSize] = shapeSizeOf(set[`--${CSS}-shape`] ?? 'card', set[shapeSize]);
       const made = Object.entries(set)
         .filter(([, value]) => value !== undefined && value !== null)
         .map(([prop, value]) => [prop.startsWith('--') ? prop : `--hovercraft-tip-${prop}`, String(value)]);
@@ -1073,9 +1174,9 @@
       const s = p[mode] ?? p.light;
       const pick = (o, key) => o?.[key.replace(/-/g, '_')];
       const out = Object.fromEntries(THEME_KEYS.map((key) => [key, 'initial']));
-      for (const key of ['font-size', 'space'])
+      for (const key of ['font-size', 'space', 'space-x', 'line-width'])
         if (pick(p, key) !== undefined) out[key] = themeValue(key, pick(p, key));
-      for (const key of ['muted', 'link', 'accent', 'focus']) {
+      for (const key of ['muted', 'link', 'accent', 'focus', 'join-colour', 'shape-colour']) {
         const v = pick(s, key) ?? pick(p.light, key);
         if (v !== undefined) out[key] = v;
       }
@@ -1089,13 +1190,6 @@
       }
       return out;
     }
-    const MOTION_WORDS = {
-      enter: ['fade', 'slide', 'rise', 'scale', 'pop', 'none'],
-      exit: ['mirror', 'fade', 'none'],
-      speed: ['fast', 'normal', 'slow'],
-      move: ['jump', 'glide'],
-    };
-    const DEFAULT_MOTION = Object.freeze({ enter: 'fade', exit: 'mirror', speed: 'normal', move: 'jump' });
     const motionConfigs = new WeakMap();
     const presetMotion = (p) => {
       const m = p?.motion;
@@ -1103,11 +1197,7 @@
       return tipObject(m) ? m : null;
     };
     function motionSettingAt(from) {
-      const out = { ...DEFAULT_MOTION };
-      const stack = [];
-      for (let n = from; n; n = n.parentElement) if (own.get(n)?.motion) stack.push(own.get(n).motion);
-      while (stack.length) for (const [k, v] of stack.pop()) out[k] = v;
-      return out;
+      return merged(from, ({ mine }) => (mine?.motion ? [mine.motion] : []), DEFAULT_MOTION);
     }
     const MOTION_VAR = '--hovercraft-tip-motion';
     function motionAt(anchor, box) {
@@ -1115,14 +1205,13 @@
       const activePreset = presetFrom(anchor);
       const pm = activePreset ? presetMotion(presetData(activePreset.name)) : null;
       let enterNode = null;
-      const stack = [];
-      for (let node = anchor; node?.nodeType === 1; node = node.parentElement) {
-        const mine = own.get(node)?.motion;
-        if (mine?.size) stack.push({ node, entries: [...mine] });
-        if (pm && node === activePreset.node) stack.push({ node, entries: Object.entries(pm) });
-      }
-      while (stack.length) {
-        const { node, entries } = stack.pop();
+      const parts = layers(anchor, ({ node, mine }) => {
+        const found = [];
+        if (mine?.motion?.size) found.push([...mine.motion]);
+        if (pm && node === activePreset.node) found.push(Object.entries(pm));
+        return found;
+      });
+      for (const { node, entries } of parts) {
         for (const [k, v] of entries) {
           if (tipOwn(MOTION_WORDS, k) && MOTION_WORDS[k].includes(v)) {
             out[k] = v;
@@ -1133,85 +1222,58 @@
       const root = anchor.ownerDocument.documentElement;
       const above = enterNode === root ? root : enterNode?.parentElement;
       const css = enterNode ? declaredAt(anchor, above, ['motion']).get(MOTION_VAR) : cssProp(box, MOTION_VAR);
-      if (css === 'fade' || css === 'slide' || css === 'none') out.enter = css;
+      if (MOTION_CSS.includes(css)) out.enter = css;
       return out;
     }
-    const BUTTON_SETTINGS = [
-      {
-        key: 'gap',
-        set: 'gap',
-        say: 'a number of px, bare or Npx',
-        read: (text) => {
-          const m = /^(-?(?:\d+\.?\d*|\.\d+))(?:px)?$/i.exec(text);
-          return m ? Math.min(24, Math.max(0, Number(m[1]))) : undefined;
-        },
-        vars: (n) => ({ [`--${CSS}-gap-px`]: `${Number.isFinite(n) ? n : GAP}px` }),
-      },
-      {
-        key: 'buttons_offset',
-        set: 'buttons-offset',
-        say: 'a whole number of px from -16 to 8',
-        read: (text) => {
-          const m = /^(-?\d+)(?:px)?$/.exec(text);
-          return m && Number(m[1]) >= -16 && Number(m[1]) <= 8 ? Number(m[1]) : undefined;
-        },
-        vars: (n) => ({ [`--${CSS}-buttons-offset`]: Number.isFinite(n) ? `${n}px` : null }),
-      },
-      {
-        key: 'buttons_chip',
-        set: 'buttons-chip',
-        say: '1 or 0',
-        read: (text) => (text === '1' ? true : text === '0' ? false : undefined),
-        vars: (on) => ({
-          [`--${CSS}-buttons-fill`]: on === true ? `var(--${CSS}-bg)` : null,
-          [`--${CSS}-buttons-edge`]: on === true ? `var(--${CSS}-edge)` : null,
-          [`--${CSS}-buttons-shadow`]: on === true ? 'var(--hovercraft-shadow-1)' : null,
-        }),
-      },
-      {
-        key: 'buttons_shape',
-        set: 'buttons-shape',
-        say: 'square or round',
-        read: (text) => (text === 'square' || text === 'round' ? text : undefined),
-        vars: (shape) => ({
-          [`--${CSS}-button-radius`]: shape === 'round' ? '50%' : null,
-          [`--${CSS}-buttons-corner`]:
-            shape === 'round' ? `calc(var(--${CSS}-button) / 2 + var(--hovercraft-line-width, 1px))` : null,
-        }),
-      },
-      {
-        key: 'shape',
-        set: 'shape',
-        say: `one of ${SHAPES.join(', ')}`,
-        read: (text) => (SHAPES.includes(text) ? text : undefined),
-        vars: (shape) => ({ [`--${CSS}-shape`]: SHAPES.includes(shape) && shape !== SHAPES[0] ? shape : null }),
-      },
-      {
-        key: 'join_size',
-        set: 'join-size',
-        say: 'a number or Npx: 8 to 12 (whole) for an arrow, 1 to 4 for a line, leader or curve',
-        read: (text) => {
-          const m = /^(\d+(?:\.\d+)?|\.\d+)(?:px)?$/.exec(text);
-          return m && Number(m[1]) >= 1 && Number(m[1]) <= 12 ? Number(m[1]) : undefined;
-        },
-        vars: (n) => ({ [`--${CSS}-join-size`]: Number.isFinite(n) ? String(n) : null }),
-      },
-      {
-        key: 'join_anchor',
-        set: 'join-anchor',
-        say: `one of ${JOIN_ANCHORS.join(', ')}`,
-        read: (text) => (JOIN_ANCHORS.includes(text) ? text : undefined),
-        vars: (word) => ({ [`--${CSS}-join-anchor`]: JOIN_ANCHORS.includes(word) ? word : null }),
-      },
-    ];
+    const SETTING_VARS = {
+      gap: (n) => ({ [`--${CSS}-gap-px`]: `${Number.isFinite(n) ? n : GAP}px` }),
+      buttons_offset: (n) => ({ [`--${CSS}-buttons-offset`]: Number.isFinite(n) ? `${n}px` : null }),
+      buttons_chip: (on) => ({
+        [`--${CSS}-buttons-fill`]: on === true ? `var(--${CSS}-bg)` : null,
+        [`--${CSS}-buttons-edge`]: on === true ? `var(--${CSS}-edge)` : null,
+        [`--${CSS}-buttons-shadow`]: on === true ? 'var(--hovercraft-shadow-1)' : null,
+      }),
+      buttons_shape: (shape) => ({
+        [`--${CSS}-button-radius`]: shape === BUTTON_SHAPES[1] ? '50%' : null,
+        [`--${CSS}-buttons-corner`]:
+          shape === BUTTON_SHAPES[1] ? `calc(var(--${CSS}-button) / 2 + var(--hovercraft-line-width, 1px))` : null,
+      }),
+      shape: (shape) => ({ [`--${CSS}-shape`]: SHAPES.includes(shape) && shape !== SHAPES[0] ? shape : null }),
+      join_size: (n) => ({ [`--${CSS}-join-size`]: Number.isFinite(n) ? String(n) : null }),
+      shape_size: (n) => ({ [`--${CSS}-shape-size`]: Number.isFinite(n) ? String(n) : null }),
+      join_anchor: (word) => ({ [`--${CSS}-join-anchor`]: JOIN_ANCHORS.includes(word) ? word : null }),
+    };
+    const numberText = (row) =>
+      row.grammar === 'css_length'
+        ? /^(-?(?:\d+\.?\d*|\.\d+))(?:px)?$/i
+        : new RegExp(`^(${row.min < 0 ? '-?' : ''}${row.whole ? '\\d+' : '(?:\\d+(?:\\.\\d+)?|\\.\\d+)'})(?:px)?$`);
+    function settingReader(row) {
+      if (row.type === 'flag') return (text) => (text === '1' ? true : text === '0' ? false : undefined);
+      if (row.type === 'word') return (text) => (row.values.includes(text) ? text : undefined);
+      const shape = numberText(row);
+      return (text) => {
+        const m = shape.exec(text);
+        if (!m) return undefined;
+        const n = Number(m[1]);
+        if (row.outOfRange === 'clamp') return Math.min(row.max, Math.max(row.min, n));
+        return n >= row.min && n <= row.max ? n : undefined;
+      };
+    }
+    const BUTTON_SETTINGS = Object.entries(SETTINGS).map(([key, row]) => ({
+      key,
+      ...row,
+      read: settingReader(row),
+      vars: SETTING_VARS[key],
+    }));
+    const readGap = BUTTON_SETTINGS.find((row) => row.key === 'gap').read;
     function buttonSettings(anchor, preset, at, root) {
       const above = preset && at.node !== root ? at.node.parentElement : null;
       const keys = BUTTON_SETTINGS.map((row) => row.set);
-      const found = declaredAt(anchor, above, keys);
+      const found = declaredAt(anchor, above, keys, { stop: above ? at.node : null, inline: true });
       const out = {};
       for (const row of BUTTON_SETTINGS) {
         const prop = `--hovercraft-tip-${row.set}`;
-        const text = found.get(prop) ?? setInline(anchor, above ? at.node : null, prop);
+        const text = found.get(prop);
         if (text === undefined || text === 'initial') continue;
         const value = row.read(text);
         if (value === undefined) note(`setting|${prop}|${text}`, `${prop} must be ${row.say}; "${text}" is ignored.`);
@@ -1219,16 +1281,17 @@
       }
       return out;
     }
-    function setInline(anchor, stop, prop) {
-      if (!stop) return undefined;
-      for (let node = anchor; node; node = node.parentElement) {
-        if (node.style?.getPropertyValue(prop).trim()) {
-          const text = anchor.ownerDocument.defaultView.getComputedStyle(anchor).getPropertyValue(prop).trim();
-          return text === '' ? undefined : text;
-        }
-        if (node === stop) break;
-      }
-      return undefined;
+    function shapeSizeOf(shape, raw) {
+      const spec = SHAPE_SIZES[shape];
+      const n = Number(raw);
+      if (spec && Number.isFinite(n) && n >= spec.min && n <= spec.max) return `${n}px`;
+      note(
+        `shape-size|${shape}|${raw}`,
+        spec
+          ? `--hovercraft-tip-shape-size ${raw} does not fit a ${shape} (${spec.min} to ${spec.max}); ${spec.size} is used.`
+          : `--hovercraft-tip-shape-size ${raw} is ignored: a ${shape} has no size.`,
+      );
+      return null;
     }
     function presetValues(p, mode) {
       const s = p[mode] ?? p.light;
@@ -1377,7 +1440,7 @@
               for (const [k, t] of Object.entries(v)) {
                 if (!tipOwn(ICONS, k)) note(`icon-key|${k}`, `tooltip: "${k}" is not an icon; left out.`);
                 else if (t !== null && t !== undefined)
-                  tipText(t)
+                  tipText(t) || (t === '' && ICONS[k] === '')
                     ? mine.icons.set(k, t)
                     : note(`icon-val|${k}|${String(t)}`, `tooltip: icon "${k}" must be text; left out.`);
               }
@@ -1438,9 +1501,8 @@
       const got = settingsAt(at);
       const more = got.more();
       const templates = {};
-      for (let node = at; node; node = node.parentElement) {
-        for (const [name, blocks] of own.get(node)?.templates ?? [])
-          if (!tipOwn(templates, name)) templates[name] = blocks;
+      for (const { mine } of walk(at)) {
+        for (const [name, blocks] of mine?.templates ?? []) if (!tipOwn(templates, name)) templates[name] = blocks;
       }
       const join = joinAt(at);
       return {
@@ -1464,58 +1526,29 @@
       };
     }
     function pinHandleAt(at) {
-      for (let node = at; node; node = node.parentElement) {
-        const mine = own.get(node);
-        if (mine && tipOwn(mine, 'pin_handle')) return mine.pin_handle;
-      }
-      return false;
+      return first(at, ({ mine }) => (mine && tipOwn(mine, 'pin_handle') ? mine.pin_handle : undefined)) ?? false;
     }
     function settingsAt(el) {
-      let on = null;
-      let name = null;
-      let namedAt = null;
-      let placed = null;
-      let arrow = null;
-      let longName = null;
-      let longAt = null;
-      for (
-        let node = el;
-        node && (on === null || name === null || placed === null || arrow === null || longName === null);
-        node = node.parentElement
-      ) {
-        const mine = own.get(node);
-        if (!mine) continue;
-        if (placed === null && tipOwn(mine, 'placement')) placed = mine.placement;
-        if (arrow === null && tipOwn(mine, 'arrow')) arrow = mine.arrow;
-        if (on === null && tipOwn(mine, 'tooltip')) on = mine.tooltip;
-        if (name === null && tipOwn(mine, 'tooltip_template')) {
-          name = mine.tooltip_template;
-          namedAt = node;
-        }
-        if (longName === null && tipOwn(mine, 'tooltip_more_template')) {
-          longName = mine.tooltip_more_template;
-          longAt = node;
-        }
-      }
-      const template = (wanted) => {
-        for (let node = el; node; node = node.parentElement) {
-          const found = own.get(node)?.templates?.get(wanted);
-          if (found) return found;
-        }
-        return null;
-      };
+      const nearest = (key) =>
+        first(el, ({ node, mine }) => (mine && tipOwn(mine, key) ? { value: mine[key], node } : undefined)) ?? null;
+      const on = nearest('tooltip');
+      const name = nearest('tooltip_template');
+      const placed = nearest('placement');
+      const arrow = nearest('arrow');
+      const longName = nearest('tooltip_more_template');
+      const template = (wanted) => first(el, ({ mine }) => mine?.templates?.get(wanted)) ?? null;
       const more = () => {
         const out = { on: MORE_ON[0], cue: MORE_CUE[0], height: null };
         const seen = new Set();
-        for (let node = el; node?.nodeType === 1 && seen.size < 3; node = node.parentElement) {
-          const mine = own.get(node);
-          for (const [key, attr, words, setting] of [
+        for (const { mine, attr } of walk(el)) {
+          if (seen.size >= 3) break;
+          for (const [key, name, words, setting] of [
             ['on', MORE_ON_ATTR, MORE_ON, 'more_on'],
             ['cue', MORE_CUE_ATTR, MORE_CUE, 'more_cue'],
           ]) {
             if (seen.has(key)) continue;
-            const given = node.getAttribute(attr);
-            if (given !== null) out[key] = moreWord(given, words, attr);
+            const given = attr(name);
+            if (given !== null) out[key] = moreWord(given, words, name);
             else if (mine && tipOwn(mine, setting)) out[key] = mine[setting];
             else continue;
             seen.add(key);
@@ -1528,15 +1561,15 @@
         return out;
       };
       return {
-        tooltip: on !== false,
-        tooltip_template: name,
-        named_at: namedAt,
-        more_template: longName,
-        more_named_at: longAt,
+        tooltip: on?.value !== false,
+        tooltip_template: name?.value ?? null,
+        named_at: name?.node ?? null,
+        more_template: longName?.value ?? null,
+        more_named_at: longName?.node ?? null,
         more,
         template,
-        placement: placed ?? 'auto',
-        arrow: arrow !== false,
+        placement: placed?.value ?? 'auto',
+        arrow: arrow?.value !== false,
         labels: labelsAt(el),
         icons: iconsAt(el),
       };
@@ -1863,7 +1896,7 @@
     }
     function pinLimit(doc) {
       const n = Number.parseInt(doc.documentElement.getAttribute(`${NAMES.attr}-pins`), 10);
-      return n >= 1 ? Math.min(n, 10) : 1;
+      return n >= PIN_LIMIT.min ? Math.min(n, PIN_LIMIT.max) : PIN_LIMIT.default;
     }
     function boxesOf(doc) {
       if (boxes.has(doc)) return boxes.get(doc);
@@ -2037,19 +2070,13 @@
       sheet: { dx: 0, dy: -1, origin: '50% 100%' },
     };
     const MOTION_SPEC = {
-      enter: {
-        fade: { ms: 120, tier: 's', ease: 'out', travel: 0, scale: 1 },
-        slide: { ms: 120, tier: 's', ease: 'out', travel: 4, scale: 1 },
-        rise: { ms: 160, tier: 'm', ease: 'emphasized', travel: 10, scale: 1 },
-        scale: { ms: 140, tier: 's', ease: 'emphasized', travel: 0, scale: 0.95 },
-        pop: { ms: 240, tier: 'l', ease: 'spring', travel: 6, scale: 0.88 },
-      },
+      enter: MOTION_ENTER,
       exitFade: { ms: 90, tier: 's', ease: 'out' },
       exitRatio: 0.7,
       reducedFade: 80,
       glide: { ms: 170, tier: 'm', ease: 'emphasized', grace: 300 },
       grow: { ms: 200, tier: 'm', ease: 'emphasized' },
-      speeds: { fast: 0.6, normal: 1, slow: 1.8 },
+      speeds: MOTION_SPEEDS,
       curves: {
         out: 'cubic-bezier(0, 0, 0.2, 1)',
         emphasized: 'cubic-bezier(0.2, 0, 0, 1)',
@@ -2146,8 +2173,7 @@
     }
     function gapOf(box) {
       const raw = cssProp(box, `--${CSS}-gap-px`);
-      const m = /^(-?(?:\d+\.?\d*|\.\d+))(px)?$/i.exec(raw);
-      return m ? Math.min(24, Math.max(0, Number(m[1]))) : GAP;
+      return readGap(raw) ?? GAP;
     }
     const THEME_KEYS = [
       ...THEME.base,
@@ -2160,17 +2186,26 @@
         ...THEME_KEYS,
       ]),
     ];
-    function declaredAt(anchor, above, keys) {
+    function declaredAt(anchor, above, keys, { stop = null, inline = false } = {}) {
       const found = new Map();
       const view = anchor.ownerDocument.defaultView;
       if ((above && !above.contains(anchor)) || typeof view?.getComputedStyle !== 'function') return found;
       const at = view.getComputedStyle(anchor);
       const over = above ? view.getComputedStyle(above) : null;
+      const span = [];
+      if (stop) {
+        for (const step of walk(anchor)) {
+          span.push(step);
+          if (step.node === stop) break;
+        }
+      }
+      const named = new Set(span.flatMap(({ attr }) => (attr(SET_ATTR) ?? '').split(/\s+/)));
       for (const key of keys) {
         const prop = `--hovercraft-tip-${key}`;
         const value = at.getPropertyValue(prop).trim();
         const outer = over?.getPropertyValue(prop).trim() ?? '';
-        if (value !== outer) found.set(prop, value || 'initial');
+        const here = named.has(key) || (inline && span.some(({ node }) => node.style?.getPropertyValue(prop).trim()));
+        if (value !== outer || (here && value !== '')) found.set(prop, value || 'initial');
       }
       return found;
     }
@@ -2891,10 +2926,17 @@
       }
       return register(type, def);
     }
-    const heading = (doc, kicker, title, meta) => {
+    const heading = (doc, kicker, title, meta, icon = null) => {
       const wrap = el(doc, 'div', `${CSS}-heading`);
       if (kicker) wrap.append(el(doc, 'div', `${CSS}-kicker`, kicker));
-      if (title) wrap.append(el(doc, 'div', `${CSS}-title`, title));
+      if (title) {
+        const line = el(doc, 'div', `${CSS}-title`, title);
+        if (icon) {
+          icon.classList.add(`${CSS}-title-icon`);
+          line.prepend(icon);
+        }
+        wrap.append(line);
+      }
       if (meta) wrap.append(el(doc, 'div', `${CSS}-meta`, meta));
       return wrap;
     };
@@ -2909,7 +2951,9 @@
         meta: { type: 'string', required: false },
       },
       (b, _r, ctx) => joined(ctx.words(b.kicker), ctx.words(b.text), ctx.words(b.meta)),
-      (b, _r, ctx) => ({ node: heading(ctx.doc, ctx.words(b.kicker), ctx.words(b.text), ctx.words(b.meta)) }),
+      (b, _r, ctx, own) => ({
+        node: heading(ctx.doc, ctx.words(b.kicker), ctx.words(b.text), ctx.words(b.meta), own?.icon?.('title')),
+      }),
     );
     native(
       'text',
@@ -3169,7 +3213,7 @@
           moved = false;
         });
       });
-      const watched = [...MARKS, CLASS_ATTR, ANCHOR_ATTR, PRESET_ATTR, 'class', 'style'];
+      const watched = [...MARKS, CLASS_ATTR, ANCHOR_ATTR, PRESET_ATTR, SET_ATTR, 'class', 'style'];
       for (let n = anchor; n?.nodeType === 1; n = n.parentElement)
         seen.observe(n, {
           attributes: true,
@@ -3234,10 +3278,12 @@
       more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>',
       pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>',
       close: '×',
+      title: '',
     });
     function iconNode(doc, key, item) {
       if (typeof key !== 'string' || !tipOwn(ICONS, key)) return null;
       const markup = iconsAt(item ?? doc?.documentElement)[key];
+      if (!tipText(markup)) return null;
       const frag = doc.importNode(htmlOf(markup, String), true);
       const kids = [...frag.childNodes].filter((c) => c.nodeType !== 3 || c.nodeValue.trim() !== '');
       let out;
@@ -3393,6 +3439,7 @@
           } else if (def.native)
             h = def.render(b, content.record, ctx, {
               onCopy,
+              icon: (key) => iconNode(doc, key, item),
               code,
               id: content.rec.id,
               kind: content.rec.kind ?? 'row',
@@ -3892,24 +3939,25 @@
       };
       const PLACE_ATTR = `${NAMES.attr}-placement`;
       const placementOf = (n) => {
-        for (let node = n; node && node.nodeType === 1; node = node.parentElement) {
-          const attr = node.getAttribute(PLACE_ATTR);
-          if (attr !== null) return placementWord(attr, PLACE_ATTR);
-          const mine = own.get(node);
+        const set = first(n, ({ mine, attr }) => {
+          const text = attr(PLACE_ATTR);
+          if (text !== null) return placementWord(text, PLACE_ATTR);
           if (mine && tipOwn(mine, 'placement')) return mine.placement;
-        }
+          return undefined;
+        });
+        if (set !== undefined) return set;
         const given = typeof placement === 'function' ? placement(n) : placement;
         return given === 'auto' || given === undefined || given === null ? 'auto' : placementWord(given, 'ui.tips');
       };
       const joinOf = (n) => joinAt(n);
       const HANDLE_ATTR = `${NAMES.attr}-pin-handle`;
       const handleOf = (n) => {
-        let on = null;
-        for (let node = n; node && node.nodeType === 1 && on === null; node = node.parentElement) {
-          const attr = node.getAttribute(HANDLE_ATTR);
-          if (attr !== null) on = attr.trim().toLowerCase() !== 'false';
-          else if (own.get(node) && tipOwn(own.get(node), 'pin_handle')) on = own.get(node).pin_handle;
-        }
+        const on = first(n, ({ mine, attr }) => {
+          const text = attr(HANDLE_ATTR);
+          if (text !== null) return text.trim().toLowerCase() !== 'false';
+          if (mine && tipOwn(mine, 'pin_handle')) return mine.pin_handle;
+          return undefined;
+        });
         return on === true && canPin(n);
       };
       const hintSig = (n, c) => `${keyOf(c)}|${handleOf(n) ? 1 : 0}`;
@@ -4222,6 +4270,7 @@
             HANDLE_ATTR,
             JOIN_ATTR,
             ARROW_ATTR,
+            PLACE_ATTR,
           ],
           characterData: true,
           childList: true,
@@ -4684,6 +4733,7 @@
         const exitSide = p.box.dataset.side || 'below';
         const finishPin = () => {
           delete p.box.dataset.cut;
+          delete p.box.dataset.face;
           drop(p.box);
           p.box.hidden = true;
           unclass(p.box);
@@ -4877,7 +4927,9 @@
           ANCHOR_ATTR,
           JOIN_ATTR,
           ARROW_ATTR,
+          PLACE_ATTR,
           PRESET_ATTR,
+          SET_ATTR,
           'class',
           'style',
           'hidden',
@@ -5562,8 +5614,9 @@
       }
       watchJoin(st);
       const cs = view?.getComputedStyle(box);
-      if (cs?.borderTopColor && st.svg.style.getPropertyValue(`--${CSS}-join-line`) !== cs.borderTopColor) {
-        st.svg.style.setProperty(`--${CSS}-join-line`, cs.borderTopColor);
+      const colour = cs?.getPropertyValue(`--${CSS}-join`).trim() || cs?.borderTopColor;
+      if (colour && st.svg.style.getPropertyValue(`--${CSS}-join-line`) !== colour) {
+        st.svg.style.setProperty(`--${CSS}-join-line`, colour);
       }
       const layer = box.style.getPropertyValue('--hovercraft-tip-layer').trim();
       if (layer) st.svg.style.setProperty('--hovercraft-tip-layer', layer);

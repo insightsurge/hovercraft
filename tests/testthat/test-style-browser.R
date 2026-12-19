@@ -313,6 +313,68 @@ describe("size and motion on the page", {
   })
 })
 
+# A page's preset is its whole look: what options(hovercraft.style =) set and the page's call leaves out gives way to it,
+# as it would to a preset on a nearer element (#404).
+describe("a preset the page gives, over the option's settings", {
+  dir <- withr::local_tempdir()
+  build <- function(name) {
+    path <- file.path(dir, name)
+    dir.create(path)
+    style_page(path, "sober", size_tag("base", text = long_text))
+  }
+  with_option <- withr::with_options(list(hovercraft.style = tip_style(gap = 20, max_width = 200)), build("option"))
+  page <- local_page(with_option, environment())
+  plain <- local_page(build("plain"), environment())
+
+  it("draws the preset's gap and width, not the option's", {
+    expect_true(wait_for_engine(page))
+    expect_true(wait_for_engine(plain))
+    got <- open_tip(page, "base")
+    want <- open_tip(plain, "base")
+    expect_equal(got$gap, want$gap, tolerance = 0.5)
+    expect_equal(got$width, want$width, tolerance = 0.5)
+  })
+
+  it("draws the preset's corner and font, not the option's theme", {
+    themed <- withr::with_options(
+      list(hovercraft.style = tip_theme(base = tip_base(radius = 12, family = "monospace"))),
+      build("theme")
+    )
+    page <- local_page(themed, environment())
+    expect_true(wait_for_engine(page))
+    font <- function(page) {
+      page$evaluate(sprintf(
+        "getComputedStyle(document.querySelector('.%s:not([hidden])')).fontFamily",
+        tip_names()$css
+      ))
+    }
+    page$hover("#base")
+    got <- c(look(page)$radius, font(page))
+    plain$hover("#base")
+    want <- c(look(plain)$radius, font(plain))
+    expect_identical(got, want)
+  })
+})
+
+# A value a tag sets beside its own preset holds, though it equals the page's: R marks what the tag's rule sets, and the
+# engine counts a marked value as set there (#404).
+describe("a tag's setting equal to the page's, under the tag's own preset", {
+  dir <- withr::local_tempdir()
+  build <- function(name, style) {
+    path <- file.path(dir, name)
+    dir.create(path)
+    style_page(path, style, size_tag("own", style = tip_style("hud", gap = 20), text = long_text))
+  }
+  page <- local_page(build("page", tip_style(gap = 20)), environment())
+  plain <- local_page(build("plain", NULL), environment())
+
+  it("draws the tag's gap, not the preset's", {
+    expect_true(wait_for_engine(page))
+    expect_true(wait_for_engine(plain))
+    expect_equal(open_tip(page, "own")$gap, open_tip(plain, "own")$gap, tolerance = 0.5)
+  })
+})
+
 describe("size and motion without a preset", {
   dir <- withr::local_tempdir()
   page <- local_page(
@@ -621,7 +683,8 @@ describe("a status badge under each preset", {
         )
       },
       presets,
-      seq(80L, by = 100L, length.out = length(presets))
+      # Nine presets fit in the window at 70 px apart; the pointer only reaches what is on screen.
+      seq(60L, by = 70L, length.out = length(presets))
     )
   )
   page <- local_page(path, environment())

@@ -6,22 +6,7 @@ tip_shape_names <- function() unlist(tip_size_field("shape")$values)
 
 # `shape =`: NULL, or one of the shapes the engine draws.
 tip_style_shape <- function(x, arg, call) {
-  if (is.null(x)) {
-    return(NULL)
-  }
-  tip_arg_string(x, arg, call = call)
-  known <- tip_shape_names()
-  if (!x %in% known) {
-    tip_style_abort(
-      c(
-        "{.arg {arg}} is {.val {x}}, which is not a shape.",
-        i = paste0("The choices are ", paste0("{.val ", known, "}", collapse = ", "), ".", tip_near(x, known))
-      ),
-      class = "hovercraft_error_style_shape",
-      call = call
-    )
-  }
-  x
+  tip_check_value(tip_size_field("shape"), x, arg, call, what = "a shape", class = "hovercraft_error_style_shape")
 }
 
 # The engine's page and tag setting for a style's shape, as the value of its CSS variable, named by the engine's own

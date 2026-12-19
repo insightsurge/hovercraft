@@ -125,5 +125,5 @@ tip_quotes_balanced <- function(x) {
 
 # A corner: a number of pixels, a CSS length or a variable.
 tip_length <- function(x) {
-  tip_read_length(x, tip_kinds$radius$with[[1]])
+  tip_read_length(x, tip_kinds()$radius$with[[1]])
 }

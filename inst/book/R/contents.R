@@ -133,7 +133,7 @@ book_contents <- list(
     ),
     book_section(
       "presets",
-      "The five presets, as a hint and pinned",
+      "The presets, as a hint and pinned",
       covers = list(
         tip_on = c("style", "template", "record", "pin", "placement"),
         tip_style = c("preset", "max_width", "pin_width")

@@ -12,23 +12,9 @@ tip_motion_words <- function(part) unlist(tip_size_field("motion")$keys[[tip_mot
 tip_motion_css_words <- function() unlist(tip_size_field("motion")$values)
 
 tip_motion_word <- function(x, part, arg, call) {
-  if (is.null(x)) {
-    return(NULL)
-  }
-  tip_arg_string(x, arg, call = call)
-  known <- tip_motion_words(part)
   what <- if (identical(part, "enter")) "a motion" else "a choice for it"
-  if (!x %in% known) {
-    tip_style_abort(
-      c(
-        sprintf("{.arg {arg}} is {.val {x}}, which is not %s.", what),
-        i = paste0("The choices are ", paste0("{.val ", known, "}", collapse = ", "), ".", tip_near(x, known))
-      ),
-      class = "hovercraft_error_style_motion",
-      call = call
-    )
-  }
-  x
+  rule <- list(type = "enum", values = tip_motion_words(part))
+  tip_check_value(rule, x, arg, call, what = what, class = "hovercraft_error_style_motion")
 }
 
 new_tip_motion <- function(parts) {
@@ -46,8 +32,8 @@ tip_motion_over <- function(near, far) {
 
 # What the engine's motion setting takes from the attribute, by its own keys, or NULL where the CSS variable says it
 # all: a `fade`, `slide` or `none` entrance on its own, given without a preset. With a preset the attribute says the
-# entrance too: the engine can't tell from CSS that a variable equal to the page's was set here, and the preset's own
-# motion would win.
+# entrance too: the engine reads the motion variable without the set marker R writes on the tag, so a variable equal to
+# the page's would not count as set here, and the preset's own motion would win.
 tip_motion_data <- function(motion, preset = NULL) {
   set <- unclass(motion)[intersect(names(tip_motion_parts), names(motion))]
   plain <- is.null(preset) || identical(preset, tip_preset_none())
@@ -97,26 +83,7 @@ tip_motion_data <- function(motion, preset = NULL) {
 tip_motion <- function(..., enter = NULL, exit = NULL, speed = NULL, across = NULL, delay = NULL) {
   call <- rlang::current_env()
   tip_check_dots(..., args = c("enter", "exit", "speed", "across", "delay"), class = "hovercraft_error_style")
-  if (!is.null(delay)) {
-    field <- tip_size_field("delay")
-    tip_arg(
-      checkmate::check_number(delay, finite = TRUE),
-      "delay",
-      paste0("Give one whole number from ", field$min, " to ", field$max, " (ms), or {.code NULL}."),
-      call
-    )
-    if (delay != round(delay) || delay < field$min || delay > field$max) {
-      tip_style_abort(
-        c(
-          "{.arg delay} is {.val {delay}}, which is not a whole number from {field$min} to {field$max}.",
-          i = tip_escape(field$about)
-        ),
-        class = "hovercraft_error_style_range",
-        call = call
-      )
-    }
-    delay <- as.integer(delay)
-  }
+  delay <- tip_check_value(tip_size_field("delay"), delay, "delay", call, unit = "ms")
   new_tip_motion(list(
     enter = tip_motion_word(enter, "enter", "enter", call),
     exit = tip_motion_word(exit, "exit", "exit", call),

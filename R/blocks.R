@@ -1,6 +1,6 @@
 # The blocks a template is made of. Each is a small classed list, `{ type, ... }` in the engine's words, checked when
 # it is made: the arguments, then the placeholders in its text. The block types and what they take are the engine's
-# (engine.json), so a plain `list(type = "text", text = "...")` is accepted too (see tip_template()) and checked the
+# (tip.json), so a plain `list(type = "text", text = "...")` is accepted too (see tip_template()) and checked the
 # same way.
 
 tip_block <- function(type, ...) {

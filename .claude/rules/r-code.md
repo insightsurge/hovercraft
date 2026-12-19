@@ -25,11 +25,10 @@ paths:
 ## Names, records and checks
 
 - **Names come from the engine, not from R.** The vendored engine's names (the attribute, the CSS class prefix, the
-  JavaScript global) and its rules (the template-name pattern, the placeholder grammar, the block shapes) are read from
-  `inst/engine/engine.json` through the package's readers. Never write an attribute name, a class name or a rule into R
-  code. The placeholder parser is the one port, and shared test cases hold it to the engine. The attribute suffixes
-  (`-template`, `-record`) are the one place R still writes names itself, until it reads them from the engine's page
-  contract (`tip.json`).
+  JavaScript global) are read from `inst/engine/engine.json`, the record of the copy; its attribute names and rules
+  (the template-name pattern, the placeholder grammar, the block shapes, every setting's range) from its page contract,
+  `inst/engine/tip.json`, through the package's readers. Never write an attribute name, a class name or a rule into R
+  code. The placeholder parser is the one port, and shared test cases hold it to the engine.
 - **Template names** follow the engine's pattern (lower-case letters, digits and `_`, not a word R reserves).
 - **Records** are one row or a named list, written as JSON with 15 significant digits. Once a template has been
   defined, a tag's record keeps only the columns that template names, so a review app does not ship the whole row.

@@ -9,23 +9,23 @@ tip_pulse_look_attribute <- function() paste0(tip_pulse_attribute(), "-look")
 tip_pulse_speed_attribute <- function() paste0(tip_pulse_attribute(), "-speed")
 
 # What each speed word multiplies the pulse's durations by: the hovercraft tip engine's own multipliers for the same
-# words (its motion speeds), so one setting slows or quickens a tip and a pulse alike. `normal` is today's durations.
-# The engine does not publish these numbers; the words are held to its page contract (test-pulse.R).
-tip_pulse_speeds <- c(fast = 0.6, normal = 1, slow = 1.8)
+# words (its motion speeds, `parts$motion$speeds` in its page contract), so one setting slows or quickens a tip and a
+# pulse alike. `normal` is today's durations.
+tip_pulse_speeds <- function() unlist(tip_contract()$parts$motion$speeds)
 
-# The looks of the pulse, the first being the default. They are hovercraft's own (inst/pulse/pulse.css); the engine
-# knows none of them.
-tip_pulse_looks <- c("glow", "ring", "halo", "dot", "underline")
+# The looks of the pulse, the first being the default: the words of the engine's preset field `pulse`. hovercraft's own
+# layer draws them (inst/pulse/pulse.css); the engine only carries a preset's choice.
+tip_pulse_looks <- function() unlist(tip_size_field("pulse")$values)
 
 # `pulse` of tip_on() and tip_spec(): TRUE or FALSE, or one look, which also turns the pulse on. NULL, or the look.
 tip_check_pulse <- function(x, arg = "pulse", call = rlang::caller_env()) {
   if (isTRUE(checkmate::check_flag(x))) {
     return(invisible(NULL))
   }
-  if (!isTRUE(checkmate::check_choice(x, tip_pulse_looks))) {
+  if (!isTRUE(checkmate::check_choice(x, tip_pulse_looks()))) {
     tip_abort(
       c(
-        "{.arg {arg}} must be {.code TRUE}, {.code FALSE} or one of the looks {.val {tip_pulse_looks}}.",
+        "{.arg {arg}} must be {.code TRUE}, {.code FALSE} or one of the looks {.val {tip_pulse_looks()}}.",
         i = "A look turns the pulse on and says how it is drawn."
       ),
       class = "hovercraft_error_argument",
@@ -65,7 +65,7 @@ tip_pulse_css <- function() {
 # preset of the engine carries one yet. The layer takes it from here, since the engine does not draw the pulse.
 tip_pulse_preset_looks <- function() {
   looks <- lapply(stats::setNames(nm = tip_preset_names()), function(name) tip_preset_file(name)[["pulse"]])
-  Filter(function(look) isTRUE(checkmate::check_choice(look, tip_pulse_looks)), looks)
+  Filter(function(look) isTRUE(checkmate::check_choice(look, tip_pulse_looks())), looks)
 }
 
 # The speed each preset carries, by the preset's name: the `speed` of the `motion` key of its file, where it has one.
@@ -75,7 +75,7 @@ tip_pulse_preset_speeds <- function() {
     motion <- tip_preset_file(name)$motion
     if (is.list(motion)) motion$speed
   })
-  Filter(function(speed) isTRUE(checkmate::check_choice(speed, names(tip_pulse_speeds))), speeds)
+  Filter(function(speed) isTRUE(checkmate::check_choice(speed, names(tip_pulse_speeds()))), speeds)
 }
 
 tip_pulse_dependency <- function() {
@@ -84,11 +84,11 @@ tip_pulse_dependency <- function() {
     pulse = tip_pulse_attribute(),
     seen = tip_pulse_seen_attribute(),
     look = tip_pulse_look_attribute(),
-    looks = tip_pulse_looks,
+    looks = tip_pulse_looks(),
     preset = tip_attribute("preset"),
     presetLooks = tip_pulse_preset_looks(),
     speed = tip_pulse_speed_attribute(),
-    speeds = as.list(tip_pulse_speeds),
+    speeds = as.list(tip_pulse_speeds()),
     presetSpeeds = tip_pulse_preset_speeds(),
     shape = paste0(tip_pulse_attribute(), "-shape"),
     id = tip_attribute("id"),

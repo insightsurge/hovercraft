@@ -104,7 +104,7 @@ tip_strip_tip <- function(tag) {
     ""
   )
   had_more <- any(names(tag$attribs) %in% more_attrs[c("held", "held-template")])
-  replaced <- c("preset", "class", "join", "placement", "more", "more_template", "more_on", "id", "pin")
+  replaced <- c("preset", "class", "join", "placement", "more", "more_template", "more_on", "id", "pin", "set")
   own <- c(
     attrs,
     vapply(replaced, tip_attribute, ""),

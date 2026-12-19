@@ -8,15 +8,6 @@ new_tip_toolbar <- function(parts) {
   structure(Filter(Negate(is.null), parts), class = "hovercraft_toolbar")
 }
 
-# TRUE, FALSE or NULL.
-tip_toolbar_flag <- function(x, arg, call) {
-  if (is.null(x)) {
-    return(NULL)
-  }
-  tip_arg(checkmate::check_flag(x), arg, "Give {.code TRUE}, {.code FALSE} or {.code NULL}.", call)
-  x
-}
-
 # `near` over `far`, part by part; the icons merge button by button. Either may be NULL.
 tip_toolbar_over <- function(near, far) {
   if (is.null(near) || is.null(far)) {
@@ -99,8 +90,9 @@ tip_toolbar <- function(..., offset = NULL, chip = NULL, rounded = NULL, icons =
   tip_check_dots(..., args = c("offset", "chip", "rounded", "icons"), class = "hovercraft_error_style")
   new_tip_toolbar(list(
     offset = tip_style_number(offset, "offset", call, field = "buttons_offset"),
-    chip = tip_toolbar_flag(chip, "chip", call),
-    rounded = tip_toolbar_flag(rounded, "rounded", call),
+    chip = tip_check_value(tip_size_field("buttons_chip"), chip, "chip", call),
+    # The engine's buttons_shape is a word, square or round; R's `rounded` is TRUE or FALSE.
+    rounded = tip_check_value(list(type = "boolean"), rounded, "rounded", call),
     icons = tip_check_icons(icons, "icons", call)
   ))
 }

@@ -1,6 +1,7 @@
 # The words a badge takes for `status`: Shiny's own, as in bslib's value boxes and alerts. The engine's badge field is
 # called `tone` and takes any word; R is the one that limits it to these four, so a misspelt word is an error here and
-# not a plain badge in the browser.
+# not a plain badge in the browser. The engine's page contract has no tone words yet; once it lists them, they are read
+# from there (#404).
 tip_statuses <- c("success", "warning", "danger", "info")
 
 # A status read from the record is one placeholder and nothing else; "pre {{ tone }}" would never be one of the four

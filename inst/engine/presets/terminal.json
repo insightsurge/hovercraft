@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "name": "terminal",
+  "label": "Terminal",
+  "about": "Monospace rectangle with a title bar and prompt mark, square buttons and Dracula dark colours. For dev tools, pipelines and docs.",
+  "radius": 4,
+  "font": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+  "size": 0.96,
+  "delay": 300,
+  "space": 7,
+  "space_x": 11,
+  "gap": 6,
+  "join": "none",
+  "shape": "card",
+  "motion": { "enter": "slide", "speed": "fast" },
+  "buttons_offset": 4,
+  "buttons_chip": false,
+  "buttons_shape": "square",
+  "icons": {
+    "title": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m4 17 6-6-6-6\"/><path d=\"M12 19h8\"/></svg>",
+    "close": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>"
+  },
+  "light": {
+    "bg": "#FAFAF7",
+    "ink": "#1F2328",
+    "line": "#91918A",
+    "shadow": "0 6px 18px -4px rgba(0, 0, 0, 0.28)",
+    "muted": "#5C6370",
+    "link": "#6A3FC9",
+    "accent": "#6A3FC9",
+    "focus": "#6A3FC9"
+  },
+  "dark": {
+    "bg": "#282A36",
+    "ink": "#F8F8F2",
+    "line": "#6F7287",
+    "shadow": "0 6px 18px -4px rgba(0, 0, 0, 0.28)",
+    "muted": "#A3ACD0",
+    "link": "#BD93F9",
+    "accent": "#BD93F9",
+    "focus": "#BD93F9"
+  },
+  "blocks": {
+    "heading": {
+      "bleed": true,
+      "light": { "bg": "#ECEBE5", "ink": "#1F2328", "line": "#91918A" },
+      "dark": { "bg": "#21222C", "ink": "#F8F8F2", "line": "#6F7287" }
+    },
+    "title": {
+      "weight": 600,
+      "lineheight": 1.4
+    },
+    "text": {
+      "lineheight": 1.4
+    },
+    "label": {
+      "size": 12,
+      "weight": 500,
+      "case": "lowercase",
+      "lineheight": 1.4
+    },
+    "value": {
+      "size": 12,
+      "lineheight": 1.4
+    },
+    "code": {
+      "radius": 3
+    },
+    "buttons": {
+      "radius": 3
+    },
+    "more": {
+      "radius": 3
+    }
+  }
+}

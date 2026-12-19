@@ -1,7 +1,7 @@
 # The hovercraft tip engine is a JavaScript file and a stylesheet copied into inst/engine/www/ by tools/copy-engine.R,
 # with engine.json beside it (not inside www/, so no page ever holds it), which records what was copied: the engine's
-# version, commit and branch, each file's sha256, the names the engine uses on the page and the rules it follows.
-# Nothing in here is typed twice: R reads the names and the rules.
+# version, commit and branch, each file's sha256 and the names the engine uses on the page. The rules it follows are in
+# its page contract, tip.json, beside it. Nothing in here is typed twice: R reads the names and the rules.
 
 tip_state <- new.env(parent = emptyenv())
 
@@ -20,7 +20,8 @@ tip_engine_version <- function() tip_engine()$engine
 
 tip_names <- function() tip_engine()$names
 
-tip_rules <- function() tip_engine()$rules$tooltip
+# The engine's rules: its page contract, tip.json, which holds every setting, part and word R reads.
+tip_rules <- function() tip_contract()
 
 # The engine's page contract, tip.json: its preset names, the class pattern and the attribute names.
 tip_contract <- function() {
@@ -132,8 +133,10 @@ tip_reset <- function() {
 #' `options(reactable.theme = )` does for `reactable()` tables. It takes what `style` takes. It is read when [tip_on()]
 #' builds a tag, so set it before the UI is built: at the top of `app.R` or in `global.R`. `use_hovercraft(style = )`
 #' beats it, part by part (a page call that sets only a theme keeps the option's preset), and a tag's own `style` beats
-#' both. A bad value stops the first [tip_on()] with an error that names the option, and a contrast warning comes once
-#' for each value. It is `r lifecycle::badge("experimental")`.
+#' both. A page call that gives a preset gives the page's whole look: what the option set and the page leaves out (its
+#' theme, sizes, motion, toolbar and icons) gives way to that preset. A bad value stops the first [tip_on()] with an
+#' error that names the option, and a contrast warning comes once for each value. It is
+#' `r lifecycle::badge("experimental")`.
 #'
 #' @param max_pins How many pinned tips the app keeps open, a whole number
 #'   from 1 to 10; the default, `1`, is one at a time. At the limit the oldest pin closes when a new one opens.
