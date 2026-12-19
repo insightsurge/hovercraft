@@ -11,9 +11,6 @@ tip_join_anchors <- function() unlist(tip_size_field("join_anchor")$values)
 # The contract's rule for the size of one join type: its range, whether it is a whole number, and its default.
 tip_join_size_rule <- function(type) tip_size_field("join_size")$by_join[[type]]
 
-# The type of a join given as a word, or as a tip_join(); NULL stays NULL.
-tip_join_type <- function(join) if (inherits(join, "hovercraft_join")) join$type else join
-
 new_tip_join <- function(type, size = NULL, anchor = NULL) {
   structure(Filter(Negate(is.null), list(type = type, size = size, anchor = anchor)), class = "hovercraft_join")
 }
