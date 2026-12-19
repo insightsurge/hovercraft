@@ -372,7 +372,9 @@ describe("the engine's looks, from R", {
     `base_space-x` = "the base's side padding",
     `base_join-colour` = "a colour role for the join",
     `base_shape-colour` = "a colour role for the shape",
-    icon_title = "tip_title(icon = )"
+    icon_title = "tip_title(icon = )",
+    mode_join_colour = "a colour role for the join",
+    mode_shape_colour = "a colour role for the shape"
   )
   # Looks hovercraft's own stylesheets draw with no key in the contract also wait on one: the status colours
   # (inst/runtime/status.css) and the foot of a Shiny tip (inst/runtime/shiny.css).
@@ -501,6 +503,45 @@ describe("the engine's looks, from R", {
     setdiff(keys[!routed], sub("^icon_", "", names(waiting)))
   }
 
+  # The colour roles of a preset's light and dark modes, each with the R that sets it in both modes.
+  mode_routes <- list(
+    bg = function(light, dark) tip_theme(light = list(bg = light), dark = list(bg = dark)),
+    ink = function(light, dark) tip_theme(light = list(text = light), dark = list(text = dark)),
+    line = function(light, dark) tip_theme(light = list(border = light), dark = list(border = dark)),
+    code_bg = function(light, dark) tip_theme(light = list(code_bg = light), dark = list(code_bg = dark)),
+    shadow = function(light, dark) tip_theme(light = list(shadow = "none"), dark = list(shadow = "0 1px 2px #000000")),
+    muted = function(light, dark) tip_theme(base = tip_base(muted = c(light, dark = dark))),
+    link = function(light, dark) tip_theme(base = tip_base(link = c(light, dark = dark))),
+    accent = function(light, dark) tip_theme(base = tip_base(accent = c(light, dark = dark))),
+    focus = function(light, dark) tip_theme(base = tip_base(focus = c(light, dark = dark)))
+  )
+  # The mode keys that no R route writes in light and dark, and that are not waiting.
+  unrouted_modes <- function(keys) {
+    routed <- vapply(
+      names(keys),
+      function(key) {
+        route <- mode_routes[[key]]
+        if (is.null(route)) {
+          return(FALSE)
+        }
+        css <- tip_theme_css(suppressWarnings(route("#111111", "#eeeeee")), "body")
+        variable <- paste0(prefix, "-", gsub("_", "-", keys[[key]]$maps_to), ":")
+        lengths(regmatches(css, gregexpr(variable, css, fixed = TRUE))) >= 2L
+      },
+      NA
+    )
+    setdiff(names(keys)[!routed], sub("^mode_", "", names(waiting)))
+  }
+
+  it("has an R route for every colour role of a preset's modes, in light and dark", {
+    expect_identical(unrouted_modes(contract$presets_fields$mode_keys), character())
+  })
+
+  it("finds a colour role the contract gains that R has no route for", {
+    keys <- c(contract$presets_fields$mode_keys, list(glow = list(type = "colour", maps_to = "glow")))
+    expect_identical(unrouted_modes(keys), "glow")
+  })
+
   it("has an R route for every icon", {
     expect_identical(unrouted_icons(unlist(contract$icons$keys)), character())
   })
@@ -517,7 +558,13 @@ describe("the engine's looks, from R", {
     for (key in names(waiting)) {
       kind <- sub("_.*$", "", key)
       name <- sub("^[a-z]+_", "", key)
-      known <- switch(kind, preset = fields, base = unlist(contract$theme$base), icon = unlist(contract$icons$keys))
+      known <- switch(
+        kind,
+        preset = fields,
+        base = unlist(contract$theme$base),
+        icon = unlist(contract$icons$keys),
+        mode = names(contract$presets_fields$mode_keys)
+      )
       expect_true(name %in% known, info = key)
     }
   })
