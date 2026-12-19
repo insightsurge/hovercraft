@@ -7,14 +7,15 @@
 tip_template(..., head = NULL, body = NULL, foot = NULL)
 }
 \arguments{
-\item{...}{One or more blocks in order (cannot be named; use \code{head}, \code{body} and \code{foot} for slots).}
+\item{...}{One or more blocks or HTML objects in order (cannot be named; use \code{head}, \code{body} and \code{foot} for slots).}
 
-\item{head}{Optional block or list of blocks drawn at the top of the tip (for example a \code{\link[=tip_title]{tip_title()}} and a
-\code{\link[=tip_badge]{tip_badge()}}).}
+\item{head}{Optional block, HTML, or list of blocks and HTML drawn at the top of the tip (for example a \code{\link[=tip_title]{tip_title()}}
+and a \code{\link[=tip_badge]{tip_badge()}}).}
 
-\item{body}{Optional block or list of blocks drawn in the middle of the tip. Cannot be combined with \code{...}.}
+\item{body}{Optional block, HTML, or list of blocks and HTML drawn in the middle of the tip. Cannot be combined with
+\code{...}.}
 
-\item{foot}{Optional block or list of blocks drawn at the bottom of the tip below a subtle divider.}
+\item{foot}{Optional block, HTML, or list of blocks and HTML drawn at the bottom of the tip below a subtle divider.}
 }
 \value{
 A template, to give to \code{\link[=tip_define]{tip_define()}} or to \verb{template =} of \code{\link[=tip_on]{tip_on()}}.
@@ -26,8 +27,14 @@ functions, or written as a plain list such as \code{list(type = "text", text = "
 }
 \details{
 Blocks can be given in order through \code{...}, or placed into the named slots \code{head}, \code{body} and \code{foot}. Each slot
-takes one block or a list of blocks; \code{foot} is drawn below a thin divider in muted text, suited for a source line or
-footnote. Do not pass both positional blocks in \code{...} and \code{body}.
+takes one block, HTML, or a list mixing them; \code{foot} is drawn below a thin divider in muted text, suited for a source
+line or footnote. Do not pass both positional blocks in \code{...} and \code{body}.
+
+HTML given directly in \code{...}, in a slot, or inside a slot's list (\code{htmltools::HTML()} text, a tag, a tag list, or
+Shiny layout such as \code{fluidRow()}) is shorthand for \code{\link[=tip_text]{tip_text()}} with that HTML, under the same rules (see "HTML" in
+\code{\link[=tip_text]{tip_text()}}): drawn as given, \code{{{ field }}} placeholders filled as text between the tags only, no scripts run, and
+Shiny inputs not bound. Empty HTML such as \code{htmltools::HTML("")} or an empty tag list counts as no words and is left
+out. Anything that is neither a block nor HTML is an error.
 }
 \examples{
 tip_template(
@@ -41,6 +48,22 @@ tip_template(
   body = tip_fields(Records = "{{ records | number:0 }}"),
   foot = tip_text("Source: {{ source }}")
 )
+
+# HTML in a slot is short for tip_text(<the HTML>)
+tip_template(
+  head = tip_title("{{ label }}"),
+  body = list(htmltools::HTML("With <b>{{ owner }}</b>."), tip_text("Since {{ opened }}"))
+)
+\dontshow{if (rlang::is_installed("shiny")) withAutoprint(\{ # examplesIf}
+# Shiny layout in a slot: drawn as given, its inputs not bound
+tip_template(
+  head = tip_title("{{ label }}"),
+  body = shiny::fluidRow(
+    shiny::column(6, htmltools::tags$b("{{ owner }}")),
+    shiny::column(6, "{{ region }}")
+  )
+)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other tooltips:

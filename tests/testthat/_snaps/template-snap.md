@@ -13,7 +13,7 @@
     Condition
       Error in `tip_template()`:
       ! Block 2 is not a block.
-      i Make one with `tip_title()`, `tip_text()`, `tip_badge()`, `tip_fields()` or `tip_code()`.
+      i Make one with `tip_title()`, `tip_text()`, `tip_badge()`, `tip_fields()` or `tip_code()`, or give HTML such as `tags$b()`.
 
 ---
 

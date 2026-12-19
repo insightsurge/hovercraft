@@ -100,11 +100,8 @@ templates_kind_code <- function(kind) {
       name = "ticket_html",
       template = code_call(
         "tip_template",
-        code_call("tip_title", code_str("{{ key }}")),
-        code_call(
-          "tip_text",
-          code_call("htmltools::HTML", code_str("With <b>{{ owner }}</b>, on the <em>{{ region }}</em> desk."))
-        )
+        head = code_call("tip_title", code_str("{{ key }}")),
+        body = code_call("htmltools::HTML", code_str("With <b>{{ owner }}</b>, on the <em>{{ region }}</em> desk."))
       ),
       record = list(key = "SUP-2291", owner = "R. Okafor", region = "Coast")
     ),
@@ -128,7 +125,7 @@ templates_code <- function(settings) {
     steps = "# A workaround: the engine has no steps block, so a list in a text block does the job",
     badge = "# The badge's status comes from the record: one of success, warning, danger, info",
     words = "# No template: text fills {{ field }} from the record (without a record the braces stay as written)",
-    html = "# HTML you mark is drawn as HTML; the record fills the text between its tags, as text",
+    html = "# HTML you mark goes straight into a slot or ...; the record fills the text between its tags, as text",
     NULL
   )
   define <- if (named) {
@@ -210,7 +207,9 @@ plate_templates_ui <- function() {
     lede = inline_code(paste(
       "A template names the parts of a tip: title, text, badge, fields, code and live output.",
       "Text is markdown, so a list or steps go in a text block, and a link is a link only in a pinned tip.",
-      "HTML you mark with a tag or `HTML()` is drawn as HTML, and the record fills only the text between its tags.",
+      "HTML you mark with a tag, a tag list, `HTML()` or Shiny layout such as `fluidRow()` goes straight into a slot,",
+      "into `...`, or into a slot's list beside blocks, as shorthand for `tip_text()`; it is drawn as HTML, and the",
+      "record fills only the text between its tags.",
       "Name it once with `tip_define()` and fill it from a record, or make it on the tag, where it travels with the",
       "tag. A record's values show as written, never as markdown. Plain words need no template: `text` fills",
       "`{{ field }}` from `record`, and without a record the braces stay as written."
