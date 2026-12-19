@@ -313,6 +313,29 @@ describe("size and motion on the page", {
   })
 })
 
+# A page's preset is its whole look: what options(hovercraft.style =) set and the page's call leaves out gives way to it,
+# as it would to a preset on a nearer element (#404).
+describe("a preset the page gives, over the option's settings", {
+  dir <- withr::local_tempdir()
+  build <- function(name) {
+    path <- file.path(dir, name)
+    dir.create(path)
+    style_page(path, "sober", size_tag("base", text = long_text))
+  }
+  with_option <- withr::with_options(list(hovercraft.style = tip_style(gap = 20, max_width = 200)), build("option"))
+  page <- local_page(with_option, environment())
+  plain <- local_page(build("plain"), environment())
+
+  it("draws the preset's gap and width, not the option's", {
+    expect_true(wait_for_engine(page))
+    expect_true(wait_for_engine(plain))
+    got <- open_tip(page, "base")
+    want <- open_tip(plain, "base")
+    expect_equal(got$gap, want$gap, tolerance = 0.5)
+    expect_equal(got$width, want$width, tolerance = 0.5)
+  })
+})
+
 describe("size and motion without a preset", {
   dir <- withr::local_tempdir()
   page <- local_page(
@@ -621,7 +644,8 @@ describe("a status badge under each preset", {
         )
       },
       presets,
-      seq(80L, by = 100L, length.out = length(presets))
+      # Nine presets fit in the window at 70 px apart; the pointer only reaches what is on screen.
+      seq(60L, by = 70L, length.out = length(presets))
     )
   )
   page <- local_page(path, environment())
