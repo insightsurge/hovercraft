@@ -222,3 +222,102 @@ describe("tip_template() with head, body and foot slots", {
     expect_error(tip_template(head = "not a block"), class = "hovercraft_error_block")
   })
 })
+
+describe("tip_template() with HTML in place of a block", {
+  tip_reset()
+  withr::defer(tip_reset())
+
+  it("takes HTML() text, a tag and a tag list in a slot as tip_text() of it", {
+    html <- htmltools::HTML("<b>{{ a }}</b>")
+    tag <- htmltools::tags$div("{{ b }}", htmltools::tags$em("c"))
+    tag_list <- htmltools::tagList("d ", htmltools::tags$i("{{ e }}"))
+    expect_identical(
+      tip_template(head = html, body = tag, foot = tag_list),
+      tip_template(head = tip_text(html), body = tip_text(tag), foot = tip_text(tag_list))
+    )
+  })
+
+  it("takes Shiny layout such as fluidRow() in a slot as tip_text() of it", {
+    skip_if_not_installed("shiny")
+    row <- shiny::fluidRow(shiny::column(6, "{{ a }}"), shiny::column(6, "{{ b }}"))
+    expect_identical(tip_template(body = row), tip_template(body = tip_text(row)))
+  })
+
+  it("takes a slot's list that mixes blocks and HTML, in order", {
+    html <- htmltools::HTML("<b>{{ a }}</b>")
+    tag <- htmltools::tags$small("{{ b }}")
+    expect_identical(
+      tip_template(head = list(tip_title("t"), tag), body = list(html, tip_text("c"))),
+      tip_template(head = list(tip_title("t"), tip_text(tag)), body = list(tip_text(html), tip_text("c")))
+    )
+  })
+
+  it("takes HTML in ..., alone or beside head", {
+    html <- htmltools::HTML("<b>{{ a }}</b>")
+    tag <- htmltools::tags$p("{{ b }}")
+    expect_identical(
+      tip_template(tip_title("t"), html, tag),
+      tip_template(tip_title("t"), tip_text(html), tip_text(tag))
+    )
+    expect_identical(tip_template(tag, head = tip_title("t")), tip_template(tip_text(tag), head = tip_title("t")))
+  })
+
+  it("names the slot or block of HTML whose placeholder is malformed", {
+    expect_error(
+      tip_template(body = htmltools::HTML("<b>{{ a</b>")),
+      "The HTML of slot `body` has a placeholder",
+      fixed = TRUE,
+      class = "hovercraft_error_placeholder"
+    )
+    expect_error(
+      tip_template(tip_title("t"), htmltools::tags$b("{{ a | blink }}")),
+      "The HTML of block 2 has a placeholder",
+      fixed = TRUE,
+      class = "hovercraft_error_placeholder"
+    )
+  })
+
+  it("fills placeholders between the tags only, as tip_text() does", {
+    expect_warning(
+      tip_template(body = htmltools::tags$a(href = "/t/{{ team }}", "x")),
+      "attribute",
+      class = "hovercraft_warning_html"
+    )
+    script <- htmltools::HTML("<b>{{ team }}</b><script>var x = '{{ hidden }}';</script>")
+    expect_identical(tip_template_fields(tip_template(body = script)), "team")
+  })
+
+  it("leaves out empty HTML as no words", {
+    for (empty in list(htmltools::HTML(""), htmltools::HTML("   "), htmltools::tagList())) {
+      expect_identical(tip_template(tip_title("t"), empty), tip_template(tip_title("t")))
+      expect_identical(tip_template(body = list(empty, tip_text("a"))), tip_template(body = tip_text("a")))
+      expect_identical(tip_template(head = tip_title("t"), foot = empty), tip_template(head = tip_title("t")))
+      expect_error(tip_template(body = empty), "at least one block", class = "hovercraft_error_template")
+    }
+  })
+
+  it("numbers the items after a left-out empty HTML as given", {
+    expect_error(tip_template(htmltools::HTML(""), "x"), "Block 2 is not", class = "hovercraft_error_block")
+    expect_error(
+      tip_template(body = list(htmltools::HTML(""), "x")),
+      "Slot `body`, block 2 is not",
+      class = "hovercraft_error_block"
+    )
+  })
+
+  it("does not count empty HTML as blocks given in both ... and body", {
+    expect_identical(tip_template(htmltools::HTML(""), body = tip_text("a")), tip_template(body = tip_text("a")))
+    expect_identical(tip_template(tip_text("a"), body = htmltools::HTML("")), tip_template(body = tip_text("a")))
+  })
+
+  it("still refuses what is neither a block nor HTML, with the same class", {
+    expect_error(tip_template(body = 1), "a block, HTML or a list", class = "hovercraft_error_block")
+    expect_error(tip_template(body = list(htmltools::tags$b("a"), "x")), class = "hovercraft_error_block")
+    expect_error(tip_template(htmltools::tags$b("a"), 1), "Block 2 is not a block", class = "hovercraft_error_block")
+  })
+
+  it("is defined by name with the fields of its HTML", {
+    tip_define(slot_html = list(tip_title("{{ label }}"), htmltools::HTML("<i>{{ team }}</i>")))
+    expect_identical(tip_known()$slot_html$fields, c("label", "team"))
+  })
+})

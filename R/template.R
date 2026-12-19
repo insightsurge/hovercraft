@@ -79,29 +79,36 @@ tip_blocks_plain <- function(template) {
   out
 }
 
-# Normalizes one template slot (head, body or foot): NULL, a single block, or a list of blocks.
+# Converts a vector/list of slot or positional items to blocks, skipping empty HTML (`HTML("")`, empty tag list).
+tip_items_blocks <- function(items, where_fn, call) {
+  keep <- !vapply(items, tip_html_empty, logical(1))
+  lapply(which(keep), function(i) tip_as_block(items[[i]], where_fn(i), call))
+}
+
+# Normalizes one template slot (head, body or foot): NULL, a single block or HTML, or a list of them.
 tip_slot_blocks <- function(x, slot, call) {
   if (is.null(x)) {
     return(list())
   }
-  items <- if (inherits(x, "hovercraft_block") || (is.list(x) && !is.null(x$type))) {
+  items <- if (inherits(x, "hovercraft_block") || tip_is_html(x) || (is.list(x) && !is.null(x$type))) {
     list(x)
   } else if (is.list(x)) {
     unname(x)
   } else {
     tip_abort(
       c(
-        "{.arg {slot}} must be a block or a list of blocks, not {.obj_type_friendly {x}}.",
-        i = "Give a block such as {.fn tip_title} or a list of blocks."
+        "{.arg {slot}} must be a block, HTML or a list of them, not {.obj_type_friendly {x}}.",
+        i = "Give a block such as {.fn tip_title}, HTML such as {.code tags$b()}, or a list of them."
       ),
       class = "hovercraft_error_block",
       call = call
     )
   }
-  lapply(seq_along(items), function(i) {
-    where <- if (length(items) == 1L) paste0("Slot `", slot, "`") else paste0("Slot `", slot, "`, block ", i)
-    tip_as_block(items[[i]], where, call)
-  })
+  tip_items_blocks(
+    items,
+    function(i) if (length(items) == 1L) paste0("Slot `", slot, "`") else paste0("Slot `", slot, "`, block ", i),
+    call
+  )
 }
 
 # Checks a template name: plain engine name, or a Shiny ns()-prefixed module name (`mod-name`, `outer-inner-name`).
@@ -132,11 +139,19 @@ tip_as_block <- function(x, where, call) {
   if (inherits(x, "hovercraft_block")) {
     return(x)
   }
+  if (tip_is_html(x)) {
+    # `where` starts a sentence elsewhere ("Slot `body`"); after "The HTML of" its first letter is lowered.
+    what <- paste0("The HTML of ", tolower(substr(where, 1L, 1L)), substring(where, 2L))
+    return(tip_html_block(x, as = "text", what = what, call = call))
+  }
   if (!is.list(x) || !is.character(x$type) || length(x$type) != 1L) {
     tip_abort(
       c(
         "{where} is not a block.",
-        i = "Make one with {.fn tip_title}, {.fn tip_text}, {.fn tip_badge}, {.fn tip_fields} or {.fn tip_code}."
+        i = paste0(
+          "Make one with {.fn tip_title}, {.fn tip_text}, {.fn tip_badge}, {.fn tip_fields} or {.fn tip_code}, ",
+          "or give HTML such as {.code tags$b()}."
+        )
       ),
       class = "hovercraft_error_block",
       call = call
@@ -215,14 +230,21 @@ tip_as_block <- function(x, where, call) {
 #' functions, or written as a plain list such as `list(type = "text", text = "...")`; both are checked in the same way.
 #'
 #' Blocks can be given in order through `...`, or placed into the named slots `head`, `body` and `foot`. Each slot
-#' takes one block or a list of blocks; `foot` is drawn below a thin divider in muted text, suited for a source line or
-#' footnote. Do not pass both positional blocks in `...` and `body`.
+#' takes one block, HTML, or a list mixing them; `foot` is drawn below a thin divider in muted text, suited for a source
+#' line or footnote. Do not pass both positional blocks in `...` and `body`.
 #'
-#' @param ... One or more blocks in order (cannot be named; use `head`, `body` and `foot` for slots).
-#' @param head Optional block or list of blocks drawn at the top of the tip (for example a [tip_title()] and a
-#'   [tip_badge()]).
-#' @param body Optional block or list of blocks drawn in the middle of the tip. Cannot be combined with `...`.
-#' @param foot Optional block or list of blocks drawn at the bottom of the tip below a subtle divider.
+#' HTML given directly in `...`, in a slot, or inside a slot's list (`htmltools::HTML()` text, a tag, a tag list, or
+#' Shiny layout such as `fluidRow()`) is shorthand for [tip_text()] with that HTML, under the same rules (see "HTML" in
+#' [tip_text()]): drawn as given, `{{ field }}` placeholders filled as text between the tags only, no scripts run, and
+#' Shiny inputs not bound. Empty HTML such as `htmltools::HTML("")` or an empty tag list counts as no words and is left
+#' out. Anything that is neither a block nor HTML is an error.
+#'
+#' @param ... One or more blocks or HTML objects in order (cannot be named; use `head`, `body` and `foot` for slots).
+#' @param head Optional block, HTML, or list of blocks and HTML drawn at the top of the tip (for example a [tip_title()]
+#'   and a [tip_badge()]).
+#' @param body Optional block, HTML, or list of blocks and HTML drawn in the middle of the tip. Cannot be combined with
+#'   `...`.
+#' @param foot Optional block, HTML, or list of blocks and HTML drawn at the bottom of the tip below a subtle divider.
 #'
 #' @returns A template, to give to [tip_define()] or to `template =` of [tip_on()].
 #' @family tooltips
@@ -237,6 +259,21 @@ tip_as_block <- function(x, where, call) {
 #'   head = list(tip_title("{{ label }}"), tip_badge("{{ status }}", status = "{{ tone }}")),
 #'   body = tip_fields(Records = "{{ records | number:0 }}"),
 #'   foot = tip_text("Source: {{ source }}")
+#' )
+#'
+#' # HTML in a slot is short for tip_text(<the HTML>)
+#' tip_template(
+#'   head = tip_title("{{ label }}"),
+#'   body = list(htmltools::HTML("With <b>{{ owner }}</b>."), tip_text("Since {{ opened }}"))
+#' )
+#' @examplesIf rlang::is_installed("shiny")
+#' # Shiny layout in a slot: drawn as given, its inputs not bound
+#' tip_template(
+#'   head = tip_title("{{ label }}"),
+#'   body = shiny::fluidRow(
+#'     shiny::column(6, htmltools::tags$b("{{ owner }}")),
+#'     shiny::column(6, "{{ region }}")
+#'   )
 #' )
 #' @export
 tip_template <- function(..., head = NULL, body = NULL, foot = NULL) {
@@ -255,7 +292,9 @@ tip_template <- function(..., head = NULL, body = NULL, foot = NULL) {
       call = call
     )
   }
-  if (length(dots) && !is.null(body)) {
+  # Empty HTML is no words, so it does not count as blocks given.
+  has_dots <- !all(vapply(dots, tip_html_empty, logical(1)))
+  if (has_dots && !is.null(body) && !tip_html_empty(body)) {
     tip_abort(
       c(
         "Blocks were given in both {.arg ...} and {.arg body}.",
@@ -267,15 +306,15 @@ tip_template <- function(..., head = NULL, body = NULL, foot = NULL) {
   }
   use_slots <- !is.null(head) || !is.null(body) || !is.null(foot)
   if (!use_slots) {
-    if (!length(dots)) {
+    blocks <- tip_items_blocks(dots, function(i) paste0("Block ", i), call)
+    if (!length(blocks)) {
       tip_abort("A template needs at least one block.", class = "hovercraft_error_template", call = call)
     }
-    blocks <- lapply(seq_along(dots), function(i) tip_as_block(dots[[i]], paste0("Block ", i), call))
     return(structure(blocks, class = "hovercraft_template"))
   }
   head_blocks <- tip_slot_blocks(head, "head", call)
-  body_blocks <- if (length(dots)) {
-    lapply(seq_along(dots), function(i) tip_as_block(dots[[i]], paste0("Block ", i), call))
+  body_blocks <- if (has_dots) {
+    tip_items_blocks(dots, function(i) paste0("Block ", i), call)
   } else {
     tip_slot_blocks(body, "body", call)
   }
@@ -330,8 +369,8 @@ print.hovercraft_template <- function(x, ...) {
 #' known in R only to the session that ran it: define a template that sessions share where the UI is built.
 #'
 #' @param ... Templates, each with a name: `tip_define(diff = tip_template(...))`, or in a Shiny module
-#'   `tip_define(!!ns("diff") := tip_template(...))`. A template may also be a list of blocks. Supports dynamic dots
-#'   (`rlang::list2()`).
+#'   `tip_define(!!ns("diff") := tip_template(...))`. A template may also be a list of blocks and HTML, as
+#'   [tip_template()] takes them in `...`. Supports dynamic dots (`rlang::list2()`).
 #'
 #' @returns Tags to put in the page's UI.
 #' @family tooltips

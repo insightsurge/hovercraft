@@ -8,8 +8,8 @@ tip_define(...)
 }
 \arguments{
 \item{...}{Templates, each with a name: \code{tip_define(diff = tip_template(...))}, or in a Shiny module
-\code{tip_define(!!ns("diff") := tip_template(...))}. A template may also be a list of blocks. Supports dynamic dots
-(\code{rlang::list2()}).}
+\code{tip_define(!!ns("diff") := tip_template(...))}. A template may also be a list of blocks and HTML, as
+\code{\link[=tip_template]{tip_template()}} takes them in \code{...}. Supports dynamic dots (\code{rlang::list2()}).}
 }
 \value{
 Tags to put in the page's UI.
