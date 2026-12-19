@@ -79,6 +79,7 @@ Other tooltips:
 \code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
+\code{\link[=tip_join]{tip_join()}},
 \code{\link[=tip_more]{tip_more()}},
 \code{\link[=tip_motion]{tip_motion()}},
 \code{\link[=tip_on]{tip_on()}},

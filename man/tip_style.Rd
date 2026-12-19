@@ -30,10 +30,9 @@ inherit. A string with \code{:} or \verb{;} is not a preset: \code{style} is not
 \item{class}{Class names for the tip box, \code{""} to clear an inherited class, or \code{NULL} (the default) to inherit. See
 the section on the class.}
 
-\item{join}{How a tip joins its item (an arrow, unless the preset says otherwise): \code{"arrow"}, \code{"none"},
-\code{"line"}, \code{"leader"}, \code{"curve"} or
-\code{"highlight"}, or \code{NULL}
-(the default) to inherit. See the section on size and motion.}
+\item{join}{How a tip joins its item (an arrow, unless the preset says otherwise): \code{"arrow"}, \code{"line"}, \code{"leader"},
+\code{"curve"} or \code{"none"}; a \code{\link[=tip_join]{tip_join()}} for its size and anchor too; or \code{NULL} (the default) to inherit. See
+the section on size and motion.}
 
 \item{pulse}{How the pulse of an item is drawn, or \code{NULL} (the default) to inherit: \code{"glow"} (the default
 look, a soft glow),
@@ -101,11 +100,9 @@ with a line in its console. The nearest class wins as a whole and the classes ar
 
 \code{motion} is how a tip moves: a word for how it enters (\code{"fade"}, \code{"slide"}, \code{"rise"}, \code{"scale"}, \code{"pop"} or
 \code{"none"}), or a \code{\link[=tip_motion]{tip_motion()}} with its exit, speed, what happens between two items and the delay. \code{join}
-is how a tip
-joins its item: \code{"arrow"} (the default, unless the preset says otherwise), \code{"none"}, \code{"line"},
-\code{"leader"} (an elbow with a dot on the item), \code{"curve"}
-or \code{"highlight"} (an outline and a soft tint on the item).
-A table row's tip opens at the pointer and draws no join; the tips of cells and headers draw one.
+is how a tip joins its item: \code{"arrow"} (the default, unless the preset says otherwise), \code{"line"},
+\code{"leader"} (an elbow with a dot on the item), \code{"curve"} or \code{"none"}; a \code{\link[=tip_join]{tip_join()}} adds its size and where along
+the item it lands. A table row's tip opens at the pointer and draws no join; the tips of cells and headers draw one.
 \code{gap} is the space between the tag and the tip, \code{max_width} the widest a hint grows, and \code{pin_width} the widest a
 pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
 engine's page contract, so a value outside one stops with an error that names it. A tip is also kept inside the
@@ -166,6 +163,7 @@ tip_style(class = "wide")
 tip_style(class = "") # clears a class set above
 tip_style("sober", motion = "slide", max_width = 280)
 tip_style("modern", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = TRUE))
+tip_style(join = tip_join("curve", size = 2.5, anchor = "start"))
 use_hovercraft(style = tip_style(motion = "fade", gap = 10))
 tip_on(
   htmltools::tags$button("Run"),
@@ -178,6 +176,7 @@ Other tooltips:
 \code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
+\code{\link[=tip_join]{tip_join()}},
 \code{\link[=tip_marker]{tip_marker()}},
 \code{\link[=tip_more]{tip_more()}},
 \code{\link[=tip_motion]{tip_motion()}},

@@ -16,7 +16,9 @@
 
 * `tip_style(pulse = )` chooses the look of the pulse: `"glow"` (the default), `"ring"`, `"halo"`, `"dot"` or `"underline"`, each with a still form under reduced motion and a highlight outline or mark under forced colours. `tip_on(pulse = "ring")` and `tip_spec(pulse = "ring")` turn the pulse on with that look; a style alone turns nothing on (#199).
 
-* `tip_style()` gains `join`, how a tip joins its item (`"arrow"`, `"none"`, `"line"`, `"leader"`, `"curve"` or `"highlight"`) (#209).
+* `tip_style()` gains `join`, how a tip joins its item (`"arrow"`, `"line"`, `"leader"`, `"curve"` or `"none"`) (#209).
+
+* `tip_join(type, size, anchor)` sets how a tip joins its item with a size (an arrow's square, a whole number from 8 to 12 pixels; the stroke of a line, leader or curve, 1 to 4 with decimals) and where along the item's edge it lands (`"center"`, `"start"`, `"end"` or `"auto"`, where the pointer entered). Give it to `tip_style(join = )` or alone as `style =`; a size with `"none"` warns (#394).
 
 * `tip_motion(enter, exit, speed, across, delay)` says how a tip enters and leaves, how fast, whether it jumps (`"jump"`) or glides (`"glide"`) from one item to the next, and how many milliseconds a pointer rests before a hint shows; the delay works with a preset too. Give it to `tip_style(motion =)` or as `style =`, and a part left out is inherited. `motion =` also takes `"rise"`, `"scale"` and `"pop"` (#209).
 

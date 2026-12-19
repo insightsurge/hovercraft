@@ -1,0 +1,156 @@
+tag_html <- function(style) as.character(tip_on(htmltools::tags$button("Run"), "Words", style = style))
+# The CSS that dependencies write into the page, read from their operations.
+css_of <- function(deps) {
+  ops <- unlist(
+    lapply(Filter(function(dep) !is.null(dep$meta[["hovercraft-ops"]]), deps), function(dep) {
+      jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hovercraft-ops"]])), simplifyVector = FALSE)
+    }),
+    recursive = FALSE
+  )
+  paste(vapply(Filter(function(op) identical(op$op, "css"), ops), function(op) op$text, ""), collapse = "\n")
+}
+join_attribute <- function() tip_attribute("join")
+variable <- function(name) paste0("--", sub("^data-", "", tip_names()$attribute), "-", name)
+
+describe("tip_join()", {
+  it("takes the engine's types, sizes and anchors, and leaves the size to be inherited", {
+    got <- tip_join("curve", size = 2.5, anchor = "auto")
+    expect_s3_class(got, "hovercraft_join")
+    expect_identical(unclass(got), list(type = "curve", size = 2.5, anchor = "auto"))
+    expect_identical(unclass(tip_join()), list(type = "arrow", anchor = "center"))
+    expect_identical(tip_join("arrow", size = 12)$size, 12L)
+    expect_identical(tip_join("line", size = 1)$size, 1)
+  })
+
+  it("reads its types and anchors from the engine's contract", {
+    for (type in unlist(tip_contract()$join$values)) {
+      expect_identical(tip_join(type)$type, type)
+    }
+    for (anchor in tip_join_anchors()) {
+      expect_identical(tip_join(anchor = anchor)$anchor, anchor)
+    }
+  })
+
+  it("refuses a size the join cannot take, naming the range", {
+    arrow <- tip_join_size_rule("arrow")
+    stroke <- tip_join_size_rule("curve")
+    expect_error(tip_join("arrow", size = arrow$min - 1), "8 to 12", class = "hovercraft_error_style_range")
+    expect_error(tip_join("arrow", size = arrow$max + 1), "whole number", class = "hovercraft_error_style_join_size")
+    expect_error(tip_join("arrow", size = 9.5), "whole number", class = "hovercraft_error_style_range")
+    for (type in c("line", "leader", "curve")) {
+      expect_error(tip_join(type, size = 0.5), "1 to 4", class = "hovercraft_error_style_range")
+      expect_error(tip_join(type, size = stroke$max + 0.1), "decimals", class = "hovercraft_error_style_range")
+    }
+    expect_error(tip_join("arrow", size = "10"), class = "hovercraft_error_argument")
+    expect_error(tip_join("arrow", size = c(8, 9)), class = "hovercraft_error_argument")
+  })
+
+  it("warns when a join of none is given a size, and writes no size", {
+    expect_warning(got <- tip_join("none", size = 3), "no size", class = "hovercraft_warning_join_size")
+    expect_null(got$size)
+    expect_silent(tip_join("none"))
+  })
+
+  it("refuses a type, an anchor or an argument the engine does not have, with the choices", {
+    expect_error(tip_join("stalk"), "leader", class = "hovercraft_error_style_join")
+    expect_error(tip_join("highlight"), "curve", class = "hovercraft_error_style_join")
+    expect_error(tip_join(NULL), class = "hovercraft_error_argument")
+    expect_error(tip_join(anchor = "middle"), "center", class = "hovercraft_error_style_join_anchor")
+    expect_error(tip_join(anchor = NULL), class = "hovercraft_error_argument", NA)
+    expect_error(tip_join(anchor = 1), class = "hovercraft_error_argument")
+    expect_error(tip_join("arrow", rounded = TRUE), "rounded", class = "hovercraft_error_style")
+    expect_error(tip_join("arrow", 10), "unnamed", class = "hovercraft_error_style")
+  })
+
+  it("prints as the call that makes it", {
+    expect_identical(
+      format(tip_join("line", size = 2, anchor = "end")),
+      "tip_join(\"line\", size = 2, anchor = \"end\")"
+    )
+    expect_identical(format(tip_join()), "tip_join(\"arrow\", anchor = \"center\")")
+    expect_output(print(tip_join("curve")), "tip_join(\"curve\", anchor = \"center\")", fixed = TRUE)
+  })
+})
+
+describe("tip_style(join = tip_join())", {
+  it("keeps a word as it was, and a helper as the same word with a size and an anchor", {
+    expect_null(tip_style(join = "curve")$join_size)
+    expect_null(tip_style(join = "curve")$join_anchor)
+    expect_identical(tip_style(join = "curve")$join, "curve")
+    got <- tip_style(join = tip_join("curve", size = 3, anchor = "start"))
+    expect_identical(got$join, "curve")
+    expect_identical(got$join_size, 3)
+    expect_identical(got$join_anchor, "start")
+  })
+
+  it("is the same as the helper alone given as the style", {
+    helper <- tip_join("leader", size = 2, anchor = "end")
+    expect_identical(tip_as_style(helper), tip_style(join = helper))
+    expect_identical(tag_html(helper), tag_html(tip_style(join = helper)))
+  })
+
+  it("refuses the highlight join, which is gone, with the joins that exist", {
+    expect_error(tip_style(join = "highlight"), "arrow", class = "hovercraft_error_style_join")
+    expect_error(tip_style(join = "highlight"), "not a join", class = "hovercraft_error_style_join")
+    expect_false("highlight" %in% tip_join_types())
+  })
+
+  it("writes the type as the engine's attribute and the size and anchor as its variables", {
+    style <- tip_style(join = tip_join("line", size = 2.5, anchor = "auto"))
+    expect_match(tag_html(style), paste0(join_attribute(), "=\"line\""), fixed = TRUE)
+    css <- tip_size_css(style, "body")
+    expect_match(css, paste0(variable("join-size"), ": 2.5px;"), fixed = TRUE)
+    expect_match(css, paste0(variable("join-anchor"), ": auto;"), fixed = TRUE)
+    # A tag carries them as its own scoped CSS, a page as the body's.
+    tag_css <- css_of(tip_style_tag(style)$deps)
+    expect_match(tag_css, paste0(variable("join-size"), ": 2.5px;"), fixed = TRUE)
+    expect_match(css_of(tip_style_page(style)), paste0(variable("join-anchor"), ": auto;"), fixed = TRUE)
+  })
+
+  it("writes nothing for a plain word, as before", {
+    expect_identical(tip_size_css(tip_style(join = "curve"), "body"), "")
+    expect_no_match(tag_html(tip_style(join = "curve")), "theme", fixed = TRUE)
+  })
+
+  it("writes an arrow's size as a whole number of pixels", {
+    expect_match(tip_size_css(tip_style(join = tip_join(size = 10)), "body"), "join-size: 10px;", fixed = TRUE)
+  })
+
+  it("merges size and anchor part by part, the nearer winning", {
+    far <- tip_style(join = tip_join("line", size = 3, anchor = "start"))
+    got <- tip_style_over(tip_style(join = tip_join("line", anchor = "end")), far)
+    expect_identical(c(got$join, got$join_size, got$join_anchor), c("line", "3", "end"))
+    got <- tip_style_over(tip_style(join = tip_join("line", size = 1.5)), far)
+    expect_identical(c(got$join_size, got$join_anchor), c(1.5, "center"))
+    expect_identical(tip_style_over(tip_style(join = "none"), far)$join, "none")
+    # A style without a join leaves the far one alone.
+    got <- tip_style_over(tip_style(gap = 8), far)
+    expect_identical(c(got$join, got$join_size, got$join_anchor), c("line", "3", "start"))
+  })
+
+  it("drops a size farther out that the nearer join cannot take", {
+    far <- tip_style(join = tip_join("arrow", size = 11))
+    expect_null(tip_style_over(tip_style(join = "curve"), far)$join_size)
+    expect_null(tip_style_over(tip_style(join = "none"), far)$join_size)
+    expect_identical(tip_style_over(tip_style(join = "arrow"), far)$join_size, 11L)
+    near_line <- tip_style_over(tip_style(join = "arrow"), tip_style(join = tip_join("line", size = 2.5)))
+    expect_null(near_line$join_size)
+    expect_identical(tip_style_over(tip_style(gap = 4), far)$join_size, 11L)
+    # With no join known, a size is kept: the engine tells whether it fits.
+    expect_identical(tip_join_size_over(NULL, 3, NULL), 3)
+  })
+
+  it("prints a join with a size or an anchor as the helper", {
+    expect_identical(format(tip_style(join = "none")), "tip_style(join = \"none\")")
+    expect_identical(
+      format(tip_style("modern", join = tip_join("curve", size = 2, anchor = "start"))),
+      "tip_style(\"modern\", join = tip_join(\"curve\", size = 2, anchor = \"start\"))"
+    )
+  })
+
+  it("never lets a gap in units reach the engine", {
+    expect_error(tip_style(gap = "1rem"), class = "hovercraft_error_argument")
+    expect_error(tip_style(gap = "8px"), class = "hovercraft_error_argument")
+    expect_match(tip_size_css(tip_style(gap = 8), "body"), "tip-gap: 8px;", fixed = TRUE)
+  })
+})

@@ -187,6 +187,14 @@ tip_style_join <- function(x, arg, call) {
   x
 }
 
+# `join =`: a word, or a tip_join(), as a tip_join() (a word is a join with no size and no anchor).
+tip_style_join_part <- function(x, arg, call) {
+  if (inherits(x, "hovercraft_join") || is.null(x)) {
+    return(x)
+  }
+  new_tip_join(tip_style_join(x, arg, call))
+}
+
 new_tip_style <- function(
   preset = NULL,
   theme = NULL,
@@ -197,7 +205,9 @@ new_tip_style <- function(
   pin_width = NULL,
   toolbar = NULL,
   join = NULL,
-  pulse = NULL
+  pulse = NULL,
+  join_size = NULL,
+  join_anchor = NULL
 ) {
   # A style keeps how a tip enters in `motion`, as a word, and the other parts of a tip_motion() in `moves`.
   moves <- NULL
@@ -221,6 +231,8 @@ new_tip_style <- function(
       buttons = if (length(buttons)) buttons,
       icons = icons,
       join = join,
+      join_size = join_size,
+      join_anchor = join_anchor,
       pulse = pulse,
       moves = moves
     ),
@@ -257,7 +269,9 @@ tip_style_over <- function(near, far) {
     near$pin_width %||% far$pin_width,
     tip_toolbar_over(tip_style_toolbar(near), tip_style_toolbar(far)),
     near$join %||% far$join,
-    pulse %||% far$pulse
+    pulse %||% far$pulse,
+    tip_join_size_over(near$join_size, far$join_size, near$join %||% far$join),
+    near$join_anchor %||% far$join_anchor
   )
 }
 
@@ -309,11 +323,9 @@ tip_style_moving <- function(style) {
 #' @section Size and motion:
 #' `motion` is how a tip moves: a word for how it enters (`"fade"`, `"slide"`, `"rise"`, `"scale"`, `"pop"` or
 #' `"none"`), or a [tip_motion()] with its exit, speed, what happens between two items and the delay. `join`
-#' is how a tip
-#' joins its item: `"arrow"` (the default, unless the preset says otherwise), `"none"`, `"line"`,
-#'   `"leader"` (an elbow with a dot on the item), `"curve"`
-#' or `"highlight"` (an outline and a soft tint on the item).
-#' A table row's tip opens at the pointer and draws no join; the tips of cells and headers draw one.
+#' is how a tip joins its item: `"arrow"` (the default, unless the preset says otherwise), `"line"`,
+#' `"leader"` (an elbow with a dot on the item), `"curve"` or `"none"`; a [tip_join()] adds its size and where along
+#' the item it lands. A table row's tip opens at the pointer and draws no join; the tips of cells and headers draw one.
 #' `gap` is the space between the tag and the tip, `max_width` the widest a hint grows, and `pin_width` the widest a
 #' pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
 #' engine's page contract, so a value outside one stops with an error that names it. A tip is also kept inside the
@@ -374,10 +386,9 @@ tip_style_moving <- function(style) {
 #'   pulse by `pulse = TRUE` in [tip_on()] or [tip_spec()]. The nearest look wins: an item's own word, then the style
 #'   or the preset that carries a look on the element nearest the item (a style beats a preset on one element); the
 #'   preset `"none"` and a preset with no look say nothing, so a farther look stays. See the section on the pulse.
-#' @param join How a tip joins its item (an arrow, unless the preset says otherwise): `"arrow"`, `"none"`,
-#'   `"line"`, `"leader"`, `"curve"` or
-#'   `"highlight"`, or `NULL`
-#'   (the default) to inherit. See the section on size and motion.
+#' @param join How a tip joins its item (an arrow, unless the preset says otherwise): `"arrow"`, `"line"`, `"leader"`,
+#'   `"curve"` or `"none"`; a [tip_join()] for its size and anchor too; or `NULL` (the default) to inherit. See
+#'   the section on size and motion.
 #' @param motion How a tip moves: a word for how it enters, or a [tip_motion()], or `NULL` (the default) to inherit. A
 #'   page that sets no motion fades its tips in and out, unless its preset enters another way.
 #' @param gap The space between the tag and the tip, in pixels: a whole number from 0 to 24, or `NULL` (the default) to
@@ -399,6 +410,7 @@ tip_style_moving <- function(style) {
 #' tip_style(class = "") # clears a class set above
 #' tip_style("sober", motion = "slide", max_width = 280)
 #' tip_style("modern", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = TRUE))
+#' tip_style(join = tip_join("curve", size = 2.5, anchor = "start"))
 #' use_hovercraft(style = tip_style(motion = "fade", gap = 10))
 #' tip_on(
 #'   htmltools::tags$button("Run"),
@@ -427,6 +439,7 @@ tip_style <- function(
   )
   preset <- tip_style_preset(preset, "preset", call)
   toolbar <- tip_style_toolbar_arg(toolbar, "toolbar", call)
+  join <- tip_style_join_part(join, "join", call)
   # A theme given with a preset takes the roles it leaves out from that preset, so it is measured against the preset's
   # fill: the check the theme made on its own, against bslib's default tip, is muffled and made again here. A chip the
   # toolbar sets (or clears) is the chip the buttons are measured on.
@@ -451,8 +464,10 @@ tip_style <- function(
     tip_style_number(max_width, "max_width", call),
     tip_style_number(pin_width, "pin_width", call),
     toolbar,
-    tip_style_join(join, "join", call),
-    tip_style_pulse(pulse, "pulse", call)
+    join$type,
+    tip_style_pulse(pulse, "pulse", call),
+    join$size,
+    join$anchor
   )
 }
 
@@ -491,6 +506,9 @@ tip_as_style <- function(x, arg = "style", call = rlang::caller_env()) {
   if (inherits(x, "hovercraft_toolbar")) {
     return(new_tip_style(toolbar = x))
   }
+  if (inherits(x, "hovercraft_join")) {
+    return(new_tip_style(join = x$type, join_size = x$size, join_anchor = x$anchor))
+  }
   if (inherits(x, c("hovercraft_theme", "bs_theme"))) {
     return(new_tip_style(theme = tip_as_theme(x, call)))
   }
@@ -527,7 +545,7 @@ tip_size_css <- function(style, scope) {
   if (!is.null(style$moves$delay)) {
     values[[tip_size_field("delay")$maps_to]] <- paste0(style$moves$delay, "ms")
   }
-  values <- c(values, tip_toolbar_values(style$buttons))
+  values <- c(values, tip_toolbar_values(style$buttons), tip_join_values(style))
   if (!length(values)) {
     return("")
   }
@@ -647,6 +665,10 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
   set <- list(theme = style$theme, size = style[tip_size_fields])
   set$size$moves <- style$moves
   set$size$buttons <- style$buttons
+  joined <- Filter(Negate(is.null), style[c("join_size", "join_anchor")])
+  if (length(joined)) {
+    set$size$join <- joined
+  }
   if (!is.null(style$theme) || any(lengths(set$size))) {
     hash <- substr(rlang::hash(set), 1L, 12L)
     marker <- tip_theme_attribute()
@@ -658,6 +680,14 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
     }
   }
   list(attribs = attribs, deps = deps)
+}
+
+# A style's join as printed: the plain word, or a tip_join() when it carries a size or an anchor.
+tip_style_join_shown <- function(style) {
+  if (is.null(style$join_size) && is.null(style$join_anchor)) {
+    return(encodeString(style$join, quote = "\""))
+  }
+  format(new_tip_join(style$join, style$join_size, style$join_anchor))
 }
 
 # A style's motion as printed: the short word where only the entrance is set.
@@ -677,7 +707,7 @@ format.hovercraft_style <- function(x, ...) {
     if (!is.null(x$preset)) encodeString(x$preset, quote = "\""),
     if (!is.null(x$theme)) paste0("theme = ", format(x$theme)),
     if (!is.null(x$class)) paste0("class = ", encodeString(x$class, quote = "\"")),
-    if (!is.null(x$join)) paste0("join = ", encodeString(x$join, quote = "\"")),
+    if (!is.null(x$join)) paste0("join = ", tip_style_join_shown(x)),
     if (!is.null(x$pulse)) paste0("pulse = ", encodeString(x$pulse, quote = "\"")),
     if (!is.null(tip_style_moving(x))) paste0("motion = ", tip_motion_shown(tip_style_moving(x))),
     if (!is.null(x$gap)) paste0("gap = ", x$gap),
