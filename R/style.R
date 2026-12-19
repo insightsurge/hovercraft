@@ -134,10 +134,10 @@ tip_style_pulse <- function(x, arg, call) {
   if (is.null(x)) {
     return(NULL)
   }
-  if (!isTRUE(checkmate::check_choice(x, tip_pulse_looks))) {
+  if (!isTRUE(checkmate::check_choice(x, tip_pulse_looks()))) {
     tip_style_abort(
       c(
-        "{.arg {arg}} must be one of the looks of the pulse, {.val {tip_pulse_looks}}.",
+        "{.arg {arg}} must be one of the looks of the pulse, {.val {tip_pulse_looks()}}.",
         i = "{.code tip_style(pulse = )} sets only the look; {.code tip_on(pulse = TRUE)} turns the pulse on."
       ),
       class = "hovercraft_error_style_pulse",

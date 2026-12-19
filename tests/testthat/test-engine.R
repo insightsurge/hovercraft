@@ -303,3 +303,55 @@ describe("use_hovercraft(max_pins =, keys =)", {
     expect_identical(config$events$tip, tip_contract()$events$tip$name)
   })
 })
+
+# The engine's page contract is the only list of its words and numbers: R reads them and types none again. A list in R
+# that holds every word of one of the contract's lists is a copy that would drift on the next engine copy.
+describe("the engine's lists", {
+  contract <- tip_contract()
+  fields <- contract$presets_fields$fields
+  speeds <- as.character(unlist(contract$parts$motion$speeds))
+  lists <- list(
+    presets = unlist(contract$presets),
+    joins = unlist(contract$join$values),
+    join_anchors = unlist(fields$join_anchor$values),
+    shapes = unlist(fields$shape$values),
+    pulse_looks = unlist(fields$pulse$values),
+    placements = unlist(contract$placement$values),
+    enter = unlist(contract$motion$keys$enter$values),
+    exit = unlist(contract$motion$keys$exit$values),
+    speed = unlist(contract$motion$keys$speed$values),
+    motion_keys = names(contract$motion$keys),
+    refused = setdiff(sub("[[:punct:]].*$", "", unlist(contract$refused)), ""),
+    icons = unlist(contract$icons$keys),
+    labels = names(contract$labels$defaults)
+  )
+  # R's own names for contract keys, which a test holds to the contract: the map is R's, the keys the engine's.
+  own <- c(tip_motion_parts = "motion_keys")
+
+  it("are typed nowhere in R", {
+    ns <- asNamespace("hovercraft")
+    found <- character()
+    for (name in ls(ns, all.names = TRUE)) {
+      obj <- get(name, envir = ns)
+      text <- if (is.function(obj)) {
+        deparse(body(obj))
+      } else if (is.atomic(obj)) {
+        deparse(obj)
+      }
+      text <- paste(text, collapse = "\n")
+      held <- names(Filter(
+        function(words) all(vapply(paste0("\"", words, "\""), grepl, NA, x = text, fixed = TRUE)),
+        lists
+      ))
+      if (all(vapply(setdiff(speeds, "1"), grepl, NA, x = text, fixed = TRUE))) {
+        held <- c(held, "speeds")
+      }
+      found <- c(found, paste(name, setdiff(held, own[name])))
+    }
+    expect_identical(found[!grepl(" $", found)], character())
+  })
+
+  it("keep R's own map of the motion keys in step with the contract", {
+    expect_setequal(unname(tip_motion_parts), names(contract$motion$keys))
+  })
+})

@@ -260,15 +260,18 @@ describe("the pulse's speed", {
   speed <- function() tip_pulse_speed_attribute()
 
   it("has a multiplier for each word of the engine's motion speed, and normal changes nothing", {
-    expect_setequal(names(tip_pulse_speeds), tip_motion_words("speed"))
-    expect_identical(tip_pulse_speeds[["normal"]], 1)
+    expect_setequal(names(tip_pulse_speeds()), tip_motion_words("speed"))
+    expect_identical(tip_pulse_speeds()[["normal"]], 1)
   })
 
-  it("repeats the engine's own multipliers, number for number", {
-    # The engine publishes them in tip.json (`parts$motion$speeds`) and times its motion by them.
-    engine <- unlist(tip_contract()$parts$motion$speeds)
-    expect_identical(engine[order(names(engine))], tip_pulse_speeds[order(names(tip_pulse_speeds))])
+  it("reads the engine's own multipliers, the ones its motion is timed by", {
     js <- paste(readLines(tip_path("www", "tip.js"), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    found <- regmatches(js, regexpr("MOTION_SPEEDS = \\{[^}]*\\}", js))
+    expect_length(found, 1L)
+    pairs <- regmatches(found, gregexpr("[a-z]+: [0-9.]+", found))[[1]]
+    engine <- stats::setNames(as.numeric(sub("^[a-z]+: ", "", pairs)), sub(": .*$", "", pairs))
+    speeds <- tip_pulse_speeds()
+    expect_identical(engine[order(names(engine))], speeds[order(names(speeds))])
     expect_true(grepl("MOTION_SPEC.speeds[cfg.speed]", js, fixed = TRUE))
   })
 
@@ -367,7 +370,7 @@ describe("the speed a preset carries", {
       simplifyVector = FALSE
     )
     expect_identical(config$presetSpeeds, list(modern = "fast"))
-    expect_equal(config$speeds, as.list(tip_pulse_speeds))
+    expect_equal(config$speeds, as.list(tip_pulse_speeds()))
     expect_identical(config$speed, tip_pulse_speed_attribute())
   })
 
