@@ -21,7 +21,11 @@
 
 [data-hovercraft-tip-preset="none"],
 [data-hovercraft-tip-preset="sober"],
-[data-hovercraft-tip-preset="dense"] {
+[data-hovercraft-tip-preset="dense"],
+[data-hovercraft-tip-preset="bubble"],
+[data-hovercraft-tip-preset="hud"],
+[data-hovercraft-tip-preset="swiss"],
+[data-hovercraft-tip-preset="terminal"] {
   --hc-ml-deco: underline;
   --hc-ml-style: dotted;
   --hc-ml-img: none;

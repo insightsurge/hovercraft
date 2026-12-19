@@ -14,7 +14,10 @@ sha256 <- function(path) {
 describe("the vendored engine", {
   it("has the files engine.json lists, with the checksums it records", {
     engine <- tip_engine()
-    presets <- file.path("presets", c("dense", "editorial", "lively", "modern", "sober"))
+    presets <- file.path(
+      "presets",
+      c("bubble", "dense", "editorial", "hud", "lively", "modern", "sober", "swiss", "terminal")
+    )
     expect_setequal(
       unlist(engine$files),
       c("placeholders.json", "tip.json", "www/tip.css", "www/tip.js", paste0(presets, ".json"))
@@ -110,7 +113,9 @@ describe("the vendored engine, after a copy", {
     contract <- jsonlite::read_json(tip_path("tip.json"))
     expect_identical(contract$attributes$pins, paste0("data-", names$prefix, "-tip-pins"))
     expect_true(grepl(paste0("`${NAMES.attr}-pins`"), js, fixed = TRUE), info = "the page attribute that sets the cap")
-    expect_true(grepl("Math.min(n, 10)", js, fixed = TRUE), info = "the cap of ten")
+    # The engine publishes its cap in tip.json (`parts$pins`) and reads it from there.
+    expect_identical(contract$parts$pins$max, 10L)
+    expect_true(grepl("Math.min(n, PIN_LIMIT.max)", js, fixed = TRUE), info = "the cap of ten")
     expect_true(grepl("close: (el) => {", js, fixed = TRUE), info = "close(el) closes one chosen pin")
   })
 

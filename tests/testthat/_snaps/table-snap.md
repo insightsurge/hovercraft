@@ -223,7 +223,7 @@
     Condition
       Error in `tip_table()`:
       ! `style` is "nope", which is not a preset.
-      i The presets are "dense", "editorial", "lively", "modern", "sober", "none". Did you mean "dense" or "modern" or "sober" or "none"?
+      i The presets are "bubble", "dense", "editorial", "hud", "lively", "modern", "sober", "swiss", "terminal", "none". Did you mean "dense" or "modern" or "sober" or "none"?
 
 ---
 

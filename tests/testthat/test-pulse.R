@@ -265,15 +265,11 @@ describe("the pulse's speed", {
   })
 
   it("repeats the engine's own multipliers, number for number", {
-    js <- paste(readLines(tip_path("www", "tip.js"), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
-    found <- regmatches(js, regexpr("speeds: \\{[^}]*\\}", js))
-    expect_length(found, 1L)
-    pairs <- regmatches(found, gregexpr("[a-z]+: [0-9.]+", found))[[1]]
-    engine <- stats::setNames(
-      as.numeric(sub("^[a-z]+: ", "", pairs)),
-      sub(": .*$", "", pairs)
-    )
+    # The engine publishes them in tip.json (`parts$motion$speeds`) and times its motion by them.
+    engine <- unlist(tip_contract()$parts$motion$speeds)
     expect_identical(engine[order(names(engine))], tip_pulse_speeds[order(names(tip_pulse_speeds))])
+    js <- paste(readLines(tip_path("www", "tip.js"), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    expect_true(grepl("MOTION_SPEC.speeds[cfg.speed]", js, fixed = TRUE))
   })
 
   it("is written on a tag from its style's tip_motion(speed =), and on nothing else", {
@@ -376,7 +372,10 @@ describe("the speed a preset carries", {
   })
 
   it("is the engine's own for dense and editorial, the presets that set a speed", {
-    expect_identical(tip_pulse_preset_speeds(), list(dense = "fast", editorial = "slow"))
+    expect_identical(
+      tip_pulse_preset_speeds(),
+      list(dense = "fast", editorial = "slow", hud = "fast", terminal = "fast")
+    )
   })
 
   it("sends an empty list as an object", {

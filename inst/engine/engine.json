@@ -1,33 +1,41 @@
 {
   "engine": "0.63.0",
-  "commit": "44aaf374aad11315ed10d5962f06548d2172f261",
-  "branch": "tip-run-0.2.0",
+  "commit": "6b45a37222680e351e0c0519b84bb36fa28cb07f",
+  "branch": "wip/tip-719-first-half",
   "files": [
     "placeholders.json",
     "tip.json",
     "www/tip.css",
     "www/tip.js",
+    "presets/bubble.json",
     "presets/dense.json",
     "presets/editorial.json",
+    "presets/hud.json",
     "presets/lively.json",
     "presets/modern.json",
-    "presets/sober.json"
+    "presets/sober.json",
+    "presets/swiss.json",
+    "presets/terminal.json"
   ],
   "sha256": {
     "placeholders.json": "9fcdbb659edddf8664b0d8500814041b7cdd132235de71a085ab905a06f5dd05",
-    "tip.json": "a76aa4cca1851112ca7f036749b4509e927e50a56def136444d4f031f9c81352",
-    "www/tip.css": "a2647eef2fbebf12c111169eb69bbbf71562693bbfe45335dc6f6abd3a66ec01",
-    "www/tip.js": "ef0123cbcbbb4f5da9ea1fb28030cb2c43b3c2b02ba9fc571bd94b2568df9ba6",
+    "tip.json": "b99ca3096d9d18b8644f4d786d253fd2f8f916a750ae33e630522c6d1494f4d6",
+    "www/tip.css": "15284882a696aafef02e7fe2ae9444c2e0f4259c639faaae693e6fa5deba43a3",
+    "www/tip.js": "70a1e4f4f98e2cf5943ab23843699fbe0700b004fc877329cbfa6463d4eab10e",
+    "presets/bubble.json": "db6bb8d6467074e25c7160cb424e56f54a549f6fb1ce6d0e43cec5e840c88702",
     "presets/dense.json": "40b5370c5679d417238aac4d24841b41c69c9f44079715c2b5904a0166c048d5",
     "presets/editorial.json": "96f368a0d0f06133162c05bc37c95139e672cca06614848735892e1200f7ddfd",
+    "presets/hud.json": "0c3b3a3363bfc0857d01b162faa7f5c4f0cf41afe97e09fddb42427e310d7f29",
     "presets/lively.json": "8f688789b6be91bc2fd92bc00f7397b51071b6e312863e8dd5e43bd7aafd109f",
     "presets/modern.json": "b40b493d50eefa0b0a3c4903f992dade116b7a60f1eaba912b6c082e8db1d4a5",
-    "presets/sober.json": "ee3ac2468bc0c7c3800aa2e456eae63d294dd11545b5e560b6011b9ad063536b"
+    "presets/sober.json": "ee3ac2468bc0c7c3800aa2e456eae63d294dd11545b5e560b6011b9ad063536b",
+    "presets/swiss.json": "ca06c7a38982142f9e553ea60e6b65e7efc62b61e72ac181c1924e0323ca65b5",
+    "presets/terminal.json": "39b99ee8d32327cb338520bf786ecf92c0b8deadf749f4e4fe02c68713ceba28"
   },
   "core_inputs": {
     "number_format": "64fbf8ae79a78f3f6fccac838402df5ff106e9fb87241ea90c3aa9eaa5095aa9",
     "markdown": "48ca7b3435ce08077f581cd9670fabfeb7da17ea7ab229cb74907ae26868ce8c",
-    "preset_rules": "c342314ac6d708ef9751518af8138fc64eaf3032358b94a369ad37d986df4ca3"
+    "preset_rules": "3888029be238bc0c1881c7a274e60bffe5a55887f9158428838f41a5e7f1808b"
   },
   "names": {
     "attribute": "data-hovercraft-tip",
@@ -126,7 +134,8 @@
         "keys": [
           "pin",
           "close",
-          "more"
+          "more",
+          "title"
         ]
       },
       "motion": {
@@ -648,7 +657,13 @@
         "id": "id",
         "parent": "parent",
         "depth": 2
-      }
+      },
+      "blocks_held": [
+        "part",
+        "widget",
+        "compare",
+        "need"
+      ]
     },
     "names": {
       "pattern": "^[a-z][a-z0-9_]*$",

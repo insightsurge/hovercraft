@@ -1,4 +1,4 @@
-# Section "looks": the five presets, the look of every tip on the page (`use_hovercraft(style =)`, with a preset and a
+# Section "looks": the presets, the look of every tip on the page (`use_hovercraft(style =)`, with a preset and a
 # motion), and a look for one tag (`tip_on(style =)`).
 
 looks_motions <- c("a fade" = "fade", "a slide" = "slide", "no motion" = "none")

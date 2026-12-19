@@ -1,4 +1,4 @@
-# Section "presets": one tip's content in each of the five presets, as a hint and as a pinned tip side by side, in light
+# Section "presets": one tip's content in each of the presets, as a hint and as a pinned tip side by side, in light
 # and in dark. The template and its record are those of section "parts" (plate-parts.R), so every block of a tip shows.
 # Its number and title are in contents.R.
 
@@ -27,7 +27,7 @@ presets_code <- function(settings) {
       "# The template, once: every block a tip can have",
       parts_template_code(),
       "",
-      "# The same content twice, in one preset (tip_presets()$name lists the five): pin one, rest on the other",
+      "# The same content twice, in one preset (tip_presets()$name lists them): pin one, rest on the other",
       code_call(
         "htmltools::div",
         tag("pin this", "presets_pin"),

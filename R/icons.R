@@ -5,8 +5,11 @@
 # hands it
 # to the engine.
 
-# The buttons that have an icon, read from engine.json. This is the only list.
-tip_icon_keys <- function() unlist(tip_rules()$icons$keys)
+# The buttons that have an icon, read from the engine's page contract (tip.json). The contract also names the icon of a
+# title, which no R function sets yet: it waits for its own argument, so tip_toolbar() keeps to the buttons.
+tip_icons_waiting <- "title"
+
+tip_icon_keys <- function() setdiff(unlist(tip_contract()$icons$keys), tip_icons_waiting)
 
 # The attribute that holds a scope's icons as JSON, named as the one for the words is.
 tip_icons_attribute <- function() paste0("data-", tip_names()$prefix, "-icons")

@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* `tip_presets()` lists four more presets of the hovercraft tip engine, `"bubble"`, `"hud"`, `"swiss"` and `"terminal"`, which `style =` takes as it takes the others; an underline marker is dotted under them (#404).
+
 * `tip_template()` takes HTML in place of a block: `head`, `body`, `foot`, an item of a slot's list or an item of `...` may be `htmltools::HTML()` text, a tag, a tag list or Shiny layout such as `fluidRow()`, as shorthand for `tip_text()` with that HTML and under its rules (drawn as given, placeholders filled as text between the tags only, no scripts run, Shiny inputs not bound). A list may mix blocks and HTML, empty HTML counts as no words, and anything that is neither a block nor HTML is still an error. `tip_define()` takes bare HTML as a template of one block, where it failed or split a tag list into blocks (#395).
 
 * The contrast check of `tip_table()` measures each row and cell with the style that reaches it: a cell's own theme is now measured against its row's preset when the table has no style, and a table warns once for each distinct failing check, where only the first was signalled and the rest were dropped. A cell with a preset of its own, or under the table's, is not measured against its row's theme, which the engine does not draw there (#387).
