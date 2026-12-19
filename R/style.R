@@ -612,9 +612,10 @@ tip_style_resets <- function(style, under) {
   }
   carried <- Filter(function(field) "preset" %in% unlist(field$channels), tip_contract()$presets_fields$fields)
   sizes <- setdiff(names(tip_size_values(under)), names(tip_size_values(style)))
+  tip <- paste0(sub("^data-", "", tip_names()$attribute), "-")
   list(
     variables = c(
-      intersect(sizes, unlist(lapply(carried, `[[`, "maps_to"))),
+      paste0(tip, intersect(sizes, unlist(lapply(carried, `[[`, "maps_to")))),
       setdiff(tip_theme_variables(under$theme), tip_theme_variables(style$theme))
     ),
     attributes = c(
@@ -625,25 +626,30 @@ tip_style_resets <- function(style, under) {
   )
 }
 
-# The engine's variables a theme writes, by their setting name (`bg`, `code-size`), in light and dark alike.
+# The variables a theme writes, in light and dark alike, without their leading `--`: the engine's
+# (`hovercraft-tip-bg`) and hovercraft's own (`hovercraft-badge-own-bg`, which inst/runtime/status.css reads).
 tip_theme_variables <- function(theme) {
   if (is.null(theme)) {
     return(character())
   }
   css <- tip_theme_css(theme, "body")
-  start <- paste0("--", sub("^data-", "", tip_names()$attribute), "-")
-  found <- regmatches(css, gregexpr(paste0(start, "[a-z0-9-]+(?=:)"), css, perl = TRUE))[[1]]
-  unique(substring(found, nchar(start) + 1L))
+  found <- regmatches(css, gregexpr(paste0("--", tip_names()$prefix, "-[a-z0-9-]+(?=:)"), css, perl = TRUE))[[1]]
+  unique(substring(found, 3L))
 }
 
-# The CSS that clears the option's variables: `initial` makes a custom property hold no value, so the engine reads the
-# preset's.
+# The engine's setting names among `variables`: those of its own prefix, without it (`bg`, `code-size`).
+tip_setting_names <- function(variables) {
+  tip <- paste0("^", sub("^data-", "", tip_names()$attribute), "-")
+  sub(tip, "", grep(tip, variables, value = TRUE))
+}
+
+# The CSS that clears the option's variables (named without their `--`): `initial` makes a custom property hold no
+# value, so the engine reads the preset's.
 tip_reset_css <- function(variables, scope) {
   if (!length(variables)) {
     return("")
   }
-  prefix <- sub("^data-", "", tip_names()$attribute)
-  sprintf("%s {\n%s\n}\n", scope, paste(sprintf("  --%s-%s: initial;", prefix, variables), collapse = "\n"))
+  sprintf("%s {\n%s\n}\n", scope, paste(sprintf("  --%s: initial;", variables), collapse = "\n"))
 }
 
 # `options(hovercraft.style = )`: a style for every page, read when a tag is built, as reactable reads
@@ -744,7 +750,7 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
       # What the rule sets, by the engine's setting names: the engine counts a marked value as set on this tag, though
       # it equals the page's, so it beats the tag's own preset.
       attribs[[tip_attribute("set")]] <- paste(
-        unique(c(names(tip_size_values(style)), tip_theme_variables(style$theme))),
+        unique(c(names(tip_size_values(style)), tip_setting_names(tip_theme_variables(style$theme)))),
         collapse = " "
       )
       deps <- c(deps, list(tip_gen_dependency(paste0("hovercraft-theme-", hash), css)))

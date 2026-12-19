@@ -621,6 +621,17 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
     expect_match(dep_css(page), "gap: 4px;", fixed = TRUE)
   })
 
+  it("gives way to a preset the page gives with the badge's own colours too (#404)", {
+    own <- function(deps) deps[[match("hovercraft-style", dep_names(deps))]]
+    reset <- function(name) paste0("--", tip_names()$prefix, "-", name, ": initial;")
+    withr::local_options(hovercraft.style = tip_theme(badge = tip_rect(fill = "#eeeeee", colour = "#111111")))
+    css <- dep_css(own(use_hovercraft(style = "sober")))
+    expect_match(css, reset("badge-own-bg"), fixed = TRUE)
+    expect_match(css, reset("badge-own-ink"), fixed = TRUE)
+    withr::local_options(hovercraft.style = tip_style(theme = list("--hovercraft-badge-own-line" = "#cccccc")))
+    expect_match(dep_css(own(use_hovercraft(style = "sober"))), reset("badge-own-line"), fixed = TRUE)
+  })
+
   it("reaches the templates and tables that carry the base dependencies", {
     withr::local_options(hovercraft.style = "sober")
     expect_true("hovercraft-style-option" %in% dep_names(tip_base_dependencies()))
