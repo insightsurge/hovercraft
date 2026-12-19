@@ -1,6 +1,6 @@
-// hovercraft tip engine 0.62.0, built from its source; do not edit.
+// hovercraft tip engine 0.63.0, built from its source; do not edit.
 (() => {
-  const VERSION = '0.62.0';
+  const VERSION = '0.63.0';
   if (window.Hovercraft) return;
   const noted = new Set();
   const given = (v) => v !== null && v !== undefined;
@@ -590,8 +590,16 @@
     const CSS = NAMES.css;
     const HINT_DELAY = 300;
     const PLACEMENTS = ['auto', 'top', 'bottom', 'left', 'right'];
-    const JOINS = ['arrow', 'none', 'line', 'leader', 'curve', 'highlight'];
+    const JOINS = ['arrow', 'none', 'line', 'leader', 'curve'];
     const LINE_JOINS = ['line', 'leader', 'curve'];
+    const SHAPES = ['card', 'cut', 'pill', 'block', 'edge'];
+    const JOIN_ANCHORS = ['center', 'start', 'end', 'auto'];
+    const JOIN_SIZES = {
+      arrow: { min: 8, max: 12, whole: true, size: 8 },
+      line: { min: 1, max: 4, whole: false, size: 1.25 },
+      leader: { min: 1, max: 4, whole: false, size: 1.25 },
+      curve: { min: 1, max: 4, whole: false, size: 1.25 },
+    };
     const PRESET_TEXT = {
       dense:
         '{"radius":3,"font":"ui-sans-serif, system-ui, -apple-system, \\"Segoe UI\\", sans-serif","size":0.95,"delay":350,"space":5,"join":"none","motion":{"enter":"fade","speed":"fast"},"light":{"bg":"#FBFAF4","ink":"#141A20","line":"#1C2530","code_bg":"#E6F4F1","shadow":"0 1px 0 rgba(20, 26, 32, 0.08), 0 6px 14px -6px rgba(20, 26, 32, 0.45)"},"dark":{"bg":"#1A2129","ink":"#E8EDF2","line":"#6C7E90","code_bg":"#12302C","shadow":"0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 16px -6px rgba(0, 0, 0, 0.8)"},"blocks":{"kicker":{"size":"0.78em","weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"title":{"size":"1em","weight":700},"meta":{"font":"ui-monospace, Menlo, monospace","size":"0.85em"},"text":{"size":"0.95em"},"label":{"size":12,"weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"value":{"font":"ui-monospace, Menlo, monospace","size":"0.95em","weight":600},"badge":{"radius":2,"size":"0.78em","weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"code":{"size":12,"radius":2},"output":{"pad":4,"radius":2},"buttons":{"radius":2}}}',
@@ -600,7 +608,7 @@
       lively:
         '{"radius":12,"font":"ui-rounded, \\"Hiragino Maru Gothic ProN\\", Nunito, system-ui, sans-serif","size":1.05,"delay":300,"space":6,"join":"curve","motion":{"enter":"pop"},"buttons_offset":3,"buttons_chip":true,"buttons_shape":"round","light":{"bg":"#FFFFFF","ink":"#1B2234","line":"#8493B8","shadow":"0 14px 30px -10px rgba(27, 34, 52, 0.18), 0 4px 10px -3px rgba(27, 34, 52, 0.09)","muted":"#4E5B78","link":"#6D28D9","accent":"#6D28D9","focus":"#6D28D9"},"dark":{"bg":"#222940","ink":"#F4F6FC","line":"#6B7DB3","shadow":"0 18px 36px -8px rgba(5, 8, 18, 0.62), 0 4px 12px -2px rgba(5, 8, 18, 0.45)","muted":"#B4C0DE","link":"#C4B5FD","accent":"#C4B5FD","focus":"#C4B5FD"},"blocks":{"heading":{"bleed":true,"pad":8,"light":{"bg":"#6D28D9","ink":"#FFFFFF"},"dark":{"bg":"#5B21B6","ink":"#FFFFFF"}},"kicker":{"size":"0.85em","weight":700,"case":"uppercase","tracking":0.08,"light":{"ink":"#EDE9FE"},"dark":{"ink":"#EDE9FE"}},"title":{"size":"1.2em","weight":800},"meta":{"size":"0.85em","light":{"ink":"#EDE9FE"},"dark":{"ink":"#EDE9FE"}},"text":{"lineheight":1.45},"badge":{"radius":16,"size":"0.88em","weight":700,"case":"uppercase","tracking":0.05,"light":{"bg":"#FEF3C7","ink":"#92400E","line":"#B45309"},"dark":{"bg":"#FDE047","ink":"#1B2234","line":"#FACC15"}},"label":{"weight":700,"light":{"ink":"#6D28D9"},"dark":{"ink":"#C4B5FD"}},"value":{"weight":600},"code":{"radius":10},"buttons":{"weight":700}}}',
       modern:
-        '{"radius":8,"font":"ui-sans-serif, system-ui, -apple-system, \\"Segoe UI\\", Roboto, sans-serif","size":1,"delay":300,"space":10,"join":"arrow","arrow_shape":"round","motion":{"enter":"rise"},"buttons_offset":-12,"buttons_chip":true,"buttons_shape":"round","light":{"bg":"#FFFFFF","ink":"#14171F","line":"#8A92A3","shadow":"0 1px 2px rgba(15, 20, 30, 0.05), 0 8px 24px -6px rgba(15, 20, 30, 0.1)","muted":"#525B6C","link":"#1D4ED8","accent":"#1D4ED8","focus":"#1D4ED8"},"dark":{"bg":"#171A22","ink":"#EEF1F6","line":"#6F7A90","shadow":"0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 28px -6px rgba(0, 0, 0, 0.55)","muted":"#9AA3B5","link":"#60A5FA","accent":"#60A5FA","focus":"#60A5FA"},"blocks":{"heading":{"bleed":true,"pad":8,"light":{"bg":"#1D4ED8","ink":"#FFFFFF"},"dark":{"bg":"#1E40AF","ink":"#FFFFFF"}},"kicker":{"size":"0.85em","weight":600,"case":"uppercase","tracking":0.08,"light":{"ink":"#E0E7FF"},"dark":{"ink":"#E0E7FF"}},"title":{"size":"1.15em","weight":700},"meta":{"size":"0.9em","light":{"ink":"#DBEAFE"},"dark":{"ink":"#DBEAFE"}},"text":{"lineheight":1.45},"badge":{"radius":16,"size":"0.9em","weight":600,"light":{"bg":"#EFF6FF","ink":"#1D4ED8","line":"#3B82F6"},"dark":{"bg":"#1E293B","ink":"#93C5FD","line":"#60A5FA"}},"label":{"weight":600},"value":{"weight":500},"code":{"radius":6},"buttons":{"weight":600}}}',
+        '{"radius":8,"font":"ui-sans-serif, system-ui, -apple-system, \\"Segoe UI\\", Roboto, sans-serif","size":1,"delay":300,"space":10,"join":"arrow","motion":{"enter":"rise"},"buttons_offset":-12,"buttons_chip":true,"buttons_shape":"round","light":{"bg":"#FFFFFF","ink":"#14171F","line":"#8A92A3","shadow":"0 1px 2px rgba(15, 20, 30, 0.05), 0 8px 24px -6px rgba(15, 20, 30, 0.1)","muted":"#525B6C","link":"#1D4ED8","accent":"#1D4ED8","focus":"#1D4ED8"},"dark":{"bg":"#171A22","ink":"#EEF1F6","line":"#6F7A90","shadow":"0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 28px -6px rgba(0, 0, 0, 0.55)","muted":"#9AA3B5","link":"#60A5FA","accent":"#60A5FA","focus":"#60A5FA"},"blocks":{"heading":{"bleed":true,"pad":8,"light":{"bg":"#1D4ED8","ink":"#FFFFFF"},"dark":{"bg":"#1E40AF","ink":"#FFFFFF"}},"kicker":{"size":"0.85em","weight":600,"case":"uppercase","tracking":0.08,"light":{"ink":"#E0E7FF"},"dark":{"ink":"#E0E7FF"}},"title":{"size":"1.15em","weight":700},"meta":{"size":"0.9em","light":{"ink":"#DBEAFE"},"dark":{"ink":"#DBEAFE"}},"text":{"lineheight":1.45},"badge":{"radius":16,"size":"0.9em","weight":600,"light":{"bg":"#EFF6FF","ink":"#1D4ED8","line":"#3B82F6"},"dark":{"bg":"#1E293B","ink":"#93C5FD","line":"#60A5FA"}},"label":{"weight":600},"value":{"weight":500},"code":{"radius":6},"buttons":{"weight":600}}}',
       sober:
         '{"radius":2,"font":"ui-sans-serif, system-ui, sans-serif","size":1,"delay":300,"space":8,"join":"arrow","motion":{"enter":"fade"},"buttons_shape":"square","light":{"bg":"#FBFAF6","ink":"#1C2128","line":"#59626D","shadow":"2px 2px 0 rgba(28, 33, 40, 0.16)","muted":"#59626D","link":"#2C4A6E","accent":"#3D4652"},"dark":{"bg":"#181C21","ink":"#E8E5DD","line":"#7F8994","shadow":"2px 2px 0 rgba(0, 0, 0, 0.55)","muted":"#9DA5AF","link":"#8FB3D9","accent":"#B6BFC9"},"blocks":{"heading":{"bleed":false},"kicker":{"size":12,"weight":600,"tracking":0.04},"title":{"size":14,"weight":600},"meta":{"size":12},"text":{"lineheight":1.45},"badge":{"radius":2,"size":12,"weight":500,"light":{"bg":"#F1EFE9","ink":"#3D4652","line":"#59626D"},"dark":{"bg":"#22272E","ink":"#D0D6DC","line":"#7F8994"}},"label":{"size":12,"weight":500,"tracking":0.02},"value":{"weight":500},"code":{"radius":2,"size":12},"buttons":{"radius":2}}}',
     };
@@ -610,6 +618,7 @@
     const PHONE = 600;
     const LEAVE_MS = 100;
     const GAP = 6;
+    const MARK = 5;
     const ARROW = 5;
     const LINE_GROW = 18;
     const LINE_MIN = 12;
@@ -1035,6 +1044,11 @@
         if (name) box.setAttribute(PRESET_ATTR, name);
         else box.removeAttribute(PRESET_ATTR);
       }
+      const shape = set[`--${CSS}-shape`];
+      if ((box.dataset.shape ?? null) !== (shape ?? null)) {
+        if (shape) box.dataset.shape = shape;
+        else delete box.dataset.shape;
+      }
       const now = new Set(made.map(([prop]) => prop));
       for (const prop of dressed.get(box) ?? []) if (!now.has(prop)) box.style.removeProperty(prop);
       for (const [prop, value] of made)
@@ -1124,6 +1138,16 @@
     }
     const BUTTON_SETTINGS = [
       {
+        key: 'gap',
+        set: 'gap',
+        say: 'a number of px, bare or Npx',
+        read: (text) => {
+          const m = /^(-?(?:\d+\.?\d*|\.\d+))(?:px)?$/i.exec(text);
+          return m ? Math.min(24, Math.max(0, Number(m[1]))) : undefined;
+        },
+        vars: (n) => ({ [`--${CSS}-gap-px`]: `${Number.isFinite(n) ? n : GAP}px` }),
+      },
+      {
         key: 'buttons_offset',
         set: 'buttons-offset',
         say: 'a whole number of px from -16 to 8',
@@ -1154,6 +1178,30 @@
           [`--${CSS}-buttons-corner`]:
             shape === 'round' ? `calc(var(--${CSS}-button) / 2 + var(--hovercraft-line-width, 1px))` : null,
         }),
+      },
+      {
+        key: 'shape',
+        set: 'shape',
+        say: `one of ${SHAPES.join(', ')}`,
+        read: (text) => (SHAPES.includes(text) ? text : undefined),
+        vars: (shape) => ({ [`--${CSS}-shape`]: SHAPES.includes(shape) && shape !== SHAPES[0] ? shape : null }),
+      },
+      {
+        key: 'join_size',
+        set: 'join-size',
+        say: 'a number or Npx: 8 to 12 (whole) for an arrow, 1 to 4 for a line, leader or curve',
+        read: (text) => {
+          const m = /^(\d+(?:\.\d+)?|\.\d+)(?:px)?$/.exec(text);
+          return m && Number(m[1]) >= 1 && Number(m[1]) <= 12 ? Number(m[1]) : undefined;
+        },
+        vars: (n) => ({ [`--${CSS}-join-size`]: Number.isFinite(n) ? String(n) : null }),
+      },
+      {
+        key: 'join_anchor',
+        set: 'join-anchor',
+        say: `one of ${JOIN_ANCHORS.join(', ')}`,
+        read: (text) => (JOIN_ANCHORS.includes(text) ? text : undefined),
+        vars: (word) => ({ [`--${CSS}-join-anchor`]: JOIN_ANCHORS.includes(word) ? word : null }),
       },
     ];
     function buttonSettings(anchor, preset, at, root) {
@@ -1196,13 +1244,10 @@
         line: s.line,
         'code-bg': codeFill ?? s.code_bg ?? CODE_FILL,
         shadow: s.shadow ?? p.light.shadow ?? 'var(--hovercraft-shadow-2)',
-        gap: `${p.gap ?? GAP}px`,
         'max-width': `${p.max_width ?? 320}px`,
         'pin-width': `${p.pin_width ?? 420}px`,
         motion: 'initial',
         ...Object.assign({}, ...BUTTON_SETTINGS.map((row) => row.vars(p[row.key]))),
-        [`--${CSS}-arrow-size`]: Number.isFinite(p.arrow_size) ? `${p.arrow_size}px` : null,
-        [`--${CSS}-arrow-radius`]: p.arrow_shape === 'round' ? '3px' : null,
       };
     }
     function delayAt(anchor) {
@@ -2100,7 +2145,7 @@
       };
     }
     function gapOf(box) {
-      const raw = cssProp(box, '--hovercraft-tip-gap');
+      const raw = cssProp(box, `--${CSS}-gap-px`);
       const m = /^(-?(?:\d+\.?\d*|\.\d+))(px)?$/i.exec(raw);
       return m ? Math.min(24, Math.max(0, Number(m[1]))) : GAP;
     }
@@ -2111,7 +2156,7 @@
     const BLOCK_KEYS = THEME_KEYS.filter((key) => !THEME.base.includes(key));
     const CARRIED = [
       ...new Set([
-        ...'bg ink line radius shadow code-bg size font gap max-width pin-width motion cue more-max-height'.split(' '),
+        ...'bg ink line radius shadow code-bg size font max-width pin-width motion cue more-max-height'.split(' '),
         ...THEME_KEYS,
       ]),
     ];
@@ -2168,7 +2213,9 @@
       item = null,
       keep = null,
     ) {
-      const kind = typeof join === 'boolean' ? (join ? 'arrow' : 'none') : join;
+      const asked = typeof join === 'boolean' ? (join ? 'arrow' : 'none') : join;
+      const shape = box.dataset.shape ?? 'card';
+      const kind = shape === 'edge' && asked === 'arrow' ? 'none' : asked;
       const isLine = LINE_JOINS.includes(kind);
       const baseGap = gapOf(box);
       const scrolled = scrollerOf(box).scrollTop;
@@ -2184,20 +2231,22 @@
       const clip = isPin && isLine ? scrollClip(anchor) : null;
       if (clip?.gone) {
         box.style.visibility = 'hidden';
-        clearJoin(box);
+        clearOverlay(box);
         return false;
       }
       const activeClip = clip && !clip.gone ? clip : null;
       const draw = (reach) => {
         if (!keep || keep.gone || activeClip) uncap(box);
-        let to = placeBox(box, anchor, side, x, beside, line, isPin, placement, reach, baseGap, item, activeClip);
+        const put = (clipped) =>
+          placeBox(box, anchor, side, x, beside, line, isPin, placement, reach, baseGap, item, clipped);
+        let to = put(activeClip);
         if (to && keep && !keep.gone && !activeClip) {
           keepSpot(box, anchor, keep, item, line);
           roomForButtons(box);
           if (isPin && (box.dataset.cap || clashes(box))) {
             keep.gone = true;
             uncap(box);
-            to = placeBox(box, anchor, side, x, beside, line, isPin, placement, reach, baseGap, item, null);
+            to = put(null);
           }
         }
         return to;
@@ -2205,48 +2254,50 @@
       const settle = (to) => {
         const moved = isPin && dodge(box);
         if (to) roomForButtons(box);
+        shapeAt(box, moved ? null : to, x !== null && !isPin ? x : null);
         return moved;
       };
-      const target = item ?? anchor;
-      const arrowOut = arrowOutOf(arrowSizeOf(box));
+      const aim = aimOf(box, anchor, item);
       const tryArrow = () => {
+        const size = arrowSizeOf(box, kind !== 'arrow');
         setReach(baseGap);
-        const to = draw(arrowOut);
+        const to = draw(arrowOutOf(size));
         const moved = settle(to);
-        if (point(box, !moved ? to : null)) {
-          setHighlight(box, null, false);
-          return true;
-        }
+        if (point(box, !moved ? to : null, aim, size)) return true;
         settle(draw(0));
-        setHighlight(box, target, box.style.visibility !== 'hidden' && box.dataset.side !== 'in');
         return false;
       };
-      if (isLine) {
+      const tryLine = (word, quiet) => {
         const to = draw(LINE_GROW);
         settle(to);
-        if (canDrawLine(box, anchor, item, line, activeClip)) {
-          clearArrow(box);
-          setReach(baseGap + LINE_GROW);
-          setHighlight(box, null, false);
-          openOverlay(box, anchor, item, line, kind, isPin);
-        } else if (box.style.visibility === 'hidden') {
-          clearJoin(box);
-        } else {
-          clearOverlay(box);
-          tryArrow();
+        if (!canDrawLine(box, anchor, item, line, activeClip)) return false;
+        clearArrow(box);
+        setReach(baseGap + LINE_GROW);
+        openOverlay(box, anchor, item, line, word, isPin, joinSizeOf(box, word, quiet));
+        return true;
+      };
+      const bare = () => {
+        clearOverlay(box);
+        clearArrow(box);
+        const out = shape === 'edge' ? MARK : 0;
+        setReach(baseGap + out);
+        settle(draw(out));
+      };
+      if (isLine) {
+        if (!tryLine(kind, false)) {
+          if (box.style.visibility === 'hidden') clearOverlay(box);
+          else {
+            clearOverlay(box);
+            if (shape === 'edge') bare();
+            else tryArrow();
+          }
         }
       } else if (kind === 'arrow') {
         clearOverlay(box);
-        tryArrow();
+        if (!tryArrow() && shape === 'pill' && box.style.visibility !== 'hidden' && !tryLine('line', true)) bare();
       } else {
-        clearOverlay(box);
-        clearArrow(box);
-        settle(draw(0));
-        const hi =
-          box.style.visibility !== 'hidden' &&
-          box.dataset.side !== 'in' &&
-          (kind === 'highlight' || box.dataset.side === 'sheet');
-        setHighlight(box, target, hi);
+        if (asked === 'none') joinSizeOf(box, 'none');
+        bare();
       }
       if (box.dataset.cap && scrollerOf(box).scrollTop !== scrolled) scrollerOf(box).scrollTop = scrolled;
       return !!activeClip;
@@ -2305,10 +2356,44 @@
     }
     const EDGE = { below: 'top', above: 'bottom', right: 'left', left: 'right' };
     const AT = '--hc-tip-arrow-at';
+    const SIZE = '--hc-tip-arrow-size';
     const BASE = 12;
-    function arrowSizeOf(box) {
-      const raw = Number.parseFloat(cssProp(box, `--${CSS}-arrow-size`));
-      return Number.isFinite(raw) ? Math.min(12, Math.max(8, Math.round(raw))) : 8;
+    function joinSizeOf(box, kind, quiet = false) {
+      const spec = JOIN_SIZES[kind];
+      const raw = cssProp(box, `--${CSS}-join-size`);
+      if (raw === '') return spec?.size ?? null;
+      if (!spec) {
+        if (!quiet) note(`join-size|none|${raw}`, `--hovercraft-tip-join-size ${raw} is ignored: the join is none.`);
+        return null;
+      }
+      const n = Number(raw);
+      if (Number.isFinite(n) && n >= spec.min && n <= spec.max && (!spec.whole || Number.isInteger(n))) return n;
+      if (!quiet)
+        note(
+          `join-size|${kind}|${raw}`,
+          `--hovercraft-tip-join-size ${raw} does not fit a ${kind} join (${spec.min} to ${spec.max}${spec.whole ? ', a whole number' : ''}); ${spec.size} is used.`,
+        );
+      return spec.size;
+    }
+    const arrowSizeOf = (box, quiet = false) => joinSizeOf(box, 'arrow', quiet);
+    function shapeAt(box, to, x) {
+      let want = null;
+      const side = box.dataset.side;
+      const rtl = box.ownerDocument.defaultView.getComputedStyle(box).direction === 'rtl';
+      const face =
+        box.dataset.shape === 'edge' && to && (side === 'right' ? !rtl : side === 'left' && rtl) ? 'start' : null;
+      if (face && box.dataset.face !== face) box.dataset.face = face;
+      else if (!face && box.dataset.face) delete box.dataset.face;
+      if (box.dataset.shape === 'cut' && to && EDGE[side]) {
+        const left = Number.parseFloat(box.style.left) || 0;
+        const top = Number.parseFloat(box.style.top) || 0;
+        const across = side === 'above' || side === 'below';
+        const mid = across ? (x ?? (to.l + to.r) / 2) : (to.t + to.b) / 2;
+        const near = mid < (across ? left + box.offsetWidth / 2 : top + box.offsetHeight / 2) ? 0 : 1;
+        want = { below: ['tl', 'tr'], above: ['bl', 'br'], right: ['tl', 'bl'], left: ['tr', 'br'] }[side][near];
+      }
+      if (want && box.dataset.cut !== want) box.dataset.cut = want;
+      else if (!want && box.dataset.cut) delete box.dataset.cut;
     }
     const arrowOutOf = (size) => (size === 8 ? ARROW : Math.floor(size * Math.SQRT1_2));
     const arrowBaseOf = (size) => (size === 8 ? BASE : Math.ceil(size * Math.SQRT2));
@@ -2332,18 +2417,27 @@
       const alpha = /^rgba\(.*,\s*([\d.]+)\)$/.exec(colour) ?? /\/\s*([\d.]+)(%?)\)$/.exec(colour);
       return alpha ? Number.parseFloat(alpha[1]) / (alpha[2] ? 100 : 1) >= 1 : colour !== 'transparent';
     };
-    function point(box, to) {
+    function point(box, to, aim, size) {
       if (box.style.visibility === 'hidden') return !!box.dataset.arrow;
       const edge = to && EDGE[box.dataset.side];
       const view = box.ownerDocument.defaultView;
       const style = view.getComputedStyle(box);
-      const size = arrowSizeOf(box);
       const outPx = arrowOutOf(size);
       const basePx = arrowBaseOf(size);
       if (edge && box.dataset.arrow !== edge) box.dataset.arrow = edge;
       const across = edge === 'top' || edge === 'bottom';
-      const corner = Number.parseFloat(style.borderTopLeftRadius) || 0;
       const len = across ? box.offsetWidth : box.offsetHeight;
+      const round = (name) => Math.min(Number.parseFloat(style[name]) || 0, box.offsetWidth / 2, box.offsetHeight / 2);
+      const corner = edge
+        ? Math.max(
+            ...{
+              top: ['borderTopLeftRadius', 'borderTopRightRadius'],
+              bottom: ['borderBottomLeftRadius', 'borderBottomRightRadius'],
+              left: ['borderTopLeftRadius', 'borderBottomLeftRadius'],
+              right: ['borderTopRightRadius', 'borderBottomRightRadius'],
+            }[edge].map(round),
+          )
+        : 0;
       const left = Number.parseFloat(box.style.left) || 0;
       const top = Number.parseFloat(box.style.top) || 0;
       const gap = !edge
@@ -2376,10 +2470,17 @@
       const from = across ? left : top;
       const [lo, hi] = across ? [to.l, to.r] : [to.t, to.b];
       const [from0, from1] = [Math.max(lo, from), Math.min(hi, from + len)];
-      const where = (from0 <= from1 ? (from0 + from1) / 2 : (lo + hi) / 2) - from;
-      const along = Math.max(near, Math.min(len - near, where)) - line - size / 2;
+      const anchored = aim && aim.word !== 'center' && !(aim.word === 'auto' && !aim.entry);
+      const middle = from0 <= from1 ? (from0 + from1) / 2 : (lo + hi) / 2;
+      const aimed = anchored ? aimAlong(aim.word, lo, hi, across && aim.rtl, aim.entry?.[across ? 0 : 1]) : middle;
+      const along = Math.max(near, Math.min(len - near, aimed - from)) - line - size / 2;
       const at = `${along}px`;
       if (box.style.getPropertyValue(AT) !== at) box.style.setProperty(AT, at);
+      const px = size === 8 ? '' : `${size}px`;
+      if (box.style.getPropertyValue(SIZE) !== px) {
+        if (px) box.style.setProperty(SIZE, px);
+        else box.style.removeProperty(SIZE);
+      }
       arrowFill(box, edge);
       return true;
     }
@@ -4026,7 +4127,7 @@
         if (moved !== true) closeSkip();
         kit.sizes?.unobserve(kit.hint);
         endLives(kit.hint, info);
-        clearJoin(kit.hint);
+        clearOverlay(kit.hint);
         if (keep) {
         } else if (gone || why.reason === 'pinned' || why.reason === 'gone') {
           kit.hintMotion.set(false);
@@ -4142,6 +4243,7 @@
         unclass(kit.hint);
       }
       function showHint(n, how, who = 'reader') {
+        if (how !== 'pointer') entries.delete(n);
         if (pinsHere().some((q) => q.anchor() === n)) return dropKept();
         const c = contentFor(n);
         if (!c) return dropKept();
@@ -4184,7 +4286,10 @@
             place(kit.hint, at, s, x, by, line, false, placementOf(n), join, n, was);
             if (was) {
               if (was.drawn) page.hint.kept = true;
-            } else if (kit.hint.style.visibility !== 'hidden') page.hint.spot = spotOf(kit.hint, at, n, line, how);
+            } else if (kit.hint.style.visibility !== 'hidden') {
+              page.hint.spot = spotOf(kit.hint, at, n, line, how);
+              if (page.hint.spot) page.hint.spot.fell = !LINE_JOINS.includes(join) && joins.has(kit.hint);
+            }
             if (keep) shrinkAway();
           },
         };
@@ -4235,6 +4340,14 @@
         if (shrunk && shrunkAt && e.clientX === shrunkAt[0] && e.clientY === shrunkAt[1]) return;
         const n = itemAt(e.target);
         if (!n || hitOwns(n)) return;
+        const entered =
+          !n.contains(e.relatedTarget) && !anchorOf(n).contains(e.relatedTarget) && !kit.hint.contains(e.relatedTarget);
+        const open = page.hint?.handle === handle && page.hint.anchor === n;
+        if (entered && !open && !pinsHere().some((q) => q.anchor() === n)) {
+          const r = n.getBoundingClientRect();
+          const across = r.width ? (e.clientX - r.left) / r.width : 0.5;
+          entries.set(n, [across, r.height ? (e.clientY - r.top) / r.height : 0.5]);
+        }
         hovered = true;
         clearTimeout(leave);
         if (page.hint?.handle === handle && page.hint.anchor !== n) hideHint(true, closeWhy('leave'), canOpenNow(n));
@@ -4566,10 +4679,11 @@
         kit.sizes?.unobserve(p.box);
         if (p.sheet) room(p.box, false);
         endLives(p.box, { reason: info.reason ?? 'host', by: info.by ?? 'host', via: info.via ?? null });
-        clearJoin(p.box);
+        clearOverlay(p.box);
         const exitCfg = motionConfigs.get(p.box) ?? DEFAULT_MOTION;
         const exitSide = p.box.dataset.side || 'below';
         const finishPin = () => {
+          delete p.box.dataset.cut;
           drop(p.box);
           p.box.hidden = true;
           unclass(p.box);
@@ -4637,11 +4751,16 @@
         const from = replaced?.handle === handle ? replaced.id : null;
         let hintRect = null;
         const sameHint = page.hint?.anchor === n;
+        const keepsEntry =
+          (info.via === 'click' && lastPointer === 'mouse') || (sameHint && page.hint.how === 'pointer');
+        if (!keepsEntry) entries.delete(n);
         if (sameHint && !into && !kit.hint.hidden && kit.hint.style.visibility !== 'hidden') {
           hintRect = kit.hint.getBoundingClientRect();
         }
         const seed =
-          sameHint && !into && page.hint.spot && (atPointer(n) || !pinBeside(n)) ? { ...page.hint.spot } : null;
+          sameHint && !into && page.hint.spot && !page.hint.spot.fell && (atPointer(n) || !pinBeside(n))
+            ? { ...page.hint.spot }
+            : null;
         if (page.hint) page.hint.handle.hideHint(false, { reason: 'pinned', by, via: info.via ?? null, keep: n });
         const rec = c.rec;
         const kind = rec.kind ?? 'row';
@@ -4667,8 +4786,10 @@
           if (pbox.parentNode !== into) into.append(pbox);
           copyMarks(pbox, at, false);
           pbox.dataset.side = 'in';
+          delete pbox.dataset.cut;
+          delete pbox.dataset.face;
           clearArrow(pbox);
-          clearJoin(pbox);
+          clearOverlay(pbox);
           for (const prop of ['left', 'top', 'visibility']) pbox.style.removeProperty(prop);
         };
         seat();
@@ -4826,6 +4947,7 @@
             if (!anchorEl?.isConnected) {
               const was = anchorEl;
               anchorEl = byId(key);
+              if (anchorEl && was && anchorEl !== was && entries.has(was)) entries.set(anchorEl, entries.get(was));
               if (seen && anchorEl !== was) {
                 if (was) seen.unobserve(was);
                 if (anchorEl) seen.observe(anchorEl);
@@ -4881,7 +5003,7 @@
             }
             if (clipped && !clamped) {
               pbox.style.visibility = 'hidden';
-              clearJoin(pbox);
+              clearOverlay(pbox);
             }
             marks.takeRecords();
             isSheet = pbox.dataset.side === 'sheet';
@@ -5045,6 +5167,7 @@
       function hitOn(n) {
         hovered = true;
         lastPointer = 'mouse';
+        entries.delete(n);
         clearTimeout(leave);
         if (page.hint?.handle === handle && page.hint.anchor !== n) hideHint(true, closeWhy('leave'), canOpenNow(n));
         soon(n, 'pointer');
@@ -5142,38 +5265,31 @@
     }
 
     const JOIN_CLS = `${CSS}-join`;
-    const JOINED_CLS = `${CSS}-joined`;
     const joins = new WeakMap();
-    const joinedBy = new WeakMap();
-    const joinBoxes = new Set();
     const clampNum = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     const r1 = (n) => Math.round(n * 10) / 10;
+    const entries = new WeakMap();
+    function aimAlong(word, lo, hi, flip, frac) {
+      const len = hi - lo;
+      if (word === 'auto' && Number.isFinite(frac)) return lo + clampNum(frac, 0, 1) * len;
+      if (word !== 'start' && word !== 'end') return (lo + hi) / 2;
+      const inset = Math.min(len / 2, Math.min(16, Math.max(4, len * 0.15)));
+      return (word === 'start') !== flip ? lo + inset : hi - inset;
+    }
+    function aimOf(box, anchor, item) {
+      const word = cssProp(box, `--${CSS}-join-anchor`);
+      const entry = entries.get(item ?? anchor) ?? null;
+      return {
+        word: JOIN_ANCHORS.includes(word) ? word : 'center',
+        rtl: anchor.ownerDocument.defaultView.getComputedStyle(anchor).direction === 'rtl',
+        entry,
+      };
+    }
 
     function svgNode(doc, tag, cls) {
       const node = doc.createElementNS(SVG_NS, tag);
       if (cls) node.setAttribute('class', cls);
       return node;
-    }
-
-    function setHighlight(box, target, on) {
-      const prev = joinedBy.get(box);
-      if (prev && (!on || prev !== target)) {
-        joinedBy.delete(box);
-        joinBoxes.delete(box);
-        if (![...joinBoxes].some((b) => joinedBy.get(b) === prev)) {
-          prev.classList.remove(JOINED_CLS);
-          prev.style.removeProperty(`--${CSS}-join-accent`);
-        }
-      }
-      if (!on || target?.nodeType !== 1) return;
-      target.classList.add(JOINED_CLS);
-      const st = box.ownerDocument.defaultView?.getComputedStyle(box);
-      const acc = st ? st.getPropertyValue('--hovercraft-tip-accent').trim() || st.borderTopColor : '';
-      if (acc && target.style.getPropertyValue(`--${CSS}-join-accent`) !== acc) {
-        target.style.setProperty(`--${CSS}-join-accent`, acc);
-      }
-      joinedBy.set(box, target);
-      joinBoxes.add(box);
     }
 
     function scrollClip(el) {
@@ -5249,7 +5365,7 @@
       return `M${r1(x - 4)},${r1(y - 4.5)} L${r1(x + 3)},${r1(y)} L${r1(x - 4)},${r1(y + 4.5)} Z`;
     }
 
-    function routeJoin(kind, itemRect, tipRect, clip) {
+    function routeJoin(kind, itemRect, tipRect, clip, aim) {
       const tr = toBox(tipRect);
       let ir = toBox(itemRect);
       let chev = null;
@@ -5268,17 +5384,31 @@
         ir = { l: sx, t: sy, r: sx, b: sy, w: 0, h: 0, cx: sx, cy: sy };
         chev = { d: chevronPath(sx, sy, clip.dir), dir: clip.dir };
       }
+      const word = !chev && aim ? aim.word : 'center';
+      const anchored = word !== 'center' && !(word === 'auto' && !aim.entry);
+      const px = anchored ? aimAlong(word, ir.l, ir.r, aim.rtl, aim.entry?.[0]) : ir.cx;
+      const py = anchored ? aimAlong(word, ir.t, ir.b, false, aim.entry?.[1]) : ir.cy;
+      const horiz = tr.l >= ir.r + 8 || ir.l >= tr.r + 8;
       if (kind === 'line') {
+        const clear = horiz || tr.t >= ir.b || tr.b <= ir.t;
+        if (anchored && clear) {
+          const right = tr.l >= ir.r;
+          const below = tr.t >= ir.b;
+          const p1 = horiz ? { x: right ? ir.r : ir.l, y: py } : { x: px, y: below ? ir.b : ir.t };
+          const p2 = horiz
+            ? { x: right ? tr.l : tr.r, y: clampNum(py, tr.t + 4, tr.b - 4) }
+            : { x: clampNum(px, tr.l + 4, tr.r - 4), y: below ? tr.t : tr.b };
+          return { d: `M${r1(p1.x)},${r1(p1.y)} L${r1(p2.x)},${r1(p2.y)}`, dot: null, chev };
+        }
         const p1 = ir.w || ir.h ? rayEdge(ir, ir.cx, ir.cy, tr.cx, tr.cy) : { x: ir.cx, y: ir.cy };
         const p2 = rayEdge(tr, tr.cx, tr.cy, p1.x, p1.y);
         return { d: `M${r1(p1.x)},${r1(p1.y)} L${r1(p2.x)},${r1(p2.y)}`, dot: null, chev };
       }
-      const horiz = tr.l >= ir.r + 8 || ir.l >= tr.r + 8;
       const pad = kind === 'leader' ? 3 : 1;
       if (horiz) {
         const right = tr.l >= ir.r;
         const x1 = chev ? ir.cx : right ? ir.r + pad : ir.l - pad;
-        const y1 = ir.cy;
+        const y1 = py;
         const x2 = right ? tr.l : tr.r;
         const y2 = clampNum(tr.cy, tr.t + 14, tr.b - 14);
         if (kind === 'leader') {
@@ -5295,10 +5425,10 @@
         return { d: `M${r1(x1)},${r1(y1)} C${c1} ${c2} ${r1(x2)},${r1(y2)}`, dot: null, chev };
       }
       const below = tr.t >= ir.b;
-      const x1 = ir.cx;
+      const x1 = px;
       const y1 = chev ? ir.cy : below ? ir.b + pad : ir.t - pad;
-      const shift = (tr.cx >= ir.cx ? 1 : -1) * (kind === 'leader' ? 28 : 32);
-      const x2 = clampNum(Math.abs(tr.cx - ir.cx) >= 12 ? tr.cx : ir.cx + shift, tr.l + 16, tr.r - 16);
+      const shift = (tr.cx >= px ? 1 : -1) * (kind === 'leader' ? 28 : 32);
+      const x2 = clampNum(Math.abs(tr.cx - px) >= 12 ? tr.cx : px + shift, tr.l + 16, tr.r - 16);
       const y2 = below ? tr.t : tr.b;
       const ym = (y1 + y2) / 2;
       if (kind === 'leader') {
@@ -5316,7 +5446,7 @@
     }
 
     function paintJoin(st) {
-      const { box, anchor, item, lineRow, kind, isPin, svg, line } = st;
+      const { box, anchor, item, lineRow, kind, isPin, svg, line, aim } = st;
       const doc = box.ownerDocument;
       if (box.hidden || box.style.visibility === 'hidden' || !anchor.isConnected || !box.isConnected) {
         svg.style.display = 'none';
@@ -5341,7 +5471,7 @@
       if (st.node !== svg) lift(st.node);
       if (svg.style.display === 'none') svg.style.display = '';
       const ir = aimAt(item, anchor, lineRow) ?? anchor.getBoundingClientRect();
-      const geom = routeJoin(kind, ir, box.getBoundingClientRect(), isPin ? clip : null);
+      const geom = routeJoin(kind, ir, box.getBoundingClientRect(), isPin ? clip : null, aim);
       if (geom.d !== st.lastD) {
         line.setAttribute('d', geom.d);
         st.lastD = geom.d;
@@ -5364,9 +5494,9 @@
       if (geom.dot) {
         if (!st.dot) {
           st.dot = svgNode(doc, 'circle', `${JOIN_CLS}-dot`);
-          st.dot.setAttribute('r', '3');
           svg.append(st.dot);
         }
+        if (st.dot.getAttribute('r') !== String(st.dotR)) st.dot.setAttribute('r', String(st.dotR));
         if (st.dot.getAttribute('cx') !== String(geom.dot[0])) st.dot.setAttribute('cx', String(geom.dot[0]));
         if (st.dot.getAttribute('cy') !== String(geom.dot[1])) st.dot.setAttribute('cy', String(geom.dot[1]));
       } else if (st.dot) {
@@ -5404,7 +5534,7 @@
       st.seen = st.anchor;
     }
 
-    function openOverlay(box, anchor, item, lineRow, kind, isPin) {
+    function openOverlay(box, anchor, item, lineRow, kind, isPin, size) {
       const doc = box.ownerDocument;
       const view = doc.defaultView;
       let st = joins.get(box);
@@ -5417,7 +5547,11 @@
         st = { svg, node: svg, line, dot: null, chev: null, raf: 0, lastD: '', anim: null, cancelDraw: null };
         joins.set(box, st);
       }
-      Object.assign(st, { box, anchor, item, lineRow, kind, isPin });
+      const aim = aimOf(box, anchor, item);
+      Object.assign(st, { box, anchor, item, lineRow, kind, isPin, aim, dotR: Math.max(3, r1(size * 1.5)) });
+      const width = String(size);
+      if (st.svg.style.getPropertyValue(`--${CSS}-join-width`) !== width)
+        st.svg.style.setProperty(`--${CSS}-join-width`, width);
       const host = box.parentNode;
       if (box.hasAttribute('popover') && st.node === st.svg) {
         st.node = doc.createElement('div');
@@ -5448,11 +5582,6 @@
       st.sizes?.disconnect();
       delete box.dataset.joinDrawing;
       st.node.remove();
-    }
-
-    function clearJoin(box) {
-      clearOverlay(box);
-      setHighlight(box, null, false);
     }
 
     function joinMotionOn(box) {

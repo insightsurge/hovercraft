@@ -9,7 +9,6 @@
   "delay": 300,
   "space": 10,
   "join": "arrow",
-  "arrow_shape": "round",
   "motion": { "enter": "rise" },
   "buttons_offset": -12,
   "buttons_chip": true,
