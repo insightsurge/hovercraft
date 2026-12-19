@@ -49,6 +49,15 @@ describe("the vendored engine", {
     expect_true(all(c("placeholder", "filters", "blocks", "blocks_later", "engine_fields") %in% names(tip_rules())))
     expect_identical(tip_engine_version(), engine$engine)
   })
+
+  it("keeps only the record of the copy: the rules are read from tip.json", {
+    expect_named(
+      tip_engine(),
+      c("engine", "commit", "branch", "files", "sha256", "core_inputs", "names"),
+      ignore.order = TRUE
+    )
+    expect_identical(tip_rules(), tip_contract())
+  })
 })
 
 # The check that runs after every copy of the engine: every name the package relies on is still there. A new copy that

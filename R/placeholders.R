@@ -1,5 +1,5 @@
 # The placeholder grammar of a template's text: {{ field }} or {{ field | filter:argument }}. The marks, the filters and
-# their limits are the engine's own rules (engine.json), so nothing here is typed twice. The text is read once, left to
+# their limits are the engine's own rules (tip.json), so nothing here is typed twice. The text is read once, left to
 # right: up to the first "}}" after each "{{", the field up to the first "|", trimmed, one filter after it. The engine
 # shows a placeholder it cannot use as written; here it is an error, so it is found before the page is. The shared
 # cases (inst/engine/placeholders.json) hold this parser, the engine's own tests and its build check together.

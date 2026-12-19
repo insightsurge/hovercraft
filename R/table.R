@@ -15,10 +15,9 @@ tip_table_on_render <- function(widget, code, data) {
   widget
 }
 
-# The engine's attribute name for one of its suffixes (see tip.json): "template", "record", "placement" or "kind".
-tip_attribute <- function(key) {
-  paste0(tip_names()$attribute, tip_rules()$pin$attributes[[key]])
-}
+# The engine's attribute name for one of its keys (tip.json's `attributes`): "template", "record", "placement", "kind".
+# A key with no entry is the tip's own attribute, as it was when the names were built from suffixes.
+tip_attribute <- function(key) tip_contract()$attributes[[key]] %||% tip_contract()$attributes$tip
 
 # The engine's class for the hidden description it adds inside a tagged element.
 tip_description_class <- function() paste0(tip_names()$css, "-desc")

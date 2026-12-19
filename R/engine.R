@@ -1,7 +1,7 @@
 # The hovercraft tip engine is a JavaScript file and a stylesheet copied into inst/engine/www/ by tools/copy-engine.R,
 # with engine.json beside it (not inside www/, so no page ever holds it), which records what was copied: the engine's
-# version, commit and branch, each file's sha256, the names the engine uses on the page and the rules it follows.
-# Nothing in here is typed twice: R reads the names and the rules.
+# version, commit and branch, each file's sha256 and the names the engine uses on the page. The rules it follows are in
+# its page contract, tip.json, beside it. Nothing in here is typed twice: R reads the names and the rules.
 
 tip_state <- new.env(parent = emptyenv())
 
@@ -20,7 +20,8 @@ tip_engine_version <- function() tip_engine()$engine
 
 tip_names <- function() tip_engine()$names
 
-tip_rules <- function() tip_engine()$rules$tooltip
+# The engine's rules: its page contract, tip.json, which holds every setting, part and word R reads.
+tip_rules <- function() tip_contract()
 
 # The engine's page contract, tip.json: its preset names, the class pattern and the attribute names.
 tip_contract <- function() {
