@@ -32,6 +32,7 @@ has no bslib.
 - Badges with a `status` keep their status colours under a preset unless a theme's `badge` block changes them.
 - `tip_more(where = "top")` places More in the tip's top corner beside the pin button in a hint (beside Close in a pinned tip), styled by `buttons` and `more`; `tip_toolbar(icons = )` swaps those button icons.
 - `tip_style(join = )` sets how a tip joins its item (`"arrow"`, `"line"`, `"leader"`, `"curve"`, `"none"`), and `tip_join()` adds its size and anchor.
+- `tip_style(shape = )` draws the tip box as a `"card"`, `"cut"`, `"pill"`, `"block"` or `"edge"`.
 - Tips now fade in and out by default (`motion = "none"` turns the fade off), `tip_motion()` sets `enter`, `exit`, `speed`, `across` and `delay`, and presets carry their own motion and join.
 - `tip_on(pulse = TRUE)` (and `tip_spec(pulse = TRUE)`) turns the pulse on, while `tip_style(pulse = )` only picks the look (`"glow"`, `"ring"`, `"halo"`, `"dot"`, `"underline"`), coloured by `tip_theme(pulse = )` and timed by `tip_motion(speed = )`.
 
@@ -223,7 +224,7 @@ use_hovercraft(style = "sober")[[2]]$name
 ```
 
 `style` takes a preset name, `"none"` (clears a preset set further out), a `tip_style()`, or one part of a style, such as a
-`tip_theme()` or a `tip_motion()`. `tip_style()` bundles a preset, a theme, a class for the tip box, `motion`, size, and (new in hovercraft 0.2.0) `join`, `pulse` and `toolbar` (a `tip_toolbar()`: how far the buttons area sits from the tip's edges, a chip behind it, round buttons, and the `pin`, `close` and `more` icons): `tip_style("sober", theme = brand)` is
+`tip_theme()` or a `tip_motion()`. `tip_style()` bundles a preset, a theme, a class for the tip box, `motion`, size, and (new in hovercraft 0.2.0) `shape`, `join` (a word or a `tip_join()`), `pulse` and `toolbar` (a `tip_toolbar()`: how far the buttons area sits from the tip's edges, a chip behind it, round buttons, and the `pin`, `close` and `more` icons): `tip_style("sober", theme = brand)` is
 sober with the values of `brand` changed. A string that holds `:` or `;` is not a style: `style` takes no CSS, and a list
 goes to `tip_theme()` or `tip_style(theme = list(...))`.
 
@@ -255,7 +256,7 @@ tip_style("sober", class = c("wide", "audit-tip"))
 
 ## Motion and size
 
-Needs hovercraft 0.2.0 for `tip_motion()`, `join`, `"rise"`, `"scale"`, `"pop"` and the default fade.
+Needs hovercraft 0.2.0 for `tip_motion()`, `join`, `tip_join()`, `shape`, `"rise"`, `"scale"`, `"pop"` and the default fade.
 
 `motion` is how a tip moves: a word for how it enters (`"fade"`, `"slide"`, `"rise"`, `"scale"`, `"pop"` or `"none"`),
 or a `tip_motion(enter, exit, speed, across, delay)` that sets how it enters, how it leaves (`"mirror"`, `"fade"` or
@@ -283,6 +284,16 @@ tip_style("sober", motion = "slide", max_width = 280)
 tip_on(htmltools::tags$button("Run"), "Runs the **check**", style = tip_style(gap = 12))
 tip_style("modern", join = "leader", motion = tip_motion(enter = "rise", across = "glide"))
 tip_style(join = tip_join("curve", size = 2.5, anchor = "start"))
+```
+
+`shape` is how the tip box itself is drawn: `"card"` (the default rounded box), `"cut"` (the corner nearest the item cut
+at 45 degrees), `"pill"` (round ends), `"block"` (a 2 pixel edge and a hard offset shadow) or `"edge"` (an accent bar on
+the start edge, with a small triangle pointing at the item in place of an arrow). A shape given with a preset changes only
+the shape, and on a phone, where a pinned tip is a sheet, the box stays a card.
+
+```{r}
+tip_style("modern", shape = "pill")
+tip_on(htmltools::tags$button("Run"), "Runs the **check**", style = tip_style(shape = "edge"))
 ```
 
 ## The pulse

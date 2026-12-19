@@ -163,6 +163,11 @@ book_contents <- list(
       )
     ),
     book_section(
+      "shape",
+      "The shape of the tip box",
+      covers = list(tip_style = c("preset", "shape"), tip_on = c("style", "pin", "id", "events"))
+    ),
+    book_section(
       "colours",
       "Your own colours",
       covers = list(tip_theme = c("light", "dark", "mode"), tip_style = "theme", tip_on = "style")
