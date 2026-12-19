@@ -190,7 +190,7 @@ tip_disabled_wrap <- function(tag, when_disabled, attribs = list(), wrapper = NU
   }
   wrapper$children <- list(tag)
   own <- c(
-    vapply(c("preset", "class", "join", "placement"), tip_attribute, ""),
+    vapply(c("preset", "class", "join", "placement", "set"), tip_attribute, ""),
     tip_pulse_look_attribute(),
     tip_pulse_speed_attribute(),
     tip_theme_attribute(),

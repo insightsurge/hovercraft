@@ -356,6 +356,25 @@ describe("a preset the page gives, over the option's settings", {
   })
 })
 
+# A value a tag sets beside its own preset holds, though it equals the page's: R marks what the tag's rule sets, and the
+# engine counts a marked value as set there (#404).
+describe("a tag's setting equal to the page's, under the tag's own preset", {
+  dir <- withr::local_tempdir()
+  build <- function(name, style) {
+    path <- file.path(dir, name)
+    dir.create(path)
+    style_page(path, style, size_tag("own", style = tip_style("hud", gap = 20), text = long_text))
+  }
+  page <- local_page(build("page", tip_style(gap = 20)), environment())
+  plain <- local_page(build("plain", NULL), environment())
+
+  it("draws the tag's gap, not the preset's", {
+    expect_true(wait_for_engine(page))
+    expect_true(wait_for_engine(plain))
+    expect_equal(open_tip(page, "own")$gap, open_tip(plain, "own")$gap, tolerance = 0.5)
+  })
+})
+
 describe("size and motion without a preset", {
   dir <- withr::local_tempdir()
   page <- local_page(

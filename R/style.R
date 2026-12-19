@@ -741,6 +741,12 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
     css <- paste0(if (is.null(style$theme)) "" else tip_theme_css(style$theme, scope), tip_size_css(style, scope))
     if (nzchar(css)) {
       attribs[[marker]] <- hash
+      # What the rule sets, by the engine's setting names: the engine counts a marked value as set on this tag, though
+      # it equals the page's, so it beats the tag's own preset.
+      attribs[[tip_attribute("set")]] <- paste(
+        unique(c(names(tip_size_values(style)), tip_theme_variables(style$theme))),
+        collapse = " "
+      )
       deps <- c(deps, list(tip_gen_dependency(paste0("hovercraft-theme-", hash), css)))
     }
   }

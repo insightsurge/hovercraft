@@ -427,6 +427,15 @@ describe("tip_on(style =)", {
     expect_length(deps, 4L)
   })
 
+  it("marks what the tag's rule sets, so the engine counts it beside the tag's own preset (#404)", {
+    set <- function(tag) attr_of(tag, tip_attribute("set"))
+    tag <- quiet(tip_on(button(), "t", style = tip_style("hud", gap = 20, motion = "fade", theme = navy())))
+    expect_setequal(strsplit(set(tag), " ", fixed = TRUE)[[1]], c("gap", "motion", "bg", "ink"))
+    expect_null(set(tip_on(button(), "t", style = "hud")))
+    # A tip made again drops the old marker with the old look.
+    expect_null(set(tip_on(tag, "t", style = "sober")))
+  })
+
   it("writes the preset, theme and class of a tip_style() together", {
     # White words on editorial's own code background, which navy() leaves to the preset: 1.20:1.
     expect_warning(
