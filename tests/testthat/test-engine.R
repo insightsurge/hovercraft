@@ -355,3 +355,152 @@ describe("the engine's lists", {
     expect_setequal(unname(tip_motion_parts), names(contract$motion$keys))
   })
 })
+
+# Every look the engine draws can be set from R (#404). The test walks the page contract: each preset key, each shared
+# role of the base, each block's properties in light and dark, and each icon. A key with no R route is listed below
+# with the name it waits on, so a new key in a later engine copy cannot arrive without one.
+describe("the engine's looks, from R", {
+  contract <- tip_contract()
+  prefix <- paste0("--", sub("^data-", "", tip_names()$attribute))
+  span <- htmltools::tags$span("*")
+  # The keys that wait on an R name the package creator has not chosen yet, with the name they wait on.
+  waiting <- c(
+    preset_line_width = "the base's line width",
+    preset_shape_size = "the shape's size (a tip_shape())",
+    preset_space_x = "the base's side padding",
+    `base_line-width` = "the base's line width",
+    `base_space-x` = "the base's side padding",
+    `base_join-colour` = "a colour role for the join",
+    `base_shape-colour` = "a colour role for the shape",
+    icon_title = "tip_title(icon = )"
+  )
+  # Looks hovercraft's own stylesheets draw with no key in the contract also wait on one: the status colours
+  # (inst/runtime/status.css) and the foot of a Shiny tip (inst/runtime/shiny.css).
+  # Each preset key's R route, and what that route writes: an attribute, or a variable of the engine.
+  routes <- suppressWarnings(list(
+    radius = list(tip_theme(base = tip_base(radius = 4)), "radius"),
+    font = list(tip_theme(base = tip_base(family = "serif")), "font"),
+    # The multiplier gives way to the base's own size, which R sets.
+    size = list(tip_theme(base = tip_base(size = 14)), "font-size"),
+    delay = list(tip_motion(delay = 100), "delay"),
+    light = list(tip_theme(light = list(bg = "#ffffff")), "bg"),
+    dark = list(tip_theme(dark = list(bg = "#000000")), "bg"),
+    # A preset's arrow switch is a join of "arrow" or none, which R sets.
+    arrow = list(tip_style(join = "none"), tip_attribute("join")),
+    join = list(tip_style(join = "line"), tip_attribute("join")),
+    join_size = list(tip_join("line", size = 2), "join-size"),
+    join_anchor = list(tip_join("line", anchor = "end"), "join-anchor"),
+    pulse = list(tip_style(pulse = "ring"), tip_pulse_look_attribute()),
+    gap = list(tip_style(gap = 4), "gap"),
+    max_width = list(tip_style(max_width = 300), "max-width"),
+    pin_width = list(tip_style(pin_width = 400), "pin-width"),
+    motion = list(tip_motion(enter = "rise"), tip_motion_attribute()),
+    buttons_offset = list(tip_toolbar(offset = 2), "buttons-offset"),
+    buttons_chip = list(tip_toolbar(chip = TRUE), "buttons-chip"),
+    buttons_shape = list(tip_toolbar(rounded = TRUE), "buttons-shape"),
+    shape = list(tip_style(shape = "pill"), "shape"),
+    icons = list(tip_toolbar(icons = list(pin = span)), tip_icons_attribute()),
+    font_size = list(tip_theme(base = tip_base(size = 14)), "font-size"),
+    space = list(tip_theme(base = tip_base(space = 8)), "space"),
+    blocks = list(tip_theme(text = tip_font(colour = "#111111")), "text-ink")
+  ))
+  written <- function(style) {
+    tag <- suppressWarnings(tip_on(htmltools::tags$button("Run"), "x", style = style))
+    deps <- htmltools::findDependencies(tag)
+    paste(c(as.character(tag), vapply(deps, dep_css, "")), collapse = "\n")
+  }
+  name_of <- function(target) if (startsWith(target, "data-")) target else paste0(prefix, "-", target, ":")
+
+  it("has an R route for every preset key", {
+    keys <- setdiff(names(contract$presets_fields$fields), c("format", "name", "label", "about"))
+    for (key in setdiff(keys, sub("^preset_", "", names(waiting)))) {
+      route <- routes[[key]]
+      expect_false(is.null(route), info = key)
+      if (!is.null(route)) {
+        expect_match(written(route[[1]]), name_of(route[[2]]), fixed = TRUE, info = key)
+      }
+    }
+  })
+
+  it("has an R route for every shared role of the base", {
+    roles <- setdiff(unlist(contract$theme$base), sub("^base_", "", names(waiting)))
+    all_set <- tip_base(
+      fill = "#ffffff",
+      colour = "#111111",
+      border = "#cccccc",
+      family = "serif",
+      size = 14,
+      radius = 4,
+      shadow = "none",
+      space = 8,
+      muted = "#555555",
+      link = "#0645ad",
+      accent = "#0645ad",
+      focus = "#0645ad"
+    )
+    css <- tip_theme_css(suppressWarnings(tip_theme(base = all_set)), "body")
+    for (role in roles) {
+      expect_match(css, paste0(prefix, "-", role, ":"), fixed = TRUE, info = role)
+    }
+  })
+
+  it("has an R route for every property of every block, in light and dark", {
+    pair <- c("#111111", dark = "#eeeeee")
+    font <- tip_font(
+      family = "serif",
+      size = 14,
+      weight = 700,
+      colour = pair,
+      style = "italic",
+      case = "upper",
+      tracking = 0.1,
+      lineheight = 1.4
+    )
+    for (block in names(contract$theme$blocks)) {
+      info <- contract$theme$blocks[[block]]
+      part <- if (info$kind == "font") {
+        font
+      } else {
+        # A rect's words: its font gives every property but the colour, which the rect gives itself.
+        words <- unclass(font)
+        words$colour <- NULL
+        rect <- list(
+          fill = pair,
+          colour = pair,
+          border = pair,
+          radius = 4,
+          padding = 6,
+          font = do.call(tip_font, words)
+        )
+        if ("bleed" %in% unlist(info$extra)) {
+          rect$bleed <- TRUE
+        }
+        do.call(tip_rect, rect)
+      }
+      css <- tip_theme_css(suppressWarnings(do.call(tip_theme, stats::setNames(list(part), block))), "body")
+      for (prop in c(unlist(contract$theme$kinds[[info$kind]]), unlist(info$extra))) {
+        variable <- paste0(prefix, "-", block, "-", prop, ":")
+        times <- lengths(regmatches(css, gregexpr(variable, css, fixed = TRUE)))
+        # A colour is written for light and again for dark; the other properties once.
+        expected <- if (prop %in% unlist(contract$theme$colours)) 2L else 1L
+        expect_gte(times, expected, label = paste(block, prop))
+      }
+    }
+  })
+
+  it("has an R route for every icon", {
+    icons <- setdiff(unlist(contract$icons$keys), sub("^icon_", "", names(waiting)))
+    expect_setequal(tip_icon_keys(), icons)
+    expect_identical(tip_icons_waiting, sub("^icon_", "", grep("^icon_", names(waiting), value = TRUE)))
+  })
+
+  it("lists only keys the contract still has as waiting", {
+    fields <- names(contract$presets_fields$fields)
+    for (key in names(waiting)) {
+      kind <- sub("_.*$", "", key)
+      name <- sub("^[a-z]+_", "", key)
+      known <- switch(kind, preset = fields, base = unlist(contract$theme$base), icon = unlist(contract$icons$keys))
+      expect_true(name %in% known, info = key)
+    }
+  })
+})
