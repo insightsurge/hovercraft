@@ -4,7 +4,7 @@
 \alias{tip_join}
 \title{How a tip joins its item}
 \usage{
-tip_join(type = "arrow", ..., size = NULL, anchor = "center")
+tip_join(type = "arrow", ..., size = NULL, anchor = NULL)
 }
 \arguments{
 \item{type}{How the tip joins its item: \code{"arrow"} (the default), \code{"line"}, \code{"leader"}, \code{"curve"} or \code{"none"}.}
@@ -14,7 +14,8 @@ tip_join(type = "arrow", ..., size = NULL, anchor = "center")
 \item{size}{The size of the join in pixels, or \code{NULL} (the default) for the usual size of a join: a whole number
 from 8 to 12 for an arrow, from 1 to 4 (decimals allowed) for a line, leader or curve. A size with \code{"none"} warns.}
 
-\item{anchor}{Where along the item the join lands: \code{"center"} (the default), \code{"start"}, \code{"end"} or \code{"auto"}.}
+\item{anchor}{Where along the item the join lands: \code{"center"}, \code{"start"}, \code{"end"} or \code{"auto"}, or \code{NULL} (the
+default) to inherit, which is the centre when nothing sets it.}
 }
 \value{
 A \code{hovercraft_join} object, to give to \code{\link[=tip_style]{tip_style()}} as \verb{join =}, or as \verb{style =}.
@@ -36,16 +37,17 @@ it against the ranges in the engine's page contract, so a size an arrow cannot t
 the range. A join of \code{"none"} has no size: a \code{size} given with it warns (class \code{hovercraft_warning_join_size}) and is
 not written.
 
-\code{anchor} says where along the item's facing edge the join lands: \code{"center"} (the default), \code{"start"} or \code{"end"} (a
-short way in from that end of the edge; the right edge is the start in a right-to-left page), or \code{"auto"}, which is
-where the pointer entered the item and stays there once the tip is pinned. A key press, a tap and a disabled item
-have no point of entry, so they join at the centre. A table row's tip opens at the pointer and draws no join; the
-tips of cells and headers draw one.
+\code{anchor} says where along the item's facing edge the join lands: \code{"center"} (the engine's default), \code{"start"} or
+\code{"end"} (a short way in from that end of the edge; the right edge is the start in a right-to-left page), or \code{"auto"},
+which is where the pointer entered the item and stays there once the tip is pinned. A key press, a tap and a
+disabled item have no point of entry, so they join at the centre. A table row's tip opens at the pointer and draws
+no join; the tips of cells and headers draw one.
 
-A \code{tip_join()} always sets its type and its anchor (the centre when \code{anchor} is left out), and sets its size only
-when \code{size} is given; a plain word sets only the type. What it does not set is inherited, the nearest value winning:
-\code{tip_style(join = "line")} on a tag keeps the page's anchor, and its size when a line can take it. A size set
-farther out is dropped when the nearer join cannot take it.
+A \code{tip_join()} always sets its type, and sets its size and its anchor only when they are given; a plain word sets
+only the type. What it does not set is inherited, the nearest value winning: \code{tip_join("line", size = 2)} on a tag
+keeps the page's anchor, and with nothing set anywhere the join lands at the centre. A size set farther out is kept
+only when the nearer join can take it. A preset given in \code{\link[=use_hovercraft]{use_hovercraft()}} replaces the join that
+\code{options(hovercraft.style = )} gives, as it replaces the option's pulse.
 }
 \examples{
 tip_style(join = tip_join("curve", size = 2.5))

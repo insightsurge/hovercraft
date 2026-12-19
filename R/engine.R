@@ -115,10 +115,10 @@ tip_reset <- function() {
 #'   How the tips look on the whole page, or `NULL` (the default) to take the page's own bslib variables,
 #'   so a page with a `bslib::bs_theme()` follows it, light and dark, with nothing more. One of:
 #'   * a preset name from [tip_presets()], such as `"sober"`;
-#'   * a [tip_style()], which bundles a preset, a theme, a class for the tip box, its buttons area, and its motion and
-#'     size;
-#'   * one part of a style, read as `tip_style(<part>)`: a [tip_theme()], a [tip_motion()], a [tip_toolbar()], or a
-#'     [bslib::bs_theme()], read through its
+#'   * a [tip_style()], which bundles a preset, a theme, a class for the tip box, its buttons area, its join, and its
+#'     motion and size;
+#'   * one part of a style, read as `tip_style(<part>)`: a [tip_theme()], a [tip_motion()], a [tip_toolbar()], a
+#'     [tip_join()], or a [bslib::bs_theme()], read through its
 #'     variables (bslib 0.6.0 or later). The tip is a shade of the page: its fill is the theme's tertiary background
 #'     and its words the theme's text colour, with the border colour, corner and font.
 #'
@@ -210,7 +210,7 @@ use_hovercraft <- function(style = NULL, max_pins = 1, keys = TRUE, labels = NUL
   max_pins <- tip_check_max_pins(max_pins)
   off <- tip_check_keys(keys)
   labels <- tip_check_labels(labels)
-  page <- if (!is.null(style)) tip_style_page(style)
+  page <- if (!is.null(style)) tip_style_page(style, under = tip_style_option_given())
   c(
     list(tip_engine_dependency()),
     tip_style_option_dependencies(),
