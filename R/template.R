@@ -79,9 +79,29 @@ tip_blocks_plain <- function(template) {
   out
 }
 
-# Converts a vector/list of slot or positional items to blocks, skipping empty HTML (`HTML("")`, empty tag list).
+# Is `x` an item a template leaves out: HTML with no words, no page-head content and no dependencies (`HTML("")`, an
+# empty tag list)? HTML that only carries a dependency or head content is kept as a block, so the dependency reaches the
+# page and the head warning fires, as with tip_text().
+tip_item_empty <- function(x) {
+  if (!tip_html_empty(x)) {
+    return(FALSE)
+  }
+  rendered <- htmltools::renderTags(x)
+  !nzchar(trimws(rendered$head)) && !length(rendered$dependencies)
+}
+
+# Is a slot or `...` only items a template leaves out: one such item, or a non-empty list of them? Then it counts as
+# no blocks given.
+tip_items_empty <- function(x) {
+  if (tip_is_html(x) || inherits(x, "hovercraft_block") || !is.list(x) || !length(x)) {
+    return(tip_item_empty(x))
+  }
+  all(vapply(x, tip_item_empty, logical(1)))
+}
+
+# Converts a vector/list of slot or positional items to blocks, leaving out empty HTML (see tip_item_empty()).
 tip_items_blocks <- function(items, where_fn, call) {
-  keep <- !vapply(items, tip_html_empty, logical(1))
+  keep <- !vapply(items, tip_item_empty, logical(1))
   lapply(which(keep), function(i) tip_as_block(items[[i]], where_fn(i), call))
 }
 
@@ -293,8 +313,8 @@ tip_template <- function(..., head = NULL, body = NULL, foot = NULL) {
     )
   }
   # Empty HTML is no words, so it does not count as blocks given.
-  has_dots <- !all(vapply(dots, tip_html_empty, logical(1)))
-  if (has_dots && !is.null(body) && !tip_html_empty(body)) {
+  has_dots <- length(dots) && !tip_items_empty(dots)
+  if (has_dots && !is.null(body) && !tip_items_empty(body)) {
     tip_abort(
       c(
         "Blocks were given in both {.arg ...} and {.arg body}.",
@@ -369,8 +389,8 @@ print.hovercraft_template <- function(x, ...) {
 #' known in R only to the session that ran it: define a template that sessions share where the UI is built.
 #'
 #' @param ... Templates, each with a name: `tip_define(diff = tip_template(...))`, or in a Shiny module
-#'   `tip_define(!!ns("diff") := tip_template(...))`. A template may also be a list of blocks and HTML, as
-#'   [tip_template()] takes them in `...`. Supports dynamic dots (`rlang::list2()`).
+#'   `tip_define(!!ns("diff") := tip_template(...))`. A template may also be one block, HTML (as one block), or a
+#'   list of blocks and HTML, as [tip_template()] takes them in `...`. Supports dynamic dots (`rlang::list2()`).
 #'
 #' @returns Tags to put in the page's UI.
 #' @family tooltips
@@ -405,7 +425,8 @@ tip_define <- function(...) {
     }
     template <- templates[[name]]
     if (!inherits(template, "hovercraft_template")) {
-      template <- if (is.list(template) && !is.null(template$type)) {
+      # Bare HTML is one block, as in a slot; a tag or tag list is a list too, so it is checked before unpacking.
+      template <- if (tip_is_html(template) || (is.list(template) && !is.null(template$type))) {
         tip_template(template)
       } else {
         do.call(tip_template, unname(template))

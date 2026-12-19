@@ -310,10 +310,37 @@ describe("tip_template() with HTML in place of a block", {
     expect_identical(tip_template(tip_text("a"), body = htmltools::HTML("")), tip_template(body = tip_text("a")))
   })
 
+  it("does not count a list of only empty HTML as blocks given in both ... and body", {
+    expect_identical(
+      tip_template(tip_title("t"), body = list(htmltools::HTML(""), htmltools::tagList())),
+      tip_template(body = tip_title("t"))
+    )
+  })
+
+  it("keeps HTML with no words but a dependency, as tip_text() does", {
+    dep <- htmltools::htmlDependency("made-up", "1.0", src = c(href = "made-up"), stylesheet = "a.css")
+    html <- htmltools::attachDependencies(htmltools::tagList(), dep)
+    expect_identical(tip_template(tip_title("t"), html), tip_template(tip_title("t"), tip_text(html)))
+  })
+
+  it("keeps HTML with no words but head content, so it warns as tip_text() does", {
+    expect_warning(
+      tip_template(tip_title("t"), htmltools::tags$head(htmltools::tags$style("a{}"))),
+      "page head",
+      class = "hovercraft_warning_html"
+    )
+  })
+
   it("still refuses what is neither a block nor HTML, with the same class", {
     expect_error(tip_template(body = 1), "a block, HTML or a list", class = "hovercraft_error_block")
     expect_error(tip_template(body = list(htmltools::tags$b("a"), "x")), class = "hovercraft_error_block")
     expect_error(tip_template(htmltools::tags$b("a"), 1), "Block 2 is not a block", class = "hovercraft_error_block")
+  })
+
+  it("is defined by name from bare HTML, as a template of one block", {
+    html <- htmltools::tagList(htmltools::tags$b("{{ team }}"), htmltools::tags$i("x"))
+    tip_define(bare = html, long = tip_template(tip_text(html)))
+    expect_identical(tip_known()$bare$body, tip_known()$long$body)
   })
 
   it("is defined by name with the fields of its HTML", {
