@@ -589,7 +589,6 @@
     const NAMES = TIP_NAMES;
     const CSS = NAMES.css;
     const HINT_DELAY = 300;
-    const PLACEMENTS = ['auto', 'top', 'bottom', 'left', 'right'];
     const LINE_JOINS = ['line', 'leader', 'curve'];
     const JOINS = ['arrow', 'none', 'line', 'leader', 'curve'];
     const SHAPES = ['card', 'cut', 'pill', 'block', 'edge'];
@@ -622,6 +621,12 @@
     };
     const MOTION_SPEEDS = { fast: 0.6, normal: 1, slow: 1.8 };
     const PIN_LIMIT = { min: 1, max: 10, default: 1 };
+    const PLACEMENTS = ['auto', 'top', 'bottom', 'left', 'right'];
+    const ANCHORS = ['item', 'content'];
+    const MORE_ON = ['pin', 'hover'];
+    const MORE_CUE = ['icon', 'none'];
+    const BUTTON_SHAPES = ['square', 'round'];
+    const MOTION_CSS = ['fade', 'slide', 'none'];
     const SETTINGS = {
       join_size: {
         set: 'join-size',
@@ -653,7 +658,7 @@
         say: 'a whole number of px from -16 to 8',
       },
       buttons_chip: { set: 'buttons-chip', type: 'flag', say: '1 or 0' },
-      buttons_shape: { set: 'buttons-shape', type: 'word', values: ['square', 'round'], say: 'square or round' },
+      buttons_shape: { set: 'buttons-shape', type: 'word', values: BUTTON_SHAPES, say: 'square or round' },
       shape: { set: 'shape', type: 'word', values: SHAPES, say: 'one of card, cut, pill, block, edge' },
       shape_size: {
         set: 'shape-size',
@@ -713,24 +718,22 @@
     });
     const formatLabel = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (tipOwn(v, k) ? String(v[k]) : m));
     function labelsAt(from) {
-      const out = { ...DEFAULT_LABELS };
-      const stack = [];
-      for (let n = from; n; n = n.parentElement) if (own.get(n)?.labels) stack.push(own.get(n).labels);
-      while (stack.length) for (const [k, v] of stack.pop()) out[k] = v;
-      return out;
+      return merged(from, ({ mine }) => (mine?.labels ? [mine.labels] : []), DEFAULT_LABELS);
     }
     function iconsAt(from) {
-      const out = { ...ICONS };
       const pf = presetFrom(from);
       const set = pf ? presetData(pf.name)?.icons : null;
-      const stack = [];
-      for (let n = from; n; n = n.parentElement) {
-        if (own.get(n)?.icons) stack.push(own.get(n).icons);
-        if (n === pf?.node && tipObject(set))
-          stack.push(new Map(Object.keys(ICONS).flatMap((k) => (tipText(set[k]) ? [[k, set[k]]] : []))));
-      }
-      while (stack.length) for (const [k, v] of stack.pop()) out[k] = v;
-      return out;
+      return merged(
+        from,
+        ({ node, mine }) => {
+          const parts = [];
+          if (mine?.icons) parts.push(mine.icons);
+          if (node === pf?.node && tipObject(set))
+            parts.push(new Map(Object.keys(ICONS).flatMap((k) => (tipText(set[k]) ? [[k, set[k]]] : []))));
+          return parts;
+        },
+        ICONS,
+      );
     }
     const RESERVED = [
       'title',
@@ -774,6 +777,27 @@
     const own = new WeakMap();
     const handles = new Set();
     const inner = new WeakMap();
+    function* walk(from) {
+      for (let node = from; node?.nodeType === 1; node = node.parentElement)
+        yield { node, mine: own.get(node), attr: (name) => node.getAttribute(name) };
+    }
+    function first(from, pick) {
+      for (const step of walk(from)) {
+        const found = pick(step);
+        if (found !== undefined) return found;
+      }
+      return undefined;
+    }
+    function layers(from, pick) {
+      const out = [];
+      for (const step of walk(from)) for (const entries of pick(step) ?? []) out.push({ node: step.node, entries });
+      return out.reverse();
+    }
+    function merged(from, pick, base) {
+      const out = { ...base };
+      for (const { entries } of layers(from, pick)) for (const [key, value] of entries) out[key] = value;
+      return out;
+    }
     const tidyBlocks = (name, value) => {
       const list = Array.isArray(value) ? value : tipObject(value) ? [value] : null;
       if (!list) {
@@ -898,6 +922,7 @@
     }
     const PRESET_NONE = 'none';
     const PRESET_ATTR = `${NAMES.attr}-preset`;
+    const SET_ATTR = `${NAMES.attr}-set`;
     const presetCache = new Map();
     const presetData = (name) => {
       if (!Object.hasOwn(PRESET_TEXT, name)) return null;
@@ -917,20 +942,19 @@
       return presetFrom(from)?.name ?? null;
     }
     function presetFrom(from) {
-      for (let node = from; node?.nodeType === 1; node = node.parentElement) {
-        const attr = node.getAttribute(PRESET_ATTR);
-        const mine = own.get(node);
-        let word = null;
-        if (attr !== null) word = presetWord(attr, PRESET_ATTR);
-        else if (mine && tipOwn(mine, 'preset')) word = mine.preset;
-        if (word) return word === PRESET_NONE ? null : { name: word, node };
-      }
-      return null;
+      return (
+        first(from, ({ node, mine, attr }) => {
+          const text = attr(PRESET_ATTR);
+          let word = null;
+          if (text !== null) word = presetWord(text, PRESET_ATTR);
+          else if (mine && tipOwn(mine, 'preset')) word = mine.preset;
+          if (word) return word === PRESET_NONE ? null : { name: word, node };
+          return undefined;
+        }) ?? null
+      );
     }
     const CLASS_ATTR = `${NAMES.attr}-class`;
     const CLASS_TOKEN = /^-?[_a-zA-Z][_a-zA-Z0-9-]*$/;
-    const MORE_ON = ['pin', 'hover'];
-    const MORE_CUE = ['icon', 'none'];
     const MORE_ON_ATTR = `${NAMES.attr}-more-on`;
     const MORE_CUE_ATTR = `${NAMES.attr}-more-cue`;
     function moreWord(v, words, where) {
@@ -960,13 +984,14 @@
       return out;
     }
     function classesAt(from) {
-      for (let node = from; node?.nodeType === 1; node = node.parentElement) {
-        const attr = node.getAttribute(CLASS_ATTR);
-        if (attr !== null) return classWord(attr, CLASS_ATTR);
-        const mine = own.get(node);
-        if (mine && tipOwn(mine, 'class')) return mine.class;
-      }
-      return [];
+      return (
+        first(from, ({ mine, attr }) => {
+          const text = attr(CLASS_ATTR);
+          if (text !== null) return classWord(text, CLASS_ATTR);
+          if (mine && tipOwn(mine, 'class')) return mine.class;
+          return undefined;
+        }) ?? []
+      );
     }
     const classAdded = new WeakMap();
     function classed(box, anchor) {
@@ -995,7 +1020,6 @@
     function unmarkOpen(el, kind) {
       if (el?.nodeType === 1 && el.getAttribute(OPEN_ATTR) === kind) el.removeAttribute(OPEN_ATTR);
     }
-    const ANCHORS = ['item', 'content'];
     const ANCHOR_ATTR = `${NAMES.attr}-anchor`;
     const JOIN_ATTR = `${NAMES.attr}-join`;
     const ARROW_ATTR = `${NAMES.attr}-arrow`;
@@ -1013,23 +1037,24 @@
     function joinAt(from) {
       const pf = presetFrom(from);
       const pd = pf ? presetData(pf.name) : null;
-      for (let node = from; node?.nodeType === 1; node = node.parentElement) {
-        const jAttr = node.getAttribute(JOIN_ATTR);
-        if (jAttr !== null) return joinWord(jAttr, JOIN_ATTR);
-        const mine = own.get(node);
-        if (mine && tipOwn(mine, 'join')) return mine.join;
-        const aAttr = node.getAttribute(ARROW_ATTR);
-        if (aAttr !== null) {
-          const on = aAttr.trim().toLowerCase() !== 'false';
-          return on && pd?.arrow !== false ? 'arrow' : 'none';
-        }
-        if (mine && tipOwn(mine, 'arrow')) return mine.arrow && pd?.arrow !== false ? 'arrow' : 'none';
-        if (pf && node === pf.node) {
-          if (pd.join) return pd.join;
-          if (pd.arrow === false) return 'none';
-        }
-      }
-      return JOINS[0];
+      return (
+        first(from, ({ node, mine, attr }) => {
+          const joinText = attr(JOIN_ATTR);
+          if (joinText !== null) return joinWord(joinText, JOIN_ATTR);
+          if (mine && tipOwn(mine, 'join')) return mine.join;
+          const arrowText = attr(ARROW_ATTR);
+          if (arrowText !== null) {
+            const on = arrowText.trim().toLowerCase() !== 'false';
+            return on && pd?.arrow !== false ? 'arrow' : 'none';
+          }
+          if (mine && tipOwn(mine, 'arrow')) return mine.arrow && pd?.arrow !== false ? 'arrow' : 'none';
+          if (pf && node === pf.node) {
+            if (pd.join) return pd.join;
+            if (pd.arrow === false) return 'none';
+          }
+          return undefined;
+        }) ?? JOINS[0]
+      );
     }
     function anchorWord(v, where) {
       const word = typeof v === 'string' ? v.trim() : '';
@@ -1043,13 +1068,14 @@
       return ANCHORS[0];
     }
     function anchorAt(from) {
-      for (let node = from; node?.nodeType === 1; node = node.parentElement) {
-        const attr = node.getAttribute(ANCHOR_ATTR);
-        if (attr !== null) return anchorWord(attr, ANCHOR_ATTR);
-        const mine = own.get(node);
-        if (mine && tipOwn(mine, 'anchor')) return mine.anchor;
-      }
-      return ANCHORS[0];
+      return (
+        first(from, ({ mine, attr }) => {
+          const text = attr(ANCHOR_ATTR);
+          if (text !== null) return anchorWord(text, ANCHOR_ATTR);
+          if (mine && tipOwn(mine, 'anchor')) return mine.anchor;
+          return undefined;
+        }) ?? ANCHORS[0]
+      );
     }
     const REPLACED = 'img, svg, canvas, video, iframe, input, select, textarea, button, meter, progress, object, embed';
     function contentBox(el) {
@@ -1102,7 +1128,7 @@
       const set = preset ? presetValues(preset, mode) : {};
       const root = anchor.ownerDocument.documentElement;
       const above = preset ? (at.node === root ? root : at.node.parentElement) : box.parentElement;
-      const carried = declaredAt(anchor, above, CARRIED);
+      const carried = declaredAt(anchor, above, CARRIED, { stop: preset ? at.node : null });
       for (const [prop, value] of carried) set[prop] = value;
       Object.assign(set, buttonSettings(anchor, preset, at, root));
       if (preset && set[`--${CSS}-button-radius`] === '50%' && !carried.has('--hovercraft-tip-buttons-radius'))
@@ -1171,11 +1197,7 @@
       return tipObject(m) ? m : null;
     };
     function motionSettingAt(from) {
-      const out = { ...DEFAULT_MOTION };
-      const stack = [];
-      for (let n = from; n; n = n.parentElement) if (own.get(n)?.motion) stack.push(own.get(n).motion);
-      while (stack.length) for (const [k, v] of stack.pop()) out[k] = v;
-      return out;
+      return merged(from, ({ mine }) => (mine?.motion ? [mine.motion] : []), DEFAULT_MOTION);
     }
     const MOTION_VAR = '--hovercraft-tip-motion';
     function motionAt(anchor, box) {
@@ -1183,14 +1205,13 @@
       const activePreset = presetFrom(anchor);
       const pm = activePreset ? presetMotion(presetData(activePreset.name)) : null;
       let enterNode = null;
-      const stack = [];
-      for (let node = anchor; node?.nodeType === 1; node = node.parentElement) {
-        const mine = own.get(node)?.motion;
-        if (mine?.size) stack.push({ node, entries: [...mine] });
-        if (pm && node === activePreset.node) stack.push({ node, entries: Object.entries(pm) });
-      }
-      while (stack.length) {
-        const { node, entries } = stack.pop();
+      const parts = layers(anchor, ({ node, mine }) => {
+        const found = [];
+        if (mine?.motion?.size) found.push([...mine.motion]);
+        if (pm && node === activePreset.node) found.push(Object.entries(pm));
+        return found;
+      });
+      for (const { node, entries } of parts) {
         for (const [k, v] of entries) {
           if (tipOwn(MOTION_WORDS, k) && MOTION_WORDS[k].includes(v)) {
             out[k] = v;
@@ -1201,7 +1222,7 @@
       const root = anchor.ownerDocument.documentElement;
       const above = enterNode === root ? root : enterNode?.parentElement;
       const css = enterNode ? declaredAt(anchor, above, ['motion']).get(MOTION_VAR) : cssProp(box, MOTION_VAR);
-      if (css === 'fade' || css === 'slide' || css === 'none') out.enter = css;
+      if (MOTION_CSS.includes(css)) out.enter = css;
       return out;
     }
     const SETTING_VARS = {
@@ -1213,9 +1234,9 @@
         [`--${CSS}-buttons-shadow`]: on === true ? 'var(--hovercraft-shadow-1)' : null,
       }),
       buttons_shape: (shape) => ({
-        [`--${CSS}-button-radius`]: shape === 'round' ? '50%' : null,
+        [`--${CSS}-button-radius`]: shape === BUTTON_SHAPES[1] ? '50%' : null,
         [`--${CSS}-buttons-corner`]:
-          shape === 'round' ? `calc(var(--${CSS}-button) / 2 + var(--hovercraft-line-width, 1px))` : null,
+          shape === BUTTON_SHAPES[1] ? `calc(var(--${CSS}-button) / 2 + var(--hovercraft-line-width, 1px))` : null,
       }),
       shape: (shape) => ({ [`--${CSS}-shape`]: SHAPES.includes(shape) && shape !== SHAPES[0] ? shape : null }),
       join_size: (n) => ({ [`--${CSS}-join-size`]: Number.isFinite(n) ? String(n) : null }),
@@ -1244,14 +1265,15 @@
       read: settingReader(row),
       vars: SETTING_VARS[key],
     }));
+    const readGap = BUTTON_SETTINGS.find((row) => row.key === 'gap').read;
     function buttonSettings(anchor, preset, at, root) {
       const above = preset && at.node !== root ? at.node.parentElement : null;
       const keys = BUTTON_SETTINGS.map((row) => row.set);
-      const found = declaredAt(anchor, above, keys);
+      const found = declaredAt(anchor, above, keys, { stop: above ? at.node : null, inline: true });
       const out = {};
       for (const row of BUTTON_SETTINGS) {
         const prop = `--hovercraft-tip-${row.set}`;
-        const text = found.get(prop) ?? setInline(anchor, above ? at.node : null, prop);
+        const text = found.get(prop);
         if (text === undefined || text === 'initial') continue;
         const value = row.read(text);
         if (value === undefined) note(`setting|${prop}|${text}`, `${prop} must be ${row.say}; "${text}" is ignored.`);
@@ -1270,17 +1292,6 @@
           : `--hovercraft-tip-shape-size ${raw} is ignored: a ${shape} has no size.`,
       );
       return null;
-    }
-    function setInline(anchor, stop, prop) {
-      if (!stop) return undefined;
-      for (let node = anchor; node; node = node.parentElement) {
-        if (node.style?.getPropertyValue(prop).trim()) {
-          const text = anchor.ownerDocument.defaultView.getComputedStyle(anchor).getPropertyValue(prop).trim();
-          return text === '' ? undefined : text;
-        }
-        if (node === stop) break;
-      }
-      return undefined;
     }
     function presetValues(p, mode) {
       const s = p[mode] ?? p.light;
@@ -1490,9 +1501,8 @@
       const got = settingsAt(at);
       const more = got.more();
       const templates = {};
-      for (let node = at; node; node = node.parentElement) {
-        for (const [name, blocks] of own.get(node)?.templates ?? [])
-          if (!tipOwn(templates, name)) templates[name] = blocks;
+      for (const { mine } of walk(at)) {
+        for (const [name, blocks] of mine?.templates ?? []) if (!tipOwn(templates, name)) templates[name] = blocks;
       }
       const join = joinAt(at);
       return {
@@ -1516,58 +1526,29 @@
       };
     }
     function pinHandleAt(at) {
-      for (let node = at; node; node = node.parentElement) {
-        const mine = own.get(node);
-        if (mine && tipOwn(mine, 'pin_handle')) return mine.pin_handle;
-      }
-      return false;
+      return first(at, ({ mine }) => (mine && tipOwn(mine, 'pin_handle') ? mine.pin_handle : undefined)) ?? false;
     }
     function settingsAt(el) {
-      let on = null;
-      let name = null;
-      let namedAt = null;
-      let placed = null;
-      let arrow = null;
-      let longName = null;
-      let longAt = null;
-      for (
-        let node = el;
-        node && (on === null || name === null || placed === null || arrow === null || longName === null);
-        node = node.parentElement
-      ) {
-        const mine = own.get(node);
-        if (!mine) continue;
-        if (placed === null && tipOwn(mine, 'placement')) placed = mine.placement;
-        if (arrow === null && tipOwn(mine, 'arrow')) arrow = mine.arrow;
-        if (on === null && tipOwn(mine, 'tooltip')) on = mine.tooltip;
-        if (name === null && tipOwn(mine, 'tooltip_template')) {
-          name = mine.tooltip_template;
-          namedAt = node;
-        }
-        if (longName === null && tipOwn(mine, 'tooltip_more_template')) {
-          longName = mine.tooltip_more_template;
-          longAt = node;
-        }
-      }
-      const template = (wanted) => {
-        for (let node = el; node; node = node.parentElement) {
-          const found = own.get(node)?.templates?.get(wanted);
-          if (found) return found;
-        }
-        return null;
-      };
+      const nearest = (key) =>
+        first(el, ({ node, mine }) => (mine && tipOwn(mine, key) ? { value: mine[key], node } : undefined)) ?? null;
+      const on = nearest('tooltip');
+      const name = nearest('tooltip_template');
+      const placed = nearest('placement');
+      const arrow = nearest('arrow');
+      const longName = nearest('tooltip_more_template');
+      const template = (wanted) => first(el, ({ mine }) => mine?.templates?.get(wanted)) ?? null;
       const more = () => {
         const out = { on: MORE_ON[0], cue: MORE_CUE[0], height: null };
         const seen = new Set();
-        for (let node = el; node?.nodeType === 1 && seen.size < 3; node = node.parentElement) {
-          const mine = own.get(node);
-          for (const [key, attr, words, setting] of [
+        for (const { mine, attr } of walk(el)) {
+          if (seen.size >= 3) break;
+          for (const [key, name, words, setting] of [
             ['on', MORE_ON_ATTR, MORE_ON, 'more_on'],
             ['cue', MORE_CUE_ATTR, MORE_CUE, 'more_cue'],
           ]) {
             if (seen.has(key)) continue;
-            const given = node.getAttribute(attr);
-            if (given !== null) out[key] = moreWord(given, words, attr);
+            const given = attr(name);
+            if (given !== null) out[key] = moreWord(given, words, name);
             else if (mine && tipOwn(mine, setting)) out[key] = mine[setting];
             else continue;
             seen.add(key);
@@ -1580,15 +1561,15 @@
         return out;
       };
       return {
-        tooltip: on !== false,
-        tooltip_template: name,
-        named_at: namedAt,
-        more_template: longName,
-        more_named_at: longAt,
+        tooltip: on?.value !== false,
+        tooltip_template: name?.value ?? null,
+        named_at: name?.node ?? null,
+        more_template: longName?.value ?? null,
+        more_named_at: longName?.node ?? null,
         more,
         template,
-        placement: placed ?? 'auto',
-        arrow: arrow !== false,
+        placement: placed?.value ?? 'auto',
+        arrow: arrow?.value !== false,
         labels: labelsAt(el),
         icons: iconsAt(el),
       };
@@ -2192,8 +2173,7 @@
     }
     function gapOf(box) {
       const raw = cssProp(box, `--${CSS}-gap-px`);
-      const m = /^(-?(?:\d+\.?\d*|\.\d+))(px)?$/i.exec(raw);
-      return m ? Math.min(24, Math.max(0, Number(m[1]))) : GAP;
+      return readGap(raw) ?? GAP;
     }
     const THEME_KEYS = [
       ...THEME.base,
@@ -2206,17 +2186,26 @@
         ...THEME_KEYS,
       ]),
     ];
-    function declaredAt(anchor, above, keys) {
+    function declaredAt(anchor, above, keys, { stop = null, inline = false } = {}) {
       const found = new Map();
       const view = anchor.ownerDocument.defaultView;
       if ((above && !above.contains(anchor)) || typeof view?.getComputedStyle !== 'function') return found;
       const at = view.getComputedStyle(anchor);
       const over = above ? view.getComputedStyle(above) : null;
+      const span = [];
+      if (stop) {
+        for (const step of walk(anchor)) {
+          span.push(step);
+          if (step.node === stop) break;
+        }
+      }
+      const named = new Set(span.flatMap(({ attr }) => (attr(SET_ATTR) ?? '').split(/\s+/)));
       for (const key of keys) {
         const prop = `--hovercraft-tip-${key}`;
         const value = at.getPropertyValue(prop).trim();
         const outer = over?.getPropertyValue(prop).trim() ?? '';
-        if (value !== outer) found.set(prop, value || 'initial');
+        const here = named.has(key) || (inline && span.some(({ node }) => node.style?.getPropertyValue(prop).trim()));
+        if (value !== outer || (here && value !== '')) found.set(prop, value || 'initial');
       }
       return found;
     }
@@ -2397,7 +2386,7 @@
       if (!spot) return false;
       box.style.left = `${Math.round(spot[0])}px`;
       box.style.top = `${Math.round(spot[1])}px`;
-      clearArrow(box);
+      box.removeAttribute('data-arrow');
       return true;
     }
     const EDGE = { below: 'top', above: 'bottom', right: 'left', left: 'right' };
@@ -3224,7 +3213,7 @@
           moved = false;
         });
       });
-      const watched = [...MARKS, CLASS_ATTR, ANCHOR_ATTR, JOIN_ATTR, ARROW_ATTR, PRESET_ATTR, 'class', 'style'];
+      const watched = [...MARKS, CLASS_ATTR, ANCHOR_ATTR, PRESET_ATTR, SET_ATTR, 'class', 'style'];
       for (let n = anchor; n?.nodeType === 1; n = n.parentElement)
         seen.observe(n, {
           attributes: true,
@@ -3950,24 +3939,25 @@
       };
       const PLACE_ATTR = `${NAMES.attr}-placement`;
       const placementOf = (n) => {
-        for (let node = n; node && node.nodeType === 1; node = node.parentElement) {
-          const attr = node.getAttribute(PLACE_ATTR);
-          if (attr !== null) return placementWord(attr, PLACE_ATTR);
-          const mine = own.get(node);
+        const set = first(n, ({ mine, attr }) => {
+          const text = attr(PLACE_ATTR);
+          if (text !== null) return placementWord(text, PLACE_ATTR);
           if (mine && tipOwn(mine, 'placement')) return mine.placement;
-        }
+          return undefined;
+        });
+        if (set !== undefined) return set;
         const given = typeof placement === 'function' ? placement(n) : placement;
         return given === 'auto' || given === undefined || given === null ? 'auto' : placementWord(given, 'ui.tips');
       };
       const joinOf = (n) => joinAt(n);
       const HANDLE_ATTR = `${NAMES.attr}-pin-handle`;
       const handleOf = (n) => {
-        let on = null;
-        for (let node = n; node && node.nodeType === 1 && on === null; node = node.parentElement) {
-          const attr = node.getAttribute(HANDLE_ATTR);
-          if (attr !== null) on = attr.trim().toLowerCase() !== 'false';
-          else if (own.get(node) && tipOwn(own.get(node), 'pin_handle')) on = own.get(node).pin_handle;
-        }
+        const on = first(n, ({ mine, attr }) => {
+          const text = attr(HANDLE_ATTR);
+          if (text !== null) return text.trim().toLowerCase() !== 'false';
+          if (mine && tipOwn(mine, 'pin_handle')) return mine.pin_handle;
+          return undefined;
+        });
         return on === true && canPin(n);
       };
       const hintSig = (n, c) => `${keyOf(c)}|${handleOf(n) ? 1 : 0}`;
@@ -4939,6 +4929,7 @@
           ARROW_ATTR,
           PLACE_ATTR,
           PRESET_ATTR,
+          SET_ATTR,
           'class',
           'style',
           'hidden',

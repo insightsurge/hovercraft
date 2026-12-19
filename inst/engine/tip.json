@@ -25,7 +25,8 @@
     "more_template": "data-hovercraft-tip-more-template",
     "more_on": "data-hovercraft-tip-more-on",
     "more_cue": "data-hovercraft-tip-more-cue",
-    "pin_handle": "data-hovercraft-tip-pin-handle"
+    "pin_handle": "data-hovercraft-tip-pin-handle",
+    "set": "data-hovercraft-tip-set"
   },
   "host": {
     "attribute": "data-hovercraft-host"
@@ -1129,7 +1130,12 @@
         "fast": 0.6,
         "normal": 1,
         "slow": 1.8
-      }
+      },
+      "css_words": [
+        "fade",
+        "slide",
+        "none"
+      ]
     },
     "pins": {
       "min": 1,
@@ -1300,6 +1306,30 @@
       },
       "depends_on": "shape"
     }
+  },
+  "groups": [
+    "shape",
+    "box",
+    "join",
+    "motion",
+    "buttons",
+    "icons",
+    "theme"
+  ],
+  "channels": {
+    "preset": "a key of a preset file (kit/tip/presets/<name>.json)",
+    "css": "a CSS variable --<prefix>-tip-<maps_to> that the item hands its box: counted as declared where it differs from the element above the preset's",
+    "setting": "a page and tag setting, a CSS variable --<prefix>-tip-<maps_to> read through the engine's settings table: a value set inline on the tag counts though it equals the page's, and one on <html> counts beside a page-wide preset (hovercraft#347)",
+    "attribute": "a data-<prefix>-tip-<word> attribute on an element",
+    "option": "a tooltip({ tooltip_<word> }) option"
+  },
+  "out_of_range": {
+    "clamp": "the setting reader holds a number outside min and max to the nearest end",
+    "refuse": "the setting reader ignores a number outside min and max, with one console note",
+    "default": "the setting reader ignores a number outside min and max, with one console note; inside them the drawn part holds it to its own range (by_join, by_shape) and falls to that part's default"
+  },
+  "grammars": {
+    "css_length": "a number as a CSS length reads: a sign, a point with digits on either side (5., .5) and px in any case"
   },
   "placeholder": {
     "open": "{{",
