@@ -1089,8 +1089,8 @@ tip_table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 #' @param headers The same for the header cells; a header has no row to read from, so a [tip_spec()] here holds words,
 #'   or HTML, or a [tip_template()] with no placeholders.
 #' @param style How every tip in the table looks, or `NULL` (the default) to take the page's: whatever `style` takes in
-#'   [tip_on()] (a preset name, a [tip_style()], a [tip_theme()], a [tip_motion()], a [tip_toolbar()] or a
-#'   [bslib::bs_theme()]). A [tip_spec()] with its own
+#'   [tip_on()] (a preset name, a [tip_style()], a [tip_theme()], a [tip_motion()], a [tip_toolbar()], a [tip_join()]
+#'   or a [bslib::bs_theme()]). A [tip_spec()] with its own
 #'   `style` beats it for that target. A row's own style also reaches the cells in that row that have none of their
 #'   own, because the hovercraft tip engine reads the nearest tagged element. A list of CSS variables
 #'   (`tip_style(theme = list("--x" = ...))`) is for the whole page, so a table refuses it with an error: give it to

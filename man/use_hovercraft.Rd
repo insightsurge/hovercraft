@@ -12,10 +12,10 @@ How the tips look on the whole page, or \code{NULL} (the default) to take the pa
 so a page with a \code{bslib::bs_theme()} follows it, light and dark, with nothing more. One of:
 \itemize{
 \item a preset name from \code{\link[=tip_presets]{tip_presets()}}, such as \code{"sober"};
-\item a \code{\link[=tip_style]{tip_style()}}, which bundles a preset, a theme, a class for the tip box, its buttons area, and its motion and
-size;
-\item one part of a style, read as \verb{tip_style(<part>)}: a \code{\link[=tip_theme]{tip_theme()}}, a \code{\link[=tip_motion]{tip_motion()}}, a \code{\link[=tip_toolbar]{tip_toolbar()}}, or a
-\code{\link[bslib:bs_theme]{bslib::bs_theme()}}, read through its
+\item a \code{\link[=tip_style]{tip_style()}}, which bundles a preset, a theme, a class for the tip box, its buttons area, its join, and its
+motion and size;
+\item one part of a style, read as \verb{tip_style(<part>)}: a \code{\link[=tip_theme]{tip_theme()}}, a \code{\link[=tip_motion]{tip_motion()}}, a \code{\link[=tip_toolbar]{tip_toolbar()}}, a
+\code{\link[=tip_join]{tip_join()}}, or a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}, read through its
 variables (bslib 0.6.0 or later). The tip is a shade of the page: its fill is the theme's tertiary background
 and its words the theme's text colour, with the border colour, corner and font.
 }

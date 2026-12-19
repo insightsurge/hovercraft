@@ -173,7 +173,7 @@ tip_style_join <- function(x, arg, call) {
     return(NULL)
   }
   tip_arg_string(x, arg, call = call)
-  known <- unlist(tip_contract()$join$values)
+  known <- tip_join_types()
   if (!x %in% known) {
     tip_style_abort(
       c(
@@ -588,8 +588,13 @@ tip_size_css <- function(style, scope) {
 # icons, all set by the runtime script from data. The engine reads a preset from the attribute before its settings. Its
 # own dependency, not part of the engine's, so that the plain engine dependency every tag attaches can never replace it,
 # with the dependencies of the icon tags after it. NULL when the style sets nothing.
-tip_style_page <- function(style, name = "hovercraft-style", layer = NULL) {
-  css <- paste0(if (is.null(style$theme)) "" else tip_theme_css(style$theme, "body"), tip_size_css(style, "body"))
+tip_style_page <- function(style, name = "hovercraft-style", layer = NULL, under = NULL) {
+  reset <- tip_style_resets(style, under)
+  css <- paste0(
+    if (is.null(style$theme)) "" else tip_theme_css(style$theme, "body"),
+    tip_size_css(style, "body"),
+    tip_reset_css(reset, "body")
+  )
   if (!is.null(layer) && nzchar(css)) {
     css <- paste0("@layer ", layer, " {\n", css, "}\n")
   }
@@ -605,6 +610,7 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL) {
   # one the option gave.
   carried <- function(given, presets) is.null(given) && !is.null(presets[[style$preset %||% ""]])
   clear <- c(
+    if ("join" %in% reset) list(tip_attribute("join")),
     if (carried(style$pulse, tip_pulse_preset_looks())) list(tip_pulse_look_attribute()),
     if (carried(style$moves$speed, tip_pulse_preset_speeds())) list(tip_pulse_speed_attribute())
   )
@@ -621,6 +627,31 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL) {
   c(list(tip_gen_dependency(name, css, ops)), style$icons$dependencies)
 }
 
+# The parts of the option's style that the page's preset replaces. The option and the page both write on body, where
+# the engine lets a setting beat a preset; but the page's call beats the option, and a preset given on the page is its
+# whole look, as a preset on a nearer element would be. So a part the option sets and the page leaves out is cleared
+# when the page gives a preset: the join's type (an attribute) and its size and anchor (CSS variables).
+tip_style_reset_parts <- c("join", "join_size", "join_anchor")
+
+tip_style_resets <- function(style, under) {
+  if (is.null(under) || !isTRUE(style$preset %in% tip_preset_names())) {
+    return(character())
+  }
+  Filter(function(part) is.null(style[[part]]) && !is.null(under[[part]]), tip_style_reset_parts)
+}
+
+# The CSS that clears the option's variables for `reset`: `initial` makes a custom property hold no value, so the engine
+# reads the preset's.
+tip_reset_css <- function(reset, scope) {
+  vars <- setdiff(reset, "join")
+  if (!length(vars)) {
+    return("")
+  }
+  prefix <- sub("^data-", "", tip_names()$attribute)
+  names <- vapply(vars, function(part) tip_size_field(part)$maps_to, "")
+  sprintf("%s {\n%s\n}\n", scope, paste(sprintf("  --%s-%s: initial;", prefix, names), collapse = "\n"))
+}
+
 # `options(hovercraft.style = )`: a style for every page, read when a tag is built, as reactable reads
 # `options(reactable.theme)`. It takes what `style =` takes and is written on body, as use_hovercraft(style =) is, under
 # a dependency name of its own: htmltools keeps one dependency for each name, and the option's must come before the
@@ -635,17 +666,25 @@ tip_style_option <- function(call = rlang::caller_env()) {
   if (is.null(x)) {
     tip_style_cache$key <- NULL
     tip_style_cache$style <- NULL
+    tip_style_cache$given <- NULL
     return(NULL)
   }
   key <- rlang::hash(x)
   if (!identical(tip_style_cache$key, key)) {
     style <- tip_as_style(x, "options(hovercraft.style)", call)
+    tip_style_cache$given <- style
     tip_style_cache$style <- if (!is.null(style)) {
       tip_style_page(style, "hovercraft-style-option", layer = "hovercraft-style-option")
     }
     tip_style_cache$key <- key
   }
   tip_style_cache$style
+}
+
+# The option's style itself, as tip_as_style() reads it, or NULL when it is not set.
+tip_style_option_given <- function(call = rlang::caller_env()) {
+  tip_style_option(call)
+  tip_style_cache$given
 }
 
 # The option's dependencies, none when it is not set, to put right after the engine's.

@@ -1,13 +1,13 @@
 skip_if_no_browser()
 
-join_item <- function(id, top, style, wide = FALSE) {
+join_item <- function(id, top, style, wide = FALSE, left = 300L) {
   place(
     tip_on(
       htmltools::tags$button(id = id, style = if (wide) "width: 400px;", id),
       "Words about this item.",
       style = style
     ),
-    sprintf("top: %dpx; left: 300px;", top)
+    sprintf("top: %dpx; left: %dpx;", top, left)
   )
 }
 
@@ -25,7 +25,18 @@ describe("tip_join() in a real tip", {
     join_item("start", 460L, tip_join("line", anchor = "start"), wide = TRUE),
     join_item("center", 530L, tip_join("line", anchor = "center"), wide = TRUE),
     join_item("end", 600L, tip_join("line", anchor = "end"), wide = TRUE),
-    join_item("plain", 660L, tip_join("line"))
+    join_item("plain", 660L, tip_join("line")),
+    join_item("auto", 250L, tip_join("line", anchor = "auto"), wide = TRUE, left = 470L),
+    join_item("none", 40L, tip_join("none"), left = 620L),
+    join_item(
+      "night",
+      110L,
+      tip_style(
+        join = tip_join("line", size = 3),
+        theme = tip_theme(light = list(border = "#475569"), dark = list(border = "#f0abfc"))
+      ),
+      left = 620L
+    )
   )
   page <- local_page(path, environment())
 
@@ -40,7 +51,9 @@ describe("tip_join() in a real tip", {
         " const item = document.getElementById('%2$s').getBoundingClientRect();",
         " const after = getComputedStyle(box, '::after');",
         " const point = path ? path.getAttribute('d').match(/^M([0-9.]+),([0-9.]+)/).slice(1).map(Number) : null;",
-        " return JSON.stringify({ arrow: after.width, stroke: svg ? svg.style.getPropertyValue('--%1$s-join-width') : null,",
+        " return JSON.stringify({ arrow: after.width, arrows: after.content !== 'none',",
+        " stroke: svg ? svg.style.getPropertyValue('--%1$s-join-width') : null,",
+        " colour: svg ? svg.style.getPropertyValue('--%1$s-join-line') : null,",
         " dot: svg?.querySelector('circle')?.getAttribute('r') ?? null,",
         " start: point ? point[0] - item.left : null, width: item.width }); })()"
       ),
@@ -79,7 +92,59 @@ describe("tip_join() in a real tip", {
     expect_gt(end$start, end$width - 20)
   })
 
+  it("lands an auto join where the pointer entered the item", {
+    page$hover("#plain")
+    box <- jsonlite::fromJSON(page$evaluate(
+      "JSON.stringify(document.getElementById('auto').getBoundingClientRect().toJSON())"
+    ))
+    # In from the right end of the item, so the centre and the start are both far from it.
+    x <- box$left + box$width - 30
+    page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = box$right + 5, y = box$top + box$height / 2)
+    page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = x, y = box$top + box$height / 2)
+    expect_true(page$wait_until(sprintf(
+      paste0(
+        "(() => { const p = document.querySelector('.%s-join path'); const m = p?.getAttribute('d').match(/^M([0-9.]+)/);",
+        " return !!m && Math.abs(Number(m[1]) - %f) < 6; })()"
+      ),
+      tip_names()$css,
+      x
+    )))
+  })
+
+  it("draws no join of any kind for none", {
+    got <- drawn("none")
+    expect_null(got$stroke)
+    expect_false(got$arrows)
+  })
+
+  it("keeps the size in dark mode, and strokes the line in the theme's dark border", {
+    page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark'); 0")
+    expect_true(page$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'dark'"))
+    got <- drawn("night")
+    expect_identical(got$stroke, "3")
+    expect_identical(got$colour, "rgb(240, 171, 252)")
+  })
+
   it("has no console error", {
+    expect_identical(page$problems(), character())
+  })
+})
+
+describe("a preset the page gives over the option's join", {
+  # The option asks for a 10 px arrow that lands where the pointer enters; the page's lively draws its own curve.
+  path <- withr::with_options(
+    list(hovercraft.style = tip_join("arrow", size = 10, anchor = "auto")),
+    page_file(use_hovercraft(style = "lively"), join_item("lively", 80L, NULL), .env = environment())
+  )
+  page <- local_page(path, environment())
+
+  it("draws the preset's curve at its own size, not the option's arrow", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    page$hover("#lively")
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('.%1$s-join')?.style.getPropertyValue('--%1$s-join-width') === '1.25'",
+      tip_names()$css
+    )))
     expect_identical(page$problems(), character())
   })
 })

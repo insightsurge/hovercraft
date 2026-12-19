@@ -29,10 +29,11 @@ tip_join_size <- function(x, type, arg, call) {
   )
   rule <- tip_join_size_rule(type)
   if (is.null(rule)) {
+    sized <- names(tip_size_field("join_size")$by_join)
     tip_warn(
       c(
         "{.arg {arg}} is ignored: a join of {.val {type}} has no size.",
-        i = "Give a size with {.code type = \"arrow\"}, {.code \"line\"}, {.code \"leader\"} or {.code \"curve\"}."
+        i = paste0("Give a size with a join of ", paste0("{.val ", sized, "}", collapse = ", "), ".")
       ),
       class = "hovercraft_warning_join_size",
       call = call
@@ -121,22 +122,24 @@ tip_join_values <- function(style) {
 #' the range. A join of `"none"` has no size: a `size` given with it warns (class `hovercraft_warning_join_size`) and is
 #' not written.
 #'
-#' `anchor` says where along the item's facing edge the join lands: `"center"` (the default), `"start"` or `"end"` (a
-#' short way in from that end of the edge; the right edge is the start in a right-to-left page), or `"auto"`, which is
-#' where the pointer entered the item and stays there once the tip is pinned. A key press, a tap and a disabled item
-#' have no point of entry, so they join at the centre. A table row's tip opens at the pointer and draws no join; the
-#' tips of cells and headers draw one.
+#' `anchor` says where along the item's facing edge the join lands: `"center"` (the engine's default), `"start"` or
+#' `"end"` (a short way in from that end of the edge; the right edge is the start in a right-to-left page), or `"auto"`,
+#' which is where the pointer entered the item and stays there once the tip is pinned. A key press, a tap and a
+#' disabled item have no point of entry, so they join at the centre. A table row's tip opens at the pointer and draws
+#' no join; the tips of cells and headers draw one.
 #'
-#' A `tip_join()` always sets its type and its anchor (the centre when `anchor` is left out), and sets its size only
-#' when `size` is given; a plain word sets only the type. What it does not set is inherited, the nearest value winning:
-#' `tip_style(join = "line")` on a tag keeps the page's anchor, and its size when a line can take it. A size set
-#' farther out is dropped when the nearer join cannot take it.
+#' A `tip_join()` always sets its type, and sets its size and its anchor only when they are given; a plain word sets
+#' only the type. What it does not set is inherited, the nearest value winning: `tip_join("line", size = 2)` on a tag
+#' keeps the page's anchor, and with nothing set anywhere the join lands at the centre. A size set farther out is kept
+#' only when the nearer join can take it. A preset given in [use_hovercraft()] replaces the join that
+#' `options(hovercraft.style = )` gives, as it replaces the option's pulse.
 #'
 #' @param type How the tip joins its item: `"arrow"` (the default), `"line"`, `"leader"`, `"curve"` or `"none"`.
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param size The size of the join in pixels, or `NULL` (the default) for the usual size of a join: a whole number
 #'   from 8 to 12 for an arrow, from 1 to 4 (decimals allowed) for a line, leader or curve. A size with `"none"` warns.
-#' @param anchor Where along the item the join lands: `"center"` (the default), `"start"`, `"end"` or `"auto"`.
+#' @param anchor Where along the item the join lands: `"center"`, `"start"`, `"end"` or `"auto"`, or `NULL` (the
+#'   default) to inherit, which is the centre when nothing sets it.
 #'
 #' @returns A `hovercraft_join` object, to give to [tip_style()] as `join =`, or as `style =`.
 #' @family tooltips
@@ -149,7 +152,7 @@ tip_join_values <- function(style) {
 #'   style = tip_join("leader", anchor = "auto")
 #' )
 #' @export
-tip_join <- function(type = "arrow", ..., size = NULL, anchor = "center") {
+tip_join <- function(type = "arrow", ..., size = NULL, anchor = NULL) {
   call <- rlang::current_env()
   tip_check_dots(..., args = c("type", "size", "anchor"), class = "hovercraft_error_style")
   tip_arg_string(type, "type", call = call)
