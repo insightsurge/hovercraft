@@ -488,10 +488,28 @@ describe("the engine's looks, from R", {
     }
   })
 
+  # The icons of the contract that tip_toolbar(icons = ) does not write and that are not waiting.
+  unrouted_icons <- function(keys) {
+    routed <- vapply(
+      keys,
+      function(key) {
+        style <- tryCatch(tip_toolbar(icons = stats::setNames(list(span), key)), error = function(e) NULL)
+        !is.null(style) && grepl(paste0("&quot;", key, "&quot;"), written(style), fixed = TRUE)
+      },
+      NA
+    )
+    setdiff(keys[!routed], sub("^icon_", "", names(waiting)))
+  }
+
   it("has an R route for every icon", {
-    icons <- setdiff(unlist(contract$icons$keys), sub("^icon_", "", names(waiting)))
-    expect_setequal(tip_icon_keys(), icons)
-    expect_identical(tip_icons_waiting, sub("^icon_", "", grep("^icon_", names(waiting), value = TRUE)))
+    expect_identical(unrouted_icons(unlist(contract$icons$keys)), character())
+  })
+
+  it("finds an icon the contract gains that R has no route for", {
+    grown <- contract
+    grown$icons$keys <- c(contract$icons$keys, list("spark"))
+    local_mocked_bindings(tip_contract = function() grown)
+    expect_identical(unrouted_icons(unlist(grown$icons$keys)), "spark")
   })
 
   it("lists only keys the contract still has as waiting", {
