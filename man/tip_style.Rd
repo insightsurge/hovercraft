@@ -9,6 +9,7 @@ tip_style(
   ...,
   theme = NULL,
   class = NULL,
+  shape = NULL,
   join = NULL,
   pulse = NULL,
   motion = NULL,
@@ -29,6 +30,9 @@ inherit. A string with \code{:} or \verb{;} is not a preset: \code{style} is not
 
 \item{class}{Class names for the tip box, \code{""} to clear an inherited class, or \code{NULL} (the default) to inherit. See
 the section on the class.}
+
+\item{shape}{How the tip box itself is drawn, or \code{NULL} (the default) to inherit: \code{"card"} (the default rounded
+box), \code{"cut"}, \code{"pill"}, \code{"block"} or \code{"edge"}. See the section on the shape.}
 
 \item{join}{How a tip joins its item (an arrow, unless the preset says otherwise): \code{"arrow"}, \code{"line"}, \code{"leader"},
 \code{"curve"} or \code{"none"}; a \code{\link[=tip_join]{tip_join()}} for its size and anchor too; or \code{NULL} (the default) to inherit. See
@@ -117,6 +121,19 @@ hovercraft tip engine does this, and nothing here switches it off.
 A preset has a delay of its own, which \code{tip_motion(delay = )} changes.
 }
 
+\section{The shape}{
+
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+\code{shape} says how the tip box itself is drawn: \code{"card"} (the default, a rounded box), \code{"cut"} (the corner nearest the
+item cut at 45 degrees; a larger rounded corner in a browser that cannot cut one), \code{"pill"} (fully rounded ends; a
+pinned tip's corner is held to 24 pixels; the arrow only above or below a wide tip, else a line), \code{"block"} (a 2
+pixel edge and a hard offset shadow in the edge's colour) or \code{"edge"} (a 4 pixel bar in the accent colour on the
+start edge, and a small triangle on the edge that faces the item instead of an arrow). A preset may carry a shape,
+and a shape given with it changes only that, as \code{gap} does. On a phone, where a pinned tip is a sheet at the bottom,
+and in a tip drawn in place, the box stays a card. The colours stay in \code{\link[=tip_theme]{tip_theme()}}: the edge of \code{"block"} is the
+border, and the bar of \code{"edge"} the accent of \code{\link[=tip_base]{tip_base()}}.
+}
+
 \section{The buttons area}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
@@ -162,6 +179,7 @@ tip_style("sober", theme = tip_theme(light = list(bg = "#1b3a6b", text = "#fffff
 tip_style(class = "wide")
 tip_style(class = "") # clears a class set above
 tip_style("sober", motion = "slide", max_width = 280)
+tip_style("modern", shape = "pill")
 tip_style("modern", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = TRUE))
 tip_style(join = tip_join("curve", size = 2.5, anchor = "start"))
 use_hovercraft(style = tip_style(motion = "fade", gap = 10))

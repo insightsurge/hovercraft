@@ -207,7 +207,8 @@ new_tip_style <- function(
   join = NULL,
   pulse = NULL,
   join_size = NULL,
-  join_anchor = NULL
+  join_anchor = NULL,
+  shape = NULL
 ) {
   # A style keeps how a tip enters in `motion`, as a word, and the other parts of a tip_motion() in `moves`.
   moves <- NULL
@@ -224,6 +225,7 @@ new_tip_style <- function(
       preset = preset,
       theme = theme,
       class = class,
+      shape = shape,
       motion = motion,
       gap = gap,
       max_width = max_width,
@@ -271,7 +273,8 @@ tip_style_over <- function(near, far) {
     near$join %||% far$join,
     pulse %||% far$pulse,
     tip_join_size_over(near$join_size, far$join_size, near$join %||% far$join),
-    near$join_anchor %||% far$join_anchor
+    near$join_anchor %||% far$join_anchor,
+    near$shape %||% far$shape
   )
 }
 
@@ -339,6 +342,17 @@ tip_style_moving <- function(style) {
 #'
 #' A preset has a delay of its own, which `tip_motion(delay = )` changes.
 #'
+#' @section The shape:
+#' `r lifecycle::badge("experimental")`
+#' `shape` says how the tip box itself is drawn: `"card"` (the default, a rounded box), `"cut"` (the corner nearest the
+#' item cut at 45 degrees; a larger rounded corner in a browser that cannot cut one), `"pill"` (fully rounded ends; a
+#' pinned tip's corner is held to 24 pixels; the arrow only above or below a wide tip, else a line), `"block"` (a 2
+#' pixel edge and a hard offset shadow in the edge's colour) or `"edge"` (a 4 pixel bar in the accent colour on the
+#' start edge, and a small triangle on the edge that faces the item instead of an arrow). A preset may carry a shape,
+#' and a shape given with it changes only that, as `gap` does. On a phone, where a pinned tip is a sheet at the bottom,
+#' and in a tip drawn in place, the box stays a card. The colours stay in [tip_theme()]: the edge of `"block"` is the
+#' border, and the bar of `"edge"` the accent of [tip_base()].
+#'
 #' @section The buttons area:
 #' `r lifecycle::badge("experimental")`
 #' `toolbar` is a [tip_toolbar()]: how far the buttons area (the pin button, Close and More) sits in from the tip's
@@ -379,6 +393,8 @@ tip_style_moving <- function(style) {
 #'   (`list(bg = "#1b3a6b")`), a named list of CSS variables, or `NULL` (the default).
 #' @param class Class names for the tip box, `""` to clear an inherited class, or `NULL` (the default) to inherit. See
 #'   the section on the class.
+#' @param shape How the tip box itself is drawn, or `NULL` (the default) to inherit: `"card"` (the default rounded
+#'   box), `"cut"`, `"pill"`, `"block"` or `"edge"`. See the section on the shape.
 #' @param pulse How the pulse of an item is drawn, or `NULL` (the default) to inherit: `"glow"` (the default
 #'   look, a soft glow),
 #'   `"ring"` (a ring that grows out and fades), `"halo"` (a filled band that grows out and fades), `"dot"` (a dot at
@@ -409,6 +425,7 @@ tip_style_moving <- function(style) {
 #' tip_style(class = "wide")
 #' tip_style(class = "") # clears a class set above
 #' tip_style("sober", motion = "slide", max_width = 280)
+#' tip_style("modern", shape = "pill")
 #' tip_style("modern", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = TRUE))
 #' tip_style(join = tip_join("curve", size = 2.5, anchor = "start"))
 #' use_hovercraft(style = tip_style(motion = "fade", gap = 10))
@@ -423,6 +440,7 @@ tip_style <- function(
   ...,
   theme = NULL,
   class = NULL,
+  shape = NULL,
   join = NULL,
   pulse = NULL,
   motion = NULL,
@@ -434,7 +452,19 @@ tip_style <- function(
   call <- rlang::current_env()
   tip_check_dots(
     ...,
-    args = c("preset", "theme", "class", "join", "pulse", "motion", "gap", "max_width", "pin_width", "toolbar"),
+    args = c(
+      "preset",
+      "theme",
+      "class",
+      "shape",
+      "join",
+      "pulse",
+      "motion",
+      "gap",
+      "max_width",
+      "pin_width",
+      "toolbar"
+    ),
     class = "hovercraft_error_style"
   )
   preset <- tip_style_preset(preset, "preset", call)
@@ -467,7 +497,8 @@ tip_style <- function(
     join$type,
     tip_style_pulse(pulse, "pulse", call),
     join$size,
-    join$anchor
+    join$anchor,
+    tip_style_shape(shape, "shape", call)
   )
 }
 
@@ -545,7 +576,7 @@ tip_size_css <- function(style, scope) {
   if (!is.null(style$moves$delay)) {
     values[[tip_size_field("delay")$maps_to]] <- paste0(style$moves$delay, "ms")
   }
-  values <- c(values, tip_toolbar_values(style$buttons), tip_join_values(style))
+  values <- c(values, tip_toolbar_values(style$buttons), tip_join_values(style), tip_shape_values(style))
   if (!length(values)) {
     return("")
   }
@@ -665,6 +696,7 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
   set <- list(theme = style$theme, size = style[tip_size_fields])
   set$size$moves <- style$moves
   set$size$buttons <- style$buttons
+  set$size$shape <- style$shape
   joined <- Filter(Negate(is.null), style[c("join_size", "join_anchor")])
   if (length(joined)) {
     set$size$join <- joined
@@ -707,6 +739,7 @@ format.hovercraft_style <- function(x, ...) {
     if (!is.null(x$preset)) encodeString(x$preset, quote = "\""),
     if (!is.null(x$theme)) paste0("theme = ", format(x$theme)),
     if (!is.null(x$class)) paste0("class = ", encodeString(x$class, quote = "\"")),
+    if (!is.null(x$shape)) paste0("shape = ", encodeString(x$shape, quote = "\"")),
     if (!is.null(x$join)) paste0("join = ", tip_style_join_shown(x)),
     if (!is.null(x$pulse)) paste0("pulse = ", encodeString(x$pulse, quote = "\"")),
     if (!is.null(tip_style_moving(x))) paste0("motion = ", tip_motion_shown(tip_style_moving(x))),
