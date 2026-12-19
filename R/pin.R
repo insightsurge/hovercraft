@@ -58,7 +58,7 @@ tip_selector_matches <- function(selector, tag) {
   if (!length(parts)) {
     tip_abort(
       c(
-        "The hovercraft tip engine refuses to pin {.val {selector}}, a selector this version of hovercraft cannot read.",
+        "The hovercraft tip engine refuses to pin {.val {selector}}, a selector this hovercraft cannot read.",
         i = "Update hovercraft to the version made for this copy of the engine."
       ),
       class = "hovercraft_error_pin",

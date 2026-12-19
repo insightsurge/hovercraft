@@ -147,10 +147,10 @@ tip_check_placement <- function(x, arg = "placement", call = rlang::caller_env()
 # `settings`, or a rule of the same shape. The rule's `type` says how: `enum` takes one of its `values`; `boolean` takes
 # TRUE or FALSE; `number` and `integer` take one whole number from `min` to `max` (R asks for the form a preset file
 # holds, though a page setting may take decimals). A rule with `depends_on` ranges its number by another setting's
-# value, given as `on`, and is whole only where that value's range says `whole`: `by_<depends_on>[[on]]` holds that value's range, and a value with none
-# takes no number, so it warns and gives NULL. `what` names a value in the errors ("a join"), `class` is the error's
-# own class, `unit` the number's unit. NULL is NULL: the setting is inherited. Gives the value, a whole number as an
-# integer.
+# value, given as `on`: `by_<depends_on>[[on]]` holds that value's range and says whether it is whole, and a value with
+# none takes no number, so it warns and gives NULL. `what` names a value in the errors ("a join"), `class` is the
+# error's own class, `unit` the number's unit. NULL is NULL: the setting is inherited. Gives the value, a whole number
+# as an integer.
 tip_check_value <- function(rule, x, arg, call, what = NULL, class = NULL, unit = "px", on = NULL) {
   if (is.null(x)) {
     return(NULL)

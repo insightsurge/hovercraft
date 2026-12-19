@@ -601,8 +601,8 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL, under
 
 # What the page's preset replaces of the option's style. The option and the page both write on body, where the engine
 # lets a setting beat a preset; but the page's call beats the option, and a preset given on the page is its whole look,
-# as a preset on a nearer element would be. So a setting the option sets and the page leaves out is cleared when the page
-# gives a preset: every variable whose setting a preset also carries (the engine's preset fields with a `preset`
+# as a preset on a nearer element would be. So a setting the option sets and the page leaves out is cleared when the
+# page gives a preset: every variable whose setting a preset also carries (the engine's preset fields with a `preset`
 # channel), and the join's type, the motion and the icons, which the engine takes from attributes on the page's root.
 # The theme's colours, corner and font are not cleared: a page that names a preset keeps the option's theme.
 tip_style_resets <- function(style, under) {
