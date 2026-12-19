@@ -9,7 +9,7 @@ hovercraft_book(section = NULL, ..., checklist = FALSE, run = TRUE)
 \arguments{
 \item{section}{The section to open on, or \code{NULL} (the default) for the first: one of \code{"start"}, \code{"placement"},
 \code{"templates"}, \code{"disabled"}, \code{"pins"}, \code{"pin_limits"}, \code{"more"}, \code{"more_button"}, \code{"inputs"}, \code{"words"},
-\code{"looks"}, \code{"presets"}, \code{"size"}, \code{"toolbar"}, \code{"colours"}, \code{"parts"}, \code{"markers"}, \code{"server"},
+\code{"looks"}, \code{"presets"}, \code{"size"}, \code{"toolbar"}, \code{"join"}, \code{"colours"}, \code{"parts"}, \code{"markers"}, \code{"server"},
 \code{"output"}, \code{"tables"}, \code{"columns"},
 \code{"table_pins"}, \code{"in_place"} or \code{"table_server"}.}
 

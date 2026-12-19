@@ -31,7 +31,7 @@ has no bslib.
 - Whole-digit strings such as `"8"` work as pixels for `radius`, `space`, `padding` and `size` across `tip_theme()`, `tip_base()`, `tip_font()` and `tip_rect()`, and `radius = "50%"` now works in `tip_base()` and `tip_rect()` (0.1.0 already took `%` in `tip_theme(light = )`).
 - Badges with a `status` keep their status colours under a preset unless a theme's `badge` block changes them.
 - `tip_more(where = "top")` places More in the tip's top corner beside the pin button in a hint (beside Close in a pinned tip), styled by `buttons` and `more`; `tip_toolbar(icons = )` swaps those button icons.
-- `tip_style(join = )` sets how a tip joins its item (`"arrow"`, `"none"`, `"line"`, `"leader"`, `"curve"`, `"highlight"`).
+- `tip_style(join = )` sets how a tip joins its item (`"arrow"`, `"line"`, `"leader"`, `"curve"`, `"none"`), and `tip_join()` adds its size and anchor.
 - Tips now fade in and out by default (`motion = "none"` turns the fade off), `tip_motion()` sets `enter`, `exit`, `speed`, `across` and `delay`, and presets carry their own motion and join.
 - `tip_on(pulse = TRUE)` (and `tip_spec(pulse = TRUE)`) turns the pulse on, while `tip_style(pulse = )` only picks the look (`"glow"`, `"ring"`, `"halo"`, `"dot"`, `"underline"`), coloured by `tip_theme(pulse = )` and timed by `tip_motion(speed = )`.
 
@@ -263,9 +263,11 @@ or a `tip_motion(enter, exit, speed, across, delay)` that sets how it enters, ho
 the next, and the delay before a hint (0 to 800 ms, which overrides the delay a preset sets). `tip_motion()` works inside
 `tip_style(motion = )` or directly as `style = tip_motion(...)`, and any part left out is inherited.
 
-`join` is how a tip joins its item: `"arrow"`, `"none"`, `"line"`, `"leader"` (an elbow with a dot on the item), `"curve"` or
-`"highlight"` (an outline and a soft tint on the item). A table row's tip opens at the pointer and draws no join, while cell
-and header tips draw one.
+`join` is how a tip joins its item: `"arrow"`, `"line"`, `"leader"` (an elbow with a dot on the item), `"curve"` or `"none"`.
+`tip_join(type, size, anchor)` also sets the size of the join (an arrow's square is 8 to 12 pixels, a whole number; a line, leader
+or curve is 1 to 4 pixels, decimals allowed) and where along the item's edge it lands: `"center"` (the default), `"start"`,
+`"end"`, or `"auto"`, where the pointer entered the item. A table row's tip opens at the pointer and draws no join, while
+cell and header tips draw one.
 
 The presets ship their own motion and join: `"modern"` enters with `"rise"` and an `"arrow"` join, `"lively"` uses `"pop"`
 and `"curve"`, `"editorial"` fades `"slow"` with `"line"`, `"dense"` fades `"fast"` with `"none"`, and `"sober"` fades at
@@ -280,6 +282,7 @@ that sets only `gap` keeps the page's `motion`.
 tip_style("sober", motion = "slide", max_width = 280)
 tip_on(htmltools::tags$button("Run"), "Runs the **check**", style = tip_style(gap = 12))
 tip_style("modern", join = "leader", motion = tip_motion(enter = "rise", across = "glide"))
+tip_style(join = tip_join("curve", size = 2.5, anchor = "start"))
 ```
 
 ## The pulse

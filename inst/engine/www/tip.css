@@ -1,4 +1,4 @@
-/* hovercraft tip engine 0.62.0, built from its source; do not edit. */
+/* hovercraft tip engine 0.63.0, built from its source; do not edit. */
 :where(:root) {
   --hovercraft-ink: var(--bs-emphasis-color, #212529);
   --hovercraft-page: var(--bs-body-bg, #ffffff);
@@ -35,8 +35,16 @@
 
   --hc-tip-corner: var(--hovercraft-tip-radius, var(--hovercraft-radius-s, 6px));
 
+  --hc-tip-c-tl: var(--hc-tip-corner);
+  --hc-tip-c-tr: var(--hc-tip-corner);
+  --hc-tip-c-br: var(--hc-tip-corner);
+  --hc-tip-c-bl: var(--hc-tip-corner);
+
   --hc-tip-pad-y: var(--hovercraft-tip-space, calc(var(--hovercraft-space-1) * 1.5));
-  --hc-tip-pad-x: var(--hovercraft-tip-space, calc(var(--hovercraft-space-1) * 2.5));
+  --hc-tip-pad-base: var(--hovercraft-tip-space, calc(var(--hovercraft-space-1) * 2.5));
+  --hc-tip-pad-x: calc(var(--hc-tip-pad-base) + var(--hc-tip-pill-pad, 0px));
+
+  --hc-tip-bw: var(--hovercraft-line-width, 1px);
 
   --hc-tip-muted: var(--hovercraft-tip-muted, var(--hc-tip-quiet));
 
@@ -65,8 +73,11 @@
   line-height: var(--hovercraft-lineheight-row, 1.35);
   color: var(--hc-tip-ink);
   background-color: var(--hc-tip-bg);
-  border: var(--hovercraft-line-width, 1px) solid var(--hc-tip-edge);
-  border-radius: var(--hc-tip-corner);
+  border: var(--hc-tip-bw) solid var(--hc-tip-edge);
+  border-top-left-radius: var(--hc-tip-c-tl);
+  border-top-right-radius: var(--hc-tip-c-tr);
+  border-bottom-right-radius: var(--hc-tip-c-br);
+  border-bottom-left-radius: var(--hc-tip-c-bl);
   box-shadow: var(--hovercraft-tip-shadow, var(--hovercraft-shadow-2));
   overflow-wrap: anywhere;
 
@@ -108,31 +119,27 @@
 }
 
 .hc-tip[data-arrow="top"]::after {
-  top: calc(var(--hovercraft-line-width, 1px) / -2 - var(--hc-tip-arrow-size, 8px) / 2);
+  top: calc(var(--hc-tip-bw) / -2 - var(--hc-tip-arrow-size, 8px) / 2);
   left: var(--hc-tip-arrow-at);
-  border-width: var(--hovercraft-line-width, 1px) 0 0 var(--hovercraft-line-width, 1px);
-  border-top-left-radius: var(--hc-tip-arrow-radius, 0);
+  border-width: var(--hc-tip-bw) 0 0 var(--hc-tip-bw);
   transform: rotate(45deg);
 }
 .hc-tip[data-arrow="bottom"]::after {
-  bottom: calc(var(--hovercraft-line-width, 1px) / -2 - var(--hc-tip-arrow-size, 8px) / 2);
+  bottom: calc(var(--hc-tip-bw) / -2 - var(--hc-tip-arrow-size, 8px) / 2);
   left: var(--hc-tip-arrow-at);
-  border-width: 0 var(--hovercraft-line-width, 1px) var(--hovercraft-line-width, 1px) 0;
-  border-bottom-right-radius: var(--hc-tip-arrow-radius, 0);
+  border-width: 0 var(--hc-tip-bw) var(--hc-tip-bw) 0;
   transform: rotate(45deg);
 }
 .hc-tip[data-arrow="left"]::after {
-  left: calc(var(--hovercraft-line-width, 1px) / -2 - var(--hc-tip-arrow-size, 8px) / 2);
+  left: calc(var(--hc-tip-bw) / -2 - var(--hc-tip-arrow-size, 8px) / 2);
   top: var(--hc-tip-arrow-at);
-  border-width: var(--hovercraft-line-width, 1px) 0 0 var(--hovercraft-line-width, 1px);
-  border-top-left-radius: var(--hc-tip-arrow-radius, 0);
+  border-width: var(--hc-tip-bw) 0 0 var(--hc-tip-bw);
   transform: rotate(-45deg);
 }
 .hc-tip[data-arrow="right"]::after {
-  right: calc(var(--hovercraft-line-width, 1px) / -2 - var(--hc-tip-arrow-size, 8px) / 2);
+  right: calc(var(--hc-tip-bw) / -2 - var(--hc-tip-arrow-size, 8px) / 2);
   top: var(--hc-tip-arrow-at);
-  border-width: var(--hovercraft-line-width, 1px) var(--hovercraft-line-width, 1px) 0 0;
-  border-top-right-radius: var(--hc-tip-arrow-radius, 0);
+  border-width: var(--hc-tip-bw) var(--hc-tip-bw) 0 0;
   transform: rotate(45deg);
 }
 .hc-tip-pin[data-arrow] {
@@ -180,7 +187,7 @@
 .hc-tip-join-line {
   fill: none;
   stroke: var(--hc-tip-join-line, var(--hovercraft-tip-line, var(--hovercraft-line-strong)));
-  stroke-width: 1.25;
+  stroke-width: var(--hc-tip-join-width, 1.25);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -192,24 +199,102 @@
   fill: var(--hc-tip-join-line, var(--hovercraft-tip-line, var(--hovercraft-line-strong)));
   stroke: none;
 }
-.hc-tip-joined {
-  --hc-tip-join-mark: var(
-    --hc-tip-join-accent,
-    var(--hovercraft-tip-accent, var(--hovercraft-tip-line, var(--hovercraft-line-strong)))
-  );
-  outline: 2px solid var(--hc-tip-join-mark);
-  outline-offset: 1px;
+
+.hc-tip[data-cut]:not([data-side="sheet"], [data-side="in"]) {
+  --hc-tip-cut: calc(var(--hovercraft-space-1) * 3);
 }
-@supports (color: color-mix(in srgb, red 50%, blue)) {
-  .hc-tip-joined {
-    background-color: color-mix(in srgb, var(--hc-tip-join-mark) 14%, transparent);
+.hc-tip[data-cut="tl"]:not([data-side="sheet"], [data-side="in"]) {
+  --hc-tip-c-tl: var(--hc-tip-cut);
+}
+.hc-tip[data-cut="tr"]:not([data-side="sheet"], [data-side="in"]) {
+  --hc-tip-c-tr: var(--hc-tip-cut);
+}
+.hc-tip[data-cut="br"]:not([data-side="sheet"], [data-side="in"]) {
+  --hc-tip-c-br: var(--hc-tip-cut);
+}
+.hc-tip[data-cut="bl"]:not([data-side="sheet"], [data-side="in"]) {
+  --hc-tip-c-bl: var(--hc-tip-cut);
+}
+
+@supports (corner-shape: bevel) {
+  .hc-tip[data-cut="tl"]:not([data-side="sheet"], [data-side="in"]) {
+    corner-top-left-shape: bevel;
   }
+  .hc-tip[data-cut="tr"]:not([data-side="sheet"], [data-side="in"]) {
+    corner-top-right-shape: bevel;
+  }
+  .hc-tip[data-cut="br"]:not([data-side="sheet"], [data-side="in"]) {
+    corner-bottom-right-shape: bevel;
+  }
+  .hc-tip[data-cut="bl"]:not([data-side="sheet"], [data-side="in"]) {
+    corner-bottom-left-shape: bevel;
+  }
+}
+
+.hc-tip[data-shape="pill"]:not([data-side="sheet"], [data-side="in"]) {
+  --hc-tip-corner: var(--hovercraft-radius-pill, 999px);
+  --hc-tip-pill-pad: calc(var(--hovercraft-space-1) * 3);
+}
+.hc-tip-pin[data-shape="pill"]:not([data-side="sheet"], [data-side="in"]) {
+  --hc-tip-corner: calc(var(--hovercraft-space-1) * 6);
+}
+
+.hc-tip[data-shape="block"]:not([data-side="sheet"], [data-side="in"]) {
+  --hc-tip-bw: calc(var(--hovercraft-line-width, 1px) * 2);
+  --hc-tip-corner: var(--hovercraft-tip-radius, calc(var(--hovercraft-space-1) / 2));
+  box-shadow: var(--hovercraft-space-1) var(--hovercraft-space-1) 0 var(--hc-tip-edge);
+}
+
+.hc-tip[data-shape="edge"]:not([data-side="sheet"], [data-side="in"]) {
+  --hc-tip-face: var(--hc-tip-bw);
+  --hc-tip-mark: var(--hovercraft-tip-accent, var(--hc-tip-edge));
+  border-inline-start: var(--hovercraft-space-1) solid var(--hc-tip-mark);
+}
+.hc-tip[data-shape="edge"]:not([data-side="sheet"], [data-side="in"])::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: var(--hc-tip-mark);
+  pointer-events: none;
+}
+.hc-tip[data-shape="edge"]:is([data-side="below"], [data-side="above"])::after {
+  inline-size: calc(var(--hovercraft-space-1) * 2.5);
+  block-size: calc(var(--hovercraft-space-1) * 1.25);
+  inset-inline-start: var(--hc-tip-pad-x);
+}
+.hc-tip[data-shape="edge"][data-side="below"]::after {
+  top: calc((var(--hc-tip-bw) + var(--hovercraft-space-1) * 1.25) * -1);
+  clip-path: polygon(50% 0, 0 100%, 100% 100%);
+}
+.hc-tip[data-shape="edge"][data-side="above"]::after {
+  bottom: calc((var(--hc-tip-bw) + var(--hovercraft-space-1) * 1.25) * -1);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.hc-tip[data-shape="edge"][data-face="start"] {
+  --hc-tip-face: var(--hovercraft-space-1);
+}
+.hc-tip[data-shape="edge"]:is([data-side="left"], [data-side="right"])::after {
+  inline-size: calc(var(--hovercraft-space-1) * 1.25);
+  block-size: calc(var(--hovercraft-space-1) * 2.5);
+  top: var(--hc-tip-pad-y);
+}
+.hc-tip[data-shape="edge"][data-side="right"]::after {
+  left: calc((var(--hc-tip-face) + var(--hovercraft-space-1) * 1.25) * -1);
+  clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+.hc-tip[data-shape="edge"][data-side="left"]::after {
+  right: calc((var(--hc-tip-face) + var(--hovercraft-space-1) * 1.25) * -1);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 @media (forced-colors: active) {
   .hc-tip[data-arrow]::after {
     forced-color-adjust: none;
     background: Canvas;
     border-color: CanvasText;
+  }
+  .hc-tip[data-shape="edge"]::after {
+    forced-color-adjust: none;
+    background: Highlight;
   }
 }
 .hc-tip[hidden] {
@@ -252,10 +337,11 @@
 
 .hc-tip-scroll {
   box-sizing: border-box;
-  max-height: calc(100vh - 8px - var(--hovercraft-line-width, 1px) * 2);
+  max-height: calc(100vh - 8px - var(--hc-tip-bw) * 2);
   overflow: auto;
   padding: var(--hc-tip-pad-y) var(--hc-tip-pad-x);
   border-radius: inherit;
+  corner-shape: inherit;
 }
 
 .hc-tip.hc-tip-pin[data-side="in"] {
@@ -291,7 +377,7 @@
   border-radius: var(--hc-tip-corner) var(--hc-tip-corner) 0 0;
 }
 .hc-tip[data-side="sheet"] > .hc-tip-scroll {
-  max-height: calc(50vh - var(--hovercraft-line-width, 1px));
+  max-height: calc(50vh - var(--hc-tip-bw));
 }
 .hc-tip-title {
   font-weight: var(--hovercraft-weight-label, 600);
@@ -619,9 +705,14 @@
 .hc-tip > .hc-tip-heading:first-child,
 .hc-tip:not([data-buttons="row"]) > .hc-tip-buttons + .hc-tip-heading,
 .hc-tip:not([data-buttons="row"]) > .hc-tip-scroll > .hc-tip-heading:first-child {
-  --hc-tip-inner: calc(var(--hc-tip-corner) - var(--hovercraft-line-width, 1px));
-  --hc-tip-band: calc(var(--hc-tip-inner) * var(--hc-tip-bleed));
-  border-radius: var(--hovercraft-tip-heading-radius, var(--hc-tip-band) var(--hc-tip-band) 0 0);
+  --hc-tip-inner-s: calc(var(--hc-tip-c-tl) - var(--hc-tip-bw));
+  --hc-tip-inner-e: calc(var(--hc-tip-c-tr) - var(--hc-tip-bw));
+  --hc-tip-band-s: calc(var(--hc-tip-inner-s) * var(--hc-tip-bleed));
+  --hc-tip-band-e: calc(var(--hc-tip-inner-e) * var(--hc-tip-bleed));
+  --hc-tip-band-r: var(--hc-tip-band-s) var(--hc-tip-band-e) 0 0;
+  border-radius: var(--hovercraft-tip-heading-radius, var(--hc-tip-band-r));
+  corner-top-left-shape: inherit;
+  corner-top-right-shape: inherit;
   margin-block-start: calc(var(--hc-tip-bleed-y) * -1);
   padding-block-start: calc(var(--hc-tip-heading-pad) + var(--hc-tip-bleed-y));
 }
@@ -1004,10 +1095,6 @@
   .hc-tip-join-dot,
   .hc-tip-join-chev {
     fill: CanvasText;
-  }
-  .hc-tip-joined {
-    outline: 3px solid Highlight;
-    outline-offset: 1px;
   }
 }
 @media print {

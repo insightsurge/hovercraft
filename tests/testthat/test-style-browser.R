@@ -419,7 +419,7 @@ describe("join and tip_motion() in the page", {
     ),
     item("page", 80L),
     item("next", 130L),
-    item("lit", 180L, style = tip_style(join = "highlight")),
+    item("lit", 180L, style = tip_style(join = tip_join("curve", size = 3))),
     item("plain", 280L, style = tip_style(join = "none", motion = "fade")),
     item("risen", 380L, style = tip_motion(enter = "rise", speed = "fast")),
     item("own", 480L, style = tip_style("modern"))
@@ -428,7 +428,7 @@ describe("join and tip_motion() in the page", {
   css <- tip_names()$css
   drawn <- function() {
     jsonlite::fromJSON(page$evaluate(sprintf(
-      "JSON.stringify([!!document.querySelector('.%1$s-join'), !!document.querySelector('.%1$s-joined')])",
+      "JSON.stringify([!!document.querySelector('.%1$s-join'), !!document.querySelector('.%1$s-join-line')])",
       css
     )))
   }
@@ -454,7 +454,10 @@ describe("join and tip_motion() in the page", {
 
   it("takes a tag's join and motion, part by part, over the page's", {
     open_tip(page, "lit")
-    expect_true(page$wait_until(sprintf("!!document.querySelector('#lit.%s-joined')", css)))
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('.%1$s-join')?.style.getPropertyValue('--%1$s-join-width') === '3'",
+      css
+    )))
     plain <- open_tip(page, "plain")
     expect_no_match(frames(plain), "translate|scale")
     expect_identical(drawn(), c(FALSE, FALSE))

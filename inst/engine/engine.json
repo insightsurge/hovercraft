@@ -1,6 +1,6 @@
 {
-  "engine": "0.62.0",
-  "commit": "625cd1337f83ed910444e01de8e96ee1c2743855",
+  "engine": "0.63.0",
+  "commit": "44aaf374aad11315ed10d5962f06548d2172f261",
   "branch": "tip-run-0.2.0",
   "files": [
     "placeholders.json",
@@ -15,19 +15,19 @@
   ],
   "sha256": {
     "placeholders.json": "9fcdbb659edddf8664b0d8500814041b7cdd132235de71a085ab905a06f5dd05",
-    "tip.json": "b592a8a2b080f4839c520dd5de41b639060d6e96ca5ec9c65a95427c7a99146b",
-    "www/tip.css": "07475111fb30204419401348c609003ddb5570f9baf496b42a826b3a71226449",
-    "www/tip.js": "51457bdf82b40892e4a1b218e71cda9776624c0cf1b242266fb79d54120d9269",
+    "tip.json": "a76aa4cca1851112ca7f036749b4509e927e50a56def136444d4f031f9c81352",
+    "www/tip.css": "a2647eef2fbebf12c111169eb69bbbf71562693bbfe45335dc6f6abd3a66ec01",
+    "www/tip.js": "ef0123cbcbbb4f5da9ea1fb28030cb2c43b3c2b02ba9fc571bd94b2568df9ba6",
     "presets/dense.json": "40b5370c5679d417238aac4d24841b41c69c9f44079715c2b5904a0166c048d5",
     "presets/editorial.json": "96f368a0d0f06133162c05bc37c95139e672cca06614848735892e1200f7ddfd",
     "presets/lively.json": "8f688789b6be91bc2fd92bc00f7397b51071b6e312863e8dd5e43bd7aafd109f",
-    "presets/modern.json": "9afdfe9b5f6d6403220202ab2bf9c19e201ebac596c2e5a2f417d31464093f2d",
+    "presets/modern.json": "b40b493d50eefa0b0a3c4903f992dade116b7a60f1eaba912b6c082e8db1d4a5",
     "presets/sober.json": "ee3ac2468bc0c7c3800aa2e456eae63d294dd11545b5e560b6011b9ad063536b"
   },
   "core_inputs": {
     "number_format": "64fbf8ae79a78f3f6fccac838402df5ff106e9fb87241ea90c3aa9eaa5095aa9",
     "markdown": "48ca7b3435ce08077f581cd9670fabfeb7da17ea7ab229cb74907ae26868ce8c",
-    "preset_rules": "fc79c7cb0c8a364ff2670abdb008c15efbb36f946e06fb84d8f543d9e3e2440b"
+    "preset_rules": "c342314ac6d708ef9751518af8138fc64eaf3032358b94a369ad37d986df4ca3"
   },
   "names": {
     "attribute": "data-hovercraft-tip",
@@ -80,8 +80,7 @@
           "none",
           "line",
           "leader",
-          "curve",
-          "highlight"
+          "curve"
         ]
       },
       "pin_handle": {

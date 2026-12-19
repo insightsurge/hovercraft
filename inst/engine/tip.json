@@ -1,6 +1,6 @@
 {
   "product": "hovercraft",
-  "version": "0.62.0",
+  "version": "0.63.0",
   "global": "Hovercraft",
   "prefix": "hovercraft",
   "css": "hc",
@@ -51,8 +51,7 @@
       "none",
       "line",
       "leader",
-      "curve",
-      "highlight"
+      "curve"
     ]
   },
   "class": {
@@ -224,32 +223,58 @@
           "none",
           "line",
           "leader",
-          "curve",
-          "highlight"
+          "curve"
         ],
         "default": "arrow",
         "maps_to": "join",
-        "about": "How a tip in this look joins its item: arrow (the default rotated square), none (gap only), line (straight segment), leader (elbow with a dot on the item), curve (soft cubic S), or highlight (outline and soft tint on the item)."
+        "about": "How a tip in this look joins its item: arrow (the default rotated square), none (gap only), line (straight segment), leader (elbow with a dot on the item) or curve (soft cubic S)."
       },
-      "arrow_shape": {
+      "join_size": {
+        "type": "number",
+        "required": false,
+        "min": 1,
+        "max": 12,
+        "by_join": {
+          "arrow": {
+            "min": 8,
+            "max": 12,
+            "whole": true,
+            "default": 8
+          },
+          "line": {
+            "min": 1,
+            "max": 4,
+            "whole": false,
+            "default": 1.25
+          },
+          "leader": {
+            "min": 1,
+            "max": 4,
+            "whole": false,
+            "default": 1.25
+          },
+          "curve": {
+            "min": 1,
+            "max": 4,
+            "whole": false,
+            "default": 1.25
+          }
+        },
+        "maps_to": "join-size",
+        "about": "The size of the join in px: the side of the arrow's square, a whole number from 8 (the default) to 12, or the stroke of a line, leader or curve, from 1 to 4 and decimals allowed (the default is 1.25); the number must fit the preset's join, and a join of none has no size. Also a page and tag setting: the CSS variable --hovercraft-tip-join-size (a number or Npx; the nearest value wins, a setting beats a preset on the same element, also on <html>; a size that does not fit the join drawn is ignored with a console note)."
+      },
+      "join_anchor": {
         "type": "enum",
         "required": false,
         "values": [
-          "square",
-          "round"
+          "center",
+          "start",
+          "end",
+          "auto"
         ],
-        "default": "square",
-        "maps_to": "arrow-shape",
-        "about": "The outward corner of the arrow: square (sharp 45-degree point, the default) or round (softened corner)."
-      },
-      "arrow_size": {
-        "type": "integer",
-        "required": false,
-        "min": 8,
-        "max": 12,
-        "default": 8,
-        "maps_to": "arrow-size",
-        "about": "The width and height of the arrow square in px, from 8 (the default) to 12."
+        "default": "center",
+        "maps_to": "join-anchor",
+        "about": "Where along the item's facing edge the join lands: center (the default), start or end (a short way in from that end of the edge, the right edge being the start in right-to-left), or auto (where the pointer entered the item, kept once the tip is pinned; a key, a tap or the host puts it at the centre). Also a page and tag setting: the CSS variable --hovercraft-tip-join-anchor (center, start, end or auto, lower case; the nearest value wins, a setting beats a preset on the same element, also on <html>)."
       },
       "pulse": {
         "type": "enum",
@@ -272,7 +297,7 @@
         "max": 24,
         "default": 6,
         "maps_to": "gap",
-        "about": "Px between item and tip; with an arrow, five px more for its point."
+        "about": "Px between item and tip; with an arrow, five px more for its point. Also a page and tag setting: the CSS variable --hovercraft-tip-gap (a number of px, bare or Npx, held to 0 to 24; the nearest value wins, a setting beats a preset on the same element, also on <html>; a text that is no number of px is ignored with a console note)."
       },
       "max_width": {
         "type": "integer",
@@ -365,6 +390,20 @@
         "default": "square",
         "maps_to": "buttons-shape",
         "about": "The corners of the buttons in the button area: square (the page's small corner) or round. Also a page and tag setting: the CSS variable --hovercraft-tip-buttons-shape (square or round, lower case; the nearest value wins, a setting beats a preset on the same element, also on <html>, and square switches a preset's round off)."
+      },
+      "shape": {
+        "type": "enum",
+        "required": false,
+        "values": [
+          "card",
+          "cut",
+          "pill",
+          "block",
+          "edge"
+        ],
+        "default": "card",
+        "maps_to": "shape",
+        "about": "How the tip box itself is drawn: card (the default rounded box), cut (the corner nearest the item bevelled, rounded where the browser has no corner-shape), pill (fully rounded; a pinned tip's corner is capped at 24 px; the arrow only above or below a wide tip, else a line), block (a 2 px edge and a hard offset shadow) or edge (a 4 px accent bar on the start edge, from --hovercraft-tip-accent, and a small triangle on the edge that faces the item; no arrow). A phone's sheet keeps the card. Also a page and tag setting: the CSS variable --hovercraft-tip-shape (one of the five words, lower case; the nearest value wins, a setting beats a preset on the same element, also on <html>)."
       },
       "icons": {
         "type": "icons",
@@ -782,7 +821,10 @@
       "size",
       "buttons-offset",
       "buttons-chip",
-      "buttons-shape"
+      "buttons-shape",
+      "shape",
+      "join-size",
+      "join-anchor"
     ]
   },
   "refused": [
@@ -975,6 +1017,6 @@
   "core_inputs": {
     "number_format": "64fbf8ae79a78f3f6fccac838402df5ff106e9fb87241ea90c3aa9eaa5095aa9",
     "markdown": "48ca7b3435ce08077f581cd9670fabfeb7da17ea7ab229cb74907ae26868ce8c",
-    "preset_rules": "fc79c7cb0c8a364ff2670abdb008c15efbb36f946e06fb84d8f543d9e3e2440b"
+    "preset_rules": "c342314ac6d708ef9751518af8138fc64eaf3032358b94a369ad37d986df4ca3"
   }
 }

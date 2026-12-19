@@ -27,7 +27,7 @@ book_interactive <- function() interactive()
 #'
 #' @param section The section to open on, or `NULL` (the default) for the first: one of `"start"`, `"placement"`,
 #'   `"templates"`, `"disabled"`, `"pins"`, `"pin_limits"`, `"more"`, `"more_button"`, `"inputs"`, `"words"`,
-#'   `"looks"`, `"presets"`, `"size"`, `"toolbar"`, `"colours"`, `"parts"`, `"markers"`, `"server"`,
+#'   `"looks"`, `"presets"`, `"size"`, `"toolbar"`, `"join"`, `"colours"`, `"parts"`, `"markers"`, `"server"`,
 #'   `"output"`, `"tables"`, `"columns"`,
 #'   `"table_pins"`, `"in_place"` or `"table_server"`.
 #' @param ... Must be empty. It makes a misspelt argument an error.

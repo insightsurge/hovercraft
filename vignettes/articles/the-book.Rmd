@@ -51,7 +51,7 @@ The sections, by part:
 - Getting started: `"start"`, `"placement"`
 - Content: `"templates"`, `"disabled"` (`when_disabled`)
 - Interaction: `"pins"`, `"pin_limits"`, `"more"`, `"more_button"`, `"inputs"`, `"words"` (`labels`, `tip_toolbar(icons = )`)
-- Look: `"looks"`, `"presets"`, `"size"`, `"toolbar"`, `"colours"`, `"parts"`, `"markers"`
+- Look: `"looks"`, `"presets"`, `"size"`, `"toolbar"`, `"join"`, `"colours"`, `"parts"`, `"markers"`
 - From Shiny: `"server"`, `"output"`
 - Tables: `"tables"`, `"columns"`, `"table_pins"`, `"in_place"`, `"table_server"`
 
