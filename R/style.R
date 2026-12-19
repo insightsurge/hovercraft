@@ -603,22 +603,37 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL, under
 # lets a setting beat a preset; but the page's call beats the option, and a preset given on the page is its whole look,
 # as a preset on a nearer element would be. So a setting the option sets and the page leaves out is cleared when the
 # page gives a preset: every variable whose setting a preset also carries (the engine's preset fields with a `preset`
-# channel), and the join's type, the motion and the icons, which the engine takes from attributes on the page's root.
-# The theme's colours, corner and font are not cleared: a page that names a preset keeps the option's theme.
+# channel), every variable of the option's theme (its colours, corner, font and blocks, which a preset carries as its
+# light, dark and blocks), and the join's type, the motion and the icons, which the engine takes from attributes on the
+# page's root.
 tip_style_resets <- function(style, under) {
   if (is.null(under) || !isTRUE(style$preset %in% tip_preset_names())) {
     return(list())
   }
   carried <- Filter(function(field) "preset" %in% unlist(field$channels), tip_contract()$presets_fields$fields)
-  variables <- setdiff(names(tip_size_values(under)), names(tip_size_values(style)))
+  sizes <- setdiff(names(tip_size_values(under)), names(tip_size_values(style)))
   list(
-    variables = intersect(variables, unlist(lapply(carried, `[[`, "maps_to"))),
+    variables = c(
+      intersect(sizes, unlist(lapply(carried, `[[`, "maps_to"))),
+      setdiff(tip_theme_variables(under$theme), tip_theme_variables(style$theme))
+    ),
     attributes = c(
       if (is.null(style$join) && !is.null(under$join)) tip_attribute("join"),
       if (!is.null(tip_motion_data(tip_style_moving(under), under$preset))) tip_motion_attribute(),
       if (!is.null(under$icons)) tip_icons_attribute()
     )
   )
+}
+
+# The engine's variables a theme writes, by their setting name (`bg`, `code-size`), in light and dark alike.
+tip_theme_variables <- function(theme) {
+  if (is.null(theme)) {
+    return(character())
+  }
+  css <- tip_theme_css(theme, "body")
+  start <- paste0("--", sub("^data-", "", tip_names()$attribute), "-")
+  found <- regmatches(css, gregexpr(paste0(start, "[a-z0-9-]+(?=:)"), css, perl = TRUE))[[1]]
+  unique(substring(found, nchar(start) + 1L))
 }
 
 # The CSS that clears the option's variables: `initial` makes a custom property hold no value, so the engine reads the

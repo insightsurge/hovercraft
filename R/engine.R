@@ -133,8 +133,10 @@ tip_reset <- function() {
 #' `options(reactable.theme = )` does for `reactable()` tables. It takes what `style` takes. It is read when [tip_on()]
 #' builds a tag, so set it before the UI is built: at the top of `app.R` or in `global.R`. `use_hovercraft(style = )`
 #' beats it, part by part (a page call that sets only a theme keeps the option's preset), and a tag's own `style` beats
-#' both. A bad value stops the first [tip_on()] with an error that names the option, and a contrast warning comes once
-#' for each value. It is `r lifecycle::badge("experimental")`.
+#' both. A page call that gives a preset gives the page's whole look: what the option set and the page leaves out (its
+#' theme, sizes, motion, toolbar and icons) gives way to that preset. A bad value stops the first [tip_on()] with an
+#' error that names the option, and a contrast warning comes once for each value. It is
+#' `r lifecycle::badge("experimental")`.
 #'
 #' @param max_pins How many pinned tips the app keeps open, a whole number
 #'   from 1 to 10; the default, `1`, is one at a time. At the limit the oldest pin closes when a new one opens.

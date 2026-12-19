@@ -2,7 +2,7 @@
 
 * `tip_presets()` lists four more presets of the hovercraft tip engine, `"bubble"`, `"hud"`, `"swiss"` and `"terminal"`, which `style =` takes as it takes the others; an underline marker is dotted under them (#404).
 
-* A preset given to `use_hovercraft(style = )` is the page's whole look over `options(hovercraft.style = )`: every setting the option gave and the page leaves out gives way to the preset, as the join, its size and anchor and the shape already did. Before, the option's `gap`, `max_width`, `pin_width`, motion and delay, `tip_toolbar()` settings and icons still beat the page's preset. The option's theme is kept (#404).
+* A preset given to `use_hovercraft(style = )` is the page's whole look over `options(hovercraft.style = )`: every setting the option gave and the page leaves out gives way to the preset, as the join, its size and anchor and the shape already did. Before, the option's `gap`, `max_width`, `pin_width`, motion and delay, `tip_toolbar()` settings, icons and theme (its colours, corner, font and blocks) still beat the page's preset (#404).
 
 * `tip_template()` takes HTML in place of a block: `head`, `body`, `foot`, an item of a slot's list or an item of `...` may be `htmltools::HTML()` text, a tag, a tag list or Shiny layout such as `fluidRow()`, as shorthand for `tip_text()` with that HTML and under its rules (drawn as given, placeholders filled as text between the tags only, no scripts run, Shiny inputs not bound). A list may mix blocks and HTML, empty HTML counts as no words, and anything that is neither a block nor HTML is still an error. `tip_define()` takes bare HTML as a template of one block, where it failed or split a tag list into blocks (#395).
 

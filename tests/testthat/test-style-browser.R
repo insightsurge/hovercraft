@@ -334,6 +334,26 @@ describe("a preset the page gives, over the option's settings", {
     expect_equal(got$gap, want$gap, tolerance = 0.5)
     expect_equal(got$width, want$width, tolerance = 0.5)
   })
+
+  it("draws the preset's corner and font, not the option's theme", {
+    themed <- withr::with_options(
+      list(hovercraft.style = tip_theme(base = tip_base(radius = 12, family = "monospace"))),
+      build("theme")
+    )
+    page <- local_page(themed, environment())
+    expect_true(wait_for_engine(page))
+    font <- function(page) {
+      page$evaluate(sprintf(
+        "getComputedStyle(document.querySelector('.%s:not([hidden])')).fontFamily",
+        tip_names()$css
+      ))
+    }
+    page$hover("#base")
+    got <- c(look(page)$radius, font(page))
+    plain$hover("#base")
+    want <- c(look(plain)$radius, font(plain))
+    expect_identical(got, want)
+  })
 })
 
 describe("size and motion without a preset", {

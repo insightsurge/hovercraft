@@ -582,7 +582,8 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
         max_width = 400,
         pin_width = 500,
         motion = tip_motion(enter = "slide", speed = "slow", delay = 100),
-        toolbar = tip_toolbar(offset = -4, chip = TRUE, rounded = TRUE, icons = list(pin = htmltools::tags$span("*")))
+        toolbar = tip_toolbar(offset = -4, chip = TRUE, rounded = TRUE, icons = list(pin = htmltools::tags$span("*"))),
+        theme = tip_theme(base = tip_base(radius = 12), code = tip_rect(fill = c("#eeeeee", dark = "#222222")))
       )
     )
     page <- own(use_hovercraft(style = "sober"))
@@ -595,7 +596,9 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
       "delay",
       "buttons-offset",
       "buttons-chip",
-      "buttons-shape"
+      "buttons-shape",
+      "radius",
+      "code-bg"
     )) {
       expect_match(css, variable(name), fixed = TRUE, info = name)
     }
