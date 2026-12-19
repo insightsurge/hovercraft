@@ -140,3 +140,114 @@ tip_check_placement <- function(x, arg = "placement", call = rlang::caller_env()
     call
   )
 }
+
+# ---- One value checker, by the contract's rule -----------------------------------------------------------------------
+
+# A value of a setting, checked by its rule in the engine's page contract (tip.json): a row of `presets_fields` or of
+# `settings`, or a rule of the same shape. The rule's `type` says how: `enum` takes one of its `values`; `boolean` takes
+# TRUE or FALSE; `number` and `integer` take one whole number from `min` to `max` (R asks for the form a preset file
+# holds, though a page setting may take decimals). A rule with `depends_on` ranges its number by another setting's
+# value, given as `on`, and is whole only where that value's range says `whole`: `by_<depends_on>[[on]]` holds that value's range, and a value with none
+# takes no number, so it warns and gives NULL. `what` names a value in the errors ("a join"), `class` is the error's
+# own class, `unit` the number's unit. NULL is NULL: the setting is inherited. Gives the value, a whole number as an
+# integer.
+tip_check_value <- function(rule, x, arg, call, what = NULL, class = NULL, unit = "px", on = NULL) {
+  if (is.null(x)) {
+    return(NULL)
+  }
+  if (!is.null(rule$depends_on)) {
+    return(tip_check_value_by(rule, x, arg, call, unit, on))
+  }
+  switch(
+    rule$type,
+    enum = tip_check_value_enum(rule, x, arg, call, what, class),
+    boolean = {
+      tip_arg(checkmate::check_flag(x), arg, "Give {.code TRUE}, {.code FALSE} or {.code NULL}.", call)
+      x
+    },
+    tip_check_value_number(rule, x, arg, call, unit)
+  )
+}
+
+tip_check_value_enum <- function(rule, x, arg, call, what, class) {
+  tip_arg_string(x, arg, call = call)
+  known <- unlist(rule$values)
+  if (!x %in% known) {
+    tip_style_abort(
+      c(
+        paste0("{.arg {arg}} is {.val {x}}, which is not ", what, "."),
+        i = paste0("The choices are ", paste0("{.val ", known, "}", collapse = ", "), ".", tip_near(x, known))
+      ),
+      class = class,
+      call = call
+    )
+  }
+  x
+}
+
+# A whole number in the rule's range; the rule's sentence, without what it says of the page and tag setting, is the
+# hint.
+tip_check_value_number <- function(rule, x, arg, call, unit) {
+  low <- rule$min
+  high <- rule$max
+  tip_arg(
+    checkmate::check_number(x, finite = TRUE),
+    arg,
+    paste0("Give one whole number from ", low, " to ", high, " (", unit, "), or {.code NULL}."),
+    call
+  )
+  if (x != round(x) || x < low || x > high) {
+    tip_style_abort(
+      c(
+        "{.arg {arg}} is {.val {x}}, which is not a whole number from {low} to {high}.",
+        i = tip_escape(sub(" Also a page and tag setting:.*$", "", rule$about %||% ""))
+      ),
+      class = "hovercraft_error_style_range",
+      call = call
+    )
+  }
+  as.integer(x)
+}
+
+# A number whose range is the one `on`, the value of the setting it depends on, gives it.
+tip_check_value_by <- function(rule, x, arg, call, unit, on) {
+  parent <- rule$depends_on
+  tip_arg(
+    checkmate::check_number(x, finite = TRUE),
+    arg,
+    paste0("Give one number (", unit, "), or {.code NULL} for the default size of the ", parent, "."),
+    call
+  )
+  ranges <- rule[[paste0("by_", parent)]]
+  part <- ranges[[on]]
+  if (is.null(part)) {
+    sized <- names(ranges)
+    tip_warn(
+      c(
+        paste0("{.arg {arg}} is ignored: a ", parent, " of {.val {on}} has no size."),
+        i = paste0("Give a size with a ", parent, " of ", paste0("{.val ", sized, "}", collapse = ", "), ".")
+      ),
+      class = paste0("hovercraft_warning_", parent, "_size"),
+      call = call
+    )
+    return(NULL)
+  }
+  whole <- isTRUE(part$whole)
+  if (x < part$min || x > part$max || (whole && x != round(x))) {
+    tip_style_abort(
+      c(
+        paste0("{.arg {arg}} is {.val {x}}, which a ", parent, " of {.val {on}} cannot take."),
+        i = paste0(
+          "A size for {.val {on}} is ",
+          if (whole) "a whole number" else "a number (decimals allowed)",
+          " from {part$min} to {part$max} (",
+          unit,
+          ")."
+        )
+      ),
+      class = c("hovercraft_error_style_range", paste0("hovercraft_error_style_", parent, "_size")),
+      call = call
+    )
+  }
+  if (whole) as.integer(x) else x
+}

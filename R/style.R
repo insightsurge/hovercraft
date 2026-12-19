@@ -103,27 +103,7 @@ tip_size_field <- function(name) tip_contract()$presets_fields$fields[[name]]
 # A whole number in the engine's range for `arg` (px), whose preset field is `field`: NULL, or the number as an
 # integer. A number outside the range, or with a fraction, is a classed error that names the range.
 tip_style_number <- function(x, arg, call, field = arg) {
-  if (is.null(x)) {
-    return(NULL)
-  }
-  field <- tip_size_field(field)
-  tip_arg(
-    checkmate::check_number(x, finite = TRUE),
-    arg,
-    paste0("Give one whole number from ", field$min, " to ", field$max, " (px), or {.code NULL}."),
-    call
-  )
-  if (x != round(x) || x < field$min || x > field$max) {
-    tip_style_abort(
-      c(
-        "{.arg {arg}} is {.val {x}}, which is not a whole number from {field$min} to {field$max}.",
-        i = tip_escape(sub(" Also a page and tag setting:.*$", "", field$about))
-      ),
-      class = "hovercraft_error_style_range",
-      call = call
-    )
-  }
-  as.integer(x)
+  tip_check_value(tip_size_field(field), x, arg, call)
 }
 
 # `motion =`, a word or a tip_motion(), as a tip_motion(): a word is how a tip enters.
@@ -169,22 +149,7 @@ tip_style_pulse <- function(x, arg, call) {
 
 # `join =`: NULL, or one of the joins the engine draws.
 tip_style_join <- function(x, arg, call) {
-  if (is.null(x)) {
-    return(NULL)
-  }
-  tip_arg_string(x, arg, call = call)
-  known <- tip_join_types()
-  if (!x %in% known) {
-    tip_style_abort(
-      c(
-        "{.arg {arg}} is {.val {x}}, which is not a join.",
-        i = paste0("The choices are ", paste0("{.val ", known, "}", collapse = ", "), ".", tip_near(x, known))
-      ),
-      class = "hovercraft_error_style_join",
-      call = call
-    )
-  }
-  x
+  tip_check_value(tip_size_field("join"), x, arg, call, what = "a join", class = "hovercraft_error_style_join")
 }
 
 # `join =`: a word, or a tip_join(), as a tip_join() (a word is a join with no size and no anchor).
