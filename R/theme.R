@@ -78,7 +78,7 @@ tip_pulse_colour <- function(pulse, light, dark, call) {
     tip_theme_abort(
       c(
         "{.arg pulse} is not valid: {.val {paste(format(pulse), collapse = ' ')}}.",
-        i = paste0("It takes ", tip_kinds$colour$takes, ".")
+        i = paste0("It takes ", tip_kinds()$colour$takes, ".")
       ),
       call = call
     )
@@ -124,8 +124,8 @@ tip_role_value <- function(value, role, where, call) {
     fix <- "a colour name, hex, {.code rgb()} or {.code rgba()} text, three numbers from 0 to 255, or a CSS variable"
   } else if (role == "radius") {
     got <- tip_length(value)
-    # The helpers read a radius the same way (tip_kinds$radius), and say the same.
-    fix <- tip_kinds$radius$takes
+    # The helpers read a radius the same way (tip_kinds()$radius), and say the same.
+    fix <- tip_kinds()$radius$takes
   } else if (tip_is_var(value)) {
     got <- tip_var(value)
     fix <- ""
@@ -551,7 +551,7 @@ tip_contrast_roles <- function(found, theme, mode, assumed) {
   }
   for (back in c("bg", "code_bg")) {
     # A block that sets its own words or fill is measured with them (tip_contrast_parts()), not as the role is.
-    block <- Filter(function(block) identical(tip_fill_role(block), back), names(tip_parts$blocks))
+    block <- Filter(function(block) identical(tip_fill_role(block), back), names(tip_theme_blocks()))
     if (length(block) && tip_block_measured(theme$blocks[[block]], mode)) {
       next
     }
@@ -592,7 +592,7 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
   pairs <- list()
   pair <- function(key, ink, back, said) list(key = key, ink = ink, back = back, said = said)
   drawn <- character()
-  for (prop in names(Filter(function(p) isTRUE(p$contrast), tip_parts$props))) {
+  for (prop in names(Filter(function(p) isTRUE(p$contrast), tip_part_props))) {
     ink <- colour(theme$base, prop)
     said <- "In %%s mode the {.field %s} colour {.code %s} on the tip's fill {.code %s} has contrast %%s:1."
     pairs[[length(pairs) + 1L]] <- pair(prop, ink, fill, sprintf(said, prop, ink %||% "", fill %||% ""))
@@ -643,7 +643,7 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
   moved <- Filter(
     function(name) {
       preset <- assumed$blocks[[name]]
-      on <- tip_parts$blocks[[name]]$on
+      on <- tip_theme_blocks()[[name]]$on
       behind <- if (!is.null(on)) shown(on)
       if (is.null(preset$colour) || !is.null(preset$fill)) {
         FALSE
@@ -653,13 +653,13 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
         !is.null(roles$bg)
       }
     },
-    intersect(names(assumed$blocks), names(tip_parts$blocks))
+    intersect(names(assumed$blocks), names(tip_theme_blocks()))
   )
   blocks <- union(names(theme$blocks), c(quiet, moved, if (on_band) "buttons"))
   for (block in blocks) {
     set <- theme$blocks[[block]]
     x <- shown(block)
-    info <- tip_parts$blocks[[block]]
+    info <- tip_theme_blocks()[[block]]
     banded <- on_band && identical(block, "buttons") && is.null(colour(x, "fill"))
     if (banded) {
       info$on <- "heading"
@@ -949,7 +949,7 @@ format.hovercraft_theme <- function(x, ...) {
     args$base <- tip_part_call(x$base, "base")
   }
   for (block in names(x$blocks)) {
-    args[[block]] <- tip_part_call(x$blocks[[block]], tip_parts$blocks[[block]]$helper)
+    args[[block]] <- tip_part_call(x$blocks[[block]], tip_theme_blocks()[[block]]$helper)
   }
   if (!is.null(tokens) && !length(args)) {
     return(tokens)

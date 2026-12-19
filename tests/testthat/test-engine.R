@@ -323,10 +323,33 @@ describe("the engine's lists", {
     motion_keys = names(contract$motion$keys),
     refused = setdiff(sub("[[:punct:]].*$", "", unlist(contract$refused)), ""),
     icons = unlist(contract$icons$keys),
-    labels = names(contract$labels$defaults)
+    labels = names(contract$labels$defaults),
+    theme_blocks = names(contract$theme$blocks),
+    font_kind = unlist(contract$theme$kinds$font),
+    style_words = unlist(contract$theme$props$style$words),
+    weight_words = unlist(contract$theme$props$weight$words),
+    size_units = unlist(contract$theme$props$size$units),
+    case_words = unlist(contract$theme$props$case$words)
+  )
+  # The ranges of the theme's values, each a set of numbers that one object holding all of them retypes.
+  props <- contract$theme$props
+  numbers <- list(
+    size = as.character(c(unlist(props$size$px), unlist(props$size$relative))),
+    weight = as.character(c(props$weight$min, props$weight$max)),
+    tracking = as.character(c(props$tracking$min, props$tracking$max))
   )
   # R's own names for contract keys, which a test holds to the contract: the map is R's, the keys the engine's.
-  own <- c(tip_motion_parts = "motion_keys")
+  own <- list(tip_motion_parts = "motion_keys", tip_part_props = "font_kind", tip_case_css = "case_words")
+  # The names and words in a list, quoted as in code.
+  words_of <- function(x) {
+    if (!is.list(x)) {
+      return(if (is.character(x)) x)
+    }
+    c(names(x), unlist(lapply(x, words_of)))
+  }
+  holds_number <- function(text, n) {
+    grepl(paste0("(?<![0-9.])", gsub(".", "\\.", n, fixed = TRUE), "(?![0-9.])"), text, perl = TRUE)
+  }
 
   it("are typed nowhere in R", {
     ns <- asNamespace("hovercraft")
@@ -335,6 +358,8 @@ describe("the engine's lists", {
       obj <- get(name, envir = ns)
       text <- if (is.function(obj)) {
         deparse(body(obj))
+      } else if (is.list(obj)) {
+        c(deparse(obj), paste0("\"", unique(words_of(obj)), "\""))
       } else if (is.atomic(obj)) {
         deparse(obj)
       }
@@ -346,9 +371,16 @@ describe("the engine's lists", {
       if (all(vapply(setdiff(speeds, "1"), grepl, NA, x = text, fixed = TRUE))) {
         held <- c(held, "speeds")
       }
-      found <- c(found, paste(name, setdiff(held, own[name])))
+      held <- c(held, names(Filter(function(set) all(vapply(set, holds_number, NA, text = text)), numbers)))
+      found <- c(found, paste(name, setdiff(held, own[[name]])))
     }
     expect_identical(found[!grepl(" $", found)], character())
+  })
+
+  it("keep R's own map of the theme's properties and case words in step with the contract", {
+    suffixes <- vapply(tip_part_props, function(prop) prop$suffix, "")
+    expect_true(all(unlist(contract$theme$kinds) %in% suffixes))
+    expect_setequal(unname(tip_case_css), unlist(contract$theme$props$case$words))
   })
 
   it("keep R's own map of the motion keys in step with the contract", {

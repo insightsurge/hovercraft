@@ -390,7 +390,7 @@ tip_keys_to_add <- function(keys, tag) {
 # box, not in it, so more.js copies them from the box, where a theme given to one tag sets them.
 tip_more_look <- function() {
   props <- union(tip_helper_props("rect"), tip_helper_props("font"))
-  props <- Filter(function(prop) is.null(tip_parts$props[[prop]]$only), props)
+  props <- Filter(function(prop) is.null(tip_part_props[[prop]]$only), props)
   shared <- vapply(c("accent", "focus"), function(prop) tip_part_var(NULL, prop), "")
   unname(c(vapply(props, tip_part_var, character(1), block = "more"), shared))
 }

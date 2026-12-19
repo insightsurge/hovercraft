@@ -5,47 +5,37 @@
 
 # The one table of names: each block and the helper that styles it, and each property with the helpers that take it,
 # its CSS suffix and the kind of value it takes. The variable is `--<prefix>-tip-<suffix>` for the base and
-# `--<prefix>-tip-<block>-<suffix>` for a block. `words` and `on` say where a block's words and fill fall back, for the
-# contrast check: a shared colour of the base, and the block drawn behind it. `only` names the blocks a property is for;
-# `contrast` marks a shared colour measured on the tip's fill. This table moves to the hovercraft tip engine's page
-# contract once the engine reads these variables.
-tip_parts <- list(
-  blocks = list(
-    heading = list(helper = "rect"),
-    kicker = list(helper = "font", words = "muted", on = "heading"),
-    title = list(helper = "font", on = "heading"),
-    meta = list(helper = "font", words = "muted", on = "heading"),
-    text = list(helper = "font"),
-    badge = list(helper = "rect"),
-    label = list(helper = "font", words = "muted"),
-    value = list(helper = "font"),
-    code = list(helper = "rect"),
-    output = list(helper = "rect"),
-    foot = list(helper = "font", words = "muted"),
-    more = list(helper = "rect", words = "accent"),
-    buttons = list(helper = "rect", words = "accent")
-  ),
-  props = list(
-    fill = list(helpers = c("rect", "base"), suffix = "bg", kind = "colour"),
-    colour = list(helpers = c("font", "rect", "base"), suffix = "ink", kind = "colour"),
-    border = list(helpers = c("rect", "base"), suffix = "line", kind = "colour"),
-    family = list(helpers = c("font", "base"), suffix = "font", kind = "family"),
-    size = list(helpers = c("font", "base"), suffix = "size", base_suffix = "font-size", kind = "size"),
-    weight = list(helpers = "font", suffix = "weight", kind = "weight"),
-    style = list(helpers = "font", suffix = "style", kind = "style"),
-    case = list(helpers = "font", suffix = "case", kind = "case"),
-    tracking = list(helpers = "font", suffix = "tracking", kind = "tracking"),
-    lineheight = list(helpers = "font", suffix = "lineheight", kind = "lineheight"),
-    radius = list(helpers = c("rect", "base"), suffix = "radius", kind = "radius"),
-    padding = list(helpers = "rect", suffix = "pad", kind = "length"),
-    space = list(helpers = "base", suffix = "space", kind = "length"),
-    shadow = list(helpers = "base", suffix = "shadow", kind = "shadow"),
-    bleed = list(helpers = "rect", suffix = "bleed", kind = "flag", only = "heading"),
-    muted = list(helpers = "base", suffix = "muted", kind = "colour", contrast = TRUE),
-    link = list(helpers = "base", suffix = "link", kind = "colour", contrast = TRUE),
-    accent = list(helpers = "base", suffix = "accent", kind = "colour", contrast = TRUE),
-    focus = list(helpers = "base", suffix = "focus", kind = "colour")
-  )
+# `--<prefix>-tip-<block>-<suffix>` for a block. The blocks are the engine's (`theme$blocks` of its page contract): its
+# kind is the helper, and `words` and `on` say where a block's words and fill fall back, for the contrast check (its
+# `ink_falls_to`, a shared colour of the base, and its `inside`, the block drawn behind it). The properties are R's own
+# names for the engine's suffixes: `only` names the blocks a property is for; `contrast` marks a shared colour measured
+# on the tip's fill. test-engine.R holds them to the contract.
+tip_theme_blocks <- function() {
+  lapply(tip_contract()$theme$blocks, function(block) {
+    Filter(Negate(is.null), list(helper = block$kind, words = block$ink_falls_to, on = block$inside))
+  })
+}
+
+tip_part_props <- list(
+  fill = list(helpers = c("rect", "base"), suffix = "bg", kind = "colour"),
+  colour = list(helpers = c("font", "rect", "base"), suffix = "ink", kind = "colour"),
+  border = list(helpers = c("rect", "base"), suffix = "line", kind = "colour"),
+  family = list(helpers = c("font", "base"), suffix = "font", kind = "family"),
+  size = list(helpers = c("font", "base"), suffix = "size", base_suffix = "font-size", kind = "size"),
+  weight = list(helpers = "font", suffix = "weight", kind = "weight"),
+  style = list(helpers = "font", suffix = "style", kind = "style"),
+  case = list(helpers = "font", suffix = "case", kind = "case"),
+  tracking = list(helpers = "font", suffix = "tracking", kind = "tracking"),
+  lineheight = list(helpers = "font", suffix = "lineheight", kind = "lineheight"),
+  radius = list(helpers = c("rect", "base"), suffix = "radius", kind = "radius"),
+  padding = list(helpers = "rect", suffix = "pad", kind = "length"),
+  space = list(helpers = "base", suffix = "space", kind = "length"),
+  shadow = list(helpers = "base", suffix = "shadow", kind = "shadow"),
+  bleed = list(helpers = "rect", suffix = "bleed", kind = "flag", only = "heading"),
+  muted = list(helpers = "base", suffix = "muted", kind = "colour", contrast = TRUE),
+  link = list(helpers = "base", suffix = "link", kind = "colour", contrast = TRUE),
+  accent = list(helpers = "base", suffix = "accent", kind = "colour", contrast = TRUE),
+  focus = list(helpers = "base", suffix = "focus", kind = "colour")
 )
 
 # The S3 class of each helper's object.
@@ -53,12 +43,12 @@ tip_part_class <- c(base = "hovercraft_base", font = "hovercraft_font", rect = "
 
 # The properties a helper takes, in the table's order.
 tip_helper_props <- function(helper) {
-  names(Filter(function(prop) helper %in% prop$helpers, tip_parts$props))
+  names(Filter(function(prop) helper %in% prop$helpers, tip_part_props))
 }
 
 # The variable a property writes, for the base (`block` NULL) or for a block.
 tip_part_var <- function(block, prop) {
-  info <- tip_parts$props[[prop]]
+  info <- tip_part_props[[prop]]
   suffix <- if (is.null(block)) info$base_suffix %||% info$suffix else paste0(block, "-", info$suffix)
   paste0("--", tip_names()$prefix, "-tip-", suffix)
 }
@@ -117,23 +107,29 @@ tip_bare_pixels <- function(x) {
   tryCatch(htmltools::validateCssUnit(x), error = function(e) x)
 }
 
+# The engine's rule for a theme property, from its page contract (`theme$props`): its units and its range.
+tip_theme_prop <- function(name) tip_contract()$theme$props[[name]]
+
+# A size: pixels in the rule's `px` range, or em and rem in its `relative` range.
 tip_read_size <- function(x) {
+  rule <- tip_theme_prop("size")
+  px <- unlist(rule$px)
   x <- tip_bare_pixels(x)
   if (tip_is_var(x)) {
     return(tip_var(x))
   }
   if (tip_is_number(x)) {
-    return(if (x >= 12 && x <= 40) paste0(tip_number_css(x), "px"))
+    return(if (x >= px[[1]] && x <= px[[2]]) paste0(tip_number_css(x), "px"))
   }
-  got <- tip_unit(x, c("px", "rem", "em"))
+  got <- tip_unit(x, unlist(rule$units))
   if (is.null(got)) {
     return(NULL)
   }
-  range <- if (got$unit == "px") c(12, 40) else c(0.5, 3)
+  range <- if (got$unit == "px") px else unlist(rule$relative)
   if (got$number >= range[[1]] && got$number <= range[[2]]) x
 }
 
-tip_read_length <- function(x, units = c("px", "rem", "em")) {
+tip_read_length <- function(x, units = unlist(tip_theme_prop("pad")$units)) {
   x <- tip_bare_pixels(x)
   if (tip_is_var(x)) {
     return(tip_var(x))
@@ -145,10 +141,11 @@ tip_read_length <- function(x, units = c("px", "rem", "em")) {
 }
 
 tip_read_weight <- function(x) {
+  rule <- tip_theme_prop("weight")
   if (tip_is_number(x)) {
-    return(if (x %in% seq(100, 900, by = 100)) as.numeric(x))
+    return(if (x %in% seq(rule$min, rule$max, by = rule$step)) as.numeric(x))
   }
-  if (checkmate::test_choice(x, c("normal", "bold"))) x
+  if (checkmate::test_choice(x, unlist(rule$words))) x
 }
 
 tip_read_choice <- function(x, choices) {
@@ -174,60 +171,108 @@ tip_safe_text <- "(letters, digits, spaces and , . ' \" ( ) # % _ + * - only)"
 
 # Each kind of value: its reader, by name, with any more arguments it takes (the reader gives the stored value, or NULL
 # when the value is not one), and what it takes, for errors. A reader is named, not held, so that the function called
-# is the namespace's own.
-tip_kinds <- list(
-  colour = list(
-    read = "tip_read_colour",
-    takes = paste(
-      "a colour name, hex, {.code rgb()} or {.code rgba()} text, three numbers from 0 to 255, or a CSS variable;",
-      "or a light and dark pair such as {.code c(\"#0f766e\", dark = \"#5eead4\")}"
-    )
-  ),
-  size = list(
-    read = "tip_read_size",
-    takes = paste(
-      "a number of pixels from 12 to 40 (text of whole digits is pixels too), text with a unit, {.val px} (12 to 40),",
-      "{.val em} or {.val rem}",
-      "(0.5 to 3), such as {.val 14px} or {.val 0.85em}, or a CSS variable"
-    )
-  ),
-  length = list(
-    read = "tip_read_length",
-    takes = paste(
-      "a number of pixels from 0 up (text of whole digits is pixels too), text with a unit, {.val px}, {.val em} or",
-      "{.val rem}, or a CSS variable"
-    )
-  ),
-  radius = list(
-    read = "tip_read_length",
-    with = list(c("px", "rem", "em", "%")),
-    takes = paste(
-      "a number of pixels from 0 up (text of whole digits is pixels too), text with a unit, {.val px}, {.val em},",
-      "{.val rem} or {.val %}, or a CSS variable"
-    )
-  ),
-  weight = list(
-    read = "tip_read_weight",
-    takes = "a number from 100 to 900 in steps of 100, or {.val normal} or {.val bold}"
-  ),
-  style = list(read = "tip_read_choice", with = list(c("normal", "italic")), takes = "{.val normal} or {.val italic}"),
-  case = list(
-    read = "tip_read_choice",
-    with = list(names(tip_case_css)),
-    takes = "{.val upper}, {.val lower}, {.val title} or {.val none}"
-  ),
-  tracking = list(read = "tip_read_range", with = list(-0.05, 0.3), takes = "a number of em from -0.05 to 0.3"),
-  lineheight = list(read = "tip_read_range", with = list(1, 2), takes = "a number from 1 to 2"),
-  family = list(
-    read = "tip_read_text",
-    takes = paste("CSS {.code font-family} text", tip_safe_text, "or a CSS variable")
-  ),
-  shadow = list(
-    read = "tip_read_text",
-    takes = paste("CSS {.code box-shadow} text or {.val none}", tip_safe_text, "or a CSS variable")
-  ),
-  flag = list(read = "tip_read_flag", takes = "{.code TRUE} or {.code FALSE}")
-)
+# is the namespace's own. The units, ranges and words are the engine's rules (`theme$props`); a radius also takes `%`,
+# which the engine draws.
+tip_kinds <- function() {
+  props <- tip_contract()$theme$props
+  vals <- function(x) paste0("{.val ", x, "}")
+  either <- function(x) paste0(paste(vals(x[-length(x)]), collapse = ", "), " or ", vals(x[[length(x)]]))
+  size <- props$size
+  units <- unlist(size$units)
+  lengths <- unlist(props$pad$units)
+  weight <- props$weight
+  between <- function(rule) paste(rule$min, "to", rule$max)
+  list(
+    colour = list(
+      read = "tip_read_colour",
+      takes = paste(
+        "a colour name, hex, {.code rgb()} or {.code rgba()} text, three numbers from 0 to 255, or a CSS variable;",
+        "or a light and dark pair such as {.code c(\"#0f766e\", dark = \"#5eead4\")}"
+      )
+    ),
+    size = list(
+      read = "tip_read_size",
+      takes = paste0(
+        "a number of pixels from ",
+        size$px[[1]],
+        " to ",
+        size$px[[2]],
+        " (text of whole digits is pixels too), ",
+        "text with a unit, ",
+        vals(units[[1]]),
+        " (",
+        size$px[[1]],
+        " to ",
+        size$px[[2]],
+        "), ",
+        either(units[-1]),
+        " (",
+        size$relative[[1]],
+        " to ",
+        size$relative[[2]],
+        "), such as {.val 14px} or ",
+        "{.val 0.85em}, or a CSS variable"
+      )
+    ),
+    length = list(
+      read = "tip_read_length",
+      takes = paste0(
+        "a number of pixels from 0 up (text of whole digits is pixels too), text with a unit, ",
+        either(lengths),
+        ", or a CSS variable"
+      )
+    ),
+    radius = list(
+      read = "tip_read_length",
+      with = list(c(lengths, "%")),
+      takes = paste0(
+        "a number of pixels from 0 up (text of whole digits is pixels too), text with a unit, ",
+        either(c(lengths, "%")),
+        ", or a CSS variable"
+      )
+    ),
+    weight = list(
+      read = "tip_read_weight",
+      takes = paste0(
+        "a number from ",
+        between(weight),
+        " in steps of ",
+        weight$step,
+        ", or ",
+        either(unlist(weight$words))
+      )
+    ),
+    style = list(
+      read = "tip_read_choice",
+      with = list(unlist(props$style$words)),
+      takes = either(unlist(props$style$words))
+    ),
+    case = list(
+      read = "tip_read_choice",
+      with = list(names(tip_case_css)),
+      takes = either(names(tip_case_css))
+    ),
+    tracking = list(
+      read = "tip_read_range",
+      with = list(props$tracking$min, props$tracking$max),
+      takes = paste("a number of em from", between(props$tracking))
+    ),
+    lineheight = list(
+      read = "tip_read_range",
+      with = list(props$lineheight$min, props$lineheight$max),
+      takes = paste("a number from", between(props$lineheight))
+    ),
+    family = list(
+      read = "tip_read_text",
+      takes = paste("CSS {.code font-family} text", tip_safe_text, "or a CSS variable")
+    ),
+    shadow = list(
+      read = "tip_read_text",
+      takes = paste("CSS {.code box-shadow} text or {.val none}", tip_safe_text, "or a CSS variable")
+    ),
+    flag = list(read = "tip_read_flag", takes = "{.code TRUE} or {.code FALSE}")
+  )
+}
 
 # A stored colour in a mode: dark falls back to light. NULL when the mode has none.
 tip_mode_colour <- function(value, mode) {
@@ -250,7 +295,7 @@ tip_value_css <- function(value, kind, mode) {
 }
 
 tip_read_prop <- function(value, prop, call) {
-  kind <- tip_kinds[[tip_parts$props[[prop]]$kind]]
+  kind <- tip_kinds()[[tip_part_props[[prop]]$kind]]
   got <- do.call(kind$read, c(list(value), kind$with))
   if (is.null(got)) {
     tip_theme_abort(
@@ -455,7 +500,7 @@ tip_rect <- function(
 
 # A stored value as the R code that gives it again: a colour pair as c("#fff", dark = "#000").
 tip_value_code <- function(value, prop) {
-  if (tip_parts$props[[prop]]$kind != "colour" || identical(names(value), "light")) {
+  if (tip_part_props[[prop]]$kind != "colour" || identical(names(value), "light")) {
     return(unname(value))
   }
   args <- as.list(value)
@@ -510,10 +555,10 @@ print.hovercraft_rect <- function(x, ...) tip_part_print(x)
 # The base and the blocks given to tip_theme(), checked: each is NULL or the helper its block takes.
 tip_theme_parts <- function(env, call) {
   base <- tip_theme_part(env$base, "base", "base", call)
-  blocks <- lapply(names(tip_parts$blocks), function(block) {
-    tip_theme_part(env[[block]], block, tip_parts$blocks[[block]]$helper, call)
+  blocks <- lapply(names(tip_theme_blocks()), function(block) {
+    tip_theme_part(env[[block]], block, tip_theme_blocks()[[block]]$helper, call)
   })
-  names(blocks) <- names(tip_parts$blocks)
+  names(blocks) <- names(tip_theme_blocks())
   # A helper given nothing sets nothing.
   list(base = if (length(base)) base, blocks = Filter(length, blocks))
 }
@@ -541,8 +586,8 @@ tip_theme_part <- function(x, arg, helper, call) {
       call = call
     )
   }
-  for (prop in intersect(names(x), names(tip_parts$props))) {
-    only <- tip_parts$props[[prop]]$only
+  for (prop in intersect(names(x), names(tip_part_props))) {
+    only <- tip_part_props[[prop]]$only
     if (!is.null(only) && !arg %in% only) {
       tip_theme_abort(
         c("{.arg {arg}} has {.arg {prop}}, which is for {.arg {only}} only.", i = "Leave it out here."),
@@ -574,7 +619,7 @@ tip_theme_entries <- function(theme) {
     out <- c(out, part(theme$base, "base", NULL, "base", "base = tip_base(%s = )"))
   }
   for (block in names(theme$blocks)) {
-    helper <- tip_parts$blocks[[block]]$helper
+    helper <- tip_theme_blocks()[[block]]$helper
     x <- theme$blocks[[block]]
     out <- c(out, part(x, helper, block, c("blocks", block), paste0(block, " = tip_", helper, "(%s = )")))
     if (!is.null(x[["font"]])) {
@@ -610,7 +655,7 @@ tip_theme_check_overlap <- function(theme, call) {
 tip_parts_vars <- function(theme, mode) {
   vars <- function(x, helper, block) {
     props <- intersect(tip_helper_props(helper), names(x))
-    values <- lapply(props, function(prop) tip_value_css(x[[prop]], tip_parts$props[[prop]]$kind, mode))
+    values <- lapply(props, function(prop) tip_value_css(x[[prop]], tip_part_props[[prop]]$kind, mode))
     names(values) <- vapply(props, function(prop) tip_part_var(block, prop), "")
     unlist(Filter(Negate(is.null), values))
   }
@@ -619,7 +664,7 @@ tip_parts_vars <- function(theme, mode) {
     x <- theme$blocks[[block]]
     out <- c(
       out,
-      vars(x, tip_parts$blocks[[block]]$helper, block),
+      vars(x, tip_theme_blocks()[[block]]$helper, block),
       if (!is.null(x[["font"]])) vars(x[["font"]], "font", block)
     )
   }
@@ -657,9 +702,9 @@ tip_theme_tidy <- function(theme) {
   }
   # `[<-` with list(NULL) keeps the field when the base is gone.
   theme["base"] <- list(if (!is.null(theme$base)) tidy(theme$base, "base"))
-  blocks <- intersect(names(tip_parts$blocks), names(theme$blocks))
+  blocks <- intersect(names(tip_theme_blocks()), names(theme$blocks))
   blocks <- lapply(stats::setNames(blocks, blocks), function(block) {
-    tidy(theme$blocks[[block]], tip_parts$blocks[[block]]$helper)
+    tidy(theme$blocks[[block]], tip_theme_blocks()[[block]]$helper)
   })
   theme$blocks <- Filter(Negate(is.null), blocks)
   # A list emptied by `+` keeps an empty names attribute; an empty field is list(), as tip_theme() gives it.
@@ -679,7 +724,7 @@ tip_theme_tidy <- function(theme) {
 tip_theme_data <- function(theme) {
   as_plain <- function(x, helper) {
     out <- lapply(intersect(tip_helper_props(helper), names(x)), function(prop) {
-      if (tip_parts$props[[prop]]$kind == "colour") as.list(x[[prop]]) else x[[prop]]
+      if (tip_part_props[[prop]]$kind == "colour") as.list(x[[prop]]) else x[[prop]]
     })
     names(out) <- intersect(tip_helper_props(helper), names(x))
     if (!is.null(x[["font"]])) {
@@ -693,7 +738,7 @@ tip_theme_data <- function(theme) {
     out$base <- as_plain(folded$base, "base")
   }
   for (block in names(folded$blocks)) {
-    out[[block]] <- as_plain(folded$blocks[[block]], tip_parts$blocks[[block]]$helper)
+    out[[block]] <- as_plain(folded$blocks[[block]], tip_theme_blocks()[[block]]$helper)
   }
   for (mode in c("light", "dark")) {
     if (length(folded[[mode]])) {
@@ -721,7 +766,7 @@ tip_theme_fold <- function(theme) {
     path <- slot[[1]]$path
     light <- theme$light[[role]]
     dark <- theme$dark[[role]]
-    if (tip_parts$props[[path[[length(path)]]]]$kind == "colour") {
+    if (tip_part_props[[path[[length(path)]]]]$kind == "colour") {
       value <- c(light = light, dark = dark)
     } else if (!is.null(light) && (is.null(dark) || identical(dark, light)) && tip_prop_takes(light, path)) {
       value <- light
@@ -741,7 +786,7 @@ tip_prop_takes <- function(value, path) {
   if (is.character(value) && any(endsWith(value, "%"))) {
     return(FALSE)
   }
-  kind <- tip_kinds[[tip_parts$props[[path[[length(path)]]]]$kind]]
+  kind <- tip_kinds()[[tip_part_props[[path[[length(path)]]]]$kind]]
   !is.null(do.call(kind$read, c(list(value), kind$with)))
 }
 
@@ -751,7 +796,7 @@ tip_theme_every_part <- function() {
     props <- tip_helper_props(helper)
     stats::setNames(as.list(props), props)
   }
-  blocks <- lapply(tip_parts$blocks, function(block) every(block$helper))
+  blocks <- lapply(tip_theme_blocks(), function(block) every(block$helper))
   new_tip_theme(base = every("base"), blocks = blocks)
 }
 
@@ -773,7 +818,7 @@ tip_theme_from_data <- function(x, call = rlang::caller_env()) {
       value <- values[[prop]]
       if (prop == "font") {
         part(value, "font", "font")
-      } else if (identical(tip_parts$props[[prop]]$kind, "colour")) {
+      } else if (identical(tip_part_props[[prop]]$kind, "colour")) {
         unlist(value)
       } else {
         value
@@ -786,8 +831,8 @@ tip_theme_from_data <- function(x, call = rlang::caller_env()) {
   if (!is.null(args[["base"]])) {
     args[["base"]] <- part(args[["base"]], "base", "base")
   }
-  for (block in intersect(names(args), names(tip_parts$blocks))) {
-    args[[block]] <- part(args[[block]], tip_parts$blocks[[block]]$helper, block)
+  for (block in intersect(names(args), names(tip_theme_blocks()))) {
+    args[[block]] <- part(args[[block]], tip_theme_blocks()[[block]]$helper, block)
   }
   theme <- do.call("tip_theme", args)
   if (!is.null(x[["variables"]])) {
