@@ -68,7 +68,8 @@ internal; pass the object on.
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner, font and each part
-of a tip), the look of its buttons area, a class on the tip box, and how it enters and how big it is. Give the
+of a tip), the shape of the tip box, how it joins its item, the look of its buttons area, a class on the tip box,
+and how it enters and how big it is. Give the
 result as \verb{style =} to \code{\link[=tip_on]{tip_on()}} for one tag, to \code{\link[=tip_table]{tip_table()}} or \code{\link[=tip_spec]{tip_spec()}}, or to \code{\link[=use_hovercraft]{use_hovercraft()}} for the
 whole page.
 A preset is a look to edit: give it with the theme and toolbar you want changed, as in
@@ -129,7 +130,8 @@ item cut at 45 degrees; a larger rounded corner in a browser that cannot cut one
 pinned tip's corner is held to 24 pixels; the arrow only above or below a wide tip, else a line), \code{"block"} (a 2
 pixel edge and a hard offset shadow in the edge's colour) or \code{"edge"} (a 4 pixel bar in the accent colour on the
 start edge, and a small triangle on the edge that faces the item instead of an arrow). A preset may carry a shape,
-and a shape given with it changes only that, as \code{gap} does. On a phone, where a pinned tip is a sheet at the bottom,
+and a shape given with it changes only that, as \code{gap} does; a preset given in \code{\link[=use_hovercraft]{use_hovercraft()}} replaces the shape
+that \code{options(hovercraft.style = )} gives. On a phone, where a pinned tip is a sheet at the bottom,
 and in a tip drawn in place, the box stays a card. The colours stay in \code{\link[=tip_theme]{tip_theme()}}: the edge of \code{"block"} is the
 border, and the bar of \code{"edge"} the accent of \code{\link[=tip_base]{tip_base()}}.
 }

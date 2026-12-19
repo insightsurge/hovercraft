@@ -294,7 +294,8 @@ tip_style_moving <- function(style) {
 #'
 #' `r lifecycle::badge("experimental")`
 #' Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner, font and each part
-#' of a tip), the look of its buttons area, a class on the tip box, and how it enters and how big it is. Give the
+#' of a tip), the shape of the tip box, how it joins its item, the look of its buttons area, a class on the tip box,
+#' and how it enters and how big it is. Give the
 #' result as `style =` to [tip_on()] for one tag, to [tip_table()] or [tip_spec()], or to [use_hovercraft()] for the
 #' whole page.
 #' A preset is a look to edit: give it with the theme and toolbar you want changed, as in
@@ -349,7 +350,8 @@ tip_style_moving <- function(style) {
 #' pinned tip's corner is held to 24 pixels; the arrow only above or below a wide tip, else a line), `"block"` (a 2
 #' pixel edge and a hard offset shadow in the edge's colour) or `"edge"` (a 4 pixel bar in the accent colour on the
 #' start edge, and a small triangle on the edge that faces the item instead of an arrow). A preset may carry a shape,
-#' and a shape given with it changes only that, as `gap` does. On a phone, where a pinned tip is a sheet at the bottom,
+#' and a shape given with it changes only that, as `gap` does; a preset given in [use_hovercraft()] replaces the shape
+#' that `options(hovercraft.style = )` gives. On a phone, where a pinned tip is a sheet at the bottom,
 #' and in a tip drawn in place, the box stays a card. The colours stay in [tip_theme()]: the edge of `"block"` is the
 #' border, and the bar of `"edge"` the accent of [tip_base()].
 #'
@@ -630,8 +632,8 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL, under
 # The parts of the option's style that the page's preset replaces. The option and the page both write on body, where
 # the engine lets a setting beat a preset; but the page's call beats the option, and a preset given on the page is its
 # whole look, as a preset on a nearer element would be. So a part the option sets and the page leaves out is cleared
-# when the page gives a preset: the join's type (an attribute) and its size and anchor (CSS variables).
-tip_style_reset_parts <- c("join", "join_size", "join_anchor")
+# when the page gives a preset: the join's type (an attribute), and its size, its anchor and the shape (CSS variables).
+tip_style_reset_parts <- c("join", "join_size", "join_anchor", "shape")
 
 tip_style_resets <- function(style, under) {
   if (is.null(under) || !isTRUE(style$preset %in% tip_preset_names())) {

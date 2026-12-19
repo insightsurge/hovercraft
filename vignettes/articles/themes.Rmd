@@ -224,7 +224,7 @@ use_hovercraft(style = "sober")[[2]]$name
 ```
 
 `style` takes a preset name, `"none"` (clears a preset set further out), a `tip_style()`, or one part of a style, such as a
-`tip_theme()` or a `tip_motion()`. `tip_style()` bundles a preset, a theme, a class for the tip box, `motion`, size, and (new in hovercraft 0.2.0) `join`, `pulse` and `toolbar` (a `tip_toolbar()`: how far the buttons area sits from the tip's edges, a chip behind it, round buttons, and the `pin`, `close` and `more` icons): `tip_style("sober", theme = brand)` is
+`tip_theme()` or a `tip_motion()`. `tip_style()` bundles a preset, a theme, a class for the tip box, `motion`, size, and (new in hovercraft 0.2.0) `shape`, `join` (a word or a `tip_join()`), `pulse` and `toolbar` (a `tip_toolbar()`: how far the buttons area sits from the tip's edges, a chip behind it, round buttons, and the `pin`, `close` and `more` icons): `tip_style("sober", theme = brand)` is
 sober with the values of `brand` changed. A string that holds `:` or `;` is not a style: `style` takes no CSS, and a list
 goes to `tip_theme()` or `tip_style(theme = list(...))`.
 
