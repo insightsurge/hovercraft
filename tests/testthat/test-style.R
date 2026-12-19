@@ -632,6 +632,18 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
     expect_match(dep_css(own(use_hovercraft(style = "sober"))), reset("badge-own-line"), fixed = TRUE)
   })
 
+  it("gives way to a preset the page gives with the pulse's speed and look too (#404)", {
+    own <- function(deps) deps[[match("hovercraft-style", dep_names(deps))]]
+    cleared <- function() {
+      ops <- jsonlite::fromJSON(dep_ops(own(use_hovercraft(style = "sober"))), simplifyVector = FALSE)
+      unlist(Filter(function(op) identical(op$op, "page"), ops)[[1]]$clear)
+    }
+    withr::local_options(hovercraft.style = tip_motion(speed = "slow"))
+    expect_true(tip_pulse_speed_attribute() %in% cleared())
+    withr::local_options(hovercraft.style = tip_style(pulse = "ring"))
+    expect_true(tip_pulse_look_attribute() %in% cleared())
+  })
+
   it("reaches the templates and tables that carry the base dependencies", {
     withr::local_options(hovercraft.style = "sober")
     expect_true("hovercraft-style-option" %in% dep_names(tip_base_dependencies()))

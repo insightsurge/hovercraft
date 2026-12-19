@@ -581,11 +581,11 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL, under
   # The page's call beats the option: a preset of the page that carries a look, or a speed, of the pulse clears the
   # one the option gave.
   carried <- function(given, presets) is.null(given) && !is.null(presets[[style$preset %||% ""]])
-  clear <- c(
+  clear <- unique(c(
     if (length(reset$attributes)) as.list(reset$attributes),
     if (carried(style$pulse, tip_pulse_preset_looks())) list(tip_pulse_look_attribute()),
     if (carried(style$moves$speed, tip_pulse_preset_speeds())) list(tip_pulse_speed_attribute())
-  )
+  ))
   ops <- c(
     if (length(set) || length(clear)) list(list(op = "page", attributes = set, clear = clear)),
     if (!is.null(style$icons)) list(list(op = "icons", icons = style$icons$html)),
@@ -605,7 +605,7 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL, under
 # page gives a preset: every variable whose setting a preset also carries (the engine's preset fields with a `preset`
 # channel), every variable of the option's theme (its colours, corner, font and blocks, which a preset carries as its
 # light, dark and blocks), and the join's type, the motion and the icons, which the engine takes from attributes on the
-# page's root.
+# page's root, with the pulse's look and speed, which hovercraft's pulse layer reads from there.
 tip_style_resets <- function(style, under) {
   if (is.null(under) || !isTRUE(style$preset %in% tip_preset_names())) {
     return(list())
@@ -621,7 +621,9 @@ tip_style_resets <- function(style, under) {
     attributes = c(
       if (is.null(style$join) && !is.null(under$join)) tip_attribute("join"),
       if (!is.null(tip_motion_data(tip_style_moving(under), under$preset))) tip_motion_attribute(),
-      if (!is.null(under$icons)) tip_icons_attribute()
+      if (!is.null(under$icons)) tip_icons_attribute(),
+      if (is.null(style$pulse) && !is.null(under$pulse)) tip_pulse_look_attribute(),
+      if (is.null(style$moves$speed) && !is.null(under$moves$speed)) tip_pulse_speed_attribute()
     )
   )
 }
