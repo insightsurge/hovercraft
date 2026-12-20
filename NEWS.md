@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* The `P` key and the `M` key now act on an item's tip while the pointer is on the open hint, not only while it is on the item. Before, a reader who moved onto the hint to read it, or whose pointer a tip with an entrance motion, as the modern preset has, slid in under, pressed the key and nothing happened (#408).
+
 * `tip_presets()` lists four more presets of the hovercraft tip engine, `"bubble"`, `"hud"`, `"swiss"` and `"terminal"`, which `style =` takes as it takes the others; an underline marker is dotted under them (#404).
 
 * A preset given to `use_hovercraft(style = )` is the page's whole look over `options(hovercraft.style = )`: every setting the option gave and the page leaves out gives way to the preset, as the join, its size and anchor and the shape already did. Before, the option's `gap`, `max_width`, `pin_width`, motion and delay, `tip_toolbar()` settings, icons, the pulse's look and speed, and theme (its colours, corner, font and blocks, and a status badge's colours) still beat the page's preset (#404).
