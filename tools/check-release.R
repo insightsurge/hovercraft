@@ -2,6 +2,8 @@
 #
 # It fails (exit 1, one line for each problem) when
 #   - inst/engine/engine.json says the engine was not copied from its main branch,
+#   - ENGINE_DIR points to a git checkout of the hovercraft tip engine whose origin/main head differs from
+#     engine.json's commit (skipped when ENGINE_DIR is unset or not a git checkout),
 #   - a vendored file does not match the sha256 engine.json recorded for it, or
 #   - the package's public text names the engine's project: README.md, DESCRIPTION, NEWS.md, _pkgdown.yml,
 #     .github/CONTRIBUTING.md, R/, man/, inst/book/ (the book's page text and code), and the files the engine
@@ -25,6 +27,56 @@ problems <- character()
 
 if (!identical(engine$branch, "main")) {
   problems <- c(problems, sprintf("engine.json says branch \"%s\"; a release is copied from \"main\".", engine$branch))
+}
+
+engine_dir <- path.expand(Sys.getenv("ENGINE_DIR", unset = ""))
+is_git_checkout <- function(path) {
+  nzchar(path) &&
+    dir.exists(path) &&
+    identical(
+      suppressWarnings(system2(
+        "git",
+        c("-C", shQuote(path), "rev-parse", "--is-inside-work-tree"),
+        stdout = TRUE,
+        stderr = FALSE
+      )),
+      "true"
+    )
+}
+if (!nzchar(engine_dir)) {
+  cat("Skipped the engine head check: ENGINE_DIR is not set.\n")
+} else if (!is_git_checkout(engine_dir)) {
+  cat("Skipped the engine head check: ENGINE_DIR is not a git checkout.\n")
+} else {
+  fetched <- system2(
+    "git",
+    c("-C", shQuote(engine_dir), "fetch", "-q", "origin", "main"),
+    stdout = FALSE,
+    stderr = FALSE
+  )
+  if (!identical(fetched, 0L)) {
+    problems <- c(problems, "Could not fetch origin/main in ENGINE_DIR.")
+  } else {
+    head_commit <- suppressWarnings(system2(
+      "git",
+      c("-C", shQuote(engine_dir), "rev-parse", "origin/main"),
+      stdout = TRUE,
+      stderr = FALSE
+    ))
+    copied <- if (is.character(engine$commit) && length(engine$commit) == 1L) engine$commit else ""
+    if (length(head_commit) != 1L || !nzchar(head_commit) || !is.null(attr(head_commit, "status"))) {
+      problems <- c(problems, "Could not read origin/main in ENGINE_DIR.")
+    } else if (!identical(copied, head_commit)) {
+      problems <- c(
+        problems,
+        sprintf(
+          "engine.json commit %s differs from origin/main head %s; run tools/copy-engine.R again.",
+          if (nzchar(copied)) substr(copied, 1, 8) else "(missing)",
+          substr(head_commit, 1, 8)
+        )
+      )
+    }
+  }
 }
 
 sha256 <- function(path) {

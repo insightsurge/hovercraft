@@ -43,6 +43,8 @@ to a log file outside the repository and read the summary lines.
 ## The release gate
 
 `tools/check-release.R` runs by hand before any release (`Rscript tools/check-release.R`). It is not a test, so the
-normal tests never skip. It fails while the engine was not copied from its `main` branch, a vendored file does not match
-`engine.json`, public text names the engine's project, the maintainer address is a `noreply` address, a placeholder
-for an open decision is left, or `URL`, `BugReports` or the pkgdown `url` is missing or does not load.
+normal tests never skip. It fails while the engine was not copied from its `main` branch, the engine checkout in
+`ENGINE_DIR` has a newer `main` than the commit `engine.json` records (skipped when `ENGINE_DIR` is unset or not a
+checkout), a vendored file does not match `engine.json`, public text names the engine's project, the maintainer
+address is a `noreply` address, a placeholder for an open decision is left, or `URL`, `BugReports` or the pkgdown `url`
+is missing or does not load.
