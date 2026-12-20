@@ -151,9 +151,9 @@ Each help page says which part is which.
 
 hovercraft puts the hovercraft tip engine and a few helper scripts on a page. Your own CSS and JavaScript may rely on:
 
-- the `Hovercraft` global of the hovercraft tip engine;
+- the `Hovercraft` global of the hovercraft tip engine: `define`, `attach`, `show`, `hide`, `pin` and `close` are public; `block`, `host`, `slotButtons` and `tooltip` are experimental and may change in any release;
 - the events it sends: `hovercraft:tip`, `hovercraft:hint` and `hovercraft:copy`;
-- the `data-hovercraft-tip*` attributes;
+- the `data-hovercraft-tip*` attributes, except `data-hovercraft-tip-set`, which is internal;
 - the `hc-*` classes of the tip, and the `--hovercraft-tip-*` CSS variables that `tip_style(theme = )` sets.
 
 Everything else on the page is internal and may change in any release: the helper scripts and their other global names,
