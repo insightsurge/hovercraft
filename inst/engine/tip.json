@@ -319,6 +319,11 @@
             "default": 1.25
           }
         },
+        "depends_on": "join",
+        "notes": {
+          "misfit": "a {kind} join",
+          "unsized": "the join is {kind}"
+        },
         "maps_to": "join-size",
         "group": "join",
         "channels": [
@@ -555,6 +560,11 @@
             "max": 24,
             "default": 12
           }
+        },
+        "depends_on": "shape",
+        "notes": {
+          "misfit": "a {kind}",
+          "unsized": "a {kind} has no size"
         },
         "maps_to": "shape-size",
         "group": "shape",
@@ -1095,14 +1105,16 @@
           "tier": "s",
           "ease": "out",
           "travel": 0,
-          "scale": 1
+          "scale": 1,
+          "css": true
         },
         "slide": {
           "ms": 120,
           "tier": "s",
           "ease": "out",
           "travel": 4,
-          "scale": 1
+          "scale": 1,
+          "css": true
         },
         "rise": {
           "ms": 160,
@@ -1135,12 +1147,371 @@
         "fade",
         "slide",
         "none"
-      ]
+      ],
+      "exit": {
+        "fade": {
+          "ms": 90,
+          "tier": "s",
+          "ease": "out"
+        },
+        "mirror": {
+          "follows_enter": true,
+          "ratio": 0.7
+        }
+      },
+      "move": {
+        "glide": {
+          "ms": 170,
+          "tier": "m",
+          "ease": "emphasized",
+          "grace": 300
+        }
+      },
+      "grow": {
+        "ms": 200,
+        "tier": "m",
+        "ease": "emphasized"
+      },
+      "reduced": {
+        "ms": 80,
+        "ease": "linear"
+      },
+      "curves": {
+        "out": "cubic-bezier(0, 0, 0.2, 1)",
+        "emphasized": "cubic-bezier(0.2, 0, 0, 1)",
+        "spring": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+      }
     },
     "pins": {
       "min": 1,
       "max": 10,
       "default": 1
+    },
+    "shape": {
+      "card": {
+        "out": 0,
+        "narrow": {},
+        "fall": {
+          "overlay": [
+            "arrow"
+          ]
+        },
+        "marks": [],
+        "plain_on": []
+      },
+      "cut": {
+        "out": 0,
+        "narrow": {},
+        "fall": {
+          "overlay": [
+            "arrow"
+          ]
+        },
+        "marks": [
+          "cut"
+        ],
+        "plain_on": [
+          "sheet",
+          "in"
+        ]
+      },
+      "pill": {
+        "out": 0,
+        "narrow": {},
+        "fall": {
+          "overlay": [
+            "arrow"
+          ],
+          "box": [
+            "line",
+            "none"
+          ]
+        },
+        "marks": [],
+        "plain_on": [
+          "sheet",
+          "in"
+        ]
+      },
+      "block": {
+        "out": 0,
+        "narrow": {},
+        "fall": {
+          "overlay": [
+            "arrow"
+          ]
+        },
+        "marks": [],
+        "plain_on": [
+          "sheet",
+          "in"
+        ]
+      },
+      "edge": {
+        "out": 5,
+        "narrow": {
+          "box": "none"
+        },
+        "fall": {
+          "overlay": [
+            "none"
+          ]
+        },
+        "marks": [
+          "face"
+        ],
+        "plain_on": [
+          "sheet",
+          "in"
+        ]
+      }
+    },
+    "join": {
+      "arrow": {
+        "drawn_by": "box",
+        "room": 5,
+        "least_gap": 0
+      },
+      "none": {
+        "drawn_by": "gap",
+        "room": 0,
+        "least_gap": 0
+      },
+      "line": {
+        "drawn_by": "overlay",
+        "room": 18,
+        "least_gap": 12
+      },
+      "leader": {
+        "drawn_by": "overlay",
+        "room": 18,
+        "least_gap": 12
+      },
+      "curve": {
+        "drawn_by": "overlay",
+        "room": 18,
+        "least_gap": 12
+      }
+    },
+    "block": {
+      "title": {
+        "fields": {
+          "text": {
+            "type": "string",
+            "required": true
+          },
+          "kicker": {
+            "type": "string",
+            "required": false
+          },
+          "meta": {
+            "type": "string",
+            "required": false
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "head",
+        "name_field": "text",
+        "elements": [
+          "heading",
+          "kicker",
+          "title",
+          "meta"
+        ]
+      },
+      "text": {
+        "fields": {
+          "text": {
+            "type": "string",
+            "required": true
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "body",
+        "pressable": "by_content",
+        "elements": [
+          "text"
+        ]
+      },
+      "html": {
+        "fields": {
+          "html": {
+            "type": "string",
+            "required": true
+          },
+          "as": {
+            "type": "enum",
+            "required": false,
+            "values": [
+              "text",
+              "title",
+              "badge"
+            ],
+            "default": "text",
+            "tags": {
+              "text": "div",
+              "title": "div",
+              "badge": "span"
+            }
+          },
+          "tone": {
+            "type": "string",
+            "required": false
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "body",
+        "pressable": "by_content",
+        "elements": [
+          "text",
+          "title",
+          "badge"
+        ]
+      },
+      "badge": {
+        "fields": {
+          "text": {
+            "type": "string",
+            "required": true
+          },
+          "tone": {
+            "type": "string",
+            "required": false
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "body",
+        "elements": [
+          "badge"
+        ]
+      },
+      "fields": {
+        "fields": {
+          "fields": {
+            "type": "list",
+            "required": true,
+            "min": 1,
+            "fields": {
+              "label": {
+                "type": "string",
+                "required": true
+              },
+              "value": {
+                "type": "scalar",
+                "required": true
+              }
+            }
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "body",
+        "elements": [
+          "label",
+          "value"
+        ]
+      },
+      "code": {
+        "fields": {
+          "field": {
+            "type": "string",
+            "required": true
+          },
+          "language": {
+            "type": "string",
+            "required": false
+          },
+          "copy": {
+            "type": "boolean",
+            "required": false
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "body",
+        "needs_pin": [
+          "copy"
+        ],
+        "elements": [
+          "code"
+        ]
+      },
+      "group": {
+        "fields": {
+          "id": {
+            "type": "string",
+            "required": true
+          },
+          "direction": {
+            "type": "enum",
+            "required": false,
+            "values": [
+              "row",
+              "column"
+            ],
+            "default": "column"
+          },
+          "columns": {
+            "type": "integer",
+            "required": false,
+            "min": 2,
+            "max": 4
+          },
+          "gap": {
+            "type": "enum",
+            "required": false,
+            "values": [
+              "s",
+              "m",
+              "l"
+            ]
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "body",
+        "holds": true,
+        "elements": []
+      },
+      "host": {
+        "fields": {
+          "id": {
+            "type": "string",
+            "required": true
+          },
+          "height": {
+            "type": "length",
+            "required": false
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "body",
+        "keeps_node": true,
+        "slot": true,
+        "needs_pin_block": true,
+        "elements": []
+      }
     }
   },
   "settings": {
@@ -1317,9 +1688,9 @@
     "theme"
   ],
   "channels": {
-    "preset": "a key of a preset file (kit/tip/presets/<name>.json)",
+    "preset": "a key of a preset file",
     "css": "a CSS variable --<prefix>-tip-<maps_to> that the item hands its box: counted as declared where it differs from the element above the preset's",
-    "setting": "a page and tag setting, a CSS variable --<prefix>-tip-<maps_to> read through the engine's settings table: a value set inline on the tag counts though it equals the page's, and one on <html> counts beside a page-wide preset (hovercraft#347)",
+    "setting": "a page and tag setting, a CSS variable --<prefix>-tip-<maps_to> read through the engine's settings table: a value set inline on the tag counts though it equals the page's, and one on <html> counts beside a page-wide preset",
     "attribute": "a data-<prefix>-tip-<word> attribute on an element",
     "option": "a tooltip({ tooltip_<word> }) option"
   },
@@ -1378,6 +1749,14 @@
           "required": false
         }
       },
+      "region": "head",
+      "name_field": "text",
+      "elements": [
+        "heading",
+        "kicker",
+        "title",
+        "meta"
+      ],
       "placeholders": [
         "text",
         "kicker",
@@ -1395,6 +1774,11 @@
           "required": false
         }
       },
+      "region": "body",
+      "elements": [
+        "text"
+      ],
+      "pressable": "by_content",
       "placeholders": [
         "text"
       ]
@@ -1412,7 +1796,13 @@
             "text",
             "title",
             "badge"
-          ]
+          ],
+          "default": "text",
+          "tags": {
+            "text": "div",
+            "title": "div",
+            "badge": "span"
+          }
         },
         "tone": {
           "type": "string",
@@ -1423,6 +1813,13 @@
           "required": false
         }
       },
+      "region": "body",
+      "elements": [
+        "text",
+        "title",
+        "badge"
+      ],
+      "pressable": "by_content",
       "placeholders": [
         "html"
       ],
@@ -1451,8 +1848,13 @@
           "required": false
         }
       },
+      "region": "body",
+      "elements": [
+        "badge"
+      ],
       "placeholders": [
-        "text"
+        "text",
+        "tone"
       ]
     },
     "fields": {
@@ -1477,6 +1879,11 @@
           "required": false
         }
       },
+      "region": "body",
+      "elements": [
+        "label",
+        "value"
+      ],
       "placeholders": [
         "fields.value"
       ],
@@ -1503,6 +1910,10 @@
           "required": false
         }
       },
+      "region": "body",
+      "elements": [
+        "code"
+      ],
       "names_fields": [
         "field"
       ],
@@ -1522,7 +1933,8 @@
           "values": [
             "row",
             "column"
-          ]
+          ],
+          "default": "column"
         },
         "columns": {
           "type": "integer",
@@ -1543,7 +1955,10 @@
           "type": "string",
           "required": false
         }
-      }
+      },
+      "region": "body",
+      "holds": true,
+      "elements": []
     },
     "host": {
       "fields": {
@@ -1560,6 +1975,10 @@
           "required": false
         }
       },
+      "region": "body",
+      "keeps_node": true,
+      "slot": true,
+      "elements": [],
       "needs_pin_block": true
     }
   },
@@ -1575,6 +1994,57 @@
     "widget",
     "compare",
     "need"
+  ],
+  "block_flags": {
+    "region": {
+      "values": [
+        "head",
+        "body"
+      ],
+      "default": "body",
+      "note": "where a block is drawn: the first top-level block with region head is the tip's heading (drawn and read first); every other block keeps the template's order"
+    },
+    "name_field": {
+      "type": "string",
+      "note": "for a block with the region head: the field whose words name the tip (the pin's accessible name) and that a description leaves out when it only repeats the item's name; a head block with none is named by what it says (its flatten words)"
+    },
+    "holds": {
+      "type": "boolean",
+      "note": "the block is a group: other blocks name it in parent and draw inside it"
+    },
+    "keeps_node": {
+      "type": "boolean",
+      "note": "the block's id names a node the page keeps through a redraw: its id is used once among the blocks of its type, a redraw that keeps the id keeps the node and calls renew(record, id, kind, mode, block, ctx), and render returns a mount (a node with none is drawn again); a block of the engine's own host type is also a slot (below)"
+    },
+    "slot": {
+      "type": "boolean",
+      "note": "the engine's own host block only: the block's id is a host slot, listed in the tip event's slots and bound by the handler the page gives host()"
+    },
+    "needs_pin": {
+      "type": "list",
+      "note": "fields that, set to true, need a pinned tip (Copy)"
+    },
+    "needs_pin_block": {
+      "type": "boolean",
+      "note": "the block is left out of a hint and drawn in a pin"
+    },
+    "pressable": {
+      "values": [
+        "always",
+        "by_content"
+      ],
+      "note": "a hint leaves out what a reader can press only in a pin: always means the block can be pressed, by_content means the block says so from its own data (a link in text, a control in html: a door block gives the test as pressable_by(block))"
+    },
+    "elements": {
+      "type": "list",
+      "note": "the theme elements (rules.tip_theme.blocks) the block draws; a node of the block carries the class of an element it names, never another's"
+    }
+  },
+  "tones": [
+    "success",
+    "warning",
+    "danger",
+    "info"
   ],
   "labels": {
     "defaults": {
@@ -1804,6 +2274,6 @@
   "core_inputs": {
     "number_format": "64fbf8ae79a78f3f6fccac838402df5ff106e9fb87241ea90c3aa9eaa5095aa9",
     "markdown": "48ca7b3435ce08077f581cd9670fabfeb7da17ea7ab229cb74907ae26868ce8c",
-    "preset_rules": "3888029be238bc0c1881c7a274e60bffe5a55887f9158428838f41a5e7f1808b"
+    "preset_rules": "d06607866ecc1440c0aaa47fc398384ef3f89656ce6b10ed2e4859bee894427a"
   }
 }

@@ -272,7 +272,7 @@ describe("the pulse's speed", {
     engine <- stats::setNames(as.numeric(sub("^[a-z]+: ", "", pairs)), sub(": .*$", "", pairs))
     speeds <- tip_pulse_speeds()
     expect_identical(engine[order(names(engine))], speeds[order(names(speeds))])
-    expect_true(grepl("MOTION_SPEC.speeds[cfg.speed]", js, fixed = TRUE))
+    expect_true(grepl("MOTION_SPEEDS[cfg.speed]", js, fixed = TRUE))
   })
 
   it("is written on a tag from its style's tip_motion(speed =), and on nothing else", {
