@@ -33,14 +33,12 @@ stop_if(!requireNamespace("jsonlite", quietly = TRUE), "The jsonlite package is 
 
 at <- function(...) file.path(source_dir, ...)
 git <- function(...) system2("git", c("-C", shQuote(source_dir), ...), stdout = TRUE, stderr = FALSE)
-for (needed in c(
-  "kit/tip/tip.js",
-  "kit/tip/tip.css",
-  "kit/tip/tip.json",
-  "kit/tip/tip.sha256",
-  "tools/build_tip.py",
-  "tools/tests/fixtures/tooltip/placeholders.json"
-)) {
+paths_file <- file.path(root, "tools", "engine-paths.txt")
+stop_if(!file.exists(paths_file), "tools/engine-paths.txt is missing.")
+engine_paths <- trimws(readLines(paths_file, warn = FALSE))
+engine_paths <- engine_paths[nzchar(engine_paths) & !startsWith(engine_paths, "#")]
+# presets/ is optional (copied when the checkout has one), so only the other paths are required.
+for (needed in setdiff(engine_paths, "kit/tip/presets")) {
   stop_if(!file.exists(at(needed)), "The checkout has no ", needed, ".")
 }
 stop_if(length(git("status", "--porcelain")) > 0L, "The checkout has uncommitted changes; commit or stash them first.")
