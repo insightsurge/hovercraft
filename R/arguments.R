@@ -149,14 +149,26 @@ tip_check_placement <- function(x, arg = "placement", call = rlang::caller_env()
 # holds, though a page setting may take decimals). A rule with `depends_on` ranges its number by another setting's
 # value, given as `on`: `by_<depends_on>[[on]]` holds that value's range and says whether it is whole, and a value with
 # none takes no number, so it warns and gives NULL. `what` names a value in the errors ("a join"), `class` is the
-# error's own class, `unit` the number's unit. NULL is NULL: the setting is inherited. Gives the value, a whole number
+# error's own class, `unit` the number's unit. A rule with `depends_on` also takes `warning_class`, the class of the
+# warning for a value that has no number: the caller names both classes, since they are documented and the engine's
+# word for the setting must not form one. NULL is NULL: the setting is inherited. Gives the value, a whole number
 # as an integer.
-tip_check_value <- function(rule, x, arg, call, what = NULL, class = NULL, unit = "px", on = NULL) {
+tip_check_value <- function(
+  rule,
+  x,
+  arg,
+  call,
+  what = NULL,
+  class = NULL,
+  unit = "px",
+  on = NULL,
+  warning_class = NULL
+) {
   if (is.null(x)) {
     return(NULL)
   }
   if (!is.null(rule$depends_on)) {
-    return(tip_check_value_by(rule, x, arg, call, unit, on))
+    return(tip_check_value_by(rule, x, arg, call, unit, on, what, class, warning_class))
   }
   switch(
     rule$type,
@@ -210,12 +222,13 @@ tip_check_value_number <- function(rule, x, arg, call, unit) {
 }
 
 # A number whose range is the one `on`, the value of the setting it depends on, gives it.
-tip_check_value_by <- function(rule, x, arg, call, unit, on) {
+tip_check_value_by <- function(rule, x, arg, call, unit, on, what, class, warning_class) {
   parent <- rule$depends_on
+  what <- what %||% paste0("a ", parent)
   tip_arg(
     checkmate::check_number(x, finite = TRUE),
     arg,
-    paste0("Give one number (", unit, "), or {.code NULL} for the default size of the ", parent, "."),
+    paste0("Give one number (", unit, "), or {.code NULL} for the default size of ", what, "."),
     call
   )
   ranges <- rule[[paste0("by_", parent)]]
@@ -224,10 +237,10 @@ tip_check_value_by <- function(rule, x, arg, call, unit, on) {
     sized <- names(ranges)
     tip_warn(
       c(
-        paste0("{.arg {arg}} is ignored: a ", parent, " of {.val {on}} has no size."),
-        i = paste0("Give a size with a ", parent, " of ", paste0("{.val ", sized, "}", collapse = ", "), ".")
+        paste0("{.arg {arg}} is ignored: ", what, " of {.val {on}} has no size."),
+        i = paste0("Give a size with ", what, " of ", paste0("{.val ", sized, "}", collapse = ", "), ".")
       ),
-      class = paste0("hovercraft_warning_", parent, "_size"),
+      class = warning_class,
       call = call
     )
     return(NULL)
@@ -236,7 +249,7 @@ tip_check_value_by <- function(rule, x, arg, call, unit, on) {
   if (x < part$min || x > part$max || (whole && x != round(x))) {
     tip_style_abort(
       c(
-        paste0("{.arg {arg}} is {.val {x}}, which a ", parent, " of {.val {on}} cannot take."),
+        paste0("{.arg {arg}} is {.val {x}}, which ", what, " of {.val {on}} cannot take."),
         i = paste0(
           "A size for {.val {on}} is ",
           if (whole) "a whole number" else "a number (decimals allowed)",
@@ -245,7 +258,7 @@ tip_check_value_by <- function(rule, x, arg, call, unit, on) {
           ")."
         )
       ),
-      class = c("hovercraft_error_style_range", paste0("hovercraft_error_style_", parent, "_size")),
+      class = c("hovercraft_error_style_range", class),
       call = call
     )
   }

@@ -18,8 +18,18 @@ new_tip_join <- function(type, size = NULL, anchor = NULL) {
 # `size =`: NULL, or one number in the contract's range for `type`. An arrow takes a whole number, the lines decimals; a
 # join of none has no size, so a size with it warns and is dropped, as the engine would ignore it.
 tip_join_size <- function(x, type, arg, call) {
-  # The settings row says what the size depends on; the preset field holds only the widest range.
-  tip_check_value(tip_contract()$settings$join_size, x, arg, call, on = type)
+  # The settings row says what the size depends on; the preset field holds only the widest range. The classes are the
+  # documented ones (see `tip_join()`): the engine's word for what the size depends on never forms them.
+  tip_check_value(
+    tip_contract()$settings$join_size,
+    x,
+    arg,
+    call,
+    what = "a join",
+    class = "hovercraft_error_style_join_size",
+    on = type,
+    warning_class = "hovercraft_warning_join_size"
+  )
 }
 
 # `anchor =`: NULL, or one of the contract's anchors.

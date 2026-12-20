@@ -80,6 +80,19 @@ describe("tip_check_value()", {
 
   it("ranges a number by the setting it depends on, and warns where that value takes none", {
     rule <- tip_contract()$settings$join_size
+    # The caller names the classes; the rule's own words never form them.
+    check <- function(rule, x, ...) {
+      tip_check_value(
+        rule,
+        x,
+        "x",
+        call,
+        what = "a join",
+        class = "hovercraft_error_style_join_size",
+        warning_class = "hovercraft_warning_join_size",
+        ...
+      )
+    }
     for (type in names(rule$by_join)) {
       part <- rule$by_join[[type]]
       expect_equal(check(rule, part$min, on = type), part$min, info = type)
