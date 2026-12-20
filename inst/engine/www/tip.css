@@ -294,14 +294,16 @@
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 @media (forced-colors: active) {
+  .hc-tip[data-shape="edge"]::after {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+@media (forced-colors: active) {
   .hc-tip[data-arrow]::after {
     forced-color-adjust: none;
     background: Canvas;
     border-color: CanvasText;
-  }
-  .hc-tip[data-shape="edge"]::after {
-    forced-color-adjust: none;
-    background: Highlight;
   }
 }
 .hc-tip[hidden] {

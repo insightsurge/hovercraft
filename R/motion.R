@@ -31,13 +31,11 @@ tip_motion_over <- function(near, far) {
 }
 
 # What the engine's motion setting takes from the attribute, by its own keys, or NULL where the CSS variable says it
-# all: a `fade`, `slide` or `none` entrance on its own, given without a preset. With a preset the attribute says the
-# entrance too: the engine reads the motion variable without the set marker R writes on the tag, so a variable equal to
-# the page's would not count as set here, and the preset's own motion would win.
-tip_motion_data <- function(motion, preset = NULL) {
+# all: a `fade`, `slide` or `none` entrance on its own. A tag's variable equal to the page's still counts as set there,
+# through the set marker R writes on the tag.
+tip_motion_data <- function(motion) {
   set <- unclass(motion)[intersect(names(tip_motion_parts), names(motion))]
-  plain <- is.null(preset) || identical(preset, tip_preset_none())
-  if (!is.null(set$enter) && set$enter %in% tip_motion_css_words() && plain) {
+  if (!is.null(set$enter) && set$enter %in% tip_motion_css_words()) {
     set$enter <- NULL
   }
   if (!length(set)) {

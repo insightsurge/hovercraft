@@ -6,6 +6,8 @@
 
 * A size, toolbar or theme value a tag's `style` sets beside its own preset holds even when it equals the page's: `tip_on(style = tip_style("hud", gap = 20))` under a page with `gap = 20` keeps 20, where the gap of the preset won before. The tag carries `data-hovercraft-tip-set`, naming what its rule sets (#404).
 
+* The same holds for motion: `tip_on(style = tip_style("lively", motion = "none"))` under a page with `motion = "none"` shows the tip with no animation through `data-hovercraft-tip-set` alone. The tag no longer writes its `fade`, `slide` or `none` entrance into `data-hovercraft-motion` as well (#406).
+
 * `tip_template()` takes HTML in place of a block: `head`, `body`, `foot`, an item of a slot's list or an item of `...` may be `htmltools::HTML()` text, a tag, a tag list or Shiny layout such as `fluidRow()`, as shorthand for `tip_text()` with that HTML and under its rules (drawn as given, placeholders filled as text between the tags only, no scripts run, Shiny inputs not bound). A list may mix blocks and HTML, empty HTML counts as no words, and anything that is neither a block nor HTML is still an error. `tip_define()` takes bare HTML as a template of one block, where it failed or split a tag list into blocks (#395).
 
 * The contrast check of `tip_table()` measures each row and cell with the style that reaches it: a cell's own theme is now measured against its row's preset when the table has no style, and a table warns once for each distinct failing check, where only the first was signalled and the rest were dropped. A cell with a preset of its own, or under the table's, is not measured against its row's theme, which the engine does not draw there (#387).

@@ -589,8 +589,8 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL, under
   ops <- c(
     if (length(set) || length(clear)) list(list(op = "page", attributes = set, clear = clear)),
     if (!is.null(style$icons)) list(list(op = "icons", icons = style$icons$html)),
-    if (!is.null(tip_motion_data(tip_style_moving(style), style$preset))) {
-      list(list(op = "motion", motion = tip_motion_data(tip_style_moving(style), style$preset)))
+    if (!is.null(tip_motion_data(tip_style_moving(style)))) {
+      list(list(op = "motion", motion = tip_motion_data(tip_style_moving(style))))
     }
   )
   if (!nzchar(css) && !length(ops)) {
@@ -620,7 +620,7 @@ tip_style_resets <- function(style, under) {
     ),
     attributes = c(
       if (is.null(style$join) && !is.null(under$join)) tip_attribute("join"),
-      if (!is.null(tip_motion_data(tip_style_moving(under), under$preset))) tip_motion_attribute(),
+      if (!is.null(tip_motion_data(tip_style_moving(under)))) tip_motion_attribute(),
       if (!is.null(under$icons)) tip_icons_attribute(),
       if (is.null(style$pulse) && !is.null(under$pulse)) tip_pulse_look_attribute(),
       if (is.null(style$moves$speed) && !is.null(under$moves$speed)) tip_pulse_speed_attribute()
@@ -726,8 +726,8 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
   attribs[[tip_attribute("join")]] <- style$join
   attribs[[tip_pulse_look_attribute()]] <- style$pulse
   attribs[[tip_pulse_speed_attribute()]] <- style$moves$speed
-  if (!is.null(tip_motion_data(tip_style_moving(style), style$preset))) {
-    attribs[[tip_motion_attribute()]] <- tip_json(tip_motion_data(tip_style_moving(style), style$preset))
+  if (!is.null(tip_motion_data(tip_style_moving(style)))) {
+    attribs[[tip_motion_attribute()]] <- tip_json(tip_motion_data(tip_style_moving(style)))
   }
   if (!is.null(style$icons)) {
     attribs[[tip_icons_attribute()]] <- tip_json(style$icons$html)
