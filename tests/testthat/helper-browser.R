@@ -84,6 +84,10 @@ chrome_count_restart <- function(problem) {
 # (chromote's own keeps its profile in the user's Application Support folder), and so are Chrome's temporary files: it
 # keeps them in TMPDIR and leaves folders behind, which R CMD check reports as a NOTE about the system temp directory.
 # Starting Chrome can take longer than chromote's default 10 seconds on a slow runner, hence the longer timeout.
+# `--disable-backgrounding-occluded-windows`: when the screen goes to sleep (a long local run left alone), Chrome counts
+# its window as covered and marks every open tab hidden, which stops its animation frames: an open tab's tips never
+# finish moving, and every wait after that fails until the tab closes (#409). Tabs are never covered in these tests on
+# purpose, so nothing is lost.
 chrome_start <- function() {
   tmp <- file.path(tempdir(), "chrome-tmp")
   dir.create(tmp, showWarnings = FALSE)
@@ -94,7 +98,11 @@ chrome_start <- function() {
       c(TMPDIR = tmp),
       chromote::Chromote$new(
         browser = chromote::Chrome$new(
-          args = c(chromote::default_chrome_args(), paste0("--user-data-dir=", profile))
+          args = c(
+            chromote::default_chrome_args(),
+            "--disable-backgrounding-occluded-windows",
+            paste0("--user-data-dir=", profile)
+          )
         )
       )
     )
