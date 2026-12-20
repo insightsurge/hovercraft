@@ -2,7 +2,7 @@
   "format": 1,
   "name": "terminal",
   "label": "Terminal",
-  "about": "Monospace rectangle with a title bar and prompt mark, square buttons and Dracula dark colours. For dev tools, pipelines and docs.",
+  "about": "Monospace rectangle with a title bar and prompt mark, square buttons and violet-on-slate dark colours. For dev tools, pipelines and docs.",
   "radius": 4,
   "font": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
   "size": 0.96,
