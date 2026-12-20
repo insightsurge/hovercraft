@@ -36,6 +36,12 @@
 
   const A = () => names.attributes;
   const hintBox = (doc) => doc.querySelector(`.${names.css}:not(.${names.css}-pin)`);
+  // Is the pointer on this item, or on the hint it shows? The hint is drawn elsewhere in the page, not inside the item, so a
+  // pointer on it leaves the item without :hover (the same line as in inst/pin/pin.js).
+  const pointerOn = (item) => {
+    const box = hintBox(item.ownerDocument);
+    return item.matches(':hover') || (!!box && !box.hidden && box.matches(':hover'));
+  };
   // The box a pin just opened in: the one shown that no button of ours sits on. With several pins open it is the new one;
   // a box that was closed a moment ago and is still leaving is the last resort, since the engine reuses it at once.
   const shownPins = (doc) => [...doc.querySelectorAll(`.${names.css}.${names.css}-pin:not([hidden])`)];
@@ -466,7 +472,7 @@
   };
 
   // The M key opens and closes the long form of the tip that is open: of the pinned tip that holds the focus (also
-  // the item of a pinned tip); else of the item whose tip is shown while the pointer is on it (the tip the reader
+  // the item of a pinned tip); else of the item whose tip is shown while the pointer is on it or on its hint (the tip the reader
   // sees; a tip still fading after the pointer left, or one a tap or tip_show() opened, does not count, and with the
   // focus on another item the one under the pointer wins); else of the item that holds the focus. In a text field a
   // letter is a letter, so there the key does nothing; and a key held down toggles once.
@@ -480,7 +486,7 @@
     const held = [...pins.values()].find((o) => o.box.contains(active) || o.strip.contains(active));
     const focused = held ? held.item : itemOf(active);
     // The item under the pointer whose tip is shown, itself and never an ancestor of it: the key acts on the tip that is seen.
-    const hovered = shown?.matches(':hover') ? shown : null;
+    const hovered = shown && pointerOn(shown) ? shown : null;
     const hinted = isHeld(hovered) ? hovered : null;
     const item = held || focused?.getAttribute(A().open) === 'pin' ? focused : hovered ? hinted : focused;
     if (!item?.getAttribute(A().open)) return;

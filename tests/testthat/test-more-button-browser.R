@@ -316,6 +316,20 @@ describe("the More button on a tag", {
     rest()
   })
 
+  it("opens the long form with the M key while the pointer rests on the open hint and not on the item", {
+    wait_hint("#go")
+    at <- page$centre(hint_sel)
+    page$mouse(at[[1]], at[[2]])
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('%s').matches(':hover') && !document.getElementById('go').matches(':hover')",
+      hint_sel
+    )))
+    page$press("m", wait = 0)
+    expect_true(wait_words("business hours"))
+    expect_identical(button_text(), "Less")
+    rest()
+  })
+
   it("acts on the item whose hint is on show when the focus is on another, and does nothing from a field", {
     page$evaluate("document.getElementById('mid').focus()")
     wait_hint("#go")
