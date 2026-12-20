@@ -1,0 +1,266 @@
+# Builds the website for a pull request and puts it on a temporary Firebase Hosting preview channel, with its address
+# in a comment on the pull request. Only for pull requests opened by the maintainer's own account, from a branch in
+# this repository (a fork's pull request gets no secrets and runs nothing here), and only when they are worth a preview:
+# the target branch has "main" or "interim" in its name, or the title starts with "feat". The live site is never
+# touched (it is published by pkgdown.yaml from main). The channel expires after 7 days; when the pull request is
+# merged or closed it is deleted at once and the preview comment says so. Signs in to Google with a short-lived GitHub
+# token, so no key is stored. Skipped until the repository variables are set. How to change the host or the lifetime:
+# .github/workflows/README.md.
+name: pkgdown-preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    paths:
+      - R/**
+      - man/**
+      - inst/**
+      - vignettes/**
+      - pkgdown/**
+      - _pkgdown.yml
+      - README.md
+      - NEWS.md
+      - firebase.json
+      - .firebaserc
+      - .github/firebase/**
+      - .github/workflows/pkgdown-preview.yaml
+
+permissions:
+  contents: read
+
+# One run per pull request at a time; a deploy that has started finishes before the next one starts.
+concurrency:
+  group: pkgdown-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+env:
+  # The Firebase site and project are in firebase.json and .firebaserc; the channel is named after the pull request.
+  CHANNEL: pr-${{ github.event.pull_request.number }}
+
+jobs:
+  # One place for the rules on who gets a preview, so the build and remove jobs agree. Runs no code of the pull request.
+  gate:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    permissions: {}
+    outputs:
+      ok: ${{ steps.rules.outputs.ok }}
+    steps:
+      - id: rules
+        env:
+          # Contexts go through env, never into the script text.
+          OK: >-
+            ${{
+              github.event.pull_request.user.login == 'insightsurge'
+              && github.event.pull_request.head.repo.full_name == github.repository
+              && vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
+              && (
+                contains(github.event.pull_request.base.ref, 'main')
+                || contains(github.event.pull_request.base.ref, 'interim')
+                || startsWith(github.event.pull_request.title, 'feat')
+              )
+            }}
+        run: echo "ok=${OK}" >> "$GITHUB_OUTPUT"
+
+  # Builds with only the right to read, so nothing the build runs can ask Google for a token or write to the pull request.
+  build:
+    needs: gate
+    if: github.event.action != 'closed' && needs.gate.outputs.ok == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45  # same as pkgdown.yaml: installing R and the packages can be slow, rendering takes a few minutes
+    permissions:
+      contents: read
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The site is built with launchR's script, as pkgdown.yaml does. Keep this ref at the version in pkgdown.yaml.
+      - name: Fetch launchR
+        uses: actions/checkout@v7
+        with:
+          repository: insightsurge/launchR
+          ref: v0.0.21
+          path: .launchr
+          persist-credentials: false
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::pkgdown, any::checkmate, any::cli, local::.
+          needs: website
+
+      - name: Check the site configuration
+        run: Rscript -e 'pkgdown::check_pkgdown()'
+
+      - name: Build the site
+        run: Rscript .launchr/.github/scripts/build-site.R
+
+      - name: Keep the built site
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: site
+          retention-days: 1
+
+  # The only job that can sign in to Google. It runs no code from the site build: only the built files and the pinned
+  # firebase-tools.
+  deploy:
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15  # a download and an upload
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      url: ${{ steps.publish.outputs.url }}
+      expires: ${{ steps.publish.outputs.expires }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Get the built site
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+
+      - name: Sign in to Google
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # firebase-tools is installed from its own small folder with a lockfile and its install scripts off, so nothing
+      # downloaded here runs code while this job can sign in.
+      - name: Install firebase-tools
+        run: npm ci --ignore-scripts --prefix .github/firebase
+
+      - name: Publish the preview
+        id: publish
+        run: |
+          .github/firebase/node_modules/.bin/firebase hosting:channel:deploy "$CHANNEL" --expires 7d --json > deploy.json
+          echo "url=$(jq -r '.result | to_entries[0].value.url' deploy.json)" >> "$GITHUB_OUTPUT"
+          echo "expires=$(jq -r '.result | to_entries[0].value.expireTime' deploy.json)" >> "$GITHUB_OUTPUT"
+
+  # Writes to the pull request and nothing else: no Google sign-in, no checkout.
+  comment:
+    needs: deploy
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      # One comment per pull request, updated on each push. It is found by its marker, not as "my last comment", so the
+      # CI report comment is never overwritten.
+      - name: Post the preview address
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          URL: ${{ needs.deploy.outputs.url }}
+          EXPIRES: ${{ needs.deploy.outputs.expires }}
+        run: |
+          marker='<!-- hovercraft-preview -->'
+          body="${marker}
+          Preview of the website for ${SHA:0:7}: ${URL}
+
+          It expires on ${EXPIRES%%T*} and is deleted when this pull request closes."
+          id=$(gh api "repos/${REPO}/issues/${PR}/comments" --paginate \
+            --jq "[.[] | select(.body | startswith(\"${marker}\"))][0].id // empty")
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/${REPO}/issues/comments/${id}" -f body="$body" --silent
+          else
+            gh api --method POST "repos/${REPO}/issues/${PR}/comments" -f body="$body" --silent
+          fi
+
+  # A merged or closed pull request's channel is deleted at once instead of waiting for it to expire.
+  remove:
+    needs: gate
+    if: github.event.action == 'closed' && needs.gate.outputs.ok == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      deleted: ${{ steps.delete.outputs.deleted }}
+    steps:
+      # The pull request's last commit, not the branch: the branch may already be deleted.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Sign in to Google
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install firebase-tools
+        run: npm ci --ignore-scripts --prefix .github/firebase
+
+      # A pull request that never got a preview has no channel to delete; that is not a failure.
+      - name: Delete the preview
+        id: delete
+        run: |
+          if .github/firebase/node_modules/.bin/firebase hosting:channel:list --json | jq -e --arg id "$CHANNEL" \
+            '.result.channels[]? | select(.name | endswith("/channels/" + $id))' > /dev/null; then
+            .github/firebase/node_modules/.bin/firebase hosting:channel:delete "$CHANNEL" --force
+            echo "deleted=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No preview channel ${CHANNEL}: nothing to delete."
+            echo "deleted=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Tells the pull request the preview is gone, by replacing the text of the preview comment (so no dead link stays).
+  # No Google sign-in, no checkout.
+  removed-comment:
+    needs: remove
+    if: needs.remove.outputs.deleted == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Update the preview comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          MERGED: ${{ github.event.pull_request.merged }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: |
+          marker='<!-- hovercraft-preview -->'
+          if [ "$MERGED" = "true" ]; then
+            what="Merged into ${BASE}."
+          else
+            what="Closed without merging."
+          fi
+          body="${marker}
+          ${what} The temporary preview of the website was deleted."
+          id=$(gh api "repos/${REPO}/issues/${PR}/comments" --paginate \
+            --jq "[.[] | select(.body | startswith(\"${marker}\"))][0].id // empty")
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/${REPO}/issues/comments/${id}" -f body="$body" --silent
+          else
+            gh api --method POST "repos/${REPO}/issues/${PR}/comments" -f body="$body" --silent
+          fi

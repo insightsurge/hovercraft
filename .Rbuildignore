@@ -41,3 +41,6 @@
 ^doc$
 ^Meta$
 ^vignettes/articles$
+^firebase\.json$
+^\.firebaserc$
+^\.firebase$

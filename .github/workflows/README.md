@@ -12,6 +12,7 @@ and where it runs, so it stays short. Nothing needs installing: GitHub runs thes
 | `coverage.yaml` | Measure how much code your tests run | pull requests, pushes, by hand |
 | `full-tests.yaml` | Run every test, including the browser, snapshot and extended tests CRAN skips, with Chrome for browser tests | pull requests on Ubuntu only; pushes, Mondays at 05:17 UTC and by hand on Ubuntu, macOS and Windows |
 | `r-cmd-check-extended.yaml` | Run R CMD check on more systems, with the extended tests | Mondays at 05:17 UTC, by hand |
+| `pkgdown-preview.yaml` | Build the website for a pull request and put it on a temporary Firebase Hosting preview address, posted as a comment | pull requests from the maintainer's account into `main`, `interim` or similar branches, or titled `feat`, that change `R/`, `man/`, `inst/`, `vignettes/`, `pkgdown/` or the site files; again when they close |
 
 These are the checks chosen when the package was set up. To add another later, come back to the site and choose only
 that check.
@@ -28,6 +29,25 @@ The coverage check decides on its own. To also show coverage on Codecov:
 3. In `coverage.yaml`, remove the `#` before the `secrets:` and `CODECOV_TOKEN:` lines.
 
 `codecov.yml` at the top of the package keeps Codecov to reporting: no blocking status and no second comment.
+
+## The website preview
+
+`pkgdown-preview.yaml` builds the site for a pull request and publishes it to a Firebase Hosting preview channel named
+`pr-<number>`, so a new feature's pages can be read without building the site on your computer. It never touches the
+live site, which `pkgdown.yaml` publishes from `main`.
+
+- **Who gets one:** only a pull request opened by `insightsurge` from a branch in this repository, and only when its
+  target branch has `main` or `interim` in its name or its title starts with `feat`. For anyone else, including every
+  fork, the jobs are skipped and no secret or sign-in is reached. The rules are in the `gate` job; change them there.
+- **The address:** one comment on the pull request, updated on each push. The rules are checked when a pull request
+  opens, gets a push or reopens, so a title changed to `feat` later takes effect at the next push.
+- **How long it lives:** `--expires 7d` in the workflow's publish step. When the pull request is merged or closed, the
+  channel is deleted at once and the comment is replaced by a line saying so. Change `7d` to change the lifetime.
+- **Sign-in:** no key is stored. The deploy job signs in to Google with a short-lived GitHub token, using the
+  repository variables `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_SERVICE_ACCOUNT`. Until they are set, the workflow does
+  nothing. Only the deploy and remove jobs can sign in; the build job can only read.
+- **The host:** the Firebase site and project are in `firebase.json` and `.firebaserc`; `.github/firebase/` pins the
+  `firebase-tools` version. Another host (Netlify, Cloudflare Pages) means replacing the deploy and remove jobs.
 
 ## Changing a check
 
