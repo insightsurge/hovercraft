@@ -44,21 +44,43 @@ tip_check_pin_id <- function(effective_id, call = rlang::caller_env()) {
 
 # The tags the engine does not pin, because their own click does something else (tip.json, `refused`): a link, a submit
 # or reset button, a field, a summary, a label, an editable tag. The engine would say so on the console and show a hint;
-# a message at build time says it first.
+# a message at build time says it first. The contract lists them as CSS selectors; the R side reads the few forms they
+# take: a tag name, `[attribute]` and `[attribute="value"]` after it, and one `:not([...])`.
 tip_pin_refused <- function(tag) {
-  type <- tolower(as.character(htmltools::tagGetAttribute(tag, "type") %||% ""))
-  editable <- htmltools::tagGetAttribute(tag, "contenteditable")
-  switch(
-    tag$name,
-    a = !is.null(htmltools::tagGetAttribute(tag, "href")),
-    button = type %in% c("submit", "reset"),
-    input = ,
-    select = ,
-    textarea = ,
-    summary = ,
-    label = TRUE,
-    !is.null(editable) && !identical(tolower(as.character(editable)), "false")
-  )
+  any(vapply(unlist(tip_contract()$refused), tip_selector_matches, NA, tag = tag))
+}
+
+# Whether a tag matches one selector of the forms above. Values are compared without case, as a browser compares a
+# button's `type`. A selector of another form stops: a new form in the contract needs a reader here.
+tip_selector_matches <- function(selector, tag) {
+  form <- "^([a-z]*)((?:\\[[^]]+\\])*)(?::not\\((\\[[^]]+\\])\\))?$"
+  parts <- regmatches(selector, regexec(form, selector, perl = TRUE))[[1]]
+  if (!length(parts)) {
+    tip_abort(
+      c(
+        "The hovercraft tip engine refuses to pin {.val {selector}}, a selector this hovercraft cannot read.",
+        i = "Update hovercraft to the version made for this copy of the engine."
+      ),
+      class = "hovercraft_error_pin",
+      call = NULL
+    )
+  }
+  attrs <- regmatches(parts[[3]], gregexpr("\\[[^]]+\\]", parts[[3]]))[[1]]
+  (!nzchar(parts[[2]]) || identical(tag$name, parts[[2]])) &&
+    all(vapply(attrs, tip_attribute_matches, NA, tag = tag)) &&
+    (!nzchar(parts[[4]]) || !tip_attribute_matches(parts[[4]], tag))
+}
+
+# `[name]` or `[name="value"]` on a tag.
+tip_attribute_matches <- function(test, tag) {
+  test <- sub("^\\[(.*)\\]$", "\\1", test)
+  name <- sub("=.*$", "", test)
+  value <- htmltools::tagGetAttribute(tag, name)
+  if (is.null(value)) {
+    return(FALSE)
+  }
+  !grepl("=", test, fixed = TRUE) ||
+    identical(tolower(as.character(value)), tolower(gsub("^\"|\"$", "", sub("^[^=]*=", "", test))))
 }
 
 tip_check_pin_tag <- function(tag, call = rlang::caller_env()) {
@@ -174,13 +196,21 @@ tip_pin_dependency <- function() {
   )
 }
 
-# How many pinned tips the app keeps: one whole number from 1 to 10, as an integer.
+# How many pinned tips the app keeps: one whole number in the engine's range (`parts$pins` in its page contract, 1 to
+# 10), as an integer.
 tip_check_max_pins <- function(x, arg = "max_pins", call = rlang::caller_env()) {
-  ok <- checkmate::test_int(x, lower = 1, upper = 10, tol = 0)
+  pins <- tip_contract()$parts$pins
+  ok <- checkmate::test_int(x, lower = pins$min, upper = pins$max, tol = 0)
   tip_arg(
-    if (ok) TRUE else "Must be one whole number from 1 to 10.",
+    if (ok) TRUE else paste0("Must be one whole number from ", pins$min, " to ", pins$max, "."),
     arg,
-    "Give how many pinned tips stay open at once, from 1 (the default) to 10, the engine's cap.",
+    paste0(
+      "Give how many pinned tips stay open at once, from ",
+      pins$min,
+      " (the default) to ",
+      pins$max,
+      ", the engine's cap."
+    ),
     call
   )
   as.integer(x)

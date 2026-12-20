@@ -11,9 +11,9 @@
 # ever given), and tip.json (the engine's page contract: attributes, events, placements, under this package's names),
 # tip.sha256 and the shared placeholder cases into inst/engine/, and the engine's presets/ folder (when it has one) into
 # inst/engine/presets/; the preset files are held to tip.sha256 and the old-name check like the other three. It writes
-# inst/engine/engine.json: version, commit, branch, files, sha256, the names the built engine uses and its tooltip
-# rules (read from the schema). engine.json stays outside www/, so a rendered page never holds where the engine came
-# from. Files under inst/engine/ are never edited by hand: run this again instead. A release is copied from main; the
+# inst/engine/engine.json, the record of the copy: version, commit, branch, files, sha256 and the names the built engine
+# uses. The rules R follows are in tip.json, the engine's page contract, and nowhere else. engine.json stays outside
+# www/, so a rendered page never holds where the engine came from. Files under inst/engine/ are never edited by hand: run this again instead. A release is copied from main; the
 # release test fails when engine.json says otherwise. After every copy, run the tests: test-engine.R checks that the
 # engine still has every name this package relies on.
 
@@ -33,15 +33,12 @@ stop_if(!requireNamespace("jsonlite", quietly = TRUE), "The jsonlite package is 
 
 at <- function(...) file.path(source_dir, ...)
 git <- function(...) system2("git", c("-C", shQuote(source_dir), ...), stdout = TRUE, stderr = FALSE)
-for (needed in c(
-  "kit/tip/tip.js",
-  "kit/tip/tip.css",
-  "kit/tip/tip.json",
-  "kit/tip/tip.sha256",
-  "tools/build_tip.py",
-  "tools/tests/fixtures/tooltip/placeholders.json",
-  "library/page-tree.schema.json"
-)) {
+paths_file <- file.path(root, "tools", "engine-paths.txt")
+stop_if(!file.exists(paths_file), "tools/engine-paths.txt is missing.")
+engine_paths <- trimws(readLines(paths_file, warn = FALSE))
+engine_paths <- engine_paths[nzchar(engine_paths) & !startsWith(engine_paths, "#")]
+# presets/ is optional (copied when the checkout has one), so only the other paths are required.
+for (needed in setdiff(engine_paths, "kit/tip/presets")) {
   stop_if(!file.exists(at(needed)), "The checkout has no ", needed, ".")
 }
 stop_if(length(git("status", "--porcelain")) > 0L, "The checkout has uncommitted changes; commit or stash them first.")
@@ -151,15 +148,6 @@ names_line <- grab(names_pattern, js)
 stop_if(!grepl("^data-.+-tip$", names_line[[1]]), "The attribute name ", names_line[[1]], " is not data-<prefix>-tip.")
 prefix <- sub("^data-(.+)-tip$", "\\1", names_line[[1]])
 stop_if(!identical(prefix, engine_names$prefix), "The built prefix ", prefix, " is not the one asked for.")
-schema <- jsonlite::read_json(at("library/page-tree.schema.json"))
-# Only the data goes into engine.json, not the prose that explains it.
-strip_prose <- function(x) {
-  if (!is.list(x)) {
-    return(x)
-  }
-  keep <- if (is.null(names(x))) seq_along(x) else !names(x) %in% c("description", "about")
-  lapply(x[keep], strip_prose)
-}
 
 dest <- file.path(root, "inst", "engine")
 unlink(dest, recursive = TRUE)
@@ -203,10 +191,6 @@ record <- list(
     global = names_line[[3]],
     prefix = prefix,
     product = engine_names$product
-  ),
-  rules = list(
-    tooltip = strip_prose(schema$rules$tooltip),
-    names = list(pattern = schema$names$pattern, r_reserved = schema$names$r_reserved)
   )
 )
 jsonlite::write_json(record, file.path(dest, "engine.json"), auto_unbox = TRUE, pretty = TRUE, digits = NA)

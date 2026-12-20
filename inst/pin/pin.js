@@ -19,6 +19,13 @@
   let shown = null;
 
   const hintBox = (doc) => doc.querySelector(`.${names.css}:not(.${names.css}-pin)`);
+  // Is the pointer on this item, or on the hint it shows? The hint is drawn elsewhere in the page, not inside the item, so
+  // a pointer on it leaves the item without :hover: a reader who moved onto the hint to read it, or a pointer that has not
+  // moved while a tip that slides in (the modern preset's rise) was drawn under it.
+  const pointerOn = (item) => {
+    const box = hintBox(item.ownerDocument);
+    return item.matches(':hover') || (!!box && !box.hidden && box.matches(':hover'));
+  };
 
   // Does the reader's key press land in a field, where a letter is a letter? A box, a radio or a button takes no letters.
   // FIELD is the same line in inst/more/more.js and must stay identical (a test compares them).
@@ -128,8 +135,8 @@
     else if (detail?.state === 'shown' || detail?.state === 'hidden') close();
   };
 
-  // The pin key: a single letter. It pins the item whose tip is shown while the pointer is on that item (the tip the
-  // reader sees); a tip that is still fading after the pointer left, or one a tap or tip_show() opened, does not
+  // The pin key: a single letter. It pins the item whose tip is shown while the pointer is on that item or on its hint (the
+  // tip the reader sees); a tip that is still fading after the pointer left, or one a tap or tip_show() opened, does not
   // count. With the focus on one item and the pointer on another, the item under the pointer wins; an item that is
   // pinned and holds the focus keeps the key; otherwise the item that holds the focus. It never acts while the focus
   // is in a field, and a key held down pins once. Where the page switches the key off, it does nothing. A key event
@@ -143,7 +150,7 @@
     const active = event.target?.ownerDocument?.activeElement ?? event.target;
     const focused = active?.closest?.(`[${names.attributes.pin}]`);
     // The item under the pointer whose tip is shown, itself and never an ancestor of it: the key acts on the tip that is seen.
-    const hovered = shown?.matches(':hover') ? shown : null;
+    const hovered = shown && pointerOn(shown) ? shown : null;
     const hinted = hovered?.hasAttribute(names.attributes.pin) ? hovered : null;
     const item = focused?.getAttribute(names.attributes.open) === 'pin' ? focused : hovered ? hinted : focused;
     if (!item || editable(deepFocus(active)) || item.matches(':disabled, [aria-disabled="true"]')) return;

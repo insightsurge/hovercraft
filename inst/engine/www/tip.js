@@ -1,6 +1,6 @@
-// hovercraft tip engine 0.63.0, built from its source; do not edit.
+// hovercraft tip engine 0.64.0, built from its source; do not edit.
 (() => {
-  const VERSION = '0.63.0';
+  const VERSION = '0.64.0';
   if (window.Hovercraft) return;
   const noted = new Set();
   const given = (v) => v !== null && v !== undefined;
@@ -589,39 +589,156 @@
     const NAMES = TIP_NAMES;
     const CSS = NAMES.css;
     const HINT_DELAY = 300;
-    const PLACEMENTS = ['auto', 'top', 'bottom', 'left', 'right'];
     const JOINS = ['arrow', 'none', 'line', 'leader', 'curve'];
-    const LINE_JOINS = ['line', 'leader', 'curve'];
     const SHAPES = ['card', 'cut', 'pill', 'block', 'edge'];
     const JOIN_ANCHORS = ['center', 'start', 'end', 'auto'];
-    const JOIN_SIZES = {
-      arrow: { min: 8, max: 12, whole: true, size: 8 },
-      line: { min: 1, max: 4, whole: false, size: 1.25 },
-      leader: { min: 1, max: 4, whole: false, size: 1.25 },
-      curve: { min: 1, max: 4, whole: false, size: 1.25 },
+    const SHAPE_PARTS = {
+      card: { out: 0, narrow: {}, fall: { overlay: ['arrow'] }, marks: [], plain_on: [] },
+      cut: { out: 0, narrow: {}, fall: { overlay: ['arrow'] }, marks: ['cut'], plain_on: ['sheet', 'in'] },
+      pill: {
+        out: 0,
+        narrow: {},
+        fall: { overlay: ['arrow'], box: ['line', 'none'] },
+        marks: [],
+        plain_on: ['sheet', 'in'],
+      },
+      block: { out: 0, narrow: {}, fall: { overlay: ['arrow'] }, marks: [], plain_on: ['sheet', 'in'] },
+      edge: {
+        out: 5,
+        narrow: { box: 'none' },
+        fall: { overlay: ['none'] },
+        marks: ['face'],
+        plain_on: ['sheet', 'in'],
+      },
+    };
+    const JOIN_PARTS = {
+      arrow: { drawn_by: 'box', room: 5, least_gap: 0 },
+      none: { drawn_by: 'gap', room: 0, least_gap: 0 },
+      line: { drawn_by: 'overlay', room: 18, least_gap: 12 },
+      leader: { drawn_by: 'overlay', room: 18, least_gap: 12 },
+      curve: { drawn_by: 'overlay', room: 18, least_gap: 12 },
+    };
+    const OVERLAY_JOINS = ['line', 'leader', 'curve'];
+    const MOTION_WORDS = {
+      enter: ['fade', 'slide', 'rise', 'scale', 'pop', 'none'],
+      exit: ['mirror', 'fade', 'none'],
+      speed: ['fast', 'normal', 'slow'],
+      move: ['jump', 'glide'],
+    };
+    const DEFAULT_MOTION = Object.freeze({ enter: 'fade', exit: 'mirror', speed: 'normal', move: 'jump' });
+    const MOTION_ENTER = {
+      fade: { ms: 120, tier: 's', ease: 'out', travel: 0, scale: 1 },
+      slide: { ms: 120, tier: 's', ease: 'out', travel: 4, scale: 1 },
+      rise: { ms: 160, tier: 'm', ease: 'emphasized', travel: 10, scale: 1 },
+      scale: { ms: 140, tier: 's', ease: 'emphasized', travel: 0, scale: 0.95 },
+      pop: { ms: 240, tier: 'l', ease: 'spring', travel: 6, scale: 0.88 },
+    };
+    const MOTION_EXIT = {
+      fade: { ms: 90, tier: 's', ease: 'out' },
+      mirror: { follows_enter: true, ratio: 0.7 },
+    };
+    const MOTION_MOVE = {
+      glide: { ms: 170, tier: 'm', ease: 'emphasized', grace: 300 },
+    };
+    const MOTION_GROW = { ms: 200, tier: 'm', ease: 'emphasized' };
+    const MOTION_REDUCED = { ms: 80, ease: 'linear' };
+    const MOTION_CURVES = {
+      out: 'cubic-bezier(0, 0, 0.2, 1)',
+      emphasized: 'cubic-bezier(0.2, 0, 0, 1)',
+      spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+    };
+    const MOTION_SPEEDS = { fast: 0.6, normal: 1, slow: 1.8 };
+    const PIN_LIMIT = { min: 1, max: 10, default: 1 };
+    const PLACEMENTS = ['auto', 'top', 'bottom', 'left', 'right'];
+    const ANCHORS = ['item', 'content'];
+    const MORE_ON = ['pin', 'hover'];
+    const MORE_CUE = ['icon', 'none'];
+    const BUTTON_SHAPES = ['square', 'round'];
+    const MOTION_CSS = ['fade', 'slide', 'none'];
+    const SETTINGS = {
+      join_size: {
+        set: 'join-size',
+        type: 'number',
+        min: 1,
+        max: 12,
+        whole: false,
+        outOfRange: 'default',
+        dependsOn: 'join',
+        by: {
+          arrow: { min: 8, max: 12, whole: true, size: 8 },
+          line: { min: 1, max: 4, whole: false, size: 1.25 },
+          leader: { min: 1, max: 4, whole: false, size: 1.25 },
+          curve: { min: 1, max: 4, whole: false, size: 1.25 },
+        },
+        notes: { misfit: 'a {kind} join', unsized: 'the join is {kind}' },
+        say: 'a number or Npx: 8 to 12 (whole) for an arrow, 1 to 4 for a line, leader or curve',
+      },
+      join_anchor: { set: 'join-anchor', type: 'word', values: JOIN_ANCHORS, say: 'one of center, start, end, auto' },
+      gap: {
+        set: 'gap',
+        type: 'number',
+        min: 0,
+        max: 24,
+        whole: false,
+        outOfRange: 'clamp',
+        grammar: 'css_length',
+        say: 'a number of px, bare or Npx',
+      },
+      buttons_offset: {
+        set: 'buttons-offset',
+        type: 'number',
+        min: -16,
+        max: 8,
+        whole: true,
+        outOfRange: 'refuse',
+        say: 'a whole number of px from -16 to 8',
+      },
+      buttons_chip: { set: 'buttons-chip', type: 'flag', say: '1 or 0' },
+      buttons_shape: { set: 'buttons-shape', type: 'word', values: BUTTON_SHAPES, say: 'square or round' },
+      shape: { set: 'shape', type: 'word', values: SHAPES, say: 'one of card, cut, pill, block, edge' },
+      shape_size: {
+        set: 'shape-size',
+        type: 'number',
+        min: 0,
+        max: 24,
+        whole: false,
+        outOfRange: 'default',
+        dependsOn: 'shape',
+        by: {
+          block: { min: 0, max: 12, size: 4 },
+          cut: { min: 4, max: 24, size: 12 },
+          edge: { min: 2, max: 12, size: 4 },
+          pill: { min: 0, max: 24, size: 12 },
+        },
+        notes: { misfit: 'a {kind}', unsized: 'a {kind} has no size' },
+        say: 'a number or Npx: 0 to 12 for a block, 4 to 24 for a cut, 2 to 12 for an edge, 0 to 24 for a pill',
+      },
     };
     const PRESET_TEXT = {
+      bubble:
+        '{"radius":16,"line_width":1.5,"font":"ui-rounded, \\"Hiragino Maru Gothic ProN\\", system-ui, sans-serif","size":1,"delay":300,"space":14,"space_x":22,"join":"arrow","join_anchor":"start","shape":"card","motion":{"enter":"pop"},"buttons_offset":-12,"buttons_chip":true,"buttons_shape":"round","icons":{"close":"<svg viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"M18 6 6 18\\"/><path d=\\"m6 6 12 12\\"/></svg>"},"light":{"bg":"#E6F7F4","ink":"#12332F","line":"#50998E","shadow":"0 8px 20px -6px rgba(15, 118, 110, 0.28)","muted":"#3D625D","link":"#0F766E","accent":"#0F766E","focus":"#0F766E"},"dark":{"bg":"#15302D","ink":"#D9F5F0","line":"#3F8F84","shadow":"0 8px 20px -6px rgba(15, 118, 110, 0.28)","muted":"#A5CFC8","link":"#5EEAD4","accent":"#5EEAD4","focus":"#5EEAD4"},"blocks":{"title":{"size":"1.04em","weight":700,"lineheight":1.4},"text":{"lineheight":1.4},"label":{"size":12,"weight":600,"lineheight":1.4},"value":{"size":12,"lineheight":1.4},"code":{"radius":10},"more":{"radius":16}}}',
       dense:
         '{"radius":3,"font":"ui-sans-serif, system-ui, -apple-system, \\"Segoe UI\\", sans-serif","size":0.95,"delay":350,"space":5,"join":"none","motion":{"enter":"fade","speed":"fast"},"light":{"bg":"#FBFAF4","ink":"#141A20","line":"#1C2530","code_bg":"#E6F4F1","shadow":"0 1px 0 rgba(20, 26, 32, 0.08), 0 6px 14px -6px rgba(20, 26, 32, 0.45)"},"dark":{"bg":"#1A2129","ink":"#E8EDF2","line":"#6C7E90","code_bg":"#12302C","shadow":"0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 16px -6px rgba(0, 0, 0, 0.8)"},"blocks":{"kicker":{"size":"0.78em","weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"title":{"size":"1em","weight":700},"meta":{"font":"ui-monospace, Menlo, monospace","size":"0.85em"},"text":{"size":"0.95em"},"label":{"size":12,"weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"value":{"font":"ui-monospace, Menlo, monospace","size":"0.95em","weight":600},"badge":{"radius":2,"size":"0.78em","weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"code":{"size":12,"radius":2},"output":{"pad":4,"radius":2},"buttons":{"radius":2}}}',
       editorial:
         '{"radius":2,"font":"Charter, \\"Iowan Old Style\\", Georgia, serif","size":1.15,"delay":300,"space":12,"join":"line","motion":{"enter":"fade","speed":"slow"},"light":{"bg":"#FBF8F3","ink":"#2B2622","line":"#8A7F6C","code_bg":"#F1EBE1","shadow":"none","muted":"#7A6F64","link":"#8A3B12"},"dark":{"bg":"#24211D","ink":"#ECE6DC","line":"#8A806B","code_bg":"#2F2B25","shadow":"none","muted":"#A89D90","link":"#E0A47A"},"blocks":{"heading":{"bleed":false},"kicker":{"size":"0.72em","case":"uppercase","tracking":0.12},"title":{"size":"1.45em","weight":400},"meta":{"size":"0.9em"},"text":{"size":"1.05em","lineheight":1.55},"label":{"style":"italic"},"badge":{"radius":2,"size":"0.85em","light":{"bg":"#EFE6D8"},"dark":{"bg":"#3A342C"}},"code":{"radius":0},"output":{"pad":8}}}',
+      hud: '{"radius":0,"line_width":1.5,"font":"ui-monospace, \\"SF Mono\\", Menlo, Consolas, monospace","size":0.96,"delay":300,"space":9,"space_x":15,"gap":0,"join":"leader","join_anchor":"start","shape":"cut","motion":{"enter":"slide","speed":"fast"},"buttons_offset":3,"buttons_chip":true,"buttons_shape":"square","icons":{"close":"<svg viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"M18 6 6 18\\"/><path d=\\"m6 6 12 12\\"/></svg>"},"light":{"bg":"#EDF5FA","ink":"#092234","line":"#5893B8","shadow":"0 4px 8px rgba(9, 34, 52, 0.14)","muted":"#335973","link":"#005F99","accent":"#005F99","focus":"#005F99","join_colour":"#005F99"},"dark":{"bg":"#09141F","ink":"#DCF4FF","line":"#336789","shadow":"0 4px 8px rgba(0, 0, 0, 0.5)","muted":"#82B3CC","link":"#38BDF8","accent":"#38BDF8","focus":"#38BDF8","join_colour":"#38BDF8"},"blocks":{"kicker":{"font":"ui-monospace, \\"SF Mono\\", Menlo, Consolas, monospace","size":"0.72em","case":"uppercase"},"title":{"size":"1.04em","weight":700,"lineheight":1.4},"text":{"lineheight":1.4},"label":{"size":12,"weight":600,"lineheight":1.4},"value":{"size":12,"lineheight":1.4},"code":{"radius":0},"buttons":{"radius":0},"more":{"radius":0}}}',
       lively:
         '{"radius":12,"font":"ui-rounded, \\"Hiragino Maru Gothic ProN\\", Nunito, system-ui, sans-serif","size":1.05,"delay":300,"space":6,"join":"curve","motion":{"enter":"pop"},"buttons_offset":3,"buttons_chip":true,"buttons_shape":"round","light":{"bg":"#FFFFFF","ink":"#1B2234","line":"#8493B8","shadow":"0 14px 30px -10px rgba(27, 34, 52, 0.18), 0 4px 10px -3px rgba(27, 34, 52, 0.09)","muted":"#4E5B78","link":"#6D28D9","accent":"#6D28D9","focus":"#6D28D9"},"dark":{"bg":"#222940","ink":"#F4F6FC","line":"#6B7DB3","shadow":"0 18px 36px -8px rgba(5, 8, 18, 0.62), 0 4px 12px -2px rgba(5, 8, 18, 0.45)","muted":"#B4C0DE","link":"#C4B5FD","accent":"#C4B5FD","focus":"#C4B5FD"},"blocks":{"heading":{"bleed":true,"pad":8,"light":{"bg":"#6D28D9","ink":"#FFFFFF"},"dark":{"bg":"#5B21B6","ink":"#FFFFFF"}},"kicker":{"size":"0.85em","weight":700,"case":"uppercase","tracking":0.08,"light":{"ink":"#EDE9FE"},"dark":{"ink":"#EDE9FE"}},"title":{"size":"1.2em","weight":800},"meta":{"size":"0.85em","light":{"ink":"#EDE9FE"},"dark":{"ink":"#EDE9FE"}},"text":{"lineheight":1.45},"badge":{"radius":16,"size":"0.88em","weight":700,"case":"uppercase","tracking":0.05,"light":{"bg":"#FEF3C7","ink":"#92400E","line":"#B45309"},"dark":{"bg":"#FDE047","ink":"#1B2234","line":"#FACC15"}},"label":{"weight":700,"light":{"ink":"#6D28D9"},"dark":{"ink":"#C4B5FD"}},"value":{"weight":600},"code":{"radius":10},"buttons":{"weight":700}}}',
       modern:
         '{"radius":8,"font":"ui-sans-serif, system-ui, -apple-system, \\"Segoe UI\\", Roboto, sans-serif","size":1,"delay":300,"space":10,"join":"arrow","motion":{"enter":"rise"},"buttons_offset":-12,"buttons_chip":true,"buttons_shape":"round","light":{"bg":"#FFFFFF","ink":"#14171F","line":"#8A92A3","shadow":"0 1px 2px rgba(15, 20, 30, 0.05), 0 8px 24px -6px rgba(15, 20, 30, 0.1)","muted":"#525B6C","link":"#1D4ED8","accent":"#1D4ED8","focus":"#1D4ED8"},"dark":{"bg":"#171A22","ink":"#EEF1F6","line":"#6F7A90","shadow":"0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 28px -6px rgba(0, 0, 0, 0.55)","muted":"#9AA3B5","link":"#60A5FA","accent":"#60A5FA","focus":"#60A5FA"},"blocks":{"heading":{"bleed":true,"pad":8,"light":{"bg":"#1D4ED8","ink":"#FFFFFF"},"dark":{"bg":"#1E40AF","ink":"#FFFFFF"}},"kicker":{"size":"0.85em","weight":600,"case":"uppercase","tracking":0.08,"light":{"ink":"#E0E7FF"},"dark":{"ink":"#E0E7FF"}},"title":{"size":"1.15em","weight":700},"meta":{"size":"0.9em","light":{"ink":"#DBEAFE"},"dark":{"ink":"#DBEAFE"}},"text":{"lineheight":1.45},"badge":{"radius":16,"size":"0.9em","weight":600,"light":{"bg":"#EFF6FF","ink":"#1D4ED8","line":"#3B82F6"},"dark":{"bg":"#1E293B","ink":"#93C5FD","line":"#60A5FA"}},"label":{"weight":600},"value":{"weight":500},"code":{"radius":6},"buttons":{"weight":600}}}',
       sober:
         '{"radius":2,"font":"ui-sans-serif, system-ui, sans-serif","size":1,"delay":300,"space":8,"join":"arrow","motion":{"enter":"fade"},"buttons_shape":"square","light":{"bg":"#FBFAF6","ink":"#1C2128","line":"#59626D","shadow":"2px 2px 0 rgba(28, 33, 40, 0.16)","muted":"#59626D","link":"#2C4A6E","accent":"#3D4652"},"dark":{"bg":"#181C21","ink":"#E8E5DD","line":"#7F8994","shadow":"2px 2px 0 rgba(0, 0, 0, 0.55)","muted":"#9DA5AF","link":"#8FB3D9","accent":"#B6BFC9"},"blocks":{"heading":{"bleed":false},"kicker":{"size":12,"weight":600,"tracking":0.04},"title":{"size":14,"weight":600},"meta":{"size":12},"text":{"lineheight":1.45},"badge":{"radius":2,"size":12,"weight":500,"light":{"bg":"#F1EFE9","ink":"#3D4652","line":"#59626D"},"dark":{"bg":"#22272E","ink":"#D0D6DC","line":"#7F8994"}},"label":{"size":12,"weight":500,"tracking":0.02},"value":{"weight":500},"code":{"radius":2,"size":12},"buttons":{"radius":2}}}',
+      swiss:
+        '{"radius":0,"font":"\\"Helvetica Neue\\", Arial, system-ui, sans-serif","size":1,"delay":300,"space":8,"space_x":11,"gap":0,"join":"line","join_size":2,"join_anchor":"start","shape":"block","motion":{"enter":"none"},"buttons_offset":3,"buttons_chip":false,"buttons_shape":"square","icons":{"close":"<svg viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"M18 6 6 18\\"/><path d=\\"m6 6 12 12\\"/></svg>"},"light":{"bg":"#FFFFFF","ink":"#111111","line":"#111111","muted":"#525252","link":"#C81E2B","accent":"#C81E2B","focus":"#C81E2B","join_colour":"#C81E2B","shape_colour":"#111111"},"dark":{"bg":"#161616","ink":"#F5F5F5","line":"#F5F5F5","muted":"#B0B0B0","link":"#FF6B74","accent":"#FF6B74","focus":"#FF6B74","join_colour":"#FF6B74","shape_colour":"#52525B"},"blocks":{"title":{"size":"1.04em","weight":800,"tracking":-0.01,"lineheight":1.4},"text":{"lineheight":1.4},"label":{"size":12,"weight":600,"lineheight":1.4},"value":{"size":12,"lineheight":1.4},"code":{"radius":0},"buttons":{"radius":0},"more":{"radius":0}}}',
+      terminal:
+        '{"radius":4,"font":"ui-monospace, \\"SF Mono\\", Menlo, Consolas, monospace","size":0.96,"delay":300,"space":7,"space_x":11,"gap":6,"join":"none","shape":"card","motion":{"enter":"slide","speed":"fast"},"buttons_offset":4,"buttons_chip":false,"buttons_shape":"square","icons":{"title":"<svg viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"m4 17 6-6-6-6\\"/><path d=\\"M12 19h8\\"/></svg>","close":"<svg viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"M18 6 6 18\\"/><path d=\\"m6 6 12 12\\"/></svg>"},"light":{"bg":"#FAFAF7","ink":"#1F2328","line":"#91918A","shadow":"0 6px 18px -4px rgba(0, 0, 0, 0.28)","muted":"#5C6370","link":"#6A3FC9","accent":"#6A3FC9","focus":"#6A3FC9"},"dark":{"bg":"#282A36","ink":"#F8F8F2","line":"#6F7287","shadow":"0 6px 18px -4px rgba(0, 0, 0, 0.28)","muted":"#A3ACD0","link":"#BD93F9","accent":"#BD93F9","focus":"#BD93F9"},"blocks":{"heading":{"bleed":true,"light":{"bg":"#ECEBE5","ink":"#1F2328","line":"#91918A"},"dark":{"bg":"#21222C","ink":"#F8F8F2","line":"#6F7287"}},"title":{"weight":600,"lineheight":1.4},"text":{"lineheight":1.4},"label":{"size":12,"weight":500,"case":"lowercase","lineheight":1.4},"value":{"size":12,"lineheight":1.4},"code":{"radius":3},"buttons":{"radius":3},"more":{"radius":3}}}',
     };
     const THEME_TEXT =
-      '{"base":["bg","ink","line","font","font-size","radius","shadow","space","muted","link","accent","focus"],"blocks":{"heading":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight","bleed"],"kicker":["ink","font","size","weight","style","case","tracking","lineheight"],"title":["ink","font","size","weight","style","case","tracking","lineheight"],"meta":["ink","font","size","weight","style","case","tracking","lineheight"],"text":["ink","font","size","weight","style","case","tracking","lineheight"],"badge":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"label":["ink","font","size","weight","style","case","tracking","lineheight"],"value":["ink","font","size","weight","style","case","tracking","lineheight"],"code":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"output":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"foot":["ink","font","size","weight","style","case","tracking","lineheight"],"more":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"buttons":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"]},"colours":["bg","ink","line"],"bare":{"size":"px","font-size":"px","tracking":"em","radius":"px","pad":"px","space":"px"}}';
+      '{"base":["bg","ink","line","font","font-size","radius","line-width","shadow","space","space-x","muted","link","accent","focus","join-colour","shape-colour"],"blocks":{"heading":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight","bleed"],"kicker":["ink","font","size","weight","style","case","tracking","lineheight"],"title":["ink","font","size","weight","style","case","tracking","lineheight"],"meta":["ink","font","size","weight","style","case","tracking","lineheight"],"text":["ink","font","size","weight","style","case","tracking","lineheight"],"badge":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"label":["ink","font","size","weight","style","case","tracking","lineheight"],"value":["ink","font","size","weight","style","case","tracking","lineheight"],"code":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"output":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"foot":["ink","font","size","weight","style","case","tracking","lineheight"],"more":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"buttons":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"]},"colours":["bg","ink","line"],"bare":{"size":"px","font-size":"px","tracking":"em","radius":"px","line-width":"px","pad":"px","space":"px","space-x":"px"}}';
     const THEME = JSON.parse(THEME_TEXT);
     const PHONE = 600;
     const LEAVE_MS = 100;
     const GAP = 6;
-    const MARK = 5;
-    const ARROW = 5;
-    const LINE_GROW = 18;
-    const LINE_MIN = 12;
     const JOIN_DRAW_MS = 160;
     const CUT = 200;
     const DEFAULT_LABELS = Object.freeze({
@@ -641,44 +758,146 @@
     });
     const formatLabel = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (tipOwn(v, k) ? String(v[k]) : m));
     function labelsAt(from) {
-      const out = { ...DEFAULT_LABELS };
-      const stack = [];
-      for (let n = from; n; n = n.parentElement) if (own.get(n)?.labels) stack.push(own.get(n).labels);
-      while (stack.length) for (const [k, v] of stack.pop()) out[k] = v;
-      return out;
+      return merged(from, ({ mine }) => (mine?.labels ? [mine.labels] : []), DEFAULT_LABELS);
     }
     function iconsAt(from) {
-      const out = { ...ICONS };
       const pf = presetFrom(from);
       const set = pf ? presetData(pf.name)?.icons : null;
-      const stack = [];
-      for (let n = from; n; n = n.parentElement) {
-        if (own.get(n)?.icons) stack.push(own.get(n).icons);
-        if (n === pf?.node && tipObject(set))
-          stack.push(new Map(Object.keys(ICONS).flatMap((k) => (tipText(set[k]) ? [[k, set[k]]] : []))));
-      }
-      while (stack.length) for (const [k, v] of stack.pop()) out[k] = v;
-      return out;
+      return merged(
+        from,
+        ({ node, mine }) => {
+          const parts = [];
+          if (mine?.icons) parts.push(mine.icons);
+          if (node === pf?.node && tipObject(set))
+            parts.push(new Map(Object.keys(ICONS).flatMap((k) => (tipText(set[k]) ? [[k, set[k]]] : []))));
+          return parts;
+        },
+        ICONS,
+      );
     }
     const RESERVED = [
       'title',
       'text',
+      'html',
       'badge',
       'fields',
       'code',
       'group',
       'host',
-      'html',
-      'visual',
-      'part',
-      'widget',
       'rows',
       'steps',
       'spark',
       'actions',
+      'visual',
+      'part',
+      'widget',
       'compare',
       'need',
     ];
+    const BLOCK_FLAGS = {
+      region: { values: ['head', 'body'], default: 'body' },
+      name_field: { type: 'string' },
+      holds: { type: 'boolean' },
+      keeps_node: { type: 'boolean' },
+      slot: { type: 'boolean' },
+      needs_pin: { type: 'list' },
+      needs_pin_block: { type: 'boolean' },
+      pressable: { values: ['always', 'by_content'] },
+      elements: { type: 'list' },
+    };
+    const NATIVE = {
+      title: {
+        shape: {
+          text: { type: 'string', required: true },
+          kicker: { type: 'string', required: false },
+          meta: { type: 'string', required: false },
+          parent: { type: 'string', required: false },
+        },
+        region: 'head',
+        name_field: 'text',
+        elements: ['heading', 'kicker', 'title', 'meta'],
+      },
+      text: {
+        shape: { text: { type: 'string', required: true }, parent: { type: 'string', required: false } },
+        region: 'body',
+        pressable: 'by_content',
+        elements: ['text'],
+      },
+      html: {
+        shape: {
+          html: { type: 'string', required: true },
+          as: {
+            type: 'enum',
+            required: false,
+            values: ['text', 'title', 'badge'],
+            default: 'text',
+            tags: { text: 'div', title: 'div', badge: 'span' },
+          },
+          tone: { type: 'string', required: false },
+          parent: { type: 'string', required: false },
+        },
+        region: 'body',
+        pressable: 'by_content',
+        elements: ['text', 'title', 'badge'],
+      },
+      badge: {
+        shape: {
+          text: { type: 'string', required: true },
+          tone: { type: 'string', required: false },
+          parent: { type: 'string', required: false },
+        },
+        region: 'body',
+        elements: ['badge'],
+      },
+      fields: {
+        shape: {
+          fields: {
+            type: 'list',
+            required: true,
+            min: 1,
+            fields: { label: { type: 'string', required: true }, value: { type: 'scalar', required: true } },
+          },
+          parent: { type: 'string', required: false },
+        },
+        region: 'body',
+        elements: ['label', 'value'],
+      },
+      code: {
+        shape: {
+          field: { type: 'string', required: true },
+          language: { type: 'string', required: false },
+          copy: { type: 'boolean', required: false },
+          parent: { type: 'string', required: false },
+        },
+        region: 'body',
+        needs_pin: ['copy'],
+        elements: ['code'],
+      },
+      group: {
+        shape: {
+          id: { type: 'string', required: true },
+          direction: { type: 'enum', required: false, values: ['row', 'column'], default: 'column' },
+          columns: { type: 'integer', required: false, min: 2, max: 4 },
+          gap: { type: 'enum', required: false, values: ['s', 'm', 'l'] },
+          parent: { type: 'string', required: false },
+        },
+        region: 'body',
+        holds: true,
+        elements: [],
+      },
+      host: {
+        shape: {
+          id: { type: 'string', required: true },
+          height: { type: 'length', required: false },
+          parent: { type: 'string', required: false },
+        },
+        region: 'body',
+        keeps_node: true,
+        slot: true,
+        needs_pin_block: true,
+        elements: [],
+      },
+    };
     const DASH = '–';
     const MODAL = 'dialog[open], [aria-modal="true"], .modal.show, .modal.in';
     const MARKS = [
@@ -702,6 +921,27 @@
     const own = new WeakMap();
     const handles = new Set();
     const inner = new WeakMap();
+    function* walk(from) {
+      for (let node = from; node?.nodeType === 1; node = node.parentElement)
+        yield { node, mine: own.get(node), attr: (name) => node.getAttribute(name) };
+    }
+    function first(from, pick) {
+      for (const step of walk(from)) {
+        const found = pick(step);
+        if (found !== undefined) return found;
+      }
+      return undefined;
+    }
+    function layers(from, pick) {
+      const out = [];
+      for (const step of walk(from)) for (const entries of pick(step) ?? []) out.push({ node: step.node, entries });
+      return out.reverse();
+    }
+    function merged(from, pick, base) {
+      const out = { ...base };
+      for (const { entries } of layers(from, pick)) for (const [key, value] of entries) out[key] = value;
+      return out;
+    }
     const tidyBlocks = (name, value) => {
       const list = Array.isArray(value) ? value : tipObject(value) ? [value] : null;
       if (!list) {
@@ -720,16 +960,16 @@
       const slots = new Set();
       return sound(
         blocks.filter((b) => {
-          if (b.type === 'host') {
+          if (keepsNode(b)) {
             const id = slotId(b.id);
-            if (!id || slots.has(id)) {
+            if (!id || slots.has(keptKey(b))) {
               note(
                 `host|${where}|${id}`,
-                `${where}: a host block needs an "id" that no other host block has; it is left out.`,
+                `${where}: a ${b.type} block needs an "id" that no other ${b.type} block has; it is left out.`,
               );
               return false;
             }
-            slots.add(id);
+            slots.add(keptKey(b));
           }
           if (registry.has(b.type)) return true;
           const later = RESERVED.includes(b.type) ? ' (it comes in a later version)' : '';
@@ -746,11 +986,11 @@
     const GROUP_DEPTH = 2;
     const hasParent = (b) => (typeof b.parent === 'string' && b.parent !== '') || Number.isFinite(b.parent);
     function sound(blocks, where) {
-      if (!blocks.some((b) => b.type === 'group' || hasParent(b))) return blocks;
+      if (!blocks.some((b) => holds(b) || hasParent(b))) return blocks;
       const said = (id, why) => note(`grp|${where}|${id}|${why}`, `${where}: ${why}; it is left out.`);
       const groups = new Map();
       for (const b of blocks) {
-        if (b.type !== 'group') continue;
+        if (!holds(b)) continue;
         const id = tipText(b.id) || Number.isFinite(b.id) ? String(b.id) : '';
         if (!id) said('?', 'a group needs an "id" that its blocks name in "parent"');
         else if (groups.has(id)) said(id, `a second group has the id "${id}" (an id is used once)`);
@@ -762,7 +1002,7 @@
         let n = 1;
         if (hasParent(b)) {
           const up = groups.get(String(b.parent));
-          const what = b.type === 'group' ? `the group "${b.id}"` : `a ${b.type} block`;
+          const what = holds(b) ? `the group "${b.id}"` : `a ${b.type} block`;
           if (!up) {
             said(`${b.type}|${b.id ?? ''}|${b.parent}`, `${what} names the parent "${b.parent}", which is no group`);
             n = 0;
@@ -773,7 +1013,7 @@
             n = 0;
           } else n = levelOf(up, []) + 1;
         }
-        if (b.type === 'group' && n > GROUP_DEPTH) {
+        if (holds(b) && n > GROUP_DEPTH) {
           said(
             `deep|${b.id}`,
             `the group "${b.id}" is ${n} deep, and groups go ${GROUP_DEPTH} deep at most; give its blocks to the group above it, or move it to the top level`,
@@ -783,12 +1023,12 @@
         levels.set(b, n);
         return n;
       };
-      const stands = (b) => (b.type === 'group' && groups.get(String(b.id)) !== b ? false : levelOf(b, []) > 0);
+      const stands = (b) => (holds(b) && groups.get(String(b.id)) !== b ? false : levelOf(b, []) > 0);
       let kept = blocks.filter(stands);
       for (let more = true; more; ) {
         more = false;
         const used = new Set(kept.filter(hasParent).map((b) => String(b.parent)));
-        const next = kept.filter((b) => b.type !== 'group' || used.has(String(b.id)));
+        const next = kept.filter((b) => !holds(b) || used.has(String(b.id)));
         for (const b of kept) if (!next.includes(b)) said(String(b.id), `the group "${b.id}" holds no block`);
         more = next.length !== kept.length;
         kept = next;
@@ -798,16 +1038,16 @@
     function treeOf(blocks) {
       const nodes = blocks.map((b) => ({ b, kids: [] }));
       const groups = new Map();
-      for (const n of nodes) if (n.b.type === 'group' && !groups.has(String(n.b.id))) groups.set(String(n.b.id), n);
+      for (const n of nodes) if (holds(n.b) && !groups.has(String(n.b.id))) groups.set(String(n.b.id), n);
       const top = [];
       for (const n of nodes) (hasParent(n.b) ? (groups.get(String(n.b.parent)) ?? { kids: top }).kids : top).push(n);
       return top;
     }
-    function slotsOf(content) {
+    function keptOf(content) {
       const out = [];
       const walk = (nodes) => {
         for (const { b, kids } of nodes) {
-          if (b.type === 'host') out.push(slotId(b.id));
+          if (keepsNode(b)) out.push(b);
           walk(kids);
         }
       };
@@ -815,6 +1055,10 @@
       if (content.more) walk(treeOf(content.more.blocks));
       return out;
     }
+    const slotsOf = (content) =>
+      keptOf(content)
+        .filter(isSlot)
+        .map((b) => slotId(b.id));
     function placementWord(v, where) {
       const word = typeof v === 'string' ? v.trim() : '';
       if (PLACEMENTS.includes(word)) return word;
@@ -826,6 +1070,7 @@
     }
     const PRESET_NONE = 'none';
     const PRESET_ATTR = `${NAMES.attr}-preset`;
+    const SET_ATTR = `${NAMES.attr}-set`;
     const presetCache = new Map();
     const presetData = (name) => {
       if (!Object.hasOwn(PRESET_TEXT, name)) return null;
@@ -845,20 +1090,19 @@
       return presetFrom(from)?.name ?? null;
     }
     function presetFrom(from) {
-      for (let node = from; node?.nodeType === 1; node = node.parentElement) {
-        const attr = node.getAttribute(PRESET_ATTR);
-        const mine = own.get(node);
-        let word = null;
-        if (attr !== null) word = presetWord(attr, PRESET_ATTR);
-        else if (mine && tipOwn(mine, 'preset')) word = mine.preset;
-        if (word) return word === PRESET_NONE ? null : { name: word, node };
-      }
-      return null;
+      return (
+        first(from, ({ node, mine, attr }) => {
+          const text = attr(PRESET_ATTR);
+          let word = null;
+          if (text !== null) word = presetWord(text, PRESET_ATTR);
+          else if (mine && tipOwn(mine, 'preset')) word = mine.preset;
+          if (word) return word === PRESET_NONE ? null : { name: word, node };
+          return undefined;
+        }) ?? null
+      );
     }
     const CLASS_ATTR = `${NAMES.attr}-class`;
     const CLASS_TOKEN = /^-?[_a-zA-Z][_a-zA-Z0-9-]*$/;
-    const MORE_ON = ['pin', 'hover'];
-    const MORE_CUE = ['icon', 'none'];
     const MORE_ON_ATTR = `${NAMES.attr}-more-on`;
     const MORE_CUE_ATTR = `${NAMES.attr}-more-cue`;
     function moreWord(v, words, where) {
@@ -888,13 +1132,14 @@
       return out;
     }
     function classesAt(from) {
-      for (let node = from; node?.nodeType === 1; node = node.parentElement) {
-        const attr = node.getAttribute(CLASS_ATTR);
-        if (attr !== null) return classWord(attr, CLASS_ATTR);
-        const mine = own.get(node);
-        if (mine && tipOwn(mine, 'class')) return mine.class;
-      }
-      return [];
+      return (
+        first(from, ({ mine, attr }) => {
+          const text = attr(CLASS_ATTR);
+          if (text !== null) return classWord(text, CLASS_ATTR);
+          if (mine && tipOwn(mine, 'class')) return mine.class;
+          return undefined;
+        }) ?? []
+      );
     }
     const classAdded = new WeakMap();
     function classed(box, anchor) {
@@ -923,7 +1168,6 @@
     function unmarkOpen(el, kind) {
       if (el?.nodeType === 1 && el.getAttribute(OPEN_ATTR) === kind) el.removeAttribute(OPEN_ATTR);
     }
-    const ANCHORS = ['item', 'content'];
     const ANCHOR_ATTR = `${NAMES.attr}-anchor`;
     const JOIN_ATTR = `${NAMES.attr}-join`;
     const ARROW_ATTR = `${NAMES.attr}-arrow`;
@@ -941,23 +1185,24 @@
     function joinAt(from) {
       const pf = presetFrom(from);
       const pd = pf ? presetData(pf.name) : null;
-      for (let node = from; node?.nodeType === 1; node = node.parentElement) {
-        const jAttr = node.getAttribute(JOIN_ATTR);
-        if (jAttr !== null) return joinWord(jAttr, JOIN_ATTR);
-        const mine = own.get(node);
-        if (mine && tipOwn(mine, 'join')) return mine.join;
-        const aAttr = node.getAttribute(ARROW_ATTR);
-        if (aAttr !== null) {
-          const on = aAttr.trim().toLowerCase() !== 'false';
-          return on && pd?.arrow !== false ? 'arrow' : 'none';
-        }
-        if (mine && tipOwn(mine, 'arrow')) return mine.arrow && pd?.arrow !== false ? 'arrow' : 'none';
-        if (pf && node === pf.node) {
-          if (pd.join) return pd.join;
-          if (pd.arrow === false) return 'none';
-        }
-      }
-      return JOINS[0];
+      return (
+        first(from, ({ node, mine, attr }) => {
+          const joinText = attr(JOIN_ATTR);
+          if (joinText !== null) return joinWord(joinText, JOIN_ATTR);
+          if (mine && tipOwn(mine, 'join')) return mine.join;
+          const arrowText = attr(ARROW_ATTR);
+          if (arrowText !== null) {
+            const on = arrowText.trim().toLowerCase() !== 'false';
+            return on && pd?.arrow !== false ? 'arrow' : 'none';
+          }
+          if (mine && tipOwn(mine, 'arrow')) return mine.arrow && pd?.arrow !== false ? 'arrow' : 'none';
+          if (pf && node === pf.node) {
+            if (pd.join) return pd.join;
+            if (pd.arrow === false) return 'none';
+          }
+          return undefined;
+        }) ?? JOINS[0]
+      );
     }
     function anchorWord(v, where) {
       const word = typeof v === 'string' ? v.trim() : '';
@@ -971,13 +1216,14 @@
       return ANCHORS[0];
     }
     function anchorAt(from) {
-      for (let node = from; node?.nodeType === 1; node = node.parentElement) {
-        const attr = node.getAttribute(ANCHOR_ATTR);
-        if (attr !== null) return anchorWord(attr, ANCHOR_ATTR);
-        const mine = own.get(node);
-        if (mine && tipOwn(mine, 'anchor')) return mine.anchor;
-      }
-      return ANCHORS[0];
+      return (
+        first(from, ({ mine, attr }) => {
+          const text = attr(ANCHOR_ATTR);
+          if (text !== null) return anchorWord(text, ANCHOR_ATTR);
+          if (mine && tipOwn(mine, 'anchor')) return mine.anchor;
+          return undefined;
+        }) ?? ANCHORS[0]
+      );
     }
     const REPLACED = 'img, svg, canvas, video, iframe, input, select, textarea, button, meter, progress, object, embed';
     function contentBox(el) {
@@ -1030,12 +1276,15 @@
       const set = preset ? presetValues(preset, mode) : {};
       const root = anchor.ownerDocument.documentElement;
       const above = preset ? (at.node === root ? root : at.node.parentElement) : box.parentElement;
-      const carried = declaredAt(anchor, above, CARRIED);
+      const carried = declaredAt(anchor, above, CARRIED, { stop: preset ? at.node : null });
       for (const [prop, value] of carried) set[prop] = value;
       Object.assign(set, buttonSettings(anchor, preset, at, root));
       if (preset && set[`--${CSS}-button-radius`] === '50%' && !carried.has('--hovercraft-tip-buttons-radius'))
         set['buttons-radius'] = 'initial';
       for (const [prop, value] of declaredAt(anchor, box.parentElement, ['layer'])) set[prop] = value;
+      const shapeSize = `--${CSS}-shape-size`;
+      if (set[shapeSize] !== undefined && set[shapeSize] !== null)
+        set[shapeSize] = shapeSizeOf(set[`--${CSS}-shape`] ?? SHAPES[0], set[shapeSize]);
       const made = Object.entries(set)
         .filter(([, value]) => value !== undefined && value !== null)
         .map(([prop, value]) => [prop.startsWith('--') ? prop : `--hovercraft-tip-${prop}`, String(value)]);
@@ -1073,9 +1322,9 @@
       const s = p[mode] ?? p.light;
       const pick = (o, key) => o?.[key.replace(/-/g, '_')];
       const out = Object.fromEntries(THEME_KEYS.map((key) => [key, 'initial']));
-      for (const key of ['font-size', 'space'])
+      for (const key of ['font-size', 'space', 'space-x', 'line-width'])
         if (pick(p, key) !== undefined) out[key] = themeValue(key, pick(p, key));
-      for (const key of ['muted', 'link', 'accent', 'focus']) {
+      for (const key of ['muted', 'link', 'accent', 'focus', 'join-colour', 'shape-colour']) {
         const v = pick(s, key) ?? pick(p.light, key);
         if (v !== undefined) out[key] = v;
       }
@@ -1089,13 +1338,6 @@
       }
       return out;
     }
-    const MOTION_WORDS = {
-      enter: ['fade', 'slide', 'rise', 'scale', 'pop', 'none'],
-      exit: ['mirror', 'fade', 'none'],
-      speed: ['fast', 'normal', 'slow'],
-      move: ['jump', 'glide'],
-    };
-    const DEFAULT_MOTION = Object.freeze({ enter: 'fade', exit: 'mirror', speed: 'normal', move: 'jump' });
     const motionConfigs = new WeakMap();
     const presetMotion = (p) => {
       const m = p?.motion;
@@ -1103,11 +1345,7 @@
       return tipObject(m) ? m : null;
     };
     function motionSettingAt(from) {
-      const out = { ...DEFAULT_MOTION };
-      const stack = [];
-      for (let n = from; n; n = n.parentElement) if (own.get(n)?.motion) stack.push(own.get(n).motion);
-      while (stack.length) for (const [k, v] of stack.pop()) out[k] = v;
-      return out;
+      return merged(from, ({ mine }) => (mine?.motion ? [mine.motion] : []), DEFAULT_MOTION);
     }
     const MOTION_VAR = '--hovercraft-tip-motion';
     function motionAt(anchor, box) {
@@ -1115,14 +1353,13 @@
       const activePreset = presetFrom(anchor);
       const pm = activePreset ? presetMotion(presetData(activePreset.name)) : null;
       let enterNode = null;
-      const stack = [];
-      for (let node = anchor; node?.nodeType === 1; node = node.parentElement) {
-        const mine = own.get(node)?.motion;
-        if (mine?.size) stack.push({ node, entries: [...mine] });
-        if (pm && node === activePreset.node) stack.push({ node, entries: Object.entries(pm) });
-      }
-      while (stack.length) {
-        const { node, entries } = stack.pop();
+      const parts = layers(anchor, ({ node, mine }) => {
+        const found = [];
+        if (mine?.motion?.size) found.push([...mine.motion]);
+        if (pm && node === activePreset.node) found.push(Object.entries(pm));
+        return found;
+      });
+      for (const { node, entries } of parts) {
         for (const [k, v] of entries) {
           if (tipOwn(MOTION_WORDS, k) && MOTION_WORDS[k].includes(v)) {
             out[k] = v;
@@ -1132,86 +1369,61 @@
       }
       const root = anchor.ownerDocument.documentElement;
       const above = enterNode === root ? root : enterNode?.parentElement;
-      const css = enterNode ? declaredAt(anchor, above, ['motion']).get(MOTION_VAR) : cssProp(box, MOTION_VAR);
-      if (css === 'fade' || css === 'slide' || css === 'none') out.enter = css;
+      const css = enterNode
+        ? declaredAt(anchor, above, ['motion'], { stop: enterNode }).get(MOTION_VAR)
+        : cssProp(box, MOTION_VAR);
+      if (MOTION_CSS.includes(css)) out.enter = css;
       return out;
     }
-    const BUTTON_SETTINGS = [
-      {
-        key: 'gap',
-        set: 'gap',
-        say: 'a number of px, bare or Npx',
-        read: (text) => {
-          const m = /^(-?(?:\d+\.?\d*|\.\d+))(?:px)?$/i.exec(text);
-          return m ? Math.min(24, Math.max(0, Number(m[1]))) : undefined;
-        },
-        vars: (n) => ({ [`--${CSS}-gap-px`]: `${Number.isFinite(n) ? n : GAP}px` }),
-      },
-      {
-        key: 'buttons_offset',
-        set: 'buttons-offset',
-        say: 'a whole number of px from -16 to 8',
-        read: (text) => {
-          const m = /^(-?\d+)(?:px)?$/.exec(text);
-          return m && Number(m[1]) >= -16 && Number(m[1]) <= 8 ? Number(m[1]) : undefined;
-        },
-        vars: (n) => ({ [`--${CSS}-buttons-offset`]: Number.isFinite(n) ? `${n}px` : null }),
-      },
-      {
-        key: 'buttons_chip',
-        set: 'buttons-chip',
-        say: '1 or 0',
-        read: (text) => (text === '1' ? true : text === '0' ? false : undefined),
-        vars: (on) => ({
-          [`--${CSS}-buttons-fill`]: on === true ? `var(--${CSS}-bg)` : null,
-          [`--${CSS}-buttons-edge`]: on === true ? `var(--${CSS}-edge)` : null,
-          [`--${CSS}-buttons-shadow`]: on === true ? 'var(--hovercraft-shadow-1)' : null,
-        }),
-      },
-      {
-        key: 'buttons_shape',
-        set: 'buttons-shape',
-        say: 'square or round',
-        read: (text) => (text === 'square' || text === 'round' ? text : undefined),
-        vars: (shape) => ({
-          [`--${CSS}-button-radius`]: shape === 'round' ? '50%' : null,
-          [`--${CSS}-buttons-corner`]:
-            shape === 'round' ? `calc(var(--${CSS}-button) / 2 + var(--hovercraft-line-width, 1px))` : null,
-        }),
-      },
-      {
-        key: 'shape',
-        set: 'shape',
-        say: `one of ${SHAPES.join(', ')}`,
-        read: (text) => (SHAPES.includes(text) ? text : undefined),
-        vars: (shape) => ({ [`--${CSS}-shape`]: SHAPES.includes(shape) && shape !== SHAPES[0] ? shape : null }),
-      },
-      {
-        key: 'join_size',
-        set: 'join-size',
-        say: 'a number or Npx: 8 to 12 (whole) for an arrow, 1 to 4 for a line, leader or curve',
-        read: (text) => {
-          const m = /^(\d+(?:\.\d+)?|\.\d+)(?:px)?$/.exec(text);
-          return m && Number(m[1]) >= 1 && Number(m[1]) <= 12 ? Number(m[1]) : undefined;
-        },
-        vars: (n) => ({ [`--${CSS}-join-size`]: Number.isFinite(n) ? String(n) : null }),
-      },
-      {
-        key: 'join_anchor',
-        set: 'join-anchor',
-        say: `one of ${JOIN_ANCHORS.join(', ')}`,
-        read: (text) => (JOIN_ANCHORS.includes(text) ? text : undefined),
-        vars: (word) => ({ [`--${CSS}-join-anchor`]: JOIN_ANCHORS.includes(word) ? word : null }),
-      },
-    ];
+    const SETTING_VARS = {
+      gap: (n) => ({ [`--${CSS}-gap-px`]: `${Number.isFinite(n) ? n : GAP}px` }),
+      buttons_offset: (n) => ({ [`--${CSS}-buttons-offset`]: Number.isFinite(n) ? `${n}px` : null }),
+      buttons_chip: (on) => ({
+        [`--${CSS}-buttons-fill`]: on === true ? `var(--${CSS}-bg)` : null,
+        [`--${CSS}-buttons-edge`]: on === true ? `var(--${CSS}-edge)` : null,
+        [`--${CSS}-buttons-shadow`]: on === true ? 'var(--hovercraft-shadow-1)' : null,
+      }),
+      buttons_shape: (shape) => ({
+        [`--${CSS}-button-radius`]: shape === BUTTON_SHAPES[1] ? '50%' : null,
+        [`--${CSS}-buttons-corner`]:
+          shape === BUTTON_SHAPES[1] ? `calc(var(--${CSS}-button) / 2 + var(--hovercraft-line-width, 1px))` : null,
+      }),
+      shape: (shape) => ({ [`--${CSS}-shape`]: SHAPES.includes(shape) && shape !== SHAPES[0] ? shape : null }),
+      join_size: (n) => ({ [`--${CSS}-join-size`]: Number.isFinite(n) ? String(n) : null }),
+      shape_size: (n) => ({ [`--${CSS}-shape-size`]: Number.isFinite(n) ? String(n) : null }),
+      join_anchor: (word) => ({ [`--${CSS}-join-anchor`]: JOIN_ANCHORS.includes(word) ? word : null }),
+    };
+    const numberText = (row) =>
+      row.grammar === 'css_length'
+        ? /^(-?(?:\d+\.?\d*|\.\d+))(?:px)?$/i
+        : new RegExp(`^(${row.min < 0 ? '-?' : ''}${row.whole ? '\\d+' : '(?:\\d+(?:\\.\\d+)?|\\.\\d+)'})(?:px)?$`);
+    function settingReader(row) {
+      if (row.type === 'flag') return (text) => (text === '1' ? true : text === '0' ? false : undefined);
+      if (row.type === 'word') return (text) => (row.values.includes(text) ? text : undefined);
+      const shape = numberText(row);
+      return (text) => {
+        const m = shape.exec(text);
+        if (!m) return undefined;
+        const n = Number(m[1]);
+        if (row.outOfRange === 'clamp') return Math.min(row.max, Math.max(row.min, n));
+        return n >= row.min && n <= row.max ? n : undefined;
+      };
+    }
+    const BUTTON_SETTINGS = Object.entries(SETTINGS).map(([key, row]) => ({
+      key,
+      ...row,
+      read: settingReader(row),
+      vars: SETTING_VARS[key],
+    }));
+    const readGap = BUTTON_SETTINGS.find((row) => row.key === 'gap').read;
     function buttonSettings(anchor, preset, at, root) {
       const above = preset && at.node !== root ? at.node.parentElement : null;
       const keys = BUTTON_SETTINGS.map((row) => row.set);
-      const found = declaredAt(anchor, above, keys);
+      const found = declaredAt(anchor, above, keys, { stop: above ? at.node : null, inline: true });
       const out = {};
       for (const row of BUTTON_SETTINGS) {
         const prop = `--hovercraft-tip-${row.set}`;
-        const text = found.get(prop) ?? setInline(anchor, above ? at.node : null, prop);
+        const text = found.get(prop);
         if (text === undefined || text === 'initial') continue;
         const value = row.read(text);
         if (value === undefined) note(`setting|${prop}|${text}`, `${prop} must be ${row.say}; "${text}" is ignored.`);
@@ -1219,14 +1431,25 @@
       }
       return out;
     }
-    function setInline(anchor, stop, prop) {
-      if (!stop) return undefined;
-      for (let node = anchor; node; node = node.parentElement) {
-        if (node.style?.getPropertyValue(prop).trim()) {
-          const text = anchor.ownerDocument.defaultView.getComputedStyle(anchor).getPropertyValue(prop).trim();
-          return text === '' ? undefined : text;
-        }
-        if (node === stop) break;
+    function shapeSizeOf(shape, raw) {
+      const n = dependentSize('shape_size', shape, raw);
+      return n === undefined ? null : `${n}px`;
+    }
+    function dependentSize(key, kind, raw, quiet = false) {
+      const row = SETTINGS[key];
+      const spec = row.by[kind];
+      const n = Number(raw);
+      if (spec && Number.isFinite(n) && n >= spec.min && n <= spec.max && (!spec.whole || Number.isInteger(n)))
+        return n;
+      if (!quiet) {
+        const words = (what) => row.notes[what].replace('{kind}', kind);
+        const range = spec ? `${spec.min} to ${spec.max}${spec.whole ? ', a whole number' : ''}` : '';
+        note(
+          `${row.set}|${kind}|${raw}`,
+          spec
+            ? `--hovercraft-tip-${row.set} ${raw} does not fit ${words('misfit')} (${range}); ${spec.size} is used.`
+            : `--hovercraft-tip-${row.set} ${raw} is ignored: ${words('unsized')}.`,
+        );
       }
       return undefined;
     }
@@ -1253,8 +1476,9 @@
     function delayAt(anchor) {
       const at = presetFrom(anchor);
       const root = anchor.ownerDocument.documentElement;
+      const above = at && (at.node === root ? root : at.node.parentElement);
       const css = at
-        ? declaredAt(anchor, at.node === root ? root : at.node.parentElement, ['delay']).get('--hovercraft-tip-delay')
+        ? declaredAt(anchor, above, ['delay'], { stop: at.node }).get('--hovercraft-tip-delay')
         : cssProp(anchor, '--hovercraft-tip-delay');
       const ms = Number.parseFloat(css);
       if (Number.isFinite(ms) && ms >= 0 && ms <= 800) return ms;
@@ -1377,7 +1601,7 @@
               for (const [k, t] of Object.entries(v)) {
                 if (!tipOwn(ICONS, k)) note(`icon-key|${k}`, `tooltip: "${k}" is not an icon; left out.`);
                 else if (t !== null && t !== undefined)
-                  tipText(t)
+                  tipText(t) || (t === '' && ICONS[k] === '')
                     ? mine.icons.set(k, t)
                     : note(`icon-val|${k}|${String(t)}`, `tooltip: icon "${k}" must be text; left out.`);
               }
@@ -1438,9 +1662,8 @@
       const got = settingsAt(at);
       const more = got.more();
       const templates = {};
-      for (let node = at; node; node = node.parentElement) {
-        for (const [name, blocks] of own.get(node)?.templates ?? [])
-          if (!tipOwn(templates, name)) templates[name] = blocks;
+      for (const { mine } of walk(at)) {
+        for (const [name, blocks] of mine?.templates ?? []) if (!tipOwn(templates, name)) templates[name] = blocks;
       }
       const join = joinAt(at);
       return {
@@ -1464,58 +1687,29 @@
       };
     }
     function pinHandleAt(at) {
-      for (let node = at; node; node = node.parentElement) {
-        const mine = own.get(node);
-        if (mine && tipOwn(mine, 'pin_handle')) return mine.pin_handle;
-      }
-      return false;
+      return first(at, ({ mine }) => (mine && tipOwn(mine, 'pin_handle') ? mine.pin_handle : undefined)) ?? false;
     }
     function settingsAt(el) {
-      let on = null;
-      let name = null;
-      let namedAt = null;
-      let placed = null;
-      let arrow = null;
-      let longName = null;
-      let longAt = null;
-      for (
-        let node = el;
-        node && (on === null || name === null || placed === null || arrow === null || longName === null);
-        node = node.parentElement
-      ) {
-        const mine = own.get(node);
-        if (!mine) continue;
-        if (placed === null && tipOwn(mine, 'placement')) placed = mine.placement;
-        if (arrow === null && tipOwn(mine, 'arrow')) arrow = mine.arrow;
-        if (on === null && tipOwn(mine, 'tooltip')) on = mine.tooltip;
-        if (name === null && tipOwn(mine, 'tooltip_template')) {
-          name = mine.tooltip_template;
-          namedAt = node;
-        }
-        if (longName === null && tipOwn(mine, 'tooltip_more_template')) {
-          longName = mine.tooltip_more_template;
-          longAt = node;
-        }
-      }
-      const template = (wanted) => {
-        for (let node = el; node; node = node.parentElement) {
-          const found = own.get(node)?.templates?.get(wanted);
-          if (found) return found;
-        }
-        return null;
-      };
+      const nearest = (key) =>
+        first(el, ({ node, mine }) => (mine && tipOwn(mine, key) ? { value: mine[key], node } : undefined)) ?? null;
+      const on = nearest('tooltip');
+      const name = nearest('tooltip_template');
+      const placed = nearest('placement');
+      const arrow = nearest('arrow');
+      const longName = nearest('tooltip_more_template');
+      const template = (wanted) => first(el, ({ mine }) => mine?.templates?.get(wanted)) ?? null;
       const more = () => {
         const out = { on: MORE_ON[0], cue: MORE_CUE[0], height: null };
         const seen = new Set();
-        for (let node = el; node?.nodeType === 1 && seen.size < 3; node = node.parentElement) {
-          const mine = own.get(node);
-          for (const [key, attr, words, setting] of [
+        for (const { mine, attr } of walk(el)) {
+          if (seen.size >= 3) break;
+          for (const [key, name, words, setting] of [
             ['on', MORE_ON_ATTR, MORE_ON, 'more_on'],
             ['cue', MORE_CUE_ATTR, MORE_CUE, 'more_cue'],
           ]) {
             if (seen.has(key)) continue;
-            const given = node.getAttribute(attr);
-            if (given !== null) out[key] = moreWord(given, words, attr);
+            const given = attr(name);
+            if (given !== null) out[key] = moreWord(given, words, name);
             else if (mine && tipOwn(mine, setting)) out[key] = mine[setting];
             else continue;
             seen.add(key);
@@ -1528,15 +1722,15 @@
         return out;
       };
       return {
-        tooltip: on !== false,
-        tooltip_template: name,
-        named_at: namedAt,
-        more_template: longName,
-        more_named_at: longAt,
+        tooltip: on?.value !== false,
+        tooltip_template: name?.value ?? null,
+        named_at: name?.node ?? null,
+        more_template: longName?.value ?? null,
+        more_named_at: longName?.node ?? null,
         more,
         template,
-        placement: placed ?? 'auto',
-        arrow: arrow !== false,
+        placement: placed?.value ?? 'auto',
+        arrow: arrow?.value !== false,
         labels: labelsAt(el),
         icons: iconsAt(el),
       };
@@ -1619,12 +1813,12 @@
         );
         return null;
       }
-      const taken = new Set(blocks.filter((b) => b.type === 'host').map((b) => slotId(b.id)));
+      const taken = new Set(blocks.filter(keepsNode).map(keptKey));
       const kept = long.filter((b) => {
-        if (b.type !== 'host' || !taken.has(slotId(b.id))) return true;
+        if (!keepsNode(b) || !taken.has(keptKey(b))) return true;
         note(
           `more-host|${slotId(b.id)}`,
-          `host block "${slotId(b.id)}" is in the short form already; left out of the long form.`,
+          `${b.type} block "${slotId(b.id)}" is in the short form already; left out of the long form.`,
         );
         return false;
       });
@@ -1750,8 +1944,9 @@
       return typeof v === 'string' && v !== '' ? v : null;
     }
 
+    const heads = (b) => inHead(b) && !hasParent(b);
     const headFirst = (blocks) => {
-      const i = blocks.findIndex((b) => b.type === 'title' && !hasParent(b));
+      const i = blocks.findIndex(heads);
       return i > 0 ? [blocks[i], ...blocks.slice(0, i), ...blocks.slice(i + 1)] : blocks;
     };
     function plainOf(content, withReason = true, form = 'pin') {
@@ -1761,7 +1956,7 @@
           const def = registry.get(b.type);
           if (!def) continue;
           try {
-            const said = def.flatten(b, content.record, ctx);
+            const said = silent.has(b) ? '' : def.flatten(b, content.record, ctx);
             if (typeof said === 'string') out.push(said);
           } catch (e) {
             note(`flatten|${b.type}`, `a tooltip ${b.type} block could not be read out: ${e?.message ?? e}`);
@@ -1813,9 +2008,26 @@
         : content.blocks.length || content.prefix
           ? `${content.labels.not_available} ${content.reason}`
           : content.reason;
+    const headName = (content, b) => {
+      const def = registry.get(b.type);
+      if (def?.name_field) return wordsOf(content, b[def.name_field]);
+      try {
+        const said = def?.flatten(b, content.record, flatCtx(content));
+        return typeof said === 'string' ? said : '';
+      } catch {
+        return '';
+      }
+    };
     const titleOf = (content) => {
-      const t = content.blocks.find((b) => b.type === 'title' && !hasParent(b));
-      return t ? wordsOf(content, t.text) : '';
+      const t = content.blocks.find(heads);
+      return t ? headName(content, t) : '';
+    };
+    const silent = new WeakSet();
+    const quiet = (b) => {
+      const field = registry.get(b.type)?.name_field;
+      const copy = field ? { ...b, [field]: '' } : { ...b };
+      if (!field) silent.add(copy);
+      return copy;
     };
     const hostInfo = () => ({ reason: 'host', by: 'host', via: null });
     const goneInfo = () => ({ reason: 'gone', by: 'data', via: null });
@@ -1863,7 +2075,7 @@
     }
     function pinLimit(doc) {
       const n = Number.parseInt(doc.documentElement.getAttribute(`${NAMES.attr}-pins`), 10);
-      return n >= 1 ? Math.min(n, 10) : 1;
+      return n >= PIN_LIMIT.min ? Math.min(n, PIN_LIMIT.max) : PIN_LIMIT.default;
     }
     function boxesOf(doc) {
       if (boxes.has(doc)) return boxes.get(doc);
@@ -2036,26 +2248,7 @@
       right: { dx: 1, dy: 0, origin: '0% 50%' },
       sheet: { dx: 0, dy: -1, origin: '50% 100%' },
     };
-    const MOTION_SPEC = {
-      enter: {
-        fade: { ms: 120, tier: 's', ease: 'out', travel: 0, scale: 1 },
-        slide: { ms: 120, tier: 's', ease: 'out', travel: 4, scale: 1 },
-        rise: { ms: 160, tier: 'm', ease: 'emphasized', travel: 10, scale: 1 },
-        scale: { ms: 140, tier: 's', ease: 'emphasized', travel: 0, scale: 0.95 },
-        pop: { ms: 240, tier: 'l', ease: 'spring', travel: 6, scale: 0.88 },
-      },
-      exitFade: { ms: 90, tier: 's', ease: 'out' },
-      exitRatio: 0.7,
-      reducedFade: 80,
-      glide: { ms: 170, tier: 'm', ease: 'emphasized', grace: 300 },
-      grow: { ms: 200, tier: 'm', ease: 'emphasized' },
-      speeds: { fast: 0.6, normal: 1, slow: 1.8 },
-      curves: {
-        out: 'cubic-bezier(0, 0, 0.2, 1)',
-        emphasized: 'cubic-bezier(0.2, 0, 0, 1)',
-        spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
-      },
-    };
+    const GLIDE_GRACE = Math.max(0, ...Object.values(MOTION_MOVE).map((row) => row.grace));
     function awayFrame(dx, dy, travel, scale) {
       const parts = [];
       if (travel) {
@@ -2065,89 +2258,69 @@
       if (scale !== 1) parts.push(`scale(${scale})`);
       return { opacity: 0, transform: parts.length ? parts.join(' ') : 'none' };
     }
+    const timed = (row, cfg, envInfo) => ({
+      duration: envInfo.duration(row.tier, row.ms) * (MOTION_SPEEDS[cfg.speed] ?? 1),
+      easing: envInfo.ease(row.ease, MOTION_CURVES[row.ease]),
+    });
+    const reducedFade = (frames) => ({
+      frames,
+      duration: MOTION_REDUCED.ms,
+      easing: MOTION_REDUCED.ease,
+      origin: null,
+    });
     function enterSpec(cfg, side, envInfo) {
-      if (cfg.enter === 'none') return null;
-      if (envInfo.reduced) {
-        return {
-          frames: [{ opacity: 0 }, { opacity: 1 }],
-          duration: MOTION_SPEC.reducedFade,
-          easing: 'linear',
-          origin: null,
-        };
-      }
-      const spec = MOTION_SPEC.enter[cfg.enter];
+      const spec = MOTION_ENTER[cfg.enter];
       if (!spec) return null;
-      const mul = MOTION_SPEC.speeds[cfg.speed] ?? 1;
+      if (envInfo.reduced) return reducedFade([{ opacity: 0 }, { opacity: 1 }]);
       const d = MOTION_DIRS[side] ?? { dx: 0, dy: 0, origin: '50% 50%' };
       const travel = envInfo.travel ? spec.travel : 0;
       const scale = envInfo.travel ? spec.scale : 1;
       return {
         frames: [awayFrame(d.dx, d.dy, travel, scale), { opacity: 1, transform: 'none' }],
-        duration: envInfo.duration(spec.tier, spec.ms) * mul,
-        easing: envInfo.ease(spec.ease, MOTION_SPEC.curves[spec.ease]),
+        ...timed(spec, cfg, envInfo),
         origin: d.origin,
       };
     }
     function exitSpec(cfg, side, envInfo) {
-      if (cfg.exit === 'none') return null;
-      if (envInfo.reduced) {
-        if (cfg.enter === 'none' && cfg.exit === 'mirror') return null;
-        return {
-          frames: [{ opacity: 1 }, { opacity: 0 }],
-          duration: MOTION_SPEC.reducedFade,
-          easing: 'linear',
-          origin: null,
-        };
-      }
-      const mul = MOTION_SPEC.speeds[cfg.speed] ?? 1;
-      if (cfg.exit === 'fade') {
-        const spec = MOTION_SPEC.exitFade;
-        return {
-          frames: [{ opacity: 1 }, { opacity: 0 }],
-          duration: envInfo.duration(spec.tier, spec.ms) * mul,
-          easing: envInfo.ease(spec.ease, MOTION_SPEC.curves[spec.ease]),
-          origin: null,
-        };
-      }
+      const rule = MOTION_EXIT[cfg.exit];
+      if (!rule) return null;
+      if (envInfo.reduced)
+        return rule.follows_enter && !MOTION_ENTER[cfg.enter] ? null : reducedFade([{ opacity: 1 }, { opacity: 0 }]);
+      if (!rule.follows_enter)
+        return { frames: [{ opacity: 1 }, { opacity: 0 }], ...timed(rule, cfg, envInfo), origin: null };
       const plan = enterSpec(cfg, side, envInfo);
-      return plan ? { ...plan, duration: plan.duration * MOTION_SPEC.exitRatio, direction: 'reverse' } : null;
+      return plan ? { ...plan, duration: plan.duration * rule.ratio, direction: 'reverse' } : null;
     }
     function glideSpec(cfg, side, fromRect, toRect, wasHidden, envInfo) {
-      if (envInfo.reduced || !envInfo.travel) return enterSpec(cfg, side, envInfo);
+      const spec = MOTION_MOVE[cfg.move];
+      if (envInfo.reduced || !envInfo.travel || !spec) return enterSpec(cfg, side, envInfo);
       const dx = fromRect.left - toRect.left;
       const dy = fromRect.top - toRect.top;
       if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return wasHidden ? enterSpec(cfg, side, envInfo) : null;
-      const spec = MOTION_SPEC.glide;
-      const mul = MOTION_SPEC.speeds[cfg.speed] ?? 1;
       return {
         frames: [
           { transform: `translate(${Math.round(dx * 10) / 10}px, ${Math.round(dy * 10) / 10}px)` },
           { transform: 'none' },
         ],
-        duration: envInfo.duration(spec.tier, spec.ms) * mul,
-        easing: envInfo.ease(spec.ease, MOTION_SPEC.curves[spec.ease]),
+        ...timed(spec, cfg, envInfo),
         origin: '0% 0%',
       };
     }
     function growSpec(cfg, side, fromRect, toRect, envInfo) {
-      if (cfg.enter === 'none') return null;
+      if (!MOTION_ENTER[cfg.enter]) return null;
       if (envInfo.reduced || !envInfo.size || !toRect.width || !toRect.height) return enterSpec(cfg, side, envInfo);
-      const spec = MOTION_SPEC.grow;
-      const mul = MOTION_SPEC.speeds[cfg.speed] ?? 1;
       const r = (n) => Math.round(n * 1000) / 1000;
       const move = `translate(${r(fromRect.left - toRect.left)}px, ${r(fromRect.top - toRect.top)}px)`;
       const size = `scale(${r(fromRect.width / toRect.width)}, ${r(fromRect.height / toRect.height)})`;
       return {
         frames: [{ transform: `${move} ${size}` }, { transform: 'none' }],
-        duration: envInfo.duration(spec.tier, spec.ms) * mul,
-        easing: envInfo.ease(spec.ease, MOTION_SPEC.curves[spec.ease]),
+        ...timed(MOTION_GROW, cfg, envInfo),
         origin: '0% 0%',
       };
     }
     function gapOf(box) {
       const raw = cssProp(box, `--${CSS}-gap-px`);
-      const m = /^(-?(?:\d+\.?\d*|\.\d+))(px)?$/i.exec(raw);
-      return m ? Math.min(24, Math.max(0, Number(m[1]))) : GAP;
+      return readGap(raw) ?? GAP;
     }
     const THEME_KEYS = [
       ...THEME.base,
@@ -2160,17 +2333,26 @@
         ...THEME_KEYS,
       ]),
     ];
-    function declaredAt(anchor, above, keys) {
+    function declaredAt(anchor, above, keys, { stop = null, inline = false } = {}) {
       const found = new Map();
       const view = anchor.ownerDocument.defaultView;
       if ((above && !above.contains(anchor)) || typeof view?.getComputedStyle !== 'function') return found;
       const at = view.getComputedStyle(anchor);
       const over = above ? view.getComputedStyle(above) : null;
+      const span = [];
+      if (stop) {
+        for (const step of walk(anchor)) {
+          span.push(step);
+          if (step.node === stop) break;
+        }
+      }
+      const named = new Set(span.flatMap(({ attr }) => (attr(SET_ATTR) ?? '').split(/\s+/)));
       for (const key of keys) {
         const prop = `--hovercraft-tip-${key}`;
         const value = at.getPropertyValue(prop).trim();
         const outer = over?.getPropertyValue(prop).trim() ?? '';
-        if (value !== outer) found.set(prop, value || 'initial');
+        const here = named.has(key) || (inline && span.some(({ node }) => node.style?.getPropertyValue(prop).trim()));
+        if (value !== outer || (here && value !== '')) found.set(prop, value || 'initial');
       }
       return found;
     }
@@ -2214,9 +2396,9 @@
       keep = null,
     ) {
       const asked = typeof join === 'boolean' ? (join ? 'arrow' : 'none') : join;
-      const shape = box.dataset.shape ?? 'card';
-      const kind = shape === 'edge' && asked === 'arrow' ? 'none' : asked;
-      const isLine = LINE_JOINS.includes(kind);
+      const row = SHAPE_PARTS[box.dataset.shape ?? SHAPES[0]];
+      const kind = row.narrow[JOIN_PARTS[asked].drawn_by] ?? asked;
+      const isLine = OVERLAY_JOINS.includes(kind);
       const baseGap = gapOf(box);
       const scrolled = scrollerOf(box).scrollTop;
       if (!keep) uncap(box);
@@ -2257,47 +2439,61 @@
         shapeAt(box, moved ? null : to, x !== null && !isPin ? x : null);
         return moved;
       };
+      const standOut = (word, size = null) => {
+        const by = JOIN_PARTS[word].drawn_by;
+        const px = (by === 'box' ? arrowOutOf(size) : JOIN_PARTS[word].room) + (by === 'gap' ? row.out : 0);
+        return { push: px, reach: baseGap + (by === 'box' ? 0 : px) };
+      };
       const aim = aimOf(box, anchor, item);
-      const tryArrow = () => {
-        const size = arrowSizeOf(box, kind !== 'arrow');
-        setReach(baseGap);
-        const to = draw(arrowOutOf(size));
+      const tryArrow = (word, quiet) => {
+        const size = arrowSizeOf(box, quiet);
+        const out = standOut(word, size);
+        setReach(out.reach);
+        const to = draw(out.push);
         const moved = settle(to);
         if (point(box, !moved ? to : null, aim, size)) return true;
         settle(draw(0));
         return false;
       };
       const tryLine = (word, quiet) => {
-        const to = draw(LINE_GROW);
+        const out = standOut(word);
+        const to = draw(out.push);
         settle(to);
-        if (!canDrawLine(box, anchor, item, line, activeClip)) return false;
+        if (!canDrawLine(box, anchor, item, line, activeClip, word)) return false;
         clearArrow(box);
-        setReach(baseGap + LINE_GROW);
+        setReach(out.reach);
         openOverlay(box, anchor, item, line, word, isPin, joinSizeOf(box, word, quiet));
         return true;
       };
-      const bare = () => {
+      const bare = (word) => {
         clearOverlay(box);
         clearArrow(box);
-        const out = shape === 'edge' ? MARK : 0;
-        setReach(baseGap + out);
-        settle(draw(out));
+        const out = standOut(word);
+        setReach(out.reach);
+        settle(draw(out.push));
       };
-      if (isLine) {
-        if (!tryLine(kind, false)) {
-          if (box.style.visibility === 'hidden') clearOverlay(box);
-          else {
-            clearOverlay(box);
-            if (shape === 'edge') bare();
-            else tryArrow();
+      const attempt = (word, quiet) => {
+        const by = JOIN_PARTS[word].drawn_by;
+        if (by === 'overlay') return tryLine(word, quiet);
+        if (by === 'box') return tryArrow(word, quiet);
+        bare(word);
+        return true;
+      };
+      if (JOIN_PARTS[kind].drawn_by === 'gap') {
+        if (asked === kind) joinSizeOf(box, kind);
+        bare(kind);
+      } else {
+        if (!isLine) clearOverlay(box);
+        if (!attempt(kind, false)) {
+          for (const next of row.fall[JOIN_PARTS[kind].drawn_by] ?? []) {
+            if (box.style.visibility === 'hidden') {
+              clearOverlay(box);
+              break;
+            }
+            if (JOIN_PARTS[next].drawn_by !== 'overlay') clearOverlay(box);
+            if (attempt(next, true)) break;
           }
         }
-      } else if (kind === 'arrow') {
-        clearOverlay(box);
-        if (!tryArrow() && shape === 'pill' && box.style.visibility !== 'hidden' && !tryLine('line', true)) bare();
-      } else {
-        if (asked === 'none') joinSizeOf(box, 'none');
-        bare();
       }
       if (box.dataset.cap && scrollerOf(box).scrollTop !== scrolled) scrollerOf(box).scrollTop = scrolled;
       return !!activeClip;
@@ -2312,7 +2508,7 @@
       for (const p of pins.slice(0, mine)) {
         const left = Number.parseFloat(p.box.style.left);
         const top = Number.parseFloat(p.box.style.top);
-        const gone = p.into || p.box.hidden || p.box.style.visibility === 'hidden';
+        const gone = !p.floats() || p.box.hidden || p.box.style.visibility === 'hidden';
         if (gone || Number.isNaN(left) || Number.isNaN(top)) continue;
         out.push({ left, top, right: left + p.box.offsetWidth, bottom: top + p.box.offsetHeight });
       }
@@ -2330,7 +2526,7 @@
       const at = pins.findIndex((p) => p.box === box);
       const older = pins
         .slice(0, at)
-        .filter((p) => !p.into && p.box.style.visibility !== 'hidden')
+        .filter((p) => p.floats() && p.box.style.visibility !== 'hidden')
         .map((p) => p.box.getBoundingClientRect());
       const [w, h] = [box.offsetWidth, box.offsetHeight];
       const hits = (l, t) => older.some((o) => l < o.right && o.left < l + w && t < o.bottom && o.top < t + h);
@@ -2359,50 +2555,49 @@
     const SIZE = '--hc-tip-arrow-size';
     const BASE = 12;
     function joinSizeOf(box, kind, quiet = false) {
-      const spec = JOIN_SIZES[kind];
+      const size = SETTINGS.join_size.by[kind]?.size ?? null;
       const raw = cssProp(box, `--${CSS}-join-size`);
-      if (raw === '') return spec?.size ?? null;
-      if (!spec) {
-        if (!quiet) note(`join-size|none|${raw}`, `--hovercraft-tip-join-size ${raw} is ignored: the join is none.`);
-        return null;
-      }
-      const n = Number(raw);
-      if (Number.isFinite(n) && n >= spec.min && n <= spec.max && (!spec.whole || Number.isInteger(n))) return n;
-      if (!quiet)
-        note(
-          `join-size|${kind}|${raw}`,
-          `--hovercraft-tip-join-size ${raw} does not fit a ${kind} join (${spec.min} to ${spec.max}${spec.whole ? ', a whole number' : ''}); ${spec.size} is used.`,
-        );
-      return spec.size;
+      return raw === '' ? size : (dependentSize('join_size', kind, raw, quiet) ?? size);
     }
     const arrowSizeOf = (box, quiet = false) => joinSizeOf(box, 'arrow', quiet);
-    function shapeAt(box, to, x) {
-      let want = null;
-      const side = box.dataset.side;
-      const rtl = box.ownerDocument.defaultView.getComputedStyle(box).direction === 'rtl';
-      const face =
-        box.dataset.shape === 'edge' && to && (side === 'right' ? !rtl : side === 'left' && rtl) ? 'start' : null;
-      if (face && box.dataset.face !== face) box.dataset.face = face;
-      else if (!face && box.dataset.face) delete box.dataset.face;
-      if (box.dataset.shape === 'cut' && to && EDGE[side]) {
+    const SHAPE_MARKS = [...new Set(Object.values(SHAPE_PARTS).flatMap((row) => row.marks))];
+    function clearShapeMarks(box) {
+      for (const mark of SHAPE_MARKS) delete box.dataset[mark];
+    }
+    const SHAPE_MARK_HOOKS = {
+      cut: (box, to, x) => {
+        const side = box.dataset.side;
+        if (!to || !EDGE[side]) return {};
         const left = Number.parseFloat(box.style.left) || 0;
         const top = Number.parseFloat(box.style.top) || 0;
         const across = side === 'above' || side === 'below';
         const mid = across ? (x ?? (to.l + to.r) / 2) : (to.t + to.b) / 2;
         const near = mid < (across ? left + box.offsetWidth / 2 : top + box.offsetHeight / 2) ? 0 : 1;
-        want = { below: ['tl', 'tr'], above: ['bl', 'br'], right: ['tl', 'bl'], left: ['tr', 'br'] }[side][near];
+        return {
+          cut: { below: ['tl', 'tr'], above: ['bl', 'br'], right: ['tl', 'bl'], left: ['tr', 'br'] }[side][near],
+        };
+      },
+      edge: (box, to) => {
+        const side = box.dataset.side;
+        const rtl = box.ownerDocument.defaultView.getComputedStyle(box).direction === 'rtl';
+        return to && (side === 'right' ? !rtl : side === 'left' && rtl) ? { face: 'start' } : {};
+      },
+    };
+    function shapeAt(box, to, x) {
+      const want = SHAPE_MARK_HOOKS[box.dataset.shape]?.(box, to, x) ?? {};
+      for (const mark of SHAPE_MARKS) {
+        if (want[mark] && box.dataset[mark] !== want[mark]) box.dataset[mark] = want[mark];
+        else if (!want[mark] && box.dataset[mark]) delete box.dataset[mark];
       }
-      if (want && box.dataset.cut !== want) box.dataset.cut = want;
-      else if (!want && box.dataset.cut) delete box.dataset.cut;
     }
-    const arrowOutOf = (size) => (size === 8 ? ARROW : Math.floor(size * Math.SQRT1_2));
+    const arrowOutOf = (size) => (size === 8 ? JOIN_PARTS.arrow.room : Math.floor(size * Math.SQRT1_2));
     const arrowBaseOf = (size) => (size === 8 ? BASE : Math.ceil(size * Math.SQRT2));
     function clearArrow(box) {
       if (box.hasAttribute('data-arrow')) box.removeAttribute('data-arrow');
       if (box.style.getPropertyValue(AT)) box.style.removeProperty(AT);
       arrowFill(box, null);
     }
-    function canDrawLine(box, anchor, item, line, clip) {
+    function canDrawLine(box, anchor, item, line, clip, word) {
       if (box.style.visibility === 'hidden' || box.dataset.side === 'sheet' || box.dataset.side === 'in') return false;
       if (box.dataset.cap) return false;
       const from = clip ? clip.rect : (aimAt(item, anchor, line) ?? anchor.getBoundingClientRect());
@@ -2411,7 +2606,7 @@
       if (Number.isNaN(left) || Number.isNaN(top)) return false;
       const dx = Math.max(left - from.right, from.left - (left + box.offsetWidth), 0);
       const dy = Math.max(top - from.bottom, from.top - (top + box.offsetHeight), 0);
-      return Math.hypot(dx, dy) >= LINE_MIN;
+      return Math.hypot(dx, dy) >= JOIN_PARTS[word].least_gap;
     }
     const solid = (colour) => {
       const alpha = /^rgba\(.*,\s*([\d.]+)\)$/.exec(colour) ?? /\/\s*([\d.]+)(%?)\)$/.exec(colour);
@@ -2867,6 +3062,45 @@
     const widths = new WeakMap();
     const anchors = new WeakMap();
     const watching = new WeakMap();
+    const MEMBERS = ['shape', 'flatten', 'render', 'pressable_by'];
+    const wordsOr = (values) =>
+      values.length > 1 ? `${values.slice(0, -1).join(', ')} or ${values.at(-1)}` : values[0];
+    function flagProblems(def, native) {
+      const out = [];
+      for (const key of Object.keys(def))
+        if (!MEMBERS.includes(key) && !tipOwn(BLOCK_FLAGS, key)) out.push(`"${key}" is not a block flag`);
+      for (const [key, rule] of Object.entries(BLOCK_FLAGS)) {
+        const v = def[key];
+        if (v === undefined) continue;
+        if (key === 'slot' && !native) out.push("slot belongs to the engine's own host block");
+        else if (rule.values) {
+          if (!rule.values.includes(v)) out.push(`${key} ${JSON.stringify(v)} is not ${wordsOr(rule.values)}`);
+        } else if (rule.type === 'boolean') {
+          if (typeof v !== 'boolean') out.push(`${key} is not true or false`);
+        } else if (rule.type === 'list') {
+          if (!Array.isArray(v) || !v.every(tipText)) out.push(`${key} is not a list of words`);
+        } else if (!tipText(v)) out.push(`${key} is not a word`);
+      }
+      if (def.pressable === 'by_content' && typeof def.pressable_by !== 'function')
+        out.push('pressable "by_content" needs a pressable_by(block) function');
+      return out;
+    }
+    const flagsOf = (def, native) => {
+      const fields = Array.isArray(def.needs_pin) ? def.needs_pin.filter(tipText) : [];
+      const always = def.needs_pin_block === true || def.pressable === 'always';
+      const own = def.pressable === 'by_content' && typeof def.pressable_by === 'function' ? def.pressable_by : null;
+      const asks = (b) => tryCall(own, b) === true;
+      return {
+        region: BLOCK_FLAGS.region.values.includes(def.region) ? def.region : BLOCK_FLAGS.region.default,
+        name_field: typeof def.name_field === 'string' && def.name_field !== '' ? def.name_field : null,
+        holds: def.holds === true,
+        keeps_node: def.keeps_node === true,
+        slot: native && def.slot === true,
+        needs_pin_block: def.needs_pin_block === true,
+        pressable: (b) => always || fields.some((f) => b[f] === true) || (own !== null && asks(b)),
+        elements: Array.isArray(def.elements) ? def.elements.filter(tipText) : [],
+      };
+    };
     function register(type, def, native = false) {
       const ok = tipText(type) && tipObject(def) && tipObject(def.shape);
       if (!ok || typeof def.flatten !== 'function' || typeof def.render !== 'function') {
@@ -2877,10 +3111,24 @@
         note(`register|${type}`, `block "${type}" is the engine's own and stays as it is.`);
         return false;
       }
-      registry.set(type, { shape: def.shape, flatten: def.flatten, render: def.render, native });
+      const bad = flagProblems(def, native);
+      if (bad.length)
+        note(`flags|${type}`, `block("${type}"): ${bad.join('; ')}; what does not fit is read as the flag's default.`);
+      registry.set(type, {
+        shape: def.shape,
+        flatten: def.flatten,
+        render: def.render,
+        native,
+        ...flagsOf(def, native),
+      });
       if (!native) for (const h of handles) h.redescribe();
       return true;
     }
+    const holds = (b) => registry.get(b.type)?.holds === true;
+    const keepsNode = (b) => registry.get(b.type)?.keeps_node === true;
+    const isSlot = (b) => registry.get(b.type)?.slot === true;
+    const keptKey = (b) => `${b.type}|${slotId(b.id)}`;
+    const inHead = (b) => registry.get(b.type)?.region === 'head';
     function block(type, def) {
       if (RESERVED.includes(type)) {
         note(
@@ -2891,73 +3139,69 @@
       }
       return register(type, def);
     }
-    const heading = (doc, kicker, title, meta) => {
-      const wrap = el(doc, 'div', `${CSS}-heading`);
-      if (kicker) wrap.append(el(doc, 'div', `${CSS}-kicker`, kicker));
-      if (title) wrap.append(el(doc, 'div', `${CSS}-title`, title));
-      if (meta) wrap.append(el(doc, 'div', `${CSS}-meta`, meta));
+    const heading = (ctx, kicker, title, meta) => {
+      const wrap = ctx.part('heading', 'div');
+      if (kicker) wrap.append(ctx.part('kicker', 'div', kicker));
+      if (title) {
+        const line = ctx.part('title', 'div', title);
+        const icon = ctx.icon('title');
+        if (icon) {
+          icon.classList.add(`${CSS}-title-icon`);
+          line.prepend(icon);
+        }
+        wrap.append(line);
+      }
+      if (meta) wrap.append(ctx.part('meta', 'div', meta));
       return wrap;
     };
-    const native = (type, shape, flatten, render) =>
-      register(type, { shape: { ...shape, parent: { type: 'string', required: false } }, flatten, render }, true);
+    const native = (type, flatten, render, pressable_by) =>
+      register(type, { ...NATIVE[type], flatten, render, pressable_by }, true);
     const joined = (...list) => list.filter((w) => w !== '').join(' ');
     native(
       'title',
-      {
-        text: { type: 'string', required: true },
-        kicker: { type: 'string', required: false },
-        meta: { type: 'string', required: false },
-      },
       (b, _r, ctx) => joined(ctx.words(b.kicker), ctx.words(b.text), ctx.words(b.meta)),
-      (b, _r, ctx) => ({ node: heading(ctx.doc, ctx.words(b.kicker), ctx.words(b.text), ctx.words(b.meta)) }),
+      (b, _r, ctx) => ({ node: heading(ctx, ctx.words(b.kicker), ctx.words(b.text), ctx.words(b.meta)) }),
     );
     native(
       'text',
-      { text: { type: 'string', required: true } },
       (b, _r, ctx) => ctx.plain(b.text),
-      (b, _r, ctx) => ({ node: ctx.write(el(ctx.doc, 'div', `${CSS}-text`), b.text) }),
+      (b, _r, ctx) => ({ node: ctx.write(ctx.part('text', 'div'), b.text) }),
+      (b) => LINK.test(String(b.text)),
     );
-    const HTML_AS = { text: 'div', title: 'div', badge: 'span' };
+    const HTML_AS = NATIVE.html.shape.as;
     native(
       'html',
-      {
-        html: { type: 'string', required: true },
-        as: { type: 'enum', required: false, values: Object.keys(HTML_AS) },
-        tone: { type: 'string', required: false },
-      },
       (b, _r, ctx) => htmlWords(htmlOf(b.html, ctx.words)),
       (b, _r, ctx) => {
-        let as = b.as ?? 'text';
-        if (typeof as !== 'string' || !tipOwn(HTML_AS, as)) {
-          note(`html|as|${as}`, `the tooltip html block's as "${as}" is not text, title or badge; it draws as text.`);
-          as = 'text';
+        let as = b.as ?? HTML_AS.default;
+        if (typeof as !== 'string' || !tipOwn(HTML_AS.tags, as)) {
+          const words = HTML_AS.values;
+          note(
+            `html|as|${as}`,
+            `the tooltip html block's as "${as}" is not ${words.slice(0, -1).join(', ')} or ${words.at(-1)}; it draws as ${HTML_AS.default}.`,
+          );
+          as = HTML_AS.default;
         }
-        const node = el(ctx.doc, HTML_AS[as], `${CSS}-${as} ${CSS}-html`);
+        const node = ctx.part(as, HTML_AS.tags[as]);
+        node.classList.add(`${CSS}-html`);
         node.append(ctx.doc.importNode(htmlOf(b.html, ctx.words), true));
         if (as === 'badge' && tipText(b.tone)) node.dataset.tone = b.tone;
         return { node };
       },
+      (b) => [...htmlOf(b.html, String).querySelectorAll(PRESSABLE)].some((n) => !n.matches(INERT)),
     );
     native(
       'badge',
-      { text: { type: 'string', required: true }, tone: { type: 'string', required: false } },
       (b, _r, ctx) => ctx.words(b.text),
       (b, _r, ctx) => {
-        const badge = el(ctx.doc, 'span', `${CSS}-badge`, ctx.words(b.text));
-        if (tipText(b.tone)) badge.dataset.tone = b.tone;
+        const badge = ctx.part('badge', 'span', ctx.words(b.text));
+        const tone = tipText(b.tone) ? ctx.words(b.tone).trim() : '';
+        if (tone !== '' && tone !== DASH) badge.dataset.tone = tone;
         return { node: badge };
       },
     );
     native(
       'fields',
-      {
-        fields: {
-          type: 'list',
-          required: true,
-          min: 1,
-          fields: { label: { type: 'string', required: true }, value: { type: 'scalar', required: true } },
-        },
-      },
       (b, _r, ctx) =>
         joined(
           ...(Array.isArray(b.fields) ? b.fields : [])
@@ -2977,11 +3221,6 @@
     );
     native(
       'code',
-      {
-        field: { type: 'string', required: true },
-        language: { type: 'string', required: false },
-        copy: { type: 'boolean', required: false },
-      },
       (b, record, ctx) => {
         const code = codeOf(record, b);
         if (code === null) return '';
@@ -2991,12 +3230,11 @@
         const key = `code_${lines.length === 1 ? 'line' : 'lines'}${first ? '' : '_empty'}`;
         return formatLabel((ctx?.labels ?? DEFAULT_LABELS)[key], { n: lines.length, first });
       },
-      (b, record, ctx, more) => {
+      (b, record, ctx) => {
         const code = codeOf(record, b);
         if (code === null) return null;
         const { doc, pinned } = ctx;
-        const { onCopy, code: at } = more;
-        const wrap = el(doc, 'div', `${CSS}-code`);
+        const wrap = ctx.part('code', 'div');
         const pre = el(doc, 'pre');
         const inner = el(doc, 'code', '', code);
         if (tipText(b.language)) inner.dataset.language = b.language;
@@ -3021,7 +3259,7 @@
           button.type = 'button';
           const status = el(doc, 'span', `${CSS}-status`);
           status.setAttribute('role', 'status');
-          button.addEventListener('click', (e) => onCopy(code, b.field, at, status, e.detail === 0 ? 'key' : 'click'));
+          button.addEventListener('click', (e) => ctx.copy(code, status, e.detail === 0 ? 'key' : 'click'));
           bar.append(button, status);
           wrap.append(bar);
         }
@@ -3031,18 +3269,18 @@
 
     native(
       'group',
-      {
-        id: { type: 'string', required: true },
-        direction: { type: 'enum', required: false, values: ['row', 'column'] },
-        columns: { type: 'integer', required: false, min: 2, max: 4 },
-        gap: { type: 'enum', required: false, values: ['s', 'm', 'l'] },
-      },
       () => '',
       (b, _r, ctx) => {
-        const node = el(ctx.doc, 'div', `${CSS}-group`);
-        node.dataset.direction = b.direction === 'row' ? 'row' : 'column';
-        if (['s', 'm', 'l'].includes(b.gap)) node.dataset.gap = b.gap;
-        if (node.dataset.direction === 'row' && Number.isInteger(b.columns) && b.columns >= 2 && b.columns <= 4)
+        const node = ctx.part('group', 'div');
+        const { direction, gap, columns } = NATIVE.group.shape;
+        node.dataset.direction = direction.values.includes(b.direction) ? b.direction : direction.default;
+        if (gap.values.includes(b.gap)) node.dataset.gap = b.gap;
+        if (
+          node.dataset.direction === 'row' &&
+          Number.isInteger(b.columns) &&
+          b.columns >= columns.min &&
+          b.columns <= columns.max
+        )
           node.dataset.columns = String(b.columns);
         return { node };
       },
@@ -3089,9 +3327,8 @@
     }
     native(
       'host',
-      { id: { type: 'string', required: true }, height: { type: 'length', required: false } },
       () => '',
-      (b, _r, ctx, more) => {
+      (b, _r, ctx) => {
         const slot = slotId(b.id);
         if (!ctx.pinned) {
           note(`host|hint|${slot}`, `the host block "${slot}" is drawn in a pinned tip only; a hint leaves it out.`);
@@ -3102,7 +3339,7 @@
         const mount = (root, { mode }) => {
           const h = hosts.get(slot);
           if (!h) return undefined;
-          info = { slot, id: String(more.id), kind: more.kind, record: jsonOf(ctx.record), mode, pinned: true };
+          info = { slot, id: String(ctx.id), kind: ctx.kind, record: jsonOf(ctx.record), mode, pinned: true };
           h.mount(root, info);
           const life = {
             destroy: () => h.destroy(root, info),
@@ -3114,7 +3351,8 @@
           if (typeof h.resize === 'function') life.resize = () => h.resize(root, info);
           return life;
         };
-        const renew = (record, id, kind, mode) => {
+        const renew = (record, id, kind, mode, again) => {
+          if (again) hostSlot(node, again);
           if (info) Object.assign(info, { record: jsonOf(record), id: String(id), kind, mode });
         };
         return { node, mount, renew };
@@ -3169,7 +3407,7 @@
           moved = false;
         });
       });
-      const watched = [...MARKS, CLASS_ATTR, ANCHOR_ATTR, PRESET_ATTR, 'class', 'style'];
+      const watched = [...MARKS, CLASS_ATTR, ANCHOR_ATTR, PRESET_ATTR, SET_ATTR, 'class', 'style'];
       for (let n = anchor; n?.nodeType === 1; n = n.parentElement)
         seen.observe(n, {
           attributes: true,
@@ -3207,16 +3445,12 @@
       resizeLives(box, true);
     }
     const LINK = /\[[^\]]*\]\([^)]+\)/;
-    const pressable = (b) =>
-      b.type === 'host' ||
-      (b.type === 'code' && b.copy === true) ||
-      (b.type === 'text' && LINK.test(String(b.text))) ||
-      (b.type === 'html' && [...htmlOf(b.html, String).querySelectorAll(PRESSABLE)].some((n) => !n.matches(INERT)));
+    const pressable = (b) => registry.get(b.type)?.pressable(b) === true;
     function withoutHosts(blocks) {
-      let kept = blocks.filter((b) => b.type !== 'host');
+      let kept = blocks.filter((b) => registry.get(b.type)?.needs_pin_block !== true);
       for (let again = true; again; ) {
         const used = new Set(kept.filter(hasParent).map((b) => String(b.parent)));
-        const next = kept.filter((b) => b.type !== 'group' || used.has(String(b.id)));
+        const next = kept.filter((b) => !holds(b) || used.has(String(b.id)));
         again = next.length !== kept.length;
         kept = next;
       }
@@ -3234,10 +3468,12 @@
       more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>',
       pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>',
       close: '×',
+      title: '',
     });
     function iconNode(doc, key, item) {
       if (typeof key !== 'string' || !tipOwn(ICONS, key)) return null;
       const markup = iconsAt(item ?? doc?.documentElement)[key];
+      if (!tipText(markup)) return null;
       const frag = doc.importNode(htmlOf(markup, String), true);
       const kids = [...frag.childNodes].filter((c) => c.nodeType !== 3 || c.nodeValue.trim() !== '');
       let out;
@@ -3338,13 +3574,13 @@
     }
     function fill(box, content, { pinned, onCopy, item = null, handle = false, onPin = null }) {
       const doc = box.ownerDocument;
-      const want = pinned ? slotsOf(content) : [];
+      const want = pinned ? keptOf(content).map(keptKey) : [];
       const carried = new Map(
-        (drawn.get(box) ?? []).filter((h) => h.mounted && want.includes(h.slot)).map((h) => [h.slot, h]),
+        (drawn.get(box) ?? []).filter((h) => h.mounted && want.includes(h.key)).map((h) => [h.key, h]),
       );
       drawn.set(
         box,
-        (drawn.get(box) ?? []).filter((h) => !carried.has(h.slot)),
+        (drawn.get(box) ?? []).filter((h) => !carried.has(h.key)),
       );
       endLives(box, { reason: 'redraw', by: 'data', via: null });
       const stage = box.cloneNode(false);
@@ -3375,33 +3611,49 @@
           return node;
         },
       });
-      let code = -1;
+      const counts = new Map();
+      const blockCtx = (ctx, b, nth) => ({
+        ...ctx,
+        id: content.rec.id,
+        kind: content.rec.kind ?? 'row',
+        nth,
+        icon: (key) => iconNode(doc, key, item),
+        copy: (text, status, via = 'click') => {
+          if (!pinned || !onCopy) {
+            note(
+              `copy|${b.type}`,
+              `the tooltip block "${b.type}": ctx.copy copies in a pinned tip only; check ctx.pinned before it offers Copy.`,
+            );
+            return;
+          }
+          onCopy(text, typeof b.field === 'string' ? b.field : undefined, nth, status, via);
+        },
+        part: (element, tag, text) => el(doc, tag, `${CSS}-${element}`, text),
+      });
       const draw = (n, into, ctx) => {
         const b = n.b;
-        if (b.type === 'code') code += 1;
+        const nth = counts.get(b.type) ?? 0;
+        counts.set(b.type, nth + 1);
         const def = registry.get(b.type);
         if (!def) return;
         let h = null;
         let again = null;
         try {
-          if (b.type === 'host') again = carried.get(slotId(b.id)) ?? null;
+          if (def.keeps_node) again = carried.get(keptKey(b)) ?? null;
           if (again) {
             const mark = doc.createComment('host slot');
             marks.set(mark, again.node);
             h = { node: mark };
-            hostSlot(again.node, b);
-          } else if (def.native)
-            h = def.render(b, content.record, ctx, {
-              onCopy,
-              code,
-              id: content.rec.id,
-              kind: content.rec.kind ?? 'row',
-            });
-          else h = def.render(b, content.record, ctx);
+          } else h = def.render(b, content.record, blockCtx(ctx, b, nth));
         } catch (e) {
           note(`render|${b.type}`, `a tooltip ${b.type} block could not be drawn: ${e?.message ?? e}`);
         }
         if (!h) return;
+        if (def.keeps_node && !again && h.node && typeof h.mount !== 'function')
+          note(
+            `keep|${b.type}`,
+            `the tooltip block "${b.type}" keeps its node, but render returned no mount; a node with no mount is drawn again at each redraw.`,
+          );
         if (h.node && h.node.parentNode !== into) into.append(h.node);
         if (n.kids.length && h.node) {
           const before = kept.length;
@@ -3414,7 +3666,7 @@
           }
         }
         if (again) {
-          again.renew?.(content.record, content.rec.id, content.rec.kind ?? 'row', mode);
+          again.renew?.(content.record, content.rec.id, content.rec.kind ?? 'row', mode, b, blockCtx(ctx, b, nth));
           kept.push(again);
         } else if (typeof h.mount === 'function' && h.node)
           kept.push({
@@ -3423,7 +3675,7 @@
             mount: h.mount,
             handle: null,
             mounted: false,
-            slot: b.type === 'host' ? slotId(b.id) : undefined,
+            key: def.keeps_node ? keptKey(b) : undefined,
             renew: h.renew,
           });
       };
@@ -3752,7 +4004,7 @@
       let size = `${view.innerWidth}x${view.innerHeight}`;
       const onSize = () => {
         if (doc.documentElement.clientWidth < PHONE) {
-          const floating = page.pins.filter((q) => !q.into);
+          const floating = page.pins.filter((q) => q.floats());
           for (const old of floating.slice(0, -1)) {
             old.handle.closePin({ reason: 'replaced', by: 'reader', via: null }, false, old);
           }
@@ -3824,24 +4076,31 @@
       const kit = boxesOf(doc);
       const pinHow = (n) => (typeof pin === 'function' ? pin(n) : pin);
       const pinsAt = (n) => pinHow(n) === true || pinHow(n) === 'manual';
-      const canPin = (n) => !disabledAt(n) && pinsAt(n);
+      const canPin = (n) => !X.disabledAt(n) && pinsAt(n);
       const partOf = (t) => t?.closest?.(PART) ?? null;
       const sideOf = () => (typeof side === 'function' ? side() : side);
-      let timer = 0;
-      let leave = 0;
-      let awayOff = null;
-      let seenHint = null;
-      let stopHintWatch = null;
-      let inHint = false;
-      let hintAt = null;
-      let shrunkAt = null;
-      let shrunk = null;
-      let lastPointer = 'mouse';
-      let hovered = false;
-      let gone = false;
-      let pointerX = null;
+      const S = {
+        timer: 0,
+        leave: 0,
+        awayOff: null,
+        seenHint: null,
+        stopHintWatch: null,
+        inHint: false,
+        hintAt: null,
+        shrunkAt: null,
+        shrunk: null,
+        lastPointer: 'mouse',
+        hovered: false,
+        gone: false,
+        pointerX: null,
+        made: 0,
+        itemWatchers: new Set(),
+        drags: new Set(),
+        swallows: new Set(),
+      };
       const uidBase = `${CSS}-${numberOf(owner)}`;
-      let made = 0;
+      const P = { host, box, selector, when, focusAt, align, doc, page, owner, uidBase };
+      const X = {};
 
       const items = () => [...box.querySelectorAll(selector)].filter((n) => box.contains(n));
       const itemOf = (target) => {
@@ -3892,31 +4151,32 @@
       };
       const PLACE_ATTR = `${NAMES.attr}-placement`;
       const placementOf = (n) => {
-        for (let node = n; node && node.nodeType === 1; node = node.parentElement) {
-          const attr = node.getAttribute(PLACE_ATTR);
-          if (attr !== null) return placementWord(attr, PLACE_ATTR);
-          const mine = own.get(node);
+        const set = first(n, ({ mine, attr }) => {
+          const text = attr(PLACE_ATTR);
+          if (text !== null) return placementWord(text, PLACE_ATTR);
           if (mine && tipOwn(mine, 'placement')) return mine.placement;
-        }
+          return undefined;
+        });
+        if (set !== undefined) return set;
         const given = typeof placement === 'function' ? placement(n) : placement;
         return given === 'auto' || given === undefined || given === null ? 'auto' : placementWord(given, 'ui.tips');
       };
       const joinOf = (n) => joinAt(n);
       const HANDLE_ATTR = `${NAMES.attr}-pin-handle`;
       const handleOf = (n) => {
-        let on = null;
-        for (let node = n; node && node.nodeType === 1 && on === null; node = node.parentElement) {
-          const attr = node.getAttribute(HANDLE_ATTR);
-          if (attr !== null) on = attr.trim().toLowerCase() !== 'false';
-          else if (own.get(node) && tipOwn(own.get(node), 'pin_handle')) on = own.get(node).pin_handle;
-        }
+        const on = first(n, ({ mine, attr }) => {
+          const text = attr(HANDLE_ATTR);
+          if (text !== null) return text.trim().toLowerCase() !== 'false';
+          if (mine && tipOwn(mine, 'pin_handle')) return mine.pin_handle;
+          return undefined;
+        });
         return on === true && canPin(n);
       };
       const hintSig = (n, c) => `${keyOf(c)}|${handleOf(n) ? 1 : 0}`;
       const hintSlot = (n) => ({
         item: n,
         handle: handleOf(n),
-        onPin: () => pinTo(recOf(n)?.id ?? '', { by: 'reader', via: 'click' }, n),
+        onPin: () => X.pinTo(recOf(n)?.id ?? '', { by: 'reader', via: 'click' }, n),
       });
       const rootEl = () => (owner === doc.documentElement ? doc.body : owner);
       const anchorOf = (n) => (typeof anchor === 'function' ? anchor(n) : null) ?? focusOf(n);
@@ -3949,7 +4209,7 @@
       const besideOf = (n) => (typeof beside === 'function' ? beside(n) : beside ? box : null);
       const pinBeside = (n) => (typeof beside === 'function' ? beside(n) : box);
       const atPointer = (n) => (typeof align === 'function' ? align(n) : align) === 'pointer';
-      const xOf = (n) => (atPointer(n) ? pointerX : null);
+      const xOf = (n) => (atPointer(n) ? S.pointerX : null);
       const looks = (b, from = null) => {
         if (look && b.dataset.look !== look) b.dataset.look = look;
         else if (!look && b.dataset.look) delete b.dataset.look;
@@ -3959,7 +4219,205 @@
           else b.style.removeProperty(role);
         }
       };
+      Object.assign(X, {
+        pinHow,
+        canPin,
+        partOf,
+        sideOf,
+        items,
+        byId,
+        contentFor,
+        PLACE_ATTR,
+        placementOf,
+        joinOf,
+        HANDLE_ATTR,
+        hintSig,
+        hintSlot,
+        rootEl,
+        anchorOf,
+        focusOf,
+        sharedStop,
+        itemAt,
+        besideOf,
+        pinBeside,
+        atPointer,
+        xOf,
+        looks,
+      });
+      Object.assign(X, describer(P, S, X));
+      Object.assign(X, hinter(P, S, X));
+      Object.assign(X, input(P, S, X));
+      Object.assign(X, pinner(P, S, X));
 
+      Object.assign(X, { hitOwns });
+      X.watch.observe(box, { childList: true, subtree: true });
+      X.describe();
+
+      box.addEventListener('pointerover', X.over);
+      box.addEventListener('pointerout', X.out);
+      box.addEventListener('pointerdown', X.down);
+      box.addEventListener('pointermove', X.moved);
+      box.addEventListener('keydown', X.keys, true);
+      box.addEventListener('keydown', X.escapeInPart);
+      box.addEventListener('focusin', X.focus);
+      box.addEventListener('focusout', X.blur);
+      box.addEventListener('click', X.tap);
+      kit.hint.addEventListener('pointerover', X.hintOver);
+      kit.hint.addEventListener('pointermove', X.hintMove);
+      kit.hint.addEventListener('pointerout', X.hintOut);
+      kit.hint.addEventListener('mousedown', X.hintDown);
+      const partOver = (e) => {
+        if (partOf(e.target)) X.hintOver(e);
+      };
+      const partOut = (e) => {
+        if (partOf(e.target)) X.hintOut(e);
+      };
+      doc.addEventListener('pointerover', partOver);
+      doc.addEventListener('pointerout', partOut);
+
+      function hideByHost() {
+        return X.hideHint(false, hostInfo());
+      }
+      function showByHost(el) {
+        if (el?.nodeType !== 1) {
+          note('show|element', 'show(el): el must be an element.');
+          return false;
+        }
+        if (!el.isConnected) {
+          note('show|connected', 'show(el): el is not in the page.');
+          return false;
+        }
+        const n = itemAt(el);
+        if (!n) {
+          note('show|item', 'show(el): el is not an item of this part.');
+          return false;
+        }
+        if (X.pinsHere().some((q) => q.anchor() === n)) return true;
+        if (page.hint?.handle === handle && page.hint.anchor === n) {
+          page.hint.held = true;
+          return true;
+        }
+        if (!contentFor(n)) {
+          note('show|tip', 'show(el): el has no tip to show.');
+          return false;
+        }
+        if (!n.getClientRects().length) {
+          note('show|drawn', 'show(el): el is not drawn (hidden), so it has no place for a tip.');
+          return false;
+        }
+        clearTimeout(S.timer);
+        clearTimeout(S.leave);
+        X.showHint(n, 'command', 'host');
+        return page.hint?.handle === handle && page.hint.anchor === n;
+      }
+      function hitOwns(n) {
+        return NAMES.standalone && n.matches(':disabled') && !!recOf(n)?.reason;
+      }
+      function hitOn(n) {
+        S.hovered = true;
+        S.lastPointer = 'mouse';
+        entries.delete(n);
+        clearTimeout(S.leave);
+        if (page.hint?.handle === handle && page.hint.anchor !== n)
+          X.hideHint(true, X.closeWhy('leave'), X.canOpenNow(n));
+        X.soon(n, 'pointer');
+      }
+      function hitOff(n) {
+        S.hovered = false;
+        clearTimeout(S.timer);
+        clearTimeout(S.leave);
+        const open = page.hint;
+        if (open?.handle !== handle || open.anchor !== n || open.how === 'tap') return;
+        S.leave = setTimeout(() => X.hideHint(true, X.closeWhy('leave')), LEAVE_MS);
+      }
+      function hitTap(n, type) {
+        S.lastPointer = type;
+        if (contentFor(n)) X.tapOn(n, type !== 'mouse');
+      }
+
+      const handle = {
+        hideHint: X.hideHint,
+        closePin: X.closePin,
+        pin: (id, info) => X.pinTo(id, info),
+        close: (info = {}) => X.shutAll(info),
+        get pinned() {
+          return X.pinned();
+        },
+        has: (id) => X.pinsHere().some((q) => q.id === String(id)),
+        unpin: (id, info) => X.shutAll(info, (q) => q.id === String(id)),
+        away: (info) => X.shutAll(info, (q) => q.floats()),
+        element: (id) => byId(id),
+        box,
+        pinElement: (n, info) => X.pinTo(recOf(n)?.id ?? '', info, n),
+        itemAt,
+        focusOf,
+        showTap: (n, real = true) => {
+          const c = contentFor(n);
+          if (c) X.tapOn(n, real && S.lastPointer !== 'mouse');
+        },
+        under: (at) => at === doc.documentElement || at.contains(box) || box.contains(at),
+        redescribe() {
+          X.undescribe();
+          X.describe();
+          X.checkOpen('data');
+        },
+        refresh(info = {}) {
+          X.describe();
+          X.checkOpen(info.by ?? 'data');
+        },
+        hide: hideByHost,
+        show: showByHost,
+        hitOn,
+        hitOff,
+        hitTap,
+        hitOwns,
+        destroy() {
+          if (S.gone) return;
+          S.gone = true;
+          handles.delete(handle);
+          if (page.glide?.handle === handle) X.clearGlide();
+          X.hideHint(false, goneInfo());
+          for (const q of X.pinsHere()) X.closePin({ reason: 'gone', by: 'data', via: null }, false, q);
+          for (const stop of [...S.drags, ...S.swallows]) stop();
+          X.watch.disconnect();
+          X.undescribe();
+          box.removeEventListener('pointerover', X.over);
+          box.removeEventListener('pointerout', X.out);
+          box.removeEventListener('pointerdown', X.down);
+          box.removeEventListener('pointermove', X.moved);
+          box.removeEventListener('keydown', X.keys, true);
+          box.removeEventListener('keydown', X.escapeInPart);
+          box.removeEventListener('focusin', X.focus);
+          box.removeEventListener('focusout', X.blur);
+          box.removeEventListener('click', X.tap);
+          kit.hint.removeEventListener('pointerover', X.hintOver);
+          kit.hint.removeEventListener('pointermove', X.hintMove);
+          kit.hint.removeEventListener('pointerout', X.hintOut);
+          kit.hint.removeEventListener('mousedown', X.hintDown);
+          doc.removeEventListener('pointerover', partOver);
+          doc.removeEventListener('pointerout', partOut);
+        },
+      };
+      Object.assign(X, { handle });
+      handles.add(handle);
+      const outward = Object.freeze({
+        pin: handle.pin,
+        close: handle.close,
+        get pinned() {
+          return X.pinned();
+        },
+        element: handle.element,
+        refresh: handle.refresh,
+        hide: hideByHost,
+        show: showByHost,
+        destroy: handle.destroy,
+      });
+      inner.set(outward, handle);
+      return outward;
+    }
+
+    function describer(P, S, X) {
+      const { box, doc, page, uidBase, when } = P;
       const DESC = `${CSS}-desc`;
       const describedAs = (n) =>
         (n.getAttribute('aria-describedby') ?? '')
@@ -3973,8 +4431,8 @@
       const addDesc = (n, words, first = false) => {
         const d = el(doc, 'span', DESC, words);
         d.hidden = true;
-        made += 1;
-        d.id = `${uidBase}-${made}`;
+        S.made += 1;
+        d.id = `${uidBase}-${S.made}`;
         if (n.matches(VOID)) n.after(d);
         else if (n.tagName === 'TR') (n.firstElementChild ?? n).append(d);
         else n.append(d);
@@ -4005,20 +4463,18 @@
         return labelled || (at.matches(NAMED_BY_WORDS) ? squash(wordsIn(at)) : '');
       }
       function describeItem(item) {
-        const n = focusOf(item);
+        const n = X.focusOf(item);
         if (!when(item)) return;
-        const c = contentFor(item);
+        const c = X.contentFor(item);
         if (!c) return;
         const name = String(c.rec.label ?? '');
-        const blocks = c.blocks.map((b) =>
-          b.type === 'title' && name && wordsOf(c, b.text) === name ? { ...b, text: '' } : b,
-        );
+        const blocks = c.blocks.map((b) => (inHead(b) && name && headName(c, b) === name ? quiet(b) : b));
         const form = moreForm(c, false, false);
         const cue = form.label ? c.labels[form.label] : '';
         const plain = c.blocks.length ? plainOf({ ...c, label: '', blocks }, false, form.hover ? 'pin' : 'short') : '';
         const words = joined(plain, cue);
         const why = c.prefix ? reasonWords(c) : c.reason;
-        const shared = sharedStop(item);
+        const shared = X.sharedStop(item);
         const own = [];
         for (const at of shared ? [n, shared] : [n]) {
           const said = describedAs(at);
@@ -4029,8 +4485,8 @@
         madeFor.set(item, own);
       }
       function describe() {
-        for (const item of items()) {
-          if (mine(focusOf(item))) continue;
+        for (const item of X.items()) {
+          if (mine(X.focusOf(item))) continue;
           describeItem(item);
         }
         settle();
@@ -4059,10 +4515,9 @@
           d.remove();
         }
       }
-      const itemWatchers = new Set();
       function settle() {
         watch.takeRecords();
-        for (const w of itemWatchers) w.takeRecords();
+        for (const w of S.itemWatchers) w.takeRecords();
       }
       const ROOM = `${CSS}-room`;
       const OWN = [ROOM, JOIN_CLS, `${JOIN_CLS}-layer`];
@@ -4075,12 +4530,14 @@
         );
         if (ours) return;
         describe();
-        if (page.hint?.handle === handle && !page.hint.anchor.isConnected) hideHint(false, goneInfo());
-        checkOpen('data');
+        if (page.hint?.handle === X.handle && !page.hint.anchor.isConnected) X.hideHint(false, goneInfo());
+        X.checkOpen('data');
       });
-      watch.observe(box, { childList: true, subtree: true });
-      describe();
-
+      return { DESC, describe, redescribeItem, undescribe, isRoom, watch };
+    }
+    function hinter(P, S, X) {
+      const { doc, host, page } = P;
+      const kit = boxesOf(doc);
       const closeWhy = (reason, via = 'pointer') => ({ reason, by: 'reader', via });
       function clearGlide() {
         clearTimeout(page.glideTimer);
@@ -4088,39 +4545,39 @@
         page.glide = null;
       }
       const canOpenNow = (n) => {
-        if (pinsHere().some((q) => q.anchor() === n)) return false;
-        const c = contentFor(n);
+        if (X.pinsHere().some((q) => q.anchor() === n)) return false;
+        const c = X.contentFor(n);
         return !!c && (!c.blocks.length || page.hint?.delayed === true || page.skip);
       };
       function hideHint(moved = false, why = { reason: 'leave', by: 'reader', via: 'pointer' }, keepBox = false) {
-        if (page.hint?.handle === handle && page.hint.held && HINT_HOLDS.includes(why.reason)) return false;
-        clearTimeout(timer);
-        clearTimeout(leave);
-        timer = 0;
-        awayOff?.();
-        awayOff = null;
-        seenHint?.disconnect();
-        seenHint = null;
-        stopHintWatch?.();
-        stopHintWatch = null;
-        inHint = false;
-        hintAt = null;
-        endShrunk();
-        if (page.hint?.handle !== handle) return false;
+        if (page.hint?.handle === X.handle && page.hint.held && HINT_HOLDS.includes(why.reason)) return false;
+        clearTimeout(S.timer);
+        clearTimeout(S.leave);
+        S.timer = 0;
+        S.awayOff?.();
+        S.awayOff = null;
+        S.seenHint?.disconnect();
+        S.seenHint = null;
+        S.stopHintWatch?.();
+        S.stopHintWatch = null;
+        S.inHint = false;
+        S.hintAt = null;
+        X.endShrunk();
+        if (page.hint?.handle !== X.handle) return false;
         const closing = page.hint;
         const delayed = closing.delayed;
-        const info = hintWhy(why, lastPointer);
+        const info = hintWhy(why, S.lastPointer);
         const keep = keepBox || why.reason === 'replaced';
         const recordGlide =
-          !gone && (moved === true || why.reason === 'replaced') && why.reason !== 'pinned' && why.reason !== 'gone';
+          !S.gone && (moved === true || why.reason === 'replaced') && why.reason !== 'pinned' && why.reason !== 'gone';
         const rect =
           recordGlide && !kit.hint.hidden && kit.hint.style.visibility !== 'hidden'
             ? kit.hint.getBoundingClientRect()
             : null;
         if (rect && rect.width > 0) {
           clearGlide();
-          page.glide = { rect, anchor: closing.anchor, handle };
-          page.glideTimer = setTimeout(clearGlide, MOTION_SPEC.glide.grace);
+          page.glide = { rect, anchor: closing.anchor, handle: X.handle };
+          page.glideTimer = setTimeout(clearGlide, GLIDE_GRACE);
         } else if (!recordGlide) clearGlide();
         page.hint = null;
         if (why.keep !== closing.anchor) unmarkOpen(closing.anchor, 'hint');
@@ -4129,7 +4586,7 @@
         endLives(kit.hint, info);
         clearOverlay(kit.hint);
         if (keep) {
-        } else if (gone || why.reason === 'pinned' || why.reason === 'gone') {
+        } else if (S.gone || why.reason === 'pinned' || why.reason === 'gone') {
           kit.hintMotion.set(false);
           unclass(kit.hint);
         } else {
@@ -4171,30 +4628,30 @@
       }
       function hintCheck() {
         const h = page.hint;
-        if (h?.handle !== handle) return;
+        if (h?.handle !== X.handle) return;
         const n = h.anchor;
-        const c = n.isConnected && n.getClientRects().length ? contentFor(n) : null;
+        const c = n.isConnected && n.getClientRects().length ? X.contentFor(n) : null;
         if (!c) {
           hideHint(false, goneInfo());
           return;
         }
-        const sig = hintSig(n, c);
+        const sig = X.hintSig(n, c);
         if (sig === h.sig) return;
         h.sig = sig;
         h.text = cut(plainOf(c, true, 'hint'));
-        fill(kit.hint, c, { pinned: false, ...hintSlot(n) });
-        redescribeItem(n);
+        fill(kit.hint, c, { pinned: false, ...X.hintSlot(n) });
+        X.redescribeItem(n);
         h.place(true, true);
         startLives(kit.hint);
       }
       function checkOpen(by) {
-        if (page.hint?.handle === handle) {
+        if (page.hint?.handle === X.handle) {
           if (page.hint.anchor.isConnected && page.hint.anchor.getClientRects().length) {
             hintCheck();
-            if (page.hint?.handle === handle) page.hint.place(true, true);
+            if (page.hint?.handle === X.handle) page.hint.place(true, true);
           } else hideHint(false, goneInfo());
         }
-        for (const q of pinsHere()) q.check(by);
+        for (const q of X.pinsHere()) q.check(by);
       }
       function watchItem(n) {
         const View = doc.defaultView;
@@ -4203,8 +4660,8 @@
           const ours = records.every(
             (r) =>
               r.type === 'childList' &&
-              [...r.removedNodes].every(isRoom) &&
-              [...r.addedNodes].every((x) => x.classList?.contains(DESC) || isRoom(x)),
+              [...r.removedNodes].every(X.isRoom) &&
+              [...r.addedNodes].every((x) => x.classList?.contains(X.DESC) || X.isRoom(x)),
           );
           if (!ours) checkOpen('data');
         });
@@ -4219,18 +4676,19 @@
             `${ATTR}-more-template`,
             MORE_ON_ATTR,
             MORE_CUE_ATTR,
-            HANDLE_ATTR,
+            X.HANDLE_ATTR,
             JOIN_ATTR,
             ARROW_ATTR,
+            X.PLACE_ATTR,
           ],
           characterData: true,
           childList: true,
           subtree: true,
         });
-        itemWatchers.add(seen);
+        S.itemWatchers.add(seen);
         return () => {
           seen.disconnect();
-          itemWatchers.delete(seen);
+          S.itemWatchers.delete(seen);
         };
       }
       function closeSkip() {
@@ -4244,12 +4702,12 @@
       }
       function showHint(n, how, who = 'reader') {
         if (how !== 'pointer') entries.delete(n);
-        if (pinsHere().some((q) => q.anchor() === n)) return dropKept();
-        const c = contentFor(n);
+        if (X.pinsHere().some((q) => q.anchor() === n)) return dropKept();
+        const c = X.contentFor(n);
         if (!c) return dropKept();
         const resumed = page.skip ? (page.lastHint ?? null) : null;
-        const again = page.hint?.handle === handle && page.hint.anchor === n;
-        if (again) endShrunk();
+        const again = page.hint?.handle === X.handle && page.hint.anchor === n;
+        if (again) X.endShrunk();
         const held = how === 'command' || (again && page.hint.held === true);
         const before = again ? null : page.hint;
         const liveRect =
@@ -4259,17 +4717,17 @@
         const glide = page.glide;
         clearGlide();
         mountNear(kit.hint, n);
-        looks(kit.hint, n);
-        fill(kit.hint, c, { pinned: false, ...hintSlot(n) });
-        const s = sideOf();
-        const x = how === 'pointer' || how === 'tap' ? xOf(n) : null;
-        const by = besideOf(n);
+        X.looks(kit.hint, n);
+        fill(kit.hint, c, { pinned: false, ...X.hintSlot(n) });
+        const s = X.sideOf();
+        const x = how === 'pointer' || how === 'tap' ? X.xOf(n) : null;
+        const by = X.besideOf(n);
         closeSkip();
         const text = cut(plainOf(c, true, 'hint'));
         page.hint = {
-          handle,
+          handle: X.handle,
           anchor: n,
-          sig: hintSig(n, c),
+          sig: X.hintSig(n, c),
           how,
           held,
           id: c.rec.id === undefined || c.rec.id === null || c.rec.id === '' ? null : String(c.rec.id),
@@ -4278,19 +4736,19 @@
           delayed: c.blocks.length > 0,
           place: (restyle = true, keep = false) => {
             if (restyle) copyMarks(kit.hint, n);
-            const at = anchorOf(n);
-            const line = atPointer(n) ? n : null;
-            const join = joinOf(n);
-            const how = `${placementOf(n)}|${join}|${line ? 1 : 0}`;
+            const at = X.anchorOf(n);
+            const line = X.atPointer(n) ? n : null;
+            const join = X.joinOf(n);
+            const how = `${X.placementOf(n)}|${join}|${line ? 1 : 0}`;
             const was = keep && page.hint.spot?.how === how ? page.hint.spot : null;
-            place(kit.hint, at, s, x, by, line, false, placementOf(n), join, n, was);
+            place(kit.hint, at, s, x, by, line, false, X.placementOf(n), join, n, was);
             if (was) {
               if (was.drawn) page.hint.kept = true;
             } else if (kit.hint.style.visibility !== 'hidden') {
               page.hint.spot = spotOf(kit.hint, at, n, line, how);
-              if (page.hint.spot) page.hint.spot.fell = !LINE_JOINS.includes(join) && joins.has(kit.hint);
+              if (page.hint.spot) page.hint.spot.fell = !OVERLAY_JOINS.includes(join) && joins.has(kit.hint);
             }
-            if (keep) shrinkAway();
+            if (keep) X.shrinkAway();
           },
         };
         markOpen(n, 'hint');
@@ -4298,7 +4756,7 @@
         page.hint.place();
         const cfg = motionConfigs.get(kit.hint) ?? DEFAULT_MOTION;
         const glideFrom =
-          !again && cfg.move === 'glide' && glide && glide.anchor !== n
+          !again && MOTION_MOVE[cfg.move] && glide && glide.anchor !== n
             ? liveRect && liveRect.width > 0
               ? liveRect
               : glide.rect
@@ -4307,61 +4765,69 @@
         startLives(kit.hint);
         kit.sizes?.observe(kit.hint);
         listenPage(doc);
-        stopHintWatch?.();
-        stopHintWatch = watchItem(n);
-        seenHint?.disconnect();
+        S.stopHintWatch?.();
+        S.stopHintWatch = watchItem(n);
+        S.seenHint?.disconnect();
         const view = doc.defaultView;
-        seenHint =
+        S.seenHint =
           typeof view?.IntersectionObserver === 'function'
             ? new view.IntersectionObserver(() => {
-                if (page.hint?.handle !== handle || page.hint.anchor !== n) return;
+                if (page.hint?.handle !== X.handle || page.hint.anchor !== n) return;
                 if (!n.isConnected || !n.getClientRects().length) hideHint(false, goneInfo());
               })
             : null;
-        seenHint?.observe(n);
+        S.seenHint?.observe(n);
         if (again) return;
-        const info = hintWhy({ by: who, via: how }, lastPointer);
+        const info = hintWhy({ by: who, via: how }, S.lastPointer);
         emitHint('shown', page.hint, info, before ? before.id : resumed);
         if (how === 'command' && page.hint?.anchor === n) say(doc, plainOf(c, true, 'hint'), n);
       }
       function soon(n, how) {
-        clearTimeout(timer);
-        clearTimeout(leave);
-        const c = contentFor(n);
+        clearTimeout(S.timer);
+        clearTimeout(S.leave);
+        const c = X.contentFor(n);
         if (!c) return dropKept();
-        if (page.hint?.handle === handle && page.hint.anchor === n) return;
+        if (page.hint?.handle === X.handle && page.hint.anchor === n) return;
         const open = page.hint?.delayed === true;
         const wait = c.blocks.length && !page.skip && !open ? delayAt(n) : 0;
         if (!wait) showHint(n, how);
-        else timer = setTimeout(() => n.isConnected && showHint(n, how), wait);
+        else S.timer = setTimeout(() => n.isConnected && showHint(n, how), wait);
       }
+      return { closeWhy, clearGlide, canOpenNow, hideHint, checkOpen, watchItem, showHint, soon };
+    }
+    function input(P, S, X) {
+      const { align, doc, focusAt, owner, page } = P;
+      const kit = boxesOf(doc);
       const over = (e) => {
         if (e.pointerType === 'touch') return;
-        if (shrunk && shrunkAt && e.clientX === shrunkAt[0] && e.clientY === shrunkAt[1]) return;
-        const n = itemAt(e.target);
-        if (!n || hitOwns(n)) return;
+        if (S.shrunk && S.shrunkAt && e.clientX === S.shrunkAt[0] && e.clientY === S.shrunkAt[1]) return;
+        const n = X.itemAt(e.target);
+        if (!n || X.hitOwns(n)) return;
         const entered =
-          !n.contains(e.relatedTarget) && !anchorOf(n).contains(e.relatedTarget) && !kit.hint.contains(e.relatedTarget);
-        const open = page.hint?.handle === handle && page.hint.anchor === n;
-        if (entered && !open && !pinsHere().some((q) => q.anchor() === n)) {
+          !n.contains(e.relatedTarget) &&
+          !X.anchorOf(n).contains(e.relatedTarget) &&
+          !kit.hint.contains(e.relatedTarget);
+        const open = page.hint?.handle === X.handle && page.hint.anchor === n;
+        if (entered && !open && !X.pinsHere().some((q) => q.anchor() === n)) {
           const r = n.getBoundingClientRect();
           const across = r.width ? (e.clientX - r.left) / r.width : 0.5;
           entries.set(n, [across, r.height ? (e.clientY - r.top) / r.height : 0.5]);
         }
-        hovered = true;
-        clearTimeout(leave);
-        if (page.hint?.handle === handle && page.hint.anchor !== n) hideHint(true, closeWhy('leave'), canOpenNow(n));
-        soon(n, 'pointer');
+        S.hovered = true;
+        clearTimeout(S.leave);
+        if (page.hint?.handle === X.handle && page.hint.anchor !== n)
+          X.hideHint(true, X.closeWhy('leave'), X.canOpenNow(n));
+        X.soon(n, 'pointer');
       };
       const out = (e) => {
         if (e.pointerType === 'touch') return;
-        if (e.pointerType === 'pen' && page.hint?.handle === handle && page.hint.how === 'tap') return;
-        const n = itemAt(e.target);
-        if (!n || hitOwns(n) || n.contains(e.relatedTarget) || anchorOf(n).contains(e.relatedTarget)) return;
-        hovered = false;
-        clearTimeout(timer);
+        if (e.pointerType === 'pen' && page.hint?.handle === X.handle && page.hint.how === 'tap') return;
+        const n = X.itemAt(e.target);
+        if (!n || X.hitOwns(n) || n.contains(e.relatedTarget) || X.anchorOf(n).contains(e.relatedTarget)) return;
+        S.hovered = false;
+        clearTimeout(S.timer);
         if (kit.hint.contains(e.relatedTarget)) return;
-        leave = setTimeout(() => hideHint(true, closeWhy('leave')), LEAVE_MS);
+        S.leave = setTimeout(() => X.hideHint(true, X.closeWhy('leave')), LEAVE_MS);
       };
       const overBox = (x, y) => {
         const left = Number.parseFloat(kit.hint.style.left);
@@ -4369,128 +4835,134 @@
         return x >= left && x <= left + kit.hint.offsetWidth && y >= top && y <= top + kit.hint.offsetHeight;
       };
       const hintOver = (e) => {
-        if (page.hint?.handle !== handle) return;
-        if (shrunk && e?.clientX !== undefined && !overBox(e.clientX, e.clientY)) return;
-        clearTimeout(leave);
+        if (page.hint?.handle !== X.handle) return;
+        if (S.shrunk && e?.clientX !== undefined && !overBox(e.clientX, e.clientY)) return;
+        clearTimeout(S.leave);
         endShrunk();
-        inHint = true;
-        if (e?.clientX !== undefined) hintAt = [e.clientX, e.clientY];
+        S.inHint = true;
+        if (e?.clientX !== undefined) S.hintAt = [e.clientX, e.clientY];
       };
       const hintMove = (e) => {
-        hintAt = [e.clientX, e.clientY];
+        S.hintAt = [e.clientX, e.clientY];
       };
       function shrinkAway() {
-        if (!inHint || !hintAt || shrunk || page.hint?.how === 'tap') return;
-        const [x, y] = hintAt;
+        if (!S.inHint || !S.hintAt || S.shrunk || page.hint?.how === 'tap') return;
+        const [x, y] = S.hintAt;
         if (overBox(x, y)) return;
         const away = (e) => {
           if (e.clientX === x && e.clientY === y) return;
           endShrunk();
-          const n = page.hint?.handle === handle ? page.hint.anchor : null;
-          const other = itemAt(e.target);
+          const n = page.hint?.handle === X.handle ? page.hint.anchor : null;
+          const other = X.itemAt(e.target);
           if (n && e.pointerType !== 'touch' && !kit.hint.contains(e.target) && other && other !== n) {
-            inHint = false;
+            S.inHint = false;
             over(e);
             return;
           }
           if (n && kit.hint.contains(e.target)) {
-            inHint = true;
-            hintAt = [e.clientX, e.clientY];
+            S.inHint = true;
+            S.hintAt = [e.clientX, e.clientY];
             return;
           }
-          inHint = false;
+          S.inHint = false;
           if (
             !n ||
             e.pointerType === 'touch' ||
-            partOf(e.target) ||
+            X.partOf(e.target) ||
             n.contains(e.target) ||
-            anchorOf(n).contains(e.target)
+            X.anchorOf(n).contains(e.target)
           )
             return;
-          leave = setTimeout(() => hideHint(true, closeWhy('leave')), LEAVE_MS);
+          S.leave = setTimeout(() => X.hideHint(true, X.closeWhy('leave')), LEAVE_MS);
         };
         doc.addEventListener('pointermove', away, true);
-        shrunkAt = [x, y];
-        inHint = false;
-        shrunk = () => doc.removeEventListener('pointermove', away, true);
+        S.shrunkAt = [x, y];
+        S.inHint = false;
+        S.shrunk = () => doc.removeEventListener('pointermove', away, true);
       }
       function endShrunk() {
-        shrunk?.();
-        shrunk = null;
-        shrunkAt = null;
+        S.shrunk?.();
+        S.shrunk = null;
+        S.shrunkAt = null;
       }
       const hintOut = (e) => {
-        if (shrunk) return;
-        if (page.hint?.handle !== handle || kit.hint.contains(e.relatedTarget) || partOf(e.relatedTarget)) return;
+        if (S.shrunk) return;
+        if (page.hint?.handle !== X.handle || kit.hint.contains(e.relatedTarget) || X.partOf(e.relatedTarget)) return;
         if (e.pointerType === 'touch' || page.hint.how === 'tap') return;
         const n = page.hint.anchor;
-        if (n.contains(e.relatedTarget) || anchorOf(n).contains(e.relatedTarget)) return;
-        inHint = false;
+        if (n.contains(e.relatedTarget) || X.anchorOf(n).contains(e.relatedTarget)) return;
+        S.inHint = false;
         if (e.buttons & 1) {
+          const stop = () => {
+            doc.removeEventListener('pointerup', up, true);
+            doc.removeEventListener('pointerdown', after, true);
+            S.drags.delete(stop);
+          };
+          const after = (d) => {
+            S.drags.delete(stop);
+            if (!kit.hint.contains(d.target)) X.hideHint(true, X.closeWhy('outside'));
+          };
           const up = (ev) => {
-            if (page.hint?.handle !== handle || kit.hint.contains(ev.target) || anchorOf(n).contains(ev.target)) return;
+            S.drags.delete(stop);
+            if (page.hint?.handle !== X.handle || kit.hint.contains(ev.target) || X.anchorOf(n).contains(ev.target))
+              return;
             const sel = doc.getSelection?.();
             if (sel && String(sel) && kit.hint.contains(sel.anchorNode)) {
-              doc.addEventListener(
-                'pointerdown',
-                (d) => !kit.hint.contains(d.target) && hideHint(true, closeWhy('outside')),
-                {
-                  capture: true,
-                  once: true,
-                },
-              );
-            } else hideHint(true, closeWhy('leave'));
+              S.drags.add(stop);
+              doc.addEventListener('pointerdown', after, { capture: true, once: true });
+            } else X.hideHint(true, X.closeWhy('leave'));
           };
           doc.addEventListener('pointerup', up, { capture: true, once: true });
+          S.drags.add(stop);
           return;
         }
-        leave = setTimeout(() => hideHint(true, closeWhy('leave')), LEAVE_MS);
+        S.leave = setTimeout(() => X.hideHint(true, X.closeWhy('leave')), LEAVE_MS);
       };
       const hintDown = (e) => {
         if (e.target.closest?.(PRESS)) e.preventDefault();
       };
       const focus = (e) => {
-        const n = itemAt(e.target);
-        const stop = typeof focusAt !== 'function' || (n && e.target === focusOf(n));
-        if (n && stop && e.target.matches(':focus-visible')) soon(n, 'focus');
-        else if (!n && !partOf(e.target)) hideHint(true, closeWhy('blur', 'focus'));
+        const n = X.itemAt(e.target);
+        const stop = typeof focusAt !== 'function' || (n && e.target === X.focusOf(n));
+        if (n && stop && e.target.matches(':focus-visible')) X.soon(n, 'focus');
+        else if (!n && !X.partOf(e.target)) X.hideHint(true, X.closeWhy('blur', 'focus'));
       };
       const blur = (e) => {
-        clearTimeout(timer);
-        if (page.hint?.handle !== handle) return;
-        if (kit.hint.contains(e.relatedTarget) || partOf(e.relatedTarget) || inHint) return;
-        if (hovered && page.hint.how === 'pointer') return;
-        hideHint(true, closeWhy('blur', 'focus'));
+        clearTimeout(S.timer);
+        if (page.hint?.handle !== X.handle) return;
+        if (kit.hint.contains(e.relatedTarget) || X.partOf(e.relatedTarget) || S.inHint) return;
+        if (S.hovered && page.hint.how === 'pointer') return;
+        X.hideHint(true, X.closeWhy('blur', 'focus'));
       };
       const down = (e) => {
-        lastPointer = e.pointerType || 'mouse';
-        pointerX = e.clientX;
+        S.lastPointer = e.pointerType || 'mouse';
+        S.pointerX = e.clientX;
       };
       const moved = (e) => {
-        if (align !== 'item') pointerX = e.clientX;
+        if (align !== 'item') S.pointerX = e.clientX;
       };
       function disabledAt(n) {
         return (
-          !!n && (n.getAttribute('aria-disabled') === 'true' || focusOf(n)?.getAttribute('aria-disabled') === 'true')
+          !!n && (n.getAttribute('aria-disabled') === 'true' || X.focusOf(n)?.getAttribute('aria-disabled') === 'true')
         );
       }
       const ACTS =
         'a[href], button, input, select, textarea, summary, [role="button"], [role="tab"], [role="link"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="treeitem"], [role="checkbox"], [role="radio"], [role="switch"], [contenteditable]:not([contenteditable="false"])';
       const acts = (n) => {
-        const control = n.closest(ACTS) ?? (focusOf(n).matches(ACTS) ? focusOf(n) : null);
+        const control = n.closest(ACTS) ?? (X.focusOf(n).matches(ACTS) ? X.focusOf(n) : null);
         if (!control || n.getAttribute('aria-disabled') === 'true' || control.getAttribute('aria-disabled') === 'true')
           return false;
         return !control.matches(':disabled') && !control.closest('fieldset[disabled]');
       };
       const tap = (e) => {
-        const n = itemAt(e.target);
+        const n = X.itemAt(e.target);
         if (!n) return;
-        const c = contentFor(n);
+        const c = X.contentFor(n);
         if (!c) return;
         if (e.detail === 0) return;
         const reasonOnly = !c.blocks.length;
-        const touched = lastPointer !== 'mouse';
-        if (!reasonOnly && (!touched || (canPin(n) && pinHow(n) !== 'manual'))) return;
+        const touched = S.lastPointer !== 'mouse';
+        if (!reasonOnly && (!touched || (X.canPin(n) && X.pinHow(n) !== 'manual'))) return;
         tapOn(n, touched);
       };
       function swallowClick() {
@@ -4499,6 +4971,7 @@
           clearTimeout(wait);
           doc.removeEventListener('click', swallow, true);
           doc.removeEventListener('pointerdown', off, true);
+          S.swallows.delete(off);
         };
         const swallow = (e) => {
           e.stopPropagation();
@@ -4508,36 +4981,37 @@
         doc.addEventListener('click', swallow, true);
         doc.addEventListener('pointerdown', off, true);
         wait = setTimeout(off, 700);
+        S.swallows.add(off);
       }
       function tapOn(n, touched = false) {
-        clearTimeout(timer);
-        clearTimeout(leave);
-        const shown = page.hint?.handle === handle && page.hint.anchor === n;
+        clearTimeout(S.timer);
+        clearTimeout(S.leave);
+        const shown = page.hint?.handle === X.handle && page.hint.anchor === n;
         if (!touched) {
-          if (!shown) showHint(n, 'pointer');
+          if (!shown) X.showHint(n, 'pointer');
           return;
         }
         if (shown && page.hint.how === 'tap') {
-          if (!acts(n)) hideHint(false, closeWhy('leave', 'tap'));
+          if (!acts(n)) X.hideHint(false, X.closeWhy('leave', 'tap'));
           return;
         }
-        showHint(n, 'tap');
-        if (page.hint?.handle !== handle || page.hint.anchor !== n) return;
-        awayOff?.();
+        X.showHint(n, 'tap');
+        if (page.hint?.handle !== X.handle || page.hint.anchor !== n) return;
+        S.awayOff?.();
         const away = (ev) => {
-          if (partOf(ev.target)) return;
+          if (X.partOf(ev.target)) return;
           if (kit.hint.contains(ev.target)) {
             if (![...kit.hint.querySelectorAll(PRESS)].some((n) => n.getClientRects().length && !n.disabled)) {
-              hideHint(false, closeWhy('outside', 'tap'));
+              X.hideHint(false, X.closeWhy('outside', 'tap'));
               swallowClick();
             }
             return;
           }
-          if (itemAt(ev.target) === n) return;
-          hideHint(false, closeWhy('outside', 'tap'));
+          if (X.itemAt(ev.target) === n) return;
+          X.hideHint(false, X.closeWhy('outside', 'tap'));
         };
         doc.addEventListener('pointerdown', away, true);
-        awayOff = () => doc.removeEventListener('pointerdown', away, true);
+        S.awayOff = () => doc.removeEventListener('pointerdown', away, true);
       }
 
       const used = (e) => {
@@ -4546,20 +5020,20 @@
       };
       const atFocus = () => {
         const at = doc.activeElement;
-        return pinsHere().find((q) => q.focusAt() === at || q.box.contains(at)) ?? pinsHere().at(-1);
+        return X.pinsHere().find((q) => q.focusAt() === at || q.box.contains(at)) ?? X.pinsHere().at(-1);
       };
       const keys = (e) => {
         if (e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Escape') {
-          if (page.hint?.handle === handle) {
-            hideHint(false, { reason: 'escape', by: 'reader', via: 'key' });
+          if (page.hint?.handle === X.handle) {
+            X.hideHint(false, { reason: 'escape', by: 'reader', via: 'key' });
             used(e);
-          } else if (pinsHere().length && itemAt(doc.activeElement)) {
-            closePin({ reason: 'escape', by: 'reader', via: 'key' }, false, atFocus());
+          } else if (X.pinsHere().length && X.itemAt(doc.activeElement)) {
+            X.closePin({ reason: 'escape', by: 'reader', via: 'key' }, false, atFocus());
             used(e);
           }
         } else if (e.key === 'Tab' && !e.shiftKey) {
-          const q = pinsHere().find((x) => x.focusAt() === doc.activeElement);
+          const q = X.pinsHere().find((x) => x.focusAt() === doc.activeElement);
           const stops = q ? focusables(q.box) : [];
           if (stops.length) {
             used(e);
@@ -4569,17 +5043,17 @@
       };
       const escapeInPart = (e) => {
         if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
-        if (!pinsHere().length) return;
-        closePin({ reason: 'escape', by: 'reader', via: 'key' }, true, atFocus());
+        if (!X.pinsHere().length) return;
+        X.closePin({ reason: 'escape', by: 'reader', via: 'key' }, true, atFocus());
         used(e);
       };
       const tipKeys = (e) => {
-        const q = pinsHere().find((x) => x.box === e.currentTarget);
+        const q = X.pinsHere().find((x) => x.box === e.currentTarget);
         if (!q || e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Escape') {
           if (e.defaultPrevented) return;
           used(e);
-          closePin({ reason: 'escape', by: 'reader', via: 'key' }, true, q);
+          X.closePin({ reason: 'escape', by: 'reader', via: 'key' }, true, q);
         } else if (e.key === 'Tab') {
           if (e.defaultPrevented) return;
           if (tabFrom(q, activeNow(doc), e.shiftKey)) used(e);
@@ -4609,7 +5083,7 @@
               d = f.contentDocument;
             } catch {}
             d?.addEventListener?.('keydown', (e) => {
-              const q = pinsHere().find((x) => x.box.contains(f));
+              const q = X.pinsHere().find((x) => x.box.contains(f));
               if (!q || e.key !== 'Tab' || e.defaultPrevented || e.isComposing) return;
               const own = [...d.querySelectorAll(FOCUSABLE)].filter((n) => n.tabIndex >= 0 && !n.matches(':disabled'));
               const at = d.activeElement;
@@ -4624,8 +5098,33 @@
           hook();
         }
       }
-
-      const pinsHere = () => page.pins.filter((q) => q.handle === handle);
+      return {
+        over,
+        out,
+        hintOver,
+        hintMove,
+        shrinkAway,
+        endShrunk,
+        hintOut,
+        hintDown,
+        focus,
+        blur,
+        down,
+        moved,
+        disabledAt,
+        tap,
+        tapOn,
+        used,
+        keys,
+        escapeInPart,
+        tipKeys,
+        watchFrames,
+      };
+    }
+    function pinner(P, S, X) {
+      const { box, doc, focusAt, host, owner, page, selector } = P;
+      const kit = boxesOf(doc);
+      const pinsHere = () => page.pins.filter((q) => q.handle === X.handle);
       const pinned = () => pinsHere().at(-1)?.id ?? null;
       function emitTip(state, id, kind, reason, text, info, from, item = null, slots = []) {
         env.emit(
@@ -4670,7 +5169,7 @@
       };
       function closePin(info = {}, refocus = false, which = null) {
         const p = which ?? pinsHere().at(-1);
-        if (!p || p.handle !== handle || !page.pins.includes(p)) return false;
+        if (!p || p.handle !== X.handle || !page.pins.includes(p)) return false;
         const anchor = p.focusAt();
         page.pins.splice(page.pins.indexOf(p), 1);
         cancelFrame(p);
@@ -4683,13 +5182,13 @@
         const exitCfg = motionConfigs.get(p.box) ?? DEFAULT_MOTION;
         const exitSide = p.box.dataset.side || 'below';
         const finishPin = () => {
-          delete p.box.dataset.cut;
+          clearShapeMarks(p.box);
           drop(p.box);
           p.box.hidden = true;
           unclass(p.box);
           for (const slot of p.box.querySelectorAll(`.${CSS}-host`)) slot.remove();
         };
-        const immediate = gone || ['replaced', 'gone', 'below'].includes(info.reason);
+        const immediate = S.gone || ['replaced', 'gone', 'below'].includes(info.reason);
         if (immediate) {
           p.motion.set(false);
           finishPin();
@@ -4698,7 +5197,7 @@
         if (refocus || hadFocus) {
           if (anchor?.isConnected) anchor.focus({ preventScroll: true });
           else if (hadFocus) {
-            focusRoot(rootEl());
+            focusRoot(X.rootEl());
           }
         }
         return true;
@@ -4707,8 +5206,8 @@
       const fromTip = (e) => e.detail !== 0 && page.pressIn === true;
       const containerFor = (c) => {
         if (c == null) return null;
-        const hit = c.nodeType === 1 ? itemAt(c) : null;
-        if (c.nodeType === 1 && c.isConnected && !(hit && canPin(hit)) && !c.closest(`[${NAMES.attr}-box]`)) return c;
+        const hit = c.nodeType === 1 ? X.itemAt(c) : null;
+        if (c.nodeType === 1 && c.isConnected && !(hit && X.canPin(hit)) && !c.closest(`[${NAMES.attr}-box]`)) return c;
         note(
           'pin|into',
           'pin(el, { into }): into is not an element in the page outside every item that can pin and every tip; not pinned.',
@@ -4717,8 +5216,8 @@
       };
       function pinTo(id, info = {}, at = null) {
         const key = String(id);
-        const n = at && box.contains(at) ? at : byId(key);
-        if (!canPin(n)) {
+        const n = at && box.contains(at) ? at : X.byId(key);
+        if (!X.canPin(n)) {
           note(
             `pin|${selector}`,
             'a tip can pin only where picking is on and tooltip_pin is set; this one shows as a hint.',
@@ -4730,35 +5229,35 @@
         const open = pinsHere().find((q) => q.id === key);
         if (open) {
           if (info.into === undefined) return true;
-          if (!into && open.into && doc.documentElement.clientWidth < PHONE) {
-            for (const q of page.pins.filter((x) => x !== open && !x.into)) {
+          if (!into && !open.floats() && doc.documentElement.clientWidth < PHONE) {
+            for (const q of page.pins.filter((x) => x !== open && x.floats())) {
               q.handle.closePin({ reason: 'replaced', by: info.by ?? 'reader', via: info.via ?? null }, false, q);
             }
           }
           return open.move(into);
         }
-        const c = n ? contentFor(n) : null;
+        const c = n ? X.contentFor(n) : null;
         if (!c?.blocks.length) return false;
         const by = info.by ?? 'reader';
         let replaced = null;
         const sheet = !into && doc.documentElement.clientWidth < PHONE;
-        const out = new Set(page.pins.filter((q) => sheet && !q.into));
+        const out = new Set(page.pins.filter((q) => sheet && q.floats()));
         for (const q of page.pins) if (page.pins.length - out.size >= pinLimit(doc)) out.add(q);
         for (const old of out) {
           replaced ??= old;
           old.handle.closePin({ reason: 'replaced', by, via: info.via ?? null }, false, old);
         }
-        const from = replaced?.handle === handle ? replaced.id : null;
+        const from = replaced?.handle === X.handle ? replaced.id : null;
         let hintRect = null;
         const sameHint = page.hint?.anchor === n;
         const keepsEntry =
-          (info.via === 'click' && lastPointer === 'mouse') || (sameHint && page.hint.how === 'pointer');
+          (info.via === 'click' && S.lastPointer === 'mouse') || (sameHint && page.hint.how === 'pointer');
         if (!keepsEntry) entries.delete(n);
         if (sameHint && !into && !kit.hint.hidden && kit.hint.style.visibility !== 'hidden') {
           hintRect = kit.hint.getBoundingClientRect();
         }
         const seed =
-          sameHint && !into && page.hint.spot && !page.hint.spot.fell && (atPointer(n) || !pinBeside(n))
+          sameHint && !into && page.hint.spot && !page.hint.spot.fell && (X.atPointer(n) || !X.pinBeside(n))
             ? { ...page.hint.spot }
             : null;
         if (page.hint) page.hint.handle.hideHint(false, { reason: 'pinned', by, via: info.via ?? null, keep: n });
@@ -4766,8 +5265,8 @@
         const kind = rec.kind ?? 'row';
         const text = cut(plainOf(c));
         const name = titleOf(c) || String(rec.label ?? key);
-        const s = sideOf();
-        const x = info.via === 'click' ? xOf(n) : null;
+        const s = X.sideOf();
+        const x = info.via === 'click' ? X.xOf(n) : null;
         const slot = freePin(doc);
         const pbox = slot.box;
         uncap(pbox);
@@ -4786,14 +5285,13 @@
           if (pbox.parentNode !== into) into.append(pbox);
           copyMarks(pbox, at, false);
           pbox.dataset.side = 'in';
-          delete pbox.dataset.cut;
-          delete pbox.dataset.face;
+          clearShapeMarks(pbox);
           clearArrow(pbox);
           clearOverlay(pbox);
           for (const prop of ['left', 'top', 'visibility']) pbox.style.removeProperty(prop);
         };
         seat();
-        looks(pbox, n);
+        X.looks(pbox, n);
         const onCopy = (code, field, block, status, via) =>
           copyText(doc, code, pbox, (ok) => {
             const item = p.item();
@@ -4816,18 +5314,20 @@
         const onClose = (e) => shut({ reason: 'button', by: 'reader', via: e.detail === 0 ? 'key' : 'click' }, true);
         close?.addEventListener('click', onClose);
         const offOutside = env.outside(owner, (e) => {
-          const hit = itemAt(e.target);
-          if (into || e === born || inTip(e.target) || fromTip(e) || partOf(e.target) || (hit && canPin(hit))) return;
+          const hit = X.itemAt(e.target);
+          if (into || e === born || inTip(e.target) || fromTip(e) || X.partOf(e.target) || (hit && X.canPin(hit)))
+            return;
           shut({ reason: 'outside', by: 'reader', via: 'click' });
         });
         const inside = (e) => {
-          const hit = itemAt(e.target);
-          if (into || e === born || (hit && canPin(hit)) || inTip(e.target) || fromTip(e) || partOf(e.target)) return;
+          const hit = X.itemAt(e.target);
+          if (into || e === born || (hit && X.canPin(hit)) || inTip(e.target) || fromTip(e) || X.partOf(e.target))
+            return;
           if (e.target.closest?.('[data-hovercraft-keep]')) return;
           shut({ reason: 'outside', by: 'reader', via: 'click' });
         };
         owner.addEventListener('click', inside);
-        pbox.addEventListener('keydown', tipKeys);
+        pbox.addEventListener('keydown', X.tipKeys);
         const around = n.closest('dialog');
         const entry = {
           owner,
@@ -4838,7 +5338,7 @@
         const onAround = () => shut({ reason: 'below', by: 'reader', via: null });
         around?.addEventListener('close', onAround);
         const onModalEscape = (e) => {
-          used(e);
+          X.used(e);
           shut({ reason: 'escape', by: 'reader', via: 'key' }, true);
         };
         const offModal = inModal(pbox, () => isOpen(), onAround, onModalEscape, n.closest(MODAL));
@@ -4877,7 +5377,9 @@
           ANCHOR_ATTR,
           JOIN_ATTR,
           ARROW_ATTR,
+          X.PLACE_ATTR,
           PRESET_ATTR,
+          SET_ATTR,
           'class',
           'style',
           'hidden',
@@ -4926,10 +5428,10 @@
             watched.add(root);
             added?.observe(root, WATCH);
           }
-          watchFrames(box);
+          X.watchFrames(box);
         }
         const p = {
-          handle,
+          handle: X.handle,
           motion: slot.motion,
           unwatch: null,
           get sheet() {
@@ -4946,7 +5448,7 @@
           anchor: () => {
             if (!anchorEl?.isConnected) {
               const was = anchorEl;
-              anchorEl = byId(key);
+              anchorEl = X.byId(key);
               if (anchorEl && was && anchorEl !== was && entries.has(was)) entries.set(anchorEl, entries.get(was));
               if (seen && anchorEl !== was) {
                 if (was) seen.unobserve(was);
@@ -4958,18 +5460,16 @@
                 markOpen(marked, 'pin');
                 watchLine(anchorEl);
                 p.unwatch?.();
-                p.unwatch = watchItem(anchorEl);
+                p.unwatch = X.watchItem(anchorEl);
               }
             }
             return anchorEl;
           },
           focusAt: () => {
             const a = p.anchor();
-            return a ? focusOf(a) : null;
+            return a ? X.focusOf(a) : null;
           },
-          get into() {
-            return into;
-          },
+          floats: () => !into,
           move: (to) => {
             into = to;
             seat(p.anchor());
@@ -4990,11 +5490,23 @@
             if (!a) return;
             if (restyle) copyMarks(pbox, a);
             if (into) return;
-            const line = atPointer(a) ? a : null;
-            const join = joinOf(a);
-            const how = `${placementOf(a)}|${join}|${line ? 1 : 0}`;
+            const line = X.atPointer(a) ? a : null;
+            const join = X.joinOf(a);
+            const how = `${X.placementOf(a)}|${join}|${line ? 1 : 0}`;
             if (fresh || p.spot?.how !== how) p.spot = null;
-            const clamped = place(pbox, anchorOf(a), s, x, pinBeside(a), line, true, placementOf(a), join, a, p.spot);
+            const clamped = place(
+              pbox,
+              X.anchorOf(a),
+              s,
+              x,
+              X.pinBeside(a),
+              line,
+              true,
+              X.placementOf(a),
+              join,
+              a,
+              p.spot,
+            );
             if (p.spot?.gone) p.spot = null;
             if (clamped) wasClamped = true;
             else if (wasClamped) {
@@ -5007,14 +5519,14 @@
             }
             marks.takeRecords();
             isSheet = pbox.dataset.side === 'sheet';
-            if (isSheet && page.pins.filter((q) => !q.into).at(-1) !== p) {
+            if (isSheet && page.pins.filter((q) => q.floats()).at(-1) !== p) {
               shut({ reason: 'replaced', by: 'data', via: null });
               return;
             }
             room(pbox, isSheet && pbox.style.visibility !== 'hidden');
             if (pbox.style.visibility === 'hidden' && pbox.contains(doc.activeElement)) {
-              focusOf(a).focus({ preventScroll: true });
-              if (pbox.contains(doc.activeElement)) focusRoot(rootEl());
+              X.focusOf(a).focus({ preventScroll: true });
+              if (pbox.contains(doc.activeElement)) focusRoot(X.rootEl());
             }
           },
           check: (by) => {
@@ -5022,7 +5534,7 @@
             const a = p.anchor();
             if (vanished(a)) shut({ reason: 'gone', by, via: null });
             else {
-              const fresh = contentFor(a);
+              const fresh = X.contentFor(a);
               if (!fresh?.blocks.length) {
                 shut({ reason: 'gone', by: 'data', via: null });
                 return;
@@ -5045,18 +5557,18 @@
                 fill(pbox, fresh, { pinned: true, onCopy, item: a });
                 pbox.setAttribute('aria-label', titleOf(fresh) || String(fresh.rec.label ?? key));
                 pbox.querySelector(`.${CSS}-close`)?.addEventListener('click', onClose);
-                redescribeItem(a);
+                X.redescribeItem(a);
                 if (!into) {
                   place(
                     pbox,
-                    anchorOf(a),
+                    X.anchorOf(a),
                     s,
                     x,
-                    pinBeside(a),
-                    atPointer(a) ? a : null,
+                    X.pinBeside(a),
+                    X.atPointer(a) ? a : null,
                     true,
-                    placementOf(a),
-                    joinOf(a),
+                    X.placementOf(a),
+                    X.joinOf(a),
                     a,
                     p.spot,
                   );
@@ -5080,7 +5592,7 @@
             added?.disconnect();
             offOutside();
             owner.removeEventListener('click', inside);
-            pbox.removeEventListener('keydown', tipKeys);
+            pbox.removeEventListener('keydown', X.tipKeys);
             around?.removeEventListener('close', onAround);
             offModal();
             stack?.remove(entry);
@@ -5089,7 +5601,7 @@
         page.pins.push(p);
         markOpen(n, 'pin');
         slot.motion.set(true);
-        p.unwatch = watchItem(n);
+        p.unwatch = X.watchItem(n);
         p.place();
         if (pbox.dataset.side === 'sheet') reveal(n, pbox);
         startLives(pbox);
@@ -5103,167 +5615,8 @@
         );
         return true;
       }
-
-      box.addEventListener('pointerover', over);
-      box.addEventListener('pointerout', out);
-      box.addEventListener('pointerdown', down);
-      box.addEventListener('pointermove', moved);
-      box.addEventListener('keydown', keys, true);
-      box.addEventListener('keydown', escapeInPart);
-      box.addEventListener('focusin', focus);
-      box.addEventListener('focusout', blur);
-      box.addEventListener('click', tap);
-      kit.hint.addEventListener('pointerover', hintOver);
-      kit.hint.addEventListener('pointermove', hintMove);
-      kit.hint.addEventListener('pointerout', hintOut);
-      kit.hint.addEventListener('mousedown', hintDown);
-      const partOver = (e) => {
-        if (partOf(e.target)) hintOver(e);
-      };
-      const partOut = (e) => {
-        if (partOf(e.target)) hintOut(e);
-      };
-      doc.addEventListener('pointerover', partOver);
-      doc.addEventListener('pointerout', partOut);
-
-      function hideByHost() {
-        return hideHint(false, hostInfo());
-      }
-      function showByHost(el) {
-        if (el?.nodeType !== 1) {
-          note('show|element', 'show(el): el must be an element.');
-          return false;
-        }
-        if (!el.isConnected) {
-          note('show|connected', 'show(el): el is not in the page.');
-          return false;
-        }
-        const n = itemAt(el);
-        if (!n) {
-          note('show|item', 'show(el): el is not an item of this part.');
-          return false;
-        }
-        if (pinsHere().some((q) => q.anchor() === n)) return true;
-        if (page.hint?.handle === handle && page.hint.anchor === n) {
-          page.hint.held = true;
-          return true;
-        }
-        if (!contentFor(n)) {
-          note('show|tip', 'show(el): el has no tip to show.');
-          return false;
-        }
-        if (!n.getClientRects().length) {
-          note('show|drawn', 'show(el): el is not drawn (hidden), so it has no place for a tip.');
-          return false;
-        }
-        clearTimeout(timer);
-        clearTimeout(leave);
-        showHint(n, 'command', 'host');
-        return page.hint?.handle === handle && page.hint.anchor === n;
-      }
-      function hitOwns(n) {
-        return NAMES.standalone && n.matches(':disabled') && !!recOf(n)?.reason;
-      }
-      function hitOn(n) {
-        hovered = true;
-        lastPointer = 'mouse';
-        entries.delete(n);
-        clearTimeout(leave);
-        if (page.hint?.handle === handle && page.hint.anchor !== n) hideHint(true, closeWhy('leave'), canOpenNow(n));
-        soon(n, 'pointer');
-      }
-      function hitOff(n) {
-        hovered = false;
-        clearTimeout(timer);
-        clearTimeout(leave);
-        const open = page.hint;
-        if (open?.handle !== handle || open.anchor !== n || open.how === 'tap') return;
-        leave = setTimeout(() => hideHint(true, closeWhy('leave')), LEAVE_MS);
-      }
-      function hitTap(n, type) {
-        lastPointer = type;
-        if (contentFor(n)) tapOn(n, type !== 'mouse');
-      }
-
-      const handle = {
-        hideHint,
-        closePin,
-        pin: (id, info) => pinTo(id, info),
-        close: (info = {}) => shutAll(info),
-        get pinned() {
-          return pinned();
-        },
-        has: (id) => pinsHere().some((q) => q.id === String(id)),
-        unpin: (id, info) => shutAll(info, (q) => q.id === String(id)),
-        away: (info) => shutAll(info, (q) => !q.into),
-        element: (id) => byId(id),
-        box,
-        pinElement: (n, info) => pinTo(recOf(n)?.id ?? '', info, n),
-        itemAt,
-        focusOf,
-        showTap: (n, real = true) => {
-          const c = contentFor(n);
-          if (c) tapOn(n, real && lastPointer !== 'mouse');
-        },
-        under: (at) => at === doc.documentElement || at.contains(box) || box.contains(at),
-        redescribe() {
-          undescribe();
-          describe();
-          checkOpen('data');
-        },
-        refresh(info = {}) {
-          describe();
-          checkOpen(info.by ?? 'data');
-        },
-        hide: hideByHost,
-        show: showByHost,
-        hitOn,
-        hitOff,
-        hitTap,
-        hitOwns,
-        destroy() {
-          if (gone) return;
-          gone = true;
-          handles.delete(handle);
-          if (page.glide?.handle === handle) clearGlide();
-          hideHint(false, goneInfo());
-          for (const q of pinsHere()) closePin({ reason: 'gone', by: 'data', via: null }, false, q);
-          watch.disconnect();
-          undescribe();
-          box.removeEventListener('pointerover', over);
-          box.removeEventListener('pointerout', out);
-          box.removeEventListener('pointerdown', down);
-          box.removeEventListener('pointermove', moved);
-          box.removeEventListener('keydown', keys, true);
-          box.removeEventListener('keydown', escapeInPart);
-          box.removeEventListener('focusin', focus);
-          box.removeEventListener('focusout', blur);
-          box.removeEventListener('click', tap);
-          kit.hint.removeEventListener('pointerover', hintOver);
-          kit.hint.removeEventListener('pointermove', hintMove);
-          kit.hint.removeEventListener('pointerout', hintOut);
-          kit.hint.removeEventListener('mousedown', hintDown);
-          doc.removeEventListener('pointerover', partOver);
-          doc.removeEventListener('pointerout', partOut);
-        },
-      };
-      handles.add(handle);
-      const outward = Object.freeze({
-        pin: handle.pin,
-        close: handle.close,
-        get pinned() {
-          return pinned();
-        },
-        element: handle.element,
-        refresh: handle.refresh,
-        hide: hideByHost,
-        show: showByHost,
-        destroy: handle.destroy,
-      });
-      inner.set(outward, handle);
-      return outward;
+      return { pinsHere, pinned, shutAll, closePin, pinTo };
     }
-
     const JOIN_CLS = `${CSS}-join`;
     const joins = new WeakMap();
     const clampNum = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -5389,61 +5742,73 @@
       const px = anchored ? aimAlong(word, ir.l, ir.r, aim.rtl, aim.entry?.[0]) : ir.cx;
       const py = anchored ? aimAlong(word, ir.t, ir.b, false, aim.entry?.[1]) : ir.cy;
       const horiz = tr.l >= ir.r + 8 || ir.l >= tr.r + 8;
-      if (kind === 'line') {
-        const clear = horiz || tr.t >= ir.b || tr.b <= ir.t;
-        if (anchored && clear) {
-          const right = tr.l >= ir.r;
-          const below = tr.t >= ir.b;
-          const p1 = horiz ? { x: right ? ir.r : ir.l, y: py } : { x: px, y: below ? ir.b : ir.t };
-          const p2 = horiz
-            ? { x: right ? tr.l : tr.r, y: clampNum(py, tr.t + 4, tr.b - 4) }
-            : { x: clampNum(px, tr.l + 4, tr.r - 4), y: below ? tr.t : tr.b };
-          return { d: `M${r1(p1.x)},${r1(p1.y)} L${r1(p2.x)},${r1(p2.y)}`, dot: null, chev };
-        }
-        const p1 = ir.w || ir.h ? rayEdge(ir, ir.cx, ir.cy, tr.cx, tr.cy) : { x: ir.cx, y: ir.cy };
-        const p2 = rayEdge(tr, tr.cx, tr.cy, p1.x, p1.y);
+      return ROUTES[kind]({ tr, ir, chev, anchored, px, py, horiz });
+    }
+
+    const routeLine = ({ tr, ir, chev, anchored, px, py, horiz }) => {
+      const clear = horiz || tr.t >= ir.b || tr.b <= ir.t;
+      if (anchored && clear) {
+        const right = tr.l >= ir.r;
+        const below = tr.t >= ir.b;
+        const p1 = horiz ? { x: right ? ir.r : ir.l, y: py } : { x: px, y: below ? ir.b : ir.t };
+        const p2 = horiz
+          ? { x: right ? tr.l : tr.r, y: clampNum(py, tr.t + 4, tr.b - 4) }
+          : { x: clampNum(px, tr.l + 4, tr.r - 4), y: below ? tr.t : tr.b };
         return { d: `M${r1(p1.x)},${r1(p1.y)} L${r1(p2.x)},${r1(p2.y)}`, dot: null, chev };
       }
-      const pad = kind === 'leader' ? 3 : 1;
+      const p1 = ir.w || ir.h ? rayEdge(ir, ir.cx, ir.cy, tr.cx, tr.cy) : { x: ir.cx, y: ir.cy };
+      const p2 = rayEdge(tr, tr.cx, tr.cy, p1.x, p1.y);
+      return { d: `M${r1(p1.x)},${r1(p1.y)} L${r1(p2.x)},${r1(p2.y)}`, dot: null, chev };
+    };
+    const bend = ({ tr, ir, chev, px, py, horiz }, pad, shift, along) => {
       if (horiz) {
         const right = tr.l >= ir.r;
         const x1 = chev ? ir.cx : right ? ir.r + pad : ir.l - pad;
-        const y1 = py;
         const x2 = right ? tr.l : tr.r;
-        const y2 = clampNum(tr.cy, tr.t + 14, tr.b - 14);
-        if (kind === 'leader') {
-          const xm = (x1 + x2) / 2;
-          return {
-            d: `M${r1(x1)},${r1(y1)} H${r1(xm)} V${r1(y2)} H${r1(x2)}`,
-            dot: chev ? null : [r1(x1), r1(y1)],
-            chev,
-          };
-        }
-        const k = Math.max(18, Math.abs(x2 - x1) * 0.55) * (right ? 1 : -1);
-        const c1 = `${r1(x1 + k)},${r1(y1)}`;
-        const c2 = `${r1(x2 - k)},${r1(y2)}`;
-        return { d: `M${r1(x1)},${r1(y1)} C${c1} ${c2} ${r1(x2)},${r1(y2)}`, dot: null, chev };
+        return along.across({ x1, y1: py, x2, y2: clampNum(tr.cy, tr.t + 14, tr.b - 14), right }, chev);
       }
       const below = tr.t >= ir.b;
-      const x1 = px;
       const y1 = chev ? ir.cy : below ? ir.b + pad : ir.t - pad;
-      const shift = (tr.cx >= px ? 1 : -1) * (kind === 'leader' ? 28 : 32);
-      const x2 = clampNum(Math.abs(tr.cx - px) >= 12 ? tr.cx : px + shift, tr.l + 16, tr.r - 16);
+      const x2 = clampNum(
+        Math.abs(tr.cx - px) >= 12 ? tr.cx : px + (tr.cx >= px ? 1 : -1) * shift,
+        tr.l + 16,
+        tr.r - 16,
+      );
       const y2 = below ? tr.t : tr.b;
-      const ym = (y1 + y2) / 2;
-      if (kind === 'leader') {
-        return {
+      return along.down({ x1: px, y1, x2, y2, ym: (y1 + y2) / 2 }, chev);
+    };
+    const routeLeader = (c) =>
+      bend(c, 3, 28, {
+        across: ({ x1, y1, x2, y2 }, chev) => ({
+          d: `M${r1(x1)},${r1(y1)} H${r1((x1 + x2) / 2)} V${r1(y2)} H${r1(x2)}`,
+          dot: chev ? null : [r1(x1), r1(y1)],
+          chev,
+        }),
+        down: ({ x1, y1, x2, y2, ym }, chev) => ({
           d: `M${r1(x1)},${r1(y1)} V${r1(ym)} H${r1(x2)} V${r1(y2)}`,
           dot: chev ? null : [r1(x1), r1(y1)],
           chev,
-        };
-      }
-      return {
-        d: `M${r1(x1)},${r1(y1)} C${r1(x1)},${r1(ym)} ${r1(x2)},${r1(ym)} ${r1(x2)},${r1(y2)}`,
-        dot: null,
-        chev,
-      };
-    }
+        }),
+      });
+    const routeCurve = (c) =>
+      bend(c, 1, 32, {
+        across: ({ x1, y1, x2, y2, right }, chev) => {
+          const k = Math.max(18, Math.abs(x2 - x1) * 0.55) * (right ? 1 : -1);
+          const c1 = `${r1(x1 + k)},${r1(y1)}`;
+          const c2 = `${r1(x2 - k)},${r1(y2)}`;
+          return { d: `M${r1(x1)},${r1(y1)} C${c1} ${c2} ${r1(x2)},${r1(y2)}`, dot: null, chev };
+        },
+        down: ({ x1, y1, x2, y2, ym }, chev) => ({
+          d: `M${r1(x1)},${r1(y1)} C${r1(x1)},${r1(ym)} ${r1(x2)},${r1(ym)} ${r1(x2)},${r1(y2)}`,
+          dot: null,
+          chev,
+        }),
+      });
+    const ROUTES = {
+      line: routeLine,
+      leader: routeLeader,
+      curve: routeCurve,
+    };
 
     function paintJoin(st) {
       const { box, anchor, item, lineRow, kind, isPin, svg, line, aim } = st;
@@ -5562,8 +5927,9 @@
       }
       watchJoin(st);
       const cs = view?.getComputedStyle(box);
-      if (cs?.borderTopColor && st.svg.style.getPropertyValue(`--${CSS}-join-line`) !== cs.borderTopColor) {
-        st.svg.style.setProperty(`--${CSS}-join-line`, cs.borderTopColor);
+      const colour = cs?.getPropertyValue(`--${CSS}-join`).trim() || cs?.borderTopColor;
+      if (colour && st.svg.style.getPropertyValue(`--${CSS}-join-line`) !== colour) {
+        st.svg.style.setProperty(`--${CSS}-join-line`, colour);
       }
       const layer = box.style.getPropertyValue('--hovercraft-tip-layer').trim();
       if (layer) st.svg.style.setProperty('--hovercraft-tip-layer', layer);
@@ -5592,7 +5958,7 @@
       if (from.closest(still) || box.closest(still)) return false;
       const scale = doc.defaultView?.getComputedStyle(from).getPropertyValue('--hovercraft-motion-scale');
       if (scale?.trim() === '0') return false;
-      return (motionConfigs.get(box) ?? DEFAULT_MOTION).enter !== 'none';
+      return !!MOTION_ENTER[(motionConfigs.get(box) ?? DEFAULT_MOTION).enter];
     }
 
     function afterJoinDraw(box, enter) {
@@ -5629,7 +5995,7 @@
         }
       };
       const anim = path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
-        duration: JOIN_DRAW_MS * (MOTION_SPEC.speeds[(motionConfigs.get(box) ?? DEFAULT_MOTION).speed] ?? 1),
+        duration: JOIN_DRAW_MS * (MOTION_SPEEDS[(motionConfigs.get(box) ?? DEFAULT_MOTION).speed] ?? 1),
         easing: 'ease-out',
       });
       st.anim = anim;

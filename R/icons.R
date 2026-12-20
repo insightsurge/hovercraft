@@ -5,8 +5,12 @@
 # hands it
 # to the engine.
 
-# The buttons that have an icon, read from engine.json. This is the only list.
-tip_icon_keys <- function() unlist(tip_rules()$icons$keys)
+# The buttons tip_toolbar(icons = ) gives an icon: R's route for each, among the icon keys of the engine's page contract
+# (tip.json), which a key leaves when the engine drops it. The contract also names the icon of a title, which no R
+# function sets yet: it waits for its own argument. test-engine.R fails on a key of the contract with no route here.
+tip_icon_buttons <- c("pin", "close", "more")
+
+tip_icon_keys <- function() intersect(tip_icon_buttons, unlist(tip_contract()$icons$keys))
 
 # The attribute that holds a scope's icons as JSON, named as the one for the words is.
 tip_icons_attribute <- function() paste0("data-", tip_names()$prefix, "-icons")

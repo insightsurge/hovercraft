@@ -66,6 +66,20 @@ describe("tip_join()", {
     expect_silent(tip_join("none"))
   })
 
+  it("keeps the documented classes when the engine renames the word a size depends on", {
+    grown <- tip_contract()
+    sized <- grown$settings$join_size
+    sized$depends_on <- "kind"
+    sized$by_kind <- sized$by_join
+    sized$by_join <- NULL
+    grown$settings$join_size <- sized
+    local_mocked_bindings(tip_contract = function() grown)
+    expect_warning(got <- tip_join("none", size = 3), "no size", class = "hovercraft_warning_join_size")
+    expect_null(got$size)
+    expect_error(tip_join("arrow", size = 13), "whole number", class = "hovercraft_error_style_join_size")
+    expect_error(tip_join("arrow", size = 13), class = "hovercraft_error_style_range")
+  })
+
   it("refuses a type, an anchor or an argument the engine does not have, with the choices", {
     expect_error(tip_join("stalk"), "leader", class = "hovercraft_error_style_join")
     expect_error(tip_join("highlight"), "curve", class = "hovercraft_error_style_join")

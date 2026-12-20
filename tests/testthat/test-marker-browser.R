@@ -72,7 +72,11 @@ describe("an underline's line follows the tip preset", {
       dense = "dotted",
       modern = "dashed",
       editorial = "dashed",
-      lively = "wavy"
+      lively = "wavy",
+      bubble = "dotted",
+      hud = "dotted",
+      swiss = "dotted",
+      terminal = "dotted"
     )
     expect_setequal(c(tip_preset_names(), "none"), names(want))
     for (name in names(want)) {

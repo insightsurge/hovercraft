@@ -122,7 +122,7 @@ describe("tip_join() in a real tip", {
     expect_true(page$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'dark'"))
     got <- drawn("night")
     expect_identical(got$stroke, "3")
-    expect_identical(got$colour, "rgb(240, 171, 252)")
+    expect_identical(got$colour, "#f0abfc")
   })
 
   it("has no console error", {

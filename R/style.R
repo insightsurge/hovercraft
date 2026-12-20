@@ -103,27 +103,7 @@ tip_size_field <- function(name) tip_contract()$presets_fields$fields[[name]]
 # A whole number in the engine's range for `arg` (px), whose preset field is `field`: NULL, or the number as an
 # integer. A number outside the range, or with a fraction, is a classed error that names the range.
 tip_style_number <- function(x, arg, call, field = arg) {
-  if (is.null(x)) {
-    return(NULL)
-  }
-  field <- tip_size_field(field)
-  tip_arg(
-    checkmate::check_number(x, finite = TRUE),
-    arg,
-    paste0("Give one whole number from ", field$min, " to ", field$max, " (px), or {.code NULL}."),
-    call
-  )
-  if (x != round(x) || x < field$min || x > field$max) {
-    tip_style_abort(
-      c(
-        "{.arg {arg}} is {.val {x}}, which is not a whole number from {field$min} to {field$max}.",
-        i = tip_escape(sub(" Also a page and tag setting:.*$", "", field$about))
-      ),
-      class = "hovercraft_error_style_range",
-      call = call
-    )
-  }
-  as.integer(x)
+  tip_check_value(tip_size_field(field), x, arg, call)
 }
 
 # `motion =`, a word or a tip_motion(), as a tip_motion(): a word is how a tip enters.
@@ -154,10 +134,10 @@ tip_style_pulse <- function(x, arg, call) {
   if (is.null(x)) {
     return(NULL)
   }
-  if (!isTRUE(checkmate::check_choice(x, tip_pulse_looks))) {
+  if (!isTRUE(checkmate::check_choice(x, tip_pulse_looks()))) {
     tip_style_abort(
       c(
-        "{.arg {arg}} must be one of the looks of the pulse, {.val {tip_pulse_looks}}.",
+        "{.arg {arg}} must be one of the looks of the pulse, {.val {tip_pulse_looks()}}.",
         i = "{.code tip_style(pulse = )} sets only the look; {.code tip_on(pulse = TRUE)} turns the pulse on."
       ),
       class = "hovercraft_error_style_pulse",
@@ -169,22 +149,7 @@ tip_style_pulse <- function(x, arg, call) {
 
 # `join =`: NULL, or one of the joins the engine draws.
 tip_style_join <- function(x, arg, call) {
-  if (is.null(x)) {
-    return(NULL)
-  }
-  tip_arg_string(x, arg, call = call)
-  known <- tip_join_types()
-  if (!x %in% known) {
-    tip_style_abort(
-      c(
-        "{.arg {arg}} is {.val {x}}, which is not a join.",
-        i = paste0("The choices are ", paste0("{.val ", known, "}", collapse = ", "), ".", tip_near(x, known))
-      ),
-      class = "hovercraft_error_style_join",
-      call = call
-    )
-  }
-  x
+  tip_check_value(tip_size_field("join"), x, arg, call, what = "a join", class = "hovercraft_error_style_join")
 }
 
 # `join =`: a word, or a tip_join(), as a tip_join() (a word is a join with no size and no anchor).
@@ -563,8 +528,18 @@ tip_theme_attribute <- function() paste0("data-", tip_names()$prefix, "-theme")
 # reads a theme: the variable is `--<prefix>-tip-<name>`, with the name the engine's preset field maps to. A number is
 # in px. NULL settings write nothing, so a tag that sets only `gap` keeps the page's `motion`.
 tip_size_css <- function(style, scope) {
-  set <- Filter(Negate(is.null), style[tip_size_fields])
+  values <- tip_size_values(style)
+  if (!length(values)) {
+    return("")
+  }
   prefix <- sub("^data-", "", tip_names()$attribute)
+  lines <- sprintf("  --%s-%s: %s;", prefix, names(values), unlist(values))
+  sprintf("%s {\n%s\n}\n", scope, paste(lines, collapse = "\n"))
+}
+
+# The values of those variables, named by the engine's setting name (`gap`, `buttons-offset`).
+tip_size_values <- function(style) {
+  set <- Filter(Negate(is.null), style[tip_size_fields])
   set$motion <- NULL
   # What is left are the whole-number settings (`gap`, `max_width`, `pin_width`), in pixels.
   values <- lapply(set, function(value) paste0(value, "px"))
@@ -578,12 +553,7 @@ tip_size_css <- function(style, scope) {
   if (!is.null(style$moves$delay)) {
     values[[tip_size_field("delay")$maps_to]] <- paste0(style$moves$delay, "ms")
   }
-  values <- c(values, tip_toolbar_values(style$buttons), tip_join_values(style), tip_shape_values(style))
-  if (!length(values)) {
-    return("")
-  }
-  lines <- sprintf("  --%s-%s: %s;", prefix, names(values), unlist(values))
-  sprintf("%s {\n%s\n}\n", scope, paste(lines, collapse = "\n"))
+  c(values, tip_toolbar_values(style$buttons), tip_join_values(style), tip_shape_values(style))
 }
 
 # A page's style: its theme as CSS on `body`, its preset and class as the engine's own attributes on the page, and its
@@ -595,7 +565,7 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL, under
   css <- paste0(
     if (is.null(style$theme)) "" else tip_theme_css(style$theme, "body"),
     tip_size_css(style, "body"),
-    tip_reset_css(reset, "body")
+    tip_reset_css(reset$variables, "body")
   )
   if (!is.null(layer) && nzchar(css)) {
     css <- paste0("@layer ", layer, " {\n", css, "}\n")
@@ -611,16 +581,16 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL, under
   # The page's call beats the option: a preset of the page that carries a look, or a speed, of the pulse clears the
   # one the option gave.
   carried <- function(given, presets) is.null(given) && !is.null(presets[[style$preset %||% ""]])
-  clear <- c(
-    if ("join" %in% reset) list(tip_attribute("join")),
+  clear <- unique(c(
+    if (length(reset$attributes)) as.list(reset$attributes),
     if (carried(style$pulse, tip_pulse_preset_looks())) list(tip_pulse_look_attribute()),
     if (carried(style$moves$speed, tip_pulse_preset_speeds())) list(tip_pulse_speed_attribute())
-  )
+  ))
   ops <- c(
     if (length(set) || length(clear)) list(list(op = "page", attributes = set, clear = clear)),
     if (!is.null(style$icons)) list(list(op = "icons", icons = style$icons$html)),
-    if (!is.null(tip_motion_data(tip_style_moving(style), style$preset))) {
-      list(list(op = "motion", motion = tip_motion_data(tip_style_moving(style), style$preset)))
+    if (!is.null(tip_motion_data(tip_style_moving(style)))) {
+      list(list(op = "motion", motion = tip_motion_data(tip_style_moving(style))))
     }
   )
   if (!nzchar(css) && !length(ops)) {
@@ -629,29 +599,59 @@ tip_style_page <- function(style, name = "hovercraft-style", layer = NULL, under
   c(list(tip_gen_dependency(name, css, ops)), style$icons$dependencies)
 }
 
-# The parts of the option's style that the page's preset replaces. The option and the page both write on body, where
-# the engine lets a setting beat a preset; but the page's call beats the option, and a preset given on the page is its
-# whole look, as a preset on a nearer element would be. So a part the option sets and the page leaves out is cleared
-# when the page gives a preset: the join's type (an attribute), and its size, its anchor and the shape (CSS variables).
-tip_style_reset_parts <- c("join", "join_size", "join_anchor", "shape")
-
+# What the page's preset replaces of the option's style. The option and the page both write on body, where the engine
+# lets a setting beat a preset; but the page's call beats the option, and a preset given on the page is its whole look,
+# as a preset on a nearer element would be. So a setting the option sets and the page leaves out is cleared when the
+# page gives a preset: every variable whose setting a preset also carries (the engine's preset fields with a `preset`
+# channel), every variable of the option's theme (its colours, corner, font and blocks, which a preset carries as its
+# light, dark and blocks), and the join's type, the motion and the icons, which the engine takes from attributes on the
+# page's root, with the pulse's look and speed, which hovercraft's pulse layer reads from there.
 tip_style_resets <- function(style, under) {
   if (is.null(under) || !isTRUE(style$preset %in% tip_preset_names())) {
-    return(character())
+    return(list())
   }
-  Filter(function(part) is.null(style[[part]]) && !is.null(under[[part]]), tip_style_reset_parts)
+  carried <- Filter(function(field) "preset" %in% unlist(field$channels), tip_contract()$presets_fields$fields)
+  sizes <- setdiff(names(tip_size_values(under)), names(tip_size_values(style)))
+  tip <- paste0(sub("^data-", "", tip_names()$attribute), "-")
+  list(
+    variables = c(
+      paste0(tip, intersect(sizes, unlist(lapply(carried, `[[`, "maps_to")))),
+      setdiff(tip_theme_variables(under$theme), tip_theme_variables(style$theme))
+    ),
+    attributes = c(
+      if (is.null(style$join) && !is.null(under$join)) tip_attribute("join"),
+      if (!is.null(tip_motion_data(tip_style_moving(under)))) tip_motion_attribute(),
+      if (!is.null(under$icons)) tip_icons_attribute(),
+      if (is.null(style$pulse) && !is.null(under$pulse)) tip_pulse_look_attribute(),
+      if (is.null(style$moves$speed) && !is.null(under$moves$speed)) tip_pulse_speed_attribute()
+    )
+  )
 }
 
-# The CSS that clears the option's variables for `reset`: `initial` makes a custom property hold no value, so the engine
-# reads the preset's.
-tip_reset_css <- function(reset, scope) {
-  vars <- setdiff(reset, "join")
-  if (!length(vars)) {
+# The variables a theme writes, in light and dark alike, without their leading `--`: the engine's
+# (`hovercraft-tip-bg`) and hovercraft's own (`hovercraft-badge-own-bg`, which inst/runtime/status.css reads).
+tip_theme_variables <- function(theme) {
+  if (is.null(theme)) {
+    return(character())
+  }
+  css <- tip_theme_css(theme, "body")
+  found <- regmatches(css, gregexpr(paste0("--", tip_names()$prefix, "-[a-z0-9-]+(?=:)"), css, perl = TRUE))[[1]]
+  unique(substring(found, 3L))
+}
+
+# The engine's setting names among `variables`: those of its own prefix, without it (`bg`, `code-size`).
+tip_setting_names <- function(variables) {
+  tip <- paste0("^", sub("^data-", "", tip_names()$attribute), "-")
+  sub(tip, "", grep(tip, variables, value = TRUE))
+}
+
+# The CSS that clears the option's variables (named without their `--`): `initial` makes a custom property hold no
+# value, so the engine reads the preset's.
+tip_reset_css <- function(variables, scope) {
+  if (!length(variables)) {
     return("")
   }
-  prefix <- sub("^data-", "", tip_names()$attribute)
-  names <- vapply(vars, function(part) tip_size_field(part)$maps_to, "")
-  sprintf("%s {\n%s\n}\n", scope, paste(sprintf("  --%s-%s: initial;", prefix, names), collapse = "\n"))
+  sprintf("%s {\n%s\n}\n", scope, paste(sprintf("  --%s: initial;", variables), collapse = "\n"))
 }
 
 # `options(hovercraft.style = )`: a style for every page, read when a tag is built, as reactable reads
@@ -726,8 +726,8 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
   attribs[[tip_attribute("join")]] <- style$join
   attribs[[tip_pulse_look_attribute()]] <- style$pulse
   attribs[[tip_pulse_speed_attribute()]] <- style$moves$speed
-  if (!is.null(tip_motion_data(tip_style_moving(style), style$preset))) {
-    attribs[[tip_motion_attribute()]] <- tip_json(tip_motion_data(tip_style_moving(style), style$preset))
+  if (!is.null(tip_motion_data(tip_style_moving(style)))) {
+    attribs[[tip_motion_attribute()]] <- tip_json(tip_motion_data(tip_style_moving(style)))
   }
   if (!is.null(style$icons)) {
     attribs[[tip_icons_attribute()]] <- tip_json(style$icons$html)
@@ -749,6 +749,12 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
     css <- paste0(if (is.null(style$theme)) "" else tip_theme_css(style$theme, scope), tip_size_css(style, scope))
     if (nzchar(css)) {
       attribs[[marker]] <- hash
+      # What the rule sets, by the engine's setting names: the engine counts a marked value as set on this tag, though
+      # it equals the page's, so it beats the tag's own preset.
+      attribs[[tip_attribute("set")]] <- paste(
+        unique(c(names(tip_size_values(style)), tip_setting_names(tip_theme_variables(style$theme)))),
+        collapse = " "
+      )
       deps <- c(deps, list(tip_gen_dependency(paste0("hovercraft-theme-", hash), css)))
     }
   }

@@ -1,6 +1,6 @@
 # Templates: a named list of blocks a tip is drawn from. tip_template() builds one, tip_define() puts named ones on the
 # page. The template names follow the engine's name rule (lower-case letters, digits and _, starting with a letter, not
-# a word R reserves), read from engine.json.
+# a word R reserves), read from tip.json.
 
 # The fields a template's blocks name: the placeholders in their text, a badge's dynamic status, and the field of a
 # code block.
@@ -410,7 +410,7 @@ tip_define <- function(...) {
     min.len = 1L,
     fix = "Give each template a name: {.code tip_define(name = tip_template(...))}."
   )
-  rules <- tip_engine()$rules$names
+  rules <- tip_contract()$names
   ops <- list()
   built <- list()
   for (name in names(templates)) {

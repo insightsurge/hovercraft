@@ -53,7 +53,7 @@
     Condition
       Error in `tip_style()`:
       ! `preset` is "sobre", which is not a preset.
-      i The presets are "dense", "editorial", "lively", "modern", "sober", "none". Did you mean "sober"?
+      i The presets are "bubble", "dense", "editorial", "hud", "lively", "modern", "sober", "swiss", "terminal", "none". Did you mean "sober"?
 
 # the style errors / say what a class name is, and which start is reserved
 

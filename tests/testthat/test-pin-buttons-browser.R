@@ -112,6 +112,22 @@ describe("the buttons in a tip's corner", {
     expect_true(page$wait_pinned())
   })
 
+  it("pins with the P key while the pointer rests on the open hint and not on the item", {
+    rest()
+    page$hover("#a")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint)))
+    # The pointer goes onto the hint, as a reader does to read it, or as a tip that slides in lands under a still pointer.
+    at <- page$centre(hint)
+    page$mouse(at[[1]], at[[2]])
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('%s').matches(':hover') && !document.getElementById('a').matches(':hover')",
+      hint
+    )))
+    page$press("p", wait = 0)
+    expect_true(page$wait_pinned())
+    expect_true(page$evaluate(sprintf("document.querySelector('%s').textContent.includes('Plain pin says')", pin)))
+  })
+
   it("keeps More at the bottom by default, in the hint and the pin, and out of the corner", {
     rest()
     page$hover("#d")

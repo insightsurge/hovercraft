@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "name": "bubble",
+  "label": "Bubble",
+  "about": "Soft teal card with round corners, rounded type, an arrow and a round chip button outside the corner. For tours and friendly apps.",
+  "radius": 16,
+  "line_width": 1.5,
+  "font": "ui-rounded, \"Hiragino Maru Gothic ProN\", system-ui, sans-serif",
+  "size": 1,
+  "delay": 300,
+  "space": 14,
+  "space_x": 22,
+  "join": "arrow",
+  "join_anchor": "start",
+  "shape": "card",
+  "motion": { "enter": "pop" },
+  "buttons_offset": -12,
+  "buttons_chip": true,
+  "buttons_shape": "round",
+  "icons": {
+    "close": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>"
+  },
+  "light": {
+    "bg": "#E6F7F4",
+    "ink": "#12332F",
+    "line": "#50998E",
+    "shadow": "0 8px 20px -6px rgba(15, 118, 110, 0.28)",
+    "muted": "#3D625D",
+    "link": "#0F766E",
+    "accent": "#0F766E",
+    "focus": "#0F766E"
+  },
+  "dark": {
+    "bg": "#15302D",
+    "ink": "#D9F5F0",
+    "line": "#3F8F84",
+    "shadow": "0 8px 20px -6px rgba(15, 118, 110, 0.28)",
+    "muted": "#A5CFC8",
+    "link": "#5EEAD4",
+    "accent": "#5EEAD4",
+    "focus": "#5EEAD4"
+  },
+  "blocks": {
+    "title": {
+      "size": "1.04em",
+      "weight": 700,
+      "lineheight": 1.4
+    },
+    "text": {
+      "lineheight": 1.4
+    },
+    "label": {
+      "size": 12,
+      "weight": 600,
+      "lineheight": 1.4
+    },
+    "value": {
+      "size": 12,
+      "lineheight": 1.4
+    },
+    "code": {
+      "radius": 10
+    },
+    "more": {
+      "radius": 16
+    }
+  }
+}

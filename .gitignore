@@ -18,6 +18,7 @@ dev/
 tools/*
 !tools/copy-engine.R
 !tools/check-release.R
+!tools/engine-paths.txt
 !tools/make-figures.R
 !tools/demo-tables/
 

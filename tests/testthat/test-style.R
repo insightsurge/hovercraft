@@ -427,6 +427,15 @@ describe("tip_on(style =)", {
     expect_length(deps, 4L)
   })
 
+  it("marks what the tag's rule sets, so the engine counts it beside the tag's own preset (#404)", {
+    set <- function(tag) attr_of(tag, tip_attribute("set"))
+    tag <- quiet(tip_on(button(), "t", style = tip_style("hud", gap = 20, motion = "fade", theme = navy())))
+    expect_setequal(strsplit(set(tag), " ", fixed = TRUE)[[1]], c("gap", "motion", "bg", "ink"))
+    expect_null(set(tip_on(button(), "t", style = "hud")))
+    # A tip made again drops the old marker with the old look.
+    expect_null(set(tip_on(tag, "t", style = "sober")))
+  })
+
   it("writes the preset, theme and class of a tip_style() together", {
     # White words on editorial's own code background, which navy() leaves to the preset: 1.20:1.
     expect_warning(
@@ -571,6 +580,68 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
     page <- htmltools::tagList(tip_on(button(), "t"), use_hovercraft(style = "lively"))
     resolved <- dep_names(htmltools::resolveDependencies(htmltools::findDependencies(page)))
     expect_lt(match("hovercraft-style-option", resolved), match("hovercraft-style", resolved))
+  })
+
+  it("gives way to a preset the page gives, setting by setting, as the option's join does (#404)", {
+    own <- function(deps) deps[[match("hovercraft-style", dep_names(deps))]]
+    variable <- function(name) paste0("--", sub("^data-", "", tip_names()$attribute), "-", name, ": initial;")
+    withr::local_options(
+      hovercraft.style = tip_style(
+        gap = 10,
+        max_width = 400,
+        pin_width = 500,
+        motion = tip_motion(enter = "slide", speed = "slow", delay = 100),
+        toolbar = tip_toolbar(offset = -4, chip = TRUE, rounded = TRUE, icons = list(pin = htmltools::tags$span("*"))),
+        theme = tip_theme(base = tip_base(radius = 12), code = tip_rect(fill = c("#eeeeee", dark = "#222222")))
+      )
+    )
+    page <- own(use_hovercraft(style = "sober"))
+    css <- dep_css(page)
+    for (name in c(
+      "gap",
+      "max-width",
+      "pin-width",
+      "motion",
+      "delay",
+      "buttons-offset",
+      "buttons-chip",
+      "buttons-shape",
+      "radius",
+      "code-bg"
+    )) {
+      expect_match(css, variable(name), fixed = TRUE, info = name)
+    }
+    # The motion and the icons the engine takes as settings, from attributes on the page's root, are taken off too.
+    ops <- jsonlite::fromJSON(dep_ops(page), simplifyVector = FALSE)
+    cleared <- Filter(function(op) identical(op$op, "page"), ops)[[1]]$clear
+    expect_true(all(c(tip_motion_attribute(), tip_icons_attribute()) %in% unlist(cleared)))
+    # What the page gives itself is kept.
+    page <- own(use_hovercraft(style = tip_style("sober", gap = 4, motion = tip_motion(speed = "fast"))))
+    expect_no_match(dep_css(page), variable("gap"), fixed = TRUE)
+    expect_match(dep_css(page), "gap: 4px;", fixed = TRUE)
+  })
+
+  it("gives way to a preset the page gives with the badge's own colours too (#404)", {
+    own <- function(deps) deps[[match("hovercraft-style", dep_names(deps))]]
+    reset <- function(name) paste0("--", tip_names()$prefix, "-", name, ": initial;")
+    withr::local_options(hovercraft.style = tip_theme(badge = tip_rect(fill = "#eeeeee", colour = "#111111")))
+    css <- dep_css(own(use_hovercraft(style = "sober")))
+    expect_match(css, reset("badge-own-bg"), fixed = TRUE)
+    expect_match(css, reset("badge-own-ink"), fixed = TRUE)
+    withr::local_options(hovercraft.style = tip_style(theme = list("--hovercraft-badge-own-line" = "#cccccc")))
+    expect_match(dep_css(own(use_hovercraft(style = "sober"))), reset("badge-own-line"), fixed = TRUE)
+  })
+
+  it("gives way to a preset the page gives with the pulse's speed and look too (#404)", {
+    own <- function(deps) deps[[match("hovercraft-style", dep_names(deps))]]
+    cleared <- function() {
+      ops <- jsonlite::fromJSON(dep_ops(own(use_hovercraft(style = "sober"))), simplifyVector = FALSE)
+      unlist(Filter(function(op) identical(op$op, "page"), ops)[[1]]$clear)
+    }
+    withr::local_options(hovercraft.style = tip_motion(speed = "slow"))
+    expect_true(tip_pulse_speed_attribute() %in% cleared())
+    withr::local_options(hovercraft.style = tip_style(pulse = "ring"))
+    expect_true(tip_pulse_look_attribute() %in% cleared())
   })
 
   it("reaches the templates and tables that carry the base dependencies", {

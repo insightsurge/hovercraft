@@ -1,5 +1,5 @@
 # The words the page shows itself, and the one list of keys that names them. The engine has its own (copy, close, pin,
-# "more when pinned" and the others, in `labels.defaults` of engine.json); hovercraft's own scripts add the "Less"
+# "more when pinned" and the others, in `labels.defaults` of tip.json); hovercraft's own scripts add the "Less"
 # button. A user changes any of them with `labels = ` on `use_hovercraft()` (the whole page) or
 # `tip_on()` (one tip and what is inside it). R checks the keys and writes the words as data; the page script
 # (inst/runtime/runtime.js) hands the engine's keys to the engine, which applies them to a tag and everything inside it,
@@ -8,7 +8,7 @@
 # hovercraft's own words, which the engine knows nothing of.
 tip_own_labels <- function() c(less = "Less")
 
-# Every key and its built-in word: the engine's, read from engine.json, then hovercraft's own. This is the only list.
+# Every key and its built-in word: the engine's, read from tip.json, then hovercraft's own. This is the only list.
 tip_label_defaults <- function() c(unlist(tip_rules()$labels$defaults), tip_own_labels())
 
 # The attribute that holds a scope's words as JSON, named after the engine's prefix like the other attributes of the
