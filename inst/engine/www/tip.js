@@ -1,6 +1,6 @@
-// hovercraft tip engine 0.63.0, built from its source; do not edit.
+// hovercraft tip engine 0.64.0, built from its source; do not edit.
 (() => {
-  const VERSION = '0.63.0';
+  const VERSION = '0.64.0';
   if (window.Hovercraft) return;
   const noted = new Set();
   const given = (v) => v !== null && v !== undefined;
@@ -2508,7 +2508,7 @@
       for (const p of pins.slice(0, mine)) {
         const left = Number.parseFloat(p.box.style.left);
         const top = Number.parseFloat(p.box.style.top);
-        const gone = p.into || p.box.hidden || p.box.style.visibility === 'hidden';
+        const gone = !p.floats() || p.box.hidden || p.box.style.visibility === 'hidden';
         if (gone || Number.isNaN(left) || Number.isNaN(top)) continue;
         out.push({ left, top, right: left + p.box.offsetWidth, bottom: top + p.box.offsetHeight });
       }
@@ -2526,7 +2526,7 @@
       const at = pins.findIndex((p) => p.box === box);
       const older = pins
         .slice(0, at)
-        .filter((p) => !p.into && p.box.style.visibility !== 'hidden')
+        .filter((p) => p.floats() && p.box.style.visibility !== 'hidden')
         .map((p) => p.box.getBoundingClientRect());
       const [w, h] = [box.offsetWidth, box.offsetHeight];
       const hits = (l, t) => older.some((o) => l < o.right && o.left < l + w && t < o.bottom && o.top < t + h);
@@ -4004,7 +4004,7 @@
       let size = `${view.innerWidth}x${view.innerHeight}`;
       const onSize = () => {
         if (doc.documentElement.clientWidth < PHONE) {
-          const floating = page.pins.filter((q) => !q.into);
+          const floating = page.pins.filter((q) => q.floats());
           for (const old of floating.slice(0, -1)) {
             old.handle.closePin({ reason: 'replaced', by: 'reader', via: null }, false, old);
           }
@@ -4076,24 +4076,31 @@
       const kit = boxesOf(doc);
       const pinHow = (n) => (typeof pin === 'function' ? pin(n) : pin);
       const pinsAt = (n) => pinHow(n) === true || pinHow(n) === 'manual';
-      const canPin = (n) => !disabledAt(n) && pinsAt(n);
+      const canPin = (n) => !X.disabledAt(n) && pinsAt(n);
       const partOf = (t) => t?.closest?.(PART) ?? null;
       const sideOf = () => (typeof side === 'function' ? side() : side);
-      let timer = 0;
-      let leave = 0;
-      let awayOff = null;
-      let seenHint = null;
-      let stopHintWatch = null;
-      let inHint = false;
-      let hintAt = null;
-      let shrunkAt = null;
-      let shrunk = null;
-      let lastPointer = 'mouse';
-      let hovered = false;
-      let gone = false;
-      let pointerX = null;
+      const S = {
+        timer: 0,
+        leave: 0,
+        awayOff: null,
+        seenHint: null,
+        stopHintWatch: null,
+        inHint: false,
+        hintAt: null,
+        shrunkAt: null,
+        shrunk: null,
+        lastPointer: 'mouse',
+        hovered: false,
+        gone: false,
+        pointerX: null,
+        made: 0,
+        itemWatchers: new Set(),
+        drags: new Set(),
+        swallows: new Set(),
+      };
       const uidBase = `${CSS}-${numberOf(owner)}`;
-      let made = 0;
+      const P = { host, box, selector, when, focusAt, align, doc, page, owner, uidBase };
+      const X = {};
 
       const items = () => [...box.querySelectorAll(selector)].filter((n) => box.contains(n));
       const itemOf = (target) => {
@@ -4169,7 +4176,7 @@
       const hintSlot = (n) => ({
         item: n,
         handle: handleOf(n),
-        onPin: () => pinTo(recOf(n)?.id ?? '', { by: 'reader', via: 'click' }, n),
+        onPin: () => X.pinTo(recOf(n)?.id ?? '', { by: 'reader', via: 'click' }, n),
       });
       const rootEl = () => (owner === doc.documentElement ? doc.body : owner);
       const anchorOf = (n) => (typeof anchor === 'function' ? anchor(n) : null) ?? focusOf(n);
@@ -4202,7 +4209,7 @@
       const besideOf = (n) => (typeof beside === 'function' ? beside(n) : beside ? box : null);
       const pinBeside = (n) => (typeof beside === 'function' ? beside(n) : box);
       const atPointer = (n) => (typeof align === 'function' ? align(n) : align) === 'pointer';
-      const xOf = (n) => (atPointer(n) ? pointerX : null);
+      const xOf = (n) => (atPointer(n) ? S.pointerX : null);
       const looks = (b, from = null) => {
         if (look && b.dataset.look !== look) b.dataset.look = look;
         else if (!look && b.dataset.look) delete b.dataset.look;
@@ -4212,7 +4219,205 @@
           else b.style.removeProperty(role);
         }
       };
+      Object.assign(X, {
+        pinHow,
+        canPin,
+        partOf,
+        sideOf,
+        items,
+        byId,
+        contentFor,
+        PLACE_ATTR,
+        placementOf,
+        joinOf,
+        HANDLE_ATTR,
+        hintSig,
+        hintSlot,
+        rootEl,
+        anchorOf,
+        focusOf,
+        sharedStop,
+        itemAt,
+        besideOf,
+        pinBeside,
+        atPointer,
+        xOf,
+        looks,
+      });
+      Object.assign(X, describer(P, S, X));
+      Object.assign(X, hinter(P, S, X));
+      Object.assign(X, input(P, S, X));
+      Object.assign(X, pinner(P, S, X));
 
+      Object.assign(X, { hitOwns });
+      X.watch.observe(box, { childList: true, subtree: true });
+      X.describe();
+
+      box.addEventListener('pointerover', X.over);
+      box.addEventListener('pointerout', X.out);
+      box.addEventListener('pointerdown', X.down);
+      box.addEventListener('pointermove', X.moved);
+      box.addEventListener('keydown', X.keys, true);
+      box.addEventListener('keydown', X.escapeInPart);
+      box.addEventListener('focusin', X.focus);
+      box.addEventListener('focusout', X.blur);
+      box.addEventListener('click', X.tap);
+      kit.hint.addEventListener('pointerover', X.hintOver);
+      kit.hint.addEventListener('pointermove', X.hintMove);
+      kit.hint.addEventListener('pointerout', X.hintOut);
+      kit.hint.addEventListener('mousedown', X.hintDown);
+      const partOver = (e) => {
+        if (partOf(e.target)) X.hintOver(e);
+      };
+      const partOut = (e) => {
+        if (partOf(e.target)) X.hintOut(e);
+      };
+      doc.addEventListener('pointerover', partOver);
+      doc.addEventListener('pointerout', partOut);
+
+      function hideByHost() {
+        return X.hideHint(false, hostInfo());
+      }
+      function showByHost(el) {
+        if (el?.nodeType !== 1) {
+          note('show|element', 'show(el): el must be an element.');
+          return false;
+        }
+        if (!el.isConnected) {
+          note('show|connected', 'show(el): el is not in the page.');
+          return false;
+        }
+        const n = itemAt(el);
+        if (!n) {
+          note('show|item', 'show(el): el is not an item of this part.');
+          return false;
+        }
+        if (X.pinsHere().some((q) => q.anchor() === n)) return true;
+        if (page.hint?.handle === handle && page.hint.anchor === n) {
+          page.hint.held = true;
+          return true;
+        }
+        if (!contentFor(n)) {
+          note('show|tip', 'show(el): el has no tip to show.');
+          return false;
+        }
+        if (!n.getClientRects().length) {
+          note('show|drawn', 'show(el): el is not drawn (hidden), so it has no place for a tip.');
+          return false;
+        }
+        clearTimeout(S.timer);
+        clearTimeout(S.leave);
+        X.showHint(n, 'command', 'host');
+        return page.hint?.handle === handle && page.hint.anchor === n;
+      }
+      function hitOwns(n) {
+        return NAMES.standalone && n.matches(':disabled') && !!recOf(n)?.reason;
+      }
+      function hitOn(n) {
+        S.hovered = true;
+        S.lastPointer = 'mouse';
+        entries.delete(n);
+        clearTimeout(S.leave);
+        if (page.hint?.handle === handle && page.hint.anchor !== n)
+          X.hideHint(true, X.closeWhy('leave'), X.canOpenNow(n));
+        X.soon(n, 'pointer');
+      }
+      function hitOff(n) {
+        S.hovered = false;
+        clearTimeout(S.timer);
+        clearTimeout(S.leave);
+        const open = page.hint;
+        if (open?.handle !== handle || open.anchor !== n || open.how === 'tap') return;
+        S.leave = setTimeout(() => X.hideHint(true, X.closeWhy('leave')), LEAVE_MS);
+      }
+      function hitTap(n, type) {
+        S.lastPointer = type;
+        if (contentFor(n)) X.tapOn(n, type !== 'mouse');
+      }
+
+      const handle = {
+        hideHint: X.hideHint,
+        closePin: X.closePin,
+        pin: (id, info) => X.pinTo(id, info),
+        close: (info = {}) => X.shutAll(info),
+        get pinned() {
+          return X.pinned();
+        },
+        has: (id) => X.pinsHere().some((q) => q.id === String(id)),
+        unpin: (id, info) => X.shutAll(info, (q) => q.id === String(id)),
+        away: (info) => X.shutAll(info, (q) => q.floats()),
+        element: (id) => byId(id),
+        box,
+        pinElement: (n, info) => X.pinTo(recOf(n)?.id ?? '', info, n),
+        itemAt,
+        focusOf,
+        showTap: (n, real = true) => {
+          const c = contentFor(n);
+          if (c) X.tapOn(n, real && S.lastPointer !== 'mouse');
+        },
+        under: (at) => at === doc.documentElement || at.contains(box) || box.contains(at),
+        redescribe() {
+          X.undescribe();
+          X.describe();
+          X.checkOpen('data');
+        },
+        refresh(info = {}) {
+          X.describe();
+          X.checkOpen(info.by ?? 'data');
+        },
+        hide: hideByHost,
+        show: showByHost,
+        hitOn,
+        hitOff,
+        hitTap,
+        hitOwns,
+        destroy() {
+          if (S.gone) return;
+          S.gone = true;
+          handles.delete(handle);
+          if (page.glide?.handle === handle) X.clearGlide();
+          X.hideHint(false, goneInfo());
+          for (const q of X.pinsHere()) X.closePin({ reason: 'gone', by: 'data', via: null }, false, q);
+          for (const stop of [...S.drags, ...S.swallows]) stop();
+          X.watch.disconnect();
+          X.undescribe();
+          box.removeEventListener('pointerover', X.over);
+          box.removeEventListener('pointerout', X.out);
+          box.removeEventListener('pointerdown', X.down);
+          box.removeEventListener('pointermove', X.moved);
+          box.removeEventListener('keydown', X.keys, true);
+          box.removeEventListener('keydown', X.escapeInPart);
+          box.removeEventListener('focusin', X.focus);
+          box.removeEventListener('focusout', X.blur);
+          box.removeEventListener('click', X.tap);
+          kit.hint.removeEventListener('pointerover', X.hintOver);
+          kit.hint.removeEventListener('pointermove', X.hintMove);
+          kit.hint.removeEventListener('pointerout', X.hintOut);
+          kit.hint.removeEventListener('mousedown', X.hintDown);
+          doc.removeEventListener('pointerover', partOver);
+          doc.removeEventListener('pointerout', partOut);
+        },
+      };
+      Object.assign(X, { handle });
+      handles.add(handle);
+      const outward = Object.freeze({
+        pin: handle.pin,
+        close: handle.close,
+        get pinned() {
+          return X.pinned();
+        },
+        element: handle.element,
+        refresh: handle.refresh,
+        hide: hideByHost,
+        show: showByHost,
+        destroy: handle.destroy,
+      });
+      inner.set(outward, handle);
+      return outward;
+    }
+
+    function describer(P, S, X) {
+      const { box, doc, page, uidBase, when } = P;
       const DESC = `${CSS}-desc`;
       const describedAs = (n) =>
         (n.getAttribute('aria-describedby') ?? '')
@@ -4226,8 +4431,8 @@
       const addDesc = (n, words, first = false) => {
         const d = el(doc, 'span', DESC, words);
         d.hidden = true;
-        made += 1;
-        d.id = `${uidBase}-${made}`;
+        S.made += 1;
+        d.id = `${uidBase}-${S.made}`;
         if (n.matches(VOID)) n.after(d);
         else if (n.tagName === 'TR') (n.firstElementChild ?? n).append(d);
         else n.append(d);
@@ -4258,9 +4463,9 @@
         return labelled || (at.matches(NAMED_BY_WORDS) ? squash(wordsIn(at)) : '');
       }
       function describeItem(item) {
-        const n = focusOf(item);
+        const n = X.focusOf(item);
         if (!when(item)) return;
-        const c = contentFor(item);
+        const c = X.contentFor(item);
         if (!c) return;
         const name = String(c.rec.label ?? '');
         const blocks = c.blocks.map((b) => (inHead(b) && name && headName(c, b) === name ? quiet(b) : b));
@@ -4269,7 +4474,7 @@
         const plain = c.blocks.length ? plainOf({ ...c, label: '', blocks }, false, form.hover ? 'pin' : 'short') : '';
         const words = joined(plain, cue);
         const why = c.prefix ? reasonWords(c) : c.reason;
-        const shared = sharedStop(item);
+        const shared = X.sharedStop(item);
         const own = [];
         for (const at of shared ? [n, shared] : [n]) {
           const said = describedAs(at);
@@ -4280,8 +4485,8 @@
         madeFor.set(item, own);
       }
       function describe() {
-        for (const item of items()) {
-          if (mine(focusOf(item))) continue;
+        for (const item of X.items()) {
+          if (mine(X.focusOf(item))) continue;
           describeItem(item);
         }
         settle();
@@ -4310,10 +4515,9 @@
           d.remove();
         }
       }
-      const itemWatchers = new Set();
       function settle() {
         watch.takeRecords();
-        for (const w of itemWatchers) w.takeRecords();
+        for (const w of S.itemWatchers) w.takeRecords();
       }
       const ROOM = `${CSS}-room`;
       const OWN = [ROOM, JOIN_CLS, `${JOIN_CLS}-layer`];
@@ -4326,12 +4530,14 @@
         );
         if (ours) return;
         describe();
-        if (page.hint?.handle === handle && !page.hint.anchor.isConnected) hideHint(false, goneInfo());
-        checkOpen('data');
+        if (page.hint?.handle === X.handle && !page.hint.anchor.isConnected) X.hideHint(false, goneInfo());
+        X.checkOpen('data');
       });
-      watch.observe(box, { childList: true, subtree: true });
-      describe();
-
+      return { DESC, describe, redescribeItem, undescribe, isRoom, watch };
+    }
+    function hinter(P, S, X) {
+      const { doc, host, page } = P;
+      const kit = boxesOf(doc);
       const closeWhy = (reason, via = 'pointer') => ({ reason, by: 'reader', via });
       function clearGlide() {
         clearTimeout(page.glideTimer);
@@ -4339,38 +4545,38 @@
         page.glide = null;
       }
       const canOpenNow = (n) => {
-        if (pinsHere().some((q) => q.anchor() === n)) return false;
-        const c = contentFor(n);
+        if (X.pinsHere().some((q) => q.anchor() === n)) return false;
+        const c = X.contentFor(n);
         return !!c && (!c.blocks.length || page.hint?.delayed === true || page.skip);
       };
       function hideHint(moved = false, why = { reason: 'leave', by: 'reader', via: 'pointer' }, keepBox = false) {
-        if (page.hint?.handle === handle && page.hint.held && HINT_HOLDS.includes(why.reason)) return false;
-        clearTimeout(timer);
-        clearTimeout(leave);
-        timer = 0;
-        awayOff?.();
-        awayOff = null;
-        seenHint?.disconnect();
-        seenHint = null;
-        stopHintWatch?.();
-        stopHintWatch = null;
-        inHint = false;
-        hintAt = null;
-        endShrunk();
-        if (page.hint?.handle !== handle) return false;
+        if (page.hint?.handle === X.handle && page.hint.held && HINT_HOLDS.includes(why.reason)) return false;
+        clearTimeout(S.timer);
+        clearTimeout(S.leave);
+        S.timer = 0;
+        S.awayOff?.();
+        S.awayOff = null;
+        S.seenHint?.disconnect();
+        S.seenHint = null;
+        S.stopHintWatch?.();
+        S.stopHintWatch = null;
+        S.inHint = false;
+        S.hintAt = null;
+        X.endShrunk();
+        if (page.hint?.handle !== X.handle) return false;
         const closing = page.hint;
         const delayed = closing.delayed;
-        const info = hintWhy(why, lastPointer);
+        const info = hintWhy(why, S.lastPointer);
         const keep = keepBox || why.reason === 'replaced';
         const recordGlide =
-          !gone && (moved === true || why.reason === 'replaced') && why.reason !== 'pinned' && why.reason !== 'gone';
+          !S.gone && (moved === true || why.reason === 'replaced') && why.reason !== 'pinned' && why.reason !== 'gone';
         const rect =
           recordGlide && !kit.hint.hidden && kit.hint.style.visibility !== 'hidden'
             ? kit.hint.getBoundingClientRect()
             : null;
         if (rect && rect.width > 0) {
           clearGlide();
-          page.glide = { rect, anchor: closing.anchor, handle };
+          page.glide = { rect, anchor: closing.anchor, handle: X.handle };
           page.glideTimer = setTimeout(clearGlide, GLIDE_GRACE);
         } else if (!recordGlide) clearGlide();
         page.hint = null;
@@ -4380,7 +4586,7 @@
         endLives(kit.hint, info);
         clearOverlay(kit.hint);
         if (keep) {
-        } else if (gone || why.reason === 'pinned' || why.reason === 'gone') {
+        } else if (S.gone || why.reason === 'pinned' || why.reason === 'gone') {
           kit.hintMotion.set(false);
           unclass(kit.hint);
         } else {
@@ -4422,30 +4628,30 @@
       }
       function hintCheck() {
         const h = page.hint;
-        if (h?.handle !== handle) return;
+        if (h?.handle !== X.handle) return;
         const n = h.anchor;
-        const c = n.isConnected && n.getClientRects().length ? contentFor(n) : null;
+        const c = n.isConnected && n.getClientRects().length ? X.contentFor(n) : null;
         if (!c) {
           hideHint(false, goneInfo());
           return;
         }
-        const sig = hintSig(n, c);
+        const sig = X.hintSig(n, c);
         if (sig === h.sig) return;
         h.sig = sig;
         h.text = cut(plainOf(c, true, 'hint'));
-        fill(kit.hint, c, { pinned: false, ...hintSlot(n) });
-        redescribeItem(n);
+        fill(kit.hint, c, { pinned: false, ...X.hintSlot(n) });
+        X.redescribeItem(n);
         h.place(true, true);
         startLives(kit.hint);
       }
       function checkOpen(by) {
-        if (page.hint?.handle === handle) {
+        if (page.hint?.handle === X.handle) {
           if (page.hint.anchor.isConnected && page.hint.anchor.getClientRects().length) {
             hintCheck();
-            if (page.hint?.handle === handle) page.hint.place(true, true);
+            if (page.hint?.handle === X.handle) page.hint.place(true, true);
           } else hideHint(false, goneInfo());
         }
-        for (const q of pinsHere()) q.check(by);
+        for (const q of X.pinsHere()) q.check(by);
       }
       function watchItem(n) {
         const View = doc.defaultView;
@@ -4454,8 +4660,8 @@
           const ours = records.every(
             (r) =>
               r.type === 'childList' &&
-              [...r.removedNodes].every(isRoom) &&
-              [...r.addedNodes].every((x) => x.classList?.contains(DESC) || isRoom(x)),
+              [...r.removedNodes].every(X.isRoom) &&
+              [...r.addedNodes].every((x) => x.classList?.contains(X.DESC) || X.isRoom(x)),
           );
           if (!ours) checkOpen('data');
         });
@@ -4470,19 +4676,19 @@
             `${ATTR}-more-template`,
             MORE_ON_ATTR,
             MORE_CUE_ATTR,
-            HANDLE_ATTR,
+            X.HANDLE_ATTR,
             JOIN_ATTR,
             ARROW_ATTR,
-            PLACE_ATTR,
+            X.PLACE_ATTR,
           ],
           characterData: true,
           childList: true,
           subtree: true,
         });
-        itemWatchers.add(seen);
+        S.itemWatchers.add(seen);
         return () => {
           seen.disconnect();
-          itemWatchers.delete(seen);
+          S.itemWatchers.delete(seen);
         };
       }
       function closeSkip() {
@@ -4496,12 +4702,12 @@
       }
       function showHint(n, how, who = 'reader') {
         if (how !== 'pointer') entries.delete(n);
-        if (pinsHere().some((q) => q.anchor() === n)) return dropKept();
-        const c = contentFor(n);
+        if (X.pinsHere().some((q) => q.anchor() === n)) return dropKept();
+        const c = X.contentFor(n);
         if (!c) return dropKept();
         const resumed = page.skip ? (page.lastHint ?? null) : null;
-        const again = page.hint?.handle === handle && page.hint.anchor === n;
-        if (again) endShrunk();
+        const again = page.hint?.handle === X.handle && page.hint.anchor === n;
+        if (again) X.endShrunk();
         const held = how === 'command' || (again && page.hint.held === true);
         const before = again ? null : page.hint;
         const liveRect =
@@ -4511,17 +4717,17 @@
         const glide = page.glide;
         clearGlide();
         mountNear(kit.hint, n);
-        looks(kit.hint, n);
-        fill(kit.hint, c, { pinned: false, ...hintSlot(n) });
-        const s = sideOf();
-        const x = how === 'pointer' || how === 'tap' ? xOf(n) : null;
-        const by = besideOf(n);
+        X.looks(kit.hint, n);
+        fill(kit.hint, c, { pinned: false, ...X.hintSlot(n) });
+        const s = X.sideOf();
+        const x = how === 'pointer' || how === 'tap' ? X.xOf(n) : null;
+        const by = X.besideOf(n);
         closeSkip();
         const text = cut(plainOf(c, true, 'hint'));
         page.hint = {
-          handle,
+          handle: X.handle,
           anchor: n,
-          sig: hintSig(n, c),
+          sig: X.hintSig(n, c),
           how,
           held,
           id: c.rec.id === undefined || c.rec.id === null || c.rec.id === '' ? null : String(c.rec.id),
@@ -4530,19 +4736,19 @@
           delayed: c.blocks.length > 0,
           place: (restyle = true, keep = false) => {
             if (restyle) copyMarks(kit.hint, n);
-            const at = anchorOf(n);
-            const line = atPointer(n) ? n : null;
-            const join = joinOf(n);
-            const how = `${placementOf(n)}|${join}|${line ? 1 : 0}`;
+            const at = X.anchorOf(n);
+            const line = X.atPointer(n) ? n : null;
+            const join = X.joinOf(n);
+            const how = `${X.placementOf(n)}|${join}|${line ? 1 : 0}`;
             const was = keep && page.hint.spot?.how === how ? page.hint.spot : null;
-            place(kit.hint, at, s, x, by, line, false, placementOf(n), join, n, was);
+            place(kit.hint, at, s, x, by, line, false, X.placementOf(n), join, n, was);
             if (was) {
               if (was.drawn) page.hint.kept = true;
             } else if (kit.hint.style.visibility !== 'hidden') {
               page.hint.spot = spotOf(kit.hint, at, n, line, how);
               if (page.hint.spot) page.hint.spot.fell = !OVERLAY_JOINS.includes(join) && joins.has(kit.hint);
             }
-            if (keep) shrinkAway();
+            if (keep) X.shrinkAway();
           },
         };
         markOpen(n, 'hint');
@@ -4559,61 +4765,69 @@
         startLives(kit.hint);
         kit.sizes?.observe(kit.hint);
         listenPage(doc);
-        stopHintWatch?.();
-        stopHintWatch = watchItem(n);
-        seenHint?.disconnect();
+        S.stopHintWatch?.();
+        S.stopHintWatch = watchItem(n);
+        S.seenHint?.disconnect();
         const view = doc.defaultView;
-        seenHint =
+        S.seenHint =
           typeof view?.IntersectionObserver === 'function'
             ? new view.IntersectionObserver(() => {
-                if (page.hint?.handle !== handle || page.hint.anchor !== n) return;
+                if (page.hint?.handle !== X.handle || page.hint.anchor !== n) return;
                 if (!n.isConnected || !n.getClientRects().length) hideHint(false, goneInfo());
               })
             : null;
-        seenHint?.observe(n);
+        S.seenHint?.observe(n);
         if (again) return;
-        const info = hintWhy({ by: who, via: how }, lastPointer);
+        const info = hintWhy({ by: who, via: how }, S.lastPointer);
         emitHint('shown', page.hint, info, before ? before.id : resumed);
         if (how === 'command' && page.hint?.anchor === n) say(doc, plainOf(c, true, 'hint'), n);
       }
       function soon(n, how) {
-        clearTimeout(timer);
-        clearTimeout(leave);
-        const c = contentFor(n);
+        clearTimeout(S.timer);
+        clearTimeout(S.leave);
+        const c = X.contentFor(n);
         if (!c) return dropKept();
-        if (page.hint?.handle === handle && page.hint.anchor === n) return;
+        if (page.hint?.handle === X.handle && page.hint.anchor === n) return;
         const open = page.hint?.delayed === true;
         const wait = c.blocks.length && !page.skip && !open ? delayAt(n) : 0;
         if (!wait) showHint(n, how);
-        else timer = setTimeout(() => n.isConnected && showHint(n, how), wait);
+        else S.timer = setTimeout(() => n.isConnected && showHint(n, how), wait);
       }
+      return { closeWhy, clearGlide, canOpenNow, hideHint, checkOpen, watchItem, showHint, soon };
+    }
+    function input(P, S, X) {
+      const { align, doc, focusAt, owner, page } = P;
+      const kit = boxesOf(doc);
       const over = (e) => {
         if (e.pointerType === 'touch') return;
-        if (shrunk && shrunkAt && e.clientX === shrunkAt[0] && e.clientY === shrunkAt[1]) return;
-        const n = itemAt(e.target);
-        if (!n || hitOwns(n)) return;
+        if (S.shrunk && S.shrunkAt && e.clientX === S.shrunkAt[0] && e.clientY === S.shrunkAt[1]) return;
+        const n = X.itemAt(e.target);
+        if (!n || X.hitOwns(n)) return;
         const entered =
-          !n.contains(e.relatedTarget) && !anchorOf(n).contains(e.relatedTarget) && !kit.hint.contains(e.relatedTarget);
-        const open = page.hint?.handle === handle && page.hint.anchor === n;
-        if (entered && !open && !pinsHere().some((q) => q.anchor() === n)) {
+          !n.contains(e.relatedTarget) &&
+          !X.anchorOf(n).contains(e.relatedTarget) &&
+          !kit.hint.contains(e.relatedTarget);
+        const open = page.hint?.handle === X.handle && page.hint.anchor === n;
+        if (entered && !open && !X.pinsHere().some((q) => q.anchor() === n)) {
           const r = n.getBoundingClientRect();
           const across = r.width ? (e.clientX - r.left) / r.width : 0.5;
           entries.set(n, [across, r.height ? (e.clientY - r.top) / r.height : 0.5]);
         }
-        hovered = true;
-        clearTimeout(leave);
-        if (page.hint?.handle === handle && page.hint.anchor !== n) hideHint(true, closeWhy('leave'), canOpenNow(n));
-        soon(n, 'pointer');
+        S.hovered = true;
+        clearTimeout(S.leave);
+        if (page.hint?.handle === X.handle && page.hint.anchor !== n)
+          X.hideHint(true, X.closeWhy('leave'), X.canOpenNow(n));
+        X.soon(n, 'pointer');
       };
       const out = (e) => {
         if (e.pointerType === 'touch') return;
-        if (e.pointerType === 'pen' && page.hint?.handle === handle && page.hint.how === 'tap') return;
-        const n = itemAt(e.target);
-        if (!n || hitOwns(n) || n.contains(e.relatedTarget) || anchorOf(n).contains(e.relatedTarget)) return;
-        hovered = false;
-        clearTimeout(timer);
+        if (e.pointerType === 'pen' && page.hint?.handle === X.handle && page.hint.how === 'tap') return;
+        const n = X.itemAt(e.target);
+        if (!n || X.hitOwns(n) || n.contains(e.relatedTarget) || X.anchorOf(n).contains(e.relatedTarget)) return;
+        S.hovered = false;
+        clearTimeout(S.timer);
         if (kit.hint.contains(e.relatedTarget)) return;
-        leave = setTimeout(() => hideHint(true, closeWhy('leave')), LEAVE_MS);
+        S.leave = setTimeout(() => X.hideHint(true, X.closeWhy('leave')), LEAVE_MS);
       };
       const overBox = (x, y) => {
         const left = Number.parseFloat(kit.hint.style.left);
@@ -4621,128 +4835,134 @@
         return x >= left && x <= left + kit.hint.offsetWidth && y >= top && y <= top + kit.hint.offsetHeight;
       };
       const hintOver = (e) => {
-        if (page.hint?.handle !== handle) return;
-        if (shrunk && e?.clientX !== undefined && !overBox(e.clientX, e.clientY)) return;
-        clearTimeout(leave);
+        if (page.hint?.handle !== X.handle) return;
+        if (S.shrunk && e?.clientX !== undefined && !overBox(e.clientX, e.clientY)) return;
+        clearTimeout(S.leave);
         endShrunk();
-        inHint = true;
-        if (e?.clientX !== undefined) hintAt = [e.clientX, e.clientY];
+        S.inHint = true;
+        if (e?.clientX !== undefined) S.hintAt = [e.clientX, e.clientY];
       };
       const hintMove = (e) => {
-        hintAt = [e.clientX, e.clientY];
+        S.hintAt = [e.clientX, e.clientY];
       };
       function shrinkAway() {
-        if (!inHint || !hintAt || shrunk || page.hint?.how === 'tap') return;
-        const [x, y] = hintAt;
+        if (!S.inHint || !S.hintAt || S.shrunk || page.hint?.how === 'tap') return;
+        const [x, y] = S.hintAt;
         if (overBox(x, y)) return;
         const away = (e) => {
           if (e.clientX === x && e.clientY === y) return;
           endShrunk();
-          const n = page.hint?.handle === handle ? page.hint.anchor : null;
-          const other = itemAt(e.target);
+          const n = page.hint?.handle === X.handle ? page.hint.anchor : null;
+          const other = X.itemAt(e.target);
           if (n && e.pointerType !== 'touch' && !kit.hint.contains(e.target) && other && other !== n) {
-            inHint = false;
+            S.inHint = false;
             over(e);
             return;
           }
           if (n && kit.hint.contains(e.target)) {
-            inHint = true;
-            hintAt = [e.clientX, e.clientY];
+            S.inHint = true;
+            S.hintAt = [e.clientX, e.clientY];
             return;
           }
-          inHint = false;
+          S.inHint = false;
           if (
             !n ||
             e.pointerType === 'touch' ||
-            partOf(e.target) ||
+            X.partOf(e.target) ||
             n.contains(e.target) ||
-            anchorOf(n).contains(e.target)
+            X.anchorOf(n).contains(e.target)
           )
             return;
-          leave = setTimeout(() => hideHint(true, closeWhy('leave')), LEAVE_MS);
+          S.leave = setTimeout(() => X.hideHint(true, X.closeWhy('leave')), LEAVE_MS);
         };
         doc.addEventListener('pointermove', away, true);
-        shrunkAt = [x, y];
-        inHint = false;
-        shrunk = () => doc.removeEventListener('pointermove', away, true);
+        S.shrunkAt = [x, y];
+        S.inHint = false;
+        S.shrunk = () => doc.removeEventListener('pointermove', away, true);
       }
       function endShrunk() {
-        shrunk?.();
-        shrunk = null;
-        shrunkAt = null;
+        S.shrunk?.();
+        S.shrunk = null;
+        S.shrunkAt = null;
       }
       const hintOut = (e) => {
-        if (shrunk) return;
-        if (page.hint?.handle !== handle || kit.hint.contains(e.relatedTarget) || partOf(e.relatedTarget)) return;
+        if (S.shrunk) return;
+        if (page.hint?.handle !== X.handle || kit.hint.contains(e.relatedTarget) || X.partOf(e.relatedTarget)) return;
         if (e.pointerType === 'touch' || page.hint.how === 'tap') return;
         const n = page.hint.anchor;
-        if (n.contains(e.relatedTarget) || anchorOf(n).contains(e.relatedTarget)) return;
-        inHint = false;
+        if (n.contains(e.relatedTarget) || X.anchorOf(n).contains(e.relatedTarget)) return;
+        S.inHint = false;
         if (e.buttons & 1) {
+          const stop = () => {
+            doc.removeEventListener('pointerup', up, true);
+            doc.removeEventListener('pointerdown', after, true);
+            S.drags.delete(stop);
+          };
+          const after = (d) => {
+            S.drags.delete(stop);
+            if (!kit.hint.contains(d.target)) X.hideHint(true, X.closeWhy('outside'));
+          };
           const up = (ev) => {
-            if (page.hint?.handle !== handle || kit.hint.contains(ev.target) || anchorOf(n).contains(ev.target)) return;
+            S.drags.delete(stop);
+            if (page.hint?.handle !== X.handle || kit.hint.contains(ev.target) || X.anchorOf(n).contains(ev.target))
+              return;
             const sel = doc.getSelection?.();
             if (sel && String(sel) && kit.hint.contains(sel.anchorNode)) {
-              doc.addEventListener(
-                'pointerdown',
-                (d) => !kit.hint.contains(d.target) && hideHint(true, closeWhy('outside')),
-                {
-                  capture: true,
-                  once: true,
-                },
-              );
-            } else hideHint(true, closeWhy('leave'));
+              S.drags.add(stop);
+              doc.addEventListener('pointerdown', after, { capture: true, once: true });
+            } else X.hideHint(true, X.closeWhy('leave'));
           };
           doc.addEventListener('pointerup', up, { capture: true, once: true });
+          S.drags.add(stop);
           return;
         }
-        leave = setTimeout(() => hideHint(true, closeWhy('leave')), LEAVE_MS);
+        S.leave = setTimeout(() => X.hideHint(true, X.closeWhy('leave')), LEAVE_MS);
       };
       const hintDown = (e) => {
         if (e.target.closest?.(PRESS)) e.preventDefault();
       };
       const focus = (e) => {
-        const n = itemAt(e.target);
-        const stop = typeof focusAt !== 'function' || (n && e.target === focusOf(n));
-        if (n && stop && e.target.matches(':focus-visible')) soon(n, 'focus');
-        else if (!n && !partOf(e.target)) hideHint(true, closeWhy('blur', 'focus'));
+        const n = X.itemAt(e.target);
+        const stop = typeof focusAt !== 'function' || (n && e.target === X.focusOf(n));
+        if (n && stop && e.target.matches(':focus-visible')) X.soon(n, 'focus');
+        else if (!n && !X.partOf(e.target)) X.hideHint(true, X.closeWhy('blur', 'focus'));
       };
       const blur = (e) => {
-        clearTimeout(timer);
-        if (page.hint?.handle !== handle) return;
-        if (kit.hint.contains(e.relatedTarget) || partOf(e.relatedTarget) || inHint) return;
-        if (hovered && page.hint.how === 'pointer') return;
-        hideHint(true, closeWhy('blur', 'focus'));
+        clearTimeout(S.timer);
+        if (page.hint?.handle !== X.handle) return;
+        if (kit.hint.contains(e.relatedTarget) || X.partOf(e.relatedTarget) || S.inHint) return;
+        if (S.hovered && page.hint.how === 'pointer') return;
+        X.hideHint(true, X.closeWhy('blur', 'focus'));
       };
       const down = (e) => {
-        lastPointer = e.pointerType || 'mouse';
-        pointerX = e.clientX;
+        S.lastPointer = e.pointerType || 'mouse';
+        S.pointerX = e.clientX;
       };
       const moved = (e) => {
-        if (align !== 'item') pointerX = e.clientX;
+        if (align !== 'item') S.pointerX = e.clientX;
       };
       function disabledAt(n) {
         return (
-          !!n && (n.getAttribute('aria-disabled') === 'true' || focusOf(n)?.getAttribute('aria-disabled') === 'true')
+          !!n && (n.getAttribute('aria-disabled') === 'true' || X.focusOf(n)?.getAttribute('aria-disabled') === 'true')
         );
       }
       const ACTS =
         'a[href], button, input, select, textarea, summary, [role="button"], [role="tab"], [role="link"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="treeitem"], [role="checkbox"], [role="radio"], [role="switch"], [contenteditable]:not([contenteditable="false"])';
       const acts = (n) => {
-        const control = n.closest(ACTS) ?? (focusOf(n).matches(ACTS) ? focusOf(n) : null);
+        const control = n.closest(ACTS) ?? (X.focusOf(n).matches(ACTS) ? X.focusOf(n) : null);
         if (!control || n.getAttribute('aria-disabled') === 'true' || control.getAttribute('aria-disabled') === 'true')
           return false;
         return !control.matches(':disabled') && !control.closest('fieldset[disabled]');
       };
       const tap = (e) => {
-        const n = itemAt(e.target);
+        const n = X.itemAt(e.target);
         if (!n) return;
-        const c = contentFor(n);
+        const c = X.contentFor(n);
         if (!c) return;
         if (e.detail === 0) return;
         const reasonOnly = !c.blocks.length;
-        const touched = lastPointer !== 'mouse';
-        if (!reasonOnly && (!touched || (canPin(n) && pinHow(n) !== 'manual'))) return;
+        const touched = S.lastPointer !== 'mouse';
+        if (!reasonOnly && (!touched || (X.canPin(n) && X.pinHow(n) !== 'manual'))) return;
         tapOn(n, touched);
       };
       function swallowClick() {
@@ -4751,6 +4971,7 @@
           clearTimeout(wait);
           doc.removeEventListener('click', swallow, true);
           doc.removeEventListener('pointerdown', off, true);
+          S.swallows.delete(off);
         };
         const swallow = (e) => {
           e.stopPropagation();
@@ -4760,36 +4981,37 @@
         doc.addEventListener('click', swallow, true);
         doc.addEventListener('pointerdown', off, true);
         wait = setTimeout(off, 700);
+        S.swallows.add(off);
       }
       function tapOn(n, touched = false) {
-        clearTimeout(timer);
-        clearTimeout(leave);
-        const shown = page.hint?.handle === handle && page.hint.anchor === n;
+        clearTimeout(S.timer);
+        clearTimeout(S.leave);
+        const shown = page.hint?.handle === X.handle && page.hint.anchor === n;
         if (!touched) {
-          if (!shown) showHint(n, 'pointer');
+          if (!shown) X.showHint(n, 'pointer');
           return;
         }
         if (shown && page.hint.how === 'tap') {
-          if (!acts(n)) hideHint(false, closeWhy('leave', 'tap'));
+          if (!acts(n)) X.hideHint(false, X.closeWhy('leave', 'tap'));
           return;
         }
-        showHint(n, 'tap');
-        if (page.hint?.handle !== handle || page.hint.anchor !== n) return;
-        awayOff?.();
+        X.showHint(n, 'tap');
+        if (page.hint?.handle !== X.handle || page.hint.anchor !== n) return;
+        S.awayOff?.();
         const away = (ev) => {
-          if (partOf(ev.target)) return;
+          if (X.partOf(ev.target)) return;
           if (kit.hint.contains(ev.target)) {
             if (![...kit.hint.querySelectorAll(PRESS)].some((n) => n.getClientRects().length && !n.disabled)) {
-              hideHint(false, closeWhy('outside', 'tap'));
+              X.hideHint(false, X.closeWhy('outside', 'tap'));
               swallowClick();
             }
             return;
           }
-          if (itemAt(ev.target) === n) return;
-          hideHint(false, closeWhy('outside', 'tap'));
+          if (X.itemAt(ev.target) === n) return;
+          X.hideHint(false, X.closeWhy('outside', 'tap'));
         };
         doc.addEventListener('pointerdown', away, true);
-        awayOff = () => doc.removeEventListener('pointerdown', away, true);
+        S.awayOff = () => doc.removeEventListener('pointerdown', away, true);
       }
 
       const used = (e) => {
@@ -4798,20 +5020,20 @@
       };
       const atFocus = () => {
         const at = doc.activeElement;
-        return pinsHere().find((q) => q.focusAt() === at || q.box.contains(at)) ?? pinsHere().at(-1);
+        return X.pinsHere().find((q) => q.focusAt() === at || q.box.contains(at)) ?? X.pinsHere().at(-1);
       };
       const keys = (e) => {
         if (e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Escape') {
-          if (page.hint?.handle === handle) {
-            hideHint(false, { reason: 'escape', by: 'reader', via: 'key' });
+          if (page.hint?.handle === X.handle) {
+            X.hideHint(false, { reason: 'escape', by: 'reader', via: 'key' });
             used(e);
-          } else if (pinsHere().length && itemAt(doc.activeElement)) {
-            closePin({ reason: 'escape', by: 'reader', via: 'key' }, false, atFocus());
+          } else if (X.pinsHere().length && X.itemAt(doc.activeElement)) {
+            X.closePin({ reason: 'escape', by: 'reader', via: 'key' }, false, atFocus());
             used(e);
           }
         } else if (e.key === 'Tab' && !e.shiftKey) {
-          const q = pinsHere().find((x) => x.focusAt() === doc.activeElement);
+          const q = X.pinsHere().find((x) => x.focusAt() === doc.activeElement);
           const stops = q ? focusables(q.box) : [];
           if (stops.length) {
             used(e);
@@ -4821,17 +5043,17 @@
       };
       const escapeInPart = (e) => {
         if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
-        if (!pinsHere().length) return;
-        closePin({ reason: 'escape', by: 'reader', via: 'key' }, true, atFocus());
+        if (!X.pinsHere().length) return;
+        X.closePin({ reason: 'escape', by: 'reader', via: 'key' }, true, atFocus());
         used(e);
       };
       const tipKeys = (e) => {
-        const q = pinsHere().find((x) => x.box === e.currentTarget);
+        const q = X.pinsHere().find((x) => x.box === e.currentTarget);
         if (!q || e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Escape') {
           if (e.defaultPrevented) return;
           used(e);
-          closePin({ reason: 'escape', by: 'reader', via: 'key' }, true, q);
+          X.closePin({ reason: 'escape', by: 'reader', via: 'key' }, true, q);
         } else if (e.key === 'Tab') {
           if (e.defaultPrevented) return;
           if (tabFrom(q, activeNow(doc), e.shiftKey)) used(e);
@@ -4861,7 +5083,7 @@
               d = f.contentDocument;
             } catch {}
             d?.addEventListener?.('keydown', (e) => {
-              const q = pinsHere().find((x) => x.box.contains(f));
+              const q = X.pinsHere().find((x) => x.box.contains(f));
               if (!q || e.key !== 'Tab' || e.defaultPrevented || e.isComposing) return;
               const own = [...d.querySelectorAll(FOCUSABLE)].filter((n) => n.tabIndex >= 0 && !n.matches(':disabled'));
               const at = d.activeElement;
@@ -4876,8 +5098,33 @@
           hook();
         }
       }
-
-      const pinsHere = () => page.pins.filter((q) => q.handle === handle);
+      return {
+        over,
+        out,
+        hintOver,
+        hintMove,
+        shrinkAway,
+        endShrunk,
+        hintOut,
+        hintDown,
+        focus,
+        blur,
+        down,
+        moved,
+        disabledAt,
+        tap,
+        tapOn,
+        used,
+        keys,
+        escapeInPart,
+        tipKeys,
+        watchFrames,
+      };
+    }
+    function pinner(P, S, X) {
+      const { box, doc, focusAt, host, owner, page, selector } = P;
+      const kit = boxesOf(doc);
+      const pinsHere = () => page.pins.filter((q) => q.handle === X.handle);
       const pinned = () => pinsHere().at(-1)?.id ?? null;
       function emitTip(state, id, kind, reason, text, info, from, item = null, slots = []) {
         env.emit(
@@ -4922,7 +5169,7 @@
       };
       function closePin(info = {}, refocus = false, which = null) {
         const p = which ?? pinsHere().at(-1);
-        if (!p || p.handle !== handle || !page.pins.includes(p)) return false;
+        if (!p || p.handle !== X.handle || !page.pins.includes(p)) return false;
         const anchor = p.focusAt();
         page.pins.splice(page.pins.indexOf(p), 1);
         cancelFrame(p);
@@ -4941,7 +5188,7 @@
           unclass(p.box);
           for (const slot of p.box.querySelectorAll(`.${CSS}-host`)) slot.remove();
         };
-        const immediate = gone || ['replaced', 'gone', 'below'].includes(info.reason);
+        const immediate = S.gone || ['replaced', 'gone', 'below'].includes(info.reason);
         if (immediate) {
           p.motion.set(false);
           finishPin();
@@ -4950,7 +5197,7 @@
         if (refocus || hadFocus) {
           if (anchor?.isConnected) anchor.focus({ preventScroll: true });
           else if (hadFocus) {
-            focusRoot(rootEl());
+            focusRoot(X.rootEl());
           }
         }
         return true;
@@ -4959,8 +5206,8 @@
       const fromTip = (e) => e.detail !== 0 && page.pressIn === true;
       const containerFor = (c) => {
         if (c == null) return null;
-        const hit = c.nodeType === 1 ? itemAt(c) : null;
-        if (c.nodeType === 1 && c.isConnected && !(hit && canPin(hit)) && !c.closest(`[${NAMES.attr}-box]`)) return c;
+        const hit = c.nodeType === 1 ? X.itemAt(c) : null;
+        if (c.nodeType === 1 && c.isConnected && !(hit && X.canPin(hit)) && !c.closest(`[${NAMES.attr}-box]`)) return c;
         note(
           'pin|into',
           'pin(el, { into }): into is not an element in the page outside every item that can pin and every tip; not pinned.',
@@ -4969,8 +5216,8 @@
       };
       function pinTo(id, info = {}, at = null) {
         const key = String(id);
-        const n = at && box.contains(at) ? at : byId(key);
-        if (!canPin(n)) {
+        const n = at && box.contains(at) ? at : X.byId(key);
+        if (!X.canPin(n)) {
           note(
             `pin|${selector}`,
             'a tip can pin only where picking is on and tooltip_pin is set; this one shows as a hint.',
@@ -4982,35 +5229,35 @@
         const open = pinsHere().find((q) => q.id === key);
         if (open) {
           if (info.into === undefined) return true;
-          if (!into && open.into && doc.documentElement.clientWidth < PHONE) {
-            for (const q of page.pins.filter((x) => x !== open && !x.into)) {
+          if (!into && !open.floats() && doc.documentElement.clientWidth < PHONE) {
+            for (const q of page.pins.filter((x) => x !== open && x.floats())) {
               q.handle.closePin({ reason: 'replaced', by: info.by ?? 'reader', via: info.via ?? null }, false, q);
             }
           }
           return open.move(into);
         }
-        const c = n ? contentFor(n) : null;
+        const c = n ? X.contentFor(n) : null;
         if (!c?.blocks.length) return false;
         const by = info.by ?? 'reader';
         let replaced = null;
         const sheet = !into && doc.documentElement.clientWidth < PHONE;
-        const out = new Set(page.pins.filter((q) => sheet && !q.into));
+        const out = new Set(page.pins.filter((q) => sheet && q.floats()));
         for (const q of page.pins) if (page.pins.length - out.size >= pinLimit(doc)) out.add(q);
         for (const old of out) {
           replaced ??= old;
           old.handle.closePin({ reason: 'replaced', by, via: info.via ?? null }, false, old);
         }
-        const from = replaced?.handle === handle ? replaced.id : null;
+        const from = replaced?.handle === X.handle ? replaced.id : null;
         let hintRect = null;
         const sameHint = page.hint?.anchor === n;
         const keepsEntry =
-          (info.via === 'click' && lastPointer === 'mouse') || (sameHint && page.hint.how === 'pointer');
+          (info.via === 'click' && S.lastPointer === 'mouse') || (sameHint && page.hint.how === 'pointer');
         if (!keepsEntry) entries.delete(n);
         if (sameHint && !into && !kit.hint.hidden && kit.hint.style.visibility !== 'hidden') {
           hintRect = kit.hint.getBoundingClientRect();
         }
         const seed =
-          sameHint && !into && page.hint.spot && !page.hint.spot.fell && (atPointer(n) || !pinBeside(n))
+          sameHint && !into && page.hint.spot && !page.hint.spot.fell && (X.atPointer(n) || !X.pinBeside(n))
             ? { ...page.hint.spot }
             : null;
         if (page.hint) page.hint.handle.hideHint(false, { reason: 'pinned', by, via: info.via ?? null, keep: n });
@@ -5018,8 +5265,8 @@
         const kind = rec.kind ?? 'row';
         const text = cut(plainOf(c));
         const name = titleOf(c) || String(rec.label ?? key);
-        const s = sideOf();
-        const x = info.via === 'click' ? xOf(n) : null;
+        const s = X.sideOf();
+        const x = info.via === 'click' ? X.xOf(n) : null;
         const slot = freePin(doc);
         const pbox = slot.box;
         uncap(pbox);
@@ -5044,7 +5291,7 @@
           for (const prop of ['left', 'top', 'visibility']) pbox.style.removeProperty(prop);
         };
         seat();
-        looks(pbox, n);
+        X.looks(pbox, n);
         const onCopy = (code, field, block, status, via) =>
           copyText(doc, code, pbox, (ok) => {
             const item = p.item();
@@ -5067,18 +5314,20 @@
         const onClose = (e) => shut({ reason: 'button', by: 'reader', via: e.detail === 0 ? 'key' : 'click' }, true);
         close?.addEventListener('click', onClose);
         const offOutside = env.outside(owner, (e) => {
-          const hit = itemAt(e.target);
-          if (into || e === born || inTip(e.target) || fromTip(e) || partOf(e.target) || (hit && canPin(hit))) return;
+          const hit = X.itemAt(e.target);
+          if (into || e === born || inTip(e.target) || fromTip(e) || X.partOf(e.target) || (hit && X.canPin(hit)))
+            return;
           shut({ reason: 'outside', by: 'reader', via: 'click' });
         });
         const inside = (e) => {
-          const hit = itemAt(e.target);
-          if (into || e === born || (hit && canPin(hit)) || inTip(e.target) || fromTip(e) || partOf(e.target)) return;
+          const hit = X.itemAt(e.target);
+          if (into || e === born || (hit && X.canPin(hit)) || inTip(e.target) || fromTip(e) || X.partOf(e.target))
+            return;
           if (e.target.closest?.('[data-hovercraft-keep]')) return;
           shut({ reason: 'outside', by: 'reader', via: 'click' });
         };
         owner.addEventListener('click', inside);
-        pbox.addEventListener('keydown', tipKeys);
+        pbox.addEventListener('keydown', X.tipKeys);
         const around = n.closest('dialog');
         const entry = {
           owner,
@@ -5089,7 +5338,7 @@
         const onAround = () => shut({ reason: 'below', by: 'reader', via: null });
         around?.addEventListener('close', onAround);
         const onModalEscape = (e) => {
-          used(e);
+          X.used(e);
           shut({ reason: 'escape', by: 'reader', via: 'key' }, true);
         };
         const offModal = inModal(pbox, () => isOpen(), onAround, onModalEscape, n.closest(MODAL));
@@ -5128,7 +5377,7 @@
           ANCHOR_ATTR,
           JOIN_ATTR,
           ARROW_ATTR,
-          PLACE_ATTR,
+          X.PLACE_ATTR,
           PRESET_ATTR,
           SET_ATTR,
           'class',
@@ -5179,10 +5428,10 @@
             watched.add(root);
             added?.observe(root, WATCH);
           }
-          watchFrames(box);
+          X.watchFrames(box);
         }
         const p = {
-          handle,
+          handle: X.handle,
           motion: slot.motion,
           unwatch: null,
           get sheet() {
@@ -5199,7 +5448,7 @@
           anchor: () => {
             if (!anchorEl?.isConnected) {
               const was = anchorEl;
-              anchorEl = byId(key);
+              anchorEl = X.byId(key);
               if (anchorEl && was && anchorEl !== was && entries.has(was)) entries.set(anchorEl, entries.get(was));
               if (seen && anchorEl !== was) {
                 if (was) seen.unobserve(was);
@@ -5211,18 +5460,16 @@
                 markOpen(marked, 'pin');
                 watchLine(anchorEl);
                 p.unwatch?.();
-                p.unwatch = watchItem(anchorEl);
+                p.unwatch = X.watchItem(anchorEl);
               }
             }
             return anchorEl;
           },
           focusAt: () => {
             const a = p.anchor();
-            return a ? focusOf(a) : null;
+            return a ? X.focusOf(a) : null;
           },
-          get into() {
-            return into;
-          },
+          floats: () => !into,
           move: (to) => {
             into = to;
             seat(p.anchor());
@@ -5243,11 +5490,23 @@
             if (!a) return;
             if (restyle) copyMarks(pbox, a);
             if (into) return;
-            const line = atPointer(a) ? a : null;
-            const join = joinOf(a);
-            const how = `${placementOf(a)}|${join}|${line ? 1 : 0}`;
+            const line = X.atPointer(a) ? a : null;
+            const join = X.joinOf(a);
+            const how = `${X.placementOf(a)}|${join}|${line ? 1 : 0}`;
             if (fresh || p.spot?.how !== how) p.spot = null;
-            const clamped = place(pbox, anchorOf(a), s, x, pinBeside(a), line, true, placementOf(a), join, a, p.spot);
+            const clamped = place(
+              pbox,
+              X.anchorOf(a),
+              s,
+              x,
+              X.pinBeside(a),
+              line,
+              true,
+              X.placementOf(a),
+              join,
+              a,
+              p.spot,
+            );
             if (p.spot?.gone) p.spot = null;
             if (clamped) wasClamped = true;
             else if (wasClamped) {
@@ -5260,14 +5519,14 @@
             }
             marks.takeRecords();
             isSheet = pbox.dataset.side === 'sheet';
-            if (isSheet && page.pins.filter((q) => !q.into).at(-1) !== p) {
+            if (isSheet && page.pins.filter((q) => q.floats()).at(-1) !== p) {
               shut({ reason: 'replaced', by: 'data', via: null });
               return;
             }
             room(pbox, isSheet && pbox.style.visibility !== 'hidden');
             if (pbox.style.visibility === 'hidden' && pbox.contains(doc.activeElement)) {
-              focusOf(a).focus({ preventScroll: true });
-              if (pbox.contains(doc.activeElement)) focusRoot(rootEl());
+              X.focusOf(a).focus({ preventScroll: true });
+              if (pbox.contains(doc.activeElement)) focusRoot(X.rootEl());
             }
           },
           check: (by) => {
@@ -5275,7 +5534,7 @@
             const a = p.anchor();
             if (vanished(a)) shut({ reason: 'gone', by, via: null });
             else {
-              const fresh = contentFor(a);
+              const fresh = X.contentFor(a);
               if (!fresh?.blocks.length) {
                 shut({ reason: 'gone', by: 'data', via: null });
                 return;
@@ -5298,18 +5557,18 @@
                 fill(pbox, fresh, { pinned: true, onCopy, item: a });
                 pbox.setAttribute('aria-label', titleOf(fresh) || String(fresh.rec.label ?? key));
                 pbox.querySelector(`.${CSS}-close`)?.addEventListener('click', onClose);
-                redescribeItem(a);
+                X.redescribeItem(a);
                 if (!into) {
                   place(
                     pbox,
-                    anchorOf(a),
+                    X.anchorOf(a),
                     s,
                     x,
-                    pinBeside(a),
-                    atPointer(a) ? a : null,
+                    X.pinBeside(a),
+                    X.atPointer(a) ? a : null,
                     true,
-                    placementOf(a),
-                    joinOf(a),
+                    X.placementOf(a),
+                    X.joinOf(a),
                     a,
                     p.spot,
                   );
@@ -5333,7 +5592,7 @@
             added?.disconnect();
             offOutside();
             owner.removeEventListener('click', inside);
-            pbox.removeEventListener('keydown', tipKeys);
+            pbox.removeEventListener('keydown', X.tipKeys);
             around?.removeEventListener('close', onAround);
             offModal();
             stack?.remove(entry);
@@ -5342,7 +5601,7 @@
         page.pins.push(p);
         markOpen(n, 'pin');
         slot.motion.set(true);
-        p.unwatch = watchItem(n);
+        p.unwatch = X.watchItem(n);
         p.place();
         if (pbox.dataset.side === 'sheet') reveal(n, pbox);
         startLives(pbox);
@@ -5356,167 +5615,8 @@
         );
         return true;
       }
-
-      box.addEventListener('pointerover', over);
-      box.addEventListener('pointerout', out);
-      box.addEventListener('pointerdown', down);
-      box.addEventListener('pointermove', moved);
-      box.addEventListener('keydown', keys, true);
-      box.addEventListener('keydown', escapeInPart);
-      box.addEventListener('focusin', focus);
-      box.addEventListener('focusout', blur);
-      box.addEventListener('click', tap);
-      kit.hint.addEventListener('pointerover', hintOver);
-      kit.hint.addEventListener('pointermove', hintMove);
-      kit.hint.addEventListener('pointerout', hintOut);
-      kit.hint.addEventListener('mousedown', hintDown);
-      const partOver = (e) => {
-        if (partOf(e.target)) hintOver(e);
-      };
-      const partOut = (e) => {
-        if (partOf(e.target)) hintOut(e);
-      };
-      doc.addEventListener('pointerover', partOver);
-      doc.addEventListener('pointerout', partOut);
-
-      function hideByHost() {
-        return hideHint(false, hostInfo());
-      }
-      function showByHost(el) {
-        if (el?.nodeType !== 1) {
-          note('show|element', 'show(el): el must be an element.');
-          return false;
-        }
-        if (!el.isConnected) {
-          note('show|connected', 'show(el): el is not in the page.');
-          return false;
-        }
-        const n = itemAt(el);
-        if (!n) {
-          note('show|item', 'show(el): el is not an item of this part.');
-          return false;
-        }
-        if (pinsHere().some((q) => q.anchor() === n)) return true;
-        if (page.hint?.handle === handle && page.hint.anchor === n) {
-          page.hint.held = true;
-          return true;
-        }
-        if (!contentFor(n)) {
-          note('show|tip', 'show(el): el has no tip to show.');
-          return false;
-        }
-        if (!n.getClientRects().length) {
-          note('show|drawn', 'show(el): el is not drawn (hidden), so it has no place for a tip.');
-          return false;
-        }
-        clearTimeout(timer);
-        clearTimeout(leave);
-        showHint(n, 'command', 'host');
-        return page.hint?.handle === handle && page.hint.anchor === n;
-      }
-      function hitOwns(n) {
-        return NAMES.standalone && n.matches(':disabled') && !!recOf(n)?.reason;
-      }
-      function hitOn(n) {
-        hovered = true;
-        lastPointer = 'mouse';
-        entries.delete(n);
-        clearTimeout(leave);
-        if (page.hint?.handle === handle && page.hint.anchor !== n) hideHint(true, closeWhy('leave'), canOpenNow(n));
-        soon(n, 'pointer');
-      }
-      function hitOff(n) {
-        hovered = false;
-        clearTimeout(timer);
-        clearTimeout(leave);
-        const open = page.hint;
-        if (open?.handle !== handle || open.anchor !== n || open.how === 'tap') return;
-        leave = setTimeout(() => hideHint(true, closeWhy('leave')), LEAVE_MS);
-      }
-      function hitTap(n, type) {
-        lastPointer = type;
-        if (contentFor(n)) tapOn(n, type !== 'mouse');
-      }
-
-      const handle = {
-        hideHint,
-        closePin,
-        pin: (id, info) => pinTo(id, info),
-        close: (info = {}) => shutAll(info),
-        get pinned() {
-          return pinned();
-        },
-        has: (id) => pinsHere().some((q) => q.id === String(id)),
-        unpin: (id, info) => shutAll(info, (q) => q.id === String(id)),
-        away: (info) => shutAll(info, (q) => !q.into),
-        element: (id) => byId(id),
-        box,
-        pinElement: (n, info) => pinTo(recOf(n)?.id ?? '', info, n),
-        itemAt,
-        focusOf,
-        showTap: (n, real = true) => {
-          const c = contentFor(n);
-          if (c) tapOn(n, real && lastPointer !== 'mouse');
-        },
-        under: (at) => at === doc.documentElement || at.contains(box) || box.contains(at),
-        redescribe() {
-          undescribe();
-          describe();
-          checkOpen('data');
-        },
-        refresh(info = {}) {
-          describe();
-          checkOpen(info.by ?? 'data');
-        },
-        hide: hideByHost,
-        show: showByHost,
-        hitOn,
-        hitOff,
-        hitTap,
-        hitOwns,
-        destroy() {
-          if (gone) return;
-          gone = true;
-          handles.delete(handle);
-          if (page.glide?.handle === handle) clearGlide();
-          hideHint(false, goneInfo());
-          for (const q of pinsHere()) closePin({ reason: 'gone', by: 'data', via: null }, false, q);
-          watch.disconnect();
-          undescribe();
-          box.removeEventListener('pointerover', over);
-          box.removeEventListener('pointerout', out);
-          box.removeEventListener('pointerdown', down);
-          box.removeEventListener('pointermove', moved);
-          box.removeEventListener('keydown', keys, true);
-          box.removeEventListener('keydown', escapeInPart);
-          box.removeEventListener('focusin', focus);
-          box.removeEventListener('focusout', blur);
-          box.removeEventListener('click', tap);
-          kit.hint.removeEventListener('pointerover', hintOver);
-          kit.hint.removeEventListener('pointermove', hintMove);
-          kit.hint.removeEventListener('pointerout', hintOut);
-          kit.hint.removeEventListener('mousedown', hintDown);
-          doc.removeEventListener('pointerover', partOver);
-          doc.removeEventListener('pointerout', partOut);
-        },
-      };
-      handles.add(handle);
-      const outward = Object.freeze({
-        pin: handle.pin,
-        close: handle.close,
-        get pinned() {
-          return pinned();
-        },
-        element: handle.element,
-        refresh: handle.refresh,
-        hide: hideByHost,
-        show: showByHost,
-        destroy: handle.destroy,
-      });
-      inner.set(outward, handle);
-      return outward;
+      return { pinsHere, pinned, shutAll, closePin, pinTo };
     }
-
     const JOIN_CLS = `${CSS}-join`;
     const joins = new WeakMap();
     const clampNum = (v, lo, hi) => Math.max(lo, Math.min(hi, v));

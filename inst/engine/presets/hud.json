@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "hud",
-  "label": "Hud",
+  "label": "HUD",
   "about": "Bevelled corner, leader line and monospace uppercase kicker in drafting ice or radar navy. For telemetry and CAD views.",
   "radius": 0,
   "line_width": 1.5,
