@@ -2,8 +2,9 @@
 #
 # It fails (exit 1, one line for each problem) when
 #   - inst/engine/engine.json says the engine was not copied from its main branch,
-#   - ENGINE_DIR points to a git checkout of the hovercraft tip engine whose origin/main head differs from
-#     engine.json's commit (skipped when ENGINE_DIR is unset or not a git checkout),
+#   - ENGINE_DIR points to a git checkout of the hovercraft tip engine whose origin/main differs from
+#     engine.json's commit in a file listed in tools/engine-paths.txt, or does not contain engine.json's commit
+#     (skipped when ENGINE_DIR is unset or not a git checkout; the skip line prints again right before the final line),
 #   - a vendored file does not match the sha256 engine.json recorded for it, or
 #   - the package's public text names the engine's project: README.md, DESCRIPTION, NEWS.md, _pkgdown.yml,
 #     .github/CONTRIBUTING.md, R/, man/, inst/book/ (the book's page text and code), and the files the engine
@@ -22,8 +23,12 @@ stop_if_missing <- function(path) {
 }
 stop_if_missing("DESCRIPTION")
 stop_if_missing("inst/engine/engine.json")
+stop_if_missing("tools/engine-paths.txt")
 engine <- jsonlite::read_json("inst/engine/engine.json")
+engine_paths <- trimws(readLines("tools/engine-paths.txt", warn = FALSE))
+engine_paths <- engine_paths[nzchar(engine_paths) & !startsWith(engine_paths, "#")]
 problems <- character()
+engine_skip <- ""
 
 if (!identical(engine$branch, "main")) {
   problems <- c(problems, sprintf("engine.json says branch \"%s\"; a release is copied from \"main\".", engine$branch))
@@ -44,9 +49,11 @@ is_git_checkout <- function(path) {
     )
 }
 if (!nzchar(engine_dir)) {
-  cat("Skipped the engine head check: ENGINE_DIR is not set.\n")
+  engine_skip <- "Skipped the engine head check: ENGINE_DIR is not set."
+  cat(engine_skip, "\n", sep = "")
 } else if (!is_git_checkout(engine_dir)) {
-  cat("Skipped the engine head check: ENGINE_DIR is not a git checkout.\n")
+  engine_skip <- "Skipped the engine head check: ENGINE_DIR is not a git checkout."
+  cat(engine_skip, "\n", sep = "")
 } else {
   fetched <- system2(
     "git",
@@ -66,15 +73,71 @@ if (!nzchar(engine_dir)) {
     copied <- if (is.character(engine$commit) && length(engine$commit) == 1L) engine$commit else ""
     if (length(head_commit) != 1L || !nzchar(head_commit) || !is.null(attr(head_commit, "status"))) {
       problems <- c(problems, "Could not read origin/main in ENGINE_DIR.")
+    } else if (!nzchar(copied)) {
+      problems <- c(problems, "engine.json has no commit; run tools/copy-engine.R again.")
     } else if (!identical(copied, head_commit)) {
-      problems <- c(
-        problems,
-        sprintf(
-          "engine.json commit %s differs from origin/main head %s; run tools/copy-engine.R again.",
-          if (nzchar(copied)) substr(copied, 1, 8) else "(missing)",
-          substr(head_commit, 1, 8)
-        )
+      has_copied <- system2(
+        "git",
+        c("-C", shQuote(engine_dir), "cat-file", "-e", shQuote(paste0(copied, "^{commit}"))),
+        stdout = FALSE,
+        stderr = FALSE
       )
+      if (!identical(has_copied, 0L)) {
+        problems <- c(
+          problems,
+          sprintf(
+            "engine.json commit %s is not in ENGINE_DIR (a shallow clone?); fetch it before releasing.",
+            substr(copied, 1, 8)
+          )
+        )
+      } else {
+        diff_status <- system2(
+          "git",
+          c("-C", shQuote(engine_dir), "diff", "--quiet", shQuote(copied), "origin/main", "--", shQuote(engine_paths)),
+          stdout = FALSE,
+          stderr = FALSE
+        )
+        if (identical(diff_status, 1L)) {
+          changed <- suppressWarnings(system2(
+            "git",
+            c(
+              "-C",
+              shQuote(engine_dir),
+              "diff",
+              "--name-only",
+              shQuote(copied),
+              "origin/main",
+              "--",
+              shQuote(engine_paths)
+            ),
+            stdout = TRUE,
+            stderr = FALSE
+          ))
+          detail <- if (length(changed) && is.null(attr(changed, "status"))) {
+            paste(changed, collapse = ", ")
+          } else {
+            "(could not list files)"
+          }
+          problems <- c(
+            problems,
+            sprintf(
+              "engine.json commit %s differs from origin/main head %s in %s; run tools/copy-engine.R again.",
+              substr(copied, 1, 8),
+              substr(head_commit, 1, 8),
+              detail
+            )
+          )
+        } else if (!identical(diff_status, 0L)) {
+          problems <- c(
+            problems,
+            sprintf(
+              "Could not compare engine.json commit %s with origin/main head %s in ENGINE_DIR.",
+              substr(copied, 1, 8),
+              substr(head_commit, 1, 8)
+            )
+          )
+        }
+      }
     }
   }
 }
@@ -169,6 +232,9 @@ for (path in open_items[file.exists(open_items)]) {
   }
 }
 
+if (nzchar(engine_skip)) {
+  cat(engine_skip, "\n", sep = "")
+}
 if (length(problems)) {
   cat(paste0("NOT READY: ", problems, "\n"), sep = "")
   quit(status = 1L)
