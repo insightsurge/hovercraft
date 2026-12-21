@@ -403,9 +403,16 @@ The words of a tip must be readable on its fill. For each mode `tip_theme()` mea
 `code_bg`, if you give one). Below 4.5:1, the usual level for text, it warns and keeps the colours. A role you leave out is taken
 to be what a bslib page gives by default: Bootstrap's tertiary background with the page's text colour, in that mode.
 In `tip_style()` with a preset, such as `tip_style("dense", theme = brand)`, a role you leave out is taken from the preset,
-its code background included, and the theme is measured against that. The `muted`, `link` and `accent` colours of the preset that the
-theme leaves out are measured on the fill the theme gives too: the grey `muted` of a preset drawn on a dark `bg` warns. The
-warning names the colours to give, in `tip_theme(base = tip_base(muted = , link = , accent = ))`.
+its code background included, and the theme is measured against that. The `muted`, `link`, `accent` and `focus` colours of the
+preset that the theme leaves out are measured on the fill the theme gives too: the grey `muted` of a preset drawn on a dark `bg`
+warns. The warning names the colours to give, in `tip_theme(base = tip_base(muted = , link = , accent = , focus = ))`.
+
+The hovercraft tip engine mixes two colours from the words where you give none, and they are measured too, once the words pass
+on the fill: with no `muted` colour, labels and other quiet words are the words mixed 78% over the fill, and with no code
+background, code sits on the words at 12% over the fill, also when a code block sets only its words. The focus ring,
+`tip_base(focus = )`, is measured on the tip's fill at 3:1, the level for a mark, and so is the icon a preset draws before
+the title (terminal's): the `accent`, else the title's words, on the heading's fill. An edge, the `border` role or a
+block's `border`, is yours to choose and is not measured.
 
 With the helpers, `tip_base(fill = , colour = )` are measured as `bg` and `text` are. The shared colours `muted`, `link` and
 `accent` are measured on the tip's fill. A block that sets its words or its fill is measured on the fill behind it: its own

@@ -34,11 +34,12 @@ tip_assumed <- list(
 tip_page <- list(light = "#ffffff", dark = "#1d1f21")
 
 # What a preset draws where the theme leaves something out, read from the preset's own file: for light and dark, in the
-# shape of `tip_assumed`, its `bg`, its `ink` (the role `text`), its `code_bg`, `muted`, `link` and `accent`; its
-# `blocks`, with their words, fill and band in the shape of a theme's; and `chip`, whether it draws the corner buttons
-# on a chip of the tip's own fill. A theme beats a preset value by value, so a theme given with a preset is measured
-# against these. A `chip` the style's toolbar sets (tip_toolbar(chip = )) replaces the preset's. NULL for no preset or
-# "none", unless the toolbar sets a chip: then the tip bslib draws by default, with that chip.
+# shape of `tip_assumed`, its `bg`, its `ink` (the role `text`), its `code_bg`, `muted`, `link`, `accent` and `focus`;
+# its `blocks`, with their words, fill and band in the shape of a theme's; and `chip`, whether it draws the corner
+# buttons on a chip of the tip's own fill; and `title_icon`, whether it draws an icon before the title. A theme beats a
+# preset value by value, so a theme given with a preset is measured against these. A `chip` the style's toolbar sets
+# (tip_toolbar(chip = )) replaces the preset's. NULL for no preset or "none", unless the toolbar sets a chip: then the
+# tip bslib draws by default, with that chip.
 tip_preset_assumed <- function(preset, chip = NULL) {
   if (is.null(preset) || identical(preset, tip_preset_none())) {
     return(if (!is.null(chip)) c(tip_assumed, list(chip = chip)))
@@ -52,14 +53,21 @@ tip_preset_assumed <- function(preset, chip = NULL) {
       code_bg = got$code_bg,
       muted = got$muted,
       link = got$link,
-      accent = got$accent
+      accent = got$accent,
+      focus = got$focus
     ))
   }
   blocks <- lapply(file$blocks, function(block) {
     pair <- function(key) unlist(list(light = block$light[[key]], dark = block$dark[[key]]))
     list(colour = pair("ink"), fill = pair("bg"), bleed = block$bleed)
   })
-  list(light = roles("light"), dark = roles("dark"), blocks = blocks, chip = chip %||% isTRUE(file$buttons_chip))
+  list(
+    light = roles("light"),
+    dark = roles("dark"),
+    blocks = blocks,
+    chip = chip %||% isTRUE(file$buttons_chip),
+    title_icon = !is.null(file$icons$title)
+  )
 }
 
 tip_theme_abort <- function(message, ..., call, .envir = parent.frame()) {
@@ -258,12 +266,22 @@ new_tip_theme <- function(
 #' heading, the kicker and meta take the heading's words before `muted`; their `muted` words are measured there even
 #' when the theme does not name them.
 #'
+#' The hovercraft tip engine mixes two colours of its own from the words, and they are measured where the theme and
+#' the preset leave them out, once the words themselves pass on the fill: with no `muted` colour, labels and the other
+#' quiet words are the words mixed 78% over the fill, and with no code background, code sits on the words at 12% over
+#' the fill, a code block that sets only its words included. Give `tip_base(muted = )` or `code = tip_box(fill = )`
+#' when one warns. The focus ring, `tip_base(focus = )`, is measured on the tip's fill at 3:1, the level for a mark
+#' that is not text; one you leave out is drawn in the tip's words. With a preset that draws an icon before the title
+#' (terminal), the icon is measured at 3:1 too: the `accent`, else the title's words, on the heading's fill, else the
+#' tip's. An edge, the `border` role or a block's `border`, is yours to choose and is never measured. The ratios and
+#' the shares are the ones the hovercraft tip engine's page contract gives.
+#'
 #' In [tip_style()] with a preset, the words a preset colours itself (its kicker or labels, say) are measured too where
-#' the theme changes the fill behind them. So are the `muted`, `link` and `accent` colours of the preset itself, each
-#' one the theme leaves out, on the fill the theme gives: the grey `muted` of a preset drawn on a dark `bg` can fail,
-#' though the theme names no colour of its own. The warning names the colour, the fill and the ratio, and the colours
-#' to give: `tip_theme(base = tip_base(muted = , link = , accent = ))`, the ones it names. A preset on its own fill is
-#' not measured again.
+#' the theme changes the fill behind them. So are the `muted`, `link`, `accent` and `focus` colours of the preset
+#' itself, each one the theme leaves out, on the fill the theme gives: the grey `muted` of a preset drawn on a dark
+#' `bg` can fail, though the theme names no colour of its own. The warning names the colour, the fill and the ratio,
+#' and the colours to give: `tip_theme(base = tip_base(muted = , link = , accent = , focus = ))`, the ones it names. A
+#' preset on its own fill is not measured again.
 #'
 #' A role you leave out is taken to be what Bootstrap's default theme gives, a shade of the page: Bootstrap's tertiary
 #' background with the page's text colour (a `#f8f8f8` fill with `#1d1f21` words in light mode, `#292d34` with
@@ -485,10 +503,48 @@ tip_contrast_warnings_on <- function() {
   option
 }
 
-# Warns when the words of a tip, in a mode the theme uses, are below 4.5:1 on their fill (or on a code background). One
-# warning for each pair of colours, naming every mode it holds in. `assumed` gives the roles the theme leaves out: the
-# tip a bslib page draws by default, or a preset's (tip_preset_assumed()). The pairs are the tip's own words on its fill
-# and code background, then each block's words and each shared colour (tip_contrast_parts()).
+# The contrast rules of the engine's page contract (`presets_fields$contrast`): its `pairs`, each with the ratio it
+# `needs`, and the shares of the tip's words the engine mixes for the quiet words (`quiet_share`) and for a code
+# background the theme leaves out (`code_share`).
+tip_contrast_rules <- function() tip_contract()$presets_fields$contrast
+
+# The pairs of the contract that R measures, by the contract's names, and the ones it leaves out. An edge, the tip's or
+# a block's, is left to the theme's author (a pale edge is a common, deliberate look), so no edge is measured. The
+# title's icon is measured when the preset draws one; one a template sets (tip_title(icon = )) is not known to the
+# theme. test-theme.R fails on a pair of the contract in neither list.
+tip_contrast_measured <- c(
+  "ink/bg",
+  "quiet/bg",
+  "ink/code_bg",
+  "block/fill",
+  "shared/bg",
+  "focus/bg",
+  "join_colour/bg",
+  "title-icon/fill"
+)
+tip_contrast_unmeasured <- c("line/bg", "block-line/fill")
+
+# The ratio a pair of the contract needs, named as the contract names it ("ink/bg").
+tip_contrast_needs <- function(pair) {
+  hit <- Filter(function(p) identical(p$pair, pair), tip_contrast_rules()$pairs)
+  hit[[1]]$needs
+}
+
+# `share` of the colour `ink` mixed over the opaque colour `under`, as the engine's `color-mix(in srgb, ink <share>,
+# under)` gives it (`under` may be `transparent` in the engine, which is the ink at that alpha over what lies behind).
+tip_contrast_mix <- function(ink, share, under) {
+  front <- tip_channels(ink)
+  tip_composite(paste0("rgba(", paste(front[1:3], collapse = ", "), ", ", share * front[[4]], ")"), under)
+}
+
+# A share as the percentage the messages say, written for a message that is formatted once more.
+tip_share_said <- function(share) paste0(format(share * 100), "%%")
+
+# Warns when a pair of colours the theme draws, in a mode it uses, is below the ratio the engine's contract gives that
+# pair, one for words and a lower one for a mark such as the focus ring. One warning for each pair of colours, naming
+# every mode it holds in. `assumed` gives the roles the theme leaves out: the tip a bslib page draws by default, or a
+# preset's (tip_preset_assumed()). The pairs are the tip's own words on its fill and code background, then each block's
+# words and each shared colour (tip_contrast_parts()), then the focus ring (tip_contrast_focus()).
 tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
   if (!tip_contrast_warnings_on()) {
     return(invisible())
@@ -497,16 +553,14 @@ tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
   for (mode in if (theme$mode == "auto") c("light", "dark") else theme$mode) {
     found <- tip_contrast_roles(found, theme, mode, assumed)
     found <- tip_contrast_parts(found, theme, mode, assumed)
+    found <- tip_contrast_focus(found, theme, mode, assumed)
   }
   for (pair in found) {
     ratio <- tip_contrast(pair$ink, pair$fill)
-    if (ratio < 4.5) {
+    if (ratio < pair$needs) {
       said <- sprintf(pair$said, paste(pair$modes, collapse = " and "), format(round(ratio, 2), nsmall = 2))
-      tip_warn(
-        c(said, i = pair$hint %||% "Text needs 4.5:1. The colours are kept; change one of them."),
-        class = "hc_warning_contrast",
-        call = call
-      )
+      hint <- pair$hint %||% sprintf("Text needs %s:1. The colours are kept; change one of them.", format(pair$needs))
+      tip_warn(c(said, i = hint), class = "hc_warning_contrast", call = call)
     }
   }
   invisible()
@@ -516,7 +570,9 @@ tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
 # warning names, in the theme's base.
 tip_preset_hint <- function(props) {
   paste0(
-    "Text needs 4.5:1. The colours are kept; give ",
+    "Text needs ",
+    format(tip_contrast_needs("shared/bg")),
+    ":1. The colours are kept; give ",
     paste(sprintf("{.field %s}", props), collapse = " and "),
     " in {.code tip_theme(base = tip_base(",
     paste(props, "= ", collapse = ", "),
@@ -524,10 +580,19 @@ tip_preset_hint <- function(props) {
   )
 }
 
-# A pair to measure, or one more mode for a pair found already. `said` is the message, with `%s` for the modes and for
-# the ratio; `hint` replaces the usual advice under it.
-tip_pair_add <- function(found, key, ink, fill, mode, said, hint = NULL) {
-  found[[key]] <- list(ink = ink, fill = fill, modes = c(found[[key]]$modes, mode), said = said, hint = hint)
+# A pair to measure, or one more mode for a pair found already. `pair` is the contract's name for it, which gives the
+# ratio it needs; `said` is the message, with `%s` for the modes and for the ratio; `hint` replaces the usual advice
+# under it.
+tip_pair_add <- function(found, key, ink, fill, mode, said, hint = NULL, pair = "ink/bg") {
+  needs <- tip_contrast_needs(pair)
+  found[[key]] <- list(
+    ink = ink,
+    fill = fill,
+    modes = c(found[[key]]$modes, mode),
+    said = said,
+    hint = hint,
+    needs = needs
+  )
   found
 }
 
@@ -580,7 +645,69 @@ tip_contrast_roles <- function(found, theme, mode, assumed) {
       if (back == "bg") label("bg") else back,
       fill
     )
-    found <- tip_pair_add(found, paste(back, ink, fill), ink, fill, mode, said)
+    found <- tip_pair_add(found, paste(back, ink, fill), ink, fill, mode, said, pair = paste0("ink/", back))
+  }
+  tip_contrast_derived(found, theme, mode, assumed, roles, ink, bg, label)
+}
+
+# The colours the engine mixes from the tip's words where the theme and the preset leave them out: the quiet words
+# (labels and the other `muted` words) are the words mixed over the fill, and the code background is the words at a
+# small share over the fill. Both shares are the contract's. They are measured only when the words pass on the fill:
+# words that fail there are warned about already, and the same change mends the mixes.
+tip_contrast_derived <- function(found, theme, mode, assumed, roles, ink, bg, label) {
+  if (!any(c("bg", "text") %in% names(roles)) || tip_is_var(ink) || tip_is_var(bg)) {
+    return(found)
+  }
+  if (tip_contrast(ink, bg) < tip_contrast_needs("ink/bg")) {
+    return(found)
+  }
+  rules <- tip_contrast_rules()
+  preset <- as.list(assumed[[mode]])
+  if (is.null(tip_mode_colour(theme$base$muted, mode) %||% preset$muted)) {
+    quiet <- tip_contrast_mix(ink, rules$quiet_share, bg)
+    said <- sprintf(
+      paste(
+        "In %%s mode the quiet words {.code %s} (the {.field %s} at %s over the {.field %s})",
+        "on the {.field %s} {.code %s} have contrast %%s:1."
+      ),
+      quiet,
+      label("text"),
+      tip_share_said(rules$quiet_share),
+      label("bg"),
+      label("bg"),
+      bg
+    )
+    hint <- paste0(
+      "Text needs ",
+      format(tip_contrast_needs("quiet/bg")),
+      ":1. Labels and other quiet words are mixed this way when no {.field muted} colour is given. The colours are ",
+      "kept; give one in {.code tip_theme(base = tip_base(muted = ))}, or change the words or the fill."
+    )
+    found <- tip_pair_add(found, paste("quiet", quiet, bg), quiet, bg, mode, said, hint, pair = "quiet/bg")
+  }
+  code <- Filter(function(block) identical(tip_fill_role(block), "code_bg"), names(tip_theme_blocks()))
+  measured <- length(code) && tip_block_measured(theme$blocks[[code]], mode)
+  if (!measured && is.null(roles$code_bg %||% preset$code_bg)) {
+    fill <- tip_contrast_mix(ink, rules$code_share, bg)
+    said <- sprintf(
+      paste(
+        "In %%s mode the tip's {.field %s} {.code %s} on its code background {.code %s}",
+        "(the {.field %s} at %s over the {.field %s}) has contrast %%s:1."
+      ),
+      label("text"),
+      ink,
+      fill,
+      label("text"),
+      tip_share_said(rules$code_share),
+      label("bg")
+    )
+    hint <- paste0(
+      "Text needs ",
+      format(tip_contrast_needs("ink/code_bg")),
+      ":1. The colours are kept; give a code background in {.code tip_theme(code = tip_box(fill = ))}, or change ",
+      "the words or the fill."
+    )
+    found <- tip_pair_add(found, paste("code", ink, fill), ink, fill, mode, said, hint, pair = "ink/code_bg")
   }
   found
 }
@@ -601,12 +728,14 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
   colour <- function(x, prop) if (!is.null(x[[prop]])) tip_mode_colour(x[[prop]], mode)
   said_words <- function(x) colour(x, "colour") %||% colour(x[["font"]], "colour")
   pairs <- list()
-  pair <- function(key, ink, back, said) list(key = key, ink = ink, back = back, said = said)
+  pair <- function(key, ink, back, said, rule = "block/fill") {
+    list(key = key, ink = ink, back = back, said = said, rule = rule)
+  }
   drawn <- character()
   for (prop in names(Filter(function(p) isTRUE(p$contrast), tip_part_props))) {
     ink <- colour(theme$base, prop)
     said <- "In %%s mode the {.field %s} colour {.code %s} on the tip's fill {.code %s} has contrast %%s:1."
-    pairs[[length(pairs) + 1L]] <- pair(prop, ink, fill, sprintf(said, prop, ink %||% "", fill %||% ""))
+    pairs[[length(pairs) + 1L]] <- pair(prop, ink, fill, sprintf(said, prop, ink %||% "", fill %||% ""), "shared/bg")
     # A colour the theme leaves out stays the preset's, and it is drawn on the fill the theme gives (#382).
     if (is.null(ink) && !is.null(roles$bg) && !is.null(as.list(assumed[[mode]])[[prop]])) {
       drawn <- c(drawn, prop)
@@ -624,7 +753,7 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
       fill %||% "",
       if (length(props) > 1L) "have" else "has"
     )
-    pairs[[length(pairs) + 1L]] <- pair(paste(c("preset", props), collapse = " "), ink, fill, said)
+    pairs[[length(pairs) + 1L]] <- pair(paste(c("preset", props), collapse = " "), ink, fill, said, "shared/bg")
     pairs[[length(pairs)]]$hint <- tip_preset_hint(props)
   }
   # A block as it is drawn: what the theme says, over what the preset draws for the same block.
@@ -706,17 +835,68 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
       role <- tip_fill_role(block)
       back <- if (length(role)) roles[[role]] %||% as.list(assumed[[mode]])[[role]]
       where <- if (is.null(back)) "the tip's fill" else paste0("the tip's {.field ", role, "}")
+      # With no code background anywhere, code sits on the tip's words mixed over its fill, as the engine draws it.
+      if (is.null(back) && identical(role, "code_bg") && !is.null(fill) && !tip_is_var(words)) {
+        share <- tip_contrast_rules()$code_share
+        back <- tip_contrast_mix(words, share, fill)
+        where <- sprintf("the code background (the tip's words at %s over its fill)", tip_share_said(share))
+      }
     }
     back <- if (is.null(back)) fill else tip_fill_over(back, fill)
     said <- "In %%s mode the {.field %s} words {.code %s} on %s {.code %s} have contrast %%s:1."
     pairs[[length(pairs) + 1L]] <- pair(block, ink, back, sprintf(said, block, ink, where, back %||% ""))
   }
+  # The title's icon, when the preset draws one: the accent, else the title's words, on the heading's fill, else the
+  # tip's (tip.css colours it with the accent, else the title's own colour).
+  if (isTRUE(assumed$title_icon)) {
+    icon <- shared("accent") %||% said_words(shown("title")) %||% said_words(heading) %||% words
+    band <- colour(heading, "fill")
+    on <- if (is.null(band)) fill else tip_fill_over(band, fill)
+    said <- sprintf(
+      "In %%s mode the title's icon {.code %s} on %s {.code %s} has contrast %%s:1.",
+      icon,
+      if (is.null(band)) "the tip's fill" else "the {.field heading} fill",
+      on %||% ""
+    )
+    pairs[[length(pairs) + 1L]] <- pair("title-icon", icon, on, said, "title-icon/fill")
+    pairs[[length(pairs)]]$hint <- paste0(
+      "A mark needs ",
+      format(tip_contrast_needs("title-icon/fill")),
+      ":1. The colours are kept; give the icon a colour in {.code tip_theme(base = tip_base(accent = ))}, or change ",
+      "the fill."
+    )
+  }
   for (p in pairs) {
     if (!is.null(p$ink) && !is.null(p$back) && !tip_is_var(p$ink)) {
-      found <- tip_pair_add(found, paste(p$key, p$ink, p$back), p$ink, p$back, mode, p$said, p$hint)
+      found <- tip_pair_add(found, paste(p$key, p$ink, p$back), p$ink, p$back, mode, p$said, p$hint, p$rule)
     }
   }
   found
+}
+
+# The focus ring on the tip's fill, at the contract's ratio for a mark: the theme's `focus`, or the preset's where the
+# theme changes the fill. A ring left out is drawn in the tip's words, measured above.
+tip_contrast_focus <- function(found, theme, mode, assumed) {
+  roles <- tip_contrast_role_values(theme, mode)
+  fill <- tip_fill_over(roles$bg %||% assumed[[mode]][["bg"]], tip_page[[mode]])
+  own <- if (!is.null(theme$base$focus)) tip_mode_colour(theme$base$focus, mode)
+  ring <- own %||% if (!is.null(roles$bg)) as.list(assumed[[mode]])$focus
+  if (is.null(ring) || is.null(fill) || tip_is_var(ring)) {
+    return(found)
+  }
+  said <- sprintf(
+    "In %%s mode the %s{.field focus} ring {.code %s} on the tip's fill {.code %s} has contrast %%s:1.",
+    if (is.null(own)) "preset's " else "",
+    ring,
+    fill
+  )
+  hint <- sprintf(
+    "A focus ring needs %s:1. The colours are kept; %s {.code tip_theme(base = tip_base(focus = ))}%s.",
+    format(tip_contrast_needs("focus/bg")),
+    if (is.null(own)) "give" else "change",
+    if (is.null(own)) ", or change the fill" else " or the fill"
+  )
+  tip_pair_add(found, paste("focus", ring, fill), ring, fill, mode, said, hint, pair = "focus/bg")
 }
 
 # What `x` shows as over `under`: itself when it is opaque, else laid over `under`. NULL when either is a CSS variable,
