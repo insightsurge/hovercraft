@@ -738,6 +738,8 @@ describe("the hc rename guard", {
 
   it("keeps no long attribute name of the engine (the ones with tip- after the prefix, and their dataset form)", {
     # The style's own `-themed` attribute is named from the CSS word, not from the attribute prefix, and stays.
+    # This matches literal spellings only: a name built with paste0() or string concatenation is not caught, so a pass
+    # here is not proof that no old name is in use.
     old_attribute <- paste0("(data-", "hc-", "tip-(?!themed(?![A-Za-z0-9_-]))|\\bhc", "Tip(?!Themed\\b)[A-Z])")
     expect_identical(retired_hits(old_attribute), character())
   })
@@ -765,6 +767,53 @@ describe("the hc rename guard", {
       retired_hits(typed, only = "^(R/.*\\.R|tools/.*\\.R|inst/(?!engine/).*\\.(R|js)|tests/.*\\.(R|js))$"),
       character()
     )
+  })
+})
+
+describe("the README's list of what is public on the page", {
+  readme <- function() {
+    path <- testthat::test_path("..", "..", "README.md")
+    skip_if_not(file.exists(path), "the README is not here")
+    lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
+    start <- grep("^## What is public on the page", lines)
+    skip_if(length(start) != 1L, "the README has no such section")
+    section <- lines[start:length(lines)]
+    section[seq_len(which(grepl("^## ", section))[2] - 1L)]
+  }
+  words <- function(line) gsub("`", "", regmatches(line, gregexpr("`[^`]+`", line))[[1]], fixed = TRUE)
+
+  it("names every attribute of the engine's contract, and none that is not", {
+    bullet <- grep("^- the engine's attributes", readme(), value = TRUE)
+    expect_length(bullet, 1L)
+    prefix <- sub("tip$", "", tip_contract()$attributes$tip)
+    short <- sub(paste0("^", prefix), "", unlist(tip_contract()$attributes))
+    # `tip` is the tip's own attribute and `set` is internal: the README says so by name, outside the list.
+    listed <- setdiff(unname(short), c("tip", "set"))
+    expect_setequal(
+      words(bullet),
+      c(tip_contract()$attributes$tip, prefix, listed, paste0(prefix, "tip-themed"), paste0(prefix, "set"))
+    )
+  })
+
+  it("names the members of the Hovercraft global that the engine and the layers' scripts add", {
+    bullet <- grep("^- the `Hovercraft` global", readme(), value = TRUE)
+    expect_length(bullet, 1L)
+    root <- normalizePath(testthat::test_path("..", "..", "inst"), mustWork = FALSE)
+    skip_if_not(dir.exists(root), "the package's inst/ folder is not here")
+    engine <- readLines(file.path(root, "engine", "www", "tip.js"), warn = FALSE)
+    start <- grep("for \\(const \\[name, value\\] of Object.entries\\(\\{", engine)
+    expect_length(start, 1L)
+    block <- engine[(start + 1L):(start + which(grepl("^\\s*\\}\\)\\) \\{", engine[-seq_len(start)]))[1])]
+    members <- trimws(sub(":.*$|,$", "", block[grepl("^\\s+\\w+(:|,)", block)]))
+    scripts <- list.files(root, "\\.js$", recursive = TRUE, full.names = TRUE)
+    scripts <- scripts[!grepl("/(engine|book)/", scripts)]
+    layers <- unlist(lapply(scripts, function(file) {
+      text <- paste(readLines(file, warn = FALSE), collapse = " ")
+      regmatches(text, gregexpr("Hovercraft\\.register\\(\\s*'[a-z]+'", text))[[1]]
+    }))
+    layers <- sub(".*'([a-z]+)'$", "\\1", layers)
+    expect_length(layers, 7L)
+    expect_setequal(words(bullet), c("Hovercraft", members, layers))
   })
 })
 
