@@ -420,7 +420,7 @@ recipes <- list(
   # A knitted R Markdown page, with no Shiny: the tip of a button filled from its row
   `static-page` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#north"),
-    done = "document.body.innerText.includes('1,840')"
+    done = "document.body.innerText.includes('North clinic')"
   )
 )
 chosen <- intersect(only, names(recipes))

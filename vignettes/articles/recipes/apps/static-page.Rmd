@@ -12,8 +12,8 @@ library(hovercraft)
 ```
 
 ```{r, echo = FALSE}
-# A look for every tip on this page
-use_hovercraft(style = "editorial")
+# A look for every tip on this page; tagList() lets the page draw it as HTML
+tagList(use_hovercraft(style = "editorial"))
 ```
 
 ```{r, echo = FALSE}
