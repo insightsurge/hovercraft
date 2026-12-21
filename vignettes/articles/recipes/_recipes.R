@@ -1,6 +1,6 @@
 # Helpers for the Recipes pages of the website. The gallery (index.Rmd) and every recipe page source this file. The
 # recipes are listed in _recipes.dcf, one record each; a new recipe is one record there, its page <id>.Rmd (copy
-# _template.Rmd), its app apps/<id>.R (or apps/<id>.Rmd, a document to knit, for a page with no Shiny) and its
+# _template.Rmd), its app apps/<id>.R (or apps/_<id>.Rmd, a document to knit, for a page with no Shiny) and its
 # picture figures/<id>.png (`Rscript tools/make-figures.R recipes`). Files that start with "_" are not built as pages.
 
 # The categories in the order the gallery shows them; a recipe's category must be one of them.
@@ -89,9 +89,10 @@ recipe_demo <- function(id, parent = globalenv()) {
   env$demo
 }
 
-# The app's file: apps/<id>.R, or apps/<id>.Rmd for a recipe about a page with no Shiny (a document to knit).
+# The app's file: apps/<id>.R, or apps/_<id>.Rmd for a recipe about a page with no Shiny (a document to knit; the "_"
+# keeps pkgdown from building it as a page of the site).
 recipe_app <- function(id, dir = ".") {
-  rmd <- file.path(dir, "apps", paste0(id, ".Rmd"))
+  rmd <- file.path(dir, "apps", paste0("_", id, ".Rmd"))
   if (file.exists(rmd)) rmd else file.path(dir, "apps", paste0(id, ".R"))
 }
 

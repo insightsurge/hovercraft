@@ -159,7 +159,8 @@ website only: `vignettes/articles/` is not in the built package. One recipe is f
   picture in words, and `live`); the gallery's cards, search and category chips are built from this list, and the
   categories are the ones `recipe_categories` in `_recipes.R` lists;
 - its page `<id>.Rmd`, a copy of `_template.Rmd` (the problem, the picture, the app, how it works, the book);
-- its app `apps/<id>.R`, which the page shows as it is;
+- its app `apps/<id>.R`, which the page shows as it is (for a page with no Shiny, a document to knit,
+  `apps/_<id>.Rmd`, whose `_` keeps pkgdown from building it as a page);
 - its pictures `figures/<id>.png` and `figures/<id>-dark.png`, made by running that app: add the reader's steps to the
   recipes part of `tools/make-figures.R` and run `Rscript tools/make-figures.R <id>`. Run
   `Rscript tools/make-figures.R recipes` for every recipe when a tip's look changes.

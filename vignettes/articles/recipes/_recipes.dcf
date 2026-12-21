@@ -195,5 +195,5 @@ tags: static, R Markdown, Quarto, knit, report, html_document, no Shiny
 summary: Tips work on a page with no Shiny at all: an R Markdown or Quarto document, knitted once and opened as a file.
 needs: 0.1.0
 book: start
-alt: A knitted report titled Visits in the first quarter; the tip of the button North reads North clinic, Visits 1840 and Staff 12.
+alt: A knitted report; the tip of the button North reads North clinic, Visits 1840 and Staff 12.
 live: no

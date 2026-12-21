@@ -439,7 +439,8 @@ if (want("recipes") || length(chosen) > 0L) {
         r$steps(session, evaluate, wait_for)
       }
       shoot_app(
-        normalizePath(Filter(file.exists, file.path(recipe_dir, "apps", paste0(id, c(".Rmd", ".R"))))[[1]]),
+        # A recipe for a page with no Shiny has a document to knit, apps/_<id>.Rmd, in place of apps/<id>.R
+        normalizePath(Find(file.exists, file.path(recipe_dir, "apps", c(paste0("_", id, ".Rmd"), paste0(id, ".R"))))),
         if (mode == "dark") paste0(id, "-dark") else id,
         steps,
         r$done,

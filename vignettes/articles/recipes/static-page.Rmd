@@ -32,12 +32,18 @@ cat("````markdown", recipe_code(id), "````", sep = "\n")
 
 A chunk that returns a tag with a tip draws it into the page, together with the hovercraft tip engine's script and
 styles. No server is needed: the tips run in the browser, so hints, pins, More and templates work in the knitted
-file. In Quarto, the same chunks go in a `.qmd` file with `format: html`.
+file. R writes each template and record into the page, and the browser fills the tip when it opens. A chunk that
+calls `tip_define()` must show its result (`echo = FALSE` is fine, `include = FALSE` is not), or the page has no
+template to fill.
 
 `use_hovercraft()` gives every tip on the page a preset or a style, as here; leave it out for the default look. In a
-chunk, wrap it in `tagList()`: alone, the page prints it as a list instead of using it. A record is filled into its
-template when the page is knitted, so the page holds the words and needs no data later. What needs Shiny does nothing
-here: `tip_output()`, the server calls such as `tip_show()` and `tip_update()`, and the inputs that `events` sends.
+chunk, wrap it in `tagList()`: alone, the page prints it as a list instead of using it. What needs Shiny is not
+there: `tip_output()` draws nothing, the inputs that `events` sends never arrive, and a server call such as
+`tip_show()` stops the knit with an error.
+
+In Quarto, the same chunks go in a `.qmd` file with `format: html` and `embed-resources: true`, so the page is one
+file that still has its tips when it is copied to a shared folder. R Markdown's `html_document` makes one file
+already.
 
 ## See also
 

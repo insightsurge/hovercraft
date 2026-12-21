@@ -27,7 +27,7 @@ p(
 
 ```{r, echo = FALSE}
 clinics <- data.frame(clinic = c("North", "South"), visits = c(1840, 1215), staff = c(12, 9))
-# One template, filled from each row when the page is knitted
+# One template; each button carries its row, and the browser fills the tip
 tip_define(
   clinic = tip_template(
     tip_title("{{ clinic }} clinic"),
@@ -37,7 +37,7 @@ tip_define(
 div(
   lapply(seq_len(nrow(clinics)), function(i) {
     tip_on(
-      tags$button(id = tolower(clinics$clinic[[i]]), class = "btn btn-outline-secondary", clinics$clinic[[i]]),
+      tags$button(id = tolower(clinics$clinic[[i]]), class = "btn btn-outline-primary", clinics$clinic[[i]]),
       template = "clinic",
       record = as.list(clinics[i, ])
     )

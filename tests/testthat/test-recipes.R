@@ -47,7 +47,7 @@ recipe_problems <- function(dir, script, sections) {
         problems <- c(problems, sprintf("%s: no %s", id, file))
       }
     }
-    # A page with no Shiny has a document to knit, apps/<id>.Rmd, in place of an app
+    # A page with no Shiny has a document to knit, apps/_<id>.Rmd, in place of an app
     app <- helpers$recipe_app(id, dir)
     if (!file.exists(app)) {
       problems <- c(problems, sprintf("%s: no apps/%s.R", id, id))
@@ -209,12 +209,15 @@ describe("the website's recipes", {
     copy <- withr::local_tempdir()
     file.copy(dir, copy, recursive = TRUE)
     broken <- file.path(copy, "recipes")
-    page <- file.path(broken, "apps", "static-page.Rmd")
+    page <- file.path(broken, "apps", "_static-page.Rmd")
     expect_true(file.exists(page))
+    # Words outside the chunks are not code, even when they look like it
+    writeLines(c("---", "title: x", "---", "", "Words, not code: library(", "", "```{r}", "p(\"a\")", "```"), page)
+    expect_false(any(grepl("static-page:", recipe_problems(broken, script, book_section_ids()), fixed = TRUE)))
     writeLines(c("---", "title: x", "---", "", "Words, not code: library(", "", "```{r}", "p(\"a\"", "```"), page)
     expect_match(
       recipe_problems(broken, script, book_section_ids()),
-      "static-page: apps/static-page.Rmd does not parse",
+      "static-page: apps/_static-page.Rmd does not parse",
       all = FALSE,
       fixed = TRUE
     )
