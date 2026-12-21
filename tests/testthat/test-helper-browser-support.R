@@ -570,4 +570,12 @@ describe("the wait log", {
     ))]
     expect_match(asked, "helper_that_waits()", fixed = TRUE)
   })
+
+  it("reads a stack that holds a call of a function value, as do.call() and CI's runner make", {
+    log <- withr::local_tempfile()
+    withr::local_envvar(HOVERCRAFT_TEST_WAIT_LOG = log)
+    # A runner that calls a function value (as CI's does) puts a call whose head is not a name above the test's own.
+    expect_no_error(wait_log(1, "hold", calls = list(as.call(list(function() 1)))))
+    expect_identical(log_lines(log)[[1]], c("1.00", "hold", "(no test file on the stack)"))
+  })
 })

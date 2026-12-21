@@ -124,16 +124,17 @@ chrome_close <- function(browser) {
 # and each `settle()`: the seconds, the kind, and the test file and line that asked: the outermost call in a `test-*.R`
 # file on the stack that is not `describe()`, `it()` or `test_that()` themselves (their line is the same for every wait of
 # the block), so a wait made inside a helper is charged to the line of the test that called it.
-wait_log <- function(seconds, kind) {
+wait_log <- function(seconds, kind, calls = sys.calls()) {
   file <- Sys.getenv("HOVERCRAFT_TEST_WAIT_LOG")
   if (!nzchar(file)) {
     return(invisible())
   }
   where <- "(no test file on the stack)"
-  for (call in sys.calls()) {
+  for (call in calls) {
     ref <- attr(call, "srcref")
     name <- if (is.null(ref)) "" else basename(attr(ref, "srcfile")$filename %||% "")
-    caller <- as.character(call[[1]])[[1]]
+    # A call of a function value (do.call(), a test runner) has no name at its head.
+    caller <- if (is.symbol(call[[1]])) as.character(call[[1]]) else ""
     if (grepl("^test-.*\\.R$", name) && !caller %in% c("describe", "it", "test_that")) {
       where <- paste0(name, ":", ref[[1]])
       break
