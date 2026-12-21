@@ -2,8 +2,7 @@ skip_if_no_browser()
 
 # One bslib page with a plain text tip, a template tip on a table row, a button inside bslib::tooltip() that already
 # has a tip of its own, and the shared placeholder cases as buttons, each with a template made of one text block.
-page_file <- function(dir) {
-  cases <- jsonlite::read_json(tip_path("placeholders.json"), simplifyVector = FALSE)$cases
+page_file <- function(dir, cases) {
   base <- tip_names()$attribute
   case_buttons <- lapply(seq_along(cases), function(i) {
     record <- lapply(cases[[i]]$record, function(value) if (is.null(value)) NA else value)
@@ -63,8 +62,9 @@ page_file <- function(dir) {
 }
 
 describe("a bslib page", {
+  cases <- jsonlite::read_json(tip_path("placeholders.json"), simplifyVector = FALSE)$cases
   dir <- withr::local_tempdir()
-  path <- page_file(dir)
+  path <- page_file(dir, cases)
   env <- environment()
   page <- local_page(path, env)
   it("loads the engine without a console error", {
@@ -118,7 +118,6 @@ describe("a bslib page", {
   })
 
   it("shows every shared placeholder case as the cases say", {
-    cases <- jsonlite::read_json(tip_path("placeholders.json"), simplifyVector = FALSE)$cases
     for (i in seq_along(cases)) {
       words <- page$evaluate(sprintf(
         "(() => { const b = document.getElementById('case%d'); const id = b.getAttribute('aria-describedby'); return id ? document.getElementById(id).textContent : null; })()",

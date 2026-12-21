@@ -269,7 +269,7 @@ describe("pins in a Shiny app", {
     page$hover("#row_a")
     expect_true(page$wait_pin_button())
     mouse_at(strip)
-    page$hold(1) # the hint must still be open after the engine's close delay: no signal for that
+    page$hold(0.5) # the hint must still be open after the engine's close delay (100 ms): no signal for that
     expect_true(page$evaluate(sprintf("document.querySelector('%s') !== null", hint_box)))
     expect_true(page$evaluate(
       "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') !== null"
@@ -387,7 +387,7 @@ describe("pins in a Shiny app", {
     mouse_at(strip)
     page$hold(0.3) # the pointer rests on the button for a moment, as a reader's does
     page$mouse(690, 520, FALSE)
-    page$hold(1) # then leaves it: the hint must still be open after the engine's close delay
+    page$hold(0.5) # then leaves it: the hint must still be open after the engine's close delay (100 ms)
     expect_true(page$evaluate(sprintf("document.querySelector('%s') !== null", hint_box)))
     expect_true(page$wait_text("seen_a", "\"hint\":\"shown\",\"hint_by\":\"host\""))
     page$press("Escape", wait = 0)
