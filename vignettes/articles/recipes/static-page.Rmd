@@ -1,0 +1,44 @@
+---
+title: "Tips on a Quarto or R Markdown page"
+description: >
+  Tips work on a page with no Shiny at all: an R Markdown or Quarto document, knitted once and opened as a file.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "static-page"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The report is an R Markdown or Quarto page that someone opens from a shared folder, with no Shiny server behind it.
+The reader still wants a short note on a word and the numbers behind each button.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The page
+
+```{r, echo = FALSE, results = "asis"}
+cat("````markdown", recipe_code(id), "````", sep = "\n")
+```
+
+## How it works
+
+A chunk that returns a tag with a tip draws it into the page, together with the hovercraft tip engine's script and
+styles. No server is needed: the tips run in the browser, so hints, pins, More and templates work in the knitted
+file. In Quarto, the same chunks go in a `.qmd` file with `format: html`.
+
+`use_hovercraft()` gives every tip on the page a preset or a style, as here; leave it out for the default look. A
+record is filled into its template when the page is knitted, so the page holds the words and needs no data later.
+What needs Shiny does nothing here: `tip_output()`, the server calls such as `tip_show()` and `tip_update()`, and the
+inputs that `events` sends.
+
+## See also
+
+`r recipe_book(id)`

@@ -1,10 +1,10 @@
 # Helpers for the Recipes pages of the website. The gallery (index.Rmd) and every recipe page source this file. The
 # recipes are listed in _recipes.dcf, one record each; a new recipe is one record there, its page <id>.Rmd (copy
-# _template.Rmd), its app apps/<id>.R and its picture figures/<id>.png (`Rscript tools/make-figures.R recipes`).
-# Files that start with "_" are not built as pages.
+# _template.Rmd), its app apps/<id>.R (or apps/<id>.Rmd, a document to knit, for a page with no Shiny) and its
+# picture figures/<id>.png (`Rscript tools/make-figures.R recipes`). Files that start with "_" are not built as pages.
 
 # The categories in the order the gallery shows them; a recipe's category must be one of them.
-recipe_categories <- c("Looks", "Content and templates", "Behaviour", "Server-side updates", "Tables")
+recipe_categories <- c("Looks", "Content and templates", "Behaviour", "Server-side updates", "Tables", "Static pages")
 
 # The recipes, by category, and in the list's order within one.
 recipes <- function() {
@@ -89,9 +89,15 @@ recipe_demo <- function(id, parent = globalenv()) {
   env$demo
 }
 
+# The app's file: apps/<id>.R, or apps/<id>.Rmd for a recipe about a page with no Shiny (a document to knit).
+recipe_app <- function(id, dir = ".") {
+  rmd <- file.path(dir, "apps", paste0(id, ".Rmd"))
+  if (file.exists(rmd)) rmd else file.path(dir, "apps", paste0(id, ".R"))
+}
+
 # The app as the reader copies it: the same file tools/make-figures.R runs for the picture.
 recipe_code <- function(id) {
-  readLines(file.path("apps", paste0(id, ".R")))
+  readLines(recipe_app(id))
 }
 
 # Where the book shows the same feature, live.
