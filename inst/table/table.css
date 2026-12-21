@@ -47,7 +47,7 @@
 /* The buttons in the card's corner (Close, and More with `where = "top"`) are larger targets in a panel, the size the
    engine gives a coarse pointer, set on the card so the room it keeps for them grows with them. */
 .hc-panel-box > .hc-tip {
-  --hc-tip-button: calc(var(--hc-space-1, 4px) * 8);
+  --hc-i-tip-button: calc(var(--hc-space-1, 4px) * 8);
 }
 .hc-panel-box .hc-tip-button {
   font-size: 1.4em;
@@ -57,5 +57,5 @@
 .hc-panel-box .hc-tip-buttons {
   inset-block-start: 0;
   /* A preset may put them over the edge; a panel's card stays inside its table. */
-  inset-inline-end: max(0px, var(--hc-tip-slot-at));
+  inset-inline-end: max(0px, var(--hc-i-tip-slot-at));
 }

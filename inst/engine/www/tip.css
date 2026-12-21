@@ -1,4 +1,4 @@
-/* hovercraft tip engine 0.64.0, built from its source; do not edit. */
+/* hovercraft tip engine 0.64.1, built from its source; do not edit. */
 :where(:root) {
   --hc-ink: var(--bs-emphasis-color, #212529);
   --hc-page: var(--bs-body-bg, #ffffff);
@@ -17,70 +17,70 @@
 }
 
 .hc-tip:not([data-hc-mode]) {
-  --hc-tip-bg: var(--hc-tip-bg, var(--bs-tertiary-bg, #f8f9fa));
-  --hc-tip-ink: var(--hc-tip-ink, var(--bs-body-color, var(--hc-ink)));
+  --hc-i-tip-bg: var(--hc-tip-bg, var(--bs-tertiary-bg, #f8f9fa));
+  --hc-i-tip-ink: var(--hc-tip-ink, var(--bs-body-color, var(--hc-ink)));
 }
 
 .hc-tip {
-  --hc-tip-shade: var(--hc-popup, var(--hc-page));
-  --hc-tip-bg: var(--hc-tip-bg, var(--hc-tip-shade));
-  --hc-tip-ink: var(--hc-tip-ink, var(--hc-ink));
-  --hc-tip-line: var(--hc-tip-line, var(--hc-line-strong));
+  --hc-i-tip-shade: var(--hc-popup, var(--hc-page));
+  --hc-i-tip-bg: var(--hc-tip-bg, var(--hc-i-tip-shade));
+  --hc-i-tip-ink: var(--hc-tip-ink, var(--hc-ink));
+  --hc-i-tip-line: var(--hc-tip-line, var(--hc-line-strong));
 
-  --hc-tip-edge: var(--hc-tip-line);
+  --hc-i-tip-edge: var(--hc-i-tip-line);
 
-  --hc-tip-join: var(--hc-tip-join-colour, var(--hc-tip-edge));
+  --hc-i-tip-join: var(--hc-tip-join-colour, var(--hc-i-tip-edge));
 
-  --hc-tip-quiet: var(--hc-tip-ink);
-  --hc-tip-floor: 12px;
-  --hc-tip-scaled: calc(var(--hc-text-label, 13px) * var(--hc-tip-size, 1));
+  --hc-i-tip-quiet: var(--hc-i-tip-ink);
+  --hc-i-tip-floor: 12px;
+  --hc-i-tip-scaled: calc(var(--hc-text-label, 13px) * var(--hc-tip-size, 1));
 
-  --hc-tip-corner: var(--hc-tip-radius, var(--hc-radius-s, 6px));
+  --hc-i-tip-corner: var(--hc-tip-radius, var(--hc-radius-s, 6px));
 
-  --hc-tip-c-tl: var(--hc-tip-corner);
-  --hc-tip-c-tr: var(--hc-tip-corner);
-  --hc-tip-c-br: var(--hc-tip-corner);
-  --hc-tip-c-bl: var(--hc-tip-corner);
+  --hc-i-tip-c-tl: var(--hc-i-tip-corner);
+  --hc-i-tip-c-tr: var(--hc-i-tip-corner);
+  --hc-i-tip-c-br: var(--hc-i-tip-corner);
+  --hc-i-tip-c-bl: var(--hc-i-tip-corner);
 
-  --hc-tip-pad-y: var(--hc-tip-space, calc(var(--hc-space-1) * 1.5));
-  --hc-tip-pad-all: var(--hc-tip-space, calc(var(--hc-space-1) * 2.5));
-  --hc-tip-pad-base: var(--hc-tip-space-x, var(--hc-tip-pad-all));
-  --hc-tip-pad-x: calc(var(--hc-tip-pad-base) + var(--hc-tip-pill-pad, 0px));
+  --hc-i-tip-pad-y: var(--hc-tip-space, calc(var(--hc-space-1) * 1.5));
+  --hc-i-tip-pad-all: var(--hc-tip-space, calc(var(--hc-space-1) * 2.5));
+  --hc-i-tip-pad-base: var(--hc-tip-space-x, var(--hc-i-tip-pad-all));
+  --hc-i-tip-pad-x: calc(var(--hc-i-tip-pad-base) + var(--hc-i-tip-pill-pad, 0px));
 
-  --hc-tip-bw: var(--hc-tip-line-width, var(--hc-line-width, 1px));
+  --hc-i-tip-bw: var(--hc-tip-line-width, var(--hc-line-width, 1px));
 
-  --hc-tip-muted: var(--hc-tip-muted, var(--hc-tip-quiet));
+  --hc-i-tip-muted: var(--hc-tip-muted, var(--hc-i-tip-quiet));
 
-  --hc-tip-button: calc(var(--hc-space-1) * 6);
-  --hc-tip-button-room: calc(var(--hc-tip-button) + var(--hc-space-1) / 2);
-  --hc-tip-reserve: calc(var(--hc-tip-buttons-n, 0) * var(--hc-tip-button-room));
+  --hc-i-tip-button: calc(var(--hc-space-1) * 6);
+  --hc-i-tip-button-room: calc(var(--hc-i-tip-button) + var(--hc-space-1) / 2);
+  --hc-i-tip-reserve: calc(var(--hc-i-tip-buttons-n, 0) * var(--hc-i-tip-button-room));
 
-  --hc-tip-slot-at: var(--hc-tip-buttons-offset, calc(var(--hc-space-1) * 0.75));
-  --hc-tip-slot-reach: calc(
-    var(--hc-tip-slot-at) +
-    var(--hc-tip-button) +
+  --hc-i-tip-slot-at: var(--hc-i-tip-buttons-offset, calc(var(--hc-space-1) * 0.75));
+  --hc-i-tip-slot-reach: calc(
+    var(--hc-i-tip-slot-at) +
+    var(--hc-i-tip-button) +
     var(--hc-line-width, 1px) *
     2 -
-    var(--hc-tip-pad-y)
+    var(--hc-i-tip-pad-y)
   );
   position: fixed;
 
   z-index: var(--hc-tip-layer, 1100);
   box-sizing: border-box;
   max-width: min(var(--hc-tip-max-width, 320px), calc(100vw - 16px));
-  padding: var(--hc-tip-pad-y) var(--hc-tip-pad-x);
+  padding: var(--hc-i-tip-pad-y) var(--hc-i-tip-pad-x);
   font-family: var(--hc-tip-font, var(--hc-font-body));
 
-  font-size: max(var(--hc-tip-floor), var(--hc-tip-font-size, var(--hc-tip-scaled)));
+  font-size: max(var(--hc-i-tip-floor), var(--hc-tip-font-size, var(--hc-i-tip-scaled)));
   font-weight: var(--hc-weight-body, 400);
   line-height: var(--hc-lineheight-row, 1.35);
-  color: var(--hc-tip-ink);
-  background-color: var(--hc-tip-bg);
-  border: var(--hc-tip-bw) solid var(--hc-tip-edge);
-  border-top-left-radius: var(--hc-tip-c-tl);
-  border-top-right-radius: var(--hc-tip-c-tr);
-  border-bottom-right-radius: var(--hc-tip-c-br);
-  border-bottom-left-radius: var(--hc-tip-c-bl);
+  color: var(--hc-i-tip-ink);
+  background-color: var(--hc-i-tip-bg);
+  border: var(--hc-i-tip-bw) solid var(--hc-i-tip-edge);
+  border-top-left-radius: var(--hc-i-tip-c-tl);
+  border-top-right-radius: var(--hc-i-tip-c-tr);
+  border-bottom-right-radius: var(--hc-i-tip-c-br);
+  border-bottom-left-radius: var(--hc-i-tip-c-bl);
   box-shadow: var(--hc-tip-shadow, var(--hc-shadow-2));
   overflow-wrap: anywhere;
 
@@ -102,11 +102,11 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: calc(var(--hc-tip-reach, 6px) * -1 - 2px) 0;
+  inset: calc(var(--hc-i-tip-reach, 6px) * -1 - 2px) 0;
 }
 .hc-tip[data-side="right"]::before,
 .hc-tip[data-side="left"]::before {
-  inset: 0 calc(var(--hc-tip-reach, 6px) * -1 - 6px);
+  inset: 0 calc(var(--hc-i-tip-reach, 6px) * -1 - 6px);
 }
 
 .hc-tip[data-arrow]::after {
@@ -114,35 +114,35 @@
   position: absolute;
   z-index: -1;
   box-sizing: border-box;
-  width: var(--hc-tip-arrow-size, 8px);
-  height: var(--hc-tip-arrow-size, 8px);
-  background: var(--hc-tip-arrow-fill, var(--hc-tip-bg));
-  border: 0 solid var(--hc-tip-join);
+  width: var(--hc-i-tip-arrow-size, 8px);
+  height: var(--hc-i-tip-arrow-size, 8px);
+  background: var(--hc-i-tip-arrow-fill, var(--hc-i-tip-bg));
+  border: 0 solid var(--hc-i-tip-join);
   pointer-events: none;
 }
 
 .hc-tip[data-arrow="top"]::after {
-  top: calc(var(--hc-tip-bw) / -2 - var(--hc-tip-arrow-size, 8px) / 2);
-  left: var(--hc-tip-arrow-at);
-  border-width: var(--hc-tip-bw) 0 0 var(--hc-tip-bw);
+  top: calc(var(--hc-i-tip-bw) / -2 - var(--hc-i-tip-arrow-size, 8px) / 2);
+  left: var(--hc-i-tip-arrow-at);
+  border-width: var(--hc-i-tip-bw) 0 0 var(--hc-i-tip-bw);
   transform: rotate(45deg);
 }
 .hc-tip[data-arrow="bottom"]::after {
-  bottom: calc(var(--hc-tip-bw) / -2 - var(--hc-tip-arrow-size, 8px) / 2);
-  left: var(--hc-tip-arrow-at);
-  border-width: 0 var(--hc-tip-bw) var(--hc-tip-bw) 0;
+  bottom: calc(var(--hc-i-tip-bw) / -2 - var(--hc-i-tip-arrow-size, 8px) / 2);
+  left: var(--hc-i-tip-arrow-at);
+  border-width: 0 var(--hc-i-tip-bw) var(--hc-i-tip-bw) 0;
   transform: rotate(45deg);
 }
 .hc-tip[data-arrow="left"]::after {
-  left: calc(var(--hc-tip-bw) / -2 - var(--hc-tip-arrow-size, 8px) / 2);
-  top: var(--hc-tip-arrow-at);
-  border-width: var(--hc-tip-bw) 0 0 var(--hc-tip-bw);
+  left: calc(var(--hc-i-tip-bw) / -2 - var(--hc-i-tip-arrow-size, 8px) / 2);
+  top: var(--hc-i-tip-arrow-at);
+  border-width: var(--hc-i-tip-bw) 0 0 var(--hc-i-tip-bw);
   transform: rotate(-45deg);
 }
 .hc-tip[data-arrow="right"]::after {
-  right: calc(var(--hc-tip-bw) / -2 - var(--hc-tip-arrow-size, 8px) / 2);
-  top: var(--hc-tip-arrow-at);
-  border-width: var(--hc-tip-bw) var(--hc-tip-bw) 0 0;
+  right: calc(var(--hc-i-tip-bw) / -2 - var(--hc-i-tip-arrow-size, 8px) / 2);
+  top: var(--hc-i-tip-arrow-at);
+  border-width: var(--hc-i-tip-bw) var(--hc-i-tip-bw) 0 0;
   transform: rotate(45deg);
 }
 .hc-tip-pin[data-arrow] {
@@ -150,11 +150,11 @@
 }
 .hc-tip[data-arrow="top"]::before,
 .hc-tip[data-arrow="bottom"]::before {
-  inset: calc(var(--hc-tip-reach, 6px) * -1 - var(--hc-tip-arrow-size, 8px) * 0.75 - 1px) 0;
+  inset: calc(var(--hc-i-tip-reach, 6px) * -1 - var(--hc-i-tip-arrow-size, 8px) * 0.75 - 1px) 0;
 }
 .hc-tip[data-arrow="left"]::before,
 .hc-tip[data-arrow="right"]::before {
-  inset: 0 calc(var(--hc-tip-reach, 6px) * -1 - var(--hc-tip-arrow-size, 8px) * 0.75 - 5px);
+  inset: 0 calc(var(--hc-i-tip-reach, 6px) * -1 - var(--hc-i-tip-arrow-size, 8px) * 0.75 - 5px);
 }
 
 .hc-tip[data-join-drawing="true"] {
@@ -189,8 +189,8 @@
 }
 .hc-tip-join-line {
   fill: none;
-  stroke: var(--hc-tip-join-line, var(--hc-tip-line, var(--hc-line-strong)));
-  stroke-width: var(--hc-tip-join-width, 1.25);
+  stroke: var(--hc-i-tip-join-line, var(--hc-tip-line, var(--hc-line-strong)));
+  stroke-width: var(--hc-i-tip-join-width, 1.25);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -199,24 +199,24 @@
 }
 .hc-tip-join-dot,
 .hc-tip-join-chev {
-  fill: var(--hc-tip-join-line, var(--hc-tip-line, var(--hc-line-strong)));
+  fill: var(--hc-i-tip-join-line, var(--hc-tip-line, var(--hc-line-strong)));
   stroke: none;
 }
 
 .hc-tip[data-cut]:not([data-side="sheet"], [data-side="in"]) {
-  --hc-tip-cut: var(--hc-tip-shape-size, calc(var(--hc-space-1) * 3));
+  --hc-i-tip-cut: var(--hc-i-tip-shape-size, calc(var(--hc-space-1) * 3));
 }
 .hc-tip[data-cut="tl"]:not([data-side="sheet"], [data-side="in"]) {
-  --hc-tip-c-tl: var(--hc-tip-cut);
+  --hc-i-tip-c-tl: var(--hc-i-tip-cut);
 }
 .hc-tip[data-cut="tr"]:not([data-side="sheet"], [data-side="in"]) {
-  --hc-tip-c-tr: var(--hc-tip-cut);
+  --hc-i-tip-c-tr: var(--hc-i-tip-cut);
 }
 .hc-tip[data-cut="br"]:not([data-side="sheet"], [data-side="in"]) {
-  --hc-tip-c-br: var(--hc-tip-cut);
+  --hc-i-tip-c-br: var(--hc-i-tip-cut);
 }
 .hc-tip[data-cut="bl"]:not([data-side="sheet"], [data-side="in"]) {
-  --hc-tip-c-bl: var(--hc-tip-cut);
+  --hc-i-tip-c-bl: var(--hc-i-tip-cut);
 }
 
 @supports (corner-shape: bevel) {
@@ -235,62 +235,62 @@
 }
 
 .hc-tip[data-shape="pill"]:not([data-side="sheet"], [data-side="in"]) {
-  --hc-tip-corner: var(--hc-radius-pill, 999px);
-  --hc-tip-pill-pad: var(--hc-tip-shape-size, calc(var(--hc-space-1) * 3));
+  --hc-i-tip-corner: var(--hc-radius-pill, 999px);
+  --hc-i-tip-pill-pad: var(--hc-i-tip-shape-size, calc(var(--hc-space-1) * 3));
 }
 .hc-tip-pin[data-shape="pill"]:not([data-side="sheet"], [data-side="in"]) {
-  --hc-tip-corner: calc(var(--hc-space-1) * 6);
+  --hc-i-tip-corner: calc(var(--hc-space-1) * 6);
 }
 
 .hc-tip[data-shape="block"]:not([data-side="sheet"], [data-side="in"]) {
-  --hc-tip-bw: var(--hc-tip-line-width, calc(var(--hc-line-width, 1px) * 2));
-  --hc-tip-corner: var(--hc-tip-radius, calc(var(--hc-space-1) / 2));
-  --hc-tip-offset: var(--hc-tip-shape-size, var(--hc-space-1));
-  --hc-tip-hard: var(--hc-tip-shape-colour, var(--hc-tip-edge));
-  box-shadow: var(--hc-tip-offset) var(--hc-tip-offset) 0 var(--hc-tip-hard);
+  --hc-i-tip-bw: var(--hc-tip-line-width, calc(var(--hc-line-width, 1px) * 2));
+  --hc-i-tip-corner: var(--hc-tip-radius, calc(var(--hc-space-1) / 2));
+  --hc-i-tip-offset: var(--hc-i-tip-shape-size, var(--hc-space-1));
+  --hc-i-tip-hard: var(--hc-tip-shape-colour, var(--hc-i-tip-edge));
+  box-shadow: var(--hc-i-tip-offset) var(--hc-i-tip-offset) 0 var(--hc-i-tip-hard);
 }
 
 .hc-tip[data-shape="edge"]:not([data-side="sheet"], [data-side="in"]) {
-  --hc-tip-face: var(--hc-tip-bw);
-  --hc-tip-bar: var(--hc-tip-shape-size, var(--hc-space-1));
-  --hc-tip-mark-base: var(--hc-tip-accent, var(--hc-tip-edge));
-  --hc-tip-mark: var(--hc-tip-shape-colour, var(--hc-tip-mark-base));
-  border-inline-start: var(--hc-tip-bar) solid var(--hc-tip-mark);
+  --hc-i-tip-face: var(--hc-i-tip-bw);
+  --hc-i-tip-bar: var(--hc-i-tip-shape-size, var(--hc-space-1));
+  --hc-i-tip-mark-base: var(--hc-tip-accent, var(--hc-i-tip-edge));
+  --hc-i-tip-mark: var(--hc-tip-shape-colour, var(--hc-i-tip-mark-base));
+  border-inline-start: var(--hc-i-tip-bar) solid var(--hc-i-tip-mark);
 }
 .hc-tip[data-shape="edge"]:not([data-side="sheet"], [data-side="in"])::after {
   content: "";
   position: absolute;
   z-index: -1;
-  background: var(--hc-tip-mark);
+  background: var(--hc-i-tip-mark);
   pointer-events: none;
 }
 .hc-tip[data-shape="edge"]:is([data-side="below"], [data-side="above"])::after {
   inline-size: calc(var(--hc-space-1) * 2.5);
   block-size: calc(var(--hc-space-1) * 1.25);
-  inset-inline-start: var(--hc-tip-pad-x);
+  inset-inline-start: var(--hc-i-tip-pad-x);
 }
 .hc-tip[data-shape="edge"][data-side="below"]::after {
-  top: calc((var(--hc-tip-bw) + var(--hc-space-1) * 1.25) * -1);
+  top: calc((var(--hc-i-tip-bw) + var(--hc-space-1) * 1.25) * -1);
   clip-path: polygon(50% 0, 0 100%, 100% 100%);
 }
 .hc-tip[data-shape="edge"][data-side="above"]::after {
-  bottom: calc((var(--hc-tip-bw) + var(--hc-space-1) * 1.25) * -1);
+  bottom: calc((var(--hc-i-tip-bw) + var(--hc-space-1) * 1.25) * -1);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 .hc-tip[data-shape="edge"][data-face="start"] {
-  --hc-tip-face: var(--hc-tip-bar);
+  --hc-i-tip-face: var(--hc-i-tip-bar);
 }
 .hc-tip[data-shape="edge"]:is([data-side="left"], [data-side="right"])::after {
   inline-size: calc(var(--hc-space-1) * 1.25);
   block-size: calc(var(--hc-space-1) * 2.5);
-  top: var(--hc-tip-pad-y);
+  top: var(--hc-i-tip-pad-y);
 }
 .hc-tip[data-shape="edge"][data-side="right"]::after {
-  left: calc((var(--hc-tip-face) + var(--hc-space-1) * 1.25) * -1);
+  left: calc((var(--hc-i-tip-face) + var(--hc-space-1) * 1.25) * -1);
   clip-path: polygon(100% 0, 100% 100%, 0 50%);
 }
 .hc-tip[data-shape="edge"][data-side="left"]::after {
-  right: calc((var(--hc-tip-face) + var(--hc-space-1) * 1.25) * -1);
+  right: calc((var(--hc-i-tip-face) + var(--hc-space-1) * 1.25) * -1);
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 @media (forced-colors: active) {
@@ -316,19 +316,19 @@
 }
 @supports (color: color-mix(in srgb, red 50%, blue)) {
   .hc-tip {
-    --hc-tip-shade: color-mix(in srgb, var(--hc-ink) 8%, var(--hc-page));
-    --hc-tip-quiet: color-mix(in srgb, var(--hc-tip-ink) 78%, var(--hc-tip-bg));
+    --hc-i-tip-shade: color-mix(in srgb, var(--hc-ink) 8%, var(--hc-page));
+    --hc-i-tip-quiet: color-mix(in srgb, var(--hc-i-tip-ink) 78%, var(--hc-i-tip-bg));
   }
 }
 
 .hc-tip[data-look="sidebar"] {
-  --hc-tip-bg: var(--hc-sidebar-tip, var(--hc-tip-bg, var(--hc-tip-shade)));
-  --hc-tip-ink: var(--hc-sidebar-tip-ink, var(--hc-tip-ink, var(--hc-ink)));
+  --hc-i-tip-bg: var(--hc-sidebar-tip, var(--hc-tip-bg, var(--hc-i-tip-shade)));
+  --hc-i-tip-ink: var(--hc-sidebar-tip-ink, var(--hc-tip-ink, var(--hc-ink)));
 }
 
 .hc-tip[data-hc-tip-preset][data-look="sidebar"] {
-  --hc-tip-bg: var(--hc-tip-bg, var(--hc-tip-shade));
-  --hc-tip-ink: var(--hc-tip-ink, var(--hc-ink));
+  --hc-i-tip-bg: var(--hc-tip-bg, var(--hc-i-tip-shade));
+  --hc-i-tip-ink: var(--hc-tip-ink, var(--hc-ink));
 }
 
 .hc-tip.hc-tip-wide {
@@ -346,9 +346,9 @@
 
 .hc-tip-scroll {
   box-sizing: border-box;
-  max-height: calc(100vh - 8px - var(--hc-tip-bw) * 2);
+  max-height: calc(100vh - 8px - var(--hc-i-tip-bw) * 2);
   overflow: auto;
-  padding: var(--hc-tip-pad-y) var(--hc-tip-pad-x);
+  padding: var(--hc-i-tip-pad-y) var(--hc-i-tip-pad-x);
   border-radius: inherit;
   corner-shape: inherit;
 }
@@ -383,10 +383,10 @@
   inset: auto 0 0 0;
   width: auto;
   max-width: none;
-  border-radius: var(--hc-tip-corner) var(--hc-tip-corner) 0 0;
+  border-radius: var(--hc-i-tip-corner) var(--hc-i-tip-corner) 0 0;
 }
 .hc-tip[data-side="sheet"] > .hc-tip-scroll {
-  max-height: calc(50vh - var(--hc-tip-bw));
+  max-height: calc(50vh - var(--hc-i-tip-bw));
 }
 .hc-tip-title {
   font-weight: var(--hc-weight-label, 600);
@@ -412,30 +412,30 @@
 .hc-tip-buttons {
   position: absolute;
   z-index: 1;
-  inset-block-start: var(--hc-tip-slot-at);
-  inset-inline-end: var(--hc-tip-slot-at);
+  inset-block-start: var(--hc-i-tip-slot-at);
+  inset-inline-end: var(--hc-i-tip-slot-at);
   display: flex;
   gap: calc(var(--hc-space-1) / 2);
-  background-color: var(--hc-tip-buttons-fill, transparent);
-  border: var(--hc-line-width, 1px) solid var(--hc-tip-buttons-edge, transparent);
+  background-color: var(--hc-i-tip-buttons-fill, transparent);
+  border: var(--hc-line-width, 1px) solid var(--hc-i-tip-buttons-edge, transparent);
 
-  --hc-tip-chip-corner: var(--hc-tip-buttons-radius, var(--hc-radius-s, 6px));
-  border-radius: var(--hc-tip-buttons-corner, var(--hc-tip-chip-corner));
-  box-shadow: var(--hc-tip-buttons-shadow, none);
+  --hc-i-tip-chip-corner: var(--hc-tip-buttons-radius, var(--hc-radius-s, 6px));
+  border-radius: var(--hc-i-tip-buttons-corner, var(--hc-i-tip-chip-corner));
+  box-shadow: var(--hc-i-tip-buttons-shadow, none);
 }
 
 .hc-tip[data-side="sheet"] > .hc-tip-buttons {
-  inset-inline-end: max(calc(var(--hc-space-1) * 0.75), var(--hc-tip-buttons-offset, 0px));
+  inset-inline-end: max(calc(var(--hc-space-1) * 0.75), var(--hc-i-tip-buttons-offset, 0px));
 }
 .hc-tip:not([data-frame])[data-buttons="corner"] > .hc-tip-buttons + *,
 .hc-tip[data-buttons="corner"] > .hc-tip-scroll > :first-child {
-  margin-inline-end: var(--hc-tip-reserve);
+  margin-inline-end: var(--hc-i-tip-reserve);
 
-  min-block-size: var(--hc-tip-slot-reach);
+  min-block-size: var(--hc-i-tip-slot-reach);
 }
 .hc-tip:not([data-frame])[data-buttons="row"] > .hc-tip-buttons + *,
 .hc-tip[data-buttons="row"] > .hc-tip-scroll > :first-child {
-  margin-block-start: calc(var(--hc-tip-slot-reach) + var(--hc-space-1));
+  margin-block-start: calc(var(--hc-i-tip-slot-reach) + var(--hc-space-1));
 }
 
 .hc-tip-text > :first-child {
@@ -481,17 +481,17 @@
 }
 
 .hc-tip-group {
-  --hc-tip-gap: var(--hc-gap-m);
+  --hc-i-tip-gap: var(--hc-gap-m);
   display: flex;
   flex-direction: column;
-  gap: var(--hc-tip-gap);
+  gap: var(--hc-i-tip-gap);
   min-width: 0;
 }
 .hc-tip-group[data-gap="s"] {
-  --hc-tip-gap: var(--hc-gap-s);
+  --hc-i-tip-gap: var(--hc-gap-s);
 }
 .hc-tip-group[data-gap="l"] {
-  --hc-tip-gap: var(--hc-gap-l);
+  --hc-i-tip-gap: var(--hc-gap-l);
 }
 .hc-tip-group > * {
   min-width: 0;
@@ -519,21 +519,21 @@
   flex: 0 0 auto;
 }
 .hc-tip-group[data-columns] {
-  --hc-tip-cols: 2;
-  --hc-tip-room: calc(100% - (var(--hc-tip-cols) - 1) * var(--hc-tip-gap));
-  --hc-tip-col: max(7.5rem, calc(var(--hc-tip-room) / var(--hc-tip-cols)));
+  --hc-i-tip-cols: 2;
+  --hc-i-tip-room: calc(100% - (var(--hc-i-tip-cols) - 1) * var(--hc-i-tip-gap));
+  --hc-i-tip-col: max(7.5rem, calc(var(--hc-i-tip-room) / var(--hc-i-tip-cols)));
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--hc-tip-col), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--hc-i-tip-col), 1fr));
 }
 
 .hc-tip-group[data-direction="row"] > .hc-tip-group[data-columns] {
   flex: 1 1 100%;
 }
 .hc-tip-group[data-columns="3"] {
-  --hc-tip-cols: 3;
+  --hc-i-tip-cols: 3;
 }
 .hc-tip-group[data-columns="4"] {
-  --hc-tip-cols: 4;
+  --hc-i-tip-cols: 4;
 }
 .hc-tip[data-side="sheet"] .hc-tip-group[data-direction="row"] {
   flex-direction: column;
@@ -573,29 +573,29 @@
 }
 
 .hc-tip-code {
-  --hc-tip-fade: calc(var(--hc-space-1) * 6);
+  --hc-i-tip-fade: calc(var(--hc-space-1) * 6);
 }
 .hc-tip-code-more-right pre {
-  -webkit-mask-image: linear-gradient(to right, currentcolor calc(100% - var(--hc-tip-fade)), transparent);
-  mask-image: linear-gradient(to right, currentcolor calc(100% - var(--hc-tip-fade)), transparent);
+  -webkit-mask-image: linear-gradient(to right, currentcolor calc(100% - var(--hc-i-tip-fade)), transparent);
+  mask-image: linear-gradient(to right, currentcolor calc(100% - var(--hc-i-tip-fade)), transparent);
 }
 .hc-tip-code-more-left pre {
-  -webkit-mask-image: linear-gradient(to left, currentcolor calc(100% - var(--hc-tip-fade)), transparent);
-  mask-image: linear-gradient(to left, currentcolor calc(100% - var(--hc-tip-fade)), transparent);
+  -webkit-mask-image: linear-gradient(to left, currentcolor calc(100% - var(--hc-i-tip-fade)), transparent);
+  mask-image: linear-gradient(to left, currentcolor calc(100% - var(--hc-i-tip-fade)), transparent);
 }
 .hc-tip-code-more-left.hc-tip-code-more-right pre {
   -webkit-mask-image: linear-gradient(
     to right,
     transparent,
-    currentcolor var(--hc-tip-fade),
-    currentcolor calc(100% - var(--hc-tip-fade)),
+    currentcolor var(--hc-i-tip-fade),
+    currentcolor calc(100% - var(--hc-i-tip-fade)),
     transparent
   );
   mask-image: linear-gradient(
     to right,
     transparent,
-    currentcolor var(--hc-tip-fade),
-    currentcolor calc(100% - var(--hc-tip-fade)),
+    currentcolor var(--hc-i-tip-fade),
+    currentcolor calc(100% - var(--hc-i-tip-fade)),
     transparent
   );
 }
@@ -607,7 +607,7 @@
 }
 @supports (color: color-mix(in srgb, red 50%, blue)) {
   .hc-tip .hc-tip-code pre {
-    background-color: var(--hc-tip-code-bg, color-mix(in srgb, var(--hc-tip-ink) 12%, transparent));
+    background-color: var(--hc-tip-code-bg, color-mix(in srgb, var(--hc-i-tip-ink) 12%, transparent));
   }
 }
 .hc-tip-button,
@@ -625,13 +625,13 @@
 
 .hc-tip-button {
   flex: none;
-  inline-size: var(--hc-tip-button);
-  block-size: var(--hc-tip-button);
+  inline-size: var(--hc-i-tip-button);
+  block-size: var(--hc-i-tip-button);
   padding: 0;
   display: grid;
   place-items: center;
   border-color: transparent;
-  border-radius: var(--hc-tip-button-radius, var(--hc-radius-s, 6px));
+  border-radius: var(--hc-i-tip-button-radius, var(--hc-radius-s, 6px));
 }
 .hc-tip-button:hover {
   border-color: currentColor;
@@ -645,7 +645,7 @@
 }
 @media (pointer: coarse) {
   .hc-tip {
-    --hc-tip-button: calc(var(--hc-space-1) * 8);
+    --hc-i-tip-button: calc(var(--hc-space-1) * 8);
   }
 }
 .hc-tip-copybar {
@@ -657,12 +657,12 @@
   padding: 0 var(--hc-space-2);
 }
 .hc-tip-status {
-  color: var(--hc-tip-muted);
+  color: var(--hc-i-tip-muted);
 }
 .hc-tip-button:focus-visible,
 .hc-tip-copy:focus-visible,
 .hc-tip a:focus-visible {
-  outline: var(--hc-focus-width, 2px) solid var(--hc-tip-focus, var(--hc-tip-ink));
+  outline: var(--hc-focus-width, 2px) solid var(--hc-tip-focus, var(--hc-i-tip-ink));
   outline-offset: 2px;
 }
 .hc-tip-line + .hc-tip-line,
@@ -686,7 +686,7 @@
   align-items: center;
   gap: var(--hc-space-1);
   margin-block-start: var(--hc-space-1);
-  color: var(--hc-tip-cue, var(--hc-tip-muted));
+  color: var(--hc-tip-cue, var(--hc-i-tip-muted));
 }
 .hc-tip-cue svg {
   flex: none;
@@ -697,7 +697,7 @@
 .hc-tip-kicker,
 .hc-tip-meta,
 .hc-tip-fields dt {
-  color: var(--hc-tip-muted);
+  color: var(--hc-i-tip-muted);
 }
 .hc-tip-button,
 .hc-tip-copy {
@@ -708,60 +708,60 @@
   box-sizing: content-box;
 }
 .hc-tip-heading {
-  --hc-tip-bleed: var(--hc-tip-heading-bleed, 0);
-  --hc-tip-banded: 0;
-  --hc-tip-heading-pad: var(--hc-tip-heading-pad, 0px);
+  --hc-i-tip-bleed: var(--hc-tip-heading-bleed, 0);
+  --hc-i-tip-banded: 0;
+  --hc-i-tip-heading-pad: var(--hc-tip-heading-pad, 0px);
 
-  --hc-tip-bleed-x: calc(var(--hc-tip-pad-x) * var(--hc-tip-bleed));
-  --hc-tip-bleed-y: calc(var(--hc-tip-pad-y) * var(--hc-tip-bleed));
-  padding: var(--hc-tip-heading-pad);
+  --hc-i-tip-bleed-x: calc(var(--hc-i-tip-pad-x) * var(--hc-i-tip-bleed));
+  --hc-i-tip-bleed-y: calc(var(--hc-i-tip-pad-y) * var(--hc-i-tip-bleed));
+  padding: var(--hc-i-tip-heading-pad);
 }
 
 .hc-tip > .hc-tip-heading,
 .hc-tip-scroll > .hc-tip-heading {
-  --hc-tip-banded: var(--hc-tip-bleed);
-  margin-inline: calc(var(--hc-tip-bleed-x) * -1);
-  padding-inline: calc(var(--hc-tip-heading-pad) + var(--hc-tip-bleed-x));
+  --hc-i-tip-banded: var(--hc-i-tip-bleed);
+  margin-inline: calc(var(--hc-i-tip-bleed-x) * -1);
+  padding-inline: calc(var(--hc-i-tip-heading-pad) + var(--hc-i-tip-bleed-x));
 }
 
 .hc-tip > .hc-tip-heading:not(:last-child),
 .hc-tip-scroll > .hc-tip-heading:not(:last-child) {
-  margin-block-end: var(--hc-tip-bleed-y);
+  margin-block-end: var(--hc-i-tip-bleed-y);
 }
 
 .hc-tip > .hc-tip-heading:first-child,
 .hc-tip:not([data-buttons="row"]) > .hc-tip-buttons + .hc-tip-heading,
 .hc-tip:not([data-buttons="row"]) > .hc-tip-scroll > .hc-tip-heading:first-child {
-  --hc-tip-inner-s: calc(var(--hc-tip-c-tl) - var(--hc-tip-bw));
-  --hc-tip-inner-e: calc(var(--hc-tip-c-tr) - var(--hc-tip-bw));
-  --hc-tip-band-s: calc(var(--hc-tip-inner-s) * var(--hc-tip-bleed));
-  --hc-tip-band-e: calc(var(--hc-tip-inner-e) * var(--hc-tip-bleed));
-  --hc-tip-band-r: var(--hc-tip-band-s) var(--hc-tip-band-e) 0 0;
-  border-radius: var(--hc-tip-heading-radius, var(--hc-tip-band-r));
+  --hc-i-tip-inner-s: calc(var(--hc-i-tip-c-tl) - var(--hc-i-tip-bw));
+  --hc-i-tip-inner-e: calc(var(--hc-i-tip-c-tr) - var(--hc-i-tip-bw));
+  --hc-i-tip-band-s: calc(var(--hc-i-tip-inner-s) * var(--hc-i-tip-bleed));
+  --hc-i-tip-band-e: calc(var(--hc-i-tip-inner-e) * var(--hc-i-tip-bleed));
+  --hc-i-tip-band-r: var(--hc-i-tip-band-s) var(--hc-i-tip-band-e) 0 0;
+  border-radius: var(--hc-tip-heading-radius, var(--hc-i-tip-band-r));
   corner-top-left-shape: inherit;
   corner-top-right-shape: inherit;
-  margin-block-start: calc(var(--hc-tip-bleed-y) * -1);
-  padding-block-start: calc(var(--hc-tip-heading-pad) + var(--hc-tip-bleed-y));
+  margin-block-start: calc(var(--hc-i-tip-bleed-y) * -1);
+  padding-block-start: calc(var(--hc-i-tip-heading-pad) + var(--hc-i-tip-bleed-y));
 }
 .hc-tip[data-buttons="corner"] > .hc-tip-buttons + .hc-tip-heading,
 .hc-tip[data-buttons="corner"] > .hc-tip-scroll > .hc-tip-heading:first-child {
-  --hc-tip-kept: calc(var(--hc-tip-reserve) * (1 - var(--hc-tip-bleed)));
-  margin-inline-end: calc(var(--hc-tip-kept) - var(--hc-tip-bleed-x));
+  --hc-i-tip-kept: calc(var(--hc-i-tip-reserve) * (1 - var(--hc-i-tip-bleed)));
+  margin-inline-end: calc(var(--hc-i-tip-kept) - var(--hc-i-tip-bleed-x));
   padding-inline-end: calc(
-    var(--hc-tip-heading-pad) +
-    var(--hc-tip-bleed-x) +
-    var(--hc-tip-reserve) *
-    var(--hc-tip-bleed)
+    var(--hc-i-tip-heading-pad) +
+    var(--hc-i-tip-bleed-x) +
+    var(--hc-i-tip-reserve) *
+    var(--hc-i-tip-bleed)
   );
 }
 
 .hc-tip[data-hc-tip-themed~="heading-line"] .hc-tip-heading {
-  --hc-tip-heading-edge: calc(var(--hc-line-width, 1px) * (1 - var(--hc-tip-banded)));
-  border: var(--hc-tip-heading-edge) solid var(--hc-tip-heading-line);
-  border-block-end-width: var(--hc-tip-heading-end, var(--hc-line-width, 1px));
+  --hc-i-tip-heading-edge: calc(var(--hc-line-width, 1px) * (1 - var(--hc-i-tip-banded)));
+  border: var(--hc-i-tip-heading-edge) solid var(--hc-tip-heading-line);
+  border-block-end-width: var(--hc-i-tip-heading-end, var(--hc-line-width, 1px));
 }
 .hc-tip-heading:last-child {
-  --hc-tip-heading-end: var(--hc-tip-heading-edge);
+  --hc-i-tip-heading-end: var(--hc-i-tip-heading-edge);
 }
 
 .hc-tip[data-hc-tip-themed~="heading-bg"] .hc-tip-heading {
@@ -777,7 +777,7 @@
   font-family: var(--hc-tip-heading-font);
 }
 .hc-tip[data-hc-tip-themed~="heading-size"] .hc-tip-heading > * {
-  font-size: max(var(--hc-tip-floor), var(--hc-tip-heading-size));
+  font-size: max(var(--hc-i-tip-floor), var(--hc-tip-heading-size));
 }
 .hc-tip[data-hc-tip-themed~="heading-weight"] .hc-tip-heading {
   font-weight: var(--hc-tip-heading-weight);
@@ -807,7 +807,7 @@
   font-family: var(--hc-tip-kicker-font);
 }
 .hc-tip[data-hc-tip-themed~="kicker-size"] .hc-tip-kicker {
-  font-size: max(var(--hc-tip-floor), var(--hc-tip-kicker-size));
+  font-size: max(var(--hc-i-tip-floor), var(--hc-tip-kicker-size));
 }
 .hc-tip[data-hc-tip-themed~="kicker-weight"] .hc-tip-kicker {
   font-weight: var(--hc-tip-kicker-weight);
@@ -837,7 +837,7 @@
   font-family: var(--hc-tip-title-font);
 }
 .hc-tip[data-hc-tip-themed~="title-size"] .hc-tip-title {
-  font-size: max(var(--hc-tip-floor), var(--hc-tip-title-size));
+  font-size: max(var(--hc-i-tip-floor), var(--hc-tip-title-size));
 }
 .hc-tip[data-hc-tip-themed~="title-weight"] .hc-tip-title {
   font-weight: var(--hc-tip-title-weight);
@@ -867,7 +867,7 @@
   font-family: var(--hc-tip-meta-font);
 }
 .hc-tip[data-hc-tip-themed~="meta-size"] .hc-tip-meta {
-  font-size: max(var(--hc-tip-floor), var(--hc-tip-meta-size));
+  font-size: max(var(--hc-i-tip-floor), var(--hc-tip-meta-size));
 }
 .hc-tip[data-hc-tip-themed~="meta-weight"] .hc-tip-meta {
   font-weight: var(--hc-tip-meta-weight);
@@ -891,7 +891,7 @@
   font-family: var(--hc-tip-text-font);
 }
 .hc-tip[data-hc-tip-themed~="text-size"] .hc-tip-text {
-  font-size: max(var(--hc-tip-floor), var(--hc-tip-text-size));
+  font-size: max(var(--hc-i-tip-floor), var(--hc-tip-text-size));
 }
 .hc-tip[data-hc-tip-themed~="text-weight"] .hc-tip-text {
   font-weight: var(--hc-tip-text-weight);
@@ -929,7 +929,7 @@
   font-family: var(--hc-tip-badge-font);
 }
 .hc-tip[data-hc-tip-themed~="badge-size"] .hc-tip-badge {
-  font-size: max(var(--hc-tip-floor), var(--hc-tip-badge-size));
+  font-size: max(var(--hc-i-tip-floor), var(--hc-tip-badge-size));
 }
 .hc-tip[data-hc-tip-themed~="badge-weight"] .hc-tip-badge {
   font-weight: var(--hc-tip-badge-weight);
@@ -953,7 +953,7 @@
   font-family: var(--hc-tip-label-font);
 }
 .hc-tip[data-hc-tip-themed~="label-size"] .hc-tip-fields dt {
-  font-size: max(var(--hc-tip-floor), var(--hc-tip-label-size));
+  font-size: max(var(--hc-i-tip-floor), var(--hc-tip-label-size));
 }
 .hc-tip[data-hc-tip-themed~="label-weight"] .hc-tip-fields dt {
   font-weight: var(--hc-tip-label-weight);
@@ -977,7 +977,7 @@
   font-family: var(--hc-tip-value-font);
 }
 .hc-tip[data-hc-tip-themed~="value-size"] .hc-tip-fields dd {
-  font-size: max(var(--hc-tip-floor), var(--hc-tip-value-size));
+  font-size: max(var(--hc-i-tip-floor), var(--hc-tip-value-size));
 }
 .hc-tip[data-hc-tip-themed~="value-weight"] .hc-tip-fields dd {
   font-weight: var(--hc-tip-value-weight);
@@ -1015,7 +1015,7 @@
   font-family: var(--hc-tip-code-font);
 }
 .hc-tip[data-hc-tip-themed~="code-size"] .hc-tip-code pre {
-  font-size: max(var(--hc-tip-floor), var(--hc-tip-code-size));
+  font-size: max(var(--hc-i-tip-floor), var(--hc-tip-code-size));
 }
 .hc-tip[data-hc-tip-themed~="code-weight"] .hc-tip-code pre {
   font-weight: var(--hc-tip-code-weight);
@@ -1060,7 +1060,7 @@
 }
 .hc-tip[data-hc-tip-themed~="buttons-size"] .hc-tip-button,
 .hc-tip[data-hc-tip-themed~="buttons-size"] .hc-tip-copy {
-  font-size: max(var(--hc-tip-floor), var(--hc-tip-buttons-size));
+  font-size: max(var(--hc-i-tip-floor), var(--hc-tip-buttons-size));
 }
 .hc-tip[data-hc-tip-themed~="buttons-weight"] .hc-tip-button,
 .hc-tip[data-hc-tip-themed~="buttons-weight"] .hc-tip-copy {

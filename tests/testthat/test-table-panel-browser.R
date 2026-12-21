@@ -751,7 +751,7 @@ describe("the buttons of a row's panel", {
     expect_true(page$wait_until("document.querySelector('#dt [data-hc-panel] .hc-tip-buttons') !== null"))
     past <- page$evaluate(paste0(
       "(() => { const card = document.querySelector('#dt [data-hc-panel] .hc-tip');",
-      " card.style.setProperty('--hc-tip-slot-at', '-12px');",
+      " card.style.setProperty('--hc-i-tip-slot-at', '-12px');",
       " return card.querySelector('.hc-tip-buttons').getBoundingClientRect().right -",
       " card.getBoundingClientRect().right; })()"
     ))

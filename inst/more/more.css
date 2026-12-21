@@ -24,7 +24,7 @@
    size is held to the tip's floor only when a theme sets one: a private variable built from an unset one is not
    valid, so its fallback is used. */
 .hc-more-strip-button {
-  --hc-more-size: max(var(--hc-tip-floor, 12px), var(--hc-tip-more-size));
+  --hc-more-size: max(var(--hc-i-tip-floor, 12px), var(--hc-tip-more-size));
   --hc-more-bg: var(--hc-tip-more-bg, var(--hc-more-bg, Canvas));
   display: inline-flex;
   align-items: center;
@@ -106,7 +106,7 @@
   background-color: var(--hc-more-slot-bg);
   border-radius: var(
     --hc-tip-more-radius,
-    var(--hc-tip-buttons-radius, var(--hc-tip-button-radius, var(--hc-radius-s, 6px)))
+    var(--hc-tip-buttons-radius, var(--hc-i-tip-button-radius, var(--hc-radius-s, 6px)))
   );
 }
 .hc-tip .hc-tip-button.hc-more-slot:not(:hover, :focus-visible) {

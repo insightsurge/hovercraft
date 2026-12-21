@@ -1,6 +1,6 @@
 {
   "product": "hovercraft",
-  "version": "0.64.0",
+  "version": "0.64.1",
   "global": "Hovercraft",
   "prefix": "hc",
   "css": "hc",

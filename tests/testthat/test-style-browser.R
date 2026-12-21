@@ -517,8 +517,9 @@ describe("join and tip_motion() in the page", {
   it("takes a tag's join and motion, part by part, over the page's", {
     open_tip(page, "lit")
     expect_true(page$wait_until(sprintf(
-      "document.querySelector('.%1$s-join')?.style.getPropertyValue('--%1$s-join-width') === '3'",
-      css
+      "document.querySelector('.%1$s-join')?.style.getPropertyValue('--%2$s-i-tip-join-width') === '3'",
+      css,
+      tip_names()$prefix
     )))
     plain <- open_tip(page, "plain")
     expect_no_match(frames(plain), "translate|scale")

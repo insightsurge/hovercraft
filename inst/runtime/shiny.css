@@ -9,7 +9,7 @@
    fill, edge or padding, and the tip's own words. The size is held to the tip's floor, and the edge is drawn, only
    when a theme sets them: a private variable built from an unset one is not valid, so its fallback is used. */
 .hc-output {
-  --hc-output-size: max(var(--hc-tip-floor, 12px), var(--hc-tip-output-size));
+  --hc-output-size: max(var(--hc-i-tip-floor, 12px), var(--hc-tip-output-size));
   --hc-output-edge: 1px solid var(--hc-tip-output-line);
   position: relative;
   box-sizing: border-box;
@@ -49,7 +49,7 @@
   align-items: center;
   gap: var(--hc-space-2, 8px);
   padding: var(--hc-space-2, 8px) 0;
-  color: var(--hc-tip-output-ink, var(--hc-tip-quiet, inherit));
+  color: var(--hc-tip-output-ink, var(--hc-i-tip-quiet, inherit));
   font-size: 0.92em;
 }
 
@@ -151,7 +151,7 @@
 
 .hc-output-moved {
   padding: 6px 0;
-  color: var(--hc-tip-output-ink, var(--hc-tip-quiet, inherit));
+  color: var(--hc-tip-output-ink, var(--hc-i-tip-quiet, inherit));
   font-style: italic;
   font-size: 0.92em;
 }
@@ -166,7 +166,7 @@
 
 .hc-output-empty {
   padding: 6px 0;
-  color: var(--hc-tip-output-ink, var(--hc-tip-quiet, inherit));
+  color: var(--hc-tip-output-ink, var(--hc-i-tip-quiet, inherit));
   font-style: italic;
   font-size: 0.92em;
 }
@@ -196,7 +196,7 @@
 
 .hc-slot-divider {
   border: 0;
-  border-top: 1px solid var(--hc-tip-edge, currentColor);
+  border-top: 1px solid var(--hc-i-tip-edge, currentColor);
   opacity: 0.35;
   margin: var(--hc-space-2, 8px) 0 var(--hc-space-1, 4px);
 }
@@ -204,8 +204,8 @@
 /* The foot block of a theme (tip_theme(foot = tip_font())): its words are the theme's `muted` colour, then the tip's
    quiet words as today. Its size is held to the tip's floor only when a theme sets it. */
 .hc-slot-divider + .hc-tip-group {
-  --hc-foot-size: max(var(--hc-tip-floor, 12px), var(--hc-tip-foot-size));
-  color: var(--hc-tip-foot-ink, var(--hc-tip-muted, var(--hc-tip-quiet, inherit)));
+  --hc-foot-size: max(var(--hc-i-tip-floor, 12px), var(--hc-tip-foot-size));
+  color: var(--hc-tip-foot-ink, var(--hc-tip-muted, var(--hc-i-tip-quiet, inherit)));
   font-family: var(--hc-tip-foot-font, inherit);
   font-size: var(--hc-foot-size, 0.92em);
   font-weight: var(--hc-tip-foot-weight, inherit);
@@ -236,7 +236,7 @@
 
 @supports (color: color-mix(in srgb, red 50%, blue)) {
   .hc-tip-more {
-    border-top-color: color-mix(in srgb, var(--hc-tip-ink, currentColor) 16%, transparent);
+    border-top-color: color-mix(in srgb, var(--hc-i-tip-ink, currentColor) 16%, transparent);
   }
 }
 
@@ -248,7 +248,7 @@
 
 @supports (color: color-mix(in srgb, red 50%, blue)) {
   .hc-long-first {
-    border-top-color: color-mix(in srgb, var(--hc-tip-ink, currentColor) 16%, transparent);
+    border-top-color: color-mix(in srgb, var(--hc-i-tip-ink, currentColor) 16%, transparent);
   }
 }
 
