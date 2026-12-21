@@ -10,6 +10,7 @@ sites <- data.frame(
 
 demo <- tagList(
   # style = "bootstrap5" makes a table outside a Shiny render follow the page's light and dark mode
+  # (inside renderDT() DT picks it from the page's bslib theme)
   DT::datatable(sites, rownames = FALSE, options = list(dom = "t"), style = "bootstrap5") |>
     tip_table(
       # One entry per column; a column with no entry has no cell tip

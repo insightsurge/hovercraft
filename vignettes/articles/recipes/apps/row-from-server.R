@@ -18,7 +18,9 @@ server <- function(input, output, session) {
       # The table needs an id, so the server can name it
       tip_table(
         rows = "**{{ clinic }}**: {{ wait_days }} days to the next free slot",
-        id = "clinics"
+        id = "clinics",
+        # Below the row, so the tip leaves the row's numbers in view
+        placement = "bottom"
       )
   )
   observeEvent(input$longest, {

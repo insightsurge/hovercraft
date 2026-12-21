@@ -18,7 +18,7 @@ recipe_needs(id)
 A table of study sites needs two kinds of help: a header that says what a column counts, and a note in the cells of
 the columns that have one. The other columns need nothing.
 
-Rest on a Site cell, a Dropped cell or the Enrolled and Dropped headers.
+Rest on a site cell, a dropped cell or the enrolled and dropped headers.
 
 ```{r, echo = FALSE}
 recipe_show(id)
@@ -40,8 +40,7 @@ to open below. A cell's tip wins over its row's.
 with no placeholders. `marker = "corner"` draws a small triangle in each cell and header that has a tip, so the reader
 knows where to rest the pointer. A table draws only the corner for now.
 
-Only rows pin and send events: a cell or a header shows its tip while the pointer or the keyboard is on it, and that
-is all. The tip points at the cell's text, not at the whole cell.
+Only rows pin and send events: a cell or a header shows its tip while the pointer or the keyboard is on it. The tip points at the cell's text, not at the whole cell.
 
 ## See also
 

@@ -30,11 +30,11 @@ recipe_show(id)
 
 ## How it works
 
-`tip_spec(pin = TRUE, to = "in_place")` opens a pinned row as a card under the row, as wide as the table. A pinned tip
-elsewhere on a page counts in the page's pin limit, `use_hovercraft(max_pins =)`, so a pin on a row could close a pin
-somewhere else. `max_pins = 2` in `tip_table()` gives the table its own count instead: two rows can stay open, and a
-third pinned row closes the oldest, and no pin outside the table is touched. The table needs an `id` and a row spec that
-pins.
+`tip_spec(pin = TRUE, to = "in_place")` opens a pinned row as a card under the row, as wide as the table's visible part.
+A page keeps one pin at a time unless `use_hovercraft(max_pins =)` says otherwise, and the table's row pins count in that
+limit, so a second pinned row would close the first. `max_pins = 2` in `tip_table()` gives the table its own count: two
+rows stay open, a third closes the oldest, and no pin outside the table is touched. The table needs an `id` and a row
+spec that pins.
 
 Each card takes room, so two of them push the rows below them down. On a screen narrower than 600 pixels the engine
 keeps one pin at a time, whatever the count says.

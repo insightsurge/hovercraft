@@ -503,7 +503,9 @@ recipes <- list(
       wait_for("!!document.querySelector('tbody tr')")
       rest_on(session, evaluate, "tbody tr:nth-child(2) td:nth-child(3)")
     },
-    done = "document.body.innerText.includes('of 62 left')"
+    # The tip is open, and the corner marks are drawn: 4 site cells, 4 dropped cells and 2 headers
+    done = "document.body.innerText.includes('of 62 left') &&
+      document.querySelectorAll('[data-hc-marker=corner]').length === 10"
   ),
   `row-from-server` = list(
     steps = function(session, evaluate, wait_for) {
@@ -518,9 +520,11 @@ recipes <- list(
       wait_for("!!document.querySelector('tbody tr')")
       pin_by_key(session, evaluate, "tbody tr:nth-child(3)")
       pin_by_key(session, evaluate, "tbody tr:nth-child(1)")
-      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 715, y = 400)
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 2, y = 2)
     },
-    done = "document.body.innerText.split('Owner').length === 3"
+    # Two cards open, and no hint left on the page
+    done = "document.querySelectorAll('.hc-panel-box > .hc-tip').length === 2 &&
+      !document.querySelector('[data-hc-open=hint]')"
   )
 )
 chosen <- intersect(only, names(recipes))
