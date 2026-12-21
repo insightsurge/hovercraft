@@ -370,6 +370,10 @@ recipes <- list(
       Sys.sleep(0.5)
     },
     done = "document.querySelectorAll('[data-hc-pulse]:not([data-hc-pulse-seen])').length === 2"
+  ),
+  `template-record` = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#clinic_3"),
+    done = "document.body.innerText.includes('visits missed')"
   )
 )
 chosen <- intersect(only, names(recipes))

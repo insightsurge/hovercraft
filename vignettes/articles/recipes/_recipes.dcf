@@ -147,3 +147,13 @@ needs: 0.2.0
 book: looks
 alt: Three buttons: Save, Export to Excel and Share a link. A magenta ring surrounds Export to Excel, and a small magenta dot sits on the top right corner of Share a link.
 live: yes
+
+id: template-record
+title: A template filled from a record
+category: Content and templates
+tags: tip_define, tip_template, tip_title, tip_text, record, placeholder, number, percent
+summary: Write a tip once as a template, then fill it from each row of a data frame.
+needs: 0.1.0
+book: templates
+alt: The tip of the button Hill clinic has the title Hill clinic and the line 252 of 2310 visits missed (10.9%).
+live: yes
