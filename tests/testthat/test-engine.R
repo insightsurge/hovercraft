@@ -103,7 +103,7 @@ describe("the vendored engine, after a copy", {
   it("has the names the engine added in 0.52.0 (a part mark, a pin by hand, a reason line, who pinned and how)", {
     contract <- jsonlite::read_json(tip_path("tip.json"))
     expect_identical(contract$attributes$part, paste0(names$attribute, "-part"))
-    expect_true(grepl(paste0("[${NAMES.attr}-part]"), js, fixed = TRUE), info = "the part mark")
+    expect_true(grepl(paste0("[${ATTR_PREFIX}-part]"), js, fixed = TRUE), info = "the part mark")
     expect_true(grepl("=== 'manual'", js, fixed = TRUE), info = "the pin value manual")
     expect_true(grepl("${CSS}-reason", js, fixed = TRUE), info = paste0(names$css, "-reason"))
     expect_true(grepl("const { by = 'host', via = 'command' }", js, fixed = TRUE), info = "pin(el, { by, via })")
@@ -121,7 +121,7 @@ describe("the vendored engine, after a copy", {
   it("has the names the engine added in 0.55.0 (several pinned tips at once, a page cap of 10)", {
     contract <- jsonlite::read_json(tip_path("tip.json"))
     expect_identical(contract$attributes$pins, paste0("data-", names$prefix, "-tip-pins"))
-    expect_true(grepl(paste0("`${NAMES.attr}-pins`"), js, fixed = TRUE), info = "the page attribute that sets the cap")
+    expect_true(grepl(paste0("`${ATTR_PREFIX}-pins`"), js, fixed = TRUE), info = "the page attribute that sets the cap")
     # The engine publishes its cap in tip.json (`parts$pins`) and reads it from there.
     expect_identical(contract$parts$pins$max, 10L)
     expect_true(grepl("Math.min(n, PIN_LIMIT.max)", js, fixed = TRUE), info = "the cap of ten")
