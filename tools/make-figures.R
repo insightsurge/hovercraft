@@ -421,6 +421,27 @@ recipes <- list(
   `static-page` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#north"),
     done = "document.body.innerText.includes('North clinic')"
+  ),
+  # The card's tip is pinned by a click; the button's hint shows above it
+  pin = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "[data-hc-id=clinic]")
+      at <- jsonlite::fromJSON(evaluate(
+        "(() => { const r = document.querySelector('[data-hc-id=clinic]').getBoundingClientRect();
+          return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()"
+      ))
+      session$Input$dispatchMouseEvent(type = "mousePressed", x = at[[1]], y = at[[2]], button = "left", clickCount = 1)
+      session$Input$dispatchMouseEvent(
+        type = "mouseReleased",
+        x = at[[1]],
+        y = at[[2]],
+        button = "left",
+        clickCount = 1
+      )
+      wait_for("!!document.querySelector('.hc-tip-pin:not([hidden])')")
+      rest_on(session, evaluate, "#run")
+    },
+    done = "document.body.innerText.includes('Dates are in order') && document.body.innerText.includes('6 more visits')"
   )
 )
 chosen <- intersect(only, names(recipes))

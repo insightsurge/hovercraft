@@ -197,3 +197,13 @@ needs: 0.1.0
 book: start
 alt: A knitted report; the tip of the button North reads North clinic, Visits 1840 and Staff 12.
 live: no
+
+id: pin
+title: Let the reader keep a tip open
+category: Behaviour
+tags: pin, pin button, P key, keep open, click, pin = "click"
+summary: A pin button and the P key keep a tip open while the reader works, and a click can pin a tag that has nothing else to click.
+needs: 0.1.0
+book: pins
+alt: The button Run the checks with a tip above it that lists three checks and has a pin button, beside a box Clinic 7: 41 visits whose tip is pinned below it, with a close button.
+live: yes
