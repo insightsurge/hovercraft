@@ -224,7 +224,6 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
   it("does not pin on a click of the row, and the click still selects it", {
     reset()
     page$click(rows_dt("dtc")[[1]], wait = 0.7) # a click that must not pin: nothing happening has no signal
-    page$settle()
     expect_identical(pins(), character())
     expect_true(page$wait_until("document.querySelector('#dtc tbody tr.selected') !== null"))
   })
