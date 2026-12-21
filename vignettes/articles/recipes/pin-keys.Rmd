@@ -1,0 +1,48 @@
+---
+title: "Several pinned tips, and keyboard keys"
+description: >
+  Let the reader keep several tips open at once, and switch off the letter keys of a tip when the app has its own.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "pin-keys"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The reader wants to compare three sites, but pinning a second tip closes the first. The app also uses the letter P for a
+shortcut of its own, so the tips must not take it.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`use_hovercraft(max_pins = 3)` lets three tips stay pinned together; the default is one. At the limit, the oldest pin
+closes when a new one opens. It takes a whole number from 1 to 10.
+
+`keys` switches the letter keys of a tip off for the whole page. `keys = c(pin = FALSE)` turns off `P`, so only the pin
+button pins; `c(more = FALSE)` turns off `M`, the key of the More button; `keys = FALSE` turns off both. There is no
+switch for one reader. Escape always closes a tip.
+
+The pin button is for a pointer or a tap and is not reached with Tab, so with `P` off a keyboard user cannot pin a tip.
+Switch the key off only when the app's own key matters more.
+
+Give both once, in the app's UI. A second `use_hovercraft()` with another `max_pins` or `keys` warns in the browser's
+console and the first holds. On a screen narrower than 600 pixels a pinned tip is a bottom sheet and only one stays, so
+`max_pins = 3` means one there.
+
+## See also
+
+`r recipe_book(id)`

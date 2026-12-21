@@ -197,3 +197,73 @@ needs: 0.1.0
 book: start
 alt: A knitted report; the tip of the button North reads North clinic, Visits 1840 and Staff 12.
 live: no
+
+id: pin
+title: Let the reader keep a tip open
+category: Behaviour
+tags: pin, pin button, P key, keep open, click, pin = "click"
+summary: A pin button and the P key keep a tip open while the reader works; a click can pin a tag with nothing else to click.
+needs: 0.1.0
+book: pins
+alt: The button Run the checks with a tip above it that lists three checks and has a pin button, beside a box Clinic 7: 41 visits whose tip is pinned below it, with a close button.
+live: yes
+
+id: pin-keys
+title: Several pinned tips, and keyboard keys
+category: Behaviour
+tags: max_pins, keys, pin, P key, M key, shortcut, compare
+summary: Let the reader keep several tips open at once, and switch off the letter keys of a tip when the app has its own.
+needs: 0.1.0
+book: pin_limits
+alt: Three buttons, North, South and East, each with its own pinned tip beside it that gives its visits this week, and a close button on each tip.
+live: yes
+
+id: placement
+title: Where the tip opens
+category: Behaviour
+tags: placement, top, bottom, left, right, auto, side, flip
+summary: Choose the side of a tag where its tip opens, so it covers nothing the reader needs.
+needs: 0.1.0
+book: placement
+alt: Four buttons, top, left, right and bottom, set out as a cross, each with a pinned tip on the side its name gives: Opens above, Opens left, Opens right and Opens below.
+live: yes
+
+id: words
+title: Change the built-in words: Copy, Close, More
+category: Behaviour
+tags: labels, words, language, Copy, Close, More, translate
+summary: Give the buttons and names a tip draws for itself your own words, for the whole page or for one tag.
+needs: 0.1.0
+book: words
+alt: The pinned tip of the button Nightly backup with a title, a line of text and a code block, a button Copy command under the code, and a button Read on at the foot.
+live: yes
+
+id: which-pinned
+title: Know which tip the reader pinned
+category: Server-side updates
+tags: events, pin, input, pinned, state, server, max_pins
+summary: Ask a tip to tell the server when it is pinned or closed, and read which tips are open.
+needs: 0.1.0
+book: inputs
+alt: Three buttons, North, South and East, with tips pinned beside North and East, and below them the lines Pinned now: North, East and Last event: East pinned (by the reader).
+live: no
+
+id: retry
+title: Retry an output that failed
+category: Server-side updates
+tags: tip_output, retry, error, output, render, failed
+summary: When an output in a tip fails, the tip shows the error and a Retry button that runs the render again.
+needs: 0.1.0
+book: output
+alt: The tip of the button Weekly report shows a red box with the words The clinic server did not answer and a Retry button.
+live: no
+
+id: module
+title: Tips in a Shiny module
+category: Server-side updates
+tags: module, moduleServer, NS, namespace, tip_update, events
+summary: Use tips inside a module: the ids carry the namespace in the UI and are the module's own in the server.
+needs: 0.1.0
+book: server
+alt: Two buttons, North and South, each with a line below it. North is pinned, its tip says Runs the check for North. Last run: 12 minutes ago, and its line reads North: pinned; South's reads South: not pinned.
+live: no

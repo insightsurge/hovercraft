@@ -245,6 +245,18 @@ pin_by_key <- function(session, evaluate, selector) {
   session$Input$dispatchKeyEvent(type = "keyUp", key = "p", code = "KeyP")
 }
 
+# Clicks the middle of `selector`, as a reader does to pin a tip with pin = "click".
+click_on <- function(session, evaluate, selector) {
+  at <- jsonlite::fromJSON(evaluate(sprintf(
+    "(() => { const r = document.querySelector('%s').getBoundingClientRect();
+      return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()",
+    selector
+  )))
+  for (type in c("mousePressed", "mouseReleased")) {
+    session$Input$dispatchMouseEvent(type = type, x = at[[1]], y = at[[2]], button = "left", clickCount = 1)
+  }
+}
+
 if (want("shiny")) {
   shoot_app(
     function() {
@@ -421,6 +433,69 @@ recipes <- list(
   `static-page` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#north"),
     done = "document.body.innerText.includes('North clinic')"
+  ),
+  # The card's tip is pinned by a click; the button's hint shows above it
+  pin = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "[data-hc-id=clinic]")
+      click_on(session, evaluate, "[data-hc-id=clinic]")
+      wait_for("!!document.querySelector('.hc-tip-pin:not([hidden])')")
+      rest_on(session, evaluate, "#run")
+    },
+    done = "document.body.innerText.includes('Dates are in order') && document.body.innerText.includes('6 more visits')"
+  ),
+  # The P key pins nothing, so the reader pins the three tips by their pin buttons
+  `pin-keys` = list(
+    steps = function(session, evaluate, wait_for) {
+      hint_handle <- ".hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle"
+      pin_by_key(session, evaluate, "#north")
+      Sys.sleep(0.5)
+      if (!isTRUE(evaluate("document.querySelectorAll('.hc-tip-pin:not([hidden])').length === 0"))) {
+        stop("pin-keys: the P key pinned a tip although keys = c(pin = FALSE)")
+      }
+      for (i in 1:3) {
+        rest_on(session, evaluate, c("#north", "#south", "#east")[[i]])
+        wait_for(sprintf("!!document.querySelector('%s')", hint_handle))
+        evaluate(sprintf("document.querySelector('%s').click()", hint_handle))
+        wait_for(sprintf("document.querySelectorAll('.hc-tip-pin:not([hidden])').length === %d", i))
+      }
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 380)
+    },
+    done = "document.querySelectorAll('.hc-tip-pin:not([hidden])').length === 3"
+  ),
+  # All four tips pinned, so that each side shows at once
+  placement = list(
+    steps = function(session, evaluate, wait_for) {
+      for (id in c("#to_top", "#to_left", "#to_right", "#to_bottom")) {
+        pin_by_key(session, evaluate, id)
+      }
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
+    },
+    # Each tip opens on the side its button names, none flipped for lack of room
+    done = "[...document.querySelectorAll('.hc-tip-pin:not([hidden])')].map((b) => b.dataset.side).sort().join() ===
+      'above,below,left,right'"
+  ),
+  words = list(
+    steps = function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#backup"),
+    done = "document.body.innerText.includes('Copy command') && document.body.innerText.includes('Read on')"
+  ),
+  `which-pinned` = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#north")
+      pin_by_key(session, evaluate, "#east")
+    },
+    done = "document.getElementById('now').textContent === 'Pinned now: North, East' &&
+      document.getElementById('last').textContent.includes('East pinned')"
+  ),
+  # The tip shows the error and its Retry button
+  retry = list(
+    steps = function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#report"),
+    done = "!!document.querySelector('.hc-tip-pin:not([hidden]) .hc-output-retry')?.offsetParent"
+  ),
+  module = list(
+    steps = function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#north-run"),
+    done = "document.getElementById('north-state').textContent === 'North: pinned' &&
+      document.body.innerText.includes('12 minutes')"
   )
 )
 chosen <- intersect(only, names(recipes))
