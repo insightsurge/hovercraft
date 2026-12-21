@@ -200,7 +200,7 @@ describe("the icons of a tip's buttons", {
       shiny::shinyApp(ui, server)
     })
     page <- local_page(app$url, environment())
-    row <- "#t tbody tr[data-hc-tip-id=\"t/row/1\"]"
+    row <- with_attrs("#t tbody tr[<attr:id>=\"t/row/1\"]")
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", row)))
     page$settle()
     page$hover(row)

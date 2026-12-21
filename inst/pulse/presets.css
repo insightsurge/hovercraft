@@ -1,32 +1,32 @@
-[data-hc-tip-preset] {
+[data-hc-preset] {
   --hc-pulse-light: initial;
   --hc-pulse-dark: initial;
 }
-[data-hc-tip-preset="bubble"] {
+[data-hc-preset="bubble"] {
   --hc-pulse-light: #0f766e;
   --hc-pulse-dark: #5eead4;
 }
-[data-hc-tip-preset="hud"] {
+[data-hc-preset="hud"] {
   --hc-pulse-light: #005f99;
   --hc-pulse-dark: #38bdf8;
 }
-[data-hc-tip-preset="lively"] {
+[data-hc-preset="lively"] {
   --hc-pulse-light: #6d28d9;
   --hc-pulse-dark: #c4b5fd;
 }
-[data-hc-tip-preset="modern"] {
+[data-hc-preset="modern"] {
   --hc-pulse-light: #1d4ed8;
   --hc-pulse-dark: #60a5fa;
 }
-[data-hc-tip-preset="sober"] {
+[data-hc-preset="sober"] {
   --hc-pulse-light: #3d4652;
   --hc-pulse-dark: #b6bfc9;
 }
-[data-hc-tip-preset="swiss"] {
+[data-hc-preset="swiss"] {
   --hc-pulse-light: #c81e2b;
   --hc-pulse-dark: #ff6b74;
 }
-[data-hc-tip-preset="terminal"] {
+[data-hc-preset="terminal"] {
   --hc-pulse-light: #6a3fc9;
   --hc-pulse-dark: #bd93f9;
 }

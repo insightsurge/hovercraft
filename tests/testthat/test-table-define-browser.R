@@ -13,7 +13,7 @@ describe("tip_table() on a DT table in Shiny", {
   warnings_of <- function(tab) {
     page <- local_page(bench_url(bench, only = tab), environment(), init = keep_warnings)
     expect_true(page$wait_connected())
-    expect_true(page$wait_until("document.querySelector('table.dataTable tbody tr[data-hc-tip-id]') !== null"))
+    expect_true(page$wait_until(with_attrs("document.querySelector('table.dataTable tbody tr[<attr:id>]') !== null")))
     page$settle()
     expect_identical(page$problems(), character())
     jsonlite::fromJSON(page$evaluate("JSON.stringify(window.__warnings)"))

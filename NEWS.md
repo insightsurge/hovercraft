@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* **Breaking:** the attributes the hovercraft tip engine writes lose `tip-`: `data-hc-tip-preset` is now `data-hc-preset`, `data-hc-tip-open` is `data-hc-open`, `data-hc-tip-pin` is `data-hc-pin`, and the same for the rest (`template`, `record`, `reason`, `id`, `kind`, `placement`, `arrow`, `join`, `class`, `anchor`, `part`, `pins`, `more`, `more-template`, `more-on`, `more-cue`, `pin-handle` and `set`). `data-hc-tip` itself stays. R reads the names from the engine, so R code is unchanged; your own CSS or JavaScript that selects a `data-hc-tip-*` attribute must use the new name (#451).
+
 * `tip_presets()` gains the columns `shape`, the `tip_shape()` type of the preset (the hovercraft tip engine's default shape when the preset names none), and `intensity`, the `tip_shape(intensity = )` that gives the shape size the preset sets: `0` when the preset sets none and `NA` for `"card"`, which has no size (#429).
 
 * A dark-only shape or join colour, such as `tip_shape(colour = c(dark = "#333333"))`, that merges over a style with only a `--hc-tip-shape-colour` or `--hc-tip-join-colour` variable now takes the variable's value as its light colour. Before, the variable was dropped and the light colour was lost; a variable that is no colour (a length, say) is left out with a `hc_warning_style_colour` warning. The contrast check of `tip_table()` also measures a join colour, from the table or a row or cell, on the fill of each row and cell it reaches (#462).

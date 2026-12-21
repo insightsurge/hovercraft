@@ -199,7 +199,7 @@ describe("A DT row tip that holds an output, with the pointer resting in its hin
   css <- tip_names()$css
   hint <- sprintf(".%1$s:not(.%1$s-pin):not([hidden])", css)
   pins_js <- sprintf("document.querySelectorAll('.%s-pin:not([hidden])').length", css)
-  dt_row <- function(id, n) sprintf("#%s tbody tr[data-hc-tip-id=\"%s/row/%d\"]", id, id, n)
+  dt_row <- function(id, n) sprintf(with_attrs("#%s tbody tr[<attr:id>=\"%s/row/%d\"]"), id, id, n)
   rest_in_hint <- function() {
     spot <- page$centre(hint)
     page$mouse(spot[[1]], spot[[2]])

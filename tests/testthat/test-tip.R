@@ -43,17 +43,16 @@ describe("tip_on()", {
 
   it("writes a template and a record as JSON, one value each", {
     got <- tip_on(button(), template = "diff", record = list(label = "ADAE", n = 3, missing = NA))
-    base <- tip_names()$attribute
-    expect_identical(attrs(got)[[paste0(base, "-template")]], "diff")
+    expect_identical(attrs(got)[[tip_attribute("template")]], "diff")
     expect_equal(
-      jsonlite::fromJSON(attrs(got)[[paste0(base, "-record")]]),
+      jsonlite::fromJSON(attrs(got)[[tip_attribute("record")]]),
       list(label = "ADAE", n = 3, missing = NULL)
     )
   })
 
   it("takes a record as a data frame of one row", {
     got <- tip_on(button(), template = "diff", record = data.frame(label = "ADAE", n = 3))
-    expect_match(attrs(got)[[paste0(tip_names()$attribute, "-record")]], "\"label\":\"ADAE\"", fixed = TRUE)
+    expect_match(attrs(got)[[tip_attribute("record")]], "\"label\":\"ADAE\"", fixed = TRUE)
   })
 
   it("keeps a value from leaving the attribute or the script", {
@@ -63,7 +62,9 @@ describe("tip_on()", {
 
   it("writes all three attributes when both a text and a template are given", {
     got <- tip_on(button(), "Text", template = "diff", record = list(label = "x"))
-    expect_length(grep(tip_names()$attribute, names(got$attribs), fixed = TRUE), 3L)
+    expect_true(all(
+      c(tip_names()$attribute, tip_attribute("template"), tip_attribute("record")) %in% names(got$attribs)
+    ))
   })
 
   it("replaces the tip of a tag that has one", {
@@ -80,7 +81,7 @@ describe("tip_on()", {
 
   it("uses the template when the text is missing", {
     got <- tip_on(button(), NA_character_, template = "diff", record = list(a = 1))
-    expect_identical(attrs(got)[[paste0(tip_names()$attribute, "-template")]], "diff")
+    expect_identical(attrs(got)[[tip_attribute("template")]], "diff")
     expect_false(tip_names()$attribute %in% names(got$attribs))
   })
 
@@ -337,7 +338,7 @@ describe("tip_on() against the templates defined in this session", {
       template = "diff",
       record = list(label = "x", n = 1, secret = "hidden", other = list(1, 2))
     )
-    record <- jsonlite::fromJSON(attrs(got)[[paste0(tip_names()$attribute, "-record")]])
+    record <- jsonlite::fromJSON(attrs(got)[[tip_attribute("record")]])
     expect_named(record, c("label", "n"))
     expect_no_match(as.character(got), "hidden")
   })
@@ -892,7 +893,7 @@ describe("tip_on() replacing a tip", {
     tipped <- tip_on(button(), "One", id = "a", pin = TRUE, events = "pin", marker = "underline")
     for (empty in list(NA_character_, "")) {
       got <- tip_on(tipped, empty)
-      expect_false(any(startsWith(names(got$attribs), tip_names()$attribute)))
+      expect_false(any(names(got$attribs) %in% unlist(tip_contract()$attributes)))
       expect_false(tip_shiny_attribute() %in% names(got$attribs))
       expect_false("aria-keyshortcuts" %in% names(got$attribs))
       expect_false(any(startsWith(dep_names(got), "hovercraft")))

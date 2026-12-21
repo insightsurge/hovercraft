@@ -153,7 +153,7 @@ hovercraft puts the hovercraft tip engine and a few helper scripts on a page. Yo
 
 - the `Hovercraft` global of the hovercraft tip engine: `define`, `attach`, `show`, `hide`, `pin` and `close` are public; `block`, `host`, `slotButtons` and `tooltip` are experimental and may change in any release;
 - the events it sends: `hc:tip`, `hc:hint` and `hc:copy`;
-- the `data-hc-tip*` attributes, except `data-hc-tip-set`, which is internal;
+- the engine's attributes: `data-hc-tip`, and `data-hc-` followed by `template`, `record`, `reason`, `pin`, `pins`, `id`, `kind`, `placement`, `preset`, `arrow`, `join`, `class`, `open`, `anchor`, `part`, `more`, `more-template`, `more-on`, `more-cue` or `pin-handle`; `data-hc-set` is internal;
 - the `hc-*` classes of the tip, and the `--hc-tip-*` CSS variables that `tip_style(theme = )` sets.
 
 Everything else on the page is internal and may change in any release: the helper scripts and their other global names,

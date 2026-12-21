@@ -244,7 +244,7 @@ describe("server calls and the hint input in a Shiny app", {
     page$click_id("tpl_go")
     # The call is sent after its flush: wait for the tag to hold the template before the pointer rests on it.
     expect_true(page$wait_until(
-      "document.getElementById('tplb').closest('[data-hc-tip-template]') !== null"
+      with_attrs("document.getElementById('tplb').closest('[<attr:template>]') !== null")
     ))
     shown <- page$hover("#tplb")
     expect_match(paste(shown, collapse = " "), "Hi Ada")

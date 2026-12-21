@@ -103,7 +103,7 @@ describe("the page scripts on a static page", {
     ))
     # The pointer leaves; as soon as the engine has closed the hint, the page shows it again (its button still fades).
     page$mouse(890, 690)
-    expect_true(page$wait_until("document.getElementById('lg').getAttribute('data-hc-tip-open') === null"))
+    expect_true(page$wait_until(with_attrs("document.getElementById('lg').getAttribute('<attr:open>') === null")))
     page$evaluate("window.Hovercraft.show(document.getElementById('lg')); 0")
     expect_true(page$wait_until(
       "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden])')?.textContent.includes('Short words') === true"
@@ -152,7 +152,7 @@ describe("the page scripts on a static page", {
     # The first pin is closed: the item is not pinned. (The focus goes back to it, which may show its hint, so the item
     # can carry the hint's mark a moment later; the test used to read it before that.)
     expect_identical(
-      page$evaluate("document.getElementById('one').getAttribute('data-hc-tip-open') === 'pin'"),
+      page$evaluate(with_attrs("document.getElementById('one').getAttribute('<attr:open>') === 'pin'")),
       FALSE
     )
   })
@@ -299,7 +299,7 @@ describe("the page scripts in a Shiny app", {
 
   it("starts", {
     expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_until("document.querySelectorAll('#dt tbody tr[data-hc-tip-id]').length === 3"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('#dt tbody tr[<attr:id>]').length === 3")))
   })
 
   it("does not say a template is not defined when renderUI() draws a tag with an inline template", {
@@ -347,11 +347,11 @@ describe("the page scripts in a Shiny app", {
   it("puts a table row's More button on the row's own box when its pool closes an older row", {
     # The table's pool allows one row; the app's allows two. Row 1, then the plain tag, then row 2: row 1 closes while
     # row 2 opens, and the button of row 2 must land on row 2's box, not on the plain tag's.
-    page$pin_key("#dt tbody tr[data-hc-tip-id=\"dt/row/1\"]")
+    page$pin_key(with_attrs("#dt tbody tr[<attr:id>=\"dt/row/1\"]"))
     expect_true(page$wait_until(sprintf("%s.some((b) => b.textContent.includes('Owls'))", open_pins)))
     pin_tag("pl")
     expect_true(page$wait_until(sprintf("%s.some((b) => b.textContent.includes('Plain pinned'))", open_pins)))
-    page$pin_key("#dt tbody tr[data-hc-tip-id=\"dt/row/2\"]")
+    page$pin_key(with_attrs("#dt tbody tr[<attr:id>=\"dt/row/2\"]"))
     expect_true(page$wait_until(sprintf(
       "%s.some((b) => b.textContent.includes('Foxes')) && !%s.some((b) => b.textContent.includes('Owls'))",
       open_pins,
@@ -370,7 +370,7 @@ describe("the page scripts in a Shiny app", {
   })
 
   it("gives the More button of an in-place panel the colours of the panel's box", {
-    page$pin_key("#dtp tbody tr[data-hc-tip-id=\"dtp/row/1\"]")
+    page$pin_key(with_attrs("#dtp tbody tr[<attr:id>=\"dtp/row/1\"]"))
     expect_true(page$wait_until(
       "document.querySelector('#dtp [data-hc-panel] .hc-more-strip-button') !== null"
     ))

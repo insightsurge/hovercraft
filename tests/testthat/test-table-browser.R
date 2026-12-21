@@ -24,7 +24,7 @@ describe("tip_table() in a browser, on a DT table", {
   page <- local_page(file, environment())
 
   it("shows a row's tip, and a cell's tip over it", {
-    expect_true(page$wait_until("document.querySelectorAll('tbody tr[data-hc-tip-template]').length === 2"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('tbody tr[<attr:template>]').length === 2")))
     expect_identical(page$hover("tbody tr:first-child td:first-child"), "Owls: 7 wins")
     expect_identical(page$hover("tbody tr:first-child td:last-child"), "Note: Top")
   })
@@ -50,7 +50,7 @@ describe("tip_table() in a browser, on a reactable table", {
   page <- local_page(file, environment())
 
   it("shows a row's tip, and a cell's tip over it", {
-    expect_true(page$wait_until("document.querySelectorAll('[role=row][data-hc-tip-template]').length >= 2"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('[role=row][<attr:template>]').length >= 2")))
     expect_identical(page$hover(".rt-tbody [role=cell]:nth-child(1)"), "Owls: 7 wins")
     expect_identical(page$hover(".rt-tbody [role=cell]:nth-child(3)"), "Note: Top")
   })
@@ -69,9 +69,11 @@ describe("tip_table() in a browser, on a reactable table", {
 # The tip ids of a table with an `id`: one per marked row, cell and header cell, each carrying its own data row, so a
 # sort or a change of page moves the ids with the rows. The format is the layer's own; the test only needs each id to
 # be unique, to hold the table's id, and to follow the row it marks.
-ids <- "JSON.stringify([...document.querySelectorAll('[data-hc-tip-id]')].map((n) => n.getAttribute('data-hc-tip-id')))"
+ids <- with_attrs(
+  "JSON.stringify([...document.querySelectorAll('[<attr:id>]')].map((n) => n.getAttribute('<attr:id>')))"
+)
 id_of <- function(page, selector) {
-  page$evaluate(sprintf("document.querySelector('%s').getAttribute('data-hc-tip-id')", selector))
+  page$evaluate(sprintf(with_attrs("document.querySelector('%s').getAttribute('<attr:id>')"), selector))
 }
 all_ids <- function(page) jsonlite::fromJSON(page$evaluate(ids))
 settings <- list(
@@ -91,13 +93,13 @@ describe("tip_table(id =) in a browser, on a DT table", {
   page <- local_page(file, environment())
 
   it("gives every row, cell and header cell a unique id that holds the table's id", {
-    expect_true(page$wait_until("document.querySelectorAll('tbody tr[data-hc-tip-id]').length === 2"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('tbody tr[<attr:id>]').length === 2")))
     got <- all_ids(page)
     expect_length(got, 2L + 1L + 1L) # two rows, Owls' note cell (Foxes' note is NA), the wins header
     expect_false(anyDuplicated(got) > 0L)
     expect_true(all(startsWith(got, "mod1-league_tips")))
     expect_true(page$evaluate(
-      "document.querySelector('thead th[data-hc-tip-id]').textContent.startsWith('wins')"
+      with_attrs("document.querySelector('thead th[<attr:id>]').textContent.startsWith('wins')")
     ))
   })
 
@@ -125,7 +127,7 @@ describe("tip_table(id =) in a browser, on a reactable table", {
   page <- local_page(file, environment())
 
   it("gives every row, cell and header cell a unique id that holds the table's id", {
-    expect_true(page$wait_until("document.querySelectorAll('[role=row][data-hc-tip-id]').length >= 2"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('[role=row][<attr:id>]').length >= 2")))
     got <- all_ids(page)
     expect_length(got, 2L + 1L + 1L) # two rows, Owls' note cell (Foxes' note is NA), the wins header
     expect_false(anyDuplicated(got) > 0L)
@@ -139,7 +141,7 @@ describe("tip_table(id =) in a browser, on a reactable table", {
     expect_identical(page$hover(".rt-tbody [role=cell]:nth-child(1)"), "Voles: 1 wins")
     ends <- function(n) {
       page$wait_until(sprintf(
-        "document.querySelector('%s')?.getAttribute('data-hc-tip-id')?.endsWith('/%s')",
+        with_attrs("document.querySelector('%s')?.getAttribute('<attr:id>')?.endsWith('/%s')"),
         row,
         n
       ))
@@ -156,22 +158,22 @@ describe("tip_table(id =) in a browser, on a reactable table", {
     # Sorted by wins, three pages of two: Voles (note NA) and Hares; Foxes (NA) and Owls; Lynx. React reuses the elements.
     cell <- function(n) sprintf(".rt-tbody .rt-tr-group:nth-child(%d) [role=cell]:nth-child(3)", n)
     has <- function(selector) {
-      page$evaluate(sprintf("document.querySelector('%s').hasAttribute('data-hc-tip-id')", selector))
+      page$evaluate(sprintf(with_attrs("document.querySelector('%s').hasAttribute('<attr:id>')"), selector))
     }
     page$evaluate("[...document.querySelectorAll('button')].find((b) => /previous/i.test(b.textContent)).click()")
     expect_true(page$wait_until("document.querySelector('.rt-tbody .rt-td').textContent.startsWith('Voles')"))
     expect_true(page$wait_until(
-      "document.querySelectorAll('.rt-tbody [role=cell][data-hc-tip-id]').length > 0"
+      with_attrs("document.querySelectorAll('.rt-tbody [role=cell][<attr:id>]').length > 0")
     ))
     expect_false(has(cell(1)))
     expect_true(page$wait_until(sprintf(
-      "document.querySelector('%s')?.getAttribute('data-hc-tip-id')?.endsWith('cell/3/3')",
+      with_attrs("document.querySelector('%s')?.getAttribute('<attr:id>')?.endsWith('cell/3/3')"),
       cell(2)
     )))
     page$evaluate("[...document.querySelectorAll('button')].find((b) => /next/i.test(b.textContent)).click()")
     expect_true(page$wait_until("document.querySelector('.rt-tbody .rt-td').textContent.startsWith('Foxes')"))
     expect_true(page$wait_until(sprintf(
-      "document.querySelector('%s')?.getAttribute('data-hc-tip-id')?.endsWith('cell/1/3')",
+      with_attrs("document.querySelector('%s')?.getAttribute('<attr:id>')?.endsWith('cell/1/3')"),
       cell(2)
     )))
     expect_false(has(cell(1)))
@@ -217,7 +219,7 @@ describe("tip_table() anchors a cell's and a header cell's tip on its text, in a
   closer_to_text <- function(got) abs(got$tip - got$text) < abs(got$tip - got$cell)
 
   it("points at the number in a right-aligned DT cell and at the text of its header", {
-    expect_true(dt_page$wait_until("document.querySelectorAll('tbody td[data-hc-tip-anchor]').length === 2"))
+    expect_true(dt_page$wait_until(with_attrs("document.querySelectorAll('tbody td[<attr:anchor>]').length === 2")))
     dt_page$hover("tbody tr:first-child td:nth-child(2)")
     expect_true(closer_to_text(text_and_tip(dt_page, "tbody tr:first-child td:nth-child(2)")))
     dt_page$hover("thead th:nth-child(2)")
@@ -225,7 +227,7 @@ describe("tip_table() anchors a cell's and a header cell's tip on its text, in a
   })
 
   it("does the same on a reactable table", {
-    expect_true(rt_page$wait_until("document.querySelectorAll('.rt-td[data-hc-tip-anchor]').length >= 2"))
+    expect_true(rt_page$wait_until(with_attrs("document.querySelectorAll('.rt-td[<attr:anchor>]').length >= 2")))
     rt_page$hover(".rt-tbody [role=cell]:nth-child(2)")
     expect_true(closer_to_text(text_and_tip(rt_page, ".rt-tbody [role=cell]:nth-child(2)")))
     rt_page$hover("[role=columnheader]:nth-child(2)")
@@ -276,9 +278,9 @@ describe("a cell's placement in a browser", {
   page <- local_page(file, environment())
 
   it("follows the table's, not its row's, unless the cell has its own", {
-    expect_true(page$wait_until("document.querySelectorAll('tbody tr[data-hc-tip-template]').length === 5"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('tbody tr[<attr:template>]').length === 5")))
     placement <- function(selector) {
-      page$evaluate(sprintf("document.querySelector('%s').getAttribute('data-hc-tip-placement')", selector))
+      page$evaluate(sprintf(with_attrs("document.querySelector('%s').getAttribute('<attr:placement>')"), selector))
     }
     expect_identical(placement("tbody tr:first-child"), "top")
     expect_identical(placement("tbody tr:first-child td:nth-child(2)"), "auto")
@@ -288,8 +290,12 @@ describe("a cell's placement in a browser", {
 
 # Keyboard reach: the table has one tab stop, and the arrow keys move between its tagged rows, cells and header cells;
 # the engine shows a tip for whatever takes focus from the keyboard.
-owned_stops <- "document.querySelectorAll('tbody [data-hc-tip-kind][tabindex=\"0\"], .rt-tbody [data-hc-tip-kind][tabindex=\"0\"]').length"
-described <- "[...document.querySelectorAll('[data-hc-tip-template]')].every((n) => (n.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean).some((id) => document.getElementById(id)))"
+owned_stops <- with_attrs(
+  "document.querySelectorAll('tbody [<attr:kind>][tabindex=\"0\"], .rt-tbody [<attr:kind>][tabindex=\"0\"]').length"
+)
+described <- with_attrs(
+  "[...document.querySelectorAll('[<attr:template>]')].every((n) => (n.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean).some((id) => document.getElementById(id)))"
+)
 focus <- function(page, selector) {
   # Let go of the tip a tag held before: it would still be on show when the next one is asked for, and be read as it.
   page$evaluate("document.activeElement?.blur()")
@@ -312,7 +318,7 @@ describe("tip_table() with the keyboard, on a DT table", {
   page <- local_page(file, environment())
 
   it("has one tab stop and shows a tip for the row, then each cell, that takes focus", {
-    expect_true(page$wait_until("document.querySelectorAll('tbody tr[data-hc-tip-template]').length === 2"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('tbody tr[<attr:template>]').length === 2")))
     expect_true(page$wait_until(sprintf("(%s) === 1", owned_stops)))
     expect_identical(page$evaluate(owned_stops), 1L)
     expect_identical(focus(page, "tbody tr:first-child"), "Owls: 7 wins")
@@ -336,7 +342,7 @@ describe("tip_table() with the keyboard, on a DT table", {
 
   it("leaves the arrow keys alone on an element that is not one of its stops", {
     page$evaluate("document.querySelector('.dataTables_paginate a, .dt-paging button')?.focus()")
-    expect_identical(page$evaluate("document.activeElement.matches('[data-hc-tip-kind]')"), FALSE)
+    expect_identical(page$evaluate(with_attrs("document.activeElement.matches('[<attr:kind>]')")), FALSE)
     expect_length(page$press("ArrowDown"), 0L) # the key must open nothing: nothing happening has no signal
   })
 
@@ -367,7 +373,7 @@ describe("tip_table() with the keyboard, on a reactable table", {
   page <- local_page(file, environment())
 
   it("has one tab stop and shows a tip for the row, then each cell, that takes focus", {
-    expect_true(page$wait_until("document.querySelectorAll('[role=row][data-hc-tip-template]').length >= 2"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('[role=row][<attr:template>]').length >= 2")))
     expect_true(page$wait_until(sprintf("(%s) === 1", owned_stops)))
     expect_identical(page$evaluate(owned_stops), 1L)
     expect_identical(focus(page, ".rt-tbody [role=row]"), "Owls: 7 wins")
@@ -408,7 +414,7 @@ describe("tip_table() with reactable's row selection, in a browser", {
   selected <- "[...document.querySelectorAll('.rt-tr-selected')].map((n) => n.querySelector('.rt-td:nth-child(2)').textContent).join()"
 
   it("keeps the tip and selects the row on the same click", {
-    expect_true(page$wait_until("document.querySelectorAll('[role=row][data-hc-tip-template]').length >= 3"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('[role=row][<attr:template>]').length >= 3")))
     page$click(".rt-tbody [role=row] .rt-td:nth-child(2)", until = sprintf("(%s) === 'Owls'", selected))
     page$hold(0.7) # the tip must stay open through the click, past the engine's delay: nothing happening has no signal
     expect_identical(page$shown(), "Owls: 7 wins")
@@ -445,7 +451,7 @@ wide_tips <- function(widget) {
 }
 dt_ready <- function(page, extra = "true") {
   expect_true(page$wait_until(sprintf(
-    "document.querySelectorAll('tbody tr[data-hc-tip-template]').length > 5 && %s",
+    with_attrs("document.querySelectorAll('tbody tr[<attr:template>]').length > 5 && %s"),
     extra
   )))
 }
@@ -591,7 +597,7 @@ describe("tip_table() with reactable's groupBy and row details, in a browser", {
       "document.querySelector('.rt-expander-button, .rt-td-expandable [role=button]') !== null"
     ))
     page$evaluate("document.querySelector('.rt-expander-button, .rt-td-expandable [role=button]').click(); 0")
-    expect_true(page$wait_until("document.querySelectorAll('[role=row][data-hc-tip-template]').length === 3"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('[role=row][<attr:template>]').length === 3")))
     # reactable draws the group's own row and the rows inside it as sibling groups: the first and the last are the
     # two groups' own rows (League A, League B), the three between are Owls, Hares and Voles.
     inside <- ".rt-tbody .rt-tr-group:nth-child(%d) [role=row] .rt-td:nth-child(2)"
@@ -604,14 +610,14 @@ describe("tip_table() with reactable's groupBy and row details, in a browser", {
 
   it("keeps the row's tip when its details open, and shows none over the details", {
     page <- local_page(details, environment())
-    expect_true(page$wait_until("document.querySelectorAll('[role=row][data-hc-tip-template]').length === 6"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('[role=row][<attr:template>]').length === 6")))
     # The tip must stay open through the click, past the engine's delay: nothing happening has no signal.
     expect_identical(page$click(".rt-tbody .rt-tr-group:nth-child(3) [role=row] .rt-td:nth-child(2)"), "Hares: 2 wins")
     expect_true(page$wait_until("document.querySelector('.rt-tr-details') !== null"))
     expect_length(page$hover(".rt-tr-details", opens = FALSE), 0L)
     expect_identical(page$hover(".rt-tbody .rt-tr-group:nth-child(4) [role=row] .rt-td:nth-child(2)"), "Lynx: 9 wins")
     expect_identical(
-      page$evaluate("document.querySelectorAll('.rt-tr-details [data-hc-tip-template]').length"),
+      page$evaluate(with_attrs("document.querySelectorAll('.rt-tr-details [<attr:template>]').length")),
       0L
     )
     expect_identical(page$problems(), character())
@@ -622,10 +628,12 @@ describe("tip_table(id =) and the keyboard with DT's copies of the header", {
   with_id <- function(widget) {
     tip_table(widget, rows = rows, cells = c(note = "Note: {{ note }}"), headers = c(wins = "Games won"), id = "t")
   }
-  duplicated_ids <- "JSON.stringify((() => {
-    const ids = [...document.querySelectorAll('[data-hc-tip-id]')].map((n) => n.getAttribute('data-hc-tip-id'));
+  duplicated_ids <- with_attrs(
+    "JSON.stringify((() => {
+    const ids = [...document.querySelectorAll('[<attr:id>]')].map((n) => n.getAttribute('<attr:id>'));
     return [...new Set(ids.filter((x, i) => ids.indexOf(x) !== i))];
   })())"
+  )
 
   it("skips the collapsed header copy of scrollX, and gives only a header's copy the header's id", {
     file <- save_page(
@@ -635,7 +643,7 @@ describe("tip_table(id =) and the keyboard with DT's copies of the header", {
     dt_ready(page)
     page$evaluate("$('.dataTables_scrollBody table').DataTable().order([1, 'desc']).draw(); 0")
     expect_true(page$wait_until(
-      "document.querySelector('.dataTables_scrollBody tbody tr:first-child')?.hasAttribute('data-hc-tip-id')"
+      with_attrs("document.querySelector('.dataTables_scrollBody tbody tr:first-child')?.hasAttribute('<attr:id>')")
     ))
     page$settle()
     expect_identical(jsonlite::fromJSON(page$evaluate(duplicated_ids)), "t/header/2")
@@ -742,7 +750,7 @@ describe("tip_table(style =) in a browser", {
   page <- local_page(file, environment())
 
   it("puts the table's class on a tip, and a column's own class over it", {
-    expect_true(page$wait_until("document.querySelectorAll('tbody td[data-hc-tip-template]').length >= 2"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('tbody td[<attr:template>]').length >= 2")))
     expect_identical(page$hover("tbody tr:first-child td:last-child"), "Top")
     expect_true("league-tip" %in% shown_look(page)$classes)
     expect_identical(page$hover("tbody tr:first-child td:nth-child(2)"), "7 wins")
@@ -799,7 +807,7 @@ describe("tip_table() on a DT table with a header of more than one row, in a bro
   )
 
   it("shows the header tip on the cell of the column, and the row's and cell's tips", {
-    expect_true(page$wait_until("document.querySelectorAll('tbody tr[data-hc-tip-template]').length === 5"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('tbody tr[<attr:template>]').length === 5")))
     expect_identical(page$hover("thead tr:nth-child(2) th:nth-child(2)"), "Games won")
     expect_identical(page$hover("tbody tr:first-child td:first-child"), "Owls: 7 wins")
     expect_identical(page$hover("tbody tr:first-child td:last-child"), "Note: Top")
@@ -810,7 +818,7 @@ describe("tip_table() on a DT table with a header of more than one row, in a bro
 # A filter box under a header (#86): the header cell has the tip, the filter cell under it has none. reactable puts a
 # column's `headerClassName` on both, and the layer used to mark both, so the header's tip opened over the filter box.
 describe("tip_table() with a filter row, in a browser", {
-  tipped <- "[data-hc-tip-template], [data-hc-tip-kind], [aria-describedby]"
+  tipped <- with_attrs("[<attr:template>], [<attr:kind>], [aria-describedby]")
   # How many of the elements the selector names hold a tip, a tip kind or a description.
   count <- function(page, selector) {
     page$evaluate(sprintf(
@@ -830,10 +838,10 @@ describe("tip_table() with a filter row, in a browser", {
       )
     )
     page <- local_page(file, environment())
-    expect_true(page$wait_until("document.querySelectorAll('.rt-tbody [data-hc-tip-template]').length >= 5"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('.rt-tbody [<attr:template>]').length >= 5")))
     expect_identical(page$evaluate("document.querySelectorAll('.rt-td-filter').length"), 3L)
-    expect_true(page$wait_until("document.querySelectorAll('.rt-th[data-hc-tip-template]').length === 1"))
-    expect_identical(page$evaluate("document.querySelectorAll('.rt-th[data-hc-tip-template]').length"), 1L)
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('.rt-th[<attr:template>]').length === 1")))
+    expect_identical(page$evaluate(with_attrs("document.querySelectorAll('.rt-th[<attr:template>]').length")), 1L)
     expect_identical(count(page, ".rt-tr-filters, .rt-td-filter"), 0L)
     expect_identical(page$hover(".rt-th:nth-child(2)"), "Wins so far")
     # The filter box under the tipped header is free: no tip opens over it.
@@ -859,9 +867,9 @@ describe("tip_table() with a filter row, in a browser", {
       )
     )
     page <- local_page(file, environment())
-    expect_true(page$wait_until("document.querySelectorAll('tbody tr[data-hc-tip-template]').length === 5"))
-    expect_true(page$wait_until("document.querySelectorAll('thead th[data-hc-tip-template]').length === 1"))
-    expect_identical(page$evaluate("document.querySelectorAll('thead th[data-hc-tip-template]').length"), 1L)
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('tbody tr[<attr:template>]').length === 5")))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('thead th[<attr:template>]').length === 1")))
+    expect_identical(page$evaluate(with_attrs("document.querySelectorAll('thead th[<attr:template>]').length")), 1L)
     expect_identical(count(page, "thead tr:nth-child(2) td, thead tr:nth-child(2) th"), 0L)
     expect_identical(page$hover("thead tr:first-child th:nth-child(2)"), "Wins so far")
   })
@@ -872,12 +880,12 @@ describe("tip_table() with a filter row, in a browser", {
 describe("tip_table() defines a template again when the engine was missing the first time", {
   file <- save_page(htmltools::tagList(
     tip_table(DT::datatable(scores, rownames = FALSE), rows = rows),
-    htmltools::tags$button(id = "probe", `data-hc-tip-template` = "table_probe", "Probe")
+    htmltools::tags$button(id = "probe", !!!attr_args(template = "table_probe"), "Probe")
   ))
   page <- local_page(file, environment())
 
   it("shows the template once the engine is back", {
-    expect_true(page$wait_until("document.querySelector('tbody tr[data-hc-tip-template]') !== null"))
+    expect_true(page$wait_until(with_attrs("document.querySelector('tbody tr[<attr:template>]') !== null")))
     page$evaluate(
       "(() => {
       const engine = window.Hovercraft;

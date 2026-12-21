@@ -37,7 +37,7 @@ describe("tip_table() in a Shiny app, DT in server mode", {
   page <- local_page(url, environment())
   ids <- function(scope) {
     page$evaluate(sprintf(
-      "JSON.stringify([...document.querySelectorAll('%s')].map((n) => n.getAttribute('data-hc-tip-id')))",
+      with_attrs("JSON.stringify([...document.querySelectorAll('%s')].map((n) => n.getAttribute('<attr:id>')))"),
       scope
     ))
   }
@@ -47,22 +47,22 @@ describe("tip_table() in a Shiny app, DT in server mode", {
   })
 
   it("gives the rows ids from a namespaced id, and the ids follow the data row after a sort and a page", {
-    expect_true(page$wait_until("document.querySelectorAll('#mod1-dt tbody tr[data-hc-tip-id]').length === 2"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('#mod1-dt tbody tr[<attr:id>]').length === 2")))
     expect_identical(
-      jsonlite::fromJSON(ids("#mod1-dt tbody tr[data-hc-tip-id]"))[1:2],
+      jsonlite::fromJSON(ids(with_attrs("#mod1-dt tbody tr[<attr:id>]")))[1:2],
       c("mod1-tips/row/1", "mod1-tips/row/2")
     )
     expect_identical(page$hover("#mod1-dt tbody tr:first-child td:first-child"), "Owls: 7 wins")
     page$evaluate("$('#mod1-dt table').DataTable().order([1, 'desc']).draw(); 0")
     expect_true(page$wait_until("document.querySelector('#mod1-dt tbody td').textContent.startsWith('Lynx')"))
     expect_true(page$wait_until(
-      "document.querySelector('#mod1-dt tbody tr').getAttribute('data-hc-tip-id') === 'mod1-tips/row/4'"
+      with_attrs("document.querySelector('#mod1-dt tbody tr').getAttribute('<attr:id>') === 'mod1-tips/row/4'")
     ))
     expect_identical(page$hover("#mod1-dt tbody tr:first-child td:first-child"), "Lynx: 9 wins")
     page$evaluate("$('#mod1-dt table').DataTable().page(1).draw(false); 0")
     expect_true(page$wait_until("document.querySelector('#mod1-dt tbody td').textContent.startsWith('Foxes')"))
     expect_true(page$wait_until(
-      "document.querySelector('#mod1-dt tbody tr').getAttribute('data-hc-tip-id') === 'mod1-tips/row/2'"
+      with_attrs("document.querySelector('#mod1-dt tbody tr').getAttribute('<attr:id>') === 'mod1-tips/row/2'")
     ))
     expect_identical(page$hover("#mod1-dt tbody tr:first-child td:first-child"), "Foxes: 5 wins")
   })
@@ -75,9 +75,9 @@ describe("tip_table() in a Shiny app, DT in server mode", {
   })
 
   it("gives a reactable table in the module ids too", {
-    expect_true(page$wait_until("document.querySelectorAll('#mod1-rt [role=row][data-hc-tip-id]').length >= 2"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('#mod1-rt [role=row][<attr:id>]').length >= 2")))
     expect_identical(
-      jsonlite::fromJSON(ids("#mod1-rt [role=row][data-hc-tip-id]"))[1:2],
+      jsonlite::fromJSON(ids(with_attrs("#mod1-rt [role=row][<attr:id>]")))[1:2],
       c("mod1-tips/row/1", "mod1-tips/row/2")
     )
     expect_identical(page$problems(), character())

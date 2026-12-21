@@ -189,7 +189,7 @@ describe("the More button on a tag", {
       "M"
     )
     expect_identical(
-      page$evaluate("document.getElementById('go').closest('[data-hc-tip-more]') === null"),
+      page$evaluate(with_attrs("document.getElementById('go').closest('[<attr:more>]') === null")),
       TRUE
     )
   })
@@ -606,9 +606,9 @@ describe("the More button in a DT and a reactable table", {
 
   it("starts and draws the tables with the long form held, not shown", {
     expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_until("document.querySelectorAll('#dt tbody td[data-hc-tip-id]').length === 2"))
-    expect_true(page$wait_until("document.querySelectorAll('#rt [role=cell][data-hc-tip-id]').length === 2"))
-    expect_identical(page$evaluate("document.querySelectorAll('[data-hc-tip-more-on]').length"), 0L)
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('#dt tbody td[<attr:id>]').length === 2")))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('#rt [role=cell][<attr:id>]').length === 2")))
+    expect_identical(page$evaluate(with_attrs("document.querySelectorAll('[<attr:more_on>]').length")), 0L)
     expect_identical(page$evaluate("document.querySelector('#dt tbody td').getAttribute('aria-keyshortcuts')"), "M")
   })
 

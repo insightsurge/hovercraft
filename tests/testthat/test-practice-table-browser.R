@@ -332,7 +332,7 @@ describe("tip_table() shows the values of the data, not DT's escaping of them", 
   check <- function(id, names = FALSE) {
     expect_true(
       page$wait_until(sprintf(
-        "document.querySelectorAll('#%s tbody tr[data-hc-tip-template]').length === 5",
+        with_attrs("document.querySelectorAll('#%s tbody tr[<attr:template>]').length === 5"),
         id
       )),
       info = id

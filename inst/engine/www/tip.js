@@ -579,6 +579,7 @@
   Object.freeze(markdown);
   const TIP_NAMES = Object.freeze({
     attr: 'data-hc-tip',
+    attrPrefix: 'data-hc',
     css: 'hc-tip',
     who: 'Hovercraft',
     standalone: true,

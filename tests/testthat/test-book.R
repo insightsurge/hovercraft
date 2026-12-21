@@ -240,16 +240,15 @@ describe("the code each section shows", {
     expect_null(result$error)
     expect_identical(result$warnings, character())
     hero <- as.character(htmltools::renderTags(result$ui)$html)
-    expect_match(hero, paste0(tip_names()$attribute, "-id=\"hero\""), fixed = TRUE)
-    expect_match(hero, paste0(tip_names()$attribute, "-preset=\"editorial\""), fixed = TRUE)
+    expect_match(hero, paste0(tip_attribute("id"), "=\"hero\""), fixed = TRUE)
+    expect_match(hero, paste0(tip_attribute("preset"), "=\"editorial\""), fixed = TRUE)
   })
 
   it("puts each choice in the code, and the code makes the figure that is on screen", {
-    attribute <- tip_names()$attribute
     code <- book$placement_code(list(side = "top"))
     expect_match(code, "placement = \"top\"", fixed = TRUE)
     html <- as.character(htmltools::renderTags(book$run_code(code, exports)$ui)$html)
-    expect_match(html, paste0(attribute, "-placement=\"top\""), fixed = TRUE)
+    expect_match(html, paste0(tip_attribute("placement"), "=\"top\""), fixed = TRUE)
     pins <- book$pins_code(list(copy = "off"))
     expect_no_match(pins, "copy = TRUE", fixed = TRUE)
     expect_match(book$pins_code(list(copy = "on")), "copy = TRUE", fixed = TRUE)

@@ -62,7 +62,7 @@ for (case in seq_len(nrow(cases))) {
   describe(paste("a row's tip output in a", kind, "table placed in the UI, opened", to), {
     app <- park_app(kind, if (to == "in_place") "in_place")
     page <- local_page(app$url, environment())
-    row <- "[data-hc-tip-id=\"teams/row/1\"]"
+    row <- with_attrs("[<attr:id>=\"teams/row/1\"]")
 
     it("starts", {
       expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
