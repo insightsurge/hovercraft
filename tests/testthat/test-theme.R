@@ -1438,3 +1438,29 @@ describe("tip_theme(pulse =)", {
     )
   })
 })
+
+describe("the contrast pairs of the engine's contract (#433)", {
+  rules <- tip_contract()$presets_fields$contrast
+
+  it("knows every pair the contract declares, measured or not", {
+    pairs <- vapply(rules$pairs, function(p) p$pair, "")
+    expect_setequal(c(tip_contrast_measured, tip_contrast_unmeasured), pairs)
+    expect_length(intersect(tip_contrast_measured, tip_contrast_unmeasured), 0L)
+  })
+
+  it("takes each pair's ratio from the contract", {
+    for (p in rules$pairs) {
+      expect_identical(tip_contrast_needs(p$pair), p$needs)
+    }
+  })
+
+  it("keeps every shipped preset quiet on its own colours, in light and dark", {
+    # The theme gives the preset's own fill, so the preset's words, marks and mixes are all measured on it.
+    for (preset in tip_preset_names()) {
+      file <- tip_preset_file(preset)
+      theme <- tip_theme(light = list(bg = file$light$bg), dark = list(bg = file$dark$bg))
+      said <- vapply(warnings_of(tip_style(preset, theme = theme)), conditionMessage, "")
+      expect_identical(said, character(), label = preset)
+    }
+  })
+})

@@ -515,7 +515,7 @@ tip_contrast_measured <- c(
 )
 tip_contrast_unmeasured <- "title-icon/fill"
 
-# The ratio a pair of the contract needs, such as 4.5 for "ink/bg".
+# The ratio a pair of the contract needs, named as the contract names it ("ink/bg").
 tip_contrast_needs <- function(pair) {
   hit <- Filter(function(p) identical(p$pair, pair), tip_contrast_rules()$pairs)
   hit[[1]]$needs
@@ -528,11 +528,11 @@ tip_contrast_mix <- function(ink, share, under) {
   tip_composite(paste0("rgba(", paste(front[1:3], collapse = ", "), ", ", share * front[[4]], ")"), under)
 }
 
-# A share as the percentage the messages say, 0.78 as "78%", written for a message that is formatted once more.
+# A share as the percentage the messages say, written for a message that is formatted once more.
 tip_share_said <- function(share) paste0(format(share * 100), "%%")
 
 # Warns when a pair of colours the theme draws, in a mode it uses, is below the ratio the engine's contract gives that
-# pair: 4.5:1 for words, 3:1 for a mark such as an edge. One warning for each pair of colours, naming every mode it
+# pair, one for words and a lower one for a mark such as an edge. One warning for each pair of colours, naming every mode it
 # holds in. `assumed` gives the roles the theme leaves out: the tip a bslib page draws by default, or a preset's
 # (tip_preset_assumed()). The pairs are the tip's own words on its fill and code background, then each block's words
 # and each shared colour (tip_contrast_parts()), then the marks: the tip's edge, the focus ring and each block's edge
