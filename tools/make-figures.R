@@ -456,6 +456,16 @@ recipes <- list(
       session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 380)
     },
     done = "document.querySelectorAll('.hc-tip-pin:not([hidden])').length === 3"
+  ),
+  # All four tips pinned, so that each side shows at once
+  placement = list(
+    steps = function(session, evaluate, wait_for) {
+      for (id in c("#to_top", "#to_left", "#to_right", "#to_bottom")) {
+        pin_by_key(session, evaluate, id)
+      }
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
+    },
+    done = "document.querySelectorAll('.hc-tip-pin:not([hidden])').length === 4"
   )
 )
 chosen <- intersect(only, names(recipes))
