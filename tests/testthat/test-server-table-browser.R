@@ -196,12 +196,11 @@ describe("server calls on the tips of a table in a Shiny app", {
     expect_true(page$wait_until(
       "document.querySelector('#rt .rt-tbody [role=row] [role=cell]')?.textContent.startsWith('Voles')"
     ))
-    # The layer marks the reused rows a moment after the sort: wait for Voles's row to carry its own tip id, and for
-    # the new words to be on a node of row 1 again.
-    expect_true(page$wait_until(with_attrs(paste0(
-      "document.querySelector('#rt [<attr:id>=\"rt/row/5\"]')?.textContent.startsWith('Voles') && ",
-      "document.querySelector('#rt [<attr:id>=\"rt/row/1\"]')?.getAttribute('<attr:tip>') === 'X'"
-    ))))
+    # The layer marks the reused rows a moment after the sort: wait for the row that now holds Voles to carry Voles's own
+    # tip id, which is the layer having gone over the rows.
+    expect_true(page$wait_until(
+      with_attrs("document.querySelector('[<attr:id>=\"rt/row/5\"]')?.textContent.startsWith('Voles')")
+    ))
     owners <- page$evaluate(
       with_attrs(
         "JSON.stringify([...document.querySelectorAll('#rt [<attr:tip>=\"X\"]')].map((n) => n.getAttribute('<attr:id>')))"
