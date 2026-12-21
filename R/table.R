@@ -15,9 +15,22 @@ tip_table_on_render <- function(widget, code, data) {
   widget
 }
 
-# The engine's attribute name for one of its keys (tip.json's `attributes`): "template", "record", "placement", "kind".
-# A key with no entry is the tip's own attribute, as it was when the names were built from suffixes.
-tip_attribute <- function(key) tip_contract()$attributes[[key]] %||% tip_contract()$attributes$tip
+# The engine's attribute name for one of its keys (tip.json's `attributes`), such as "template", "record", "placement"
+# or "kind". Stops on a key the contract does not list.
+tip_attribute <- function(key) {
+  attributes <- tip_contract()$attributes
+  value <- if (is.character(key) && length(key) == 1L && !is.na(key)) attributes[[key]]
+  if (is.null(value)) {
+    tip_abort(
+      c(
+        "{.arg key} must be one of the engine's attribute keys, not {.val {key}}.",
+        i = paste0("Known keys: ", paste0("{.val ", names(attributes), "}", collapse = ", "), ".")
+      ),
+      class = "hc_error_argument"
+    )
+  }
+  value
+}
 
 # The engine's class for the hidden description it adds inside a tagged element.
 tip_description_class <- function() paste0(tip_names()$css, "-desc")

@@ -59,3 +59,14 @@ describe("the tip_table() errors", {
     expect_snapshot(tip_spec("x", style = "color: red"), error = TRUE)
   })
 })
+
+describe("the tip_attribute() errors", {
+  it("name the unknown key and list the contract's keys", {
+    # The list of keys is the engine contract's: the snapshot holds the message, not that list.
+    expect_snapshot(
+      tip_attribute("text"),
+      error = TRUE,
+      transform = function(lines) sub("(Known keys:).*", "\\1 <the contract's keys>", lines)
+    )
+  })
+})

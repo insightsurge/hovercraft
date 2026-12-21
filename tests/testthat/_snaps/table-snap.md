@@ -235,3 +235,12 @@
       i It takes nothing (`NULL`), a preset name from `tip_presets()`, a `tip_style()`, or one part of a style such as a `tip_theme()`.
       i Use `tip_theme()` for colours, the corner and the font, and `tip_style(class = )` for your own CSS.
 
+# the tip_attribute() errors / name the unknown key and list the contract's keys
+
+    Code
+      tip_attribute("text")
+    Condition
+      Error in `tip_attribute()`:
+      ! `key` must be one of the engine's attribute keys, not "text".
+      i Known keys: <the contract's keys>
+
