@@ -630,8 +630,8 @@ describe("the hc rename guard", {
     "hovercraft_output_pin_",
     # Package name, exported helpers that carry it, and Rproj file
     "use_hovercraft|hovercraft_book|hovercraft\\.Rproj",
-    # Frozen JS globals (engine and helper modules)
-    "Hovercraft(Table|Pin|More|Pulse|Shiny|Runtime|Disabled)?"
+    # The engine's JS global
+    "Hovercraft"
   )
   skip_paths <- c("dev/", "docs/", "inst/engine/", "NEWS.md")
 
@@ -713,6 +713,47 @@ describe("the hc rename guard", {
       }
     }
     expect_identical(hits, character())
+  })
+
+  # What this guard looks for is built from pieces, so this file does not hold the spellings it forbids.
+  retired_hits <- function(pattern, only = "") {
+    root <- normalizePath(testthat::test_path("..", ".."), mustWork = FALSE)
+    files <- tracked_files(root)
+    files <- files[grepl("\\.(R|r|js|css|md|Rmd|qmd|html|csv)$", files) & grepl(only, files, perl = TRUE)]
+    hits <- character()
+    for (rel in files) {
+      lines <- read_lines_utf8(file.path(root, rel))
+      if (!length(lines) || !all(validUTF8(lines))) {
+        next
+      }
+      found <- grep(pattern, lines, perl = TRUE)
+      if (length(found)) {
+        hits <- c(hits, sprintf("%s:%d %s", rel, found, trimws(lines[found])))
+      }
+    }
+    hits
+  }
+
+  it("keeps no long attribute name of the engine (the ones with tip- after the prefix, and their dataset form)", {
+    # The style's own `-themed` attribute is named from the CSS word, not from the attribute prefix, and stays.
+    old_attribute <- paste0("(data-", "hc-", "tip-(?!themed)|dataset\\.hc", "Tip[A-Z])")
+    expect_identical(retired_hits(old_attribute), character())
+  })
+
+  it("keeps no old global of a layer (Hovercraft<X>), also built from a template literal", {
+    layers <- c("Table", "Pin", "More", "Pulse", "Shiny", "Runtime", "Disabled")
+    old_global <- paste0("(\\bHovercraft", "(", paste(layers, collapse = "|"), ")\\b|\\$\\{[^}]*global\\}[A-Z])")
+    expect_identical(retired_hits(old_global), character())
+  })
+
+  it("types no attribute of the engine's contract in R, JavaScript or a test: names come from tip.json", {
+    names <- unique(unlist(tip_contract()$attributes))
+    names <- names[order(-nchar(names))]
+    typed <- paste0("(?<![A-Za-z0-9_-])(", paste(names, collapse = "|"), ")(?![A-Za-z0-9_-])")
+    expect_identical(
+      retired_hits(typed, only = "^(R/.*\\.R|inst/(?!engine/)[^/]+/.*\\.js|tests/.*\\.(R|js))$"),
+      character()
+    )
   })
 })
 

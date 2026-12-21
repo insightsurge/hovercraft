@@ -1,4 +1,4 @@
-# The engine's attribute names inside the text a test sends to a page. A test never types `data-hc-id`: it writes
+# The engine's attribute names inside the text a test sends to a page. A test never types an attribute name: it writes
 # `<attr:id>` (the key of tip.json's `attributes`) and this fills in the name the engine under test uses, so a selector
 # such as "tr[<attr:id>]" or "getAttribute('<attr:open>')" follows the contract. `text` may be a vector.
 with_attrs <- function(text) {
@@ -10,7 +10,7 @@ with_attrs <- function(text) {
 }
 
 # Tag attributes named by the engine's keys, for `tags$div(!!!attr_args(preset = "sober"))`: the names of the list
-# are the contract's, so a test never types `data-hc-preset`.
+# are the contract's, so a test never types an attribute name.
 attr_args <- function(...) {
   args <- list(...)
   stats::setNames(args, vapply(names(args), tip_attribute, ""))
