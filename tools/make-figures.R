@@ -327,6 +327,14 @@ recipes <- list(
   `bslib-theme` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#run"),
     done = "document.body.innerText.includes('two minutes')"
+  ),
+  # The shipped tip stays pinned beside the edited one, so the two can be compared
+  `edit-preset` = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#shipped")
+      rest_on(session, evaluate, "#edited")
+    },
+    done = "document.body.innerText.split('Built from 12 files').length === 3"
   )
 )
 chosen <- intersect(only, names(recipes))
