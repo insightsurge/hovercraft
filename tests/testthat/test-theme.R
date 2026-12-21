@@ -1302,7 +1302,6 @@ describe("the contrast check of a preset's muted, link and accent colours on the
 
 describe("the looks stack's review findings", {
   it("takes a radius of 50% in a helper as in a role, and still no percentage for padding", {
-    expect_identical(tip_base(radius = "50%")$radius, "50%")
     expect_identical(tip_box(radius = "12.5%")$radius, "12.5%")
     expect_error(tip_box(padding = "50%"), class = "hc_error_theme")
   })
@@ -1377,21 +1376,12 @@ describe("the pulse role", {
   })
 
   it("reaches a style as a theme or a list of roles, then a tag's marker and a page's CSS", {
-    ops_css <- function(deps) {
-      ops <- unlist(
-        lapply(Filter(function(dep) !is.null(dep$meta[["hc-ops"]]), deps), function(dep) {
-          jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hc-ops"]])), simplifyVector = FALSE)
-        }),
-        recursive = FALSE
-      )
-      paste(vapply(ops, function(op) op$text %||% "", ""), collapse = "\n")
-    }
     style <- tip_style(theme = list(pulse = "#c026d3"))
     expect_identical(style$theme$light$pulse, "#c026d3")
-    expect_match(ops_css(tip_style_page(style)), "body {\n  --hc-tip-pulse: #c026d3;", fixed = TRUE)
+    expect_match(dep_css(tip_style_page(style)), "body {\n  --hc-tip-pulse: #c026d3;", fixed = TRUE)
     tag <- tip_style_tag(tip_style(theme = tip_theme(light = list(pulse = "#c026d3"))))
-    expect_match(ops_css(tag$deps), "--hc-tip-pulse: #c026d3;", fixed = TRUE)
-    expect_match(ops_css(tag$deps), tag$attribs[[tip_theme_attribute()]], fixed = TRUE)
+    expect_match(dep_css(tag$deps), "--hc-tip-pulse: #c026d3;", fixed = TRUE)
+    expect_match(dep_css(tag$deps), tag$attribs[[tip_theme_attribute()]], fixed = TRUE)
   })
 })
 

@@ -4,14 +4,28 @@ dep_ops <- function(dep) {
   rawToChar(jsonlite::base64_dec(dep$meta[["hc-ops"]]))
 }
 
-# The CSS text a dependency carries, or "" when it carries none.
-dep_css <- function(dep) {
-  if (is.null(dep$meta[["hc-ops"]])) {
-    return("")
+# The operations that dependencies carry for the page, decoded and in one list: `deps` is one dependency or a list of them,
+# and a dependency with no operations adds none.
+ops_of <- function(deps) {
+  if (inherits(deps, "html_dependency")) {
+    deps <- list(deps)
   }
-  ops <- jsonlite::fromJSON(dep_ops(dep), simplifyVector = FALSE)
-  paste(vapply(Filter(function(op) identical(op$op, "css"), ops), function(op) op$text, ""), collapse = "\n")
+  unlist(
+    lapply(Filter(function(dep) !is.null(dep$meta[["hc-ops"]]), deps), function(dep) {
+      jsonlite::fromJSON(dep_ops(dep), simplifyVector = FALSE)
+    }),
+    recursive = FALSE
+  )
 }
+
+# The CSS text that a dependency, or a list of them, carries, or "" when it carries none.
+dep_css <- function(deps) {
+  css <- Filter(function(op) identical(op$op, "css"), ops_of(deps))
+  paste(vapply(css, function(op) op$text, ""), collapse = "\n")
+}
+
+# The name of a CSS variable the engine reads, `--<prefix>-<name>`: `variable("gap")` is the gap's.
+variable <- function(name) paste0("--", sub("^data-", "", tip_names()$attribute), "-", name)
 
 # The runtime dependency's configuration, as a list.
 dep_config <- function(dep, name = "hc-config") {

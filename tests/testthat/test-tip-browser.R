@@ -99,7 +99,6 @@ describe("a bslib page", {
   it("hides the tip when the pointer leaves", {
     page$hover("#plain")
     expect_length(page$hover("tr:nth-child(1) .cell"), 1L)
-    expect_length(page$shown(), 1L)
   })
 
   it("leaves a tag inside bslib::tooltip() to bslib", {

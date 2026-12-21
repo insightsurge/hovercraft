@@ -29,7 +29,12 @@ look <- function(page) {
     tip_names()$css
   )))
 }
-wait_for_engine <- function(page) page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global))
+# A page opened while another is in front waits behind it, and Chrome slows a tab that is behind: the page comes to the
+# front first, so the describes that open two pages do not wait on the one behind.
+wait_for_engine <- function(page) {
+  page$front()
+  page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global))
+}
 
 describe("a page with a preset and a theme", {
   dir <- withr::local_tempdir()
@@ -144,14 +149,26 @@ watch_animations <- function(page) {
     )
   )
 }
-# Opens one tag's tip and measures it. The pointer goes to the page's corner first, so the scroll moves no tag under
-# it, and any tip still open is closed: a long pinned tip can reach over the next tag (it does with Linux's wider
-# default font), and the click or hover would then land on the tip, not the tag (#183).
-open_tip <- function(page, id, click = FALSE) {
+
+# Brings a tag into view with no tip left open from the last one. The pointer goes to the page's corner first, so the
+# scroll moves no tag under it, and any tip still open is closed: a long pinned tip can reach over the next tag (it does
+# with Linux's wider default font), and the click or hover would then land on the tip, not the tag (#183).
+# The instant scroll has landed when it returns, so the page has nothing left to settle: the one thing that is still to
+# happen is the hint the pointer just left, which the engine closes on its own timer, so the test waits for that signal.
+# (A pinned tip stays open when the pointer leaves, and `bench_close_tips()` closes it.)
+ready_tag <- function(page, id) {
   page$mouse(1, 1)
   page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({block: 'center', behavior: 'instant'}); 0", id))
-  page$settle(0.3)
+  expect_true(page$wait_until(sprintf(
+    "document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') === null",
+    tip_names()$css
+  )))
   expect_true(bench_close_tips(page))
+}
+
+# Opens one tag's tip and measures it.
+open_tip <- function(page, id, click = FALSE) {
+  ready_tag(page, id)
   page$evaluate("window.__animations = []; window.__durations = []; 0")
   if (click) {
     page$click(paste0("#", id), wait = 0)
@@ -718,11 +735,7 @@ toolbar_tag <- function(id, style = NULL) {
 
 # What the buttons area of the hint a tag opens looks like.
 toolbar_look <- function(page, id) {
-  # As open_tip() does: the pointer to the corner, the tag into view, and no tip left open from the last one.
-  page$mouse(1, 1)
-  page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({block: 'center', behavior: 'instant'}); 0", id))
-  page$settle(0.3)
-  expect_true(bench_close_tips(page))
+  ready_tag(page, id)
   page$hover(paste0("#", id))
   expect_true(page$wait_pin_button())
   jsonlite::fromJSON(page$evaluate(sprintf(

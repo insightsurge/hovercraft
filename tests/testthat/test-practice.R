@@ -155,7 +155,6 @@ describe("scale", {
     tags_list <- lapply(seq_len(500L), function(i) {
       tip_on(htmltools::tags$button(id = paste0("b", i), paste("Btn", i)), paste("Tip", i))
     })
-    expect_length(tags_list, 500L)
     expect_identical(htmltools::tagGetAttribute(tags_list[[500L]], tip_names()$attribute), "Tip 500")
   })
 
@@ -168,15 +167,13 @@ describe("scale", {
       wins = seq_len(n) %% 50L,
       note = ifelse(seq_len(n) %% 3L == 0L, NA_character_, paste0("Note ", seq_len(n)))
     )
-    elapsed <- system.time({
-      tbl <- tip_table(
-        DT::datatable(big, rownames = FALSE),
-        rows = "**{{ team }}**: {{ wins | number:0 }} wins",
-        cells = c(note = "Note: {{ note }}")
-      )
-    })[["elapsed"]]
+    # A smoke run: ten thousand rows go through without an error and come back as the table they went in as.
+    tbl <- tip_table(
+      DT::datatable(big, rownames = FALSE),
+      rows = "**{{ team }}**: {{ wins | number:0 }} wins",
+      cells = c(note = "Note: {{ note }}")
+    )
     expect_s3_class(tbl, "datatables")
-    expect_true(is.finite(elapsed))
   })
 
   it("handles 10,000 rows through tip_table() with reactable", {
@@ -188,14 +185,12 @@ describe("scale", {
       wins = seq_len(n) %% 50L,
       note = ifelse(seq_len(n) %% 3L == 0L, NA_character_, paste0("Note ", seq_len(n)))
     )
-    elapsed <- system.time({
-      tbl <- tip_table(
-        reactable::reactable(big),
-        rows = "**{{ team }}**: {{ wins | number:0 }} wins",
-        cells = c(note = "Note: {{ note }}")
-      )
-    })[["elapsed"]]
+    # A smoke run: ten thousand rows go through without an error and come back as the table they went in as.
+    tbl <- tip_table(
+      reactable::reactable(big),
+      rows = "**{{ team }}**: {{ wins | number:0 }} wins",
+      cells = c(note = "Note: {{ note }}")
+    )
     expect_s3_class(tbl, "reactable")
-    expect_true(is.finite(elapsed))
   })
 })

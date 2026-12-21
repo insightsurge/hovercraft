@@ -606,7 +606,8 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
 
   it("gives way to a preset the page gives, setting by setting, as the option's join does (#404)", {
     own <- function(deps) deps[[match("hc-style", dep_names(deps))]]
-    variable <- function(name) paste0("--", sub("^data-", "", tip_names()$attribute), "-", name, ": initial;")
+    # The engine's variable for the name, set to `initial` where the page's preset clears the option's value.
+    initial <- function(name) paste0(variable(name), ": initial;")
     withr::local_options(
       hovercraft.style = tip_style(
         gap = 10,
@@ -631,7 +632,7 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
       "radius",
       "code-bg"
     )) {
-      expect_match(css, variable(name), fixed = TRUE, info = name)
+      expect_match(css, initial(name), fixed = TRUE, info = name)
     }
     # The motion and the icons the engine takes as settings, from attributes on the page's root, are taken off too.
     ops <- jsonlite::fromJSON(dep_ops(page), simplifyVector = FALSE)
@@ -639,7 +640,7 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
     expect_true(all(c(tip_motion_attribute(), tip_icons_attribute()) %in% unlist(cleared)))
     # What the page gives itself is kept.
     page <- own(use_hovercraft(style = tip_style("sober", gap = 4, motion = tip_motion(speed = "fast"))))
-    expect_no_match(dep_css(page), variable("gap"), fixed = TRUE)
+    expect_no_match(dep_css(page), initial("gap"), fixed = TRUE)
     expect_match(dep_css(page), "gap: 4px;", fixed = TRUE)
   })
 

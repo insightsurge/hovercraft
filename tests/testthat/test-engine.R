@@ -231,10 +231,6 @@ describe("tip_reset()", {
 })
 
 describe("use_hovercraft(max_pins =, keys =)", {
-  ops_of <- function(dep) {
-    meta <- dep$meta[["hc-ops"]]
-    jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(meta)), simplifyVector = FALSE)
-  }
   named <- function(deps) vapply(deps, function(dep) dep$name, "")
 
   it("adds nothing for the defaults, one pin and every key on", {

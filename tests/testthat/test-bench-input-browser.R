@@ -29,7 +29,7 @@ describe("the bench's input scenarios", {
     expect_true(page$wait_until("document.activeElement?.id === 'inp_modal_field'"))
     expect_true(bench_wait_tips(page, "The field's tip"))
     page$press("Escape", wait = 0)
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", tip_names()$css)))
+    expect_true(page$wait_until(bench_none_open()))
     expect_true(page$evaluate("document.querySelector('.modal.show') !== null"))
     expect_identical(page$evaluate("document.activeElement.id"), "inp_modal_field")
     page$press("Escape", wait = 0)
@@ -41,7 +41,7 @@ describe("the bench's input scenarios", {
     expect_true(page$wait_until(menu_open))
     expect_identical(page$hover("#inp-near-menu"), "Open me over the menu")
     page$press("Escape", wait = 0)
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", tip_names()$css)))
+    expect_true(page$wait_until(bench_none_open()))
     expect_true(page$evaluate(menu_open))
     page$press("Escape", wait = 0)
     expect_true(page$wait_until(paste0("!", menu_open)))
@@ -167,7 +167,7 @@ describe("the bench's input scenarios", {
     )
     page$settle()
     # The finger landing away from the item is a tap away: the hint closes, none is left over empty space.
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", tip_names()$css)))
+    expect_true(page$wait_until(bench_none_open()))
 
     expect_true(bench_close_tips(page))
 
@@ -179,7 +179,7 @@ describe("the bench's input scenarios", {
     page$hold(0.5) # the first tap must not open the long form too: nothing happening has no signal
     expect_identical(bench_tips(page)$text, "Click me for the long form")
     tap("#inp-click")
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", tip_names()$css)))
+    expect_true(page$wait_until(bench_none_open()))
     page$touch_off()
     expect_bench_clean(page)
   })

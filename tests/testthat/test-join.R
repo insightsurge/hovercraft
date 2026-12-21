@@ -1,25 +1,5 @@
 tag_html <- function(style) as.character(tip_on(htmltools::tags$button("Run"), "Words", style = style))
-# The CSS that dependencies write into the page, read from their operations.
-# The ops that dependencies carry for the page, decoded.
-ops_of <- function(deps) {
-  unlist(
-    lapply(Filter(function(dep) !is.null(dep$meta[["hc-ops"]]), deps), function(dep) {
-      jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hc-ops"]])), simplifyVector = FALSE)
-    }),
-    recursive = FALSE
-  )
-}
-css_of <- function(deps) {
-  ops <- unlist(
-    lapply(Filter(function(dep) !is.null(dep$meta[["hc-ops"]]), deps), function(dep) {
-      jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hc-ops"]])), simplifyVector = FALSE)
-    }),
-    recursive = FALSE
-  )
-  paste(vapply(Filter(function(op) identical(op$op, "css"), ops), function(op) op$text, ""), collapse = "\n")
-}
 join_attribute <- function() tip_attribute("join")
-variable <- function(name) paste0("--", sub("^data-", "", tip_names()$attribute), "-", name)
 
 describe("tip_join()", {
   it("takes the engine's types, sizes and anchors, and leaves the size and the anchor to be inherited", {
@@ -185,15 +165,15 @@ describe("tip_style(join = tip_join())", {
     style <- tip_style("swiss", join = tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD")))
     expect_null(style$join)
     expect_no_match(tag_html(style), join_attribute(), fixed = TRUE)
-    page_css <- css_of(tip_style_page(style))
+    page_css <- dep_css(tip_style_page(style))
     expect_match(page_css, paste0(variable("join-colour"), ": #1d4ed8;"), fixed = TRUE)
     expect_match(
       page_css,
       paste0('\\[data-bs-theme="dark"\\] body[^{]*\\{[^}]*', variable("join-colour"), ": #93c5fd;")
     )
     tag <- tip_style_tag(style)
-    expect_match(css_of(tag$deps), paste0(variable("join-colour"), ": #1d4ed8;"), fixed = TRUE)
-    expect_match(css_of(tag$deps), paste0(variable("join-colour"), ": #93c5fd;"), fixed = TRUE)
+    expect_match(dep_css(tag$deps), paste0(variable("join-colour"), ": #1d4ed8;"), fixed = TRUE)
+    expect_match(dep_css(tag$deps), paste0(variable("join-colour"), ": #93c5fd;"), fixed = TRUE)
     expect_match(tag$attribs[[tip_attribute("set")]], "join-colour", fixed = TRUE)
   })
 
@@ -260,8 +240,8 @@ describe("tip_style(join = tip_join())", {
       theme = stats::setNames(list("#0F766E"), tok_name),
       join = tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD"))
     )
-    expect_match(css_of(tip_style_page(both_same)), paste0(tok_name, ": #1d4ed8;"), fixed = TRUE)
-    expect_no_match(css_of(tip_style_page(both_same)), "#0f766e", fixed = TRUE)
+    expect_match(dep_css(tip_style_page(both_same)), paste0(tok_name, ": #1d4ed8;"), fixed = TRUE)
+    expect_no_match(dep_css(tip_style_page(both_same)), "#0f766e", fixed = TRUE)
   })
 
   it("gives a dark-only join colour the light value of a farther token", {
@@ -271,7 +251,7 @@ describe("tip_style(join = tip_join())", {
     got <- tip_style_over(dark_only, tok_style)
     expect_identical(got$join_colour, c(light = "#0f766e", dark = "#5eead4"))
     expect_null(got$theme$tokens[[tok_name]])
-    css <- css_of(tip_style_page(got))
+    css <- dep_css(tip_style_page(got))
     expect_match(css, paste0(tok_name, ": #0f766e;"), fixed = TRUE)
     expect_match(css, paste0(tok_name, ": #5eead4;"), fixed = TRUE)
     # A full pair replaces the token.
@@ -293,9 +273,9 @@ describe("tip_style(join = tip_join())", {
     expect_match(css, paste0(variable("join-size"), ": 2.5px;"), fixed = TRUE)
     expect_match(css, paste0(variable("join-anchor"), ": auto;"), fixed = TRUE)
     # A tag carries them as its own scoped CSS, a page as the body's.
-    tag_css <- css_of(tip_style_tag(style)$deps)
+    tag_css <- dep_css(tip_style_tag(style)$deps)
     expect_match(tag_css, paste0(variable("join-size"), ": 2.5px;"), fixed = TRUE)
-    expect_match(css_of(tip_style_page(style)), paste0(variable("join-anchor"), ": auto;"), fixed = TRUE)
+    expect_match(dep_css(tip_style_page(style)), paste0(variable("join-anchor"), ": auto;"), fixed = TRUE)
   })
 
   it("writes nothing for a plain word, as before", {
@@ -380,13 +360,13 @@ describe("tip_join() wherever style = goes", {
       cells = list(b = tip_spec("{{ b }}", style = tip_join("line", anchor = "end")))
     )
     # The cell's tips take the table's size and their own anchor.
-    expect_match(css_of(htmltools::findDependencies(table)), "join-size: 2px;\n  [^}]*join-anchor: end;")
+    expect_match(dep_css(htmltools::findDependencies(table)), "join-size: 2px;\n  [^}]*join-anchor: end;")
   })
 
   it("is written by options(hovercraft.style = ) for every page", {
     withr::local_options(hovercraft.style = tip_join("arrow", size = 10, anchor = "auto"))
     deps <- use_hovercraft()
-    expect_match(css_of(deps), paste0(variable("join-size"), ": 10px;"), fixed = TRUE)
+    expect_match(dep_css(deps), paste0(variable("join-size"), ": 10px;"), fixed = TRUE)
     page <- Filter(function(op) identical(op$op, "page"), ops_of(deps))[[1]]
     expect_identical(page$attributes[[join_attribute()]], "arrow")
   })
@@ -400,20 +380,20 @@ describe("tip_join() wherever style = goes", {
     deps <- use_hovercraft(style = "lively")
     page <- Filter(function(op) identical(op$op, "page"), ops_of(own(deps)))[[1]]
     expect_true(join_attribute() %in% unlist(page$clear))
-    expect_match(css_of(own(deps)), paste0(variable("join-size"), ": initial;"), fixed = TRUE)
-    expect_match(css_of(own(deps)), paste0(variable("join-anchor"), ": initial;"), fixed = TRUE)
-    expect_match(css_of(own(deps)), paste0(variable("join-colour"), ": initial;"), fixed = TRUE)
+    expect_match(dep_css(own(deps)), paste0(variable("join-size"), ": initial;"), fixed = TRUE)
+    expect_match(dep_css(own(deps)), paste0(variable("join-anchor"), ": initial;"), fixed = TRUE)
+    expect_match(dep_css(own(deps)), paste0(variable("join-colour"), ": initial;"), fixed = TRUE)
     # What the page gives with its preset is kept; only the part it leaves out is cleared. Nothing is cleared without an
     # option.
     deps <- use_hovercraft(
       style = tip_style("lively", join = tip_join("line", size = 2, colour = c(light = "#1D4ED8", dark = "#93C5FD")))
     )
-    expect_no_match(css_of(own(deps)), "join-size: initial", fixed = TRUE)
-    expect_no_match(css_of(own(deps)), "join-colour: initial", fixed = TRUE)
-    expect_match(css_of(own(deps)), "join-anchor: initial", fixed = TRUE)
+    expect_no_match(dep_css(own(deps)), "join-size: initial", fixed = TRUE)
+    expect_no_match(dep_css(own(deps)), "join-colour: initial", fixed = TRUE)
+    expect_match(dep_css(own(deps)), "join-anchor: initial", fixed = TRUE)
     page <- Filter(function(op) identical(op$op, "page"), ops_of(own(deps)))[[1]]
     expect_false(join_attribute() %in% unlist(page$clear))
     withr::local_options(hovercraft.style = NULL)
-    expect_no_match(css_of(use_hovercraft(style = "lively")), "initial", fixed = TRUE)
+    expect_no_match(dep_css(use_hovercraft(style = "lively")), "initial", fixed = TRUE)
   })
 })

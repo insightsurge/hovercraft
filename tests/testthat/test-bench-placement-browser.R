@@ -50,18 +50,19 @@ describe("the bench's placement scenarios", {
     }
 
     scroll_box("scrollTop += 50")
-    expect_equal(gap(), first, tolerance = 1)
+    # The tip keeps its distance from the item to the pixel: `scale = 1` makes `tolerance` pixels, not a share of the gap.
+    expect_equal(gap(), first, tolerance = 1, scale = 1)
     expect_true(bench_tips(page)$drawn)
     scroll_box("scrollTop += 300")
     expect_lt(bench_rect(page, "#place-scroll")$bottom, bench_rect(page, "#spot-HC-010 .border")$top)
     expect_false(bench_tips(page)$drawn)
     scroll_box("scrollTop = 30")
     expect_true(bench_tips(page)$drawn)
-    expect_equal(gap(), first, tolerance = 1)
+    expect_equal(gap(), first, tolerance = 1, scale = 1)
     page$evaluate("window.scrollBy(0, 40); 0")
     page$hold(0.3) # the tip must keep its place when the page scrolls: nothing happening has no signal
     page$settle()
-    expect_equal(gap(), first, tolerance = 1)
+    expect_equal(gap(), first, tolerance = 1, scale = 1)
     expect_identical(bench_tip_events(page)[grepl("closed", bench_tip_events(page))], character())
     expect_bench_clean(page)
   })
