@@ -36,9 +36,9 @@ tip_page <- list(light = "#ffffff", dark = "#1d1f21")
 # What a preset draws where the theme leaves something out, read from the preset's own file: for light and dark, in the
 # shape of `tip_assumed`, its `bg`, its `ink` (the role `text`), its `code_bg`, `muted`, `link`, `accent` and `focus`;
 # its `blocks`, with their words, fill and band in the shape of a theme's; and `chip`, whether it draws the corner
-# buttons on a chip of the tip's own fill. A theme beats a preset value by value, so a theme given with a preset is measured
-# against these. A `chip` the style's toolbar sets (tip_toolbar(chip = )) replaces the preset's. NULL for no preset or
-# "none", unless the toolbar sets a chip: then the tip bslib draws by default, with that chip.
+# buttons on a chip of the tip's own fill. A theme beats a preset value by value, so a theme given with a preset is
+# measured against these. A `chip` the style's toolbar sets (tip_toolbar(chip = )) replaces the preset's. NULL for no
+# preset or "none", unless the toolbar sets a chip: then the tip bslib draws by default, with that chip.
 tip_preset_assumed <- function(preset, chip = NULL) {
   if (is.null(preset) || identical(preset, tip_preset_none())) {
     return(if (!is.null(chip)) c(tip_assumed, list(chip = chip)))
@@ -499,9 +499,10 @@ tip_contrast_warnings_on <- function() {
 # background the theme leaves out (`code_share`).
 tip_contrast_rules <- function() tip_contract()$presets_fields$contrast
 
-# The pairs of the contract that R measures, by the contract's names, and the ones it leaves out. An edge, the tip's
-# or a block's, is left to the theme's author (a pale edge is a common, deliberate look), so no edge is measured. The title's icon is set in a template (tip_title(icon = )), and a theme does not know whether a title has
-# one. test-theme.R fails on a pair of the contract in neither list.
+# The pairs of the contract that R measures, by the contract's names, and the ones it leaves out. An edge, the tip's or
+# a block's, is left to the theme's author (a pale edge is a common, deliberate look), so no edge is measured. The
+# title's icon is set in a template (tip_title(icon = )), and a theme does not know whether a title has one.
+# test-theme.R fails on a pair of the contract in neither list.
 tip_contrast_measured <- c(
   "ink/bg",
   "quiet/bg",
@@ -532,8 +533,8 @@ tip_share_said <- function(share) paste0(format(share * 100), "%%")
 # Warns when a pair of colours the theme draws, in a mode it uses, is below the ratio the engine's contract gives that
 # pair, one for words and a lower one for a mark such as the focus ring. One warning for each pair of colours, naming
 # every mode it holds in. `assumed` gives the roles the theme leaves out: the tip a bslib page draws by default, or a
-# preset's (tip_preset_assumed()). The pairs are the tip's own words on its fill and code background, then each block's words
-# and each shared colour (tip_contrast_parts()), then the focus ring (tip_contrast_focus()).
+# preset's (tip_preset_assumed()). The pairs are the tip's own words on its fill and code background, then each block's
+# words and each shared colour (tip_contrast_parts()), then the focus ring (tip_contrast_focus()).
 tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
   if (!tip_contrast_warnings_on()) {
     return(invisible())
