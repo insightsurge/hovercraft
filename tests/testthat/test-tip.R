@@ -62,9 +62,10 @@ describe("tip_on()", {
 
   it("writes all three attributes when both a text and a template are given", {
     got <- tip_on(button(), "Text", template = "diff", record = list(label = "x"))
-    expect_true(all(
-      c(tip_names()$attribute, tip_attribute("template"), tip_attribute("record")) %in% names(got$attribs)
-    ))
+    expect_setequal(
+      intersect(names(got$attribs), unlist(tip_contract()$attributes)),
+      c(tip_names()$attribute, tip_attribute("template"), tip_attribute("record"))
+    )
   })
 
   it("replaces the tip of a tag that has one", {
@@ -893,6 +894,7 @@ describe("tip_on() replacing a tip", {
     tipped <- tip_on(button(), "One", id = "a", pin = TRUE, events = "pin", marker = "underline")
     for (empty in list(NA_character_, "")) {
       got <- tip_on(tipped, empty)
+      expect_false(any(startsWith(names(got$attribs), tip_names()$attribute)))
       expect_false(any(names(got$attribs) %in% unlist(tip_contract()$attributes)))
       expect_false(tip_shiny_attribute() %in% names(got$attribs))
       expect_false("aria-keyshortcuts" %in% names(got$attribs))

@@ -202,9 +202,9 @@ describe("hovercraft book in a browser", {
   it("loads every section in light and dark, at 1440 and 375 px, with nothing in the console", {
     figure <- function(id) {
       sprintf(
-        "(() => { const f = document.getElementById('%s_figure'); return !!f && f.innerHTML.includes('%s'); })()",
+        "(() => { const f = document.getElementById('%s_figure'); return !!f && %s.some((a) => f.innerHTML.includes(a)); })()",
         id,
-        tip_names()$attribute
+        jsonlite::toJSON(unname(unlist(tip_contract()$attributes)))
       )
     }
     # The page's colours on Auto, so they follow the system's.

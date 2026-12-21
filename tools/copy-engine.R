@@ -144,6 +144,10 @@ for (name in c("tip.js", "tip.css", "tip.json", preset_files(build))) {
 
 js <- readLines(file.path(build, "tip.js"), warn = FALSE)
 version <- grab("const VERSION = '([^']+)';", js)
+stop_if(
+  isTRUE(engine_names$short_attrs) && !any(grepl("attrPrefix:", js, fixed = TRUE)),
+  "The built tip.js has no attrPrefix, so the engine ignored short_attrs; its build is too old."
+)
 names_line <- grab(names_pattern, js)
 # The prefix of the engine's CSS variables and attributes: the attribute is data-<prefix>-tip.
 stop_if(!grepl("^data-.+-tip$", names_line[[1]]), "The attribute name ", names_line[[1]], " is not data-<prefix>-tip.")
