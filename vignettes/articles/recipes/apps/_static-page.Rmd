@@ -1,0 +1,46 @@
+---
+title: "Visits in the first quarter"
+output:
+  html_document:
+    theme:
+      version: 5
+---
+
+```{r, include = FALSE}
+library(htmltools)
+library(hovercraft)
+```
+
+```{r, echo = FALSE}
+# A look for every tip on this page; tagList() lets the page draw it as HTML
+tagList(use_hovercraft(style = "editorial"))
+```
+
+```{r, echo = FALSE}
+# tabindex = "0" lets the keyboard reach a tip on plain words
+p(
+  "The",
+  tip_on(span("north clinic", tabindex = "0"), "Opened in **March**, so its counts start late", marker = "underline"),
+  "had the most visits, though it opened last."
+)
+```
+
+```{r, echo = FALSE}
+clinics <- data.frame(clinic = c("North", "South"), visits = c(1840, 1215), staff = c(12, 9))
+# One template; each button carries its row, and the browser fills the tip
+tip_define(
+  clinic = tip_template(
+    tip_title("{{ clinic }} clinic"),
+    tip_fields(Visits = "{{ visits | number:0 }}", Staff = "{{ staff }}")
+  )
+)
+div(
+  lapply(seq_len(nrow(clinics)), function(i) {
+    tip_on(
+      tags$button(id = tolower(clinics$clinic[[i]]), class = "btn btn-outline-primary", clinics$clinic[[i]]),
+      template = "clinic",
+      record = as.list(clinics[i, ])
+    )
+  })
+)
+```

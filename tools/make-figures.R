@@ -131,18 +131,34 @@ for (mode in if (want("template")) c("light", "dark")) {
 
 # 5. The Shiny article: a pinned tip with the input the server got, and a pinned tip rewritten by tip_update(). Each app
 # runs in its own R process; the reader's steps are sent to the page, and the picture is taken once the server's text
-# says the round trip is done. `app` is a function that returns the app, or the path of an app file. With `crop`, the
+# says the round trip is done. `app` is a function that returns the app, or the path of an app file; the path of an R
+# Markdown file (.Rmd) is knitted in its own R process and its page opened as a file, with no Shiny. With `crop`, the
 # picture is cut to the drawn content in that shape (width / height), at twice the pixels.
 shoot_app <- function(app, name, steps, done, width = 640, height = 140, dir = out, crop = NULL) {
-  port <- httpuv::randomPort()
-  proc <- callr::r_bg(
-    function(app, port) {
-      pkgload::load_all(quiet = TRUE)
-      shiny::runApp(if (is.character(app)) shiny::shinyAppFile(app) else app(), port = port, launch.browser = FALSE)
-    },
-    args = list(app = app, port = port)
-  )
-  on.exit(proc$kill(), add = TRUE)
+  knitted <- is.character(app) && grepl("\\.Rmd$", app)
+  if (knitted) {
+    url <- paste0(
+      "file://",
+      callr::r(
+        function(app, to) {
+          pkgload::load_all(quiet = TRUE)
+          rmarkdown::render(app, output_dir = to, intermediates_dir = to, envir = new.env(), quiet = TRUE)
+        },
+        args = list(app = app, to = tempfile("knitted-"))
+      )
+    )
+  } else {
+    port <- httpuv::randomPort()
+    url <- sprintf("http://127.0.0.1:%d", port)
+    proc <- callr::r_bg(
+      function(app, port) {
+        pkgload::load_all(quiet = TRUE)
+        shiny::runApp(if (is.character(app)) shiny::shinyAppFile(app) else app(), port = port, launch.browser = FALSE)
+      },
+      args = list(app = app, port = port)
+    )
+    on.exit(proc$kill(), add = TRUE)
+  }
   session <- chromote::ChromoteSession$new(parent = chrome, width = width, height = height)
   on.exit(session$close(), add = TRUE)
   evaluate <- function(js) session$Runtime$evaluate(js, returnByValue = TRUE, awaitPromise = TRUE)$result$value
@@ -157,7 +173,7 @@ shoot_app <- function(app, name, steps, done, width = 640, height = 140, dir = o
   }
   deadline <- Sys.time() + 30
   repeat {
-    went <- tryCatch(session$Page$navigate(sprintf("http://127.0.0.1:%d", port), wait_ = TRUE), error = function(e) {
+    went <- tryCatch(session$Page$navigate(url, wait_ = TRUE), error = function(e) {
       NULL
     })
     if (!is.null(went) && !nzchar(went$errorText %||% "")) {
@@ -169,7 +185,11 @@ shoot_app <- function(app, name, steps, done, width = 640, height = 140, dir = o
     Sys.sleep(0.3)
   }
   wait_for(
-    "document.documentElement.classList.contains('shiny-busy') === false && !!window.Shiny?.shinyapp?.isConnected()"
+    if (knitted) {
+      sprintf("typeof %s === 'object'", tip_names()$global)
+    } else {
+      "document.documentElement.classList.contains('shiny-busy') === false && !!window.Shiny?.shinyapp?.isConnected()"
+    }
   )
   steps(session, evaluate, wait_for)
   wait_for(done)
@@ -396,6 +416,11 @@ recipes <- list(
       evaluate("[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'More').click()")
     },
     done = "document.body.innerText.includes('Dates are written')"
+  ),
+  # A knitted R Markdown page, with no Shiny: the tip of a button filled from its row
+  `static-page` = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#north"),
+    done = "document.body.innerText.includes('North clinic')"
   )
 )
 chosen <- intersect(only, names(recipes))
@@ -414,7 +439,8 @@ if (want("recipes") || length(chosen) > 0L) {
         r$steps(session, evaluate, wait_for)
       }
       shoot_app(
-        normalizePath(file.path(recipe_dir, "apps", paste0(id, ".R"))),
+        # A recipe for a page with no Shiny has a document to knit, apps/_<id>.Rmd, in place of apps/<id>.R
+        normalizePath(Find(file.exists, file.path(recipe_dir, "apps", c(paste0("_", id, ".Rmd"), paste0(id, ".R"))))),
         if (mode == "dark") paste0(id, "-dark") else id,
         steps,
         r$done,

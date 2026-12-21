@@ -9,10 +9,11 @@ toc: false
 source("_recipes.R")
 ```
 
-Each recipe is a complete Shiny app that does one thing with a tip: copy it, run it, then change it. Each says the
-oldest hovercraft it runs with. A recipe marked Live shows the app's real tips on its page: rest the pointer on them.
-The tips and pictures show the look of the development version; an older version looks different. For every
-feature with all its choices, see the book: `hovercraft::hovercraft_book()`.
+Each recipe is a complete app that does one thing with a tip: copy it, run it, then change it. Most are Shiny apps; the
+one for a page with no Shiny is a document to knit. Each says the oldest hovercraft it runs with. A recipe marked Live
+shows the app's real tips on its page: rest the pointer on them. The tips and pictures show the look of the development
+version; an older version looks different. For every feature with all its choices, see the book:
+`hovercraft::hovercraft_book()`.
 
 ```{r, echo = FALSE}
 recipe_gallery()
