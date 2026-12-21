@@ -1,0 +1,43 @@
+---
+title: "Your own colours in light and dark"
+description: >
+  Give the tips your brand's colours, with a second set that takes over when the page turns dark.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "brand-colours"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The tips should be in the team's own green, and stay readable when the reader switches the page to dark.
+
+On this page, the switch at the top of the site does the job of the app's own switch.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_theme()` takes a named list of roles for a light page (`light`) and another for a dark one (`dark`). Here `bg` is
+the tip's fill, `text` its words and `radius` its corner. A role you leave out keeps what the page gives, and a role you
+set only in `light` holds in dark too.
+
+The theme follows the page on its own: it reads the mode that `bslib::input_dark_mode()` sets, and the reader's system
+setting where the page names none. `tip_theme()` warns when the words would be hard to read on the fill (below 4.5:1
+contrast), so check the warning before you settle on a colour.
+
+## See also
+
+`r recipe_book(id)`

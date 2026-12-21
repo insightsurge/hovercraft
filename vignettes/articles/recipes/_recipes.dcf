@@ -57,3 +57,13 @@ needs: 0.1.0
 book: looks
 alt: Under the line that lists the presets, the tip of the button Study A shows a blue title band over Subjects 240 and Sites 12.
 live: yes
+
+id: brand-colours
+title: Your own colours in light and dark
+category: Looks
+tags: tip_theme, brand, colour, color, dark mode, radius
+summary: Give the tips your brand's colours, with a second set that takes over when the page turns dark.
+needs: 0.1.0
+book: colours
+alt: The tip of the button Publish is filled in the brand's green and says Sends the report to the finance team.
+live: yes

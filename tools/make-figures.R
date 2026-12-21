@@ -319,6 +319,10 @@ recipes <- list(
   preset = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#study"),
     done = "document.body.innerText.includes('Subjects')"
+  ),
+  `brand-colours` = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#publish"),
+    done = "document.body.innerText.includes('Sends the report')"
   )
 )
 chosen <- intersect(only, names(recipes))
