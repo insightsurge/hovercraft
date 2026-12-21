@@ -10,6 +10,12 @@
 // the names as data in a <meta name="hc-more-config">.
 (() => {
   if (window.Hovercraft?.more) return;
+  if (typeof window.Hovercraft?.register !== 'function') {
+    console.warn(
+      'hovercraft: the More script needs the hovercraft tip engine loaded before it, and it was not, so the script is left out.',
+    );
+    return;
+  }
 
   let names = null;
   const decode = (content) =>

@@ -387,3 +387,61 @@ describe("the page scripts in a Shiny app", {
     close_all()
   })
 })
+
+# Each layer adds itself to the engine's global with `Hovercraft.register()`, so it needs the engine's script before it.
+describe("a layer's script", {
+  script_of <- function(path) system.file(path, package = "hovercraft")
+
+  it("says so and leaves itself out, without an error, when the engine is not on the page", {
+    layers <- c("disabled/disabled.js", "more/more.js", "pin/pin.js", "pulse/pulse.js", "runtime/shiny.js")
+    scripts <- lapply(layers, function(path) htmltools::tags$script(src = paste0("file://", script_of(path))))
+    page <- local_page(
+      page_file(
+        htmltools::tags$script(htmltools::HTML("window.said = []; console.warn = (m) => window.said.push(m);")),
+        scripts
+      ),
+      environment(),
+      init = "window.said = [];"
+    )
+    expect_true(page$wait_until("document.readyState === 'complete'"))
+    expect_identical(page$evaluate("window.Hovercraft === undefined"), TRUE)
+    said <- jsonlite::fromJSON(page$evaluate("JSON.stringify(window.said)"))
+    expect_length(said, length(layers))
+    expect_true(all(grepl("needs the hovercraft tip engine", said, fixed = TRUE)))
+    expect_identical(page$problems(), character())
+  })
+
+  it("is added once: a second copy of the script on the page stops at its guard", {
+    count_observers <- paste(
+      "window.observing = 0;",
+      "const observe = MutationObserver.prototype.observe;",
+      "MutationObserver.prototype.observe = function (...args) { window.observing += 1; return observe.apply(this, args); };"
+    )
+    page <- local_page(
+      page_file(
+        use_hovercraft(),
+        tip_on(htmltools::tags$button(id = "one", "One"), "Text", pin = TRUE, more = "Long", id = "one")
+      ),
+      environment(),
+      init = count_observers
+    )
+    expect_true(page$wait_until("window.Hovercraft?.runtime !== undefined && window.Hovercraft?.pins !== undefined"))
+    page$evaluate("window.first = { runtime: Hovercraft.runtime, pins: Hovercraft.pins, more: Hovercraft.more }; 0")
+    before <- page$evaluate("window.observing")
+    for (path in c("runtime/runtime.js", "pin/pin.js", "more/more.js")) {
+      page$evaluate(sprintf(
+        "(() => { const s = document.createElement('script'); s.src = 'file://%s'; s.onload = () => { window.loaded = (window.loaded ?? 0) + 1; }; document.head.appendChild(s); })()",
+        script_of(path)
+      ))
+    }
+    expect_true(page$wait_until("window.loaded === 3"))
+    expect_identical(page$evaluate("window.observing"), before)
+    expect_identical(
+      page$evaluate(
+        "Hovercraft.runtime === window.first.runtime && Hovercraft.pins === window.first.pins && Hovercraft.more === window.first.more"
+      ),
+      TRUE
+    )
+    expect_identical(page$problems(), character())
+  })
+})

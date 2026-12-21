@@ -4,6 +4,12 @@
 // R passes the names in `start()`, so none is typed here twice.
 (() => {
   if (window.Hovercraft?.shiny) return;
+  if (typeof window.Hovercraft?.register !== 'function') {
+    console.warn(
+      'hovercraft: the Shiny script needs the hovercraft tip engine loaded before it, and it was not, so the script is left out.',
+    );
+    return;
+  }
 
   let names = null;
   const noted = new Set();

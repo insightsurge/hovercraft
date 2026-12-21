@@ -6,6 +6,12 @@
 // table row that pages back in) stays quiet. R gives the names as data in a <meta name="hc-pulse-config">.
 (() => {
   if (window.Hovercraft?.pulse) return;
+  if (typeof window.Hovercraft?.register !== 'function') {
+    console.warn(
+      'hovercraft: the pulse script needs the hovercraft tip engine loaded before it, and it was not, so the script is left out.',
+    );
+    return;
+  }
 
   const decode = (content) =>
     JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0))));

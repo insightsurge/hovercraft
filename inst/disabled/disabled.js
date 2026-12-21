@@ -8,6 +8,12 @@
 // control's clicks, for as long as its reason attribute stays. R gives the attribute names as data in a <meta name="hc-disabled-config">, which this file reads when it loads, so nothing is inline.
 (() => {
   if (window.Hovercraft?.disabled) return;
+  if (typeof window.Hovercraft?.register !== 'function') {
+    console.warn(
+      'hovercraft: the when-disabled script needs the hovercraft tip engine loaded before it, and it was not, so the script is left out.',
+    );
+    return;
+  }
 
   let names = null;
   // A <meta>'s content is base64 of JSON (see tip_meta_value() in R/runtime.R).
