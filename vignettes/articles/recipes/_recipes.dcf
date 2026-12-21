@@ -87,3 +87,13 @@ needs: 0.1.0
 book: presets
 alt: Two tips side by side with the same words: the one by As shipped has round corners and a sans typeface, the one by Edited has square corners and a serif typeface.
 live: yes
+
+id: tip-parts
+title: Style each part of a tip
+category: Looks
+tags: tip_theme, tip_base, tip_font, tip_box, heading, title, label, code, badge
+summary: Set the title band, labels, values and code block of a tip one at a time.
+needs: 0.2.0
+book: parts
+alt: The tip of the button Nightly load has a purple title band reading NIGHTLY LOAD, the fields Owner and Rows, a query in its own box and Last run Monday at the foot.
+live: yes

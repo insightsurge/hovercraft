@@ -335,6 +335,10 @@ recipes <- list(
       rest_on(session, evaluate, "#edited")
     },
     done = "document.body.innerText.split('Built from 12 files').length === 3"
+  ),
+  `tip-parts` = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#job"),
+    done = "document.body.innerText.includes('SELECT * FROM visits')"
   )
 )
 chosen <- intersect(only, names(recipes))
