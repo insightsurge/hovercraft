@@ -76,10 +76,11 @@ describe("the browser helpers' start-up", {
   it("brings a page's tab to the front before acting on it, when a second page hid it", {
     first <- local_page(page_file(place(tip_on(htmltools::tags$button("One", id = "one"), "First tip"), "left: 40px;")))
     second <- local_page(page_file(htmltools::tags$p("Second")))
-    expect_identical(first$evaluate("document.visibilityState"), "hidden")
+    # Chrome updates a tab's visibility a moment after the second one opens: wait for it, not read it.
+    expect_true(first$wait_until("document.visibilityState === 'hidden'"))
     expect_identical(first$hover("#one"), "First tip")
     expect_identical(first$evaluate("document.visibilityState"), "visible")
-    expect_identical(second$evaluate("document.visibilityState"), "hidden")
+    expect_true(second$wait_until("document.visibilityState === 'hidden'"))
   })
 
   it("fails a page that does not load, naming the address", {
@@ -118,5 +119,82 @@ describe("the browser helpers' start-up", {
     bench <- list(url = file, report = function() c("i" = "The bench said: nothing."))
     expect_error(bench_page(bench), "did not connect to Shiny")
     expect_error(bench_page(bench), "The bench said: nothing.", fixed = TRUE)
+  })
+})
+
+# The helpers that act on a field or on the console, and the wait log written beside them.
+describe("the browser helpers' keys, typing, console and log", {
+  page <- local_page(
+    page_file(
+      place(htmltools::tags$button("Plain", id = "plain"), "left: 40px; top: 40px;"),
+      place(htmltools::tags$div("Not a tab stop", id = "inert"), "left: 40px; top: 120px;"),
+      place(htmltools::tags$input(id = "field", type = "text"), "left: 40px; top: 200px;"),
+      place(
+        htmltools::tags$input(id = "locked", type = "text", onbeforeinput = "event.preventDefault()"),
+        "left: 40px; top: 280px;"
+      ),
+      htmltools::tags$script("console.warn('a warning'); console.error('an error');")
+    ),
+    warnings = TRUE
+  )
+
+  it("records the console's warnings only for a page that asks, and the errors either way", {
+    expect_true(page$wait_until("document.getElementById('field') !== null"))
+    expect_identical(page$warnings(), "a warning")
+    expect_identical(page$problems(), "an error")
+    quiet <- local_page(page_file(htmltools::tags$script("console.warn('a warning');")))
+    expect_true(quiet$wait_until("document.readyState === 'complete'"))
+    expect_identical(quiet$warnings(), character())
+  })
+
+  it("focuses the element for the pin key at once on a plain button, which has no tabindex attribute", {
+    expect_false(page$evaluate("document.getElementById('plain').hasAttribute('tabindex')"))
+    took <- system.time(page$pin_key("#plain"))[["elapsed"]]
+    expect_identical(page$evaluate("document.activeElement.id"), "plain")
+    expect_lt(took, 10)
+  })
+
+  it("fails the pin key on an element that cannot take the focus, naming the selector", {
+    withr::local_options(hovercraft.browser_wait = 1)
+    expect_error(page$pin_key("#inert"), "focused #inert for the pin key", fixed = TRUE)
+    expect_error(page$pin_key("#missing"), "focused #missing for the pin key", fixed = TRUE)
+  })
+
+  it("types text into the focused field and waits until the field holds it", {
+    page$evaluate("document.getElementById('field').focus(); 0")
+    page$type("ab")
+    page$type("c")
+    expect_identical(page$evaluate("document.getElementById('field').value"), "abc")
+  })
+
+  it("fails typing when the field does not take the text, naming the text", {
+    withr::local_options(hovercraft.browser_wait = 1)
+    page$evaluate("document.getElementById('locked').focus(); 0")
+    expect_error(page$type("x"), "typed x", fixed = TRUE)
+  })
+
+  it("hands out front(), which brings a tab hidden by another one back", {
+    other <- local_page(page_file(htmltools::tags$p("Other")))
+    expect_true(page$wait_until("document.visibilityState === 'hidden'"))
+    page$front()
+    expect_true(page$wait_until("document.visibilityState === 'visible'"))
+    expect_true(other$wait_until("document.visibilityState === 'hidden'"))
+  })
+
+  it("logs a hold, a settle, a wait over a second and a wait that ran out, when a log file is named", {
+    log <- withr::local_tempfile()
+    withr::local_envvar(HOVERCRAFT_TEST_WAIT_LOG = log)
+    page$front()
+    page$hold(0.01) # logged as a hold, whatever it waits for
+    page$settle()
+    page$evaluate("setTimeout(() => { window.late = true; }, 1300); 0")
+    expect_true(page$wait_until("window.late === true")) # a signal that comes after a second: logged
+    expect_true(page$wait_until("true")) # one that comes at once: not logged
+    withr::local_options(hovercraft.browser_wait = 1)
+    expect_false(page$wait_until("false"))
+    lines <- strsplit(readLines(log), "\t", fixed = TRUE)
+    expect_identical(vapply(lines, `[[`, "", 2L), c("hold", "settle", "wait", "timeout"))
+    expect_true(all(grepl("^test-helper-browser-waits-browser\\.R:[0-9]+$", vapply(lines, `[[`, "", 3L))))
+    expect_gt(as.numeric(lines[[3]][[1]]), 1)
   })
 })
