@@ -360,6 +360,16 @@ recipes <- list(
   motion = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#copy"),
     done = "document.body.innerText.includes('Copies the selected rows')"
+  ),
+  # A pulse stops once its tip has shown, so the pointer stays away from both buttons. A reader who asks for less
+  # motion sees the pulse held still, which makes the same picture every time.
+  pulse = list(
+    steps = function(session, evaluate, wait_for) {
+      session$Emulation$setEmulatedMedia(features = list(list(name = "prefers-reduced-motion", value = "reduce")))
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
+      Sys.sleep(0.5)
+    },
+    done = "document.querySelectorAll('[data-hc-pulse]:not([data-hc-pulse-seen])').length === 2"
   )
 )
 chosen <- intersect(only, names(recipes))
