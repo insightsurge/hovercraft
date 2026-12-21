@@ -315,6 +315,10 @@ recipes <- list(
     },
     done = "document.getElementById('decided').textContent === 'R-103: approved' &&
       !!document.querySelector('#decide')?.offsetParent"
+  ),
+  preset = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#study"),
+    done = "document.body.innerText.includes('Subjects')"
   )
 )
 chosen <- intersect(only, names(recipes))

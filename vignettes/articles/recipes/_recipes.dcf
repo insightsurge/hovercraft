@@ -47,3 +47,13 @@ needs: 0.2.0
 book: in_place
 alt: A table of four requests; under the row R-103 a card says R-103: Hares, 3800 and holds the choices Approve and Reject and a Save button, and the app says R-103: approved.
 live: no
+
+id: preset
+title: Pick a preset for the whole page
+category: Looks
+tags: preset, use_hovercraft, tip_presets, style, look
+summary: One name in use_hovercraft() gives every tip on the page the same ready-made look.
+needs: 0.1.0
+book: looks
+alt: Under the line that lists the presets, the tip of the button Study A shows a blue title band over Subjects 240 and Sites 12.
+live: yes

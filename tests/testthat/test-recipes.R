@@ -121,12 +121,17 @@ describe("the website's recipes", {
   it("agree: list, pages, apps, pictures, versions, book sections, live tips and the picture script", {
     skip_on_cran()
     skip_if_not(dir.exists(dir), "vignettes/articles is not here (it is left out of the built package)")
+    # A live recipe's `demo` may define a template
+    tip_reset()
+    withr::defer(tip_reset())
     expect_identical(recipe_problems(dir, script, book_section_ids()), character())
   })
 
   it("names what is wrong when a field, a file or a picture is missing", {
     skip_on_cran()
     skip_if_not(dir.exists(dir), "vignettes/articles is not here (it is left out of the built package)")
+    tip_reset()
+    withr::defer(tip_reset())
     copy <- withr::local_tempdir()
     file.copy(dir, copy, recursive = TRUE)
     broken <- file.path(copy, "recipes")
