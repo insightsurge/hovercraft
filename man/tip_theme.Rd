@@ -160,7 +160,10 @@ tip_theme(light = list(pulse = "#c026d3"), dark = list(pulse = "#f0abfc"))
 tip_theme(pulse = c(light = "#c026d3", dark = "#f0abfc"))
 tip_theme(pulse = "#c026d3")
 tip_theme(
-  base = tip_base(fill = c(light = "#ffffff", dark = "#1e293b"), colour = c(light = "#0f172a", dark = "#f1f5f9")),
+  base = tip_base(
+    fill = c(light = "#ffffff", dark = "#1e293b"),
+    colour = c(light = "#0f172a", dark = "#f1f5f9")
+  ),
   title = tip_font(weight = 700),
   code = tip_box(fill = c(light = "#f1f5f9", dark = "#0f172a"), radius = 4)
 )

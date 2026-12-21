@@ -433,7 +433,11 @@ tip_box_font <- function(font, values, call) {
 #'   `hc_box` object, to give to [tip_theme()]. Their fields are internal.
 #' @family tooltips
 #' @examples
-#' tip_base(fill = c(light = "#ffffff", dark = "#1e293b"), colour = c(light = "#0f172a", dark = "#f1f5f9"), size = 14)
+#' tip_base(
+#'   fill = c(light = "#ffffff", dark = "#1e293b"),
+#'   colour = c(light = "#0f172a", dark = "#f1f5f9"),
+#'   size = 14
+#' )
 #' tip_font(weight = 700, case = "upper", tracking = 0.05)
 #' tip_box(fill = "#f1f5f9", radius = 4, font = tip_font(family = "Menlo, monospace"))
 #' tip_theme(

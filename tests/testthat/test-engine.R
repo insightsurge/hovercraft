@@ -144,9 +144,10 @@ describe("the vendored engine, after a copy", {
       class <- paste0(".", names$css, "-", part)
       expect_true(grepl(class, css, fixed = TRUE), info = class)
     }
-    # The custom properties the status, more, marker and table CSS read from the engine's tip box.
+    # The custom properties the status, more, marker and table CSS read from the engine's tip box: its private ones,
+    # spelled apart from the page's own `--<prefix>-tip-*` names.
     for (variable in c("ink", "quiet", "edge")) {
-      property <- paste0("--", names$css, "-", variable)
+      property <- paste0("--", names$prefix, "-i-tip-", variable)
       expect_true(grepl(property, css, fixed = TRUE), info = property)
     }
   })

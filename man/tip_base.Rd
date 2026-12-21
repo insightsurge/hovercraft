@@ -128,7 +128,11 @@ when it has none of its own; a heading that sets its own words gives them to the
 \code{\link[=tip_theme]{tip_theme()}} measures them for contrast; see its section on contrast warnings.
 }
 \examples{
-tip_base(fill = c(light = "#ffffff", dark = "#1e293b"), colour = c(light = "#0f172a", dark = "#f1f5f9"), size = 14)
+tip_base(
+  fill = c(light = "#ffffff", dark = "#1e293b"),
+  colour = c(light = "#0f172a", dark = "#f1f5f9"),
+  size = 14
+)
 tip_font(weight = 700, case = "upper", tracking = 0.05)
 tip_box(fill = "#f1f5f9", radius = 4, font = tip_font(family = "Menlo, monospace"))
 tip_theme(
