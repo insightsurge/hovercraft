@@ -129,7 +129,7 @@ describe("the bench's table scenarios", {
     expect_match(bench_tips(page)$text, "^Site 02 ")
 
     page$evaluate("document.querySelector('#tbl_scroll input[type=search]').focus(); 0")
-    page$session$Input$insertText(text = "Peru")
+    page$type("Peru")
     expect_true(page$wait_until("document.querySelectorAll('#tbl_scroll tbody tr').length === 10"))
     page$settle()
     expect_true(wait_honest())

@@ -10,6 +10,7 @@ describe("the bench's input scenarios", {
 
   # Presses and releases a mouse button at a point; `clicks = 2` is the second click of a double click.
   press_button <- function(page, at, button, clicks = 1L) {
+    page$front()
     for (type in c("mousePressed", "mouseReleased")) {
       page$session$Input$dispatchMouseEvent(type = type, x = at[[1]], y = at[[2]], button = button, clickCount = clicks)
     }
@@ -77,6 +78,7 @@ describe("the bench's input scenarios", {
     inside <- c(tip$left + 14, tip$top + 14)
     outside <- c(min(tip$right + 120, 880), min(tip$bottom + 120, 680))
     since <- page$mark()
+    page$front()
     page$session$Input$dispatchMouseEvent(
       type = "mousePressed",
       x = inside[[1]],
@@ -86,6 +88,7 @@ describe("the bench's input scenarios", {
       clickCount = 1L
     )
     for (step in 1:5) {
+      page$front()
       page$session$Input$dispatchMouseEvent(
         type = "mouseMoved",
         x = inside[[1]] + (outside[[1]] - inside[[1]]) * step / 5,
@@ -94,6 +97,7 @@ describe("the bench's input scenarios", {
         buttons = 1L
       )
     }
+    page$front()
     page$session$Input$dispatchMouseEvent(
       type = "mouseReleased",
       x = outside[[1]],
@@ -118,7 +122,7 @@ describe("the bench's input scenarios", {
     page$press("p", wait = 0)
     expect_true(bench_wait_tips(page, "Tip 1"))
     expect_true("Tip 3" %in% page$hover("#inp-key-3"))
-    page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = -20, y = -20)
+    page$mouse(-20, -20)
     expect_true(bench_wait_tips(page, "Tip 1"))
     expect_true(bench_tips(page)$pinned)
 
@@ -153,6 +157,7 @@ describe("the bench's input scenarios", {
     }
     tap("#inp-touch")
     expect_true(bench_wait_tips(page, "A tap shows me"))
+    page$front()
     page$session$Input$synthesizeScrollGesture(
       x = 450,
       y = 500,

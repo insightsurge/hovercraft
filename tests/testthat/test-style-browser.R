@@ -148,7 +148,7 @@ watch_animations <- function(page) {
 # it, and any tip still open is closed: a long pinned tip can reach over the next tag (it does with Linux's wider
 # default font), and the click or hover would then land on the tip, not the tag (#183).
 open_tip <- function(page, id, click = FALSE) {
-  page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+  page$mouse(1, 1)
   page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({block: 'center', behavior: 'instant'}); 0", id))
   page$settle(0.3)
   expect_true(bench_close_tips(page))
@@ -544,7 +544,7 @@ describe("join and tip_motion() in the page", {
 
 # When a hint shows after the pointer comes over `id`, in milliseconds, measured in the page.
 hint_delay <- function(page, id) {
-  page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+  page$mouse(1, 1)
   expect_true(bench_close_tips(page))
   page$evaluate(sprintf(
     paste0(
@@ -647,13 +647,13 @@ describe("join and motion on a table, in light and dark", {
       if (mode == "light") {
         watch_animations(page)
       }
-      page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+      page$mouse(1, 1)
       expect_true(bench_close_tips(page))
       page$evaluate("window.__animations = []; 0")
       page$hover(cell(1L))
       expect_true(page$wait_until(join))
       expect_match(page$evaluate("window.__animations.join(' ')"), "scale(", fixed = TRUE)
-      page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+      page$mouse(1, 1)
       expect_true(bench_close_tips(page))
       page$evaluate("window.__animations = []; 0")
       expect_match(page$hover(cell(2L)), "7 wins", fixed = TRUE)
@@ -694,7 +694,7 @@ describe("a status badge under each preset", {
     expect_true(wait_for_engine(page))
     badge <- sprintf(".%1$s:not([hidden]) .%1$s-badge", tip_names()$css)
     for (preset in presets) {
-      page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+      page$mouse(1, 1)
       expect_true(bench_close_tips(page))
       page$hover(paste0("#", preset))
       got <- jsonlite::fromJSON(page$evaluate(sprintf(
@@ -719,7 +719,7 @@ toolbar_tag <- function(id, style = NULL) {
 # What the buttons area of the hint a tag opens looks like.
 toolbar_look <- function(page, id) {
   # As open_tip() does: the pointer to the corner, the tag into view, and no tip left open from the last one.
-  page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+  page$mouse(1, 1)
   page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({block: 'center', behavior: 'instant'}); 0", id))
   page$settle(0.3)
   expect_true(bench_close_tips(page))

@@ -122,7 +122,7 @@ expected <- function(mode) {
 check_modes <- function(page, open, pin = FALSE) {
   for (mode in c("light", "dark")) {
     page$evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s'); 0", mode))
-    page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+    page$mouse(1, 1)
     expect_true(bench_close_tips(page))
     open()
     expect_true(page$wait_until(sprintf(
@@ -221,7 +221,7 @@ check_shadow <- function(page, open) {
   want <- c(light = "rgba(255, 0, 0, 0.5) 0px 0px 0px 3px", dark = "rgba(0, 255, 0, 0.5) 0px 0px 0px 4px")
   for (mode in c("light", "dark")) {
     page$evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s'); 0", mode))
-    page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+    page$mouse(1, 1)
     expect_true(bench_close_tips(page))
     open()
     expect_identical(shadow_drawn(page), want[[mode]], label = paste("the shadow,", mode))

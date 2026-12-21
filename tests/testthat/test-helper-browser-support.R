@@ -125,20 +125,25 @@ describe("the test bench's helpers", {
 })
 
 # The rule that keeps a browser test from reading the page before the change it caused has landed (#175): an action that
-# changes something (a click, a key, a scroll, a resize, a focus) is not followed by a measurement unless the test waits
-# for a signal first. Read as text, so it runs without a browser.
+# changes something (a click, a key, a tap, typed text, a scroll, a resize, a focus) is not followed by a measurement
+# unless the test waits for a signal first. Read as text, so it runs without a browser.
 describe("the waits in the browser test files", {
   # The lines of `lines` where such an action is followed, within three lines (skipping blank lines, comments and
   # `settle()`, which says the page is quiet and not that the change happened), by a measurement with no wait between
-  # and no `until =`, `$hold()` or a wait of more than 0 seconds on the action itself: as `file:line`.
+  # and no `until =`, `$hold()` or a wait of more than 0 seconds on the action itself: as `file:line`. After an action
+  # the server answers (`$click_id()`, `setInputValue`) a `$hover()` is a measurement too, not a wait: it reads the tip
+  # as it is now, maybe before the answer has landed.
   unwaited_actions <- function(lines, file = "") {
     code <- sub("(^|\\s)#.*$", "", lines)
     action <- paste0(
       "press_button\\(|\\$mouse\\([^)]*(click = TRUE|, TRUE\\))|mouse_at\\([^)]*click = TRUE|",
+      "\\$pin_key\\(|\\$touch_tap\\(|\\$type\\(|",
       "\\$click\\(|\\$click_id\\(|\\$click_now\\(|\\$press\\(|\\$resize\\(|\\$viewport\\(|\\$evaluate\\(.*(\\.(click|focus|draw)\\(|",
       "scrollTo|scrollBy|scrollIntoView|scrollLeft =|setInputValue)"
     )
-    waited <- "wait_|\\$log_has\\(|\\$hover\\(|\\$hold\\(|until = |wait = (0\\.[1-9]|[1-9])"
+    waited <- "wait_|\\$log_has\\(|\\$hold\\(|until = |wait = (0\\.[1-9]|[1-9])"
+    hovered <- "\\$hover\\("
+    server <- "\\$click_id\\(|setInputValue"
     # What reads the page's state.
     measure <- paste0(
       "box_of\\(|\\$rect\\(|\\$centre\\(|\\$reported\\(|\\$shown\\(|getBoundingClientRect|\\$evaluate\\(|",
@@ -152,7 +157,11 @@ describe("the waits in the browser test files", {
     )
     found <- integer()
     for (i in seq_along(code)) {
-      if (!grepl(action, code[[i]]) || grepl("<- function", code[[i]], fixed = TRUE) || grepl(waited, code[[i]])) {
+      # For an action the page answers by itself, a hover waits for its tip; for one the server answers, it is a read.
+      asked <- grepl(server, code[[i]])
+      waits <- if (asked) waited else paste0(waited, "|", hovered)
+      reads <- if (asked) paste0(measure, "|", hovered) else measure
+      if (!grepl(action, code[[i]]) || grepl("<- function", code[[i]], fixed = TRUE) || grepl(waits, code[[i]])) {
         next
       }
       for (j in seq_len(min(3L, length(code) - i)) + i) {
@@ -164,7 +173,7 @@ describe("the waits in the browser test files", {
         if (!nzchar(next_line) || grepl("^\\w+\\$settle\\(", next_line)) {
           next
         }
-        if (!grepl(waited, next_line) && grepl(measure, next_line) && !grepl(not_measure, next_line)) {
+        if (!grepl(waits, next_line) && grepl(reads, next_line) && !grepl(not_measure, next_line)) {
           found <- c(found, i)
         }
         break
@@ -209,6 +218,15 @@ describe("the waits in the browser test files", {
     expect_true(flagged("page$mouse(10, 20, TRUE)"))
     expect_true(flagged("mouse_at(page, 10, 20, click = TRUE)"))
     expect_true(flagged("off$press(\"p\")"))
+    expect_true(flagged("page$pin_key(\"#a\")"))
+    expect_true(flagged("page$touch_tap(10, 20)"))
+    expect_true(flagged("page$type(\"a\")"))
+    expect_false(flagged("page$pin_key(\"#a\")", "expect_true(page$wait_pinned())"))
+    # After a server call a hover reads what may not have landed; after the page's own change it waits for its tip.
+    expect_identical(unwaited_actions(c("page$click_id(\"go\")", "page$settle()", "page$hover(\"#a\")")), ":1")
+    expect_true(flagged("page$evaluate(\"Shiny.setInputValue('a', 1)\")", "page$hover(\"#a\")"))
+    expect_false(flagged("page$click_id(\"go\", until = \"x\")", "page$hover(\"#a\")"))
+    expect_false(flagged("page$click_now(\"#a\")", "expect_identical(page$hover(\"#b\"), \"B\")"))
     expect_true(flagged("page$press(\"p\")", "expect_true(page$evaluate(\"x\"))"))
     expect_true(flagged("page$press(\"p\")", "expect_null(read(\"seen\"))"))
     expect_true(flagged("page$press(\"p\")", "x <- page$shown()"))
@@ -218,7 +236,7 @@ describe("the waits in the browser test files", {
   })
 
   it("has no action that is read before its change has landed", {
-    files <- list.files(testthat::test_path(), "^test-.*-browser\\.R$", full.names = TRUE)
+    files <- list.files(testthat::test_path(), "^(test-.*-browser|helper-.*)\\.R$", full.names = TRUE)
     skip_if(length(files) == 0L, "the test files are not here")
     found <- as.character(unlist(lapply(files, function(file) {
       unwaited_actions(readLines(file, warn = FALSE), basename(file))
@@ -233,5 +251,323 @@ describe("the waits in the browser test files", {
         paste(found, collapse = "\n")
       )
     )
+  })
+})
+
+# The rule that no wait is made for nothing: a page wait answers true or false, and a wait whose answer nobody reads lets
+# a test go on after the limit has run out (30 s lost, and no failure). Read from the parsed code, so it runs without a
+# browser and sees what a line search cannot: a call inside `expect_true(` that goes over several lines, the last
+# statement of a helper (its caller reads it), the last statement of an `it()` or a `for` body (nobody does).
+describe("the answers of the waits in the browser test files", {
+  wait_methods <- c(
+    "wait_until",
+    "wait_open",
+    "wait_closed",
+    "wait_pinned",
+    "wait_unpinned",
+    "wait_shown",
+    "wait_connected",
+    "wait_pin_button",
+    "wait_text",
+    "wait_reported",
+    "log_has"
+  )
+  # The bench helpers that give a wait's answer back.
+  wait_functions <- c("bench_wait_tips", "bench_close_tips")
+  # Calls whose code argument runs for its effect: its last statement's value goes nowhere.
+  runs_for_effect <- c("it", "test_that", "describe", "invisible")
+
+  # Whether `e` calls a wait: a page's wait method, a bench helper, or a helper of the file that gives one's answer.
+  is_wait <- function(e, helpers = character()) {
+    if (!is.call(e)) {
+      return(FALSE)
+    }
+    fn <- e[[1]]
+    if (is.symbol(fn)) {
+      return(as.character(fn) %in% c(wait_functions, helpers))
+    }
+    is.call(fn) && identical(fn[[1]], quote(`$`)) && as.character(fn[[3]]) %in% wait_methods
+  }
+
+  # Whether the value of `e` is the answer of a wait: it is one, or the last statement of a block is, or a branch is.
+  gives_wait <- function(e, helpers) {
+    if (!is.call(e)) {
+      return(FALSE)
+    }
+    name <- if (is.symbol(e[[1]])) as.character(e[[1]]) else ""
+    if (name == "{" && length(e) > 1L) {
+      return(gives_wait(e[[length(e)]], helpers))
+    }
+    if (name == "if") {
+      return(any(vapply(as.list(e)[-(1:2)], gives_wait, NA, helpers = helpers)))
+    }
+    is_wait(e, helpers)
+  }
+
+  # The functions the code defines (`name <- function() ...`) whose value is a wait's answer, found again until no more
+  # turn up: a helper that calls one of them gives an answer too. A call of one of these is a wait.
+  wait_helpers <- function(exprs) {
+    helpers <- character()
+    repeat {
+      before <- length(helpers)
+      visit <- function(e) {
+        if (!is.call(e)) {
+          return(invisible())
+        }
+        if (
+          identical(e[[1]], quote(`<-`)) &&
+            is.symbol(e[[2]]) &&
+            is.call(e[[3]]) &&
+            identical(e[[3]][[1]], quote(`function`))
+        ) {
+          if (gives_wait(e[[3]][[3]], helpers)) {
+            helpers <<- union(helpers, as.character(e[[2]]))
+          }
+        }
+        for (k in seq_along(e)) {
+          if (!identical(e[[k]], quote(expr = ))) visit(e[[k]])
+        }
+        invisible()
+      }
+      for (i in seq_along(exprs)) {
+        visit(exprs[[i]])
+      }
+      if (length(helpers) == before) {
+        return(helpers)
+      }
+    }
+  }
+
+  # The lines (as `file:line`) of the statements in `code` that call a wait and drop its answer. `used` says whether the
+  # value of an expression is read: an argument, an assignment, a condition, a `return()` and the last statement of a
+  # function body read theirs; a statement of a block, a loop body and the code of an `it()` do not.
+  unchecked_waits <- function(code, file = "") {
+    exprs <- parse(text = code, keep.source = TRUE)
+    helpers <- wait_helpers(exprs)
+    found <- integer()
+    walk <- function(e, used, line) {
+      # An empty argument (`x[1, ]`) is not code.
+      if (identical(e, quote(expr = )) || !is.call(e)) {
+        return(invisible())
+      }
+      if (is_wait(e, helpers) && !used) {
+        found <<- c(found, line)
+      }
+      name <- if (is.symbol(e[[1]])) as.character(e[[1]]) else ""
+      args <- as.list(e)[-1]
+      if (name == "{") {
+        refs <- attr(e, "srcref")
+        for (k in seq_along(args)) {
+          at <- if (length(refs) > k) refs[[k + 1L]][[1]] else line
+          # Only the last statement of a block gives the block's value.
+          walk(args[[k]], used = used && k == length(args), line = at)
+        }
+      } else if (name == "function") {
+        walk(e[[3]], used = TRUE, line = line)
+      } else if (name == "if") {
+        walk(e[[2]], used = TRUE, line = line)
+        for (k in seq_along(args)[-1]) {
+          walk(args[[k]], used = used, line = line)
+        }
+      } else if (name %in% c("for", "while", "repeat")) {
+        for (k in seq_along(args)) {
+          walk(args[[k]], used = k < length(args), line = line)
+        }
+      } else if (name == "(") {
+        walk(args[[1]], used = used, line = line)
+      } else {
+        for (k in seq_along(args)) {
+          walk(args[[k]], used = !name %in% runs_for_effect, line = line)
+        }
+        if (is.call(e[[1]])) {
+          walk(e[[1]], used = TRUE, line = line)
+        }
+      }
+      invisible()
+    }
+    for (i in seq_along(exprs)) {
+      walk(exprs[[i]], used = FALSE, line = attr(exprs, "srcref")[[i]][[1]])
+    }
+    if (length(found) == 0L) character() else paste0(file, ":", found)
+  }
+
+  # The unread waits of made-up code, as lines.
+  unchecked <- function(...) {
+    sub("^:", "", unchecked_waits(c(...)))
+  }
+
+  it("flags a wait that is a statement, and the last statement of an it() or a loop body", {
+    expect_identical(unchecked("page$wait_until(\"x\")"), "1")
+    expect_identical(unchecked("it(\"a\", {", "  page$hover(\"#a\")", "  page$wait_open()", "})"), "3")
+    expect_identical(unchecked("for (id in ids) {", "  page$click_id(id)", "  page$wait_closed()", "}"), "3")
+    expect_identical(unchecked("for (id in ids) page$wait_text(id, \"a\")"), "1")
+    expect_identical(unchecked("if (ok) page$wait_pinned() else page$wait_unpinned()"), c("1", "1"))
+    expect_identical(unchecked("invisible(page$wait_shown())"), "1")
+    expect_identical(unchecked("page$log_has(\"tip\", \"a\")", "bench_close_tips(page)"), c("1", "2"))
+    # Every wait the rule names is one the page's helpers have, and a made-up one is not.
+    for (method in wait_methods) {
+      expect_identical(unchecked(sprintf("page$%s()", method)), "1")
+    }
+    expect_identical(unchecked("page$wait_after(\"a\", \"x\")", "page$settle()", "bench_tips(page)"), character())
+  })
+
+  it("passes a wait whose answer is read", {
+    expect_identical(unchecked("expect_true(page$wait_until(\"x\"))"), character())
+    expect_identical(unchecked("expect_false(", "  first$wait_until(", "    \"x\"", "  )", ")"), character())
+    expect_identical(unchecked("ok <- page$wait_open()"), character())
+    expect_identical(unchecked("page$wait_open() -> ok"), character())
+    expect_identical(unchecked("if (!page$wait_open()) stop(\"no\")"), character())
+    expect_identical(unchecked("if (page$wait_open()) page$hold(1)"), character())
+    expect_identical(unchecked("while (!page$wait_closed()) page$hold(1)"), character())
+    expect_identical(unchecked("f(page$wait_closed(), 1)"), character())
+    expect_identical(unchecked("x[page$wait_shown(), ]"), character())
+    expect_identical(unchecked("expect_true(bench_wait_tips(page, \"a\"))"), character())
+    expect_identical(unchecked("it(\"a\", {", "  expect_true((page$wait_open()))", "})"), character())
+    # A block that is an argument gives its last statement's value to the call.
+    expect_identical(unchecked("expect_no_error({", "  page$wait_open()", "})"), character())
+    expect_identical(unchecked("expect_no_error({", "  page$wait_open()", "  page$hold(1)", "})"), "2")
+  })
+
+  it("passes the last statement of a function body, whose caller reads it", {
+    expect_identical(
+      unchecked("close_tip <- function() {", "  page$press(\"Escape\")", "  page$wait_closed()", "}"),
+      character()
+    )
+    expect_identical(unchecked("close_tip <- function() page$wait_closed()"), character())
+    expect_identical(
+      unchecked(
+        "close_tip <- function() {",
+        "  if (x) {",
+        "    return(page$wait_closed())",
+        "  }",
+        "  page$wait_open()",
+        "}"
+      ),
+      character()
+    )
+    expect_identical(
+      unchecked("close_tip <- function() {", "  page$wait_closed()", "  page$press(\"Escape\")", "}"),
+      "2"
+    )
+    expect_identical(unchecked("lapply(ids, function(id) page$wait_text(id, \"a\"))"), character())
+    expect_identical(unchecked("ready <- function(page) {", "  page$wait_open()", "  invisible()", "}"), "2")
+  })
+
+  it("has no wait in the browser test files whose answer is dropped", {
+    files <- list.files(testthat::test_path(), "^(test-.*-browser|helper-.*)\\.R$", full.names = TRUE)
+    skip_if(length(files) == 0L, "the test files are not here")
+    found <- as.character(unlist(lapply(files, function(file) {
+      unchecked_waits(readLines(file, warn = FALSE), basename(file))
+    })))
+    expect_identical(
+      found,
+      character(),
+      info = paste(
+        "A wait gives true or false, and one that runs out its limit says false: wrap the call in `expect_true()` (or",
+        "`if`, an assignment) so the test fails when the signal never comes:\n",
+        paste(found, collapse = "\n")
+      )
+    )
+  })
+})
+
+# A page's raw input (`page$session$Input$...`) goes to the tab Chrome shows, not the tab the test means: on a tab behind
+# another one Chrome answers on a throttled frame, and a hover or a click takes seconds or lands nowhere. `page$front()`
+# brings the tab to the front; the helpers (`mouse()`, `press()`, `click()`) do it themselves.
+describe("the raw input in the browser test files", {
+  # The lines of `lines` that send raw input with no `$front()` in the three lines before it, as `file:line`.
+  raw_input_behind <- function(lines, file = "") {
+    code <- sub("(^|\\s)#.*$", "", lines)
+    found <- integer()
+    for (i in grep("\\$session\\$Input\\$", code)) {
+      before <- code[seq(max(1L, i - 3L), i - 1L)]
+      if (i == 1L || !any(grepl("\\$front\\(\\)", before))) {
+        found <- c(found, i)
+      }
+    }
+    if (length(found) == 0L) character() else paste0(file, ":", found)
+  }
+
+  it("flags raw input sent without bringing the tab to the front", {
+    expect_identical(raw_input_behind("page$session$Input$insertText(text = \"a\")"), ":1")
+    expect_identical(raw_input_behind(c("a", "b", "c", "d", "page$session$Input$dispatchKeyEvent()"), "f.R"), "f.R:5")
+    expect_identical(
+      raw_input_behind(c("page$front() # the tab", "x <- 1", "page$session$Input$insertText()")),
+      character()
+    )
+    expect_identical(raw_input_behind(c("page$front()", "x", "y", "z", "page$session$Input$insertText()")), ":5")
+    expect_identical(raw_input_behind("page$mouse(1, 2)"), character())
+  })
+
+  it("has no raw input in the test files that skips the front", {
+    files <- list.files(testthat::test_path(), "^test-.*-browser\\.R$", full.names = TRUE)
+    skip_if(length(files) == 0L, "the test files are not here")
+    found <- as.character(unlist(lapply(files, function(file) {
+      raw_input_behind(readLines(file, warn = FALSE), basename(file))
+    })))
+    expect_identical(
+      found,
+      character(),
+      info = paste(
+        "Raw input goes to the tab in front: call `page$front()` before it, or use `page$mouse()`:\n",
+        paste(found, collapse = "\n")
+      )
+    )
+  })
+})
+
+# The wait log (HOVERCRAFT_TEST_WAIT_LOG): where a run spends its waits, off unless a file is named. The page's own
+# `hold()` and `settle()` lines are tested with a browser (test-helper-browser-waits-browser.R).
+describe("the wait log", {
+  log_lines <- function(file) {
+    if (file.exists(file)) strsplit(readLines(file), "\t", fixed = TRUE) else list()
+  }
+
+  it("writes nothing unless an environment variable names a file", {
+    log <- withr::local_tempfile()
+    withr::local_envvar(HOVERCRAFT_TEST_WAIT_LOG = NA)
+    expect_false(wait_polls(function() FALSE, 0.02, poll = 0.01))
+    expect_false(file.exists(log))
+    withr::local_envvar(HOVERCRAFT_TEST_WAIT_LOG = "")
+    expect_no_error(wait_log(1, "hold"))
+  })
+
+  it("gives a line for a wait that ran out: the seconds, the kind and the line in this file that asked", {
+    log <- withr::local_tempfile()
+    withr::local_envvar(HOVERCRAFT_TEST_WAIT_LOG = log)
+    expect_false(wait_polls(function() FALSE, 0.05, poll = 0.01))
+    lines <- log_lines(log)
+    expect_length(lines, 1L)
+    expect_match(lines[[1]][[1]], "^0\\.[0-9]{2}$")
+    expect_identical(lines[[1]][[2]], "timeout")
+    # The line is the call in the test, not the `describe()` or `it()` that holds it.
+    expect_match(lines[[1]][[3]], "^test-helper-browser-support\\.R:[0-9]+$")
+    asked <- readLines(testthat::test_path("test-helper-browser-support.R"))[as.integer(sub(
+      ".*:",
+      "",
+      lines[[1]][[3]]
+    ))]
+    expect_match(asked, "wait_polls(function() FALSE, 0.05", fixed = TRUE)
+  })
+
+  it("leaves a wait that held within a second, and one that a log = FALSE keeps out, unwritten", {
+    log <- withr::local_tempfile()
+    withr::local_envvar(HOVERCRAFT_TEST_WAIT_LOG = log)
+    expect_true(wait_polls(function() TRUE, 5, poll = 0.01))
+    expect_false(wait_polls(function() FALSE, 0.02, poll = 0.01, log = FALSE))
+    expect_false(file.exists(log))
+  })
+
+  it("names the test that called a helper, not the helper", {
+    log <- withr::local_tempfile()
+    withr::local_envvar(HOVERCRAFT_TEST_WAIT_LOG = log)
+    helper_that_waits <- function() wait_polls(function() FALSE, 0.02, poll = 0.01)
+    expect_false(helper_that_waits())
+    asked <- readLines(testthat::test_path("test-helper-browser-support.R"))[as.integer(sub(
+      ".*:",
+      "",
+      log_lines(log)[[1]][[3]]
+    ))]
+    expect_match(asked, "helper_that_waits()", fixed = TRUE)
   })
 })
