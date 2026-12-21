@@ -232,7 +232,7 @@
       put(o, 'color', style.color);
       if (o.written.bg !== style.backgroundColor) {
         o.written.bg = style.backgroundColor;
-        strip.style.setProperty('--hc-more-bg', style.backgroundColor);
+        strip.style.setProperty('--hc-more-strip-bg', style.backgroundColor);
       }
       o.frame = view.requestAnimationFrame(() => place(o));
       return;
@@ -250,7 +250,7 @@
     // The button is opaque in the tip's own colour, so it does not show the words that scroll under it.
     if (o.written.bg !== style.backgroundColor) {
       o.written.bg = style.backgroundColor;
-      strip.style.setProperty('--hc-more-bg', style.backgroundColor);
+      strip.style.setProperty('--hc-more-strip-bg', style.backgroundColor);
     }
     put(o, 'opacity', style.opacity);
     o.frame = view.requestAnimationFrame(() => place(o));
