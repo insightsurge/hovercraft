@@ -130,3 +130,67 @@ describe("a blank kicker or meta", {
     expect_error(tip_title("a", meta = "\n"), "meta", class = "hc_error_argument")
   })
 })
+
+describe("tip_title(icon = )", {
+  key <- intersect("title", unlist(tip_contract()$icons$keys))
+  star <- htmltools::tags$span("*", class = "star")
+
+  it("keeps the icon off the block fields and turns a tag or HTML into the title key", {
+    for (icon in list(star, htmltools::HTML("<svg viewBox=\"0 0 10 10\"></svg>"))) {
+      block <- tip_title("a", icon = icon)
+      expect_identical(names(block), c("type", "text"))
+      expect_identical(tip_blocks_plain(tip_template(block))[[1]], list(type = "title", text = "a"))
+      got <- attr(block, "icon")
+      expect_named(got$html, key)
+      expect_match(got$html[[key]], "<span|<svg")
+    }
+    expect_null(attr(tip_title("a"), "icon"))
+    expect_null(attr(tip_title("a", icon = NULL), "icon"))
+  })
+
+  it("turns FALSE into an empty string for the title key only", {
+    block <- tip_title("a", icon = FALSE)
+    expect_identical(names(block), c("type", "text"))
+    expect_identical(tip_blocks_plain(tip_template(block))[[1]], list(type = "title", text = "a"))
+    expect_identical(attr(block, "icon")$html, stats::setNames(list(""), key))
+  })
+
+  it("keeps an icon tag's dependencies", {
+    dep <- htmltools::htmlDependency("title-font", "1.0", src = c(href = "x"), stylesheet = "a.css")
+    block <- tip_title("a", icon = htmltools::tags$i(class = "f", dep))
+    expect_identical(vapply(attr(block, "icon")$dependencies, function(d) d$name, ""), "title-font")
+  })
+
+  it("refuses wrong types, blank markup and HTML titles with an icon", {
+    for (bad in list("graph-up", TRUE, NA, 1, list(title = star), c(FALSE, FALSE))) {
+      expect_error(tip_title("a", icon = bad), class = "hc_error_argument")
+    }
+    for (empty in list(htmltools::HTML(""), htmltools::tagList(), htmltools::HTML("   "))) {
+      expect_error(tip_title("a", icon = empty), class = "hc_error_argument")
+    }
+    expect_error(tip_title(htmltools::tags$b("Saved"), icon = star), "HTML", class = "hc_error_argument")
+    expect_error(tip_title(htmltools::tags$b("Saved"), icon = FALSE), "HTML", class = "hc_error_argument")
+  })
+
+  it("refuses a template where two title blocks set an icon, and allows two without", {
+    expect_error(
+      tip_template(tip_title("a", icon = star), tip_title("b", icon = star)),
+      class = "hc_error_argument"
+    )
+    expect_error(
+      tip_template(head = tip_title("a", icon = star), body = tip_title("b", icon = FALSE)),
+      class = "hc_error_argument"
+    )
+    expect_s3_class(tip_template(tip_title("a"), tip_title("b")), "hc_template")
+    one <- tip_template(tip_title("a", icon = star), tip_title("b"))
+    expect_identical(tip_template_title_icon(one)$html[[key]], "<span class=\"star\">*</span>")
+  })
+
+  it("refuses icon in a plain-list title block because it is not a block field", {
+    expect_error(
+      tip_template(list(type = "title", text = "a", icon = FALSE)),
+      "icon",
+      class = "hc_error_block"
+    )
+  })
+})

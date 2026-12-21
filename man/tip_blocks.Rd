@@ -9,7 +9,7 @@
 \alias{tip_code}
 \title{Blocks for a tip's template}
 \usage{
-tip_title(text, kicker = NULL, meta = NULL)
+tip_title(text, kicker = NULL, meta = NULL, icon = NULL)
 
 tip_text(text)
 
@@ -28,6 +28,16 @@ read as markdown.}
 small line above the title, such as the area a figure belongs to, and \code{meta} a small line under it, such as when it
 was updated. Both are drawn quieter than the title; \code{\link[=tip_theme]{tip_theme()}} styles them by their names. Neither goes beside a
 \code{text} given as HTML.}
+
+\item{icon}{An icon shown before the title, as \code{tip_toolbar(icons = )} takes icons: an icon tag such as
+\code{bsicons::bs_icon("graph-up")} or \code{fontawesome::fa()}, or HTML/SVG markup; \code{FALSE} for no title icon (overriding
+the icon of a preset such as \code{"terminal"}); or \code{NULL} (the default) to leave what the preset, page or tag gives.
+The hovercraft tip engine takes the title icon on the tip's tag rather than inside the title block, so R lifts it
+onto the tag when a template is used in \code{\link[=tip_on]{tip_on()}}, \code{\link[=tip_define]{tip_define()}} (when defined before use) or \code{\link[=tip_table]{tip_table()}}.
+The icon is left out, without a warning, in a template used for a \code{more} tip, in \code{tip_update()}, and in
+\code{tip_on(template = "name")} when \code{tip_define()} runs after it. Only one \code{tip_title()} in a template may set
+\code{icon}. An icon is drawn as given: never build one from a reader's
+input. Not taken beside a \code{text} given as HTML.}
 
 \item{status}{What the badge says about its item, or \code{NULL} for a plain badge: one of \code{"success"}, \code{"warning"},
 \code{"danger"} or \code{"info"}, the words bslib uses, or a placeholder such as \code{"{{ tone }}"} filled from the record. Any
@@ -94,6 +104,8 @@ of its own needs one you write. As a plain list, the block is \code{list(type = 
 \examples{
 tip_title("{{ label }}")
 tip_title("{{ label }}", kicker = "{{ area }}", meta = "Updated {{ updated }}")
+tip_title("{{ label }}", icon = htmltools::tags$span("*"))
+tip_title("{{ label }}", icon = FALSE)
 tip_text("**{{ differences | number:0 }}** differences")
 tip_text(htmltools::tags$b("{{ label }}", style = "color: teal"))
 tip_badge("{{ status }}", status = "warning")

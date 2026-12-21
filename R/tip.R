@@ -1020,7 +1020,14 @@ tip_on <- function(
     )
   }
   keys <- tip_keyshortcuts(!is.null(pin_value), isTRUE(more_on %in% c("button", "click")))
-  look <- tip_style_tag(style)
+  title_icon <- if (!has_text || text_inline) {
+    if (!is.null(inline)) {
+      tip_template_title_icon(inline$template)
+    } else if (!is.null(template)) {
+      tip_known()[[template]]$title_icon
+    }
+  }
+  look <- tip_style_with_title_icon(style, title_icon)
   # A tip made before is replaced whole: its words, id, events, pin and look. A call that names none of the wiring the
   # old tip had (an id, events, a pin) says so once.
   if (wired && is.null(id) && is.null(events) && is.null(pin)) {

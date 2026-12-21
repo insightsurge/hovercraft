@@ -35,6 +35,15 @@ tip_block <- function(type, ...) {
 #'   small line above the title, such as the area a figure belongs to, and `meta` a small line under it, such as when it
 #'   was updated. Both are drawn quieter than the title; [tip_theme()] styles them by their names. Neither goes beside a
 #'   `text` given as HTML.
+#' @param icon An icon shown before the title, as `tip_toolbar(icons = )` takes icons: an icon tag such as
+#'   `bsicons::bs_icon("graph-up")` or `fontawesome::fa()`, or HTML/SVG markup; `FALSE` for no title icon (overriding
+#'   the icon of a preset such as `"terminal"`); or `NULL` (the default) to leave what the preset, page or tag gives.
+#'   The hovercraft tip engine takes the title icon on the tip's tag rather than inside the title block, so R lifts it
+#'   onto the tag when a template is used in [tip_on()], [tip_define()] (when defined before use) or [tip_table()].
+#'   The icon is left out, without a warning, in a template used for a `more` tip, in `tip_update()`, and in
+#'   `tip_on(template = "name")` when `tip_define()` runs after it. Only one `tip_title()` in a template may set
+#'   `icon`. An icon is drawn as given: never build one from a reader's
+#'   input. Not taken beside a `text` given as HTML.
 #' @param field One string: the name of the record field that holds the code. The code is shown as text, never run,
 #'   and never filled in by placeholders.
 #' @param language One string naming the code's language, or `NULL`.
@@ -75,6 +84,8 @@ tip_block <- function(type, ...) {
 #' @examples
 #' tip_title("{{ label }}")
 #' tip_title("{{ label }}", kicker = "{{ area }}", meta = "Updated {{ updated }}")
+#' tip_title("{{ label }}", icon = htmltools::tags$span("*"))
+#' tip_title("{{ label }}", icon = FALSE)
 #' tip_text("**{{ differences | number:0 }}** differences")
 #' tip_text(htmltools::tags$b("{{ label }}", style = "color: teal"))
 #' tip_badge("{{ status }}", status = "warning")
@@ -85,9 +96,10 @@ NULL
 
 #' @rdname tip_blocks
 #' @export
-tip_title <- function(text, kicker = NULL, meta = NULL) {
+tip_title <- function(text, kicker = NULL, meta = NULL, icon = NULL) {
   tip_arg_string(kicker, "kicker", null_ok = TRUE)
   tip_arg_string(meta, "meta", null_ok = TRUE)
+  title_icon <- tip_check_title_icon(icon, "icon")
   blank <- c(kicker = !is.null(kicker) && !nzchar(trimws(kicker)), meta = !is.null(meta) && !nzchar(trimws(meta)))
   if (any(blank)) {
     tip_abort(
@@ -96,11 +108,11 @@ tip_title <- function(text, kicker = NULL, meta = NULL) {
     )
   }
   if (tip_is_html(text)) {
-    if (!is.null(kicker) || !is.null(meta)) {
+    if (!is.null(kicker) || !is.null(meta) || !is.null(icon)) {
       tip_abort(
         c(
-          "A title given as HTML takes no {.arg kicker} or {.arg meta}.",
-          i = "Give the title as a plain string, or put those lines in the HTML."
+          "A title given as HTML takes no {.arg kicker}, {.arg meta} or {.arg icon}.",
+          i = "Give the title as a plain string, or put those lines and icon in the HTML."
         ),
         class = "hc_error_argument"
       )
@@ -115,7 +127,11 @@ tip_title <- function(text, kicker = NULL, meta = NULL) {
   if (!is.null(meta)) {
     tip_check_text(meta, "The `meta` of `tip_title()`")
   }
-  tip_block("title", text = text, kicker = kicker, meta = meta)
+  block <- tip_block("title", text = text, kicker = kicker, meta = meta)
+  if (!is.null(title_icon)) {
+    attr(block, "icon") <- title_icon
+  }
+  block
 }
 
 #' @rdname tip_blocks

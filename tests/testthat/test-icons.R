@@ -92,4 +92,29 @@ describe("tip_toolbar(icons = )", {
       expect_error(tip_toolbar(icons = list(pin = empty)), class = "hc_error_icons")
     }
   })
+
+  it("merges a template's title icon with toolbar icons key by key, keeping both dependencies", {
+    title_key <- tip_title_icon_key()
+    expect_true(title_key %in% unlist(tip_contract()$icons$keys))
+    pin_dep <- htmltools::htmlDependency("pin-font", "1.0", src = c(href = "x"), stylesheet = "p.css")
+    title_dep <- htmltools::htmlDependency("title-font", "1.0", src = c(href = "y"), stylesheet = "t.css")
+    style <- with_icons(list(pin = htmltools::tags$i(class = "p", pin_dep)))
+    title_icon <- tip_check_title_icon(htmltools::tags$i(class = "t", title_dep))
+    look <- tip_style_with_title_icon(style, title_icon)
+    parsed <- jsonlite::fromJSON(look$attribs[[tip_icons_attribute()]])
+    expect_identical(parsed[[title_key]], "<i class=\"t\"></i>")
+    expect_identical(parsed$pin, "<i class=\"p\"></i>")
+    dep_names <- vapply(look$deps, function(d) d$name, "")
+    expect_true(all(c("pin-font", "title-font") %in% dep_names))
+
+    # A style carrying its own title key wins over the template's icon (nearest value wins).
+    # No public route sets a title key on a style yet (`tip_toolbar(icons = )` refuses it), so this half builds one by hand.
+    own_title <- style
+    own_title$icons$html[[title_key]] <- "<span class=\"own\">o</span>"
+    over <- tip_style_with_title_icon(own_title, title_icon)
+    expect_identical(
+      jsonlite::fromJSON(over$attribs[[tip_icons_attribute()]])[[title_key]],
+      "<span class=\"own\">o</span>"
+    )
+  })
 })

@@ -1047,3 +1047,53 @@ describe("tip_on(focusable =)", {
     expect_error(tip_on(named("x"), "Tip", focusable = "yes"), "focusable", class = "hc_error_argument")
   })
 })
+
+describe("tip_title(icon = ) on tip_on()", {
+  title_key <- intersect("title", unlist(tip_contract()$icons$keys))
+  icons_of <- function(tag) jsonlite::fromJSON(htmltools::tagGetAttribute(tag, tip_icons_attribute()))
+  star <- htmltools::tags$span("*", class = "star")
+  button <- function() htmltools::tags$button("Run", id = "run")
+
+  it("lifts the icon from an inline template and merges with toolbar icons", {
+    tpl <- tip_template(tip_title("Revenue", icon = star))
+    tag <- tip_on(button(), template = tpl)
+    expect_identical(icons_of(tag), stats::setNames(list("<span class=\"star\">*</span>"), title_key))
+
+    merged <- tip_on(button(), template = tpl, style = tip_toolbar(icons = list(pin = htmltools::tags$span("+"))))
+    got <- icons_of(merged)
+    expect_identical(got[[title_key]], "<span class=\"star\">*</span>")
+    expect_identical(got$pin, "<span>+</span>")
+  })
+
+  it("lifts the icon from a named template defined before use, sharing it across two tags", {
+    withr::defer(tip_reset())
+    tip_define(shared_icon = tip_template(tip_title("{{ label }}", icon = star)))
+    a <- tip_on(button(), template = "shared_icon", record = list(label = "One"))
+    b <- tip_on(button(), template = "shared_icon", record = list(label = "Two"))
+    expect_identical(icons_of(a)[[title_key]], "<span class=\"star\">*</span>")
+    expect_identical(icons_of(b)[[title_key]], "<span class=\"star\">*</span>")
+  })
+
+  it("writes an empty title icon for FALSE to override the terminal preset", {
+    tpl <- tip_template(tip_title("Shell", icon = FALSE))
+    tag <- tip_on(button(), template = tpl, style = "terminal")
+    expect_identical(htmltools::tagGetAttribute(tag, tip_attribute("preset")), "terminal")
+    expect_identical(icons_of(tag), stats::setNames(list(""), title_key))
+  })
+
+  it("keeps the icon's dependencies and carries the attribute to a disabled wrapper", {
+    dep <- htmltools::htmlDependency("ti-font", "1.0", src = c(href = "x"), stylesheet = "t.css")
+    tpl <- tip_template(tip_title("Revenue", icon = htmltools::tags$i(class = "t", dep)))
+    tag <- tip_on(button(), template = tpl, when_disabled = "Wait")
+    expect_true("ti-font" %in% vapply(htmltools::findDependencies(tag), function(d) d$name, ""))
+    expect_match(as.character(tag), paste0(tip_icons_attribute(), "=[^>]*data-hc-when-disabled"))
+  })
+
+  it("drops the title icon when plain text replaces the tip or overrides a template", {
+    tpl <- tip_template(tip_title("Revenue", icon = star))
+    first <- tip_on(button(), template = tpl)
+    expect_null(htmltools::tagGetAttribute(tip_on(first, "Plain"), tip_icons_attribute()))
+    both <- tip_on(button(), "Plain", template = tpl)
+    expect_null(htmltools::tagGetAttribute(both, tip_icons_attribute()))
+  })
+})

@@ -159,7 +159,8 @@ tip_table_template_part <- function(x, arg, columns, header, call) {
     body = body,
     fields = unique(fields),
     outputs = tip_output_ids(list(template)),
-    html_deps = tip_html_dependencies(list(template))
+    html_deps = tip_html_dependencies(list(template)),
+    title_icon = tip_template_title_icon(template, call)
   )
 }
 
@@ -273,6 +274,7 @@ tip_table_content <- function(
     more_where = if (!is.null(more_part)) more_given$where,
     outputs = unique(c(part$outputs, more_part$outputs)),
     html_deps = c(part$html_deps, more_part$html_deps),
+    title_icon = part$title_icon,
     placement = placement,
     style = tip_style_over(own_style, style),
     marker = tip_table_marker(own, marker, arg, row, call),
@@ -495,8 +497,9 @@ tip_table_spec <- function(content, target, column = NULL, id = NULL, column_nam
   if (!identical(target, "row")) {
     attrs[[tip_attribute("anchor")]] <- "content"
   }
-  if (!is.null(content$style)) {
-    attrs <- c(attrs, tip_style_tag(content$style)$attribs)
+  look <- tip_style_with_title_icon(content$style, content$title_icon)
+  if (length(look$attribs)) {
+    attrs <- c(attrs, look$attribs)
   }
   if (isTRUE(content$pulse)) {
     attrs[[tip_pulse_attribute()]] <- "true"
@@ -1297,7 +1300,7 @@ tip_table <- function(
   looks <- unlist(
     lapply(
       c(list(plan$rows), plan$cells, plan$headers),
-      function(content) c(tip_style_tag(content$style)$deps, content$html_deps)
+      function(content) c(tip_style_with_title_icon(content$style, content$title_icon)$deps, content$html_deps)
     ),
     recursive = FALSE
   )

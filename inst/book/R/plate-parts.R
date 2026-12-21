@@ -22,7 +22,17 @@ parts_template_code <- function() {
           "tip_title",
           code_str("{{ name }}"),
           kicker = code_str("{{ desk }}"),
-          meta = code_str("{{ period }}")
+          meta = code_str("{{ period }}"),
+          icon = code_call(
+            "htmltools::HTML",
+            code_str(
+              paste0(
+                "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' ",
+                "stroke-linecap='round' stroke-linejoin='round'>",
+                "<path d='M3 17l6-6 4 4 8-8'/><path d='M14 7h7v7'/></svg>"
+              )
+            )
+          )
         ),
         code_call("tip_badge", code_str("{{ status }}"), status = code_str("{{ tone }}"))
       ),
@@ -253,8 +263,8 @@ plate_parts_ui <- function() {
       "`tip_theme()` styles each part of a tip, not only its colours. `base = tip_base()` is the whole tip: its fill,",
       "words, edge, corner, shadow, typeface and size, and the colours its parts share (`muted` for a field's label",
       "and the foot, `link`, `accent` for More and the buttons, and `focus`). A block of words takes a `tip_font()`:",
-      "`kicker`, `title`, `meta`, `text`, `label`, `value` and `foot`; `tip_title(kicker =, meta =)` writes the lines",
-      "above and below the title. A block with a box takes a `tip_box()`: `heading`, `badge`,",
+      "`kicker`, `title`, `meta`, `text`, `label`, `value` and `foot`; `tip_title(kicker =, meta =, icon =)` writes the lines",
+      "above and below the title and an icon before it (`FALSE` turns off a preset's icon). A block with a box takes a `tip_box()`: `heading`, `badge`,",
       "`code`, `output`, `more` and `buttons`. A colour may be a pair with a dark one, a bare number or text of whole digits is pixels, and",
       "other text carries its unit. Two themes add up with `+`, and the right side wins value by value. With a preset,",
       "the preset's own `muted`, `link` and `accent` that the theme leaves out are measured for contrast on the fill the",

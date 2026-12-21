@@ -401,8 +401,7 @@ describe("the engine's looks, from R", {
     preset_line_width = "the base's line width",
     preset_space_x = "the base's side padding",
     `base_line-width` = "the base's line width",
-    `base_space-x` = "the base's side padding",
-    icon_title = "tip_title(icon = )"
+    `base_space-x` = "the base's side padding"
   )
   # Looks hovercraft's own stylesheets draw with no key in the contract also wait on one: the status colours
   # (inst/runtime/status.css) and the foot of a Shiny tip (inst/runtime/shiny.css).
@@ -524,11 +523,15 @@ describe("the engine's looks, from R", {
     }
   })
 
-  # The icons of the contract that tip_toolbar(icons = ) does not write and that are not waiting.
+  # The icons of the contract that neither tip_toolbar(icons = ) nor tip_title(icon = ) writes, and that are not waiting.
   unrouted_icons <- function(keys) {
     routed <- vapply(
       keys,
       function(key) {
+        if (identical(key, "title")) {
+          tag <- tip_on(htmltools::tags$button("Run"), template = tip_template(tip_title("x", icon = span)))
+          return(grepl(paste0("&quot;", key, "&quot;"), as.character(tag), fixed = TRUE))
+        }
         style <- tryCatch(tip_toolbar(icons = stats::setNames(list(span), key)), error = function(e) NULL)
         !is.null(style) && grepl(paste0("&quot;", key, "&quot;"), written(style), fixed = TRUE)
       },

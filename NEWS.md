@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* `tip_title()` gains `icon` to set an icon before the title, or `FALSE` to remove the title icon of a preset (#431).
+
 * `tip_join()` gains `colour`, setting the colour of the join in light and dark mode (one colour or `c(light = , dark = )`, checked at 3:1 against the tip's fill), and its `type` may be left out (`NULL` by default) to keep the join from the preset, page or tag (#428).
 
 * `tip_shape(type, intensity, colour)` sets the shape of the tip box, its strength on a `-1` to `1` scale mapped to each shape's own range in the hovercraft tip engine's page contract (`-1` subtlest, `0` usual, `1` boldest; `"card"` has no intensity), and its own light and dark colour without a contrast check. Give it to `tip_style(shape = )` or alone as `style =`; any argument may be left out to keep what the preset, page or tag gives. The engine's `block` shape is now spelled `"offset"` in R (#429).
