@@ -339,6 +339,14 @@ recipes <- list(
   `tip-parts` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#job"),
     done = "document.body.innerText.includes('SELECT * FROM visits')"
+  ),
+  # A pinned tip and a hint together show both widths and the gap
+  `size-spacing` = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#pinned")
+      rest_on(session, evaluate, "#hint")
+    },
+    done = "document.body.innerText.split('Compares every visit').length === 3"
   )
 )
 chosen <- intersect(only, names(recipes))
