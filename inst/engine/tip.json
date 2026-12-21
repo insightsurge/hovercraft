@@ -2,34 +2,34 @@
   "product": "hovercraft",
   "version": "0.64.0",
   "global": "Hovercraft",
-  "prefix": "hovercraft",
+  "prefix": "hc",
   "css": "hc",
   "attributes": {
-    "tip": "data-hovercraft-tip",
-    "template": "data-hovercraft-tip-template",
-    "record": "data-hovercraft-tip-record",
-    "reason": "data-hovercraft-tip-reason",
-    "pin": "data-hovercraft-tip-pin",
-    "id": "data-hovercraft-tip-id",
-    "kind": "data-hovercraft-tip-kind",
-    "placement": "data-hovercraft-tip-placement",
-    "preset": "data-hovercraft-tip-preset",
-    "arrow": "data-hovercraft-tip-arrow",
-    "join": "data-hovercraft-tip-join",
-    "class": "data-hovercraft-tip-class",
-    "open": "data-hovercraft-tip-open",
-    "anchor": "data-hovercraft-tip-anchor",
-    "part": "data-hovercraft-tip-part",
-    "pins": "data-hovercraft-tip-pins",
-    "more": "data-hovercraft-tip-more",
-    "more_template": "data-hovercraft-tip-more-template",
-    "more_on": "data-hovercraft-tip-more-on",
-    "more_cue": "data-hovercraft-tip-more-cue",
-    "pin_handle": "data-hovercraft-tip-pin-handle",
-    "set": "data-hovercraft-tip-set"
+    "tip": "data-hc-tip",
+    "template": "data-hc-tip-template",
+    "record": "data-hc-tip-record",
+    "reason": "data-hc-tip-reason",
+    "pin": "data-hc-tip-pin",
+    "id": "data-hc-tip-id",
+    "kind": "data-hc-tip-kind",
+    "placement": "data-hc-tip-placement",
+    "preset": "data-hc-tip-preset",
+    "arrow": "data-hc-tip-arrow",
+    "join": "data-hc-tip-join",
+    "class": "data-hc-tip-class",
+    "open": "data-hc-tip-open",
+    "anchor": "data-hc-tip-anchor",
+    "part": "data-hc-tip-part",
+    "pins": "data-hc-tip-pins",
+    "more": "data-hc-tip-more",
+    "more_template": "data-hc-tip-more-template",
+    "more_on": "data-hc-tip-more-on",
+    "more_cue": "data-hc-tip-more-cue",
+    "pin_handle": "data-hc-tip-pin-handle",
+    "set": "data-hc-tip-set"
   },
   "host": {
-    "attribute": "data-hovercraft-host"
+    "attribute": "data-hc-host"
   },
   "kind": {
     "default": "element",
@@ -333,7 +333,7 @@
         "whole": false,
         "out_of_range": "default",
         "say": "a number or Npx: 8 to 12 (whole) for an arrow, 1 to 4 for a line, leader or curve",
-        "about": "The size of the join in px: the side of the arrow's square, a whole number from 8 (the default) to 12, or the stroke of a line, leader or curve, from 1 to 4 and decimals allowed (the default is 1.25); the number must fit the preset's join, and a join of none has no size. Also a page and tag setting: the CSS variable --hovercraft-tip-join-size (a number or Npx; the nearest value wins, a setting beats a preset on the same element, also on <html>; a size that does not fit the join drawn is ignored with a console note)."
+        "about": "The size of the join in px: the side of the arrow's square, a whole number from 8 (the default) to 12, or the stroke of a line, leader or curve, from 1 to 4 and decimals allowed (the default is 1.25); the number must fit the preset's join, and a join of none has no size. Also a page and tag setting: the CSS variable --hc-tip-join-size (a number or Npx; the nearest value wins, a setting beats a preset on the same element, also on <html>; a size that does not fit the join drawn is ignored with a console note)."
       },
       "join_anchor": {
         "type": "enum",
@@ -351,7 +351,7 @@
           "preset",
           "setting"
         ],
-        "about": "Where along the item's facing edge the join lands: center (the default), start or end (a short way in from that end of the edge, the right edge being the start in right-to-left), or auto (where the pointer entered the item, kept once the tip is pinned; a key, a tap or the host puts it at the centre). Also a page and tag setting: the CSS variable --hovercraft-tip-join-anchor (center, start, end or auto, lower case; the nearest value wins, a setting beats a preset on the same element, also on <html>)."
+        "about": "Where along the item's facing edge the join lands: center (the default), start or end (a short way in from that end of the edge, the right edge being the start in right-to-left), or auto (where the pointer entered the item, kept once the tip is pinned; a key, a tap or the host puts it at the centre). Also a page and tag setting: the CSS variable --hc-tip-join-anchor (center, start, end or auto, lower case; the nearest value wins, a setting beats a preset on the same element, also on <html>)."
       },
       "pulse": {
         "type": "enum",
@@ -387,7 +387,7 @@
         "out_of_range": "clamp",
         "grammar": "css_length",
         "say": "a number of px, bare or Npx",
-        "about": "Px between item and tip; with an arrow, five px more for its point. Also a page and tag setting: the CSS variable --hovercraft-tip-gap (a number of px, bare or Npx, held to 0 to 24; the nearest value wins, a setting beats a preset on the same element, also on <html>; a text that is no number of px is ignored with a console note)."
+        "about": "Px between item and tip; with an arrow, five px more for its point. Also a page and tag setting: the CSS variable --hc-tip-gap (a number of px, bare or Npx, held to 0 to 24; the nearest value wins, a setting beats a preset on the same element, also on <html>; a text that is no number of px is ignored with a console note)."
       },
       "max_width": {
         "type": "integer",
@@ -485,7 +485,7 @@
         "whole": true,
         "out_of_range": "refuse",
         "say": "a whole number of px from -16 to 8",
-        "about": "How far the button area sits in from the tip's top and end edges, in px. Below 0 it sits over the edge (half outside at about minus half a button), and a floating tip keeps that much more room from the window's top and end edges. Also a page and tag setting: the CSS variable --hovercraft-tip-buttons-offset (a whole number of px, bare or Npx, -16 to 8, nothing else; the nearest value wins, a setting beats a preset on the same element, also on <html>)."
+        "about": "How far the button area sits in from the tip's top and end edges, in px. Below 0 it sits over the edge (half outside at about minus half a button), and a floating tip keeps that much more room from the window's top and end edges. Also a page and tag setting: the CSS variable --hc-tip-buttons-offset (a whole number of px, bare or Npx, -16 to 8, nothing else; the nearest value wins, a setting beats a preset on the same element, also on <html>)."
       },
       "buttons_chip": {
         "type": "boolean",
@@ -497,7 +497,7 @@
           "preset",
           "setting"
         ],
-        "about": "A small fill, edge and shadow behind the button area in the tip's own colours, so buttons over the edge read against the page. Its words are the tip's ink on its fill, the pair ink/bg checks. Also a page and tag setting: the CSS variable --hovercraft-tip-buttons-chip (1 or 0 only; the nearest value wins, a setting beats a preset on the same element, also on <html>, and 0 switches a preset's chip off)."
+        "about": "A small fill, edge and shadow behind the button area in the tip's own colours, so buttons over the edge read against the page. Its words are the tip's ink on its fill, the pair ink/bg checks. Also a page and tag setting: the CSS variable --hc-tip-buttons-chip (1 or 0 only; the nearest value wins, a setting beats a preset on the same element, also on <html>, and 0 switches a preset's chip off)."
       },
       "buttons_shape": {
         "type": "enum",
@@ -513,7 +513,7 @@
           "preset",
           "setting"
         ],
-        "about": "The corners of the buttons in the button area: square (the page's small corner) or round. Also a page and tag setting: the CSS variable --hovercraft-tip-buttons-shape (square or round, lower case; the nearest value wins, a setting beats a preset on the same element, also on <html>, and square switches a preset's round off)."
+        "about": "The corners of the buttons in the button area: square (the page's small corner) or round. Also a page and tag setting: the CSS variable --hc-tip-buttons-shape (square or round, lower case; the nearest value wins, a setting beats a preset on the same element, also on <html>, and square switches a preset's round off)."
       },
       "shape": {
         "type": "enum",
@@ -532,7 +532,7 @@
           "preset",
           "setting"
         ],
-        "about": "How the tip box itself is drawn: card (the default rounded box), cut (the corner nearest the item bevelled, rounded where the browser has no corner-shape), pill (fully rounded; a pinned tip's corner is capped at 24 px; the arrow only above or below a wide tip, else a line), block (a 2 px edge and a hard offset shadow, 4 px in the edge's colour) or edge (a 4 px accent bar on the start edge, from --hovercraft-tip-accent, and a small triangle on the edge that faces the item; no arrow). A phone's sheet keeps the card. Also a page and tag setting: the CSS variable --hovercraft-tip-shape (one of the five words, lower case; the nearest value wins, a setting beats a preset on the same element, also on <html>). Its one measure is shape_size (the block's offset, the cut's bevel, the edge's bar, the pill's padding) and its colour shape_colour in light and dark."
+        "about": "How the tip box itself is drawn: card (the default rounded box), cut (the corner nearest the item bevelled, rounded where the browser has no corner-shape), pill (fully rounded; a pinned tip's corner is capped at 24 px; the arrow only above or below a wide tip, else a line), block (a 2 px edge and a hard offset shadow, 4 px in the edge's colour) or edge (a 4 px accent bar on the start edge, from --hc-tip-accent, and a small triangle on the edge that faces the item; no arrow). A phone's sheet keeps the card. Also a page and tag setting: the CSS variable --hc-tip-shape (one of the five words, lower case; the nearest value wins, a setting beats a preset on the same element, also on <html>). Its one measure is shape_size (the block's offset, the cut's bevel, the edge's bar, the pill's padding) and its colour shape_colour in light and dark."
       },
       "shape_size": {
         "type": "number",
@@ -575,7 +575,7 @@
         "whole": false,
         "out_of_range": "default",
         "say": "a number or Npx: 0 to 12 for a block, 4 to 24 for a cut, 2 to 12 for an edge, 0 to 24 for a pill",
-        "about": "Experimental. The shape's own measure in px, read by the shape drawn: the block's hard shadow offset (0 to 12, default 4), the cut's bevel (4 to 24, default 12), the edge shape's bar (2 to 12, default 4), the pill's extra inline padding (0 to 24, default 12); a card has none, and the number must fit the preset's shape. Also a page and tag setting: the CSS variable --hovercraft-tip-shape-size (a number or Npx; the nearest value wins, a setting beats a preset on the same element, also on <html>; a size that does not fit the shape drawn is ignored with a console note)."
+        "about": "Experimental. The shape's own measure in px, read by the shape drawn: the block's hard shadow offset (0 to 12, default 4), the cut's bevel (4 to 24, default 12), the edge shape's bar (2 to 12, default 4), the pill's extra inline padding (0 to 24, default 12); a card has none, and the number must fit the preset's shape. Also a page and tag setting: the CSS variable --hc-tip-shape-size (a number or Npx; the nearest value wins, a setting beats a preset on the same element, also on <html>; a size that does not fit the shape drawn is ignored with a console note)."
       },
       "icons": {
         "type": "icons",
@@ -1516,7 +1516,7 @@
   },
   "settings": {
     "join_size": {
-      "name": "--hovercraft-tip-join-size",
+      "name": "--hc-tip-join-size",
       "group": "join",
       "channels": [
         "preset",
@@ -1556,7 +1556,7 @@
       "depends_on": "join"
     },
     "join_anchor": {
-      "name": "--hovercraft-tip-join-anchor",
+      "name": "--hc-tip-join-anchor",
       "group": "join",
       "channels": [
         "preset",
@@ -1572,7 +1572,7 @@
       "default": "center"
     },
     "gap": {
-      "name": "--hovercraft-tip-gap",
+      "name": "--hc-tip-gap",
       "group": "box",
       "channels": [
         "preset",
@@ -1587,7 +1587,7 @@
       "default": 6
     },
     "buttons_offset": {
-      "name": "--hovercraft-tip-buttons-offset",
+      "name": "--hc-tip-buttons-offset",
       "group": "buttons",
       "channels": [
         "preset",
@@ -1601,7 +1601,7 @@
       "default": 3
     },
     "buttons_chip": {
-      "name": "--hovercraft-tip-buttons-chip",
+      "name": "--hc-tip-buttons-chip",
       "group": "buttons",
       "channels": [
         "preset",
@@ -1611,7 +1611,7 @@
       "default": false
     },
     "buttons_shape": {
-      "name": "--hovercraft-tip-buttons-shape",
+      "name": "--hc-tip-buttons-shape",
       "group": "buttons",
       "channels": [
         "preset",
@@ -1625,7 +1625,7 @@
       "default": "square"
     },
     "shape": {
-      "name": "--hovercraft-tip-shape",
+      "name": "--hc-tip-shape",
       "group": "shape",
       "channels": [
         "preset",
@@ -1642,7 +1642,7 @@
       "default": "card"
     },
     "shape_size": {
-      "name": "--hovercraft-tip-shape-size",
+      "name": "--hc-tip-shape-size",
       "group": "shape",
       "channels": [
         "preset",
@@ -2097,7 +2097,7 @@
   },
   "events": {
     "tip": {
-      "name": "hovercraft:tip",
+      "name": "hc:tip",
       "fields": {
         "state": {
           "type": "enum",
@@ -2168,7 +2168,7 @@
       }
     },
     "copy": {
-      "name": "hovercraft:copy",
+      "name": "hc:copy",
       "fields": {
         "id": {
           "type": "id",
@@ -2208,7 +2208,7 @@
       }
     },
     "hint": {
-      "name": "hovercraft:hint",
+      "name": "hc:hint",
       "fields": {
         "state": {
           "type": "enum",

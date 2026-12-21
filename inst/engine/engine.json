@@ -19,9 +19,9 @@
   ],
   "sha256": {
     "placeholders.json": "6002ee36c85b8bd827b4902d5b6e40f040bdd992b20b2f73a629cdb701ec15bc",
-    "tip.json": "b73af643c79920f5d1c653d72ad9628d8d95156f6dd24cd5aeeff1a64f1f0cb0",
-    "www/tip.css": "222ced3438abafd20a9a7602ee9b3e19c149910f8409546b58a3fea922aaa55b",
-    "www/tip.js": "db44d2c322501ec4560fff8e9ba52530a2cf85077484ee93d09ed1dccca938ae",
+    "tip.json": "270cfa39d8631952a31b3ad91e4de47a000b21bccd3747b2c1b6d6a5051bb21e",
+    "www/tip.css": "abe086058daa15d62945b84c4672902000316c2d13de93db41fc16d2a32de009",
+    "www/tip.js": "bc79303bcf799663e38e355e4bb2db8dc0313152a71263656ba4eef7df91396c",
     "presets/bubble.json": "db6bb8d6467074e25c7160cb424e56f54a549f6fb1ce6d0e43cec5e840c88702",
     "presets/dense.json": "40b5370c5679d417238aac4d24841b41c69c9f44079715c2b5904a0166c048d5",
     "presets/editorial.json": "96f368a0d0f06133162c05bc37c95139e672cca06614848735892e1200f7ddfd",
@@ -38,10 +38,10 @@
     "preset_rules": "d06607866ecc1440c0aaa47fc398384ef3f89656ce6b10ed2e4859bee894427a"
   },
   "names": {
-    "attribute": "data-hovercraft-tip",
+    "attribute": "data-hc-tip",
     "css": "hc-tip",
     "global": "Hovercraft",
-    "prefix": "hovercraft",
+    "prefix": "hc",
     "product": "hovercraft"
   }
 }

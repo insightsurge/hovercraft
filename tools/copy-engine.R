@@ -22,7 +22,7 @@ source_dir <- if (length(args) >= 1L) args[[1]] else Sys.getenv("ENGINE_DIR", un
 branch <- Sys.getenv("ENGINE_BRANCH", unset = "main")
 # The names the engine is built under: the prefix of its attribute and CSS variables, its CSS class prefix, its
 # JavaScript global and its product name.
-engine_names <- list(prefix = "hovercraft", css = "hc", who = "Hovercraft", product = "hovercraft")
+engine_names <- list(prefix = "hc", css = "hc", who = "Hovercraft", product = "hovercraft")
 stop_if <- function(bad, ...) if (bad) stop(paste0(...), call. = FALSE)
 stop_if(!nzchar(source_dir), "Give the path to the engine's checkout as the first argument, or set ENGINE_DIR.")
 source_dir <- normalizePath(source_dir, mustWork = FALSE)
