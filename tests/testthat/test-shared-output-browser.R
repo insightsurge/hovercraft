@@ -64,14 +64,15 @@ describe("one output shared by two pinned tips", {
     expect_identical(slot_state("S1"), "ready")
     pin("s2")
     expect_true(page$wait_until("document.querySelectorAll('.hc-tip-pin').length === 2"))
-    # The output moved to the second tip, which the server has not answered for.
+    # The output moved to the second tip, which the server has not answered for. The mask shows until the runtime stops
+    # waiting for the server (SWITCH_WAIT, 1.5 s in inst/runtime/shiny.js), which is long enough to poll for; this wait
+    # has no limit of its own, so a slow machine does not fail the test before the mask is drawn.
     expect_true(
       page$wait_until(
         paste0(
           "[...document.querySelectorAll('.hc-tip-pin')].some((t) => t.textContent.includes('S2') && ",
           "t.querySelector('.hc-output')?.dataset.state === 'loading')"
-        ),
-        seconds = 1.2
+        )
       ),
       info = paste("state in the S2 tip:", slot_state("S2"))
     )

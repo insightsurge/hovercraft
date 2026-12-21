@@ -264,7 +264,17 @@ describe("several pins in a Shiny app", {
 
 # The page's own settings, on a static page: a second, different number of pins, and the letter keys.
 describe("the page's pin settings", {
-  collected <- "window.warned = []; const w = console.warn; console.warn = (...a) => { window.warned.push(a.join(' ')); w(...a); };"
+  # Waits until the page has warned on its console with `text`: a page opened with `warnings = TRUE` records them, and
+  # they reach R while a call to the page runs, so the poll makes one.
+  wait_warned <- function(page, text) {
+    wait_polls(
+      function() {
+        page$evaluate("0")
+        any(grepl(text, page$warnings(), fixed = TRUE))
+      },
+      browser_wait()
+    )
+  }
   page_of <- function(...) {
     file <- withr::local_tempfile(fileext = ".html", .local_envir = parent.frame(2))
     htmltools::save_html(htmltools::tags$html(htmltools::tags$head(), htmltools::tags$body(...)), file)
@@ -285,17 +295,17 @@ describe("the page's pin settings", {
 
   it("warns on the console for a second, different number of pins and keeps the first", {
     file <- page_of(use_hovercraft(max_pins = 2), use_hovercraft(max_pins = 3), pinnable("one"))
-    page <- local_page(file, environment(), init = collected)
+    page <- local_page(file, environment(), warnings = TRUE)
     expect_true(page$wait_until(sprintf("document.documentElement.getAttribute('%s') === '2'", pin_attribute)))
-    expect_true(page$wait_until("window.warned.some((x) => x.includes('max_pins'))"))
+    expect_true(wait_warned(page, "max_pins"))
     expect_identical(page$evaluate(sprintf("document.documentElement.getAttribute('%s')", pin_attribute)), "2")
   })
 
   it("does not warn for the same number twice", {
     file <- page_of(use_hovercraft(max_pins = 2), use_hovercraft(max_pins = 2), pinnable("one"))
-    page <- local_page(file, environment(), init = collected)
+    page <- local_page(file, environment(), warnings = TRUE)
     expect_true(page$wait_until(sprintf("document.documentElement.getAttribute('%s') === '2'", pin_attribute)))
-    expect_false(isTRUE(page$evaluate("window.warned.some((x) => x.includes('max_pins'))")))
+    expect_false(any(grepl("max_pins", page$warnings(), fixed = TRUE)))
   })
 
   it("keeps the engine's one pin when max_pins is left out", {
@@ -544,15 +554,15 @@ describe("the page's pin settings", {
 
   it("warns for a number that is written twice differently, also when the first is the default one", {
     file <- page_of(use_hovercraft(max_pins = 1), use_hovercraft(max_pins = 3), pinnable("one"))
-    page <- local_page(file, environment(), init = collected)
-    expect_true(page$wait_until("window.warned.some((x) => x.includes('max_pins'))"))
+    page <- local_page(file, environment(), warnings = TRUE)
+    expect_true(wait_warned(page, "max_pins"))
     expect_identical(page$evaluate(sprintf("document.documentElement.getAttribute('%s')", pin_attribute)), "1")
   })
 
   it("warns for keys that differ and keeps the first", {
     file <- page_of(use_hovercraft(keys = FALSE), use_hovercraft(keys = c(more = FALSE)), pinnable("one"))
-    page <- local_page(file, environment(), init = collected)
-    expect_true(page$wait_until("window.warned.some((x) => x.includes('keys'))"))
+    page <- local_page(file, environment(), warnings = TRUE)
+    expect_true(wait_warned(page, "keys"))
     expect_true(page$wait_until(sprintf(
       "document.documentElement.getAttribute('%s') === 'pin more'",
       tip_names()$prefix |> (\(p) paste0("data-", p, "-keys-off"))()
@@ -574,8 +584,8 @@ describe("the page's pin settings", {
     expect_true(on$wait_until(paste(shortcuts, "> 0")))
     off <- local_page(page_of(use_hovercraft(keys = FALSE), widget), environment())
     expect_true(off$wait_until(rows_ready))
-    # The rows are marked on a frame, so give it a few before saying nothing was written.
-    off$evaluate("new Promise((resolve) => setTimeout(resolve, 600))")
+    # The rows are marked on a frame, and writing nothing on them has no signal: give it many frames before looking.
+    off$hold(0.6)
     expect_identical(off$evaluate(shortcuts), 0L)
   })
 })

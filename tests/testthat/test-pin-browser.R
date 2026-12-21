@@ -237,6 +237,8 @@ describe("pins in a Shiny app", {
     expect_true(page$wait_until(
       sprintf("document.querySelector('%s')?.textContent?.includes('Cell G is a plain tip.')", hint_box)
     ))
+    # A limit of its own, on purpose: "at once" is what is tested, and the shared limit would pass a button that
+    # lingers.
     expect_true(page$wait_until(
       "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') === null",
       seconds = 0.2

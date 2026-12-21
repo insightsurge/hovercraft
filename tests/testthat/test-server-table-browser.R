@@ -67,7 +67,7 @@ describe("server calls on the tips of a table in a Shiny app", {
     },
     scores = scores
   )
-  page <- local_page(app$url, environment())
+  page <- local_page(app$url, environment(), warnings = TRUE)
   css <- tip_names()$css
   open_text <- sprintf("document.querySelector('.%s:not([hidden])')?.textContent", css)
   # Asks the server for one call, as the page would by setting an input.
@@ -142,11 +142,16 @@ describe("server calls on the tips of a table in a Shiny app", {
     expect_identical(page$evaluate(open_id), "dts/row/4")
     # Row 5 (Voles) is on the second page, which has no element yet: the page says so on its console, opens nothing,
     # and the session goes on.
-    page$evaluate(
-      "window.notes = []; const warn = console.warn; console.warn = (...a) => { window.notes.push(a.join(' ')); warn(...a); }; 0"
-    )
+    page$evaluate("0")
+    before <- length(page$warnings())
     call("show", "dts", row = 5)
-    expect_true(page$wait_until("window.notes.some((x) => x.includes('dts/row/5'))"))
+    expect_true(wait_polls(
+      function() {
+        page$evaluate("0")
+        any(grepl("dts/row/5", page$warnings()[seq_along(page$warnings()) > before], fixed = TRUE))
+      },
+      browser_wait()
+    ))
     expect_identical(page$evaluate(open_id), "dts/row/4")
     expect_true(page$wait_connected())
   })
@@ -191,7 +196,12 @@ describe("server calls on the tips of a table in a Shiny app", {
     expect_true(page$wait_until(
       "document.querySelector('#rt .rt-tbody [role=row] [role=cell]')?.textContent.startsWith('Voles')"
     ))
-    page$hold(0.5) # the layer marks the reused rows a moment after the sort
+    # The layer marks the reused rows a moment after the sort: wait for Voles's row to carry its own tip id, and for
+    # the new words to be on a node of row 1 again.
+    expect_true(page$wait_until(with_attrs(paste0(
+      "document.querySelector('#rt [<attr:id>=\"rt/row/5\"]')?.textContent.startsWith('Voles') && ",
+      "document.querySelector('#rt [<attr:id>=\"rt/row/1\"]')?.getAttribute('<attr:tip>') === 'X'"
+    ))))
     owners <- page$evaluate(
       with_attrs(
         "JSON.stringify([...document.querySelectorAll('#rt [<attr:tip>=\"X\"]')].map((n) => n.getAttribute('<attr:id>')))"

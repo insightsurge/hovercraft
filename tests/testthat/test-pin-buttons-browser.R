@@ -298,11 +298,23 @@ describe("the buttons in a tip's corner", {
     rest()
     page$emulate("prefers-reduced-motion", "reduce")
     withr::defer(page$emulate("prefers-reduced-motion", "no-preference"))
+    # An animation on the button can be over by the time it is read: record the ones it is given as they start.
+    page$evaluate(sprintf(
+      paste0(
+        "window.__animate = Element.prototype.animate; window.__handle_animations = 0;",
+        " Element.prototype.animate = function (frames, options) {",
+        "   if (this.classList.contains('%s-handle')) window.__handle_animations += 1;",
+        "   return window.__animate.call(this, frames, options);",
+        " }; 0"
+      ),
+      css
+    ))
+    withr::defer(page$evaluate("Element.prototype.animate = window.__animate ?? Element.prototype.animate; 0"))
     page$hover("#a")
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", handle)))
     expect_identical(
       page$evaluate(sprintf(
-        "(() => { const h = document.querySelector('%s'); return [getComputedStyle(h).opacity, getComputedStyle(h.closest('.%s')).opacity, h.getAnimations().length].join(' '); })()",
+        "(() => { const h = document.querySelector('%s'); return [getComputedStyle(h).opacity, getComputedStyle(h.closest('.%s')).opacity, window.__handle_animations + h.getAnimations().length].join(' '); })()",
         handle,
         css
       )),

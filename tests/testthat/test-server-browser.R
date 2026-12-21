@@ -101,7 +101,7 @@ describe("server calls and the hint input in a Shiny app", {
     pin_attribute = tip_attribute("pin")
   )
   url <- app$url
-  page <- local_page(url, environment())
+  page <- local_page(url, environment(), warnings = TRUE)
   # How many times Shiny has gone idle since the page opened (it is idle again when the server has answered everything it
   # was sent). A test that sends something the server answers with no visible change waits for this count to rise:
   # `idled <- idle_count()`, send, then `until = idle_since(idled)`.
@@ -180,12 +180,19 @@ describe("server calls and the hint input in a Shiny app", {
   })
 
   it("says once on the console, and not as an error, that a server call found no tag", {
-    page$evaluate(
-      "window.warned = []; const warn = console.warn; console.warn = (...a) => { window.warned.push(a.join(' ')); warn(...a); }"
-    )
+    # The page's warnings reach R while a call to the page runs: count the ones before the call, then poll for three more.
+    page$evaluate("0")
+    before <- length(page$warnings())
     page$click_id("missing")
-    expect_true(page$wait_until("window.warned.length === 3"))
-    warned <- jsonlite::fromJSON(page$evaluate("JSON.stringify(window.warned)"))
+    expect_true(wait_polls(
+      function() {
+        page$evaluate("0")
+        length(page$warnings()) >= before + 3L
+      },
+      browser_wait()
+    ))
+    warned <- page$warnings()[seq_along(page$warnings()) > before]
+    expect_length(warned, 3L)
     expect_match(warned, "no tag with the tip id \"nope\"", all = TRUE)
     expect_identical(page$problems(), character())
   })
