@@ -34,7 +34,7 @@ Give it to \code{\link[=tip_style]{tip_style()}} as \verb{join =}, or alone as \
 The kinds are those of the hovercraft tip engine: \code{"arrow"} (a small square turned on its corner), \code{"line"} (a
 straight stroke), \code{"leader"} (an elbow with a dot on the item), \code{"curve"} (a soft S) and \code{"none"} (no join).
 Leave \code{type} out (\code{NULL}, the default) to keep whatever the preset, page or tag already gives, as in
-\code{tip_join(colour = "#1D4ED8")}.
+\code{tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD"))}.
 
 \code{size} is the side of an arrow's square, a whole number of pixels from 8 to 12 (8 when left out), or the stroke of a
 line, leader or curve, from 1 to 4 pixels with decimals (1.25 when left out; a leader's dot grows with it). R checks
@@ -56,9 +56,9 @@ Like \code{accent} in \code{\link[=tip_theme]{tip_theme()}}, a join colour is ch
 Set \code{options(hovercraft.contrast_warnings = FALSE)} to silence contrast warnings.
 
 A \code{tip_join()} sets only what it is given. What it leaves out is inherited, the nearest value winning:
-\code{tip_join(colour = "#1D4ED8")} on a preset keeps the join type, size and anchor of the preset, and
-\code{tip_join("line", size = 2)} on a tag keeps the page's anchor and colour. A size set farther out is kept only when
-the nearer join can take it. A preset given in \code{\link[=use_hovercraft]{use_hovercraft()}} replaces the join that
+\code{tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD"))} on a preset keeps the join type, size and anchor of the
+preset, and \code{tip_join("line", size = 2)} on a tag keeps the page's anchor and colour. A size set farther out is kept
+only when the nearer join can take it. A preset given in \code{\link[=use_hovercraft]{use_hovercraft()}} replaces the join that
 \code{options(hovercraft.style = )} gives, as it replaces the option's pulse.
 }
 \examples{

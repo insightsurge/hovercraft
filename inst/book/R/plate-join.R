@@ -96,7 +96,7 @@ plate_join_ui <- function() {
       "item. A key press or a tap has no point of entry and joins at the centre. Its colour sets the line, leader,",
       "curve, leader dot or arrow edge in light and dark, checked at 3:1 against the tip's fill. Leave the type out",
       "to keep the preset's join, as in",
-      htmltools::tags$code("tip_join(colour = \"#1D4ED8\")"),
+      htmltools::tags$code("tip_join(colour = c(light = \"#1D4ED8\", dark = \"#93C5FD\"))"),
       ". A plain word as in",
       htmltools::tags$code("tip_style(join = \"curve\")"),
       "is the join with its own size, the centre and the tip's edge colour."

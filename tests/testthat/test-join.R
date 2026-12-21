@@ -320,6 +320,28 @@ describe("tip_style(join = tip_join())", {
     expect_identical(tip_join_size_over(NULL, 3, NULL), 3)
   })
 
+  it("drops a size the join it merges with cannot take, and says so", {
+    rlang::reset_warning_verbosity("hc-join-size-type")
+    expect_warning(
+      got <- tip_style_over(tip_style(join = tip_join(size = 4)), tip_style(join = "arrow")),
+      class = "hc_warning_style_join"
+    )
+    expect_null(got$join_size)
+    expect_identical(got$join, "arrow")
+    # A size the merged type takes is kept, with no warning.
+    expect_silent(kept <- tip_style_over(tip_style(join = tip_join(size = 10)), tip_style(join = "arrow")))
+    expect_identical(kept$join_size, 10L)
+  })
+
+  it("does not check a join colour against a fill that is a CSS variable", {
+    expect_silent(
+      tip_style(
+        theme = tip_theme(base = tip_base(fill = "var(--x)", colour = "#fff")),
+        join = tip_join(colour = "#eee")
+      )
+    )
+  })
+
   it("prints a join with a size, an anchor or a colour as the helper", {
     expect_identical(format(tip_style(join = "none")), "tip_style(join = \"none\")")
     expect_identical(

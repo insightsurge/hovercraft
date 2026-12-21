@@ -161,15 +161,31 @@ tip_join_contrast <- function(colour, call, type = NULL, theme = NULL, assumed =
 # `near` over `far`, part by part, for the size and the anchor of a style (its `join` word is merged by the caller). A
 # size set farther out is kept only when the nearer join can take it: a 10 for an arrow means nothing to a curve.
 tip_join_size_over <- function(near_size, far_size, type) {
-  if (!is.null(near_size) || is.null(far_size) || is.null(type)) {
+  if (is.null(near_size) && is.null(far_size) || is.null(type)) {
     return(near_size %||% far_size)
   }
   rule <- tip_join_size_rule(type)
-  fits <- !is.null(rule) &&
-    far_size >= rule$min &&
-    far_size <= rule$max &&
-    (!isTRUE(rule$whole) || far_size == round(far_size))
-  if (fits) far_size else NULL
+  if (!is.null(near_size)) {
+    # A size given with no type of its own meets the type it merges with here: drop one that type cannot take.
+    if (!is.null(rule) && !tip_join_size_fits(rule, near_size)) {
+      tip_warn(
+        c(
+          "A join {.arg size} of {near_size} does not fit a {.val {type}} join, so it is left out.",
+          i = "Give {.arg type} with {.arg size} in {.fn tip_join}."
+        ),
+        class = "hc_warning_style_join",
+        .frequency = "once",
+        .frequency_id = "hc-join-size-type"
+      )
+      return(NULL)
+    }
+    return(near_size)
+  }
+  if (!is.null(rule) && tip_join_size_fits(rule, far_size)) far_size else NULL
+}
+
+tip_join_size_fits <- function(rule, size) {
+  size >= rule$min && size <= rule$max && (!isTRUE(rule$whole) || size == round(size))
 }
 
 # The engine's page and tag settings for a style's join size and anchor, as the values of their CSS variables, named by
@@ -195,7 +211,7 @@ tip_join_values <- function(style) {
 #' The kinds are those of the hovercraft tip engine: `"arrow"` (a small square turned on its corner), `"line"` (a
 #' straight stroke), `"leader"` (an elbow with a dot on the item), `"curve"` (a soft S) and `"none"` (no join).
 #' Leave `type` out (`NULL`, the default) to keep whatever the preset, page or tag already gives, as in
-#' `tip_join(colour = "#1D4ED8")`.
+#' `tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD"))`.
 #'
 #' `size` is the side of an arrow's square, a whole number of pixels from 8 to 12 (8 when left out), or the stroke of a
 #' line, leader or curve, from 1 to 4 pixels with decimals (1.25 when left out; a leader's dot grows with it). R checks
@@ -217,9 +233,9 @@ tip_join_values <- function(style) {
 #' Set `options(hovercraft.contrast_warnings = FALSE)` to silence contrast warnings.
 #'
 #' A `tip_join()` sets only what it is given. What it leaves out is inherited, the nearest value winning:
-#' `tip_join(colour = "#1D4ED8")` on a preset keeps the join type, size and anchor of the preset, and
-#' `tip_join("line", size = 2)` on a tag keeps the page's anchor and colour. A size set farther out is kept only when
-#' the nearer join can take it. A preset given in [use_hovercraft()] replaces the join that
+#' `tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD"))` on a preset keeps the join type, size and anchor of the
+#' preset, and `tip_join("line", size = 2)` on a tag keeps the page's anchor and colour. A size set farther out is kept
+#' only when the nearer join can take it. A preset given in [use_hovercraft()] replaces the join that
 #' `options(hovercraft.style = )` gives, as it replaces the option's pulse.
 #'
 #' @param type How the tip joins its item: `"arrow"`, `"line"`, `"leader"`, `"curve"` or `"none"`, or `NULL` (the
