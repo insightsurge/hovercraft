@@ -1,0 +1,42 @@
+---
+title: "Tips that follow a bslib theme"
+description: >
+  Theme the app with bslib and the tips take its colours, corner and typeface with no code of their own.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "bslib-theme"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The app already has a `bslib` theme, and the tips should look like part of it without the colours being written out
+again.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+There is nothing to do for the tips. They read the page's Bootstrap variables: their fill is a shade of the page
+background, and the words, border, corner and typeface are the theme's. `bslib::input_dark_mode()` turns them dark with
+the rest of the app. This needs bslib 0.6.0 or later.
+
+When a page is not built with the theme, give it to the tips instead, with `use_hovercraft(style = theme)`. When the
+tips should stand out from the page, give them colours of their own: see
+[Your own colours in light and dark](brand-colours.html).
+
+## See also
+
+`r recipe_book(id)`

@@ -323,6 +323,10 @@ recipes <- list(
   `brand-colours` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#publish"),
     done = "document.body.innerText.includes('Sends the report')"
+  ),
+  `bslib-theme` = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#run"),
+    done = "document.body.innerText.includes('two minutes')"
   )
 )
 chosen <- intersect(only, names(recipes))

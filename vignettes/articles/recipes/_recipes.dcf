@@ -67,3 +67,13 @@ needs: 0.1.0
 book: colours
 alt: The tip of the button Publish is filled in the brand's green and says Sends the report to the finance team.
 live: yes
+
+id: bslib-theme
+title: Tips that follow a bslib theme
+category: Looks
+tags: bslib, bs_theme, theme, dark mode, font, Bootstrap
+summary: Theme the app with bslib and the tips take its colours, corner and typeface with no code of their own.
+needs: 0.1.0
+book: colours
+alt: A themed app with a rounded blue button Run the model; its tip has the same serif typeface and a shade of the page's colour and says Writes results.csv in two minutes.
+live: no
