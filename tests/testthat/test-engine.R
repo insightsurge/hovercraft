@@ -635,11 +635,16 @@ describe("the hc rename guard", {
   )
   skip_paths <- c("dev/", "docs/", "inst/engine/", "NEWS.md")
 
+  tracked_cache <- new.env(parent = emptyenv())
   tracked_files <- function(root) {
     skip_if(!file.exists(file.path(root, ".git")), "not running inside a git checkout")
     skip_if(!nzchar(Sys.which("git")), "git is not installed")
-    files <- system2("git", c("-C", root, "ls-files"), stdout = TRUE)
-    files[!vapply(files, function(f) any(startsWith(f, skip_paths)), logical(1))]
+    # Cache per checkout so git ls-files runs once while skips still fire inside each test.
+    if (!exists(root, envir = tracked_cache, inherits = FALSE)) {
+      files <- system2("git", c("-C", root, "ls-files"), stdout = TRUE)
+      tracked_cache[[root]] <- files[!vapply(files, function(f) any(startsWith(f, skip_paths)), logical(1))]
+    }
+    tracked_cache[[root]]
   }
 
   read_lines_utf8 <- function(path) {

@@ -6,6 +6,8 @@
 # Building the page runs the book's code, whose tip_define() calls register templates in this R process; forget them
 # when this file ends, so a later test file starts with none.
 withr::defer(tip_reset())
+# Load the book once for the file; none of the tests below modify it.
+book <- load_book()
 
 describe("hovercraft_book()", {
   it("checks its arguments, with the package's own error class", {
@@ -51,8 +53,6 @@ describe("hovercraft_book()", {
 })
 
 describe("the book's files", {
-  book <- load_book()
-
   it("all parse, and the app's sections are the ones hovercraft_book() takes, each in a part", {
     folder <- system.file("book", package = "hovercraft")
     files <- c(file.path(folder, "app.R"), list.files(file.path(folder, "R"), full.names = TRUE))
@@ -129,7 +129,6 @@ describe("the book's files", {
 describe("what each section's code uses", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
-  book <- load_book()
   ids <- book$book_sections$id
 
   it("names in its words, as code, each argument it shows only in words", {
@@ -156,7 +155,6 @@ describe("what each section's code uses", {
 describe("the book's page", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
-  book <- load_book()
   page <- as.character(htmltools::renderTags(book$book_page(book$book_query(list())))$html)
 
   it("has one of each id, headings in order and no inline script or style", {
@@ -202,7 +200,6 @@ describe("the book's page", {
 describe("the page-wide settings a section reloads the page with", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
-  book <- load_book()
 
   it("takes max_pins and keys from the address, only values it offers, and passes them to use_hovercraft()", {
     query <- book$book_query(list(QUERY_STRING = "?max_pins=3&keys=no_pin"))
@@ -236,7 +233,6 @@ describe("the page-wide settings a section reloads the page with", {
 })
 
 describe("the code each section shows", {
-  book <- load_book()
   exports <- book$book_exports()
 
   it("runs the title's tip from the code the margin shows", {
@@ -337,8 +333,6 @@ describe("the code each section shows", {
 })
 
 describe("the test steps and their proofs", {
-  book <- load_book()
-
   it("tick on the reader's own event, and never on the page's or on a tag drawn again", {
     pinned <- book$on_pin("col_wait_min")
     expect_true(pinned$test(list(state = "pinned", by = "reader"), list()))
@@ -414,8 +408,6 @@ describe("the test steps and their proofs", {
 })
 
 describe("the words of a step", {
-  book <- load_book()
-
   it("turn backticks into code and stars into italics, escape the rest, and add no space before punctuation", {
     expect_identical(
       as.character(book$inline_code("Pin *North*: `input$x_pin` <arrives>.")),
@@ -425,8 +417,6 @@ describe("the words of a step", {
 })
 
 describe("the inputs log", {
-  book <- load_book()
-
   it("prints a value as R would", {
     expect_identical(
       book$r_value(list(state = "pinned", ok = TRUE, n = 2, reason = NULL)),
