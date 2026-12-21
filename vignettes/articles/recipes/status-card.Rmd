@@ -28,10 +28,11 @@ recipe_show(id)
 
 ## How it works
 
-`tip_badge("{{ status }}", status = "{{ tone }}")` draws a short label next to the title. Its `status` is one of
-`"success"`, `"warning"`, `"danger"` or `"info"`, written in the template or filled from the record as here, and it
-takes its colour from the page's Bootstrap colours for that word. A value that is none of the four gives a plain badge.
-The badge's words should say the same as its colour, since colour alone is not enough.
+`tip_badge("{{ status }}", status = "{{ tone }}")` draws a short label under the title, in the tip's head. Its `status`
+is one of `"success"`, `"warning"`, `"danger"` or `"info"`, written in the template or filled from the record as here,
+and it takes its colour from the page's Bootstrap colours for that word. A value from the record that is none of the
+four gives a plain badge; a fixed word that is none of them is an error. The badge's words should say the same as its
+colour, since colour alone is not enough.
 
 `tip_fields()` lays out labels and values in two columns. The names are the labels, so one with a space needs
 backticks, and a value may hold placeholders and filters. Labels and values are plain words, never HTML. `head`, `body`

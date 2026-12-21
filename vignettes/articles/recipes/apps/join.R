@@ -8,7 +8,7 @@ joined <- function(id, join, text) {
 
 demo <- div(
   style = "display: flex; gap: 0.75rem; flex-wrap: wrap; padding: 1rem 0 6rem",
-  joined("arrow", "arrow", "A small arrow, as every tip has unless you say otherwise"),
+  joined("arrow", "arrow", "A small arrow, the usual join"),
   joined("line", "line", "A straight line from the tip to its button"),
   joined("leader", "leader", "An elbow that ends in a dot on the button"),
   joined("curve", "curve", "A soft S between the tip and its button"),

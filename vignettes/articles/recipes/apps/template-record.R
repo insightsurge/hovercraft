@@ -18,13 +18,16 @@ demo <- tagList(
     )
   ),
   # Each button names the template and gives its own row
-  lapply(seq_len(nrow(clinics)), function(i) {
-    tip_on(
-      actionButton(paste0("clinic_", i), clinics$clinic[[i]]),
-      template = "attendance",
-      record = clinics[i, ]
-    )
-  })
+  div(
+    style = "padding-top: 1rem",
+    lapply(seq_len(nrow(clinics)), function(i) {
+      tip_on(
+        actionButton(paste0("clinic_", i), clinics$clinic[[i]]),
+        template = "attendance",
+        record = clinics[i, ]
+      )
+    })
+  )
 )
 
 ui <- bslib::page_fluid(demo)

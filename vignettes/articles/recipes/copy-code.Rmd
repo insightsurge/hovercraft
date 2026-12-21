@@ -18,9 +18,9 @@ recipe_needs(id)
 Readers keep asking how to rerun the import. The answer is one line of code, and they should be able to copy it
 rather than retype it.
 
-Below, the tip and its Copy button are real. Rest on the button, press the pin button in the corner of the tip or the `P`
-key, then press Copy. The app's server also says under the button whether the copy worked; that needs a server, so no
-line appears there on this page.
+Below, the tip and its Copy button are real. Rest on the button, press the pin button in the corner of the tip or
+the `P` key, then press Copy. The app's server also says under the button whether the copy worked; that needs a
+server, so no line appears there on this page.
 
 ```{r, echo = FALSE}
 recipe_show(id)
@@ -33,10 +33,11 @@ recipe_show(id)
 
 ## How it works
 
-`tip_code("call", language = "r", copy = TRUE)` shows the record's `call` field as code, with a Copy button under it. The
-code is shown as text, never run, and never filled in by placeholders. The button lives in a tip that stays open, so the
-tag needs `pin = TRUE` and an `id`; without them the button never shows. The button copies on a page that is not served
-over https too, and says "Copied" or "Copy failed" beside it.
+`tip_code("call", language = "r", copy = TRUE)` shows the record's `call` field as code, with a Copy button under it.
+The code is shown as text, never run, and never filled in by placeholders. The button lives in a tip that stays open, so
+the tag needs `pin = TRUE`, or the button never shows. A pin needs an id, and the button's own id counts; the `id =`
+here names the tip's inputs. The button also copies on a page that is not served over https, and says "Copied" or "Copy
+failed" beside it.
 
 `events = "copy"` makes the server hear each press as `input$<id>_copy`, a list with the field, whether the copy worked
 (`ok`) and how it was pressed. All events are off unless you ask, because each one sends a message every time.

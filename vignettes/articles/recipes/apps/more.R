@@ -12,7 +12,7 @@ demo <- div(
       "Dates are written year-month-day, and the columns follow the order on screen."
     )
   ),
-  # tip_more() chooses when the rest shows, and what the control says
+  # tip_more() also says how the control looks and what it says
   tip_on(
     actionButton("print", "Print"),
     "Prints the table",

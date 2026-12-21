@@ -373,7 +373,7 @@ recipes <- list(
   ),
   `template-record` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#clinic_3"),
-    done = "document.body.innerText.includes('visits missed')"
+    done = "document.body.innerText.includes('252 of 2310')"
   ),
   `status-card` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#site_2"),
@@ -386,7 +386,7 @@ recipes <- list(
       wait_for("!![...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Copy')?.offsetParent")
       evaluate("[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Copy').click()")
     },
-    done = "document.getElementById('copied').textContent !== ''"
+    done = "document.getElementById('copied').textContent === 'Copied the code'"
   ),
   # The long form opens in the same tip when the reader presses More
   more = list(

@@ -9,15 +9,18 @@ demo <- tagList(
       tip_code("call", language = "r", copy = TRUE)
     )
   ),
-  tip_on(
-    actionButton("rerun", "How to rerun"),
-    template = "rerun",
-    record = list(name = "Rerun the import", call = "import_visits(since = \"2026-12-01\")"),
-    # The Copy button lives in a tip that stays open, so the tip can be pinned and needs an id
-    id = "rerun_tip",
-    pin = TRUE,
-    # Ask for an input each time Copy is pressed
-    events = "copy"
+  div(
+    style = "padding-top: 1rem",
+    tip_on(
+      actionButton("rerun", "How to rerun"),
+      template = "rerun",
+      record = list(name = "Rerun the import", call = "import_visits(since = \"2026-12-01\")"),
+      # The Copy button lives in a tip that stays open, so the tag needs pin = TRUE; id names the inputs
+      id = "rerun_tip",
+      pin = TRUE,
+      # Ask for an input each time Copy is pressed
+      events = "copy"
+    )
   ),
   # Under the open tip, which would cover it
   div(style = "margin-top: 11rem", textOutput("copied"))

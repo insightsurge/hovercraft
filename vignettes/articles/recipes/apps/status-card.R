@@ -21,9 +21,12 @@ demo <- tagList(
       )
     )
   ),
-  lapply(seq_len(nrow(sites)), function(i) {
-    tip_on(actionButton(paste0("site_", i), sites$site[[i]]), template = "site", record = sites[i, ])
-  })
+  div(
+    style = "padding-top: 1rem",
+    lapply(seq_len(nrow(sites)), function(i) {
+      tip_on(actionButton(paste0("site_", i), sites$site[[i]]), template = "site", record = sites[i, ])
+    })
+  )
 )
 
 ui <- bslib::page_fluid(demo)

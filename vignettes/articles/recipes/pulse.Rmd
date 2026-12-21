@@ -34,13 +34,13 @@ recipe_show(id)
 
 `pulse = TRUE` in `tip_on()` marks an item whose tip is worth seeing. `tip_style(pulse = )` chooses how it is drawn:
 `"glow"` (the default), `"ring"`, `"halo"`, `"dot"` or `"underline"`. A look can also be given to the item itself, as
-`pulse = "dot"` does for the second button, and it turns the pulse on. A style alone turns nothing on.
+`pulse = "dot"` does for Share a link, and it turns the pulse on. A style alone turns nothing on.
 
 The colour of the pulse is the `pulse` role of `tip_theme()`, one colour or a light and dark pair, and it is the accent
 colour of the tip when you give none. The speed follows `tip_motion(speed = )`.
 
-Under the reader's reduced-motion setting the pulse holds still, and under forced colours it is an outline. The
-`"dot"` and `"underline"` looks draw on the item's `::before`, so keep a table header with sort arrows to `"glow"`,
+Under the reader's reduced-motion setting the pulse holds still, and under forced colours it is an outline or a mark.
+The `"dot"` and `"underline"` looks draw on the item's `::before`, so keep a table header with sort arrows to `"glow"`,
 `"ring"` or `"halo"`.
 
 ## See also
