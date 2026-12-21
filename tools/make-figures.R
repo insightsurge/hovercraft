@@ -352,6 +352,10 @@ recipes <- list(
   marker = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, ".card"),
     done = "document.body.innerText.includes('older than a week')"
+  ),
+  join = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#tuned"),
+    done = "document.body.innerText.includes('The same curve')"
   )
 )
 chosen <- intersect(only, names(recipes))

@@ -117,3 +117,13 @@ needs: 0.1.0
 book: markers
 alt: A sentence where baseline has a dotted underline, responder a wavy one and safety set a small icon, above a box Open queries: 14 with a corner mark and its open tip.
 live: yes
+
+id: join
+title: How a tip joins its item
+category: Looks
+tags: tip_style, join, tip_join, arrow, line, leader, curve
+summary: Point a tip at its item with an arrow, a line, an elbow or a curve, and set its size, place and colour.
+needs: 0.2.0
+book: join
+alt: Five buttons in a row: arrow, line, leader, curve and tuned. A thick amber curve joins the tuned button, near its left end, to its tip, which says The same curve, thicker, near the start of the button and in amber.
+live: yes
