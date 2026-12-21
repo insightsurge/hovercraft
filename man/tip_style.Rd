@@ -157,14 +157,13 @@ taking a \code{pulse} key; no preset of the package carries one yet. The nearest
 then a style's \code{pulse} or the look of a preset, on the element nearest the item; a style beats a preset on one
 element.
 
-The colour of the glow is the \code{pulse} role of the theme (\code{tip_theme(pulse = c(light = "#c026d3", dark = "#f0abfc"))}, or one
-colour for both modes: \code{tip_theme(pulse = "#c026d3")}), else the accent colour of the theme or the preset, else
-Bootstrap's primary colour. The speed of every look is the \code{speed} of \code{\link[=tip_motion]{tip_motion()}}: \code{"fast"} makes each look take
-0.6 of the time it takes by default, \code{"slow"} 1.8 times as long, and \code{"normal"} (the default) leaves it. Neither the
-colour nor the speed is a part of \verb{pulse =}: both come through the style's \code{theme} and \code{motion}, so a tag, a page
-and \code{options(hovercraft.style)} all give them, the nearest value winning. A \code{delay} in \code{\link[=tip_motion]{tip_motion()}} does not
-reach the pulse, whose own stagger spaces items that start together. A reader who asks for less motion sees the
-pulse held still, at any speed.
+The colour of the glow is the \code{pulse} role of the theme (\code{tip_theme(pulse = c(light = "#c026d3", dark = "#f0abfc"))}, or one colour for both modes: \code{tip_theme(pulse = "#c026d3")}), else the accent colour of the theme or
+the preset, else Bootstrap's primary colour. The speed of every look is the \code{speed} of \code{\link[=tip_motion]{tip_motion()}}: \code{"fast"}
+makes each look take 0.6 of the time it takes by default, \code{"slow"} 1.8 times as long, and \code{"normal"} (the default)
+leaves it. Neither the colour nor the speed is a part of \verb{pulse =}: both come through the style's \code{theme} and
+\code{motion}, so a tag, a page and \code{options(hovercraft.style)} all give them, the nearest value winning. A \code{delay} in
+\code{\link[=tip_motion]{tip_motion()}} does not reach the pulse, whose own stagger spaces items that start together. A reader who asks for
+less motion sees the pulse held still, at any speed.
 }
 
 \section{Themes on one tag}{

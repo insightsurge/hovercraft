@@ -385,8 +385,8 @@ tip_box_font <- function(font, values, call) {
 #'
 #' A colour is a colour name, hex, [grDevices::rgb()] output, `"rgba(0, 0, 0, 0.8)"` text, three numbers from 0 to
 #' 255, or a CSS variable such as `"--team-blue"`. For a different colour in dark mode, give a pair:
-#' `c(light = "#0f766e", dark = "#5eead4")`. A colour with no dark one is used in dark mode too, so a fill given as a pair
-#' needs words that read on both of its colours.
+#' `c(light = "#0f766e", dark = "#5eead4")`. A colour with no dark one is used in dark mode too, so a fill given as a
+#' pair needs words that read on both of its colours.
 #'
 #' A bare number, or text of whole digits, is a number of pixels. Other text carries its unit: `"14px"`,
 #'   `"0.85em"` or `"1rem"`. `1em` is the size of
