@@ -5,7 +5,8 @@ parts_looks <- c("a teal band" = "band", "a serif note" = "serif")
 
 parts_how <- c("in one tip_theme() call" = "one", "as two themes added with +" = "plus")
 
-# A colour with its dark one: c(light = "#0f766e", dark = "#5eead4"). Every colour here is a pair, so each reads in both modes.
+# A colour with its dark one: c(light = "#0f766e", dark = "#5eead4"). Every colour here is a pair, so each reads in
+# both modes.
 parts_pair <- function(light, dark) code_call("c", light = code_str(light), dark = code_str(dark))
 
 # The tip a theme dresses: a template with a heading (title and badge), a body (text, fields and code) and a foot. The

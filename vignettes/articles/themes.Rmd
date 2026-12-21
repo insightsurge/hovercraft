@@ -186,7 +186,11 @@ A `tip_badge()` with a `status` (`"success"`, `"warning"`, `"danger"` or `"info"
 ```{r}
 pill_buttons <- tip_theme(
   badge = tip_box(radius = "50%", padding = 6),
-  buttons = tip_box(fill = c(light = "#ffffff", dark = "#1e293b"), border = c(light = "#0f766e", dark = "#5eead4"), radius = "50%")
+  buttons = tip_box(
+    fill = c(light = "#ffffff", dark = "#1e293b"),
+    border = c(light = "#0f766e", dark = "#5eead4"),
+    radius = "50%"
+  )
 )
 tip_on(
   htmltools::tags$button("Details"),
