@@ -470,6 +470,14 @@ recipes <- list(
   words = list(
     steps = function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#backup"),
     done = "document.body.innerText.includes('Copy command')"
+  ),
+  `which-pinned` = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#north")
+      pin_by_key(session, evaluate, "#east")
+    },
+    done = "document.getElementById('now').textContent === 'Pinned now: North, East' &&
+      document.getElementById('last').textContent.includes('East pinned')"
   )
 )
 chosen <- intersect(only, names(recipes))
