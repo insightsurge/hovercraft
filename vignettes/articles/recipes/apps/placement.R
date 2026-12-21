@@ -15,7 +15,10 @@ demo <- tagList(
   # Room for four pinned tips, so that all four sides show together
   use_hovercraft(max_pins = 4),
   div(
-    style = "display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: 3.5rem 3rem; padding: 4rem 0",
+    style = paste(
+      "display: grid; grid-template-columns: repeat(3, auto); justify-content: center;",
+      "gap: 3.5rem 3rem; padding: 4rem 0"
+    ),
     side("top", 2, 1),
     side("left", 1, 2),
     side("right", 3, 2),

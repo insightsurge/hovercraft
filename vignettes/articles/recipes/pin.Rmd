@@ -1,7 +1,7 @@
 ---
 title: "Let the reader keep a tip open"
 description: >
-  A pin button and the P key keep a tip open while the reader works, and a click can pin a tag that has nothing else to click.
+  A pin button and the P key keep a tip open while the reader works; a click can pin a tag with nothing else to click.
 ---
 
 ```{r, include = FALSE}
@@ -31,8 +31,8 @@ recipe_show(id)
 
 `pin = TRUE` in `tip_on()` puts a small pin button in the corner of the tip. The `P` key does the same while the pointer
 rests on the tag or the focus is on it, but never while the focus is in a field. A pinned tip stays until the reader
-presses its close button or `Escape`, or clicks somewhere else. The tip needs an id, from the tag's own `id` or from `id
-=`. The button here has one; the card has none, so it is given `id = "clinic"`.
+presses its close button or `Escape`, or clicks somewhere else. The tip needs an id, from the tag's own `id` or from the
+`id` argument. The button here has one; the box has none, so it is given the id "clinic".
 
 `pin = "click"` lets a click on the tag pin the tip as well. It suits a card or a line of text, which has nothing else
 to do when it is clicked. On a control, or on a tag that holds one, it stops with an error, because the click would pin

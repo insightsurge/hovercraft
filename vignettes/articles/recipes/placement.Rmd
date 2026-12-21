@@ -29,10 +29,10 @@ recipe_show(id)
 
 ## How it works
 
-`placement` in `tip_on()` takes `"top"`, `"bottom"`, `"left"` or `"right"`. Left out, it is `"auto"`, the page's choice,
-unless a tagged tag around it sets a side for the tips inside it. A side that has no room flips to the opposite one, so
-a tip is not cut off at the edge of the window. `"left"` and `"right"` mirror in right-to-left text, and on a phone the
-tip chooses its own side.
+`placement` in `tip_on()` takes `"top"`, `"bottom"`, `"left"` or `"right"`. `"auto"` lets the page choose; it is what a
+tag gets when it leaves `placement` out, unless a tag around it with its own `placement` sets a side for the tips inside
+it. A side that has no room flips to the opposite one, so a tip is not cut off at the edge of the window. `"left"` and
+`"right"` mirror in right-to-left text, and on a phone the tip chooses its own side.
 
 `tip_update("id", placement = )` changes the side from the server, and the new side is used the next time the tip opens.
 The page here gives `max_pins = 4` and `pin = TRUE` only so that the four tips can stay open for the picture;

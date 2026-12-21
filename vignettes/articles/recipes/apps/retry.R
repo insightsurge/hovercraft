@@ -20,13 +20,14 @@ ui <- bslib::page_fluid(
 )
 
 server <- function(input, output, session) {
-  tries <- 0
+  state <- new.env()
+  state$tries <- 0
   output$report_text <- renderText({
     # Retry sets this input; reading it makes Shiny run the render again
     input$report_text_retry
-    tries <<- tries + 1
+    state$tries <- state$tries + 1
     # A source that does not answer the first time
-    if (tries == 1) {
+    if (state$tries == 1) {
       stop("The clinic server did not answer")
     }
     "Weekly report: 128 visits at 7 clinics"

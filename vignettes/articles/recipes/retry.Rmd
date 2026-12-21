@@ -38,7 +38,9 @@ nothing, and after a few seconds the tip says the server did not run the output 
 
 The matching `textOutput()` goes in the page's UI, and hovercraft moves it into the tip while the tip is open. A tip
 that holds an output pins itself once the pointer has rested in it, so the tag has `pin = TRUE`. The `tries` counter
-only makes the first run fail, as a source that did not answer would.
+only makes the first run fail, as a source that did not answer would. The tip shows the message Shiny sends to the
+browser; where the server hides errors, as Posit Connect and shinyapps.io do by default, give `stop()` a
+`shiny::safeError()` to show your own message.
 
 ## See also
 

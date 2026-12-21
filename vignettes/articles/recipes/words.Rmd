@@ -15,8 +15,8 @@ recipe_needs(id)
 
 ## The problem
 
-The buttons of a tip say Copy, Close and More, and the page wants its own words for them, such as Copy command and Read
-on.
+The buttons of a tip say Copy and More, and the close and pin buttons are named Close and Pin for a screen reader. The
+page wants its own words for them, such as Copy command and Read on.
 
 ```{r, echo = FALSE}
 recipe_show(id)

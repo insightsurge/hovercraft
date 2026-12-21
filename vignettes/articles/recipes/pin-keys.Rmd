@@ -36,6 +36,9 @@ closes when a new one opens. It takes a whole number from 1 to 10.
 button pins; `c(more = FALSE)` turns off `M`, the key of the More button; `keys = FALSE` turns off both. There is no
 switch for one reader. Escape always closes a tip.
 
+The pin button is for a pointer or a tap and is not reached with Tab, so with `P` off a keyboard user cannot pin a tip.
+Switch the key off only when the app's own key matters more.
+
 Give both once, in the app's UI. A second `use_hovercraft()` with another `max_pins` or `keys` warns in the browser's
 console and the first holds. On a screen narrower than 600 pixels a pinned tip is a bottom sheet and only one stays, so
 `max_pins = 3` means one there.

@@ -34,9 +34,11 @@ pinned. The input is a list with `state` (`"pinned"`, `"closed"` or `"updated"`)
 and `FALSE` after; that suits a render, such as the first line here. Both are `NULL` until the first event, so read the
 second with `isTRUE()`.
 
-The tip needs an id, here the button's own. Nothing is sent unless `events` asks for it, since each input is a message
-to the server whenever a reader meets the tag. A `state` of `"updated"` is not a pin, so an app that tests only for
-`"closed"` should check it. The values of `state` may grow in a later version.
+The tip needs an id, here the button's own. The page gives `max_pins = 3` so that two tips can be pinned at once, as the
+recipe on several pinned tips explains; with the default one, pinning East would close North. Nothing is sent unless
+`events` asks for it, since each input is a message to the server whenever a reader meets the tag. A `state` of
+`"updated"` is not a pin, so an app that tests only for `"closed"` should check it. The values of `state` may grow in a
+later version.
 
 ## See also
 
