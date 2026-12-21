@@ -382,7 +382,7 @@ describe("the number of buttons in a tip's button area", {
           case$area
         ),
         {
-          page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+          page$mouse(1, 1)
           expect_true(bench_close_tips(page))
           extra(case$n)
           page$hover("#item")

@@ -106,8 +106,8 @@ describe("tip_join() in a real tip", {
     ))
     # In from the right end of the item, so the centre and the start are both far from it.
     x <- box$left + box$width - 30
-    page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = box$right + 5, y = box$top + box$height / 2)
-    page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = x, y = box$top + box$height / 2)
+    page$mouse(box$right + 5, box$top + box$height / 2)
+    page$mouse(x, box$top + box$height / 2)
     expect_true(page$wait_until(sprintf(
       paste0(
         "(() => { const p = document.querySelector('.%s-join path'); const m = p?.getAttribute('d').match(/^M([0-9.]+)/);",

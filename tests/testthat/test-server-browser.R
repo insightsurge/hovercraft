@@ -207,15 +207,16 @@ describe("server calls and the hint input in a Shiny app", {
     page$hover("#run")
     expect_identical(side(), "other")
     page$hover("#quiet")
-    page$click_id("place")
-    page$settle()
+    page$click_id(
+      "place",
+      until = with_attrs("document.getElementById('run').getAttribute('<attr:placement>') === 'right'")
+    )
     page$hover("#run")
     expect_identical(side(), "right")
   })
 
   it("takes the words away from the server, so the tag has no tip", {
-    page$click_id("clear")
-    page$settle()
+    page$click_id("clear", until = with_attrs("!document.getElementById('run').hasAttribute('<attr:tip>')"))
     page$hover("#quiet")
     page$hover("#run", opens = FALSE)
     expect_true(page$wait_closed())

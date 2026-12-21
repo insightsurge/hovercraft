@@ -201,7 +201,7 @@ describe("a row's pinned tip drawn in place", {
     expect_identical(count("[data-hc-panel]"), 1L)
     # The pin key on the open row does nothing: no toggle.
     page$pin_key(dt_row("dtc", 3))
-    page$settle() # the key on a pinned row must do nothing: nothing happening has no signal
+    page$hold(0.5) # the key on a pinned row must do nothing: nothing happening has no signal
     expect_identical(open_pins(), "dtc/row/3")
   })
 

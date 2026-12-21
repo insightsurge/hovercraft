@@ -40,6 +40,7 @@ describe("the bench's scale scenarios", {
       })(); 0"
     )
     # Ten sweeps, there and back, with no pause between moves: as fast as the browser takes them.
+    page$front()
     for (sweep in 1:10) {
       for (i in if (sweep %% 2L == 1L) 1:30 else 30:1) {
         page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = centres[i, 1], y = centres[i, 2])
