@@ -155,10 +155,10 @@ book_contents <- list(
     ),
     book_section(
       "join",
-      "How a tip joins its item: type, size and anchor",
+      "How a tip joins its item: type, size, anchor and colour",
       covers = list(
         tip_style = "join",
-        tip_join = c("type", "size", "anchor"),
+        tip_join = c("type", "size", "anchor", "colour"),
         tip_on = c("style", "id", "events")
       )
     ),

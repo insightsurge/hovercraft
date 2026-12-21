@@ -36,7 +36,7 @@ box), \code{"cut"}, \code{"pill"}, \code{"offset"} or \code{"edge"}, or a \code{
 on the shape.}
 
 \item{join}{How a tip joins its item (an arrow, unless the preset says otherwise): \code{"arrow"}, \code{"line"}, \code{"leader"},
-\code{"curve"} or \code{"none"}; a \code{\link[=tip_join]{tip_join()}} for its size and anchor too; or \code{NULL} (the default) to inherit. See
+\code{"curve"} or \code{"none"}; a \code{\link[=tip_join]{tip_join()}} for its size, anchor and colour too; or \code{NULL} (the default) to inherit. See
 the section on size and motion.}
 
 \item{pulse}{How the pulse of an item is drawn, or \code{NULL} (the default) to inherit: \code{"glow"} (the default
@@ -109,8 +109,9 @@ with a line in its console. The nearest class wins as a whole and the classes ar
 \code{motion} is how a tip moves: a word for how it enters (\code{"fade"}, \code{"slide"}, \code{"rise"}, \code{"scale"}, \code{"pop"} or
 \code{"none"}), or a \code{\link[=tip_motion]{tip_motion()}} with its exit, speed, what happens between two items and the delay. \code{join}
 is how a tip joins its item: \code{"arrow"} (the default, unless the preset says otherwise), \code{"line"},
-\code{"leader"} (an elbow with a dot on the item), \code{"curve"} or \code{"none"}; a \code{\link[=tip_join]{tip_join()}} adds its size and where along
-the item it lands. A table row's tip opens at the pointer and draws no join; the tips of cells and headers draw one.
+\code{"leader"} (an elbow with a dot on the item), \code{"curve"} or \code{"none"}; a \code{\link[=tip_join]{tip_join()}} adds its size, where along
+the item it lands, and its colour. A table row's tip opens at the pointer and draws no join; the tips of cells and
+headers draw one.
 \code{gap} is the space between the tag and the tip, \code{max_width} the widest a hint grows, and \code{pin_width} the widest a
 pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
 engine's page contract, so a value outside one stops with an error that names it. A tip is also kept inside the
