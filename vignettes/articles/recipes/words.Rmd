@@ -1,0 +1,48 @@
+---
+title: "Change the built-in words: Copy, Close, More"
+description: >
+  Give the buttons and names a tip draws for itself your own words, for the whole page or for one tag.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "words"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The buttons of a tip say Copy, Close and More, and the page wants its own words for them, such as Copy command and Read
+on.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`use_hovercraft(labels = )` takes a named character vector, one word for each key you want to change. Keys left out keep
+their built-in word. The keys are `copy`, `copied`, `copy_failed`, `close`, `pin`, `not_available`, `pinned`, `more`,
+`more_pinned`, `less` and the four that describe a code block (`code_line`, `code_line_empty`, `code_lines` and
+`code_lines_empty`). An unknown key or a blank word stops with an error, and the error for an unknown key lists the
+keys.
+
+`tip_on(labels = )` gives the words to one tag and every tip inside it; its keys beat the page's. `tip_more(label = )`
+beats both for the More and Less buttons of one tip. A second `use_hovercraft(labels = )` adds its words to the first,
+and a key that both give takes the later one.
+
+The close and pin buttons are drawn as icons, so `close` and `pin` are the names a screen reader reads, not words on the
+screen; the picture shows `copy` and `more`. A table's tips have no tag of their own to carry `labels`, so give their
+words to `use_hovercraft()`.
+
+## See also
+
+`r recipe_book(id)`

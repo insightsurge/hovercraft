@@ -227,3 +227,13 @@ needs: 0.1.0
 book: placement
 alt: Four buttons, top, left, right and bottom, set out as a cross, each with a pinned tip on the side its name gives: Opens above, Opens left, Opens right and Opens below.
 live: yes
+
+id: words
+title: Change the built-in words: Copy, Close, More
+category: Behaviour
+tags: labels, words, language, Copy, Close, More, translate
+summary: Give the buttons and names a tip draws for itself your own words, for the whole page or for one tag.
+needs: 0.1.0
+book: words
+alt: The pinned tip of the button Nightly backup with a title, a line of text and a code block, a button Copy command under the code, and a button Read on at the foot.
+live: yes

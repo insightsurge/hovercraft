@@ -466,6 +466,10 @@ recipes <- list(
       session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
     },
     done = "document.querySelectorAll('.hc-tip-pin:not([hidden])').length === 4"
+  ),
+  words = list(
+    steps = function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#backup"),
+    done = "document.body.innerText.includes('Copy command')"
   )
 )
 chosen <- intersect(only, names(recipes))
