@@ -352,6 +352,50 @@ recipes <- list(
   marker = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, ".card"),
     done = "document.body.innerText.includes('older than a week')"
+  ),
+  join = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#tuned"),
+    done = "document.body.innerText.includes('The same curve')"
+  ),
+  motion = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#copy"),
+    done = "document.body.innerText.includes('Copies the selected rows')"
+  ),
+  # A pulse stops once its tip has shown, so the pointer stays away from both buttons. A reader who asks for less
+  # motion sees the pulse held still, which makes the same picture every time.
+  pulse = list(
+    steps = function(session, evaluate, wait_for) {
+      session$Emulation$setEmulatedMedia(features = list(list(name = "prefers-reduced-motion", value = "reduce")))
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
+      Sys.sleep(0.5)
+    },
+    done = "document.querySelectorAll('[data-hc-pulse]:not([data-hc-pulse-seen])').length === 2"
+  ),
+  `template-record` = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#clinic_3"),
+    done = "document.body.innerText.includes('252 of 2310')"
+  ),
+  `status-card` = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#site_2"),
+    done = "document.body.innerText.includes('Behind plan')"
+  ),
+  # The tip is pinned so that its Copy button shows
+  `copy-code` = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#rerun")
+      wait_for("!![...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Copy')?.offsetParent")
+      evaluate("[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Copy').click()")
+    },
+    done = "document.getElementById('copied').textContent === 'Copied the code'"
+  ),
+  # The long form opens in the same tip when the reader presses More
+  more = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#export")
+      wait_for("!![...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'More')?.offsetParent")
+      evaluate("[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'More').click()")
+    },
+    done = "document.body.innerText.includes('Dates are written')"
   )
 )
 chosen <- intersect(only, names(recipes))

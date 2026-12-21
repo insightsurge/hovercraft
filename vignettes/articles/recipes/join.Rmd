@@ -1,0 +1,48 @@
+---
+title: "How a tip joins its item"
+description: >
+  Point a tip at its item with an arrow, a line, an elbow or a curve, and set its size, place and colour.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "join"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The small arrow under a tip is fine beside one button. On a crowded page the reader loses track of which item a tip
+belongs to, and wants a clearer link between the two.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_style(join = )` says how a tip joins its item: `"arrow"` (the default), `"line"`, `"leader"` (an elbow that ends
+in a dot on the item), `"curve"` or `"none"`. Rest the pointer on each button above to compare them. A preset may carry
+a join of its own, and a join you give changes only that part of it.
+
+A word such as `"curve"` is short for `tip_join("curve")`, and `tip_join()` also sets the size (an arrow's side, or the
+stroke of a line, leader or curve, in pixels), `anchor` (where along the item's edge the join lands: `"center"`,
+`"start"`, `"end"` or `"auto"`, which is where the pointer came in) and `colour`, one colour or a light and dark pair.
+The colour is checked against the tip's fill and warns when the contrast is below 3 to 1. A size with `"none"` warns, as
+there is nothing to size.
+
+Give the join to one tag with `tip_on(style = )`, or to every tip with `use_hovercraft(style = )`. A longer join needs
+room: `gap` in `tip_style()` is the space between the item and the tip. A table row's tip opens at the pointer and draws
+no join; the tips of cells and headers do.
+
+## See also
+
+`r recipe_book(id)`

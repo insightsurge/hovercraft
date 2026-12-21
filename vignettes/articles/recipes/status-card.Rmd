@@ -1,0 +1,43 @@
+---
+title: "A status card with a badge and fields"
+description: >
+  A tip that reads like a small card: a title, a coloured badge and a few labelled values.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "status-card"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Each study site button should show how that site is doing at a glance: a status and two numbers, not a sentence.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_badge("{{ status }}", status = "{{ tone }}")` draws a short label under the title, in the tip's head. Its `status`
+is one of `"success"`, `"warning"`, `"danger"` or `"info"`, written in the template or filled from the record as here,
+and it takes its colour from the page's Bootstrap colours for that word. A value from the record that is none of the
+four gives a plain badge; a fixed word that is none of them is an error. The badge's words should say the same as its
+colour, since colour alone is not enough.
+
+`tip_fields()` lays out labels and values in two columns. The names are the labels, so one with a space needs
+backticks, and a value may hold placeholders and filters. Labels and values are plain words, never HTML. `head`, `body`
+and `foot` in `tip_template()` set where each block goes.
+
+## See also
+
+`r recipe_book(id)`

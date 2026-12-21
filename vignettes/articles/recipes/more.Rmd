@@ -1,0 +1,46 @@
+---
+title: "A short tip with more on request"
+description: >
+  Keep the tip short, and let a More button open the longer explanation in the same tip.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "more"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+One line is enough for most readers, but some want the details of what a button does, and they should not have to leave
+the page for them.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`more = "words"` adds a long form to the tip. The tip opens short, with a More button at the bottom, and More opens
+the rest in the same tip, and Less closes it. The `M` key opens and closes it while the item has the focus or the
+pointer is on it. The tip is short again the next time it opens.
+
+`tip_more()` chooses how it behaves. `on` is when the long form shows: `"button"` (the default), `"hover"` (at
+once), `"pin"` (when the tip is pinned) or `"click"` (a click on the item, with no button). `label` renames the
+buttons, and `as = "link"` draws a text link at the start of the tip's foot in place of the button. `pin = TRUE` makes
+More pin the tip too, which needs an `id` and `pin = TRUE` on the tag.
+
+The long form takes markdown or a template, like the short one. A hint is read-only, so a long form with an input
+or a chart belongs in a pinned tip.
+
+## See also
+
+`r recipe_book(id)`

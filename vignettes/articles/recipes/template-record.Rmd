@@ -1,0 +1,45 @@
+---
+title: "A template filled from a record"
+description: >
+  Write a tip once as a template, then fill it from each row of a data frame.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "template-record"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Every clinic button should show the same sentence with its own numbers. Writing three tips by hand, and a fourth when a
+clinic opens, invites a typo.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_define()` gives a template a name, once, in the page's UI. `tip_template()` builds it from blocks, and a
+`{{ field }}` in a block's words is filled from the record. Each `tip_on()` then names the template and passes its own
+`record`, a named list or one row of a data frame.
+
+A placeholder takes one filter at most: `number:0` rounds to that many digits and `percent:1` multiplies by 100 and
+adds a percent sign. A value that is missing shows a dash.
+
+Once a template is defined, a tag's record keeps only the fields the template names. Here the whole row goes in, and
+`region`, which the template does not use, never reaches the page. A placeholder is plain words: a value that holds
+markup shows as characters.
+
+## See also
+
+`r recipe_book(id)`
