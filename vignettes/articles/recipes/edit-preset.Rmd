@@ -17,7 +17,7 @@ recipe_needs(id)
 
 A preset is nearly right. The reader wants its colours and layout, with square corners and a serif typeface.
 
-Pin the first tip with its pin button, then rest on the second button to see the two side by side.
+Pin the first tip with its pin button, then rest on the second button to compare the two.
 
 ```{r, echo = FALSE}
 recipe_show(id)

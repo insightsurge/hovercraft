@@ -36,6 +36,7 @@ heading's fill to the edges of the tip.
 
 A colour can be a pair, `c(light = , dark = )`. A part you leave out keeps its usual look. `tip_theme()` warns when
 words would be hard to read on their fill, which is why the buttons are given colours here: they sit on the dark band.
+`pin = TRUE` puts the pin button there in the hint, and Close once the tip is pinned.
 
 ## See also
 

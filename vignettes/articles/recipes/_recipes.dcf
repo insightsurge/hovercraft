@@ -72,7 +72,7 @@ id: bslib-theme
 title: Tips that follow a bslib theme
 category: Looks
 tags: bslib, bs_theme, theme, dark mode, font, Bootstrap
-summary: Theme the app with bslib and the tips take its colours, corner and typeface with no code of their own.
+summary: Theme the app with bslib and the tips take its colours and typeface with no code of their own.
 needs: 0.1.0
 book: colours
 alt: A themed app with a rounded blue button Run the model; its tip has the same serif typeface and a shade of the page's colour and says Writes results.csv in two minutes.
@@ -85,7 +85,7 @@ tags: tip_style, preset, theme, radius, font, override
 summary: Keep the look of a preset and change only what you name, here the corners and the typeface.
 needs: 0.1.0
 book: presets
-alt: Two tips side by side with the same words: the one by As shipped has round corners and a sans typeface, the one by Edited has square corners and a serif typeface.
+alt: Two tips, one above the other, with the same words: the one by As shipped has round corners and a sans typeface, the one by Edited has square corners and a serif typeface.
 live: yes
 
 id: tip-parts
@@ -95,7 +95,7 @@ tags: tip_theme, tip_base, tip_font, tip_box, heading, title, label, code, badge
 summary: Set the title band, labels, values and code block of a tip one at a time.
 needs: 0.2.0
 book: parts
-alt: The tip of the button Nightly load has a purple title band reading NIGHTLY LOAD, the fields Owner and Rows, a query in its own box and Last run Monday at the foot.
+alt: The tip of the button Nightly load has a purple title band reading NIGHTLY LOAD with a white pin button on it, the fields Owner and Rows, a query in its own box and Last run Monday at the foot.
 live: yes
 
 id: size-spacing

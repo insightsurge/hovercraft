@@ -46,7 +46,9 @@ demo <- tagList(
       rows = 18250,
       query = "SELECT * FROM visits",
       last_run = "Monday, 02:00"
-    )
+    ),
+    # The hint gets a pin button, and Close once it is pinned
+    pin = TRUE
   )
 )
 
