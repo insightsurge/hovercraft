@@ -257,3 +257,13 @@ needs: 0.1.0
 book: output
 alt: The tip of the button Weekly report shows a red box with the words The clinic server did not answer and a Retry button.
 live: no
+
+id: module
+title: Tips in a Shiny module
+category: Server-side updates
+tags: module, moduleServer, NS, namespace, tip_update, events
+summary: Use tips inside a module: the ids carry the namespace in the UI and are the module's own in the server.
+needs: 0.1.0
+book: server
+alt: Two buttons, North and South, each with a line below it. North is pinned, its tip says Runs the check for North. Last run: 12 minutes ago, and its line reads North: pinned; South's reads South: not pinned.
+live: no

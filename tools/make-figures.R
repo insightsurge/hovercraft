@@ -483,6 +483,11 @@ recipes <- list(
   retry = list(
     steps = function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#report"),
     done = "!!document.querySelector('.hc-tip-pin:not([hidden]) .hc-output-retry')?.offsetParent"
+  ),
+  module = list(
+    steps = function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#north-run"),
+    done = "document.getElementById('north-state').textContent === 'North: pinned' &&
+      document.body.innerText.includes('12 minutes')"
   )
 )
 chosen <- intersect(only, names(recipes))

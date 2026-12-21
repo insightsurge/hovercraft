@@ -1,0 +1,41 @@
+---
+title: "Tips in a Shiny module"
+description: >
+  Use tips inside a module: the ids carry the namespace in the UI and are the module's own in the server.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "module"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The tips are part of a module that the page uses twice, and each copy needs its own tip, inputs and updates without the
+ids clashing.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+In the module's UI, give `tip_on()` the namespaced id, `id = ns("run")`. In the module's server the id is the module's
+own: `input$run_pin` is the input of the tip, and `tip_update("run")` adds the namespace as Shiny's `update*()`
+functions do. The page sees the same input as `input[["north-run_pin"]]`.
+
+`events = "pin"` is what makes `input$run_pin` exist, and `pin = TRUE` gives the tip its pin button. Give `tip_update()`
+the module's own id, as the app does: the namespaced one would have the namespace added a second time.
+
+## See also
+
+`r recipe_book(id)`
