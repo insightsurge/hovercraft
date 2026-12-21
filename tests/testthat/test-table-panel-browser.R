@@ -521,7 +521,7 @@ describe("a row's pinned tip drawn in place", {
     # row whose hint is open, and the engine draws the pinned tip into it.
     page$evaluate(
       with_attrs(
-        "(() => { const row = document.querySelector('#dtp [<attr:open>=hint]'); Hovercraft.pin(row, { by: 'reader', via: 'click', into: HovercraftTable.panelFor(row) }); })()"
+        "(() => { const row = document.querySelector('#dtp [<attr:open>=hint]'); Hovercraft.pin(row, { by: 'reader', via: 'click', into: Hovercraft.table.panelFor(row) }); })()"
       )
     )
     # The hint that was pinned (whichever row the pointer rested on) shows its long form at once, in its panel.
@@ -590,7 +590,7 @@ describe("a row's pinned tip drawn in place", {
   })
 
   it("lets go of the observers of a table's width when its panels go and when the table is drawn again", {
-    observers <- function() page$evaluate("HovercraftTable.stats().observers")
+    observers <- function() page$evaluate("Hovercraft.table.stats().observers")
     page$pin_key(dt_row("dtc", 2))
     expect_true(page$wait_reported("dtc_pin", "v.state === 'pinned'"))
     expect_identical(observers(), 1L)
@@ -598,10 +598,10 @@ describe("a row's pinned tip drawn in place", {
       poke("rerender")
       page$settle()
     }
-    expect_true(page$wait_until("HovercraftTable.stats().observers === 1"))
+    expect_true(page$wait_until("Hovercraft.table.stats().observers === 1"))
     close_all()
-    expect_true(page$wait_until("HovercraftTable.stats().observers === 0"))
-    expect_identical(page$evaluate("HovercraftTable.stats().panels"), 0L)
+    expect_true(page$wait_until("Hovercraft.table.stats().observers === 0"))
+    expect_identical(page$evaluate("Hovercraft.table.stats().panels"), 0L)
   })
 
   it("keeps the focus of a reader who left the panel out of it, and takes a reader who was in it back to the row", {

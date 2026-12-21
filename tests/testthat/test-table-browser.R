@@ -891,9 +891,9 @@ describe("tip_table() defines a template again when the engine was missing the f
       const engine = window.Hovercraft;
       const probe = { table_probe: JSON.stringify([{ type: 'text', text: 'Probe tip' }]) };
       window.Hovercraft = undefined;
-      HovercraftTable.define(probe);
+      Hovercraft.table.define(probe);
       window.Hovercraft = engine;
-      HovercraftTable.define(probe);
+      Hovercraft.table.define(probe);
     })()"
     )
     expect_identical(page$hover("#probe"), "Probe tip")

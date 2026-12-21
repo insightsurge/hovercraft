@@ -78,8 +78,8 @@ leak_shim <- "
       strips: document.querySelectorAll('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle, .hc-more-strip').length,
       parked: document.querySelectorAll('body > .hc-output-park > *').length,
       duplicate_ids: duplicates(),
-      panels: window.HovercraftTable?.stats().panels ?? 0,
-      table_observers: window.HovercraftTable?.stats().observers ?? 0,
+      panels: window.Hovercraft?.table?.stats().panels ?? 0,
+      table_observers: window.Hovercraft?.table?.stats().observers ?? 0,
     }),
   };
 })();
@@ -137,7 +137,7 @@ describe("a host that Shiny draws again or removes", {
     expect_true(page$wait_unpinned())
     page$settle()
   }
-  held_stats <- function() unlist(jsonlite::fromJSON(page$evaluate("JSON.stringify(window.HovercraftShiny.stats())")))
+  held_stats <- function() unlist(jsonlite::fromJSON(page$evaluate("JSON.stringify(window.Hovercraft.shiny.stats())")))
   # What the first row of the reactable says its template is: a name made from the words, so it changes with them.
   row_template <- function(p) {
     p$evaluate(sprintf(
@@ -301,7 +301,7 @@ describe("a host that Shiny draws again or removes", {
     pin_item("leaks_pkd_btn")
     expect_true(page$wait_until("document.querySelector('.hc-tip-pin #leaks_pkd_out') !== null"))
     set_input("leaks_pkd_clear", 1L)
-    expect_true(page$wait_until(sprintf("window.HovercraftShiny.stats().marks === %d", before[["marks"]] - 1L)))
+    expect_true(page$wait_until(sprintf("window.Hovercraft.shiny.stats().marks === %d", before[["marks"]] - 1L)))
     close_tips()
     expect_identical(count_id("leaks_pkd_out"), 0L)
     expect_identical(page$evaluate("document.querySelectorAll('.hc-output-park [id=\"leaks_pkd_out\"]').length"), 0L)
@@ -317,7 +317,7 @@ describe("a host that Shiny draws again or removes", {
     close_tips()
     before <- held_stats()
     set_input("leaks_pkc_clear", 1L)
-    expect_true(page$wait_until(sprintf("window.HovercraftShiny.stats().marks === %d", before[["marks"]] - 1L)))
+    expect_true(page$wait_until(sprintf("window.Hovercraft.shiny.stats().marks === %d", before[["marks"]] - 1L)))
     after <- held_stats()
     expect_identical(unname(after[["outputs"]]), unname(before[["outputs"]]) - 1L)
     expect_identical(unname(after[["shells"]]), unname(before[["shells"]]) - 1L)
@@ -332,10 +332,10 @@ describe("a host that Shiny draws again or removes", {
     before <- held_stats()
     set_input("leaks_pke_clear", 1L)
     expect_true(page$wait_until("document.getElementById('leaks_pke_v') === null"))
-    expect_true(page$wait_until(sprintf("window.HovercraftShiny.stats().marks === %d", before[["marks"]] - 1L)))
+    expect_true(page$wait_until(sprintf("window.Hovercraft.shiny.stats().marks === %d", before[["marks"]] - 1L)))
     set_input("leaks_pke_clear", 2L)
     expect_true(page$wait_until("document.getElementById('leaks_pke_v') !== null"))
-    expect_true(page$wait_until(sprintf("window.HovercraftShiny.stats().marks === %d", before[["marks"]])))
+    expect_true(page$wait_until(sprintf("window.Hovercraft.shiny.stats().marks === %d", before[["marks"]])))
     expect_true(page$wait_until("document.querySelector('.hc-tip-pin #leaks_pke_out')?.textContent === 'Answer pke'"))
     expect_identical(count_id("leaks_pke_out"), 1L)
     close_tips()
@@ -386,14 +386,14 @@ describe("a host that Shiny draws again or removes", {
       page$evaluate(sprintf("document.querySelector('%s').focus(); 0", row))
       page$press("p", wait = 0)
       # The pin has its panel and the panel's width has a watcher: the counts that no other scenario moves.
-      expect_true(page$wait_until("HovercraftTable.stats().panels === 1 && HovercraftTable.stats().observers === 1"))
+      expect_true(page$wait_until("Hovercraft.table.stats().panels === 1 && Hovercraft.table.stats().observers === 1"))
       set_input("leaks_dtp_go", i)
       expect_true(page$wait_until(sprintf(
         "document.querySelector('#leaks_dtp tbody tr td:nth-child(2)')?.textContent === '%d'",
         i
       )))
       page$evaluate("window.Hovercraft.close(); 0")
-      expect_true(page$wait_until("HovercraftTable.stats().panels === 0 && HovercraftTable.stats().observers === 0"))
+      expect_true(page$wait_until("Hovercraft.table.stats().panels === 0 && Hovercraft.table.stats().observers === 0"))
     }
     cycle(1L)
     before <- snapshot()

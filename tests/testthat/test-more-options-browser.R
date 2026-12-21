@@ -34,7 +34,7 @@ describe("tip_more() options for opening the long form", {
   open_attr <- tip_contract()$attributes$open
   hint_sel <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   pin_sel <- sprintf(".%s.%s-pin:not([hidden])", css, css)
-  ready <- "window.HovercraftMore !== undefined && window.Hovercraft !== undefined"
+  ready <- "window.Hovercraft?.more !== undefined"
   text_of <- function(page, selector) {
     page$evaluate(sprintf(
       "document.querySelector(%s)?.textContent ?? ''",

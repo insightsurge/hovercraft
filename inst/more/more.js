@@ -9,7 +9,7 @@
 // mark, because a hint is read-only for a screen reader; in a pinned tip it is a tab stop after the tip's own. R gives
 // the names as data in a <meta name="hc-more-config">.
 (() => {
-  if (window.HovercraftMore) return;
+  if (window.Hovercraft?.more) return;
 
   let names = null;
   const decode = (content) =>
@@ -87,7 +87,7 @@
   // The words of the two buttons: the item's own (`tip_more(label =)` in R) over the page's and the tag's `labels =` (the
   // nearest scope winning) over the built-in ones.
   const words = (item) => {
-    const scoped = { ...names.labels, ...window.HovercraftRuntime?.labels?.(item) };
+    const scoped = { ...names.labels, ...window.Hovercraft?.runtime?.labels?.(item) };
     try {
       return { ...scoped, ...JSON.parse(item.getAttribute(A().label) ?? '{}') };
     } catch {
@@ -311,7 +311,7 @@
     const before = toggle(item);
     if (!opening || !pinsToo(item) || item.getAttribute(A().open) === 'pin') return;
     // The hint goes when the tip is pinned, and takes its announcement with it: the pinned tip says the long form.
-    if (window.HovercraftPin?.pin(item, via) && pins.has(item)) announce(pins.get(item), true, before);
+    if (window.Hovercraft?.pins?.pin(item, via) && pins.has(item)) announce(pins.get(item), true, before);
   }
 
   // The corner button of `where = "top"`: the engine asks for it each time it draws a hint or a pinned tip, both alike.
@@ -550,21 +550,24 @@
     }
   };
 
-  window.HovercraftMore = Object.freeze({
-    start: (config) => {
-      if (names) return;
-      names = config;
-      window[names.global]?.slotButtons?.('more', topButton);
-      document.addEventListener(names.events.hint, onHint);
-      document.addEventListener(names.events.tip, onTip);
-      document.addEventListener('pointerover', ready, true);
-      document.addEventListener('focusin', ready, true);
-      document.addEventListener('keydown', onKey);
-      document.addEventListener('pointerdown', onDown, true);
-      document.addEventListener('click', onClick);
-      document.addEventListener('keydown', onTab, true);
-    },
-  });
+  window.Hovercraft.register(
+    'more',
+    Object.freeze({
+      start: (config) => {
+        if (names) return;
+        names = config;
+        window[names.global]?.slotButtons?.('more', topButton);
+        document.addEventListener(names.events.hint, onHint);
+        document.addEventListener(names.events.tip, onTip);
+        document.addEventListener('pointerover', ready, true);
+        document.addEventListener('focusin', ready, true);
+        document.addEventListener('keydown', onKey);
+        document.addEventListener('pointerdown', onDown, true);
+        document.addEventListener('click', onClick);
+        document.addEventListener('keydown', onTab, true);
+      },
+    }),
+  );
   const meta = document.querySelector('meta[name="hc-more-config"]');
-  if (meta) window.HovercraftMore.start(decode(meta.content));
+  if (meta) window.Hovercraft.more.start(decode(meta.content));
 })();

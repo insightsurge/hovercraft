@@ -131,7 +131,7 @@ describe("a page under a strict Content-Security-Policy", {
   })
 
   it("reports no violation of the policy", {
-    expect_true(page$wait_until("window.HovercraftRuntime !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.runtime !== undefined"))
     expect_length(violations(page), 0L)
   })
 
@@ -275,7 +275,7 @@ describe("a Shiny page under a strict Content-Security-Policy", {
   })
 
   it("adds no violation to what a page without a tip reports", {
-    expect_true(page$wait_until("window.HovercraftRuntime !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.runtime !== undefined"))
     expect_identical(violations(page), baseline)
   })
 

@@ -673,11 +673,11 @@ tip_table_dt <- function(widget, plan, call) {
   # position of the row each field sits, and the escaped columns say what to undo (see `tip_table_dt_escaped()`). A
   # table that DT updates with new data (`DT::replaceData()`) keeps its tips, and no column is added to the data.
   field_at <- if (length(fields)) tip_json(stats::setNames(as.list(vapply(fields, position, 0L)), fields)) else "null"
-  record <- sprintf("HovercraftTable.dtRecord(data, %s, %s)", field_at, tip_json(tip_table_dt_escaped(x)))
-  row_at <- "HovercraftTable.dtRow(this, index)"
+  record <- sprintf("Hovercraft.table.dtRecord(data, %s, %s)", field_at, tip_json(tip_table_dt_escaped(x)))
+  row_at <- "Hovercraft.table.dtRow(this, index)"
   if (!is.null(plan$rows)) {
     x$options$createdRow <- tip_js(sprintf(
-      "function(row, data, index) { HovercraftTable.mark(row, %s, %s, %s); }",
+      "function(row, data, index) { Hovercraft.table.mark(row, %s, %s, %s); }",
       tip_json(plan$specs$rows),
       record,
       row_at
@@ -687,7 +687,7 @@ tip_table_dt <- function(widget, plan, call) {
     def <- list(
       targets = position(column),
       createdCell = tip_js(sprintf(
-        "function(td, cell, data, index) { HovercraftTable.mark(td, %s, %s, %s); }",
+        "function(td, cell, data, index) { Hovercraft.table.mark(td, %s, %s, %s); }",
         tip_json(plan$specs$cells[[column]]),
         record,
         row_at
@@ -698,7 +698,7 @@ tip_table_dt <- function(widget, plan, call) {
   if (length(plan$headers)) {
     specs <- stats::setNames(plan$specs$headers, vapply(names(plan$headers), position, 0L))
     x$options$initComplete <- tip_js(sprintf(
-      "function() { HovercraftTable.headers(this.api(), %s); }",
+      "function() { Hovercraft.table.headers(this.api(), %s); }",
       tip_json(specs)
     ))
   }
@@ -707,7 +707,7 @@ tip_table_dt <- function(widget, plan, call) {
   x$options$preDrawCallback <- tip_table_dt_first(
     x$options$preDrawCallback,
     sprintf(
-      "HovercraftTable.define(%s, %s, null, %s);",
+      "Hovercraft.table.define(%s, %s, null, %s);",
       tip_json(plan$defines),
       tip_json(tip_description_class()),
       tip_json(tip_table_open())
@@ -718,10 +718,10 @@ tip_table_dt <- function(widget, plan, call) {
     widget,
     paste(
       "function(el, x, cfg) {",
-      "HovercraftTable.define(cfg.defines, cfg.desc, cfg.park, cfg.open);",
-      "HovercraftTable.claim(el, cfg.id);",
-      "HovercraftTable.panels(el, cfg);",
-      "HovercraftTable.keyboard(el, cfg.kind);",
+      "Hovercraft.table.define(cfg.defines, cfg.desc, cfg.park, cfg.open);",
+      "Hovercraft.table.claim(el, cfg.id);",
+      "Hovercraft.table.panels(el, cfg);",
+      "Hovercraft.table.keyboard(el, cfg.kind);",
       "}"
     ),
     c(
@@ -772,7 +772,7 @@ tip_table_reactable <- function(widget, plan, call) {
   if (!is.null(plan$rows) || length(fields)) {
     tag$attribs$rowClassName <- tip_table_class(
       tag$attribs$rowClassName,
-      sprintf("HovercraftTable.rowClass(rowInfo, %s)", tip_json(as.list(fields))),
+      sprintf("Hovercraft.table.rowClass(rowInfo, %s)", tip_json(as.list(fields))),
       "rowInfo, state"
     )
   }
@@ -823,11 +823,11 @@ tip_table_reactable <- function(widget, plan, call) {
     widget,
     paste(
       "function(el, x, cfg) {",
-      "HovercraftTable.define(cfg.defines, cfg.desc, cfg.park, cfg.open);",
-      "HovercraftTable.claim(el, cfg.id);",
-      "HovercraftTable.panels(el, cfg);",
-      "HovercraftTable.reactable(el, cfg);",
-      "HovercraftTable.keyboard(el, cfg.kind);",
+      "Hovercraft.table.define(cfg.defines, cfg.desc, cfg.park, cfg.open);",
+      "Hovercraft.table.claim(el, cfg.id);",
+      "Hovercraft.table.panels(el, cfg);",
+      "Hovercraft.table.reactable(el, cfg);",
+      "Hovercraft.table.keyboard(el, cfg.kind);",
       "}"
     ),
     cfg

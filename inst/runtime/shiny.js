@@ -3,7 +3,7 @@
 // asked for them with `events =`, and registers the "output" block for tip_output() through the engine's public block() door.
 // R passes the names in `start()`, so none is typed here twice.
 (() => {
-  if (window.HovercraftShiny) return;
+  if (window.Hovercraft?.shiny) return;
 
   let names = null;
   const noted = new Set();
@@ -1097,56 +1097,59 @@
     for (const id of [...pendingPark]) parkId(id);
   };
 
-  window.HovercraftShiny = Object.freeze({
-    // runtime.js, before it closes a pin that went past its pool's limit: the close then reports as the engine's own limit
-    // does (reason "replaced", by whoever pinned the new tip) in the pin input.
-    replaced: (id, info) => replacedBy.set(String(id), info),
-    // For the tests: what is kept for the outputs that tips hold.
-    stats: () => ({ outputs: outputs.size, shells: shells.size, marks: parkMarks.size }),
-    start: (config) => {
-      if (names) return;
-      names = config;
-      document.addEventListener(names.events.hint, sendInput('hint'));
-      document.addEventListener(names.events.tip, sendInput('pin'));
-      document.addEventListener(names.events.copy, sendInput('copy'));
-      document.addEventListener(names.events.hint, trackHint);
-      if (names.events.tip) document.addEventListener(names.events.tip, animatePinGrowth);
-      document.addEventListener('pointerdown', refreshHintSnapshot, true);
-      document.addEventListener(
-        'keydown',
-        (e) => {
-          if (e.key === 'Enter' || e.key === ' ') refreshHintSnapshot();
-        },
-        true,
-      );
-      registerOutputBlock();
-      registerExtraBlocks();
-      let registered = false;
-      const ready = () => {
+  window.Hovercraft.register(
+    'shiny',
+    Object.freeze({
+      // runtime.js, before it closes a pin that went past its pool's limit: the close then reports as the engine's own limit
+      // does (reason "replaced", by whoever pinned the new tip) in the pin input.
+      replaced: (id, info) => replacedBy.set(String(id), info),
+      // For the tests: what is kept for the outputs that tips hold.
+      stats: () => ({ outputs: outputs.size, shells: shells.size, marks: parkMarks.size }),
+      start: (config) => {
+        if (names) return;
+        names = config;
+        document.addEventListener(names.events.hint, sendInput('hint'));
+        document.addEventListener(names.events.tip, sendInput('pin'));
+        document.addEventListener(names.events.copy, sendInput('copy'));
+        document.addEventListener(names.events.hint, trackHint);
+        if (names.events.tip) document.addEventListener(names.events.tip, animatePinGrowth);
+        document.addEventListener('pointerdown', refreshHintSnapshot, true);
+        document.addEventListener(
+          'keydown',
+          (e) => {
+            if (e.key === 'Enter' || e.key === ' ') refreshHintSnapshot();
+          },
+          true,
+        );
+        registerOutputBlock();
+        registerExtraBlocks();
+        let registered = false;
+        const ready = () => {
+          flushParkHtml();
+          flushPendingPark();
+          if (!registered && window.Shiny?.addCustomMessageHandler) {
+            registered = true;
+            register();
+          }
+        };
+        ready();
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
+        let checking = 0;
+        new MutationObserver(() => {
+          reapParked();
+          clearTimeout(checking);
+          checking = setTimeout(checkIds, 500);
+        }).observe(document.documentElement, { childList: true, subtree: true });
+        checkIds();
+      },
+      parkHtml: (html) => {
+        if (typeof html !== 'string' || !html) return;
+        pendingHtml.push(html);
         flushParkHtml();
-        flushPendingPark();
-        if (!registered && window.Shiny?.addCustomMessageHandler) {
-          registered = true;
-          register();
-        }
-      };
-      ready();
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
-      let checking = 0;
-      new MutationObserver(() => {
-        reapParked();
-        clearTimeout(checking);
-        checking = setTimeout(checkIds, 500);
-      }).observe(document.documentElement, { childList: true, subtree: true });
-      checkIds();
-    },
-    parkHtml: (html) => {
-      if (typeof html !== 'string' || !html) return;
-      pendingHtml.push(html);
-      flushParkHtml();
-    },
-    park: (id) => {
-      if (typeof id === 'string' && id) parkId(id);
-    },
-  });
+      },
+      park: (id) => {
+        if (typeof id === 'string' && id) parkId(id);
+      },
+    }),
+  );
 })();

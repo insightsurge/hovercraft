@@ -316,7 +316,7 @@ describe("the page's pin settings", {
 
   it("pins by the letter key by default, and by the button when keys are off", {
     on <- local_page(page_of(use_hovercraft(), pinnable("one")), environment())
-    expect_true(on$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(on$wait_until("window.Hovercraft?.pins !== undefined"))
     on$evaluate("document.getElementById('one').focus(); 0")
     on$press("p", wait = 0)
     expect_true(on$wait_until(sprintf(
@@ -326,7 +326,7 @@ describe("the page's pin settings", {
     expect_identical(on$evaluate("document.getElementById('one').getAttribute('aria-keyshortcuts')"), "P")
 
     off <- local_page(page_of(use_hovercraft(keys = FALSE), pinnable("one")), environment())
-    expect_true(off$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(off$wait_until("window.Hovercraft?.pins !== undefined"))
     off$evaluate("document.getElementById('one').focus(); 0")
     off$press("p", wait = 0.6) # the key is off: nothing happening has no signal
     expect_identical(open_count(off), 0L)
@@ -354,7 +354,7 @@ describe("the page's pin settings", {
 
   it("pins by the letter key while the pointer hovers the item", {
     page <- local_page(page_of(use_hovercraft(), pinnable("one")), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     expect_length(page$hover("#one"), 1L)
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
@@ -379,7 +379,7 @@ describe("the page's pin settings", {
   it("does not pin by the letter key from a hover while the focus is in a field", {
     file <- page_of(use_hovercraft(), pinnable("one"), htmltools::tags$input(id = "field", type = "text"))
     page <- local_page(file, environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     # The field holds the focus first; the hover then shows the item's tip, which the letter must not pin.
     page$evaluate("document.getElementById('field').focus(); 0")
     expect_length(page$hover("#one"), 1L)
@@ -398,7 +398,7 @@ describe("the page's pin settings", {
       ))
     )
     page <- local_page(page_of(use_hovercraft(), pinnable("one"), shadow), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     page$evaluate("document.getElementById('host').shadowRoot.getElementById('inner').focus(); 0")
     expect_length(page$hover("#one"), 1L)
     expect_identical(page$evaluate("document.activeElement.id"), "host")
@@ -412,7 +412,7 @@ describe("the page's pin settings", {
 
   it("pins the focused item when the tip on show is another item's and the pointer is not on it", {
     page <- local_page(page_of(use_hovercraft(), pinnable("one"), pinnable("two")), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     expect_length(page$hover("#one"), 1L)
     # The pointer leaves and the focus moves on at once, as a reader does, while the tip of "one" is still on show.
     page$mouse(5, 5, FALSE)
@@ -446,7 +446,7 @@ describe("the page's pin settings", {
 
   it("pins once for a key held down, on the item whose tip was shown", {
     page <- local_page(page_of(use_hovercraft(), pinnable("one"), pinnable("two")), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     page$evaluate("document.getElementById('one').focus(); 0")
     expect_length(page$hover("#two"), 1L)
     page$press("p", wait = 0)
@@ -473,7 +473,7 @@ describe("the page's pin settings", {
       pin = TRUE
     )
     page <- local_page(page_of(use_hovercraft(), outer), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     expect_match(paste(page$hover("#inner"), collapse = " "), "The inner tip")
     page$press("p")
     page$hold(0.3) # the inner tip cannot pin, and the key must not pin the item around it: nothing happening has no signal
@@ -483,7 +483,7 @@ describe("the page's pin settings", {
   it("pins by the letter key from a hover while the focus is on a check box, which takes no letters", {
     file <- page_of(use_hovercraft(), pinnable("one"), htmltools::tags$input(id = "ck", type = "checkbox"))
     page <- local_page(file, environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     page$evaluate("document.getElementById('ck').focus(); 0")
     expect_length(page$hover("#one"), 1L)
     expect_identical(page$evaluate("document.activeElement.id"), "ck")
@@ -496,7 +496,7 @@ describe("the page's pin settings", {
 
   it("does not pin by the letter key from a hover when the keys are off", {
     page <- local_page(page_of(use_hovercraft(keys = FALSE), pinnable("one")), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     expect_length(page$hover("#one"), 1L)
     page$press("p", wait = 0.6) # the keys are off: nothing happening has no signal
     expect_identical(open_count(page), 0L)
@@ -505,7 +505,7 @@ describe("the page's pin settings", {
   it("pins the item whose hint is on show when the focus is on another, and none when that hint cannot pin", {
     plain <- tip_on(htmltools::tags$button("plain", id = "plain", class = "target"), "A plain tip", id = "plain")
     page <- local_page(page_of(use_hovercraft(), pinnable("one"), pinnable("two"), plain), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     page$evaluate("document.getElementById('one').focus(); 0")
     expect_length(page$hover("#two"), 1L)
     page$press("p", wait = 0)
@@ -528,7 +528,7 @@ describe("the page's pin settings", {
 
   it("switches one key off and leaves the other on", {
     page <- local_page(page_of(use_hovercraft(keys = c(more = FALSE)), pinnable("one")), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     page$evaluate("document.getElementById('one').focus(); 0")
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
@@ -536,7 +536,7 @@ describe("the page's pin settings", {
       tip_contract()$attributes$open
     )))
     skip <- local_page(page_of(use_hovercraft(keys = c(pin = FALSE)), pinnable("one")), environment())
-    expect_true(skip$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(skip$wait_until("window.Hovercraft?.pins !== undefined"))
     skip$evaluate("document.getElementById('one').focus(); 0")
     skip$press("p", wait = 0.6) # the pin key is off: nothing happening has no signal
     expect_identical(open_count(skip), 0L)

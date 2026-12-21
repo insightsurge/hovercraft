@@ -75,7 +75,7 @@ describe("the More button with several pinned tips", {
       ),
       environment()
     )
-    expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     pin(page, "one")
     pin(page, "two")
     expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 2"))
@@ -112,7 +112,7 @@ describe("the More button with several pinned tips", {
       ),
       environment()
     )
-    expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     pin(page, "one")
     pin(page, "two")
     expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 2"))
@@ -140,7 +140,7 @@ describe("the More button with several pinned tips", {
       page_file(use_hovercraft(max_pins = 3), item("one", 40, 40), item("two", 400, 40)),
       environment()
     )
-    expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     pin(page, "one")
     pin(page, "two")
     expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 2"))
@@ -173,7 +173,7 @@ describe("the More button with several pinned tips", {
       ))
     )
     page <- local_page(page_file(use_hovercraft(), item("one", 40, 40, pin = FALSE), shadow), environment())
-    expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     taken <- function() {
       page$evaluate(paste(
         "(() => { const e = new KeyboardEvent('keydown', { key: 'm', bubbles: true, composed: true, cancelable: true });",
@@ -196,13 +196,13 @@ describe("the More button with several pinned tips", {
       page_file(use_hovercraft(keys = c(more = FALSE)), item("one", 40, 40, pin = FALSE)),
       environment()
     )
-    expect_true(off$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
+    expect_true(off$wait_until("window.Hovercraft?.more !== undefined"))
     expect_length(off$hover("#one"), 1L)
     off$press("m")
     off$hold(0.3) # the key must not toggle the hint: nothing happening has no signal
     expect_false(off$evaluate("document.querySelector('.hc-tip:not([hidden])').textContent.includes('LONG')"))
     on <- local_page(page_file(use_hovercraft(), item("one", 40, 40, pin = FALSE)), environment())
-    expect_true(on$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
+    expect_true(on$wait_until("window.Hovercraft?.more !== undefined"))
     expect_length(on$hover("#one"), 1L)
     on$press("m", wait = 0)
     expect_true(on$wait_until("document.querySelector('.hc-tip:not([hidden])').textContent.includes('LONG')"))
@@ -213,7 +213,7 @@ describe("the More button with several pinned tips", {
       page_file(use_hovercraft(), item("one", 40, 40), item("two", 40, 200, pin = FALSE, placement = "top")),
       environment()
     )
-    expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     pin(page, "one")
     expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
     page$hover("#two")
@@ -279,7 +279,7 @@ describe("the More button with several pinned tips", {
       page_file(use_hovercraft(keys = c(more = FALSE)), item("one", 40, 40)),
       environment()
     )
-    expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     pin(page, "one")
     expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
     page$evaluate("document.querySelector('.hc-tip-pin:not([hidden])').focus(); 0")
@@ -290,7 +290,7 @@ describe("the More button with several pinned tips", {
     expect_true(page$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.long)")))
     # The key is on again for a page that does not switch it off.
     on <- local_page(page_file(use_hovercraft(), item("one", 40, 40)), environment())
-    expect_true(on$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
+    expect_true(on$wait_until("window.Hovercraft?.more !== undefined"))
     pin(on, "one")
     expect_true(on$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
     on$evaluate("document.querySelector('.hc-tip-pin:not([hidden])').focus(); 0")

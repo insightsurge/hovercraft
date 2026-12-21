@@ -7,7 +7,7 @@
 // When the control is enabled it takes all of that away: the engine keeps saying "Not available", and blocks the
 // control's clicks, for as long as its reason attribute stays. R gives the attribute names as data in a <meta name="hc-disabled-config">, which this file reads when it loads, so nothing is inline.
 (() => {
-  if (window.HovercraftDisabled) return;
+  if (window.Hovercraft?.disabled) return;
 
   let names = null;
   // A <meta>'s content is base64 of JSON (see tip_meta_value() in R/runtime.R).
@@ -83,28 +83,31 @@
     for (const wrapper of node.querySelectorAll(wrappers)) sync(wrapper);
   };
 
-  window.HovercraftDisabled = Object.freeze({
-    start: (config) => {
-      if (names) return;
-      names = config;
-      wrappers = `[${names.own}]`;
-      const watch = new MutationObserver((records) => {
-        for (const record of records) {
-          if (record.type === 'attributes') syncAround(record.target);
-          else for (const node of record.addedNodes) syncAround(node);
-        }
-      });
-      watch.observe(document.documentElement, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        attributeFilter: ['disabled', names.own, names.style],
-      });
-      // Wrappers already on the page, and those a parser adds before the first change.
-      syncAround(document.documentElement);
-      document.addEventListener('DOMContentLoaded', () => syncAround(document.documentElement));
-    },
-  });
+  window.Hovercraft.register(
+    'disabled',
+    Object.freeze({
+      start: (config) => {
+        if (names) return;
+        names = config;
+        wrappers = `[${names.own}]`;
+        const watch = new MutationObserver((records) => {
+          for (const record of records) {
+            if (record.type === 'attributes') syncAround(record.target);
+            else for (const node of record.addedNodes) syncAround(node);
+          }
+        });
+        watch.observe(document.documentElement, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          attributeFilter: ['disabled', names.own, names.style],
+        });
+        // Wrappers already on the page, and those a parser adds before the first change.
+        syncAround(document.documentElement);
+        document.addEventListener('DOMContentLoaded', () => syncAround(document.documentElement));
+      },
+    }),
+  );
   const meta = document.querySelector('meta[name="hc-disabled-config"]');
-  if (meta) window.HovercraftDisabled.start(decode(meta.content));
+  if (meta) window.Hovercraft.disabled.start(decode(meta.content));
 })();

@@ -4,7 +4,7 @@
 // <meta name="hc-ops"> or <script type="application/json" data-hc-ops>, which a browser does not run, so a
 // strict Content-Security-Policy (`script-src 'self'; style-src 'self'`) allows the page.
 (() => {
-  if (window.HovercraftRuntime) return;
+  if (window.Hovercraft?.runtime) return;
   // A <meta>'s content is base64 of JSON (see tip_meta_value() in R/runtime.R).
   const decode = (content) =>
     JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0))));
@@ -15,7 +15,7 @@
   if (!config) return;
 
   const engine = window[config.global];
-  const layer = () => window[`${config.global}Shiny`];
+  const layer = () => engine?.shiny;
 
   // How many pins stay open. The engine reads one number from the page's root; the layer counts the rest. `app` is the
   // app's limit (`use_hovercraft(max_pins =)`, the first one that is given holds), `own` the tables with a count of their
@@ -305,5 +305,5 @@
   });
   document.addEventListener('DOMContentLoaded', () => scan(document.documentElement));
 
-  window.HovercraftRuntime = Object.freeze({ version: config.global, labels });
+  window.Hovercraft.register('runtime', Object.freeze({ version: config.global, labels }));
 })();

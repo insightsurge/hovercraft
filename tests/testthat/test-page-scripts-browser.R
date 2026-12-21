@@ -41,7 +41,7 @@ describe("the page scripts on a static page", {
       ),
       environment()
     )
-    expect_true(page$wait_until("window.HovercraftRuntime !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.runtime !== undefined"))
     expect_true(page$wait_until("document.getElementById('own').getAttribute('aria-keyshortcuts') === null"))
     # The page gives the item a key of its own next to the pin key: the attribute is watched, and only P goes.
     page$evaluate("document.getElementById('own').setAttribute('aria-keyshortcuts', 'Alt+R P'); 0")
@@ -78,7 +78,7 @@ describe("the page scripts on a static page", {
         ),
         environment()
       )
-      expect_true(page$wait_until("window.HovercraftRuntime !== undefined"))
+      expect_true(page$wait_until("window.Hovercraft?.runtime !== undefined"))
       expect_true(page$wait_until("document.getElementById('bare').getAttribute('aria-keyshortcuts') === null"))
     }
   })
@@ -94,7 +94,7 @@ describe("the page scripts on a static page", {
       ),
       environment()
     )
-    expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     page$hover("#lg")
     expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
     page$evaluate("document.querySelector('.hc-more-strip-button').click(); 0")
@@ -132,7 +132,7 @@ describe("the page scripts on a static page", {
       ),
       environment()
     )
-    expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     for (id in c("one", "two")) {
       page$evaluate(sprintf(
         "window.Hovercraft.pin(document.getElementById('%s'), { by: 'reader', via: 'key' }); 0",
@@ -174,7 +174,7 @@ describe("the page scripts on a static page", {
       ),
       environment()
     )
-    expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     page$resize(375, 700)
     page$evaluate("window.Hovercraft.pin(document.getElementById('sh'), { by: 'reader', via: 'key' }); 0")
     expect_true(page$wait_until("document.querySelector('.hc-tip-pin[data-side=\"sheet\"]:not([hidden])') !== null"))
@@ -197,7 +197,7 @@ describe("the page scripts on a static page", {
       ),
       environment()
     )
-    expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     centre <- function(id) {
       jsonlite::fromJSON(page$evaluate(sprintf(
         "(() => { const r = document.getElementById('%s').getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()",
