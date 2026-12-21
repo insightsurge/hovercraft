@@ -153,16 +153,19 @@ watch_animations <- function(page) {
 # Brings a tag into view with no tip left open from the last one. The pointer goes to the page's corner first, so the
 # scroll moves no tag under it, and any tip still open is closed: a long pinned tip can reach over the next tag (it does
 # with Linux's wider default font), and the click or hover would then land on the tip, not the tag (#183).
-# The instant scroll has landed when it returns, so the page has nothing left to settle: the one thing that is still to
-# happen is the hint the pointer just left, which the engine closes on its own timer, so the test waits for that signal.
-# (A pinned tip stays open when the pointer leaves, and `bench_close_tips()` closes it.)
+# The instant scroll has landed when it returns, so the page has nothing left to settle. What is still to happen is the
+# hint the pointer just left, which the engine closes on its own timer (the test waits for that signal), and then the
+# engine's glide grace: for that long after a hint closes, a tip that opens enters by gliding from where the last one was,
+# not by its own motion, and no signal tells that the grace has run out.
 ready_tag <- function(page, id) {
+  hint_open <- sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') !== null", tip_names()$css)
+  was_open <- isTRUE(page$evaluate(hint_open))
   page$mouse(1, 1)
   page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({block: 'center', behavior: 'instant'}); 0", id))
-  expect_true(page$wait_until(sprintf(
-    "document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') === null",
-    tip_names()$css
-  )))
+  expect_true(page$wait_until(sprintf("!(%s)", hint_open)))
+  if (was_open) {
+    page$hold(tip_contract()$parts$motion$move$glide$grace / 1000)
+  }
   expect_true(bench_close_tips(page))
 }
 
