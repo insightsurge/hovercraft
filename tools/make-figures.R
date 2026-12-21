@@ -442,6 +442,20 @@ recipes <- list(
       rest_on(session, evaluate, "#run")
     },
     done = "document.body.innerText.includes('Dates are in order') && document.body.innerText.includes('6 more visits')"
+  ),
+  # The reader pins the three tips by their pin buttons, and the P key does nothing
+  `pin-keys` = list(
+    steps = function(session, evaluate, wait_for) {
+      hint_handle <- ".hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle"
+      for (i in 1:3) {
+        rest_on(session, evaluate, c("#north", "#south", "#east")[[i]])
+        wait_for(sprintf("!!document.querySelector('%s')", hint_handle))
+        evaluate(sprintf("document.querySelector('%s').click()", hint_handle))
+        wait_for(sprintf("document.querySelectorAll('.hc-tip-pin:not([hidden])').length === %d", i))
+      }
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 380)
+    },
+    done = "document.querySelectorAll('.hc-tip-pin:not([hidden])').length === 3"
   )
 )
 chosen <- intersect(only, names(recipes))
