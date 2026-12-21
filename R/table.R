@@ -23,7 +23,10 @@ tip_attribute <- function(key) {
   if (is.null(value)) {
     tip_abort(
       c(
-        "{.arg key} must be one of the engine's attribute keys, not {.val {key}}.",
+        paste0(
+          "{.arg key} must be one of the engine's attribute keys, not ",
+          "{.val {if (is.character(key) && length(key) == 1L) key else paste(deparse(key), collapse = ' ')}}."
+        ),
         i = paste0("Known keys: ", paste0("{.val ", names(attributes), "}", collapse = ", "), ".")
       ),
       class = "hc_error_argument"
