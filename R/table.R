@@ -286,19 +286,25 @@ tip_table_content <- function(
   )
 }
 
-# Each target's effective style may pair a theme and preset checked separately when made. A cell inherits its row's
-# style only when neither the cell nor the table sets a preset: the engine drops settings farther out than the nearest
-# preset. Measure each target and signal every distinct warning once.
+# Each target's effective style may pair a theme, a preset and a join colour checked separately when made. A cell
+# inherits its row's style only when neither the cell nor the table sets a preset: the engine drops settings farther out
+# than the nearest preset. Measure each target and signal every distinct warning once.
 tip_table_contrast <- function(plan, table, call) {
-  # What the contrast depends on: the theme, the preset, and whether a chip sits behind the buttons. The offset and the
-  # corners of the buttons change no colour, so a target that sets only those is not measured again.
-  look <- function(style) c(unclass(style)[c("theme", "preset")], list(chip = style$buttons$chip))
+  # What the contrast depends on: the theme, the preset, the join and its colour, and whether a chip sits behind the
+  # buttons. The offset and the corners of the buttons change no colour, so a target that sets only those is not
+  # measured again.
+  look <- function(style) {
+    c(unclass(style)[c("theme", "preset", "join", "join_colour")], list(chip = style$buttons$chip))
+  }
   row_style <- plan$rows$style
   cell_style <- function(content) {
     if (is.null(content$style$preset)) tip_style_over(content$style, row_style) else content$style
   }
+  # A row's tip opens at the pointer and draws no join, so the rows' fill is not measured against a join colour.
+  row_no_join <- row_style
+  row_no_join["join_colour"] <- list(NULL)
   styles <- c(
-    if (!is.null(plan$rows)) list(row_style),
+    if (!is.null(plan$rows)) list(row_no_join),
     lapply(plan$cells, cell_style),
     lapply(plan$headers, function(content) content$style)
   )
@@ -306,11 +312,18 @@ tip_table_contrast <- function(plan, table, call) {
   found$warnings <- list()
   found$seen <- character()
   for (style in styles) {
-    if (is.null(style$theme) || identical(look(style), look(table))) {
+    if ((is.null(style$theme) && is.null(style$join_colour)) || identical(look(style), look(table))) {
       next
     }
+    assumed <- tip_preset_assumed(style$preset, style$buttons$chip) %||% tip_assumed
     withCallingHandlers(
-      tip_theme_contrast(style$theme, call, tip_preset_assumed(style$preset, style$buttons$chip) %||% tip_assumed),
+      {
+        if (!is.null(style$theme)) {
+          tip_theme_contrast(style$theme, call, assumed)
+        }
+        # A join colour merged in from the row or the table meets this target's own fill.
+        tip_join_contrast(style$join_colour, call, type = style$join, theme = style$theme, assumed = assumed)
+      },
       hc_warning_contrast = function(w) {
         text <- conditionMessage(w)
         if (!text %in% found$seen) {

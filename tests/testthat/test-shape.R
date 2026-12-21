@@ -246,6 +246,54 @@ describe("tip_style(shape =)", {
     expect_no_match(css3, "#ff0000", fixed = TRUE)
   })
 
+  it("gives a dark-only shape colour the light value of a farther token", {
+    sc_var <- variable("shape-colour")
+    far <- tip_style(theme = stats::setNames(list("#FF0000"), sc_var))
+    dark_only <- tip_style(shape = tip_shape(colour = c(dark = "#333333")))
+    got <- tip_style_over(dark_only, far)
+    expect_identical(got$shape_colour, c(light = "#ff0000", dark = "#333333"))
+    expect_null(got$theme$tokens[[sc_var]])
+    css <- tip_theme_css(tip_style_theme_for_css(got), "body")
+    expect_match(css, paste0(sc_var, ": #ff0000;"), fixed = TRUE)
+    expect_match(css, paste0(sc_var, ": #333333;"), fixed = TRUE)
+    # A farther colour of the same role still gives its light value, ahead of the token.
+    far_both <- tip_style(shape = tip_shape(colour = "#0000FF"), theme = stats::setNames(list("#FF0000"), sc_var))
+    expect_identical(tip_style_over(dark_only, far_both)$shape_colour, c(light = "#0000ff", dark = "#333333"))
+    # A full pair replaces the token.
+    full <- tip_style_over(tip_style(shape = tip_shape(colour = c(light = "#00FF00", dark = "#333333"))), far)
+    expect_identical(full$shape_colour, c(light = "#00ff00", dark = "#333333"))
+    expect_null(full$theme$tokens[[sc_var]])
+  })
+
+  it("says so when a farther token is no colour to stand as the light value of a dark-only shape colour", {
+    sc_var <- variable("shape-colour")
+    far <- tip_style(theme = stats::setNames(list("4px"), sc_var))
+    dark_only <- tip_style(shape = tip_shape(colour = c(dark = "#333333")))
+    rlang::reset_warning_verbosity(paste0("hc-colour-token-", sc_var))
+    expect_warning(got <- tip_style_over(dark_only, far), "not a colour", class = "hc_warning_style_colour")
+    expect_identical(got$shape_colour, c(dark = "#333333"))
+    expect_null(got$theme$tokens[[sc_var]])
+  })
+
+  it("says so for each role, not once for all", {
+    far_join <- tip_style(theme = stats::setNames(list("4px"), variable("join-colour")))
+    near_join <- tip_style(join = tip_join("line", colour = c(dark = "#5eead4")))
+    far_shape <- tip_style(theme = stats::setNames(list("4px"), variable("shape-colour")))
+    near_shape <- tip_style(shape = tip_shape(colour = c(dark = "#333333")))
+    rlang::reset_warning_verbosity(paste0("hc-colour-token-", variable("shape-colour")))
+    rlang::reset_warning_verbosity(paste0("hc-colour-token-", variable("join-colour")))
+    expect_warning(tip_style_over(near_shape, far_shape), class = "hc_warning_style_colour")
+    expect_warning(tip_style_over(near_join, far_join), class = "hc_warning_style_colour")
+  })
+
+  it("does not bring back a token that a farther style's own colour had already dropped", {
+    sc_var <- variable("shape-colour")
+    far <- tip_style(theme = stats::setNames(list("#ff0000"), sc_var), shape = tip_shape(colour = c(dark = "#111111")))
+    got <- tip_style_over(tip_style(shape = tip_shape(colour = c(dark = "#222222"))), far)
+    expect_identical(got$shape_colour, c(dark = "#222222"))
+    expect_null(got$theme$tokens[[sc_var]])
+  })
+
   it("prints the shape", {
     expect_identical(format(tip_style("sober", shape = "cut")), "tip_style(\"sober\", shape = \"cut\")")
     expect_identical(

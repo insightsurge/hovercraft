@@ -225,6 +225,29 @@ tip_mode_colour_over <- function(near_colour, far_colour) {
   near_colour
 }
 
+# A dark-only `colour` that replaces a farther raw token for its role: the token had been the light colour, so its value
+# becomes the light colour of the pair. A token that is no colour (a length, CSS text) cannot be one, so the dark colour
+# stands alone and a warning says the token's value is left out.
+tip_colour_over_token <- function(colour, token, var) {
+  if (!identical(names(colour), "dark")) {
+    return(colour)
+  }
+  light <- tip_read_colour(token)[["light"]]
+  if (is.null(light)) {
+    tip_warn(
+      c(
+        "{.code {var}} is {.val {token}}, not a colour, so it cannot be the light colour next to a dark-only colour.",
+        i = "The dark colour is used and the variable's value is left out. Give both {.field light} and {.field dark}."
+      ),
+      class = "hc_warning_style_colour",
+      .frequency = "once",
+      .frequency_id = paste0("hc-colour-token-", var)
+    )
+    return(colour)
+  }
+  c(light = light, colour)
+}
+
 # `near` over `far`, part by part: a spec's style and the table's, where a part set nearer wins and the rest comes from
 # the table. Either may be NULL.
 tip_style_over <- function(near, far) {
@@ -245,7 +268,8 @@ tip_style_over <- function(near, far) {
     far$pulse <- NULL
   }
   # The colours a style keeps beside its theme (tip_shape(colour = ), tip_join(colour = )): a colour set nearer drops
-  # a farther raw token for its role, and a token set nearer drops a farther colour.
+  # a farther raw token for its role (its value stands as the light colour of a dark-only colour), and a token set
+  # nearer drops a farther colour.
   colours <- list()
   for (field in tip_style_colours) {
     var <- tip_part_var(NULL, field)
@@ -254,6 +278,10 @@ tip_style_over <- function(near, far) {
       colours[[field]] <- tip_mode_colour_over(near[[field]], far[[field]])
     }
     if (!is.null(near[[field]]) && !near_token && var %in% names(theme$tokens)) {
+      # A far style that has a colour of its own for the role already dropped its token (tip_style_theme_for_css()).
+      if (is.null(far[[field]])) {
+        colours[[field]] <- tip_colour_over_token(colours[[field]], theme$tokens[[var]], var)
+      }
       theme$tokens[[var]] <- NULL
       if (!length(theme$tokens)) {
         theme$tokens <- list()

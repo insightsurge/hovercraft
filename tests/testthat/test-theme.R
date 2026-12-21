@@ -210,6 +210,23 @@ describe("the contrast check", {
     )
   })
 
+  it("reads the option in one helper: on by default and for TRUE, off for FALSE, TRUE with a warning otherwise", {
+    withr::local_options(hovercraft.contrast_warnings = NULL)
+    expect_true(tip_contrast_warnings_on())
+    withr::local_options(hovercraft.contrast_warnings = TRUE)
+    expect_true(tip_contrast_warnings_on())
+    withr::local_options(hovercraft.contrast_warnings = FALSE)
+    expect_no_warning(expect_false(tip_contrast_warnings_on()))
+    withr::local_options(hovercraft.contrast_warnings = "no")
+    rlang::reset_warning_verbosity("hc-contrast-option")
+    expect_warning(
+      expect_true(tip_contrast_warnings_on()),
+      "must be .*TRUE.* or .*FALSE",
+      class = "hc_warning_option"
+    )
+    expect_no_warning(expect_true(tip_contrast_warnings_on()))
+  })
+
   it("skips a CSS variable, which only the browser can read", {
     expect_no_warning(tip_theme(light = list(bg = "--brand", text = "#ffffff")))
     expect_no_warning(tip_theme(light = list(bg = "#ffffff", text = "--ink")))

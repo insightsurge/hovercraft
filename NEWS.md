@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* A dark-only shape or join colour, such as `tip_shape(colour = c(dark = "#333333"))`, that merges over a style with only a `--hc-tip-shape-colour` or `--hc-tip-join-colour` variable now takes the variable's value as its light colour. Before, the variable was dropped and the light colour was lost; a variable that is no colour (a length, say) is left out with a `hc_warning_style_colour` warning. The contrast check of `tip_table()` also measures a join colour, from the table or a row or cell, on the fill of each row and cell it reaches (#462).
+
 * `tip_title()` gains `icon` to set an icon before the title, or `FALSE` to remove the title icon of a preset (#431).
 
 * `tip_join()` gains `colour`, setting the colour of the join in light and dark mode (one colour or `c(light = , dark = )`, checked at 3:1 against the tip's fill), and its `type` may be left out (`NULL` by default) to keep the join from the preset, page or tag (#428).
