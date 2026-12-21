@@ -188,7 +188,7 @@ tip_kinds <- function() {
       read = "tip_read_colour",
       takes = paste(
         "a colour name, hex, {.code rgb()} or {.code rgba()} text, three numbers from 0 to 255, or a CSS variable;",
-        "or a light and dark pair such as {.code c(\"#0f766e\", dark = \"#5eead4\")}"
+        "or a light and dark pair such as {.code c(light = \"#0f766e\", dark = \"#5eead4\")}"
       )
     ),
     size = list(
@@ -385,7 +385,7 @@ tip_box_font <- function(font, values, call) {
 #'
 #' A colour is a colour name, hex, [grDevices::rgb()] output, `"rgba(0, 0, 0, 0.8)"` text, three numbers from 0 to
 #' 255, or a CSS variable such as `"--team-blue"`. For a different colour in dark mode, give a pair:
-#' `c("#0f766e", dark = "#5eead4")`. A colour with no dark one is used in dark mode too, so a fill given as a pair
+#' `c(light = "#0f766e", dark = "#5eead4")`. A colour with no dark one is used in dark mode too, so a fill given as a pair
 #' needs words that read on both of its colours.
 #'
 #' A bare number, or text of whole digits, is a number of pixels. Other text carries its unit: `"14px"`,
@@ -499,13 +499,12 @@ tip_box <- function(
 
 # ---- Showing them ----------------------------------------------------------------------------------------------------
 
-# A stored value as the R code that gives it again: a colour pair as c("#fff", dark = "#000").
+# A stored value as the R code that gives it again: a colour pair as c(light = "#fff", dark = "#000").
 tip_value_code <- function(value, prop) {
   if (tip_part_props[[prop]]$kind != "colour" || identical(names(value), "light")) {
     return(unname(value))
   }
   args <- as.list(value)
-  names(args)[names(args) == "light"] <- ""
   as.call(c(list(as.name("c")), args))
 }
 

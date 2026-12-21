@@ -1,6 +1,6 @@
 # hovercraft (development version)
 
-* The names hovercraft writes (condition and object classes, HTML attributes, CSS classes and variables) now start with `hc`, and `tip_rect()` is now `tip_box()` (#411).
+* The names hovercraft writes (condition and object classes, events, `data-*` attributes, CSS classes and variables) now start with `hc`; every condition also carries `hc_error` or `hc_warning`. `tip_rect()` is now `tip_box()` (#411).
 
 * The `P` key and the `M` key now act on an item's tip while the pointer is on the open hint, not only while it is on the item. Before, a reader who moved onto the hint to read it, or whose pointer a tip with an entrance motion, as the modern preset has, slid in under, pressed the key and nothing happened (#408).
 
@@ -8,15 +8,15 @@
 
 * A preset given to `use_hovercraft(style = )` is the page's whole look over `options(hovercraft.style = )`: every setting the option gave and the page leaves out gives way to the preset, as the join, its size and anchor and the shape already did. Before, the option's `gap`, `max_width`, `pin_width`, motion and delay, `tip_toolbar()` settings, icons, the pulse's look and speed, and theme (its colours, corner, font and blocks, and a status badge's colours) still beat the page's preset (#404).
 
-* A size, toolbar or theme value a tag's `style` sets beside its own preset holds even when it equals the page's: `tip_on(style = tip_style("hud", gap = 20))` under a page with `gap = 20` keeps 20, where the gap of the preset won before. The tag carries `data-hovercraft-tip-set`, naming what its rule sets (#404).
+* A size, toolbar or theme value a tag's `style` sets beside its own preset holds even when it equals the page's: `tip_on(style = tip_style("hud", gap = 20))` under a page with `gap = 20` keeps 20, where the gap of the preset won before. The tag carries `data-hc-tip-set`, naming what its rule sets (#404).
 
-* The same holds for motion: `tip_on(style = tip_style("lively", motion = "none"))` under a page with `motion = "none"` shows the tip with no animation through `data-hovercraft-tip-set` alone. The tag no longer writes its `fade`, `slide` or `none` entrance into `data-hovercraft-motion` as well (#406).
+* The same holds for motion: `tip_on(style = tip_style("lively", motion = "none"))` under a page with `motion = "none"` shows the tip with no animation through `data-hc-tip-set` alone. The tag no longer writes its `fade`, `slide` or `none` entrance into `data-hc-motion` as well (#406).
 
 * `tip_template()` takes HTML in place of a block: `head`, `body`, `foot`, an item of a slot's list or an item of `...` may be `htmltools::HTML()` text, a tag, a tag list or Shiny layout such as `fluidRow()`, as shorthand for `tip_text()` with that HTML and under its rules (drawn as given, placeholders filled as text between the tags only, no scripts run, Shiny inputs not bound). A list may mix blocks and HTML, empty HTML counts as no words, and anything that is neither a block nor HTML is still an error. `tip_define()` takes bare HTML as a template of one block, where it failed or split a tag list into blocks (#395).
 
 * The contrast check of `tip_table()` measures each row and cell with the style that reaches it: a cell's own theme is now measured against its row's preset when the table has no style, and a table warns once for each distinct failing check, where only the first was signalled and the rest were dropped. A cell with a preset of its own, or under the table's, is not measured against its row's theme, which the engine does not draw there (#387).
 
-* The contrast check of `tip_style(<preset>, theme = )` measures the `muted`, `link` and `accent` colours of the preset itself, the ones the theme leaves out, on the fill the theme gives, in light and dark. The grey `muted` of the modern preset, drawn on a dark `bg`, now warns (class `hovercraft_contrast`), naming the colour, the fill and the ratio, and the colours to give in `tip_theme(base = tip_base(muted = , link = , accent = ))`; a preset on its own fill, or a theme that gives its own, does not (#382).
+* The contrast check of `tip_style(<preset>, theme = )` measures the `muted`, `link` and `accent` colours of the preset itself, the ones the theme leaves out, on the fill the theme gives, in light and dark. The grey `muted` of the modern preset, drawn on a dark `bg`, now warns (class `hc_warning_contrast`), naming the colour, the fill and the ratio, and the colours to give in `tip_theme(base = tip_base(muted = , link = , accent = ))`; a preset on its own fill, or a theme that gives its own, does not (#382).
 
 * The pulse has a colour of its own and follows the speed of motion. `tip_theme()` gains a `pulse` role, with a light and a dark value, given as `tip_theme(pulse = c("#c026d3", dark = "#f0abfc"))` (one colour is that colour in both modes) or as `tip_theme(light = list(pulse = ), dark = list(pulse = ))`, which colours the glow of every look through a tag's style, a page and `options(hovercraft.style)`, the nearest value winning; with none the pulse keeps the accent colour, as before, and no contrast is measured for it. `tip_motion(speed = )` makes every look quicker (`"fast"`, 0.6 of its times) or slower (`"slow"`, 1.8 times), and `"normal"` leaves its times as they are; `delay` does not reach the pulse, and under reduced motion it stays still at any speed (#342).
 
@@ -24,7 +24,7 @@
 
 * In a pinned tip, Tab and Shift+Tab now also reach a frame holding another page, the controls of a video or audio element, and fields inside a shadow root (#308).
 
-* A length or size given as text of whole digits, such as `radius = "8"`, is pixels, as a number is, in `tip_theme(light =, dark =)`, `tip_base()`, `tip_font()` and `tip_rect()`. Before, `tip_theme()` wrote `8`, which the browser dropped, and the helpers refused it. Other text needs a unit (`px`, `em`, `rem`, and `%` for a radius): text with a decimal point and no unit, such as `"8.5"`, is refused, as is `"1.1"` for a size (#327).
+* A length or size given as text of whole digits, such as `radius = "8"`, is pixels, as a number is, in `tip_theme(light =, dark =)`, `tip_base()`, `tip_font()` and `tip_box()`. Before, `tip_theme()` wrote `8`, which the browser dropped, and the helpers refused it. Other text needs a unit (`px`, `em`, `rem`, and `%` for a radius): text with a decimal point and no unit, such as `"8.5"`, is refused, as is `"1.1"` for a size (#327).
 
 * `tip_on(pulse = TRUE)` and `tip_spec(pulse = TRUE)` draw a soft glow in the accent colour around an item whose tip is worth seeing. Several glows start one after another; a pointer or the keyboard coming to an item shows its tip and stops that glow, and the next time the app opens they start again, with nothing stored. Under reduced motion the glow is still, and under forced colours it is an outline. Its colour is the accent of the tip's theme or preset (#199).
 
@@ -40,13 +40,13 @@
 
 * A badge with a status keeps its status colours under a preset; a theme's `badge` block still changes them (#302).
 
-* `radius = "50%"` works in `tip_base()` and `tip_rect()` as it does in `tip_theme(light =)`; a table's theme and a row's merge value by value; the contrast check keeps the fill of a preset in a mode the theme's fill says nothing about; the More button takes the theme's `focus` colour and leaves with its tip's exit (#301, #302).
+* `radius = "50%"` works in `tip_base()` and `tip_box()` as it does in `tip_theme(light =)`; a table's theme and a row's merge value by value; the contrast check keeps the fill of a preset in a mode the theme's fill says nothing about; the More button takes the theme's `focus` colour and leaves with its tip's exit (#301, #302).
 
 * `tip_toolbar(offset, chip, rounded, icons)` says how the buttons area of a tip looks (the pin button, Close and More in the corner): how far it sits in from the tip's top and end edges (-16 to 8 pixels; below 0 it sits over the edge), whether a small fill, edge and shadow sit behind it, whether its buttons are round, and their icons. Give it to `tip_style(toolbar = )` or as `style =`: it edits what a preset sets one part at a time, the nearest value winning, on a tag, a table, a page and `options(hovercraft.style)`. The contrast check of a theme given with it measures the buttons on the chip when there is one (#347).
 
 * `tip_toolbar(icons = )` is a named list of icon tags for the pin button (`pin`), Close (`close`) and More in the corner (`more`). It goes wherever a style goes, the nearer icon winning one button at a time, and each button keeps its name for a screen reader. It replaces `tip_style(icons = )`, which was never released (#312, #347).
 
-* The pin button in a hint is now the hovercraft tip engine's own, in the tip's corner beside its other buttons, so a theme's `buttons` block styles it and a pinned tip keeps its words where the hint had them. It is named "Pin" (it was "Pin this tip"); `labels = c(pin = )` still renames it. Page CSS aimed at `.hovercraft-pin-strip`, `.hovercraft-pin-strip-button` or `.hovercraft-pin-strip-pin` no longer matches: use `.hc-tip-handle`, or `tip_theme(buttons = tip_rect())`. A pinned tip's blocks now sit in `.hc-tip-scroll`, so a rule on `.hc-tip-head` or on `.hc-tip > .hc-tip-title` needs `.hc-tip-heading` or `.hc-tip-scroll >` (#301).
+* The pin button in a hint is now the hovercraft tip engine's own, in the tip's corner beside its other buttons, so a theme's `buttons` block styles it and a pinned tip keeps its words where the hint had them. It is named "Pin" (it was "Pin this tip"); `labels = c(pin = )` still renames it. Page CSS aimed at `.hovercraft-pin-strip`, `.hovercraft-pin-strip-button` or `.hovercraft-pin-strip-pin` no longer matches: use `.hc-tip-handle`, or `tip_theme(buttons = tip_box())`. A pinned tip's blocks now sit in `.hc-tip-scroll`, so a rule on `.hc-tip-head` or on `.hc-tip > .hc-tip-title` needs `.hc-tip-heading` or `.hc-tip-scroll >` (#301).
 
 * `tip_more()` gains `where = "top"`: More is an icon button in the tip's top corner, beside the pin button (beside Close in a pinned tip). It takes the theme's `buttons` block, with the colours, edge and corner of the `more` block over it, and cannot be a link (#301).
 
@@ -58,7 +58,7 @@
 
 * `tip_title()` gains `kicker` and `meta`, a small line above and below the title, filled from the record like the title, and `tip_theme()` gains `kicker` and `meta` to style them (#302).
 
-* `tip_base()`, `tip_font()` and `tip_rect()` style each part of a tip, and `tip_theme()` gains `base`, `heading`, `title`, `text`, `badge`, `label`, `value`, `code`, `output`, `foot`, `more` and `buttons` to take them. A colour may be a light and dark pair, and a block's contrast is checked when the theme is made (#302).
+* `tip_base()`, `tip_font()` and `tip_box()` style each part of a tip, and `tip_theme()` gains `base`, `heading`, `title`, `text`, `badge`, `label`, `value`, `code`, `output`, `foot`, `more` and `buttons` to take them. A colour may be a light and dark pair, and a block's contrast is checked when the theme is made (#302).
 
 * Every tip title written as text is now wrapped in a `.hc-tip-heading` element so a theme's `heading` block can style it (#300).
 
@@ -72,7 +72,7 @@
 
 * `options(hovercraft.style = )` gives every page the same look with no `use_hovercraft()` call. It takes what `style =` takes, is read when `tip_on()` builds a tag, and `use_hovercraft(style = )` and a tag's own `style` beat it (#23).
 
-* `tip_text()`, `tip_title()`, `tip_badge()`, `tip_more()`, `tip_spec()`, `tip_table()` and the `text` and `more` of `tip_on()` and `tip_update()` draw HTML you mark yourself as HTML (*experimental*): a tag such as `tags$b("Saved")`, a tag list or `htmltools::HTML()` text. `tip_text()`, `tip_title()`, `tip_badge()`, `tip_more()`, `tip_spec()` and `tip_on(more =)` took `HTML()` text before and showed its tags as words; they now draw them. `tip_on()` and `tip_update()` stopped with an error for HTML `text`; they now draw it too. Plain strings stay markdown. HTML is drawn as given: never wrap a reader's input or data in `HTML()`. A record fills `{{ field }}` in the text between the tags only, as text, so a value that holds `<script>` shows as written and runs nothing; HTML with placeholders and no record stops with an error. A placeholder inside an attribute is not filled, and content meant for the page head is not kept: both warn with the new class `hovercraft_warning_html`. The tags' dependencies reach the page, also when `tip_update()` sends them. Field values of `tip_fields()` stay plain words (#192, #24).
+* `tip_text()`, `tip_title()`, `tip_badge()`, `tip_more()`, `tip_spec()`, `tip_table()` and the `text` and `more` of `tip_on()` and `tip_update()` draw HTML you mark yourself as HTML (*experimental*): a tag such as `tags$b("Saved")`, a tag list or `htmltools::HTML()` text. `tip_text()`, `tip_title()`, `tip_badge()`, `tip_more()`, `tip_spec()` and `tip_on(more =)` took `HTML()` text before and showed its tags as words; they now draw them. `tip_on()` and `tip_update()` stopped with an error for HTML `text`; they now draw it too. Plain strings stay markdown. HTML is drawn as given: never wrap a reader's input or data in `HTML()`. A record fills `{{ field }}` in the text between the tags only, as text, so a value that holds `<script>` shows as written and runs nothing; HTML with placeholders and no record stops with an error. A placeholder inside an attribute is not filled, and content meant for the page head is not kept: both warn with the new class `hc_warning_html`. The tags' dependencies reach the page, also when `tip_update()` sends them. Field values of `tip_fields()` stay plain words (#192, #24).
 
 * `tip_style()` given a preset and a theme measures the theme's contrast against the fill and code background of the preset, not the default tip of bslib, and warns once (#194).
 

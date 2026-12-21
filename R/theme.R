@@ -288,7 +288,7 @@ new_tip_theme <- function(
 #'   `"none"`; `font` is CSS `font-family` text. Values may only hold letters, digits, spaces and
 #'   `, . ' " ( ) # % _ + * -`.
 #' @param pulse The colour of the pulse, as the `pulse` role of `light` and `dark` gives it, in a shorter way: one
-#'   colour, used in light and in dark mode, or a light and dark pair such as `c("#c026d3", dark = "#f0abfc")`
+#'   colour, used in light and in dark mode, or a light and dark pair such as `c(light = "#c026d3", dark = "#f0abfc")`
 #'   (`c(light = , dark = )` works too). Give the colour one way, not both. `NULL` (the default) leaves it as the
 #'   roles say, and without one the pulse keeps the accent colour.
 #' @param mode `"auto"` (the default) follows the page: the `data-bs-theme` attribute that `input_dark_mode()` in

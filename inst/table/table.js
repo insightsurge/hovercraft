@@ -391,7 +391,7 @@
     if (!cfg?.panel) {
       // The table is drawn again without a panel: what it had made goes.
       panelTables.delete(el);
-      jq?.(el).off('.hovercraftPanel');
+      jq?.(el).off('.hcPanel');
       return;
     }
     panelCfg = cfg.panel;
@@ -404,8 +404,8 @@
     // made (the table may come after this hook) and the next render of the same element replaces it.
     if (jq) {
       jq(el)
-        .off('.hovercraftPanel')
-        .on('draw.dt.hovercraftPanel column-visibility.dt.hovercraftPanel', () => syncPanels(el, cfg.panel.id));
+        .off('.hcPanel')
+        .on('draw.dt.hcPanel column-visibility.dt.hcPanel', () => syncPanels(el, cfg.panel.id));
     }
   };
 

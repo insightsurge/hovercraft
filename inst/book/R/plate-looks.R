@@ -54,7 +54,7 @@ looks_figure_code <- function() {
         "tip_style",
         join = code_str("leader"),
         pulse = code_str("dot"),
-        theme = code_call("tip_theme", pulse = 'c("#c026d3", dark = "#f0abfc")')
+        theme = code_call("tip_theme", pulse = 'c(light = "#c026d3", dark = "#f0abfc")')
       ),
       pulse = "TRUE",
       id = code_str("look_join"),

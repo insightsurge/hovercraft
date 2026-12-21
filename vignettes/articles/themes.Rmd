@@ -114,7 +114,7 @@ runs to the tip's edges, as a band) and `font`, a `tip_font()` for the words in 
 A bare number, or text of whole digits (such as `"8"`), is pixels. Other text carries its unit: `"14px"`, `"0.85em"` or `"1rem"`, and `radius` also takes `"%"`, so `radius = "50%"` works in `tip_base()` and `tip_box()` as it does in `tip_theme(light = )` for round badges or corner buttons. A size is from 12 to 40 pixels, or from
 0.5 to 3 `em` or `rem`, and words are drawn at 12 pixels at least. `1em` is the size of the text around the block, which
 for most blocks is the tip's own text size; in `tip_base(size = )` it is the page's. A colour may be a pair with a dark
-one, `c("#0f766e", dark = "#5eead4")`, and one with no dark colour is used in dark mode too, so a fill given as a pair
+one, `c(light = "#0f766e", dark = "#5eead4")`, and one with no dark colour is used in dark mode too, so a fill given as a pair
 needs words that read on both of its colours.
 
 Here is one theme: a white tip, a teal band for the heading with the title in capitals, small capitals for the labels,
@@ -123,22 +123,22 @@ and a code block in a fixed-width font.
 ```{r}
 teal <- tip_theme(
   base = tip_base(
-    fill = c("#ffffff", dark = "#1e293b"),
-    colour = c("#0f172a", dark = "#f1f5f9"),
-    muted = c("#475569", dark = "#cbd5e1"),
+    fill = c(light = "#ffffff", dark = "#1e293b"),
+    colour = c(light = "#0f172a", dark = "#f1f5f9"),
+    muted = c(light = "#475569", dark = "#cbd5e1"),
     radius = 10
   ),
   heading = tip_box(
-    fill = c("#0f766e", dark = "#134e4a"),
-    colour = c("#ffffff", dark = "#f0fdfa"),
+    fill = c(light = "#0f766e", dark = "#134e4a"),
+    colour = c(light = "#ffffff", dark = "#f0fdfa"),
     padding = 10,
     bleed = TRUE
   ),
   title = tip_font(weight = 700, case = "upper", tracking = 0.05),
   label = tip_font(case = "upper", size = "0.8em"),
   code = tip_box(
-    fill = c("#f1f5f9", dark = "#0f172a"),
-    colour = c("#0f172a", dark = "#e2e8f0"),
+    fill = c(light = "#f1f5f9", dark = "#0f172a"),
+    colour = c(light = "#0f172a", dark = "#e2e8f0"),
     radius = 4,
     font = tip_font(family = "Menlo, monospace", size = "0.85em")
   )
@@ -186,7 +186,7 @@ A `tip_badge()` with a `status` (`"success"`, `"warning"`, `"danger"` or `"info"
 ```{r}
 pill_buttons <- tip_theme(
   badge = tip_box(radius = "50%", padding = 6),
-  buttons = tip_box(fill = c("#ffffff", dark = "#1e293b"), border = c("#0f766e", dark = "#5eead4"), radius = "50%")
+  buttons = tip_box(fill = c(light = "#ffffff", dark = "#1e293b"), border = c(light = "#0f766e", dark = "#5eead4"), radius = "50%")
 )
 tip_on(
   htmltools::tags$button("Details"),
@@ -302,7 +302,7 @@ Needs hovercraft 0.2.0.
 
 A tip is out of sight until the pointer rests on its item. `tip_on(pulse = TRUE)` draws a soft glow around an item whose tip is
 worth seeing, and `tip_spec(pulse = TRUE)` does the same for the rows, cells or headers of a table. The glow takes the
-`pulse` role of the theme, `tip_theme(pulse = c("#c026d3", dark = "#f0abfc"))` (one colour is that colour in light and dark;
+`pulse` role of the theme, `tip_theme(pulse = c(light = "#c026d3", dark = "#f0abfc"))` (one colour is that colour in light and dark;
 `tip_theme(light = list(pulse = ), dark = list(pulse = ))` says the same), and without one the
 accent colour of the tip; a `pulse` colour set farther out (the page's) beats the accent a nearer preset brings with it.
 `tip_motion(speed = )` sets how fast every look beats (`"fast"`, `"normal"` or `"slow"`; its `delay` does not reach the

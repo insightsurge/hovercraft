@@ -338,7 +338,7 @@ tip_style_moving <- function(style) {
 #' then a style's `pulse` or the look of a preset, on the element nearest the item; a style beats a preset on one
 #' element.
 #'
-#' The colour of the glow is the `pulse` role of the theme (`tip_theme(pulse = c("#c026d3", dark = "#f0abfc"))`, or one
+#' The colour of the glow is the `pulse` role of the theme (`tip_theme(pulse = c(light = "#c026d3", dark = "#f0abfc"))`, or one
 #' colour for both modes: `tip_theme(pulse = "#c026d3")`), else the accent colour of the theme or the preset, else
 #' Bootstrap's primary colour. The speed of every look is the `speed` of [tip_motion()]: `"fast"` makes each look take
 #' 0.6 of the time it takes by default, `"slow"` 1.8 times as long, and `"normal"` (the default) leaves it. Neither the

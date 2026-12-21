@@ -38,5 +38,5 @@ paths:
 - **Themes:** a theme takes roles for light and dark, or reads them from a bslib theme, and may also style the base and
   each block with `tip_base()`, `tip_font()` and `tip_box()`; it writes CSS variables, and warns with the class
   `hc_warning_contrast` under a 4.5:1 contrast.
-- **Errors and warnings** are classed (`hc_error_*`, `hc_warning_*`) and say the fix. Each has a test,
-  and a snapshot where it prints.
+- **Errors and warnings** are classed (`hc_error_*`, `hc_warning_*`, each also `hc_error` or `hc_warning`) and say the
+  fix. Each has a test, and a snapshot where it prints.
