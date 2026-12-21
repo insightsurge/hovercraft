@@ -1,0 +1,44 @@
+---
+title: "Compare two pinned rows"
+description: >
+  Pin two rows of a table so that both stay open, each as a card under its row.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "compare-rows"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A reader wants the details of two jobs open at once, to see which ran longer or failed more.
+
+Rest on a row and press P, or click the pin in its tip corner. Pin a second row, then a third.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_spec(pin = TRUE, to = "in_place")` opens a pinned row as a card under the row, as wide as the table's visible part.
+A page keeps one pin at a time unless `use_hovercraft(max_pins =)` says otherwise, and the table's row pins count in that
+limit, so a second pinned row would close the first. `max_pins = 2` in `tip_table()` gives the table its own count: two
+rows stay open, a third closes the oldest, and no pin outside the table is touched. The table needs an `id` and a row
+spec that pins.
+
+Each card takes room, so two of them push the rows below them down. On a screen narrower than 600 pixels the engine
+keeps one pin at a time, whatever the count says.
+
+## See also
+
+`r recipe_book(id)`

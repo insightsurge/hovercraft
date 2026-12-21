@@ -496,6 +496,35 @@ recipes <- list(
     steps = function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#north-run"),
     done = "document.getElementById('north-state').textContent === 'North: pinned' &&
       document.body.innerText.includes('12 minutes')"
+  ),
+  # A cell's own tip, with the corner marks on the cells and headers that have one
+  `columns-headers` = list(
+    steps = function(session, evaluate, wait_for) {
+      wait_for("!!document.querySelector('tbody tr')")
+      rest_on(session, evaluate, "tbody tr:nth-child(2) td:nth-child(3)")
+    },
+    # The tip is open, and the corner marks are drawn: 4 site cells, 4 dropped cells and 2 headers
+    done = "document.body.innerText.includes('of 62 left') &&
+      document.querySelectorAll('[data-hc-marker=corner]').length === 10"
+  ),
+  `row-from-server` = list(
+    steps = function(session, evaluate, wait_for) {
+      wait_for("!!document.querySelector('#clinics tbody tr')")
+      evaluate("document.getElementById('longest').click()")
+    },
+    done = "document.body.innerText.includes('21 days to the next free slot')"
+  ),
+  # Pin the third row first: a pinned row's card is a row of the table, so the first row's place does not move
+  `compare-rows` = list(
+    steps = function(session, evaluate, wait_for) {
+      wait_for("!!document.querySelector('tbody tr')")
+      pin_by_key(session, evaluate, "tbody tr:nth-child(3)")
+      pin_by_key(session, evaluate, "tbody tr:nth-child(1)")
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 2, y = 2)
+    },
+    # Two cards open, and no hint left on the page
+    done = "document.querySelectorAll('.hc-panel-box > .hc-tip').length === 2 &&
+      !document.querySelector('[data-hc-open=hint]')"
   )
 )
 chosen <- intersect(only, names(recipes))
