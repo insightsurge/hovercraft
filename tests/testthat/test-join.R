@@ -26,7 +26,8 @@ describe("tip_join()", {
     got <- tip_join("curve", size = 2.5, anchor = "auto")
     expect_s3_class(got, "hc_join")
     expect_identical(unclass(got), list(type = "curve", size = 2.5, anchor = "auto"))
-    expect_identical(unclass(tip_join()), list(type = "arrow"))
+    expect_identical(unclass(tip_join("arrow")), list(type = "arrow"))
+    expect_identical(unclass(tip_join()), list())
     expect_identical(tip_join("arrow", size = 12)$size, 12L)
     expect_identical(tip_join("line", size = 1)$size, 1)
   })
@@ -38,6 +39,63 @@ describe("tip_join()", {
     for (anchor in tip_join_anchors()) {
       expect_identical(tip_join(anchor = anchor)$anchor, anchor)
     }
+  })
+
+  it("leaves type out to keep the preset's join, and checks size against the contract ranges", {
+    got <- tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD"))
+    expect_null(got$type)
+    expect_identical(got$colour, c(light = "#1d4ed8", dark = "#93c5fd"))
+    expect_identical(tip_join(NULL)$type, NULL)
+    expect_identical(tip_join(size = 10)$size, 10L)
+    expect_identical(tip_join(size = 2.5)$size, 2.5)
+    expect_error(tip_join(size = 6), "8 to 12", class = "hc_error_style_join_size")
+    expect_error(tip_join(size = 9.5), class = "hc_error_style_range")
+    expect_error(tip_join(size = "10"), class = "hc_error_argument")
+  })
+
+  it("reads single colours, light/dark pairs and CSS variables, and refuses invalid colours", {
+    expect_identical(tip_join(colour = "#0F766E")$colour, c(light = "#0f766e")) |>
+      suppressWarnings()
+    expect_identical(
+      tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD"))$colour,
+      c(light = "#1d4ed8", dark = "#93c5fd")
+    )
+    expect_identical(tip_join(colour = c(dark = "#93C5FD"))$colour, c(dark = "#93c5fd"))
+    expect_identical(tip_join(colour = c(15, 118, 110))$colour, c(light = "#0f766e")) |>
+      suppressWarnings()
+    expect_identical(tip_join(colour = "--brand-blue")$colour, c(light = "var(--brand-blue)"))
+    expect_error(tip_join(colour = "not-a-colour"), class = "hc_error_style_join_colour")
+    expect_error(tip_join(colour = c("#111111", "#222222")), class = "hc_error_style_join_colour")
+    expect_error(tip_join(colour = 123), class = "hc_error_style_join_colour")
+  })
+
+  it("warns below the contract's 3:1 contrast target in light and dark, and keeps the colours", {
+    expect_identical(tip_join_contrast_target(), 3L)
+    expect_warning(
+      got <- tip_join("line", colour = "#eeeeee"),
+      "light mode.*1\\.09:1",
+      class = "hc_warning_contrast"
+    )
+    expect_identical(got$colour, c(light = "#eeeeee"))
+    expect_warning(
+      tip_join("line", colour = "#1D4ED8"),
+      "dark mode.*2\\.06:1",
+      class = "hc_warning_contrast"
+    )
+    expect_warning(
+      tip_join("line", colour = c(light = "#eeeeee", dark = "#93C5FD")),
+      "light mode",
+      class = "hc_warning_contrast"
+    )
+    expect_silent(tip_join("line", colour = c(light = "#1D4ED8", dark = "#93C5FD")))
+    expect_silent(tip_join("line", colour = "--brand-blue"))
+    expect_silent(tip_join("none", colour = "#eeeeee"))
+    withr::local_options(hovercraft.contrast_warnings = FALSE)
+    expect_silent(tip_join("line", colour = "#eeeeee"))
+    withr::local_options(hovercraft.contrast_warnings = "yes")
+    rlang::reset_warning_verbosity("hc-contrast-option")
+    expect_warning(tip_join("line", colour = "#eeeeee"), class = "hc_warning_option") |>
+      suppressWarnings()
   })
 
   it("refuses a size the join cannot take, naming the range", {
@@ -83,7 +141,7 @@ describe("tip_join()", {
   it("refuses a type, an anchor or an argument the engine does not have, with the choices", {
     expect_error(tip_join("stalk"), "leader", class = "hc_error_style_join")
     expect_error(tip_join("highlight"), "curve", class = "hc_error_style_join")
-    expect_error(tip_join(NULL), class = "hc_error_argument")
+    expect_error(tip_join(1), class = "hc_error_argument")
     expect_error(tip_join(anchor = "middle"), "center", class = "hc_error_style_join_anchor")
     expect_error(tip_join(anchor = 1), class = "hc_error_argument")
     expect_error(tip_join("arrow", rounded = TRUE), "rounded", class = "hc_error_style")
@@ -95,10 +153,14 @@ describe("tip_join()", {
       format(tip_join("line", size = 2, anchor = "end")),
       "tip_join(\"line\", size = 2, anchor = \"end\")"
     )
-    expect_identical(format(tip_join()), "tip_join(\"arrow\")")
+    expect_identical(format(tip_join("arrow")), "tip_join(\"arrow\")")
+    expect_identical(format(tip_join()), "tip_join()")
     # The printed call makes the same object again.
-    join <- tip_join("leader", size = 2.5, anchor = "auto")
+    join <- tip_join("leader", size = 2.5, anchor = "auto", colour = c(light = "#1D4ED8", dark = "#93C5FD"))
     expect_identical(eval(parse(text = format(join))), join)
+    single <- suppressWarnings(tip_join(colour = "#0F766E"))
+    expect_identical(format(single), "tip_join(colour = \"#0f766e\")")
+    expect_identical(suppressWarnings(eval(parse(text = format(single)))), single)
   })
 })
 
@@ -114,9 +176,92 @@ describe("tip_style(join = tip_join())", {
   })
 
   it("is the same as the helper alone given as the style", {
-    helper <- tip_join("leader", size = 2, anchor = "end")
+    helper <- tip_join("leader", size = 2, anchor = "end", colour = c(light = "#1D4ED8", dark = "#93C5FD"))
     expect_identical(tip_as_style(helper), tip_style(join = helper))
     expect_identical(tag_html(helper), tag_html(tip_style(join = helper)))
+  })
+
+  it("writes the join colour as light and dark CSS variables without forcing a join type", {
+    style <- tip_style("swiss", join = tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD")))
+    expect_null(style$join)
+    expect_no_match(tag_html(style), join_attribute(), fixed = TRUE)
+    page_css <- css_of(tip_style_page(style))
+    expect_match(page_css, paste0(variable("join-colour"), ": #1d4ed8;"), fixed = TRUE)
+    expect_match(
+      page_css,
+      paste0('\\[data-bs-theme="dark"\\] body[^{]*\\{[^}]*', variable("join-colour"), ": #93c5fd;")
+    )
+    tag <- tip_style_tag(style)
+    expect_match(css_of(tag$deps), paste0(variable("join-colour"), ": #1d4ed8;"), fixed = TRUE)
+    expect_match(css_of(tag$deps), paste0(variable("join-colour"), ": #93c5fd;"), fixed = TRUE)
+    expect_match(tag$attribs[[tip_attribute("set")]], "join-colour", fixed = TRUE)
+  })
+
+  it("checks join colour contrast against the preset's or theme's fill in tip_style()", {
+    expect_warning(
+      tip_style("swiss", join = tip_join(colour = "#93C5FD")),
+      "light mode.*1\\.80:1",
+      class = "hc_warning_contrast"
+    )
+    expect_silent(tip_style("swiss", join = tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD"))))
+    expect_warning(
+      tip_style(theme = tip_theme(light = list(bg = "#1b3a6b", text = "#ffffff")), join = tip_join(colour = "#1b3a6b")),
+      "light and dark mode.*1\\.00:1",
+      class = "hc_warning_contrast"
+    )
+    expect_silent(
+      tip_style(
+        theme = tip_theme(
+          light = list(bg = "#1b3a6b", text = "#ffffff"),
+          dark = list(bg = "#161616", text = "#ffffff")
+        ),
+        join = tip_join(colour = "#93C5FD")
+      )
+    )
+    expect_silent(
+      tip_style(
+        "swiss",
+        theme = tip_theme(
+          base = tip_base(
+            fill = "#1b3a6b",
+            colour = "#ffffff",
+            muted = "#dbeafe",
+            link = "#dbeafe",
+            accent = "#dbeafe"
+          )
+        ),
+        join = tip_join(colour = "#93C5FD")
+      )
+    )
+  })
+
+  it("merges join colour and theme join-colour token value by value, nearest winning", {
+    far <- tip_style(join = tip_join("line", size = 2, colour = c(light = "#1D4ED8", dark = "#93C5FD")))
+    dark_only <- tip_style_over(tip_style(join = tip_join(colour = c(dark = "#5EEAD4"))), far)
+    expect_identical(dark_only$join, "line")
+    expect_identical(dark_only$join_size, 2)
+    expect_identical(dark_only$join_colour, c(light = "#1d4ed8", dark = "#5eead4"))
+    single <- suppressWarnings(tip_style_over(tip_style(join = tip_join(colour = "#0F766E")), far))
+    expect_identical(single$join_colour, c(light = "#0f766e"))
+    kept <- tip_style_over(tip_style(join = "curve"), far)
+    expect_identical(kept$join, "curve")
+    expect_identical(kept$join_colour, c(light = "#1d4ed8", dark = "#93c5fd"))
+
+    # A theme token and tip_join(colour = ) merge under the same nearest-wins rule.
+    tok_name <- variable("join-colour")
+    tok_style <- tip_style(theme = stats::setNames(list("#0F766E"), tok_name))
+    near_join <- tip_style_over(tip_style(join = tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD"))), tok_style)
+    expect_identical(near_join$join_colour, c(light = "#1d4ed8", dark = "#93c5fd"))
+    expect_null(near_join$theme$tokens[[tok_name]])
+    near_tok <- tip_style_over(tok_style, far)
+    expect_null(near_tok$join_colour)
+    expect_identical(near_tok$theme$tokens[[tok_name]], "#0f766e")
+    both_same <- tip_style(
+      theme = stats::setNames(list("#0F766E"), tok_name),
+      join = tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD"))
+    )
+    expect_match(css_of(tip_style_page(both_same)), paste0(tok_name, ": #1d4ed8;"), fixed = TRUE)
+    expect_no_match(css_of(tip_style_page(both_same)), "#0f766e", fixed = TRUE)
   })
 
   it("refuses the highlight join, which is gone, with the joins that exist", {
@@ -175,11 +320,37 @@ describe("tip_style(join = tip_join())", {
     expect_identical(tip_join_size_over(NULL, 3, NULL), 3)
   })
 
-  it("prints a join with a size or an anchor as the helper", {
+  it("drops a size the join it merges with cannot take, and says so", {
+    rlang::reset_warning_verbosity("hc-join-size-type")
+    expect_warning(
+      got <- tip_style_over(tip_style(join = tip_join(size = 4)), tip_style(join = "arrow")),
+      class = "hc_warning_style_join"
+    )
+    expect_null(got$join_size)
+    expect_identical(got$join, "arrow")
+    # A size the merged type takes is kept, with no warning.
+    expect_silent(kept <- tip_style_over(tip_style(join = tip_join(size = 10)), tip_style(join = "arrow")))
+    expect_identical(kept$join_size, 10L)
+  })
+
+  it("does not check a join colour against a fill that is a CSS variable", {
+    expect_silent(
+      tip_style(
+        theme = tip_theme(base = tip_base(fill = "var(--x)", colour = "#fff")),
+        join = tip_join(colour = "#eee")
+      )
+    )
+  })
+
+  it("prints a join with a size, an anchor or a colour as the helper", {
     expect_identical(format(tip_style(join = "none")), "tip_style(join = \"none\")")
     expect_identical(
       format(tip_style("modern", join = tip_join("curve", size = 2, anchor = "start"))),
       "tip_style(\"modern\", join = tip_join(\"curve\", size = 2, anchor = \"start\"))"
+    )
+    expect_identical(
+      format(tip_style("swiss", join = tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD")))),
+      "tip_style(\"swiss\", join = tip_join(colour = c(light = \"#1d4ed8\", dark = \"#93c5fd\")))"
     )
   })
 })
@@ -207,16 +378,22 @@ describe("tip_join() wherever style = goes", {
   it("gives way to a preset the page gives, as the option's pulse does", {
     # The page's own dependency, not the option's.
     own <- function(deps) Filter(function(dep) identical(dep$name, "hc-style"), deps)
-    withr::local_options(hovercraft.style = tip_join("arrow", size = 10, anchor = "auto"))
+    withr::local_options(
+      hovercraft.style = tip_join("arrow", size = 10, anchor = "auto", colour = c(light = "#0F766E", dark = "#5EEAD4"))
+    )
     deps <- use_hovercraft(style = "lively")
     page <- Filter(function(op) identical(op$op, "page"), ops_of(own(deps)))[[1]]
     expect_true(join_attribute() %in% unlist(page$clear))
     expect_match(css_of(own(deps)), paste0(variable("join-size"), ": initial;"), fixed = TRUE)
     expect_match(css_of(own(deps)), paste0(variable("join-anchor"), ": initial;"), fixed = TRUE)
+    expect_match(css_of(own(deps)), paste0(variable("join-colour"), ": initial;"), fixed = TRUE)
     # What the page gives with its preset is kept; only the part it leaves out is cleared. Nothing is cleared without an
     # option.
-    deps <- use_hovercraft(style = tip_style("lively", join = tip_join("line", size = 2)))
+    deps <- use_hovercraft(
+      style = tip_style("lively", join = tip_join("line", size = 2, colour = c(light = "#1D4ED8", dark = "#93C5FD")))
+    )
     expect_no_match(css_of(own(deps)), "join-size: initial", fixed = TRUE)
+    expect_no_match(css_of(own(deps)), "join-colour: initial", fixed = TRUE)
     expect_match(css_of(own(deps)), "join-anchor: initial", fixed = TRUE)
     page <- Filter(function(op) identical(op$op, "page"), ops_of(own(deps)))[[1]]
     expect_false(join_attribute() %in% unlist(page$clear))

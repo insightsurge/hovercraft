@@ -1,6 +1,6 @@
-# Section "join": how a tip joins its item: the kind of join, its size and where along the item it lands
-# (`tip_style(join = tip_join(type, size = , anchor = ))`). A plain word, `tip_style(join = "curve")`, is the join with
-# its own size and the centre.
+# Section "join": how a tip joins its item: the kind of join, its size, where along the item it lands, and its colour
+# (`tip_style(join = tip_join(type, size = , anchor = , colour = ))`). A plain word, `tip_style(join = "curve")`, is the
+# join with its own size, the centre and the tip's edge colour; leaving `type` out keeps the preset's join.
 
 join_types <- c("an arrow" = "arrow", "a line" = "line", "a leader" = "leader", "a curve" = "curve", "none" = "none")
 join_sizes <- c("its own size" = "", "small" = "small", "large" = "large")
@@ -10,6 +10,7 @@ join_anchors <- c(
   "the end" = "end",
   "where the pointer entered" = "auto"
 )
+join_colours <- c("the theme's" = "", "blue" = "blue", "amber" = "amber")
 
 # A small or large size in the contract's range for the type: an arrow takes whole pixels, the lines 1 to 4.
 join_size_number <- function(size, type) {
@@ -20,17 +21,28 @@ join_size_number <- function(size, type) {
   as.character(if (identical(size, "small")) rule$min else rule$max)
 }
 
+# Light and dark colour pairs, each at least 3:1 against the default tip fills.
+join_colour_code <- function(colour) {
+  switch(
+    colour,
+    blue = code_call("c", light = code_str("#1D4ED8"), dark = code_str("#93C5FD")),
+    amber = code_call("c", light = code_str("#B45309"), dark = code_str("#FBBF24")),
+    ""
+  )
+}
+
 join_code <- function(settings) {
   type <- choice(settings$type, join_types, "arrow")
   size <- join_size_number(choice(settings$size, join_sizes, ""), type)
   anchor <- choice(settings$anchor, join_anchors, "center")
+  colour <- join_colour_code(choice(settings$colour, join_colours, ""))
   code_call(
     "tip_on",
     code_word("Median wait for the whole queue of waiting jobs", class = "target"),
     code_str(size_hint),
     style = code_call(
       "tip_style",
-      join = code_call("tip_join", code_str(type), size = size, anchor = code_str(anchor))
+      join = code_call("tip_join", code_str(type), size = size, anchor = code_str(anchor), colour = colour)
     ),
     id = code_str("join_wait"),
     events = code_str("hint")
@@ -81,13 +93,16 @@ plate_join_ui <- function() {
       "nothing. Its size is the side of an arrow's square, a whole number from 8 to 12 pixels, or the stroke of the",
       "others, from 1 to 4 pixels with decimals; a size with a join of none is ignored, with a warning. Its anchor says",
       "where along the item's edge the join lands: the centre, the start or the end, or where the pointer entered the",
-      "item. A key press or a tap has no point of entry and joins at the centre. A plain word as in",
+      "item. A key press or a tap has no point of entry and joins at the centre. Its colour sets the line, leader,",
+      "curve, leader dot or arrow edge in light and dark, checked at 3:1 against the tip's fill. Leave the type out",
+      "to keep the preset's join, as in",
+      htmltools::tags$code("tip_join(colour = c(light = \"#1D4ED8\", dark = \"#93C5FD\"))"),
+      ". A plain word as in",
       htmltools::tags$code("tip_style(join = \"curve\")"),
-      "is the join with its own size and the centre."
+      "is the join with its own size, the centre and the tip's edge colour."
     ),
     caption = paste(
-      "One tag with a hint. Choosing nothing leaves the arrow of the default look; the colour of the join stays in the",
-      "theme."
+      "One tag with a hint. Choosing nothing leaves the arrow of the default look in the tip's edge colour."
     ),
     steps = join_steps(),
     code = code_text(join_code(list())),
@@ -98,7 +113,9 @@ plate_join_ui <- function() {
       "at",
       choice_set("join_size", "Size", join_sizes),
       "landing on",
-      choice_set("join_anchor", "Anchor", join_anchors)
+      choice_set("join_anchor", "Anchor", join_anchors),
+      "in",
+      choice_set("join_colour", "Colour", join_colours)
     )
   )
 }
@@ -106,7 +123,12 @@ plate_join_ui <- function() {
 plate_join_server <- function(input, output, session) {
   ticks <- steps_server(input, session, "join", join_steps())
   code <- shiny::reactive(
-    join_code(list(type = input$join_type, size = input$join_size, anchor = input$join_anchor))
+    join_code(list(
+      type = input$join_type,
+      size = input$join_size,
+      anchor = input$join_anchor,
+      colour = input$join_colour
+    ))
   )
   plate_code(input, output, session, "join", code)
   log_inputs(input, session, "join", c("join_wait_hint"))

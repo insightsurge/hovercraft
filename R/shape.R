@@ -157,17 +157,6 @@ tip_shape_intensity_over <- function(near, far) {
   far$shape_intensity
 }
 
-# `near` over `far` for shape colour: a dark-only pair keeps the farther light value; one colour replaces both modes.
-tip_shape_colour_over <- function(near_sc, far_sc) {
-  if (is.null(near_sc)) {
-    return(far_sc)
-  }
-  if (identical(names(near_sc), "dark") && "light" %in% names(far_sc)) {
-    return(c(light = far_sc[["light"]], near_sc))
-  }
-  near_sc
-}
-
 # The engine's page and tag settings for a style's shape and its size, named by the engine's own setting names.
 tip_shape_values <- function(style) {
   values <- list()

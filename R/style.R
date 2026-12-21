@@ -175,7 +175,8 @@ new_tip_style <- function(
   join_anchor = NULL,
   shape = NULL,
   shape_intensity = NULL,
-  shape_colour = NULL
+  shape_colour = NULL,
+  join_colour = NULL
 ) {
   # A style keeps how a tip enters in `motion`, as a word, and the other parts of a tip_motion() in `moves`.
   moves <- NULL
@@ -204,11 +205,24 @@ new_tip_style <- function(
       join = join,
       join_size = join_size,
       join_anchor = join_anchor,
+      join_colour = join_colour,
       pulse = pulse,
       moves = moves
     ),
     class = "hc_style"
   )
+}
+
+# `near` over `far` for a colour of light and dark (a shape's or a join's). A single colour sets both modes and replaces
+# a far pair; a dark-only pair keeps the far light colour.
+tip_mode_colour_over <- function(near_colour, far_colour) {
+  if (is.null(near_colour) || is.null(far_colour)) {
+    return(near_colour %||% far_colour)
+  }
+  if (identical(names(near_colour), "dark") && "light" %in% names(far_colour)) {
+    return(c(light = unname(far_colour[["light"]]), near_colour))
+  }
+  near_colour
 }
 
 # `near` over `far`, part by part: a spec's style and the table's, where a part set nearer wins and the rest comes from
@@ -230,15 +244,21 @@ tip_style_over <- function(near, far) {
   if (is.null(pulse) && !is.null(far$pulse) && !is.null(tip_pulse_preset_looks()[[near$preset %||% ""]])) {
     far$pulse <- NULL
   }
-  sc_var <- tip_part_var(NULL, "shape_colour")
-  near_token <- !is.null(near$theme$tokens[[sc_var]])
-  shape_colour <- if (near_token && is.null(near$shape_colour)) {
-    NULL
-  } else {
-    tip_shape_colour_over(near$shape_colour, far$shape_colour)
-  }
-  if (!is.null(near$shape_colour) && !near_token && !is.null(theme$tokens[[sc_var]])) {
-    theme$tokens[[sc_var]] <- NULL
+  # The colours a style keeps beside its theme (tip_shape(colour = ), tip_join(colour = )): a colour set nearer drops
+  # a farther raw token for its role, and a token set nearer drops a farther colour.
+  colours <- list()
+  for (field in tip_style_colours) {
+    var <- tip_part_var(NULL, field)
+    near_token <- var %in% names(near$theme$tokens)
+    if (!near_token || !is.null(near[[field]])) {
+      colours[[field]] <- tip_mode_colour_over(near[[field]], far[[field]])
+    }
+    if (!is.null(near[[field]]) && !near_token && var %in% names(theme$tokens)) {
+      theme$tokens[[var]] <- NULL
+      if (!length(theme$tokens)) {
+        theme$tokens <- list()
+      }
+    }
   }
   new_tip_style(
     near$preset %||% far$preset,
@@ -255,7 +275,8 @@ tip_style_over <- function(near, far) {
     near$join_anchor %||% far$join_anchor,
     near$shape %||% far$shape,
     tip_shape_intensity_over(near, far),
-    shape_colour
+    colours$shape_colour,
+    colours$join_colour
   )
 }
 
@@ -311,8 +332,9 @@ tip_style_moving <- function(style) {
 #' `motion` is how a tip moves: a word for how it enters (`"fade"`, `"slide"`, `"rise"`, `"scale"`, `"pop"` or
 #' `"none"`), or a [tip_motion()] with its exit, speed, what happens between two items and the delay. `join`
 #' is how a tip joins its item: `"arrow"` (the default, unless the preset says otherwise), `"line"`,
-#' `"leader"` (an elbow with a dot on the item), `"curve"` or `"none"`; a [tip_join()] adds its size and where along
-#' the item it lands. A table row's tip opens at the pointer and draws no join; the tips of cells and headers draw one.
+#' `"leader"` (an elbow with a dot on the item), `"curve"` or `"none"`; a [tip_join()] adds its size, where along
+#' the item it lands, and its colour. A table row's tip opens at the pointer and draws no join; the tips of cells and
+#' headers draw one.
 #' `gap` is the space between the tag and the tip, `max_width` the widest a hint grows, and `pin_width` the widest a
 #' pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
 #' engine's page contract, so a value outside one stops with an error that names it. A tip is also kept inside the
@@ -388,7 +410,7 @@ tip_style_moving <- function(style) {
 #'   or the preset that carries a look on the element nearest the item (a style beats a preset on one element); the
 #'   preset `"none"` and a preset with no look say nothing, so a farther look stays. See the section on the pulse.
 #' @param join How a tip joins its item (an arrow, unless the preset says otherwise): `"arrow"`, `"line"`, `"leader"`,
-#'   `"curve"` or `"none"`; a [tip_join()] for its size and anchor too; or `NULL` (the default) to inherit. See
+#'   `"curve"` or `"none"`; a [tip_join()] for its size, anchor and colour too; or `NULL` (the default) to inherit. See
 #'   the section on size and motion.
 #' @param motion How a tip moves: a word for how it enters, or a [tip_motion()], or `NULL` (the default) to inherit. A
 #'   page that sets no motion fades its tips in and out, unless its preset enters another way.
@@ -454,24 +476,26 @@ tip_style <- function(
   )
   preset <- tip_style_preset(preset, "preset", call)
   toolbar <- tip_style_toolbar_arg(toolbar, "toolbar", call)
-  join <- tip_style_join_part(join, "join", call)
   shape <- tip_style_shape_part(shape, "shape", call)
   effective_shape <- tip_shape_effective(list(preset = preset, shape = shape$type))
   tip_shape_check_intensity(effective_shape, shape$intensity, "intensity", call)
-  # A theme given with a preset takes the roles it leaves out from that preset, so it is measured against the preset's
-  # fill: the check the theme made on its own, against bslib's default tip, is muffled and made again here. A chip the
-  # toolbar sets (or clears) is the chip the buttons are measured on.
+  # A theme or join given with a preset takes the roles it leaves out from that preset, so it is measured against the
+  # preset's (and theme's) fill: the check made on its own, against bslib's default tip, is muffled and made again here.
+  # A chip the toolbar sets (or clears) is the chip the buttons are measured on.
   assumed <- tip_preset_assumed(preset, toolbar$chip)
-  if (is.null(assumed)) {
-    theme <- tip_as_theme(theme, call)
-  } else {
-    theme <- withCallingHandlers(
-      tip_as_theme(theme, call),
-      hc_warning_contrast = function(w) invokeRestart("muffleWarning")
-    )
-    if (!is.null(theme)) {
-      tip_theme_contrast(theme, call, assumed)
-    }
+  theme <- withCallingHandlers(
+    tip_as_theme(theme, call),
+    hc_warning_contrast = function(w) if (!is.null(assumed)) invokeRestart("muffleWarning")
+  )
+  join <- withCallingHandlers(
+    tip_style_join_part(join, "join", call),
+    hc_warning_contrast = function(w) invokeRestart("muffleWarning")
+  )
+  if (!is.null(assumed) && !is.null(theme)) {
+    tip_theme_contrast(theme, call, assumed)
+  }
+  if (!is.null(join$colour)) {
+    tip_join_contrast(join$colour, call, type = join$type, theme = theme, assumed = assumed %||% tip_assumed)
   }
   new_tip_style(
     preset,
@@ -488,7 +512,8 @@ tip_style <- function(
     join$anchor,
     shape$type,
     shape$intensity,
-    shape$colour
+    shape$colour,
+    join$colour
   )
 }
 
@@ -528,7 +553,7 @@ tip_as_style <- function(x, arg = "style", call = rlang::caller_env()) {
     return(new_tip_style(toolbar = x))
   }
   if (inherits(x, "hc_join")) {
-    return(new_tip_style(join = x$type, join_size = x$size, join_anchor = x$anchor))
+    return(new_tip_style(join = x$type, join_size = x$size, join_anchor = x$anchor, join_colour = x$colour))
   }
   if (inherits(x, "hc_shape")) {
     return(new_tip_style(shape = x$type, shape_intensity = x$intensity, shape_colour = x$colour))
@@ -582,30 +607,35 @@ tip_size_values <- function(style) {
   c(values, tip_toolbar_values(style$buttons), tip_join_values(style), tip_shape_values(style))
 }
 
+# The colours a style keeps beside its theme, each written to the base role of the same name.
+tip_style_colours <- c("shape_colour", "join_colour")
+
+# A style's theme for CSS emission, with its shape and join colours placed in their base roles, so light, dark and
+# system modes all share one emitter, without changing `style$theme`. A colour set on the same style beats a raw CSS
+# variable token for its role (`--<prefix>-tip-join-colour`).
+tip_style_theme_for_css <- function(style) {
+  theme <- style$theme
+  colours <- Filter(Negate(is.null), unclass(style)[tip_style_colours])
+  if (!length(colours)) {
+    return(theme)
+  }
+  theme <- theme %||% new_tip_theme()
+  base <- unclass(theme$base %||% list())
+  base[names(colours)] <- colours
+  theme$base <- new_tip_part(base, "base")
+  for (field in names(colours)) {
+    theme$tokens[[tip_part_var(NULL, field)]] <- NULL
+  }
+  if (!length(theme$tokens)) {
+    theme$tokens <- list()
+  }
+  theme
+}
+
 # A page's style: its theme as CSS on `body`, its preset and class as the engine's own attributes on the page, and its
 # icons, all set by the runtime script from data. The engine reads a preset from the attribute before its settings. Its
 # own dependency, not part of the engine's, so that the plain engine dependency every tag attaches can never replace it,
 # with the dependencies of the icon tags after it. NULL when the style sets nothing.
-# A style's theme for CSS emission, with `style$shape_colour` placed in the base role so light, dark and system modes
-# all share one emitter without changing `style$theme`. A shape colour set on the same style beats a CSS variable token.
-tip_style_theme_for_css <- function(style) {
-  theme <- style$theme
-  if (is.null(style$shape_colour)) {
-    return(theme)
-  }
-  if (is.null(theme)) {
-    theme <- new_tip_theme()
-  }
-  sc_var <- tip_part_var(NULL, "shape_colour")
-  if (!is.null(theme$tokens[[sc_var]])) {
-    theme$tokens[[sc_var]] <- NULL
-  }
-  base <- unclass(theme$base %||% list())
-  base$shape_colour <- style$shape_colour
-  theme$base <- new_tip_part(base, "base")
-  theme
-}
-
 tip_style_page <- function(style, name = "hc-style", layer = NULL, under = NULL) {
   reset <- tip_style_resets(style, under)
   theme <- tip_style_theme_for_css(style)
@@ -782,7 +812,7 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
   }
   # A tag's theme and its size and motion settings share one marker, named by a hash of them all.
   theme <- tip_style_theme_for_css(style)
-  set <- list(theme = style$theme, size = style[tip_size_fields])
+  set <- list(theme = theme, size = style[tip_size_fields])
   set$size$moves <- style$moves
   set$size$buttons <- style$buttons
   set$size$shape <- style$shape
@@ -792,7 +822,7 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
   if (!is.null(style$shape_colour)) {
     set$size$shape_colour <- style$shape_colour
   }
-  joined <- Filter(Negate(is.null), style[c("join_size", "join_anchor")])
+  joined <- Filter(Negate(is.null), style[c("join_size", "join_anchor", "join_colour")])
   if (length(joined)) {
     set$size$join <- joined
   }
@@ -823,12 +853,12 @@ tip_style_shape_shown <- function(style) {
   format(new_tip_shape(style$shape, style$shape_intensity, style$shape_colour))
 }
 
-# A style's join as printed: the plain word, or a tip_join() when it carries a size or an anchor.
+# A style's join as printed: the plain word, or a tip_join() when it carries a size, an anchor or a colour.
 tip_style_join_shown <- function(style) {
-  if (is.null(style$join_size) && is.null(style$join_anchor)) {
+  if (is.null(style$join_size) && is.null(style$join_anchor) && is.null(style$join_colour)) {
     return(encodeString(style$join, quote = "\""))
   }
-  format(new_tip_join(style$join, style$join_size, style$join_anchor))
+  format(new_tip_join(style$join, style$join_size, style$join_anchor, style$join_colour))
 }
 
 # A style's motion as printed: the short word where only the entrance is set.
@@ -851,7 +881,9 @@ format.hc_style <- function(x, ...) {
     if (!is.null(x$shape) || !is.null(x$shape_intensity) || !is.null(x$shape_colour)) {
       paste0("shape = ", tip_style_shape_shown(x))
     },
-    if (!is.null(x$join)) paste0("join = ", tip_style_join_shown(x)),
+    if (!is.null(x$join) || !is.null(x$join_size) || !is.null(x$join_anchor) || !is.null(x$join_colour)) {
+      paste0("join = ", tip_style_join_shown(x))
+    },
     if (!is.null(x$pulse)) paste0("pulse = ", encodeString(x$pulse, quote = "\"")),
     if (!is.null(tip_style_moving(x))) paste0("motion = ", tip_motion_shown(tip_style_moving(x))),
     if (!is.null(x$gap)) paste0("gap = ", x$gap),

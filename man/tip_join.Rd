@@ -4,10 +4,11 @@
 \alias{tip_join}
 \title{How a tip joins its item}
 \usage{
-tip_join(type = "arrow", ..., size = NULL, anchor = NULL)
+tip_join(type = NULL, ..., size = NULL, anchor = NULL, colour = NULL)
 }
 \arguments{
-\item{type}{How the tip joins its item: \code{"arrow"} (the default), \code{"line"}, \code{"leader"}, \code{"curve"} or \code{"none"}.}
+\item{type}{How the tip joins its item: \code{"arrow"}, \code{"line"}, \code{"leader"}, \code{"curve"} or \code{"none"}, or \code{NULL} (the
+default) to keep whatever the preset, page or tag gives.}
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 
@@ -16,24 +17,28 @@ from 8 to 12 for an arrow, from 1 to 4 (decimals allowed) for a line, leader or 
 
 \item{anchor}{Where along the item the join lands: \code{"center"}, \code{"start"}, \code{"end"} or \code{"auto"}, or \code{NULL} (the
 default) to inherit, which is the centre when nothing sets it.}
+
+\item{colour}{The colour of the join: one colour for both modes, a light and dark pair such as
+\code{c(light = "#1D4ED8", dark = "#93C5FD")}, a CSS variable, or \code{NULL} (the default) to inherit the tip's edge colour.}
 }
 \value{
 A \code{hc_join} object, to give to \code{\link[=tip_style]{tip_style()}} as \verb{join =}, or as \verb{style =}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-Says how a tip joins its item: the kind of join, its size, and where along the item's edge it lands. Give it to
-\code{\link[=tip_style]{tip_style()}} as \verb{join =}, or alone as \verb{style =}, which means the same. A word, as in \code{tip_style(join = "curve")}, is
-the same as \code{tip_join("curve")}.
+Says how a tip joins its item: the kind of join, its size, where along the item's edge it lands, and its colour.
+Give it to \code{\link[=tip_style]{tip_style()}} as \verb{join =}, or alone as \verb{style =}, which means the same. A word, as in
+\code{tip_style(join = "curve")}, is the same as \code{tip_join("curve")}.
 }
 \details{
-The kinds are those of the hovercraft tip engine: \code{"arrow"} (the default, a small square turned on its corner),
-\code{"line"} (a straight stroke), \code{"leader"} (an elbow with a dot on the item), \code{"curve"} (a soft S) and \code{"none"} (a gap
-and no join). Only the tip's own colours draw them; the colour of a line stays in \code{\link[=tip_theme]{tip_theme()}}.
+The kinds are those of the hovercraft tip engine: \code{"arrow"} (a small square turned on its corner), \code{"line"} (a
+straight stroke), \code{"leader"} (an elbow with a dot on the item), \code{"curve"} (a soft S) and \code{"none"} (no join).
+Leave \code{type} out (\code{NULL}, the default) to keep whatever the preset, page or tag already gives, as in
+\code{tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD"))}.
 
 \code{size} is the side of an arrow's square, a whole number of pixels from 8 to 12 (8 when left out), or the stroke of a
 line, leader or curve, from 1 to 4 pixels with decimals (1.25 when left out; a leader's dot grows with it). R checks
-it against the ranges in the engine's page contract, so a size an arrow cannot take stops with an error that names
+it against the ranges in the engine's page contract, so a size a join cannot take stops with an error that names
 the range. A join of \code{"none"} has no size: a \code{size} given with it warns (class \code{hc_warning_join_size}) and is
 not written.
 
@@ -43,15 +48,23 @@ which is where the pointer entered the item and stays there once the tip is pinn
 disabled item have no point of entry, so they join at the centre. A table row's tip opens at the pointer and draws
 no join; the tips of cells and headers draw one.
 
-A \code{tip_join()} always sets its type, and sets its size and its anchor only when they are given; a plain word sets
-only the type. What it does not set is inherited, the nearest value winning: \code{tip_join("line", size = 2)} on a tag
-keeps the page's anchor, and with nothing set anywhere the join lands at the centre. A size set farther out is kept
+\code{colour} sets the colour of the join (the line, leader, curve, leader dot, or arrow edge) in light and dark mode.
+Give one colour for both modes, or a pair such as \code{c(light = "#1D4ED8", dark = "#93C5FD")}. A colour is read the
+same way as theme colours (a colour name, hex, \code{rgb()}, \code{rgba()}, three numbers from 0 to 255, or a CSS variable).
+Like \code{accent} in \code{\link[=tip_theme]{tip_theme()}}, a join colour is checked for contrast against the tip's fill in light and dark mode
+(3:1 target from the engine's contract); a lower ratio warns with class \code{hc_warning_contrast} and keeps the colours.
+Set \code{options(hovercraft.contrast_warnings = FALSE)} to silence contrast warnings.
+
+A \code{tip_join()} sets only what it is given. What it leaves out is inherited, the nearest value winning:
+\code{tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD"))} on a preset keeps the join type, size and anchor of the
+preset, and \code{tip_join("line", size = 2)} on a tag keeps the page's anchor and colour. A size set farther out is kept
 only when the nearer join can take it. A preset given in \code{\link[=use_hovercraft]{use_hovercraft()}} replaces the join that
 \code{options(hovercraft.style = )} gives, as it replaces the option's pulse.
 }
 \examples{
 tip_style(join = tip_join("curve", size = 2.5))
 tip_style("modern", join = tip_join("arrow", size = 12, anchor = "start"))
+tip_style("swiss", join = tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD")))
 tip_on(
   htmltools::tags$button("Run"),
   "Runs the check",

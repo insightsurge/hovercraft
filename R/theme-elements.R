@@ -9,7 +9,8 @@
 # kind is the helper, and `words` and `on` say where a block's words and fill fall back, for the contrast check (its
 # `ink_falls_to`, a shared colour of the base, and its `inside`, the block drawn behind it). The properties are R's own
 # names for the engine's suffixes: `only` names the blocks a property is for; `contrast` marks a shared colour measured
-# on the tip's fill. test-engine.R holds them to the contract.
+# on the tip's fill. A base role no helper takes (no `helpers`) is set by its own style part, such as tip_shape(colour =
+# ) or tip_join(colour = ), and written on the base. test-engine.R holds them to the contract.
 tip_theme_blocks <- function() {
   lapply(tip_contract()$theme$blocks, function(block) {
     Filter(Negate(is.null), list(helper = block$kind, words = block$ink_falls_to, on = block$inside))
@@ -36,7 +37,8 @@ tip_part_props <- list(
   link = list(helpers = "base", suffix = "link", kind = "colour", contrast = TRUE),
   accent = list(helpers = "base", suffix = "accent", kind = "colour", contrast = TRUE),
   focus = list(helpers = "base", suffix = "focus", kind = "colour"),
-  shape_colour = list(helpers = "shape", suffix = "shape-colour", kind = "colour")
+  shape_colour = list(helpers = character(), suffix = "shape-colour", kind = "colour"),
+  join_colour = list(helpers = character(), suffix = "join-colour", kind = "colour")
 )
 
 # The S3 class of each helper's object.
@@ -660,14 +662,15 @@ tip_theme_check_overlap <- function(theme, call) {
 tip_parts_vars <- function(theme, mode) {
   vars <- function(x, helper, block) {
     props <- intersect(tip_helper_props(helper), names(x))
+    if (identical(helper, "base")) {
+      extra <- names(Filter(function(prop) !length(prop$helpers), tip_part_props))
+      props <- c(props, intersect(extra, names(x)))
+    }
     values <- lapply(props, function(prop) tip_value_css(x[[prop]], tip_part_props[[prop]]$kind, mode))
     names(values) <- vapply(props, function(prop) tip_part_var(block, prop), "")
     unlist(Filter(Negate(is.null), values))
   }
   out <- if (!is.null(theme$base)) vars(theme$base, "base", NULL)
-  if (!is.null(theme$base[["shape_colour"]])) {
-    out <- c(out, vars(theme$base["shape_colour"], "shape", NULL))
-  }
   for (block in names(theme$blocks)) {
     x <- theme$blocks[[block]]
     out <- c(

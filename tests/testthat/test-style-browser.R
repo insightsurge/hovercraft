@@ -953,3 +953,70 @@ describe("tip_shape() edits a preset without replacing it", {
     expect_identical(page$problems(), character())
   })
 })
+
+describe("tip_join(colour =) edits a preset without replacing its join type", {
+  dir <- withr::local_tempdir()
+  css <- tip_names()$css
+  prefix <- tip_names()$prefix
+  page <- local_page(
+    style_page(
+      dir,
+      tip_style("swiss", join = tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD"))),
+      place(
+        tip_on(
+          htmltools::tags$button(id = "tag-override", "Tag"),
+          "Own join colour",
+          style = tip_join(colour = c(light = "#B45309", dark = "#FBBF24"))
+        ),
+        "top: 120px; left: 260px;"
+      )
+    ),
+    environment()
+  )
+
+  join_drawn <- function(id) {
+    page$hover(paste0("#", id))
+    jsonlite::fromJSON(page$evaluate(sprintf(
+      paste0(
+        "(() => { const svg = document.querySelector('.%1$s-join');",
+        " const path = svg?.querySelector('path');",
+        " const item = document.getElementById('%2$s').getBoundingClientRect();",
+        " const point = path ? path.getAttribute('d').match(/^M([0-9.]+),([0-9.]+)/).slice(1).map(Number) : null;",
+        " return JSON.stringify({ stroke: svg ? svg.style.getPropertyValue('--%3$s-i-tip-join-width') : null,",
+        " colour: svg ? svg.style.getPropertyValue('--%3$s-i-tip-join-line') : null,",
+        " start: point ? point[0] - item.left : null }); })()"
+      ),
+      css,
+      id,
+      prefix
+    )))
+  }
+
+  it("changes swiss's join colour in light and dark while keeping its line join, size and start anchor", {
+    expect_true(wait_for_engine(page))
+    page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'light'); 0")
+    expect_true(page$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'light'"))
+    light <- join_drawn("plain")
+    expect_identical(tolower(light$colour), "#1d4ed8")
+    expect_identical(light$stroke, "2")
+    expect_lt(light$start, 20)
+    page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark'); 0")
+    expect_true(page$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'dark'"))
+    dark <- join_drawn("plain")
+    expect_identical(tolower(dark$colour), "#93c5fd")
+    expect_identical(dark$stroke, "2")
+  })
+
+  it("lets a tag's join colour beat the page's in light and dark", {
+    page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'light'); 0")
+    expect_true(page$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'light'"))
+    expect_identical(tolower(join_drawn("tag-override")$colour), "#b45309")
+    page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark'); 0")
+    expect_true(page$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'dark'"))
+    expect_identical(tolower(join_drawn("tag-override")$colour), "#fbbf24")
+  })
+
+  it("has no console error", {
+    expect_identical(page$problems(), character())
+  })
+})

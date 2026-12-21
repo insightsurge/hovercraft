@@ -36,6 +36,12 @@ describe("tip_join() in a real tip", {
         theme = tip_theme(light = list(border = "#475569"), dark = list(border = "#f0abfc"))
       ),
       left = 620L
+    ),
+    join_item(
+      "coloured",
+      180L,
+      tip_join("line", size = 3, colour = c(light = "#1D4ED8", dark = "#93C5FD")),
+      left = 620L
     )
   )
   page <- local_page(path, environment())
@@ -116,6 +122,15 @@ describe("tip_join() in a real tip", {
     got <- drawn("none")
     expect_null(got$stroke)
     expect_false(got$arrows)
+  })
+
+  it("draws the join colour in light and dark mode", {
+    page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'light'); 0")
+    expect_true(page$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'light'"))
+    expect_identical(tolower(drawn("coloured")$colour), "#1d4ed8")
+    page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark'); 0")
+    expect_true(page$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'dark'"))
+    expect_identical(tolower(drawn("coloured")$colour), "#93c5fd")
   })
 
   it("keeps the size in dark mode, and strokes the line in the theme's dark border", {

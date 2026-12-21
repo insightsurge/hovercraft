@@ -402,9 +402,7 @@ describe("the engine's looks, from R", {
     preset_space_x = "the base's side padding",
     `base_line-width` = "the base's line width",
     `base_space-x` = "the base's side padding",
-    `base_join-colour` = "a colour role for the join",
-    icon_title = "tip_title(icon = )",
-    mode_join_colour = "a colour role for the join"
+    icon_title = "tip_title(icon = )"
   )
   # Looks hovercraft's own stylesheets draw with no key in the contract also wait on one: the status colours
   # (inst/runtime/status.css) and the foot of a Shiny tip (inst/runtime/shiny.css).
@@ -471,7 +469,11 @@ describe("the engine's looks, from R", {
       accent = "#0645ad",
       focus = "#0645ad"
     )
-    style <- tip_style(theme = suppressWarnings(tip_theme(base = all_set)), shape = tip_shape(colour = "#0645ad"))
+    style <- suppressWarnings(tip_style(
+      theme = tip_theme(base = all_set),
+      shape = tip_shape(colour = "#0645ad"),
+      join = tip_join(colour = "#0645ad")
+    ))
     css <- tip_theme_css(tip_style_theme_for_css(style), "body")
     for (role in roles) {
       expect_match(css, paste0(prefix, "-", role, ":"), fixed = TRUE, info = role)
@@ -546,7 +548,8 @@ describe("the engine's looks, from R", {
     link = function(light, dark) tip_theme(base = tip_base(link = c(light, dark = dark))),
     accent = function(light, dark) tip_theme(base = tip_base(accent = c(light, dark = dark))),
     focus = function(light, dark) tip_theme(base = tip_base(focus = c(light, dark = dark))),
-    shape_colour = function(light, dark) tip_style(shape = tip_shape(colour = c(light = light, dark = dark)))
+    shape_colour = function(light, dark) tip_style(shape = tip_shape(colour = c(light = light, dark = dark))),
+    join_colour = function(light, dark) tip_style_theme_for_css(tip_as_style(tip_join(colour = c(light, dark = dark))))
   )
   # The mode keys that no R route writes in light and dark, and that are not waiting.
   unrouted_modes <- function(keys) {
