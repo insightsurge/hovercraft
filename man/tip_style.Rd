@@ -32,7 +32,8 @@ inherit. A string with \code{:} or \verb{;} is not a preset: \code{style} is not
 the section on the class.}
 
 \item{shape}{How the tip box itself is drawn, or \code{NULL} (the default) to inherit: \code{"card"} (the default rounded
-box), \code{"cut"}, \code{"pill"}, \code{"block"} or \code{"edge"}. See the section on the shape.}
+box), \code{"cut"}, \code{"pill"}, \code{"offset"} or \code{"edge"}, or a \code{\link[=tip_shape]{tip_shape()}} for its intensity and colour. See the section
+on the shape.}
 
 \item{join}{How a tip joins its item (an arrow, unless the preset says otherwise): \code{"arrow"}, \code{"line"}, \code{"leader"},
 \code{"curve"} or \code{"none"}; a \code{\link[=tip_join]{tip_join()}} for its size and anchor too; or \code{NULL} (the default) to inherit. See
@@ -129,13 +130,12 @@ A preset has a delay of its own, which \code{tip_motion(delay = )} changes.
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 \code{shape} says how the tip box itself is drawn: \code{"card"} (the default, a rounded box), \code{"cut"} (the corner nearest the
 item cut at 45 degrees; a larger rounded corner in a browser that cannot cut one), \code{"pill"} (fully rounded ends; a
-pinned tip's corner is held to 24 pixels; the arrow only above or below a wide tip, else a line), \code{"block"} (a 2
-pixel edge and a hard offset shadow in the edge's colour) or \code{"edge"} (a 4 pixel bar in the accent colour on the
-start edge, and a small triangle on the edge that faces the item instead of an arrow). A preset may carry a shape,
-and a shape given with it changes only that, as \code{gap} does; a preset given in \code{\link[=use_hovercraft]{use_hovercraft()}} replaces the shape
-that \code{options(hovercraft.style = )} gives. On a phone, where a pinned tip is a sheet at the bottom,
-and in a tip drawn in place, the box stays a card. The colours stay in \code{\link[=tip_theme]{tip_theme()}}: the edge of \code{"block"} is the
-border, and the bar of \code{"edge"} the accent of \code{\link[=tip_base]{tip_base()}}.
+pinned tip's corner is held to 24 pixels; the arrow only above or below a wide tip, else a line), \code{"offset"} (a thick
+edge and a hard offset shadow) or \code{"edge"} (a bar in the accent colour on the start edge, and a small triangle on
+the edge that faces the item instead of an arrow). Give a \code{\link[=tip_shape]{tip_shape()}} to set its intensity or colour too. A preset
+may carry a shape, and a shape given with it changes only that, as \code{gap} does; a preset given in \code{\link[=use_hovercraft]{use_hovercraft()}}
+replaces the shape that \code{options(hovercraft.style = )} gives. On a phone, where a pinned tip is a sheet at the
+bottom, and in a tip drawn in place, the box stays a card.
 }
 
 \section{The buttons area}{
@@ -205,6 +205,7 @@ Other tooltips:
 \code{\link[=tip_output]{tip_output()}},
 \code{\link[=tip_presets]{tip_presets()}},
 \code{\link{tip_server}},
+\code{\link[=tip_shape]{tip_shape()}},
 \code{\link[=tip_spec]{tip_spec()}},
 \code{\link[=tip_table]{tip_table()}},
 \code{\link[=tip_template]{tip_template()}},

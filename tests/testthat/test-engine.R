@@ -399,15 +399,12 @@ describe("the engine's looks, from R", {
   # The keys that wait on an R name the package creator has not chosen yet, with the name they wait on.
   waiting <- c(
     preset_line_width = "the base's line width",
-    preset_shape_size = "the shape's size (a tip_shape())",
     preset_space_x = "the base's side padding",
     `base_line-width` = "the base's line width",
     `base_space-x` = "the base's side padding",
     `base_join-colour` = "a colour role for the join",
-    `base_shape-colour` = "a colour role for the shape",
     icon_title = "tip_title(icon = )",
-    mode_join_colour = "a colour role for the join",
-    mode_shape_colour = "a colour role for the shape"
+    mode_join_colour = "a colour role for the join"
   )
   # Looks hovercraft's own stylesheets draw with no key in the contract also wait on one: the status colours
   # (inst/runtime/status.css) and the foot of a Shiny tip (inst/runtime/shiny.css).
@@ -434,6 +431,7 @@ describe("the engine's looks, from R", {
     buttons_chip = list(tip_toolbar(chip = TRUE), "buttons-chip"),
     buttons_shape = list(tip_toolbar(rounded = TRUE), "buttons-shape"),
     shape = list(tip_style(shape = "pill"), "shape"),
+    shape_size = list(tip_shape("cut", intensity = 0.5), "shape-size"),
     icons = list(tip_toolbar(icons = list(pin = span)), tip_icons_attribute()),
     font_size = list(tip_theme(base = tip_base(size = 14)), "font-size"),
     space = list(tip_theme(base = tip_base(space = 8)), "space"),
@@ -473,7 +471,8 @@ describe("the engine's looks, from R", {
       accent = "#0645ad",
       focus = "#0645ad"
     )
-    css <- tip_theme_css(suppressWarnings(tip_theme(base = all_set)), "body")
+    style <- tip_style(theme = suppressWarnings(tip_theme(base = all_set)), shape = tip_shape(colour = "#0645ad"))
+    css <- tip_theme_css(tip_style_theme_for_css(style), "body")
     for (role in roles) {
       expect_match(css, paste0(prefix, "-", role, ":"), fixed = TRUE, info = role)
     }
@@ -546,7 +545,8 @@ describe("the engine's looks, from R", {
     muted = function(light, dark) tip_theme(base = tip_base(muted = c(light, dark = dark))),
     link = function(light, dark) tip_theme(base = tip_base(link = c(light, dark = dark))),
     accent = function(light, dark) tip_theme(base = tip_base(accent = c(light, dark = dark))),
-    focus = function(light, dark) tip_theme(base = tip_base(focus = c(light, dark = dark)))
+    focus = function(light, dark) tip_theme(base = tip_base(focus = c(light, dark = dark))),
+    shape_colour = function(light, dark) tip_style(shape = tip_shape(colour = c(light = light, dark = dark)))
   )
   # The mode keys that no R route writes in light and dark, and that are not waiting.
   unrouted_modes <- function(keys) {
@@ -557,7 +557,9 @@ describe("the engine's looks, from R", {
         if (is.null(route)) {
           return(FALSE)
         }
-        css <- tip_theme_css(suppressWarnings(route("#111111", "#eeeeee")), "body")
+        got <- suppressWarnings(route("#111111", "#eeeeee"))
+        theme <- if (inherits(got, "hc_style")) tip_style_theme_for_css(got) else got
+        css <- tip_theme_css(theme, "body")
         variable <- paste0(prefix, "-", gsub("_", "-", keys[[key]]$maps_to), ":")
         lengths(regmatches(css, gregexpr(variable, css, fixed = TRUE))) >= 2L
       },
