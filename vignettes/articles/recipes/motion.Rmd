@@ -1,0 +1,47 @@
+---
+title: "How a tip enters and leaves"
+description: >
+  Choose how a tip comes in and goes out, whether it glides from one item to the next, and how long the pointer rests first.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "motion"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A toolbar of buttons opens and closes a tip every time the pointer crosses from one to the next, and the page flickers.
+The reader wants the tip to travel along with the pointer and to wait a moment before it appears.
+
+A picture cannot show movement. Move the pointer along the three buttons to see it.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_motion()` sets one part of the motion at a time. `enter` is how a tip comes in (`"fade"`, `"slide"`, `"rise"`,
+`"scale"`, `"pop"` or `"none"`) and `exit` how it goes (`"mirror"`, `"fade"` or `"none"`). `speed` is `"fast"`,
+`"normal"` or `"slow"`. `across` is what happens when the pointer moves to the next item while a tip is open:
+`"jump"` closes one and opens the other, `"glide"` moves the open tip across. `delay` is the milliseconds the pointer
+rests before a hint shows, from 0 to 800.
+
+A part you leave out is inherited from the preset, the page or the engine's own fade. Give a `tip_motion()` to
+`use_hovercraft(style = )` for the page, as here, or to one tag with `tip_on(style = )`; a value set nearer the tip wins,
+part by part. A reader who asks the system for less motion sees only a very short fade, whatever you set, or none with
+`enter = "none"`.
+
+## See also
+
+`r recipe_book(id)`

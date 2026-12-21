@@ -356,6 +356,10 @@ recipes <- list(
   join = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#tuned"),
     done = "document.body.innerText.includes('The same curve')"
+  ),
+  motion = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#copy"),
+    done = "document.body.innerText.includes('Copies the selected rows')"
   )
 )
 chosen <- intersect(only, names(recipes))
