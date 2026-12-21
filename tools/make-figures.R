@@ -378,6 +378,15 @@ recipes <- list(
   `status-card` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#site_2"),
     done = "document.body.innerText.includes('Behind plan')"
+  ),
+  # The tip is pinned so that its Copy button shows
+  `copy-code` = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#rerun")
+      wait_for("!![...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Copy')?.offsetParent")
+      evaluate("[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Copy').click()")
+    },
+    done = "document.getElementById('copied').textContent !== ''"
   )
 )
 chosen <- intersect(only, names(recipes))

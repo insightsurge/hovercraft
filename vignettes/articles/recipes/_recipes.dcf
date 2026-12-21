@@ -167,3 +167,13 @@ needs: 0.1.0
 book: templates
 alt: The tip of the button Site 11 has the title Site 11, a yellow badge Behind plan, and the fields Enrolled 19 of 40 and Last visit 9 Dec.
 live: yes
+
+id: copy-code
+title: A tip that copies code
+category: Content and templates
+tags: tip_code, copy, pin, events, code, clipboard
+summary: Show a line of code in a tip with a Copy button, so the reader can paste it into R.
+needs: 0.1.0
+book: pins
+alt: A pinned tip under the button How to rerun has the title Rerun the import, the line import_visits(since = "2026-12-01") in a code box and a Copy button, which has just said Copied; below it the app says Copied the code.
+live: yes
