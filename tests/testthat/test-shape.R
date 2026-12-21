@@ -339,3 +339,55 @@ describe("shape = wherever style = goes", {
     )
   })
 })
+
+describe("tip_shape_intensity()", {
+  it("is the inverse of tip_shape_size_px() for each sized shape", {
+    ranges <- tip_size_field("shape_size")$by_shape
+    for (engine_word in names(ranges)) {
+      r_word <- tip_shape_r_name(engine_word)
+      for (intensity in c(-1, -0.5, 0, 0.25, 1)) {
+        px <- tip_shape_size_px(r_word, intensity)
+        expect_equal(tip_shape_intensity(r_word, px), intensity, info = paste(r_word, intensity))
+      }
+    }
+  })
+
+  it("gives the px of tip_shape_size_px() back at the ends of each range", {
+    ranges <- tip_size_field("shape_size")$by_shape
+    for (engine_word in names(ranges)) {
+      rule <- ranges[[engine_word]]
+      r_word <- tip_shape_r_name(engine_word)
+      expect_equal(tip_shape_size_px(r_word, tip_shape_intensity(r_word, rule$min)), rule$min, info = r_word)
+      expect_equal(tip_shape_size_px(r_word, tip_shape_intensity(r_word, rule$max)), rule$max, info = r_word)
+    }
+  })
+
+  it("is NA for card, which has no size, and 0 when no size is given", {
+    expect_identical(tip_shape_intensity("card", NULL), NA_real_)
+    expect_identical(tip_shape_intensity("card", 5), NA_real_)
+    expect_identical(tip_shape_intensity("cut"), 0)
+  })
+
+  it("is 0 for a size outside the shape's range, as the engine keeps its default size then", {
+    rule <- tip_size_field("shape_size")$by_shape$cut
+    expect_identical(tip_shape_intensity("cut", rule$max + 1), 0)
+    expect_identical(tip_shape_intensity("cut", rule$min - 1), 0)
+  })
+})
+
+describe("tip_preset_shape() and tip_preset_intensity()", {
+  it("name the engine's default shape for a file with no shape, and R's word for block", {
+    expect_identical(tip_preset_shape(list()), tip_shape_r_name(tip_size_field("shape")$default))
+    expect_identical(tip_preset_shape(list(shape = "block")), "offset")
+    expect_identical(tip_preset_shape(list(shape = "cut")), "cut")
+    # A file with a size and no shape is a card with a size, never the size read as the shape.
+    expect_identical(tip_preset_shape(list(shape_size = 18)), tip_shape_r_name(tip_size_field("shape")$default))
+  })
+
+  it("read the size a file sets as an intensity, and 0 when it sets none", {
+    expect_identical(tip_preset_intensity(list(shape = "cut")), 0)
+    expect_equal(tip_preset_intensity(list(shape = "cut", shape_size = 18)), 0.5)
+    expect_equal(tip_preset_intensity(list(shape = "block", shape_size = 0)), -1)
+    expect_identical(tip_preset_intensity(list(shape = "card", shape_size = 3)), NA_real_)
+  })
+})
