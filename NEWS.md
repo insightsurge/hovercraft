@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* **Breaking:** the attributes the hovercraft tip engine writes lose `tip-`: `data-hc-tip-preset` is now `data-hc-preset`, `data-hc-tip-open` is `data-hc-open`, `data-hc-tip-pin` is `data-hc-pin`, and the same for the rest (`template`, `record`, `reason`, `id`, `kind`, `placement`, `arrow`, `join`, `class`, `anchor`, `part`, `pins`, `more`, `more-template`, `more-on`, `more-cue`, `pin-handle` and `set`). `data-hc-tip` itself and `data-hc-tip-themed` stay. R reads the names from the engine; your own CSS or JavaScript that selects a `data-hc-tip-*` attribute must use the new name (#451).
+
 * `tip_presets()` gains the columns `shape`, the `tip_shape()` type of the preset (the hovercraft tip engine's default shape when the preset names none), and `intensity`, the `tip_shape(intensity = )` that gives the shape size the preset sets: `0` when the preset sets none and `NA` for `"card"`, which has no size (#429).
 
 * A dark-only shape or join colour, such as `tip_shape(colour = c(dark = "#333333"))`, that merges over a style with only a `--hc-tip-shape-colour` or `--hc-tip-join-colour` variable now takes the variable's value as its light colour. Before, the variable was dropped and the light colour was lost; a variable that is no colour (a length, say) is left out with a `hc_warning_style_colour` warning. The contrast check of `tip_table()` also measures a join colour, from the table or a row or cell, on the fill of each row and cell it reaches (#462).
@@ -18,9 +20,9 @@
 
 * A preset given to `use_hovercraft(style = )` is the page's whole look over `options(hovercraft.style = )`: every setting the option gave and the page leaves out gives way to the preset, as the join, its size and anchor and the shape already did. Before, the option's `gap`, `max_width`, `pin_width`, motion and delay, `tip_toolbar()` settings, icons, the pulse's look and speed, and theme (its colours, corner, font and blocks, and a status badge's colours) still beat the page's preset (#404).
 
-* A size, toolbar or theme value a tag's `style` sets beside its own preset holds even when it equals the page's: `tip_on(style = tip_style("hud", gap = 20))` under a page with `gap = 20` keeps 20, where the gap of the preset won before. The tag carries `data-hc-tip-set`, naming what its rule sets (#404).
+* A size, toolbar or theme value a tag's `style` sets beside its own preset holds even when it equals the page's: `tip_on(style = tip_style("hud", gap = 20))` under a page with `gap = 20` keeps 20, where the gap of the preset won before. The tag carries `data-hc-set`, naming what its rule sets (#404).
 
-* The same holds for motion: `tip_on(style = tip_style("lively", motion = "none"))` under a page with `motion = "none"` shows the tip with no animation through `data-hc-tip-set` alone. The tag no longer writes its `fade`, `slide` or `none` entrance into `data-hc-motion` as well (#406).
+* The same holds for motion: `tip_on(style = tip_style("lively", motion = "none"))` under a page with `motion = "none"` shows the tip with no animation through `data-hc-set` alone. The tag no longer writes its `fade`, `slide` or `none` entrance into `data-hc-motion` as well (#406).
 
 * `tip_template()` takes HTML in place of a block: `head`, `body`, `foot`, an item of a slot's list or an item of `...` may be `htmltools::HTML()` text, a tag, a tag list or Shiny layout such as `fluidRow()`, as shorthand for `tip_text()` with that HTML and under its rules (drawn as given, placeholders filled as text between the tags only, no scripts run, Shiny inputs not bound). A list may mix blocks and HTML, empty HTML counts as no words, and anything that is neither a block nor HTML is still an error. `tip_define()` takes bare HTML as a template of one block, where it failed or split a tag list into blocks (#395).
 

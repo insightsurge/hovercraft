@@ -127,9 +127,9 @@ describe("a host that Shiny draws again or removes", {
       id
     )))
     expect_true(page$wait_until(sprintf(
-      "document.getElementById('%s').getAttribute('%s-open') === 'pin'",
+      "document.getElementById('%s').getAttribute('%s') === 'pin'",
       id,
-      tip_names()$attribute
+      tip_attribute("open")
     )))
   }
   close_tips <- function() {
@@ -378,10 +378,10 @@ describe("a host that Shiny draws again or removes", {
   })
 
   it("takes a panel and the watcher of its table back at each close, over 30 pins and redraws", {
-    expect_true(page$wait_until("document.querySelector('#leaks_dtp tbody tr[data-hc-tip-id]') !== null"))
+    expect_true(page$wait_until(with_attrs("document.querySelector('#leaks_dtp tbody tr[<attr:id>]') !== null")))
     cycle <- function(i) {
       # As a keyboard reader does: the row takes focus (the table gives it a tab stop a frame after it is drawn), then P.
-      row <- "#leaks_dtp tbody tr[data-hc-tip-id]"
+      row <- with_attrs("#leaks_dtp tbody tr[<attr:id>]")
       expect_true(page$wait_until(sprintf("document.querySelector('%s')?.hasAttribute('tabindex') === true", row)))
       page$evaluate(sprintf("document.querySelector('%s').focus(); 0", row))
       page$press("p", wait = 0)

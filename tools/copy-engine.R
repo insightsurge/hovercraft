@@ -21,8 +21,8 @@ args <- commandArgs(trailingOnly = TRUE)
 source_dir <- if (length(args) >= 1L) args[[1]] else Sys.getenv("ENGINE_DIR", unset = "")
 branch <- Sys.getenv("ENGINE_BRANCH", unset = "main")
 # The names the engine is built under: the prefix of its attribute and CSS variables, its CSS class prefix, its
-# JavaScript global and its product name.
-engine_names <- list(prefix = "hc", css = "hc", who = "Hovercraft", product = "hovercraft")
+# JavaScript global and its product name. short_attrs drops "tip-" from the engine's attributes (#451).
+engine_names <- list(prefix = "hc", css = "hc", who = "Hovercraft", product = "hovercraft", short_attrs = TRUE)
 stop_if <- function(bad, ...) if (bad) stop(paste0(...), call. = FALSE)
 stop_if(!nzchar(source_dir), "Give the path to the engine's checkout as the first argument, or set ENGINE_DIR.")
 source_dir <- normalizePath(source_dir, mustWork = FALSE)
@@ -86,13 +86,14 @@ for (name in checked) {
 # The names the checkout's own build carries: what must not be left in a renamed one.
 grab <- function(pattern, lines) {
   lines <- paste(lines, collapse = " ")
-  hit <- regmatches(lines, regexec(pattern, lines))
+  hit <- regmatches(lines, regexec(pattern, lines, perl = TRUE))
   hit <- hit[lengths(hit) > 0L]
   stop_if(length(hit) == 0L, "tip.js has no line like ", pattern)
   hit[[1]][-1L]
 }
-# The engine writes this object on one line or one key a line, so the lines are joined before the match.
-names_pattern <- "const TIP_NAMES = Object\\.freeze\\(\\{ *attr: '([^']+)', *css: '([^']+)', *who: '([^']+)'"
+# The engine writes this object on one line or one key a line, so the lines are joined before the match; a build with
+# short_attrs adds an attrPrefix key after attr.
+names_pattern <- "const TIP_NAMES = Object\\.freeze\\(\\{ *attr: '([^']+)', *(?:attrPrefix: '[^']+', *)?css: '([^']+)', *who: '([^']+)'"
 was <- grab(names_pattern, readLines(at("kit/tip/tip.js"), warn = FALSE))
 old_prefix <- sub("^data-(.+)-tip$", "\\1", was[[1]])
 old_css <- paste0(sub("-tip$", "", was[[2]]), "-")
@@ -143,6 +144,10 @@ for (name in c("tip.js", "tip.css", "tip.json", preset_files(build))) {
 
 js <- readLines(file.path(build, "tip.js"), warn = FALSE)
 version <- grab("const VERSION = '([^']+)';", js)
+stop_if(
+  isTRUE(engine_names$short_attrs) && !any(grepl("attrPrefix:", js, fixed = TRUE)),
+  "The built tip.js has no attrPrefix, so the engine ignored short_attrs; its build is too old."
+)
 names_line <- grab(names_pattern, js)
 # The prefix of the engine's CSS variables and attributes: the attribute is data-<prefix>-tip.
 stop_if(!grepl("^data-.+-tip$", names_line[[1]]), "The attribute name ", names_line[[1]], " is not data-<prefix>-tip.")

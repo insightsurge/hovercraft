@@ -326,7 +326,7 @@
   --hc-i-tip-ink: var(--hc-sidebar-tip-ink, var(--hc-tip-ink, var(--hc-ink)));
 }
 
-.hc-tip[data-hc-tip-preset][data-look="sidebar"] {
+.hc-tip[data-hc-preset][data-look="sidebar"] {
   --hc-i-tip-bg: var(--hc-tip-bg, var(--hc-i-tip-shade));
   --hc-i-tip-ink: var(--hc-tip-ink, var(--hc-ink));
 }

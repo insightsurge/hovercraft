@@ -96,8 +96,8 @@ describe("a row's pinned tip drawn in place", {
   pin_sel <- sprintf(".%s.%s-pin:not([hidden])", css, css)
   count <- function(selector) page$evaluate(sprintf("document.querySelectorAll('%s').length", selector))
   panels <- function(scope) count(sprintf("%s [data-hc-panel], %s[data-hc-panel]", scope, scope))
-  dt_row <- function(id, n) sprintf("#%s tbody tr[data-hc-tip-id=\"%s/row/%d\"]", id, id, n)
-  rt_row <- function(n) sprintf("#rt [role=row][data-hc-tip-id=\"rt/row/%d\"]", n)
+  dt_row <- function(id, n) sprintf(with_attrs("#%s tbody tr[<attr:id>=\"%s/row/%d\"]"), id, id, n)
+  rt_row <- function(n) sprintf(with_attrs("#rt [role=row][<attr:id>=\"rt/row/%d\"]"), n)
   # Pins the row by the pin key, with the focus on it, as a keyboard reader does.
   after_row <- function(selector) {
     page$evaluate(sprintf(
@@ -107,7 +107,9 @@ describe("a row's pinned tip drawn in place", {
   }
   open_pins <- function() {
     as.character(jsonlite::fromJSON(page$evaluate(
-      "JSON.stringify([...document.querySelectorAll('[data-hc-tip-open=pin]')].map((n) => n.getAttribute('data-hc-tip-id')))"
+      with_attrs(
+        "JSON.stringify([...document.querySelectorAll('[<attr:open>=pin]')].map((n) => n.getAttribute('<attr:id>')))"
+      )
     )))
   }
   close_all <- function() {
@@ -118,8 +120,8 @@ describe("a row's pinned tip drawn in place", {
 
   it("starts, and draws the rows with a pin, the panel mark and no panel", {
     expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_until("document.querySelectorAll('#dtc tbody tr[data-hc-tip-id]').length === 6"))
-    expect_true(page$wait_until("document.querySelectorAll('#rt [role=row][data-hc-tip-id]').length === 3"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('#dtc tbody tr[<attr:id>]').length === 6")))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('#rt [role=row][<attr:id>]').length === 3")))
     expect_identical(
       page$evaluate("document.querySelector('#dtc tbody tr').hasAttribute('data-hc-table-panel')"),
       TRUE
@@ -277,13 +279,15 @@ describe("a row's pinned tip drawn in place", {
     page$pin_key("#dts tbody tr:nth-child(1)")
     expect_true(page$wait_reported("dts_pin", "v.state === 'pinned'"))
     first_id <- page$evaluate(
-      "document.querySelector('#dts tbody tr:nth-child(1)').getAttribute('data-hc-tip-id')"
+      with_attrs("document.querySelector('#dts tbody tr:nth-child(1)').getAttribute('<attr:id>')")
     )
     expect_identical(open_pins(), first_id)
     poke("replace")
     expect_true(page$wait_until("document.querySelector('#dts').textContent.includes('Lynx')"))
     expect_true(page$wait_until(sprintf(
-      "document.querySelector('[data-hc-tip-id=\"%s\"]')?.nextElementSibling?.hasAttribute('data-hc-panel') === true",
+      with_attrs(
+        "document.querySelector('[<attr:id>=\"%s\"]')?.nextElementSibling?.hasAttribute('data-hc-panel') === true"
+      ),
       first_id
     )))
     expect_identical(count("#dts [data-hc-panel]"), 1L)
@@ -472,7 +476,7 @@ describe("a row's pinned tip drawn in place", {
   it("keeps the panel of a DT that scrolls sideways as wide as its visible part, at the left edge, on a phone", {
     page$viewport(375, 700)
     withr::defer(page$viewport(900, 700))
-    expect_true(page$wait_until("document.querySelectorAll('#dtx tbody tr[data-hc-tip-id]').length === 3"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('#dtx tbody tr[<attr:id>]').length === 3")))
     page$pin_key(dt_row("dtx", 2))
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", pin_sel)))
     box <- function() {
@@ -512,11 +516,13 @@ describe("a row's pinned tip drawn in place", {
     # The engine holds a hint back for a moment after a tip closes: let the page go quiet first.
     page$settle()
     page$hover(dt_row("dtp", 2))
-    expect_true(page$wait_until("document.querySelector('#dtp [data-hc-tip-open=hint]') !== null"))
+    expect_true(page$wait_until(with_attrs("document.querySelector('#dtp [<attr:open>=hint]') !== null")))
     # What the pin button does, without aiming at a button that follows the hint: the table layer makes the panel for the
     # row whose hint is open, and the engine draws the pinned tip into it.
     page$evaluate(
-      "(() => { const row = document.querySelector('#dtp [data-hc-tip-open=hint]'); Hovercraft.pin(row, { by: 'reader', via: 'click', into: HovercraftTable.panelFor(row) }); })()"
+      with_attrs(
+        "(() => { const row = document.querySelector('#dtp [<attr:open>=hint]'); Hovercraft.pin(row, { by: 'reader', via: 'click', into: HovercraftTable.panelFor(row) }); })()"
+      )
     )
     # The hint that was pinned (whichever row the pointer rested on) shows its long form at once, in its panel.
     expect_true(page$wait_until(sprintf(
@@ -569,7 +575,7 @@ describe("a row's pinned tip drawn in place", {
       ))
       page$settle()
       page$hover(dt_row("dtc", 5))
-      expect_true(page$wait_until("document.querySelector('#dtc [data-hc-tip-open=hint]') !== null"))
+      expect_true(page$wait_until(with_attrs("document.querySelector('#dtc [<attr:open>=hint]') !== null")))
       page$evaluate(sprintf("$('#dtc table').DataTable().order([1, '%s']).draw(); 0", order))
       page$settle()
     }
@@ -710,9 +716,9 @@ describe("the buttons of a row's panel", {
   }
   row_of <- function(id) {
     if (startsWith(id, "dt")) {
-      sprintf("#%s tbody tr[data-hc-tip-id=\"%s/row/2\"]", id, id)
+      sprintf(with_attrs("#%s tbody tr[<attr:id>=\"%s/row/2\"]"), id, id)
     } else {
-      sprintf("#%s [role=row][data-hc-tip-id=\"%s/row/2\"]", id, id)
+      sprintf(with_attrs("#%s [role=row][<attr:id>=\"%s/row/2\"]"), id, id)
     }
   }
   measure <- function(id) {
@@ -792,7 +798,7 @@ describe("the buttons of a row's panel", {
 
   it("draws More in the corner at Close's size", {
     withr::defer(close_all())
-    page$pin_key("#topped tbody tr[data-hc-tip-id=\"topped/row/2\"]")
+    page$pin_key(with_attrs("#topped tbody tr[<attr:id>=\"topped/row/2\"]"))
     expect_true(page$wait_until(
       "document.querySelector('#topped [data-hc-panel] .hc-more-slot') !== null"
     ))

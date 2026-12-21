@@ -7,7 +7,7 @@ describe("hovercraft book in a browser", {
   page <- local_page(app$url)
   page$resize(1440, 900)
   js <- function(code) page$evaluate(code)
-  tip <- function(id) sprintf("[%s-id=\"%s\"]", tip_names()$attribute, id)
+  tip <- function(id) sprintf("[%s=\"%s\"]", tip_attribute("id"), id)
   ticked <- function(plate, i) {
     sprintf("!!document.querySelector('[data-steps=\"%s\"] > li[data-i=\"%d\"].ck-done')", plate, i)
   }
@@ -86,7 +86,7 @@ describe("hovercraft book in a browser", {
 
   it("changes the look of every tip on the page, from the server, without a reload", {
     js("window.bookLoaded = true; document.querySelector('#looks_preset input[value=editorial]').click()")
-    attribute <- paste0(tip_names()$attribute, "-preset")
+    attribute <- tip_attribute("preset")
     expect_true(page$wait_until(sprintf("document.documentElement.getAttribute('%s') === 'editorial'", attribute)))
     expect_true(js("window.bookLoaded === true"))
     # The code comes in its own server message, after the page's look: wait for it.
@@ -202,9 +202,9 @@ describe("hovercraft book in a browser", {
   it("loads every section in light and dark, at 1440 and 375 px, with nothing in the console", {
     figure <- function(id) {
       sprintf(
-        "(() => { const f = document.getElementById('%s_figure'); return !!f && f.innerHTML.includes('%s'); })()",
+        "(() => { const f = document.getElementById('%s_figure'); return !!f && %s.some((a) => f.innerHTML.includes(a)); })()",
         id,
-        tip_names()$attribute
+        jsonlite::toJSON(unname(unlist(tip_contract()$attributes)))
       )
     }
     # The page's colours on Auto, so they follow the system's.
@@ -329,7 +329,7 @@ describe("hovercraft book's newer sections in a browser", {
   page$resize(1440, 900)
   js <- function(code) page$evaluate(code)
   json <- function(x) jsonlite::toJSON(x, auto_unbox = TRUE)
-  tip <- function(id) sprintf("[%s-id=\"%s\"]", tip_names()$attribute, id)
+  tip <- function(id) sprintf("[%s=\"%s\"]", tip_attribute("id"), id)
   shown <- sprintf("document.querySelector('.%s:not([hidden])')", tip_names()$css)
   # The More control is drawn beside the tip's box, not in it: its words are the button's text.
   control <- "document.querySelector('.hc-more-strip:not([hidden]) .hc-more-strip-button')"

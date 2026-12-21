@@ -19,26 +19,26 @@
   --hc-mk-glow: rgba(127, 127, 127, 0.4);
 }
 
-[data-hc-tip-preset="none"],
-[data-hc-tip-preset="sober"],
-[data-hc-tip-preset="dense"],
-[data-hc-tip-preset="bubble"],
-[data-hc-tip-preset="hud"],
-[data-hc-tip-preset="swiss"],
-[data-hc-tip-preset="terminal"] {
+[data-hc-preset="none"],
+[data-hc-preset="sober"],
+[data-hc-preset="dense"],
+[data-hc-preset="bubble"],
+[data-hc-preset="hud"],
+[data-hc-preset="swiss"],
+[data-hc-preset="terminal"] {
   --hc-ml-deco: underline;
   --hc-ml-style: dotted;
   --hc-ml-img: none;
 }
 
-[data-hc-tip-preset="modern"],
-[data-hc-tip-preset="editorial"] {
+[data-hc-preset="modern"],
+[data-hc-preset="editorial"] {
   --hc-ml-deco: underline;
   --hc-ml-style: dashed;
   --hc-ml-img: none;
 }
 
-[data-hc-tip-preset="lively"],
+[data-hc-preset="lively"],
 [data-hc-marker-line="wavy"] {
   --hc-ml-deco: none;
   --hc-ml-style: solid;
@@ -216,14 +216,14 @@ label[data-hc-marker="corner"]::after {
    Meaning never rests on it alone: the tip is the content. A value box has a background of its own, so it gets a
    glow round its edge, not a tint. No colour-mix(): the browsers' floor has none. */
 
-[data-hc-marker="underline"][data-hc-tip-open]:not([data-hc-marker-text]),
-[data-hc-marker="underline"][data-hc-tip-open] .hc-marker-text,
-[data-hc-marker="icon"][data-hc-tip-open]:not(.bslib-value-box),
-[data-hc-marker="corner"][data-hc-tip-open]:not(.bslib-value-box) {
+[data-hc-marker="underline"][data-hc-open]:not([data-hc-marker-text]),
+[data-hc-marker="underline"][data-hc-open] .hc-marker-text,
+[data-hc-marker="icon"][data-hc-open]:not(.bslib-value-box),
+[data-hc-marker="corner"][data-hc-open]:not(.bslib-value-box) {
   background-color: var(--hc-mk-open);
 }
 
-.bslib-value-box[data-hc-marker][data-hc-tip-open]:not([data-hc-marker="none"]) {
+.bslib-value-box[data-hc-marker][data-hc-open]:not([data-hc-marker="none"]) {
   box-shadow: 0 0 0 0.2rem var(--hc-mk-glow);
 }
 
@@ -236,7 +236,7 @@ label[data-hc-marker="corner"]::after {
   cursor: help;
 }
 
-:where([data-hc-marker][data-hc-tip-pin]) {
+:where([data-hc-marker][data-hc-pin]) {
   cursor: pointer;
 }
 
@@ -244,7 +244,7 @@ label[data-hc-marker="corner"]::after {
    A shape drawn as a background would vanish; keep its colour as the text's. */
 
 @media (forced-colors: active) {
-  [data-hc-marker][data-hc-tip-open] {
+  [data-hc-marker][data-hc-open] {
     outline: 1px solid CanvasText;
     outline-offset: 1px;
   }

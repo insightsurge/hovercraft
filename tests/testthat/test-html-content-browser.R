@@ -153,7 +153,7 @@ describe("author HTML in a table row tip", {
   page <- local_page(file, environment())
 
   it("shows the row's value in bold", {
-    expect_true(page$wait_until("document.querySelector('tbody tr[data-hc-tip-template]') !== null"))
+    expect_true(page$wait_until(with_attrs("document.querySelector('tbody tr[<attr:template>]') !== null")))
     expect_identical(page$hover("tbody tr:first-child td:first-child"), "Owls")
     expect_identical(
       page$evaluate(sprintf("document.querySelector('.%s:not([hidden]) b')?.textContent", tip_names()$css)),
@@ -215,14 +215,16 @@ describe("author HTML sent by tip_update()", {
   })
   # Records, at the moment the tag takes its new template, whether the stylesheet has loaded: the page must load the
   # dependencies before it changes the tip.
-  watch <- "window.hcLoadedFirst = [];
+  watch <- with_attrs(
+    "window.hcLoadedFirst = [];
     new MutationObserver((records) => {
       for (const r of records) {
-        if (r.attributeName === 'data-hc-tip-template') {
+        if (r.attributeName === '<attr:template>') {
           window.hcLoadedFirst.push([...document.styleSheets].some((s) => (s.href ?? '').includes('late.css')));
         }
       }
     }).observe(document.documentElement, { subtree: true, attributes: true }); 0"
+  )
   page <- local_page(app$url, environment())
 
   it("draws the new HTML with its stylesheet, loaded before the tip changes", {
@@ -304,7 +306,7 @@ describe("author HTML in table cells, headers and a long form", {
   }
 
   it("draws a cell's and a header's HTML", {
-    expect_true(page$wait_until("document.querySelector('tbody td[data-hc-tip-template]') !== null"))
+    expect_true(page$wait_until(with_attrs("document.querySelector('tbody td[<attr:template>]') !== null")))
     expect_identical(page$hover("tbody tr:first-child td:nth-child(2)"), "7 wins")
     expect_identical(inside("i"), "7 wins")
     expect_identical(page$hover("thead th:nth-child(2)"), "Games won")

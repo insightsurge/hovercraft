@@ -344,7 +344,7 @@ describe("the nearest look across presets and styles", {
     place(
       htmltools::tags$div(
         id = paste0(id, "_box"),
-        `data-hc-tip-preset` = style,
+        !!!attr_args(preset = style),
         pulse_item(id, 0L, pulse = TRUE)
       ),
       sprintf("top: %dpx; left: 300px;", top)

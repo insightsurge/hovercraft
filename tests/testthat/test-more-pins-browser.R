@@ -98,7 +98,7 @@ describe("the More button with several pinned tips", {
     expect_true(is_now(page, "one", FALSE, "More"))
     expect_true(is_now(page, "two", TRUE, "Less"))
     # Both pins are still open, the page said nothing was wrong.
-    expect_identical(page$evaluate("document.querySelectorAll('[data-hc-tip-open=\"pin\"]').length"), 2L)
+    expect_identical(page$evaluate(with_attrs("document.querySelectorAll('[<attr:open>=\"pin\"]').length")), 2L)
     expect_identical(page$problems(), character())
   })
 

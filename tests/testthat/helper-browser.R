@@ -394,7 +394,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
       # show is this element's own when that mark says "hint" on it or an element around it. Read from the element the
       # selector names (the one under the pointer can be another, such as a table's scrolling layer), or from the one
       # under the pointer.
-      open_attribute <- paste0(tip_names()$attribute, "-open")
+      open_attribute <- tip_attribute("open")
       own_js <- sprintf(
         paste0(
           "(() => { const own = (n) => n?.closest('[%2$s]')?.getAttribute('%2$s') === 'hint';",

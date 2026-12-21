@@ -338,7 +338,7 @@ describe("the More link in a row's panel", {
     scores = scores
   )
   page <- local_page(app$url, environment())
-  row_of <- function(id) sprintf("#%s tbody tr[data-hc-tip-id=\"%s/row/2\"]", id, id)
+  row_of <- function(id) sprintf(with_attrs("#%s tbody tr[<attr:id>=\"%s/row/2\"]"), id, id)
   measure <- function(id) {
     jsonlite::fromJSON(page$evaluate(sprintf(
       "(() => {

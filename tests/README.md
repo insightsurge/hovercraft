@@ -55,7 +55,7 @@ hold is for a check that nothing happens, and `page$settle()` does not tell that
 `test-helper-browser-support.R` fails where an action is read before a wait; `test-helper-browser-waits-browser.R` tests
 the failures of the waits themselves. The page also has the named waits `wait_connected()`, `wait_pin_button()`,
 `wait_pinned()`, `wait_unpinned()`, `wait_shown()`, `wait_text()` and `wait_reported()`, and the readers `rect()`,
-`centre()` and `reported()`; `page_file()` and `place()` build a small static page. A browser test covers what
+`centre()` and `reported()`; a test never types an engine attribute: `with_attrs("[<attr:id>]")` fills the name in a selector or script, and `attr_args(preset = "sober")` names tag attributes (`helper-attributes.R`); `page_file()` and `place()` build a small static page. A browser test covers what
 hovercraft handles (an input or a state it acts on), not what the browser does alone, such as a middle click or a pinch.
 Each test file must run on its own, as files run in parallel and in any order. After a `page$mouse()` click, call
 `page$wait_until()` yourself; for a Shiny round trip that changes nothing you can see, count `shiny:idle` events before

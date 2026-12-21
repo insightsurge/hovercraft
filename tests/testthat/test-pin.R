@@ -171,6 +171,7 @@ describe("the pin layer's files", {
 
   it("get every name of the engine from R, and write none of the engine's own", {
     expect_false(grepl(tip_names()$attribute, js, fixed = TRUE))
+    expect_false(any(vapply(unlist(tip_contract()$attributes), grepl, NA, x = js, fixed = TRUE)))
     dependency <- tip_pin_dependency()
     expect_null(dependency$head)
     config <- jsonlite::fromJSON(

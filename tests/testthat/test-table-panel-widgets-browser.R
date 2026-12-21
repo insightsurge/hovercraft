@@ -79,7 +79,7 @@ describe("a selectize and a delegated handler in a DT row card shown in place", 
     scores = scores
   )
   page <- local_page(app$url, environment())
-  dt_row <- function(id, n) sprintf("#%s tbody tr[data-hc-tip-id=\"%s/row/%d\"]", id, id, n)
+  dt_row <- function(id, n) sprintf(with_attrs("#%s tbody tr[<attr:id>=\"%s/row/%d\"]"), id, id, n)
   # Pins the row with the pin key and opens the card's long form.
   open_card <- function(id) {
     # The pin key pins the row whose hint is on show before the one that has the focus, and the last press left the pointer
@@ -90,9 +90,9 @@ describe("a selectize and a delegated handler in a DT row card shown in place", 
     expect_true(page$wait_closed())
     page$pin_key(dt_row(id, 1))
     expect_true(page$wait_until(sprintf(
-      "document.querySelector('%s')?.getAttribute('%s-open') === 'pin'",
+      "document.querySelector('%s')?.getAttribute('%s') === 'pin'",
       dt_row(id, 1),
-      tip_names()$attribute
+      tip_attribute("open")
     )))
     expect_true(page$wait_until(
       "document.querySelector('[data-hc-panel] .hc-more-strip-in button') !== null"
@@ -216,7 +216,7 @@ describe("a scrollX DT in a DT row card shown in place", {
     teams = teams
   )
   page <- local_page(app$url, environment())
-  row <- "#teams tbody tr[data-hc-tip-id=\"teams/row/1\"]"
+  row <- with_attrs("#teams tbody tr[<attr:id>=\"teams/row/1\"]")
   inner <- "[data-hc-panel] .dataTables_scrollBody"
 
   it("starts", {

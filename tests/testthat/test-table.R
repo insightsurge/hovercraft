@@ -588,7 +588,7 @@ describe("tip_table() anchors the tips of cells and header cells on their conten
   anchor <- function() tip_attribute("anchor")
   it("uses a value the engine knows, under the engine's own attribute", {
     expect_true("content" %in% unlist(tip_rules()$anchor$values))
-    expect_identical(tip_attribute("anchor"), paste0(tip_names()$attribute, "-anchor"))
+    expect_identical(tip_attribute("anchor"), paste0("data-", tip_names()$prefix, "-anchor"))
   })
 
   it("writes the anchor on a DT table's cells and header cells, never on its rows", {

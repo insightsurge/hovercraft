@@ -3,7 +3,6 @@ skip_if_no_browser()
 # One bslib page with a plain text tip, a template tip on a table row, a button inside bslib::tooltip() that already
 # has a tip of its own, and the shared placeholder cases as buttons, each with a template made of one text block.
 page_file <- function(dir, cases) {
-  base <- tip_names()$attribute
   case_buttons <- lapply(seq_along(cases), function(i) {
     record <- lapply(cases[[i]]$record, function(value) if (is.null(value)) NA else value)
     attrs <- stats::setNames(
@@ -16,7 +15,7 @@ page_file <- function(dir, cases) {
           digits = NA
         ))
       ),
-      c(paste0(base, "-template"), paste0(base, "-record"))
+      c(tip_attribute("template"), tip_attribute("record"))
     )
     do.call(htmltools::tagAppendAttributes, c(list(htmltools::tags$button(id = paste0("case", i), "case")), attrs))
   })

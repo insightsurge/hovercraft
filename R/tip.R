@@ -1,7 +1,6 @@
-# Which attributes tip_on() writes: the engine's attribute name, and the same with -template and -record.
+# Which attributes tip_on() writes: the engine's attribute name for the text, the template and the record.
 tip_attributes <- function() {
-  base <- tip_names()$attribute
-  c(text = base, template = paste0(base, "-template"), record = paste0(base, "-record"))
+  c(text = tip_names()$attribute, template = tip_attribute("template"), record = tip_attribute("record"))
 }
 
 # A tip shows when the pointer rests on a tag or keyboard focus arrives on it, so a tag that cannot take focus gives a

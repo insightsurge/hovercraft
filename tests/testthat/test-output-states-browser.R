@@ -106,7 +106,7 @@ describe("the state labels of a tip output", {
   })
 
   it("shows a row card's outputs computed before it opened with no Loading label", {
-    page$pin_key("#rows tbody tr[data-hc-tip-id=\"rows/row/1\"]")
+    page$pin_key(with_attrs("#rows tbody tr[<attr:id>=\"rows/row/1\"]"))
     expect_true(page$wait_pinned())
     page$press("m", until = slot_js("inner", "true"))
     expect_true(page$wait_until(slot_js(

@@ -184,7 +184,7 @@ describe("tip_style(shape =)", {
     one <- tip_theme_css(tip_style_theme_for_css(tip_style(shape = tip_shape("edge", colour = "#B45309"))), "body")
     expect_match(one, paste0(variable("shape-colour"), ": #b45309;"), fixed = TRUE)
     expect_no_match(one, "prefers-color-scheme: dark", fixed = TRUE)
-    # On a tag, data-hc-tip-set includes shape-colour.
+    # On a tag, the engine's `set` attribute includes shape-colour.
     expect_match(tip_style_tag(style)$attribs[[tip_attribute("set")]], "shape-colour", fixed = TRUE)
   })
 
