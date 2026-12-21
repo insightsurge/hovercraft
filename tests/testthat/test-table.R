@@ -27,6 +27,19 @@ describe("the table layer's engine names", {
     expect_match(script, "aria-describedby", fixed = TRUE)
     expect_identical(tip_names()$css, "hc-tip")
   })
+
+  it("stops on a key the contract does not list", {
+    err <- expect_error(tip_attribute("text"), class = "hc_error_argument")
+    expect_match(conditionMessage(err), "text", fixed = TRUE)
+    expect_match(conditionMessage(err), "tip", fixed = TRUE)
+    expect_match(conditionMessage(err), "template", fixed = TRUE)
+    expect_error(tip_attribute(1), class = "hc_error_argument")
+    expect_error(tip_attribute(NULL), class = "hc_error_argument")
+    expect_error(tip_attribute(""), class = "hc_error_argument")
+    expect_match(conditionMessage(expect_error(tip_attribute(character(0)))), "character(0)", fixed = TRUE)
+    expect_error(tip_attribute(NA_character_), class = "hc_error_argument")
+    expect_error(tip_attribute(c("tip", "id")), class = "hc_error_argument")
+  })
 })
 
 skip_if_not_installed("DT")

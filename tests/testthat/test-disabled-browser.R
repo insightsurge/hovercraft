@@ -387,7 +387,7 @@ describe("tip_update() on a control with when_disabled", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  tip_attrs <- c(tip_attribute("text"), tip_attribute("template"), tip_attribute("record"))
+  tip_attrs <- c(tip_attribute("tip"), tip_attribute("template"), tip_attribute("record"))
   wrapper <- function(id) sprintf("document.getElementById('%s').closest('.%s')", id, tip_disabled_class())
   # Whether the wrapper holds any attribute that would make it a tip of its own.
   ghost <- function(id) {
