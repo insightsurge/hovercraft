@@ -88,6 +88,7 @@ reference:
       - tip_style
       - tip_motion
       - tip_join
+      - tip_shape
       - tip_toolbar
       - tip_theme
       - tip_base
