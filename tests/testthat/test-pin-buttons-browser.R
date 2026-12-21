@@ -298,23 +298,32 @@ describe("the buttons in a tip's corner", {
     rest()
     page$emulate("prefers-reduced-motion", "reduce")
     withr::defer(page$emulate("prefers-reduced-motion", "no-preference"))
-    # An animation on the button can be over by the time it is read: record the ones it is given as they start.
+    # An animation or transition on the button can be over by the time it is read: count the ones it is given, or one
+    # inside it, as they start (a script's `animate()` call, a CSS transition or animation).
     page$evaluate(sprintf(
       paste0(
         "window.__animate = Element.prototype.animate; window.__handle_animations = 0;",
+        " window.__own = (node) => node?.closest?.('.%s-handle');",
         " Element.prototype.animate = function (frames, options) {",
-        "   if (this.classList.contains('%s-handle')) window.__handle_animations += 1;",
+        "   if (window.__own(this)) window.__handle_animations += 1;",
         "   return window.__animate.call(this, frames, options);",
-        " }; 0"
+        " };",
+        " window.__handle_started = (event) => { if (window.__own(event.target)) window.__handle_animations += 1; };",
+        " for (const type of ['transitionrun', 'animationstart']) document.addEventListener(type, window.__handle_started, true);",
+        " 0"
       ),
       css
     ))
-    withr::defer(page$evaluate("Element.prototype.animate = window.__animate ?? Element.prototype.animate; 0"))
+    withr::defer(page$evaluate(paste0(
+      "Element.prototype.animate = window.__animate ?? Element.prototype.animate;",
+      " for (const type of ['transitionrun', 'animationstart'])",
+      " document.removeEventListener(type, window.__handle_started, true); 0"
+    )))
     page$hover("#a")
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", handle)))
     expect_identical(
       page$evaluate(sprintf(
-        "(() => { const h = document.querySelector('%s'); return [getComputedStyle(h).opacity, getComputedStyle(h.closest('.%s')).opacity, window.__handle_animations + h.getAnimations().length].join(' '); })()",
+        "(() => { const h = document.querySelector('%s'); return [getComputedStyle(h).opacity, getComputedStyle(h.closest('.%s')).opacity, window.__handle_animations + h.getAnimations({ subtree: true }).length].join(' '); })()",
         handle,
         css
       )),
