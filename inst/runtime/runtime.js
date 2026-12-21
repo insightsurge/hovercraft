@@ -23,10 +23,6 @@
   const engine = window[config.global];
   const layer = () => engine?.shiny;
 
-  // Added to the engine's global before anything is installed, so a second load of this script stops at the guard above.
-  // `labels` is read when it is called, after the whole script has run.
-  window.Hovercraft.register('runtime', Object.freeze({ version: config.global, labels: (el) => labels(el) }));
-
   // How many pins stay open. The engine reads one number from the page's root; the layer counts the rest. `app` is the
   // app's limit (`use_hovercraft(max_pins =)`, the first one that is given holds), `own` the tables with a count of their
   // own, by the table's id. With any table of its own the engine's limit is its cap, ten, and the layer closes the oldest
@@ -193,6 +189,9 @@
     }
     return out;
   };
+  // Added to the engine's global here, before the first scan and before the observer and the DOMContentLoaded listener
+  // below, so a second load of this script stops at the guard above and installs nothing twice.
+  window.Hovercraft.register('runtime', Object.freeze({ version: config.global, labels }));
 
   const cssDone = new Set();
   const addCss = (text) => {

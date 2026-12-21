@@ -393,11 +393,21 @@ describe("a layer's script", {
   script_of <- function(path) system.file(path, package = "hovercraft")
 
   it("says so and leaves itself out, without an error, when the engine is not on the page", {
-    layers <- c("disabled/disabled.js", "more/more.js", "pin/pin.js", "pulse/pulse.js", "runtime/shiny.js")
+    layers <- c(
+      "disabled/disabled.js",
+      "more/more.js",
+      "pin/pin.js",
+      "pulse/pulse.js",
+      "runtime/shiny.js",
+      "table/table.js",
+      "runtime/runtime.js"
+    )
     scripts <- lapply(layers, function(path) htmltools::tags$script(src = paste0("file://", script_of(path))))
     page <- local_page(
       page_file(
         htmltools::tags$script(htmltools::HTML("window.said = []; console.warn = (m) => window.said.push(m);")),
+        # The runtime script reads its names from this meta, so it has them when it loads.
+        htmltools::tags$meta(name = "hc-config", content = tip_meta_value(tip_runtime_config())),
         scripts
       ),
       environment(),
@@ -425,7 +435,9 @@ describe("a layer's script", {
       environment(),
       init = count_observers
     )
-    expect_true(page$wait_until("window.Hovercraft?.runtime !== undefined && window.Hovercraft?.pins !== undefined"))
+    expect_true(page$wait_until(
+      "document.readyState === 'complete' && ['runtime', 'pins', 'more'].every((m) => window.Hovercraft?.[m] !== undefined)"
+    ))
     page$evaluate("window.first = { runtime: Hovercraft.runtime, pins: Hovercraft.pins, more: Hovercraft.more }; 0")
     before <- page$evaluate("window.observing")
     for (path in c("runtime/runtime.js", "pin/pin.js", "more/more.js")) {
@@ -435,6 +447,8 @@ describe("a layer's script", {
       ))
     }
     expect_true(page$wait_until("window.loaded === 3"))
+    # Without a guard `register()` throws on the second copy before it can add an observer, so the count would not move:
+    # `page$problems()` at the end is what fails then, and the count shows no layer installed anything twice.
     expect_identical(page$evaluate("window.observing"), before)
     expect_identical(
       page$evaluate(
