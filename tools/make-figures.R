@@ -315,6 +315,43 @@ recipes <- list(
     },
     done = "document.getElementById('decided').textContent === 'R-103: approved' &&
       !!document.querySelector('#decide')?.offsetParent"
+  ),
+  preset = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#study"),
+    done = "document.body.innerText.includes('Subjects')"
+  ),
+  `brand-colours` = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#publish"),
+    done = "document.body.innerText.includes('Sends the report')"
+  ),
+  `bslib-theme` = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#run"),
+    done = "document.body.innerText.includes('two minutes')"
+  ),
+  # The shipped tip stays pinned above the edited one, so the two can be compared
+  `edit-preset` = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#shipped")
+      rest_on(session, evaluate, "#edited")
+    },
+    done = "document.body.innerText.split('Built from 12 files').length === 3"
+  ),
+  `tip-parts` = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#job"),
+    done = "document.body.innerText.includes('SELECT * FROM visits')"
+  ),
+  # A pinned tip and a hint together show both widths and the gap
+  `size-spacing` = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#pinned")
+      rest_on(session, evaluate, "#hint")
+    },
+    done = "document.body.innerText.split('Compares every visit').length === 3"
+  ),
+  # The box's tip opens below it and covers none of the marked words
+  marker = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, ".card"),
+    done = "document.body.innerText.includes('older than a week')"
   )
 )
 chosen <- intersect(only, names(recipes))

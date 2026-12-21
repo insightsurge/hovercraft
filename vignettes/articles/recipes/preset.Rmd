@@ -1,0 +1,41 @@
+---
+title: "Pick a preset for the whole page"
+description: >
+  One name in use_hovercraft() gives every tip on the page the same ready-made look.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "preset"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The tips work, but they look like the rest of the page. The reader wants one finished look for all of them
+without choosing colours.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`use_hovercraft(style = )` in the page's UI takes the name of a preset, and every tip on the page gets the colours that
+preset has for light and dark, with its corner and typeface. A preset shows most on a template with a title, such as the
+one under Study A.
+
+`tip_presets()` lists the names your version of hovercraft has; a later version has more of them than 0.1.0. A tag can
+take another look of its own with `tip_on(style = )`, which wins over the page's.
+
+## See also
+
+`r recipe_book(id)`

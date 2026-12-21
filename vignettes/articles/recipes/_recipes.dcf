@@ -47,3 +47,73 @@ needs: 0.2.0
 book: in_place
 alt: A table of four requests; under the row R-103 a card says R-103: Hares, 3800 and holds the choices Approve and Reject and a Save button, and the app says R-103: approved.
 live: no
+
+id: preset
+title: Pick a preset for the whole page
+category: Looks
+tags: preset, use_hovercraft, tip_presets, style, look
+summary: One name in use_hovercraft() gives every tip on the page the same ready-made look.
+needs: 0.1.0
+book: looks
+alt: Under the line that lists the presets, the tip of the button Study A shows a blue title band over Subjects 240 and Sites 12.
+live: yes
+
+id: brand-colours
+title: Your own colours in light and dark
+category: Looks
+tags: tip_theme, brand, colour, color, dark mode, radius
+summary: Give the tips your brand's colours, with a second set that takes over when the page turns dark.
+needs: 0.1.0
+book: colours
+alt: The tip of the button Publish is filled in the brand's green and says Sends the report to the finance team.
+live: yes
+
+id: bslib-theme
+title: Tips that follow a bslib theme
+category: Looks
+tags: bslib, bs_theme, theme, dark mode, font, Bootstrap
+summary: Theme the app with bslib and the tips take its colours and typeface with no code of their own.
+needs: 0.1.0
+book: colours
+alt: A themed app with a rounded blue button Run the model; its tip has the same serif typeface and a shade of the page's colour and says Writes results.csv in two minutes.
+live: no
+
+id: edit-preset
+title: Edit a preset one value at a time
+category: Looks
+tags: tip_style, preset, theme, radius, font, override
+summary: Keep the look of a preset and change only what you name, here the corners and the typeface.
+needs: 0.1.0
+book: presets
+alt: Two tips, one above the other, with the same words: the one by As shipped has round corners and a sans typeface, the one by Edited has square corners and a serif typeface.
+live: yes
+
+id: tip-parts
+title: Style each part of a tip
+category: Looks
+tags: tip_theme, tip_base, tip_font, tip_box, heading, title, label, code, badge
+summary: Set the title band, labels, values and code block of a tip one at a time.
+needs: 0.2.0
+book: parts
+alt: The tip of the button Nightly load has a purple title band reading NIGHTLY LOAD with a white pin button on it, the fields Owner and Rows, a query in its own box and Last run Monday at the foot.
+live: yes
+
+id: size-spacing
+title: Size and spacing
+category: Looks
+tags: tip_style, gap, max_width, pin_width, width, wrap
+summary: Set how far a tip sits from its tag, how wide a hint grows and how wide a pinned tip grows.
+needs: 0.1.0
+book: size
+alt: A narrow tip beside the button Rest on me and a wide pinned tip beside the button Pin me, both with the same long note and set well apart from their buttons.
+live: yes
+
+id: marker
+title: Mark the words that have a tip
+category: Looks
+tags: tip_marker, marker, underline, icon, corner, cue
+summary: An underline, a small icon or a corner tells the reader which words and boxes have a tip.
+needs: 0.1.0
+book: markers
+alt: A sentence where baseline has a dotted underline, responder a wavy one and safety set a small icon, above a box Open queries: 14 with a corner mark and its open tip.
+live: yes
