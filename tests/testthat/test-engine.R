@@ -719,7 +719,9 @@ describe("the hc rename guard", {
   retired_hits <- function(pattern, only = "") {
     root <- normalizePath(testthat::test_path("..", ".."), mustWork = FALSE)
     files <- tracked_files(root)
-    files <- files[grepl("\\.(R|r|js|css|md|Rmd|qmd|html|csv)$", files) & grepl(only, files, perl = TRUE)]
+    files <- files[
+      grepl("\\.(R|r|js|css|md|Rmd|qmd|Rd|html|csv|json|yml|yaml|txt)$", files) & grepl(only, files, perl = TRUE)
+    ]
     hits <- character()
     for (rel in files) {
       lines <- read_lines_utf8(file.path(root, rel))
@@ -736,22 +738,31 @@ describe("the hc rename guard", {
 
   it("keeps no long attribute name of the engine (the ones with tip- after the prefix, and their dataset form)", {
     # The style's own `-themed` attribute is named from the CSS word, not from the attribute prefix, and stays.
-    old_attribute <- paste0("(data-", "hc-", "tip-(?!themed)|dataset\\.hc", "Tip[A-Z])")
+    old_attribute <- paste0("(data-", "hc-", "tip-(?!themed(?![A-Za-z0-9_-]))|\\bhc", "Tip(?!Themed\\b)[A-Z])")
     expect_identical(retired_hits(old_attribute), character())
   })
 
   it("keeps no old global of a layer (Hovercraft<X>), also built from a template literal", {
     layers <- c("Table", "Pin", "More", "Pulse", "Shiny", "Runtime", "Disabled")
-    old_global <- paste0("(\\bHovercraft", "(", paste(layers, collapse = "|"), ")\\b|\\$\\{[^}]*global\\}[A-Z])")
+    old_global <- paste0(
+      "(\\bHovercraft(",
+      paste(layers, collapse = "|"),
+      ")\\b|",
+      "(?i:\\$\\{[^}]*global[^}]*\\}|global\\s*\\+\\s*|global\\s*,\\s*)[\"'`]?(",
+      paste(layers, collapse = "|"),
+      ")\\b)"
+    )
     expect_identical(retired_hits(old_global), character())
   })
 
   it("types no attribute of the engine's contract in R, JavaScript or a test: names come from tip.json", {
-    names <- unique(unlist(tip_contract()$attributes))
+    names <- unique(c(unlist(tip_contract()$attributes), tip_contract()$host$attribute))
+    expect_gt(length(names), 20L)
     names <- names[order(-nchar(names))]
-    typed <- paste0("(?<![A-Za-z0-9_-])(", paste(names, collapse = "|"), ")(?![A-Za-z0-9_-])")
+    # A name, or a name with a hyphen that the code adds a word to; a longer name of hovercraft's own is no hit.
+    typed <- paste0("(?<![A-Za-z0-9_-])(", paste(names, collapse = "|"), ")(?![A-Za-z0-9_]|-[A-Za-z0-9])")
     expect_identical(
-      retired_hits(typed, only = "^(R/.*\\.R|inst/(?!engine/)[^/]+/.*\\.js|tests/.*\\.(R|js))$"),
+      retired_hits(typed, only = "^(R/.*\\.R|tools/.*\\.R|inst/(?!engine/).*\\.(R|js)|tests/.*\\.(R|js))$"),
       character()
     )
   })
