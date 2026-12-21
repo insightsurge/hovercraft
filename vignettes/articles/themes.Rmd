@@ -232,6 +232,9 @@ use_hovercraft(style = "sober")[[2]]$name
 sober with the values of `brand` changed. A string that holds `:` or `;` is not a style: `style` takes no CSS, and a list
 goes to `tip_theme()` or `tip_style(theme = list(...))`.
 
+A preset was drawn as a whole. What you add on top of it, such as a shape, a join or a colour, is not checked against
+it, and can give a result its author did not plan, better or worse. Try the mix before you ship it.
+
 To give every page of an app the same look with no call in its UI, set the style as an option (needs hovercraft 0.2.0), as
 `options(reactable.theme = )` does for `reactable()` tables. It takes what `style` takes, and is read when `tip_on()`
 builds a tag, so set it before the UI is built, at the top of `app.R` or in `global.R`:

@@ -78,7 +78,8 @@ plate_presets_ui <- function() {
     "presets",
     lede = inline_code(paste(
       "Each preset is a whole look: fill, typeface, heading, badge, code block and buttons, in light and in dark.",
-      "`tip_on(style =)` gives a tag one by name. Here the same content is drawn as a hint and as a pinned tip."
+      "`tip_on(style =)` gives a tag one by name. Here the same content is drawn as a hint and as a pinned tip.",
+      "Settings you add on top of a preset are not checked against it: try the mix before you ship it."
     )),
     caption = "One record and one template. Pin the left word, then rest on the right one.",
     steps = presets_steps(),
