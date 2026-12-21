@@ -40,7 +40,9 @@ tip_block <- function(type, ...) {
 #'   the icon of a preset such as `"terminal"`); or `NULL` (the default) to leave what the preset, page or tag gives.
 #'   The hovercraft tip engine takes the title icon on the tip's tag rather than inside the title block, so R lifts it
 #'   onto the tag when a template is used in [tip_on()], [tip_define()] (when defined before use) or [tip_table()].
-#'   Only one `tip_title()` in a template may set `icon`. An icon is drawn as given: never build one from a reader's
+#'   The icon is left out, without a warning, in a template used for a `more` tip, in `tip_update()`, and in
+#'   `tip_on(template = "name")` when `tip_define()` runs after it. Only one `tip_title()` in a template may set
+#'   `icon`. An icon is drawn as given: never build one from a reader's
 #'   input. Not taken beside a `text` given as HTML.
 #' @param field One string: the name of the record field that holds the code. The code is shown as text, never run,
 #'   and never filled in by placeholders.

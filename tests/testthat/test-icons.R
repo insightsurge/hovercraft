@@ -108,6 +108,7 @@ describe("tip_toolbar(icons = )", {
     expect_true(all(c("pin-font", "title-font") %in% dep_names))
 
     # A style carrying its own title key wins over the template's icon (nearest value wins).
+    # No public route sets a title key on a style yet (`tip_toolbar(icons = )` refuses it), so this half builds one by hand.
     own_title <- style
     own_title$icons$html[[title_key]] <- "<span class=\"own\">o</span>"
     over <- tip_style_with_title_icon(own_title, title_icon)
