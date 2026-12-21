@@ -4,7 +4,13 @@
 // <meta name="hc-ops"> or <script type="application/json" data-hc-ops>, which a browser does not run, so a
 // strict Content-Security-Policy (`script-src 'self'; style-src 'self'`) allows the page.
 (() => {
-  if (window.HovercraftRuntime) return;
+  if (window.Hovercraft?.runtime) return;
+  if (typeof window.Hovercraft?.register !== 'function') {
+    console.warn(
+      'hovercraft: the runtime script needs the hovercraft tip engine loaded before it, and it was not, so the script is left out.',
+    );
+    return;
+  }
   // A <meta>'s content is base64 of JSON (see tip_meta_value() in R/runtime.R).
   const decode = (content) =>
     JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0))));
@@ -15,7 +21,7 @@
   if (!config) return;
 
   const engine = window[config.global];
-  const layer = () => window[`${config.global}Shiny`];
+  const layer = () => engine?.shiny;
 
   // How many pins stay open. The engine reads one number from the page's root; the layer counts the rest. `app` is the
   // app's limit (`use_hovercraft(max_pins =)`, the first one that is given holds), `own` the tables with a count of their
@@ -183,6 +189,9 @@
     }
     return out;
   };
+  // Added to the engine's global here, before the first scan and before the observer and the DOMContentLoaded listener
+  // below, so a second load of this script stops at the guard above and installs nothing twice.
+  window.Hovercraft.register('runtime', Object.freeze({ version: config.global, labels }));
 
   const cssDone = new Set();
   const addCss = (text) => {
@@ -304,6 +313,4 @@
     attributeFilter: ['aria-keyshortcuts', iconsAttribute, motionAttribute],
   });
   document.addEventListener('DOMContentLoaded', () => scan(document.documentElement));
-
-  window.HovercraftRuntime = Object.freeze({ version: config.global, labels });
 })();

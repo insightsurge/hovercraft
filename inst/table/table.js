@@ -5,6 +5,14 @@
 // data (`DT::replaceData()`, `reactable::updateReactable()`) keeps tips that follow the data. Nothing here is the
 // engine's own state.
 (() => {
+  if (window.Hovercraft?.table) return;
+  if (typeof window.Hovercraft?.register !== 'function') {
+    console.warn(
+      'hovercraft: the table script needs the hovercraft tip engine loaded before it, and it was not, so the script is left out.',
+    );
+    return;
+  }
+
   // `spec` is { attrs: { name: value }, record: name of the record attribute, needs: [fields the tip reads] }; `record`
   // is the row's JSON, or null. A tip whose own fields are all blank in this record (an NA cell) has no tip.
   const blank = (spec, record) => {
@@ -465,7 +473,7 @@
       if (defined.get(name) === blocks) continue;
       if (window.Hovercraft?.define(name, JSON.parse(blocks))) defined.set(name, blocks);
     }
-    for (const id of park ?? []) window.HovercraftShiny?.park(id);
+    for (const id of park ?? []) window.Hovercraft?.shiny?.park(id);
   };
 
   // DT: the row and cell callbacks R writes into the table's options call `mark` with the row's data; the header cells
@@ -643,21 +651,24 @@
     settle();
   };
 
-  window.HovercraftTable = Object.freeze({
-    mark,
-    define,
-    claim,
-    panels: panelsInit,
-    panelFor,
-    opensInPlace,
-    dropPanel,
-    // For the tests: how many observers of a table's width are alive.
-    stats: () => ({ observers: scrollers.size, panels: panels.size }),
-    headers,
-    reactable,
-    keyboard,
-    dtRecord,
-    dtRow,
-    rowClass,
-  });
+  window.Hovercraft.register(
+    'table',
+    Object.freeze({
+      mark,
+      define,
+      claim,
+      panels: panelsInit,
+      panelFor,
+      opensInPlace,
+      dropPanel,
+      // For the tests: how many observers of a table's width are alive.
+      stats: () => ({ observers: scrollers.size, panels: panels.size }),
+      headers,
+      reactable,
+      keyboard,
+      dtRecord,
+      dtRow,
+      rowClass,
+    }),
+  );
 })();

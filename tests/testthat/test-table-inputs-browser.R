@@ -277,7 +277,7 @@ describe("the inputs of tip_table() in a Shiny app", {
         "(() => {
         const el = %s;
         const id = { attribute: '<attr:id>', base: 'rt2', target: 'row' };
-        HovercraftTable.mark(el, { attrs: {}, record: '<attr:record>', needs: [], id }, null, 3);
+        Hovercraft.table.mark(el, { attrs: {}, record: '<attr:record>', needs: [], id }, null, 3);
       })()"
       ),
       row_of(rows_in("rt2", "rt"), "A")
@@ -339,7 +339,7 @@ describe("the inputs of tip_table() in a Shiny app", {
           const el = document.createElement('td');
           document.body.append(el);
           const id = { attribute: 'data-x-id', base: 'scores', target: '%s', column: 2, name: 'wins', address: 'data-x-address' };
-          HovercraftTable.mark(el, { attrs: {}, record: 'data-x-record', needs: [], id }, null, %s);
+          Hovercraft.table.mark(el, { attrs: {}, record: 'data-x-record', needs: [], id }, null, %s);
           const got = el.getAttribute('data-x-address');
           el.remove();
           return got;

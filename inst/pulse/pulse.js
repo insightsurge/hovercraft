@@ -5,7 +5,13 @@
 // again finds nothing changed. Nothing is stored: a new visit starts every glow again, and an item drawn again in the same visit (a
 // table row that pages back in) stays quiet. R gives the names as data in a <meta name="hc-pulse-config">.
 (() => {
-  if (window.HovercraftPulse) return;
+  if (window.Hovercraft?.pulse) return;
+  if (typeof window.Hovercraft?.register !== 'function') {
+    console.warn(
+      'hovercraft: the pulse script needs the hovercraft tip engine loaded before it, and it was not, so the script is left out.',
+    );
+    return;
+  }
 
   const decode = (content) =>
     JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0))));
@@ -92,37 +98,40 @@
     if (glowing) stop(glowing);
   };
 
-  window.HovercraftPulse = Object.freeze({
-    start: (config) => {
-      if (names) return;
-      names = config;
-      LOOKS = config.looks;
-      // What an item takes from the elements around it: a change of one reaches every item inside.
-      const inherited = [names.look, names.speed, names.preset];
-      scan(document.documentElement);
-      new MutationObserver((records) => {
-        for (const record of records) {
-          if (record.type === 'attributes') {
-            // A look or a speed that changed reaches the items inside it.
-            if (inherited.includes(record.attributeName)) scan(record.target);
-            else dress(record.target);
+  window.Hovercraft.register(
+    'pulse',
+    Object.freeze({
+      start: (config) => {
+        if (names) return;
+        names = config;
+        LOOKS = config.looks;
+        // What an item takes from the elements around it: a change of one reaches every item inside.
+        const inherited = [names.look, names.speed, names.preset];
+        scan(document.documentElement);
+        new MutationObserver((records) => {
+          for (const record of records) {
+            if (record.type === 'attributes') {
+              // A look or a speed that changed reaches the items inside it.
+              if (inherited.includes(record.attributeName)) scan(record.target);
+              else dress(record.target);
+            }
+            for (const node of record.addedNodes) scan(node);
           }
-          for (const node of record.addedNodes) scan(node);
-        }
-      }).observe(document.documentElement, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: [names.pulse, ...inherited, names.id, names.template, names.record],
-      });
-      document.addEventListener(names.events.hint, (event) => {
-        if (event.detail?.state === 'shown') opened(event);
-      });
-      document.addEventListener(names.events.tip, (event) => {
-        if (event.detail?.state === 'pinned') opened(event);
-      });
-    },
-  });
+        }).observe(document.documentElement, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: [names.pulse, ...inherited, names.id, names.template, names.record],
+        });
+        document.addEventListener(names.events.hint, (event) => {
+          if (event.detail?.state === 'shown') opened(event);
+        });
+        document.addEventListener(names.events.tip, (event) => {
+          if (event.detail?.state === 'pinned') opened(event);
+        });
+      },
+    }),
+  );
   const meta = document.querySelector('meta[name="hc-pulse-config"]');
-  if (meta) window.HovercraftPulse.start(decode(meta.content));
+  if (meta) window.Hovercraft.pulse.start(decode(meta.content));
 })();

@@ -740,3 +740,58 @@ describe("hovercraft's own style sheets", {
     expect_identical(cycles, character())
   })
 })
+
+describe("the layers' scripts", {
+  # Each layer's script adds itself to the engine's global with `register()`, so the engine's script must come before
+  # every one of them on any page the package writes.
+  scripts_after_engine <- function(x) {
+    deps <- htmltools::resolveDependencies(htmltools::findDependencies(x))
+    named <- vapply(deps, function(dep) dep$name, "")
+    scripted <- named[vapply(deps, function(dep) length(dep$script) > 0L, NA)]
+    engine_at <- match("hovercraft", scripted)
+    expect_false(is.na(engine_at))
+    layers <- which(startsWith(scripted, "hc-"))
+    expect_gt(length(layers), 0L)
+    expect_true(all(layers > engine_at), info = paste(scripted, collapse = ", "))
+  }
+
+  it("come after the engine's script on a page, a tag and a table", {
+    scripts_after_engine(use_hovercraft())
+    scripts_after_engine(use_hovercraft(max_pins = 3, keys = FALSE))
+    scripts_after_engine(
+      tip_on(
+        htmltools::tags$button(id = "run", "Run"),
+        "Short",
+        more = tip_more("Long"),
+        pin = TRUE,
+        pulse = TRUE,
+        when_disabled = "Not now"
+      )
+    )
+    skip_if_not_installed("DT")
+    scripts_after_engine(tip_table(
+      DT::datatable(data.frame(a = 1:2)),
+      id = "t",
+      rows = tip_spec("{{ a }}", pin = TRUE, pulse = TRUE, more = "Long")
+    ))
+  })
+
+  it("register under their own member name and define no other global", {
+    root <- normalizePath(testthat::test_path("..", "..", "inst"), mustWork = FALSE)
+    skip_if_not(dir.exists(root), "the package's inst/ folder is not here")
+    members <- c(
+      disabled = "disabled/disabled.js",
+      more = "more/more.js",
+      pins = "pin/pin.js",
+      pulse = "pulse/pulse.js",
+      runtime = "runtime/runtime.js",
+      shiny = "runtime/shiny.js",
+      table = "table/table.js"
+    )
+    for (member in names(members)) {
+      text <- paste(readLines(file.path(root, members[[member]]), warn = FALSE), collapse = "\n")
+      expect_match(text, sprintf("%s.register\\(\\s*'%s'", tip_names()$global, member), info = member)
+      expect_no_match(text, "window\\.[A-Za-z]+ = ", info = member)
+    }
+  })
+})

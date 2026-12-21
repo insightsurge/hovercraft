@@ -73,7 +73,7 @@ describe("tip_table() on a DT table", {
   it("marks rows through the engine's own attribute names", {
     got <- tip_table(dt(), rows = "{{ team }}")
     expect_match(js(got$x$options$createdRow), tip_attribute("template"), fixed = TRUE)
-    expect_match(js(got$x$options$createdRow), "HovercraftTable.mark(row, ", fixed = TRUE)
+    expect_match(js(got$x$options$createdRow), "Hovercraft.table.mark(row, ", fixed = TRUE)
     expect_match(js(got$x$options$createdRow), tip_attribute("record"), fixed = TRUE)
   })
 
@@ -111,11 +111,11 @@ describe("tip_table() on a DT table", {
 
   it("defines the templates in the first callback of a draw, before any row, cell or header cell is marked", {
     got <- tip_table(dt(), rows = "{{ team }}", cells = c(wins = "{{ wins }} wins"), headers = c(losses = "Games lost"))
-    expect_match(js(got$x$options$preDrawCallback), "^function\\(\\) \\{ HovercraftTable.define\\(\\{\"table_")
+    expect_match(js(got$x$options$preDrawCallback), "^function\\(\\) \\{ Hovercraft.table.define\\(\\{\"table_")
     expect_match(js(got$x$options$preDrawCallback), "return undefined; }$")
     defined <- regmatches(
       js(got$x$options$preDrawCallback),
-      regexpr("(?<=HovercraftTable\\.define\\()\\{.*?\\}(?=, \")", js(got$x$options$preDrawCallback), perl = TRUE)
+      regexpr("(?<=Hovercraft\\.table\\.define\\()\\{.*?\\}(?=, \")", js(got$x$options$preDrawCallback), perl = TRUE)
     )
     used <- function(code) {
       regmatches(code, gregexpr(paste0("(?<=\"", tip_attribute("template"), "\":\")[^\"]+"), code, perl = TRUE))[[1]]
@@ -133,7 +133,7 @@ describe("tip_table() on a DT table", {
   it("runs the table's own preDrawCallback after that and keeps its answer", {
     own <- DT::JS("function(settings) { return false; }")
     got <- tip_table(dt(options = list(preDrawCallback = own)), rows = "{{ team }}")
-    expect_match(js(got$x$options$preDrawCallback), "HovercraftTable.define(", fixed = TRUE)
+    expect_match(js(got$x$options$preDrawCallback), "Hovercraft.table.define(", fixed = TRUE)
     expect_match(
       js(got$x$options$preDrawCallback),
       "return (function(settings) { return false; }).apply(this, arguments); }",
@@ -198,8 +198,8 @@ describe("tip_table() on a DT table", {
       id = "mod1-league_tips"
     )
     expect_identical(names(got$x$data), names(scores))
-    expect_match(js(got$x$options$createdRow), "HovercraftTable.mark(row, ", fixed = TRUE)
-    expect_match(js(got$x$options$createdRow), ", HovercraftTable.dtRow(this, index));", fixed = TRUE)
+    expect_match(js(got$x$options$createdRow), "Hovercraft.table.mark(row, ", fixed = TRUE)
+    expect_match(js(got$x$options$createdRow), ", Hovercraft.table.dtRow(this, index));", fixed = TRUE)
     expect_match(js(got$x$options$createdRow), "\"base\":\"mod1-league_tips\",\"target\":\"row\"}", fixed = TRUE)
     cells <- Filter(function(def) !is.null(def$createdCell), got$x$options$columnDefs)
     expect_match(js(cells[[1]]$createdCell), "\"target\":\"cell\",\"column\":2}", fixed = TRUE)
@@ -211,7 +211,7 @@ describe("tip_table() on a DT table", {
     expect_identical(names(got$x$data), names(scores))
     expect_match(
       js(got$x$options$createdRow),
-      "dtRecord(data, null, true), HovercraftTable.dtRow(this, index)",
+      "dtRecord(data, null, true), Hovercraft.table.dtRow(this, index)",
       fixed = TRUE
     )
   })
@@ -238,7 +238,7 @@ describe("tip_table() on a DT table", {
     expect_identical(cfg$desc, paste0(tip_names()$css, "-desc"))
     expect_match(
       js(tip_table(dt(), rows = "x")$jsHooks$render[[1]]$code),
-      "HovercraftTable.keyboard(el, cfg.kind)",
+      "Hovercraft.table.keyboard(el, cfg.kind)",
       fixed = TRUE
     )
   })
@@ -295,7 +295,7 @@ describe("tip_table() on a reactable table", {
   it("puts a class on the rows, the cells and the header cells, and has the row's class carry its record", {
     got <- tip_table(rt(), rows = "{{ team }}", cells = c(wins = "{{ wins }}"), headers = c(losses = "Games lost"))
     attribs <- got$x$tag$attribs
-    expect_match(js(attribs$rowClassName), "HovercraftTable.rowClass(rowInfo, [\"team\",\"wins\"])", fixed = TRUE)
+    expect_match(js(attribs$rowClassName), "Hovercraft.table.rowClass(rowInfo, [\"team\",\"wins\"])", fixed = TRUE)
     expect_match(js(attribs$columns[[2]]$className), "hc-cell-1-", fixed = TRUE)
     expect_identical(attribs$columns[[3]]$headerClassName, "hc-head-2")
     cfg <- got$jsHooks$render[[1]]$data
@@ -336,7 +336,7 @@ describe("tip_table() on a reactable table", {
 
   it("asks for no record in the row's class when no tip reads the row", {
     got <- tip_table(rt(), rows = "A fixed note")
-    expect_match(js(got$x$tag$attribs$rowClassName), "HovercraftTable.rowClass(rowInfo, [])", fixed = TRUE)
+    expect_match(js(got$x$tag$attribs$rowClassName), "Hovercraft.table.rowClass(rowInfo, [])", fixed = TRUE)
     expect_null(got$jsHooks$render[[1]]$data$records)
   })
 
@@ -366,7 +366,7 @@ describe("tip_table() on a reactable table", {
     got <- tip_table(rt(), rows = "{{ team }}")
     expect_identical(got$jsHooks$render[[1]]$data$kind, tip_attribute("kind"))
     expect_identical(got$jsHooks$render[[1]]$data$desc, paste0(tip_names()$css, "-desc"))
-    expect_match(js(got$jsHooks$render[[1]]$code), "HovercraftTable.keyboard(el, cfg.kind)", fixed = TRUE)
+    expect_match(js(got$jsHooks$render[[1]]$code), "Hovercraft.table.keyboard(el, cfg.kind)", fixed = TRUE)
   })
 
   it("attaches the engine and the layer", {
@@ -1336,14 +1336,14 @@ describe("tip_spec(to = ) for the rows of tip_table()", {
   it("calls the table layer to make panels, after the table is claimed", {
     got <- tip_table(dt(), rows = tip_spec(rows, pin = TRUE, to = "in_place"), id = "t")
     code <- got$jsHooks$render[[1]]$code
-    expect_match(code, "HovercraftTable.panels(el, cfg)", fixed = TRUE)
+    expect_match(code, "Hovercraft.table.panels(el, cfg)", fixed = TRUE)
     expect_lt(
-      regexpr("HovercraftTable.claim(el, cfg.id)", code, fixed = TRUE),
-      regexpr("HovercraftTable.panels(el, cfg)", code, fixed = TRUE)
+      regexpr("Hovercraft.table.claim(el, cfg.id)", code, fixed = TRUE),
+      regexpr("Hovercraft.table.panels(el, cfg)", code, fixed = TRUE)
     )
     expect_lt(
-      regexpr("HovercraftTable.panels(el, cfg)", code, fixed = TRUE),
-      regexpr("HovercraftTable.keyboard(el, cfg.kind)", code, fixed = TRUE)
+      regexpr("Hovercraft.table.panels(el, cfg)", code, fixed = TRUE),
+      regexpr("Hovercraft.table.keyboard(el, cfg.kind)", code, fixed = TRUE)
     )
   })
 
@@ -1649,7 +1649,7 @@ describe("tip_title(icon = ) in tip_table() and tip_spec()", {
       headers = list(losses = tip_spec(head_tpl, style = "terminal"))
     )
     icons_of <- function(code) {
-      spec <- sub("^.*HovercraftTable\\.mark\\([^,]+, (\\{.*\\}), HovercraftTable\\.dtRecord.*$", "\\1", code)
+      spec <- sub("^.*Hovercraft\\.table\\.mark\\([^,]+, (\\{.*\\}), Hovercraft\\.table\\.dtRecord.*$", "\\1", code)
       jsonlite::fromJSON(jsonlite::fromJSON(spec)$attrs[[icons_attr]])
     }
     row_icons <- icons_of(as.character(got$x$options$createdRow))
@@ -1659,7 +1659,7 @@ describe("tip_title(icon = ) in tip_table() and tip_spec()", {
     cell_icons <- icons_of(as.character(cell$createdCell))
     expect_identical(cell_icons, stats::setNames(list("<span class=\"star\">*</span>"), title_key))
     head_json <- sub(
-      "^.*HovercraftTable\\.headers\\(this\\.api\\(\\), (\\{.*\\})\\);.*$",
+      "^.*Hovercraft\\.table\\.headers\\(this\\.api\\(\\), (\\{.*\\})\\);.*$",
       "\\1",
       as.character(got$x$options$initComplete)
     )

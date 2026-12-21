@@ -6,7 +6,13 @@
 // tip) and the box and button classes. R gives the names as data in a <meta name="hc-pin-config">, so none is
 // typed here twice and nothing is inline.
 (() => {
-  if (window.HovercraftPin) return;
+  if (window.Hovercraft?.pins) return;
+  if (typeof window.Hovercraft?.register !== 'function') {
+    console.warn(
+      'hovercraft: the pin script needs the hovercraft tip engine loaded before it, and it was not, so the script is left out.',
+    );
+    return;
+  }
 
   let names = null;
   // A <meta>'s content is base64 of JSON (see tip_meta_value() in R/runtime.R).
@@ -56,7 +62,7 @@
     const { hint, item } = open;
     const doc = hint.ownerDocument;
     if (!hint.querySelector(`.${names.output}`) || !item.isConnected) return;
-    if (item.matches(':disabled, [aria-disabled="true"]') || window.HovercraftTable?.opensInPlace?.(item)) return;
+    if (item.matches(':disabled, [aria-disabled="true"]') || window.Hovercraft?.table?.opensInPlace?.(item)) return;
     if (doc.querySelector(`.${names.css}-pin:not([hidden])`)) return;
     pinItem(item, 'command');
   };
@@ -75,9 +81,9 @@
   // A row that opens in place has a panel made for it by the table script (inst/table/table.js); the engine draws the pinned
   // tip into it. A pin that did not happen leaves no panel behind.
   const pinItem = (item, via) => {
-    const into = window.HovercraftTable?.panelFor?.(item);
+    const into = window.Hovercraft?.table?.panelFor?.(item);
     const pinned = window[names.global].pin(item, into ? { by: 'reader', via, into } : { by: 'reader', via });
-    if (into && !pinned) window.HovercraftTable.dropPanel(item.getAttribute(names.attributes.id));
+    if (into && !pinned) window.Hovercraft.table.dropPanel(item.getAttribute(names.attributes.id));
     return pinned;
   };
 
@@ -94,7 +100,7 @@
   const onHandle = (event) => {
     const handle = event.target?.closest?.(`.${names.css}-handle`);
     if (!open || !handle || !open.hint.contains(handle)) return;
-    if (!window.HovercraftTable?.opensInPlace?.(open.item)) return;
+    if (!window.Hovercraft?.table?.opensInPlace?.(open.item)) return;
     event.stopPropagation();
     pinItem(open.item, 'click');
   };
@@ -196,26 +202,29 @@
     setTimeout(() => popup.removeAttribute(names.attributes.part), 0);
   };
 
-  window.HovercraftPin = Object.freeze({
-    start: (config) => {
-      if (names) return;
-      names = config;
-      document.addEventListener(names.events.hint, onHint);
-      document.addEventListener('keydown', onKey);
-      document.addEventListener(names.events.tip, onTip);
-      for (const type of ['pointermove', 'pointerdown', 'pointerover'])
-        document.addEventListener(type, onPointer, true);
-      document.addEventListener('pointerover', onOver, true);
-      document.addEventListener('keydown', onEscape, true);
-      document.addEventListener('click', onPopupClick, true);
-      document.addEventListener('click', onHandle, true);
-      document.addEventListener('focusin', () => {
-        held = null;
-      });
-    },
-    // The door for the More button of `tip_more(pin = TRUE)` (inst/more/more.js): pin an item as the pin button does.
-    pin: (item, via) => !!names && pinItem(item, via),
-  });
+  window.Hovercraft.register(
+    'pins',
+    Object.freeze({
+      start: (config) => {
+        if (names) return;
+        names = config;
+        document.addEventListener(names.events.hint, onHint);
+        document.addEventListener('keydown', onKey);
+        document.addEventListener(names.events.tip, onTip);
+        for (const type of ['pointermove', 'pointerdown', 'pointerover'])
+          document.addEventListener(type, onPointer, true);
+        document.addEventListener('pointerover', onOver, true);
+        document.addEventListener('keydown', onEscape, true);
+        document.addEventListener('click', onPopupClick, true);
+        document.addEventListener('click', onHandle, true);
+        document.addEventListener('focusin', () => {
+          held = null;
+        });
+      },
+      // The door for the More button of `tip_more(pin = TRUE)` (inst/more/more.js): pin an item as the pin button does.
+      pin: (item, via) => !!names && pinItem(item, via),
+    }),
+  );
   const meta = document.querySelector('meta[name="hc-pin-config"]');
-  if (meta) window.HovercraftPin.start(decode(meta.content));
+  if (meta) window.Hovercraft.pins.start(decode(meta.content));
 })();
