@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* `tip_shape(type, intensity, colour)` sets the shape of the tip box, its strength on a `-1` to `1` scale mapped to each shape's own range in the hovercraft tip engine's page contract (`-1` subtlest, `0` usual, `1` boldest; `"card"` has no intensity), and its own light and dark colour without a contrast check. Give it to `tip_style(shape = )` or alone as `style =`; any argument may be left out to keep what the preset, page or tag gives. The engine's `block` shape is now spelled `"offset"` in R (#429).
+
 * The names hovercraft writes (condition and object classes, events, `data-*` attributes, CSS classes and variables) now start with `hc`; every condition also carries `hc_error` or `hc_warning`. `tip_rect()` is now `tip_box()` (#411).
 
 * The `P` key and the `M` key now act on an item's tip while the pointer is on the open hint, not only while it is on the item. Before, a reader who moved onto the hint to read it, or whose pointer a tip with an entrance motion, as the modern preset has, slid in under, pressed the key and nothing happened (#408).

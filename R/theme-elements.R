@@ -35,7 +35,8 @@ tip_part_props <- list(
   muted = list(helpers = "base", suffix = "muted", kind = "colour", contrast = TRUE),
   link = list(helpers = "base", suffix = "link", kind = "colour", contrast = TRUE),
   accent = list(helpers = "base", suffix = "accent", kind = "colour", contrast = TRUE),
-  focus = list(helpers = "base", suffix = "focus", kind = "colour")
+  focus = list(helpers = "base", suffix = "focus", kind = "colour"),
+  shape_colour = list(helpers = "shape", suffix = "shape-colour", kind = "colour")
 )
 
 # The S3 class of each helper's object.
@@ -664,6 +665,9 @@ tip_parts_vars <- function(theme, mode) {
     unlist(Filter(Negate(is.null), values))
   }
   out <- if (!is.null(theme$base)) vars(theme$base, "base", NULL)
+  if (!is.null(theme$base[["shape_colour"]])) {
+    out <- c(out, vars(theme$base["shape_colour"], "shape", NULL))
+  }
   for (block in names(theme$blocks)) {
     x <- theme$blocks[[block]]
     out <- c(

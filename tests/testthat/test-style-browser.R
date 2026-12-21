@@ -908,3 +908,48 @@ describe("tip_toolbar() on a page with no preset", {
     expect_identical(own$offset, "-6px")
   })
 })
+
+describe("tip_shape() edits a preset without replacing it", {
+  dir <- withr::local_tempdir()
+  page <- local_page(
+    style_page(
+      dir,
+      NULL,
+      tag("swiss", "swiss"),
+      tag("swiss-bold", tip_style("swiss", shape = tip_shape(intensity = 1)))
+    ),
+    environment()
+  )
+  swiss_look <- function(id) {
+    page$hover(paste0("#", id))
+    jsonlite::fromJSON(page$evaluate(sprintf(
+      paste0(
+        "(() => { const box = document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])');",
+        " const cs = getComputedStyle(box);",
+        " const join = document.querySelector('.%1$s-join');",
+        " return JSON.stringify({ shape: box.dataset.shape ?? 'card',",
+        " shadow: cs.boxShadow,",
+        " size: getComputedStyle(document.getElementById('%2$s')).getPropertyValue('--hc-tip-shape-size').trim(),",
+        " box_size: cs.getPropertyValue('--hc-i-tip-shape-size').trim(),",
+        " bg: cs.backgroundColor, has_join: !!join }); })()"
+      ),
+      tip_names()$css,
+      id
+    )))
+  }
+
+  it("changes only swiss's shadow size while keeping its shape, join and colours", {
+    expect_true(wait_for_engine(page))
+    plain <- swiss_look("swiss")
+    bold <- swiss_look("swiss-bold")
+    px <- tip_shape_size_px("offset", 1)
+    expect_identical(bold$shape, plain$shape)
+    expect_identical(bold$bg, plain$bg)
+    expect_identical(bold$has_join, plain$has_join)
+    expect_identical(bold$size, paste0(tip_number_css(px), "px"))
+    expect_identical(bold$box_size, paste0(tip_number_css(px), "px"))
+    expect_match(bold$shadow, sprintf("%dpx %dpx 0px", px, px), fixed = TRUE)
+    expect_false(identical(bold$shadow, plain$shadow))
+    expect_identical(page$problems(), character())
+  })
+})

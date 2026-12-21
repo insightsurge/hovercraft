@@ -21,23 +21,27 @@ shape_drawn <- function(page, id) {
       " cut_radius: cut ? parseFloat(cs.getPropertyValue('border-' + cut + '-radius')) : null,",
       " radius: parseFloat(cs.borderBottomRightRadius), top: parseFloat(cs.borderTopWidth),",
       " start: parseFloat(cs.borderLeftWidth), start_colour: cs.borderLeftColor, shadow: cs.boxShadow,",
+      " shape_size: getComputedStyle(document.getElementById('%2$s')).getPropertyValue('--hc-tip-shape-size').trim(),",
+      " box_size: cs.getPropertyValue('--hc-i-tip-shape-size').trim(),",
+      " shape_colour: cs.getPropertyValue('--hc-tip-shape-colour').trim(),",
       " arrow: box.hasAttribute('data-arrow'), join: !!document.querySelector('.%1$s-join') }); })()"
     ),
-    tip_names()$css
+    tip_names()$css,
+    id
   )))
 }
 
 describe("tip_style(shape =) in a real tip", {
   shapes <- tip_shape_names()
-  # The page draws a block, in a theme whose border and accent are known in light and dark; each tag draws one shape,
-  # and the last two edit a preset.
+  # The page draws an offset shape, in a theme whose border and accent are known in light and dark; each tag draws one
+  # shape, and the last two edit a preset.
   theme <- tip_theme(
     base = tip_base(accent = c("#7e22ce", dark = "#f0abfc")),
     light = list(border = "#475569"),
     dark = list(border = "#f0abfc")
   )
   path <- page_file(
-    use_hovercraft(style = tip_style(shape = "block", theme = theme)),
+    use_hovercraft(style = tip_style(shape = "offset", theme = theme)),
     shape_item("page", 40L, NULL),
     !!!lapply(seq_along(shapes), function(i) shape_item(shapes[[i]], 40L + 60L * i, tip_style(shape = shapes[[i]]))),
     shape_item("preset", 400L, tip_style("modern", shape = "pill")),
@@ -46,7 +50,7 @@ describe("tip_style(shape =) in a real tip", {
   page <- local_page(path, environment())
   drawn <- function(id) shape_drawn(page, id)
 
-  it("draws the page's block where a tag gives none: a 2 px edge and a hard shadow in the border's colour", {
+  it("draws the page's offset shape where a tag gives none: a 2 px edge and a hard shadow in the border's colour", {
     expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
     got <- drawn("page")
     expect_identical(got$shape, "block")
@@ -56,7 +60,7 @@ describe("tip_style(shape =) in a real tip", {
 
   it("draws each shape a tag asks for, over the page's", {
     for (shape in shapes) {
-      expect_identical(drawn(shape)$shape, shape, info = shape)
+      expect_identical(drawn(shape)$shape, tip_shape_engine_name(shape), info = shape)
     }
   })
 
@@ -94,8 +98,72 @@ describe("tip_style(shape =) in a real tip", {
   it("keeps each shape in dark mode, in the theme's dark colours", {
     page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark'); 0")
     expect_true(page$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'dark'"))
-    expect_match(drawn("block")$shadow, "rgb(240, 171, 252) 4px 4px 0px", fixed = TRUE)
+    expect_match(drawn("offset")$shadow, "rgb(240, 171, 252) 4px 4px 0px", fixed = TRUE)
     expect_identical(drawn("edge")$start_colour, "rgb(240, 171, 252)")
+  })
+
+  it("has no console error", {
+    expect_identical(page$problems(), character())
+  })
+})
+
+describe("tip_shape() intensity and colour in a real tip", {
+  sized <- tip_shape_sized_names()
+  levels <- c(-1, 0, 1)
+  cases <- expand.grid(shape = sized, intensity = levels, stringsAsFactors = FALSE)
+  items <- lapply(seq_len(nrow(cases)), function(i) {
+    id <- sprintf("s-%s-%s", cases$shape[[i]], sub("-", "m", as.character(cases$intensity[[i]])))
+    shape_item(
+      id,
+      40L + 50L * (i - 1L),
+      tip_style(shape = tip_shape(cases$shape[[i]], intensity = cases$intensity[[i]]))
+    )
+  })
+  path <- page_file(
+    use_hovercraft(),
+    !!!items,
+    shape_item(
+      "offset-col",
+      700L,
+      tip_style("swiss", shape = tip_shape("offset", colour = c(light = "#1D4ED8", dark = "#93C5FD")))
+    ),
+    shape_item(
+      "edge-col",
+      760L,
+      tip_style("sober", shape = tip_shape("edge", colour = c(light = "#B45309", dark = "#FBBF24")))
+    )
+  )
+  page <- local_page(path, environment())
+  drawn <- function(id) shape_drawn(page, id)
+
+  it("draws every sized shape at intensity -1, 0 and 1 matching the contract range", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    for (i in seq_len(nrow(cases))) {
+      shape <- cases$shape[[i]]
+      intensity <- cases$intensity[[i]]
+      px <- tip_shape_size_px(shape, intensity)
+      id <- sprintf("s-%s-%s", shape, sub("-", "m", as.character(intensity)))
+      got <- drawn(id)
+      expect_identical(got$shape, tip_shape_engine_name(shape), info = id)
+      expect_identical(got$shape_size, paste0(tip_number_css(px), "px"), info = id)
+      expect_identical(got$box_size, paste0(tip_number_css(px), "px"), info = id)
+      if (identical(shape, "offset")) {
+        expect_match(got$shadow, sprintf("%dpx %dpx 0px", px, px), fixed = TRUE, info = id)
+      } else if (identical(shape, "edge")) {
+        expect_equal(got$start, px, info = id)
+      } else if (identical(shape, "cut")) {
+        expect_equal(got$cut_radius, px, info = id)
+      }
+    }
+  })
+
+  it("draws the shape colour in light and dark mode", {
+    expect_match(drawn("offset-col")$shadow, "rgb(29, 78, 216)", fixed = TRUE)
+    expect_identical(drawn("edge-col")$start_colour, "rgb(180, 83, 9)")
+    page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark'); 0")
+    expect_true(page$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'dark'"))
+    expect_match(drawn("offset-col")$shadow, "rgb(147, 197, 253)", fixed = TRUE)
+    expect_identical(drawn("edge-col")$start_colour, "rgb(251, 191, 36)")
   })
 
   it("has no console error", {
@@ -105,12 +173,12 @@ describe("tip_style(shape =) in a real tip", {
 
 describe("a preset the page gives over the option's shape", {
   path <- withr::with_options(
-    list(hovercraft.style = tip_style(shape = "block")),
+    list(hovercraft.style = tip_style(shape = "offset")),
     page_file(use_hovercraft(style = "lively"), shape_item("lively", 80L, NULL), .env = environment())
   )
   page <- local_page(path, environment())
 
-  it("draws the preset's card, not the option's block", {
+  it("draws the preset's card, not the option's offset shape", {
     expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
     expect_identical(shape_drawn(page, "lively")$shape, "card")
     expect_identical(page$problems(), character())
