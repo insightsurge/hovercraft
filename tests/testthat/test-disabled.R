@@ -159,6 +159,7 @@ describe("the layer's files", {
 
   it("get both attribute names from R, and write none of the engine's own", {
     expect_false(grepl(tip_names()$attribute, js, fixed = TRUE))
+    expect_false(any(vapply(unlist(tip_contract()$attributes), grepl, NA, x = js, fixed = TRUE)))
     expect_false(grepl(tip_disabled_attribute(), js, fixed = TRUE))
     dependency <- tip_disabled_dependency()
     expect_null(dependency$head)
