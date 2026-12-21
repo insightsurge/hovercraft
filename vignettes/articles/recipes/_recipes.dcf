@@ -157,3 +157,13 @@ needs: 0.1.0
 book: templates
 alt: The tip of the button Hill clinic has the title Hill clinic and the line 252 of 2310 visits missed (10.9%).
 live: yes
+
+id: status-card
+title: A status card with a badge and fields
+category: Content and templates
+tags: tip_badge, tip_fields, tip_template, status, tone, card
+summary: A tip that reads like a small card: a title, a coloured badge and a few labelled values.
+needs: 0.1.0
+book: templates
+alt: The tip of the button Site 11 has the title Site 11, a yellow badge Behind plan, and the fields Enrolled 19 of 40 and Last visit 9 Dec.
+live: yes

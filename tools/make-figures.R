@@ -374,6 +374,10 @@ recipes <- list(
   `template-record` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#clinic_3"),
     done = "document.body.innerText.includes('visits missed')"
+  ),
+  `status-card` = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#site_2"),
+    done = "document.body.innerText.includes('Behind plan')"
   )
 )
 chosen <- intersect(only, names(recipes))
