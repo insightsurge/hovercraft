@@ -9,7 +9,7 @@ describe("tip_presets()", {
 
   it("lists every preset the engine's contract names, with a label and one sentence", {
     expect_s3_class(got, "data.frame")
-    expect_identical(names(got), c("name", "label", "about"))
+    expect_identical(names(got), c("name", "label", "about", "shape", "intensity"))
     expect_identical(got$name, unlist(jsonlite::read_json(tip_path("tip.json"))$presets))
     expect_true(all(nzchar(got$label)))
     expect_true(all(nzchar(got$about)))
@@ -20,6 +20,28 @@ describe("tip_presets()", {
     row <- got[got$name == "sober", ]
     expect_identical(row$label, sober$label)
     expect_identical(row$about, sober$about)
+  })
+
+  it("adds the shape and the intensity of each preset's own shape size", {
+    expect_true(all(c("shape", "intensity") %in% names(got)))
+    expect_type(got$shape, "character")
+    expect_type(got$intensity, "double")
+    expect_true(all(got$shape %in% tip_shape_names()))
+    files <- lapply(got$name, tip_preset_file)
+    expect_identical(got$shape, vapply(files, tip_preset_shape, ""))
+    expect_identical(got$intensity, vapply(files, tip_preset_intensity, 0))
+  })
+
+  it("shows the engine's default shape for a preset with none, and R's word for block", {
+    expect_identical(got$shape[got$name == "sober"], tip_shape_r_name(tip_size_field("shape")$default))
+    expect_identical(got$shape[got$name == "swiss"], "offset")
+  })
+
+  it("gives card an NA intensity and a preset with no size of its own 0", {
+    expect_true(all(is.na(got$intensity[got$shape == "card"])))
+    expect_identical(got$intensity[got$name == "terminal"], NA_real_)
+    expect_identical(got$intensity[got$name == "hud"], 0)
+    expect_identical(got$intensity[got$name == "swiss"], 0)
   })
 })
 

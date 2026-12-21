@@ -7,8 +7,10 @@
 tip_presets()
 }
 \value{
-A data frame with one row for each preset and the columns \code{name}, \code{label} (a person's name for it) and
-\code{about} (one sentence on what it is for).
+A data frame with one row for each preset and the columns \code{name}, \code{label} (a person's name for it), \code{about}
+(one sentence on what it is for), \code{shape} (the \code{\link[=tip_shape]{tip_shape()}} type of the preset, the engine's default shape when
+the preset names none) and \code{intensity} (the \code{intensity} of \code{\link[=tip_shape]{tip_shape()}} that gives the shape size the preset
+sets: \code{0} when it sets none, \code{NA} for \code{"card"}, which has no size).
 }
 \description{
 Lists the presets the hovercraft tip engine ships, to give as \verb{style =} to \code{\link[=tip_on]{tip_on()}} and \code{\link[=use_hovercraft]{use_hovercraft()}}, or as

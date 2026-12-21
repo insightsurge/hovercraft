@@ -39,6 +39,35 @@ tip_shape_size_px <- function(shape, intensity) {
   }
 }
 
+# The inverse of tip_shape_size_px(): the intensity (-1 to +1) that gives `px`, the shape size a preset file sets. NULL
+# `px` is a preset that sets no size, so the shape keeps the engine's default size (intensity 0); a size outside the
+# shape's range is one the engine ignores in favour of that default, so it is 0 too. `card` has no size range: NA.
+tip_shape_intensity <- function(shape, px = NULL) {
+  rule <- tip_size_field("shape_size")$by_shape[[tip_shape_engine_name(shape)]]
+  if (is.null(rule)) {
+    return(NA_real_)
+  }
+  if (is.null(px) || px < rule$min || px > rule$max) {
+    return(0)
+  }
+  if (px <= rule$default) {
+    (px - rule$default) / (rule$default - rule$min)
+  } else {
+    (px - rule$default) / (rule$max - rule$default)
+  }
+}
+
+# The shape a preset's file draws, as R's word: its own, else the engine's default shape. Keys are read by exact name:
+# `$` on a list takes a partial match, so a file with `shape_size` and no `shape` would read the size as the shape.
+tip_preset_shape <- function(file) {
+  tip_shape_r_name(file[["shape"]] %||% tip_size_field("shape")$default)
+}
+
+# The intensity that gives the shape size a preset's file sets (`shape_size`, a key of the file's top level).
+tip_preset_intensity <- function(file) {
+  tip_shape_intensity(tip_preset_shape(file), file[["shape_size"]])
+}
+
 # The shape a style draws for mapping `intensity`: its own shape, else its preset's shape (defaulting to the engine's
 # default shape when the preset names none), else NULL when neither is known here.
 tip_shape_effective <- function(style) {
@@ -47,8 +76,7 @@ tip_shape_effective <- function(style) {
   }
   preset <- style$preset
   if (!is.null(preset) && !identical(preset, tip_preset_none())) {
-    word <- tip_preset_file(preset)$shape %||% tip_size_field("shape")$default
-    return(tip_shape_r_name(word))
+    return(tip_preset_shape(tip_preset_file(preset)))
   }
   NULL
 }

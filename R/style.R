@@ -550,8 +550,10 @@ tip_style <- function(
 #' Lists the presets the hovercraft tip engine ships, to give as `style =` to [tip_on()] and [use_hovercraft()], or as
 #' the first argument of [tip_style()]. The name of a preset is stable; its values may be tuned between releases.
 #'
-#' @returns A data frame with one row for each preset and the columns `name`, `label` (a person's name for it) and
-#'   `about` (one sentence on what it is for).
+#' @returns A data frame with one row for each preset and the columns `name`, `label` (a person's name for it), `about`
+#'   (one sentence on what it is for), `shape` (the [tip_shape()] type of the preset, the engine's default shape when
+#'   the preset names none) and `intensity` (the `intensity` of [tip_shape()] that gives the shape size the preset
+#'   sets: `0` when it sets none, `NA` for `"card"`, which has no size).
 #' @family tooltips
 #' @examples
 #' tip_presets()
@@ -563,6 +565,8 @@ tip_presets <- function() {
     name = names,
     label = vapply(files, function(file) file$label, ""),
     about = vapply(files, function(file) file$about, ""),
+    shape = vapply(files, tip_preset_shape, ""),
+    intensity = vapply(files, tip_preset_intensity, 0),
     stringsAsFactors = FALSE
   )
 }
