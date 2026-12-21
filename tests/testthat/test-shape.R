@@ -150,7 +150,11 @@ describe("tip_style(shape =)", {
     ))
     expect_identical(tip_size_css(tip_style(), "body"), "")
     # Without a type or preset, an intensity-only style writes no shape-size variable.
-    expect_identical(tip_size_css(tip_style(shape = tip_shape(intensity = 0.5)), "body"), "")
+    rlang::reset_warning_verbosity("hc-shape-intensity-no-shape")
+    expect_warning(
+      expect_identical(tip_size_css(tip_style(shape = tip_shape(intensity = 0.5)), "body"), ""),
+      class = "hc_warning_style_shape"
+    )
   })
 
   it("edits a preset without changing its shape when type is left out", {

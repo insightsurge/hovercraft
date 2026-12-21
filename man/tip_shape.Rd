@@ -44,7 +44,9 @@ colour for both modes, or a light and dark pair such as \code{c(light = "#1D4ED8
 for contrast.
 
 Any argument may be left out to keep what the preset, page or tag gives, including \code{type}:
-\code{tip_shape(intensity = 0.5)} keeps the shape of the preset and changes only its strength.
+\code{tip_shape(intensity = 0.5)} keeps the shape of the preset and changes only its strength. An intensity needs a shape
+to apply to, so on a tag or page with no preset in the same \code{tip_style()}, give \code{type} too; without one the
+intensity is left out, with a warning.
 }
 \examples{
 tip_style(shape = tip_shape("cut", intensity = 0.5))

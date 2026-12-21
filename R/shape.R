@@ -176,6 +176,17 @@ tip_shape_values <- function(style) {
   }
   if (!is.null(style$shape_intensity)) {
     effective <- tip_shape_effective(style)
+    if (is.null(effective)) {
+      tip_warn(
+        c(
+          "A shape {.arg intensity} has no shape to apply to here, so it is left out.",
+          i = "Give {.arg type} in {.fn tip_shape}, or a preset in the same {.fn tip_style}."
+        ),
+        class = "hc_warning_style_shape",
+        .frequency = "once",
+        .frequency_id = "hc-shape-intensity-no-shape"
+      )
+    }
     px <- if (!is.null(effective)) tip_shape_size_px(effective, style$shape_intensity)
     if (!is.null(px)) {
       values[[tip_size_field("shape_size")$maps_to]] <- paste0(tip_number_css(px), "px")
@@ -206,7 +217,9 @@ tip_shape_values <- function(style) {
 #' for contrast.
 #'
 #' Any argument may be left out to keep what the preset, page or tag gives, including `type`:
-#' `tip_shape(intensity = 0.5)` keeps the shape of the preset and changes only its strength.
+#' `tip_shape(intensity = 0.5)` keeps the shape of the preset and changes only its strength. An intensity needs a shape
+#' to apply to, so on a tag or page with no preset in the same `tip_style()`, give `type` too; without one the
+#' intensity is left out, with a warning.
 #'
 #' @param type How the tip box is drawn: `"card"`, `"cut"`, `"pill"`, `"offset"` or `"edge"`, or `NULL` (the default)
 #'   to keep the shape of the preset or page.

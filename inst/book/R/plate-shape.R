@@ -95,8 +95,8 @@ plate_shape_ui <- function() {
       "A plain word as in",
       htmltools::tags$code("tip_style(shape = \"cut\")"),
       "is the same as",
-      htmltools::tags$code("tip_shape(\"cut\")"),
-      ". Given with a preset, it changes only the shape. A phone's sheet keeps the card."
+      htmltools::tagList(htmltools::tags$code("tip_shape(\"cut\")"), "."),
+      "Given with a preset, it changes only the shape. A phone's sheet keeps the card."
     ),
     caption = paste(
       "One tag with a hint and a pin. Leave any part of tip_shape() out to keep what the preset or page gives, including",
