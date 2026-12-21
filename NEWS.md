@@ -1,6 +1,6 @@
 # hovercraft (development version)
 
-* **Breaking:** the attributes the hovercraft tip engine writes lose `tip-`: `data-hc-tip-preset` is now `data-hc-preset`, `data-hc-tip-open` is `data-hc-open`, `data-hc-tip-pin` is `data-hc-pin`, and the same for the rest (`template`, `record`, `reason`, `id`, `kind`, `placement`, `arrow`, `join`, `class`, `anchor`, `part`, `pins`, `more`, `more-template`, `more-on`, `more-cue`, `pin-handle` and `set`). `data-hc-tip` itself stays. R reads the names from the engine; your own CSS or JavaScript that selects a `data-hc-tip-*` attribute must use the new name (#451).
+* **Breaking:** the attributes the hovercraft tip engine writes lose `tip-`: `data-hc-tip-preset` is now `data-hc-preset`, `data-hc-tip-open` is `data-hc-open`, `data-hc-tip-pin` is `data-hc-pin`, and the same for the rest (`template`, `record`, `reason`, `id`, `kind`, `placement`, `arrow`, `join`, `class`, `anchor`, `part`, `pins`, `more`, `more-template`, `more-on`, `more-cue`, `pin-handle` and `set`). `data-hc-tip` itself and `data-hc-tip-themed` stay. R reads the names from the engine; your own CSS or JavaScript that selects a `data-hc-tip-*` attribute must use the new name (#451).
 
 * `tip_presets()` gains the columns `shape`, the `tip_shape()` type of the preset (the hovercraft tip engine's default shape when the preset names none), and `intensity`, the `tip_shape(intensity = )` that gives the shape size the preset sets: `0` when the preset sets none and `NA` for `"card"`, which has no size (#429).
 
