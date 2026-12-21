@@ -123,12 +123,20 @@ kicker, title and meta, else the tip's). Words a block leaves out are \code{mute
 heading, the kicker and meta take the heading's words before \code{muted}; their \code{muted} words are measured there even
 when the theme does not name them.
 
+The hovercraft tip engine mixes two colours of its own from the words, and they are measured where the theme and
+the preset leave them out, once the words themselves pass on the fill: with no \code{muted} colour, labels and the other
+quiet words are the words mixed 78\% over the fill, and with no code background, code sits on the words at 12\% over
+the fill. Give \code{tip_base(muted = )} or \code{code = tip_box(fill = )} when one warns. The focus ring,
+\code{tip_base(focus = )}, is measured on the tip's fill at 3:1, the level for a mark that is not text; one you leave out
+is drawn in the tip's words. An edge, the \code{border} role or a block's \code{border}, is yours to choose and is never
+measured. The ratios and the shares are the ones the hovercraft tip engine's page contract gives.
+
 In \code{\link[=tip_style]{tip_style()}} with a preset, the words a preset colours itself (its kicker or labels, say) are measured too where
-the theme changes the fill behind them. So are the \code{muted}, \code{link} and \code{accent} colours of the preset itself, each
-one the theme leaves out, on the fill the theme gives: the grey \code{muted} of a preset drawn on a dark \code{bg} can fail,
-though the theme names no colour of its own. The warning names the colour, the fill and the ratio, and the colours
-to give: \code{tip_theme(base = tip_base(muted = , link = , accent = ))}, the ones it names. A preset on its own fill is
-not measured again.
+the theme changes the fill behind them. So are the \code{muted}, \code{link}, \code{accent} and \code{focus} colours of the preset
+itself, each one the theme leaves out, on the fill the theme gives: the grey \code{muted} of a preset drawn on a dark
+\code{bg} can fail, though the theme names no colour of its own. The warning names the colour, the fill and the ratio,
+and the colours to give: \code{tip_theme(base = tip_base(muted = , link = , accent = , focus = ))}, the ones it names. A
+preset on its own fill is not measured again.
 
 A role you leave out is taken to be what Bootstrap's default theme gives, a shade of the page: Bootstrap's tertiary
 background with the page's text colour (a \verb{#f8f8f8} fill with \verb{#1d1f21} words in light mode, \verb{#292d34} with

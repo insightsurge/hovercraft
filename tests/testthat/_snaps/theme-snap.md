@@ -200,6 +200,45 @@
       In light mode the label words `#eeeeee` on the tip's fill `#f8f8f8` have contrast 1.09:1.
       i Text needs 4.5:1. The colours are kept; change one of them.
 
+# the theme's errors and warnings with the helpers / warn about the quiet words, the code background and the focus ring the engine draws (#433)
+
+    Code
+      invisible(tip_theme(light = list(bg = "#ffffff", text = "#6b6b6b"), mode = "light"))
+    Condition
+      Warning in `tip_theme()`:
+      In light mode the quiet words `#8c8c8c` (the text at 78% over the bg) on the bg `#ffffff` have contrast 3.36:1.
+      i Text needs 4.5:1. Labels and other quiet words are mixed this way when no muted colour is given. The colours are kept; give one in `tip_theme(base = tip_base(muted = ))`, or change the words or the fill.
+
+---
+
+    Code
+      invisible(tip_theme(light = list(bg = "#ffffff", text = "#767676"), base = tip_base(
+        muted = "#595959"), mode = "light"))
+    Condition
+      Warning in `tip_theme()`:
+      In light mode the tip's text `#767676` on its code background `#efefef` (the text at 12% over the bg) has contrast 3.95:1.
+      i Text needs 4.5:1. The colours are kept; give a code background in `tip_theme(code = tip_box(fill = ))`, or change the words or the fill.
+
+---
+
+    Code
+      invisible(tip_theme(base = tip_base(focus = "#dddddd"), mode = "light"))
+    Condition
+      Warning in `tip_theme()`:
+      In light mode the focus ring `#dddddd` on the tip's fill `#f8f8f8` has contrast 1.28:1.
+      i A focus ring needs 3:1. The colours are kept; change `tip_theme(base = tip_base(focus = ))` or the fill.
+
+---
+
+    Code
+      invisible(tip_style("modern", theme = tip_theme(light = list(bg = "#101418",
+        text = "#f2f2f2"), base = tip_base(muted = "#cbd5e1", link = "#ffffff",
+        accent = "#ffffff"), mode = "light")))
+    Condition
+      Warning in `tip_style()`:
+      In light mode the preset's focus ring `#1D4ED8` on the tip's fill `#101418` has contrast 2.76:1.
+      i A focus ring needs 3:1. The colours are kept; give `tip_theme(base = tip_base(focus = ))`, or change the fill.
+
 # the theme's errors and warnings with the helpers / print a theme with the helpers
 
     Code

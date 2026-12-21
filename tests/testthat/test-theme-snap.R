@@ -57,6 +57,23 @@ describe("the theme's errors and warnings with the helpers", {
     )))
     expect_snapshot(invisible(tip_theme(label = tip_font(colour = "#eeeeee"), mode = "light")))
   })
+  it("warn about the quiet words, the code background and the focus ring the engine draws (#433)", {
+    expect_snapshot(invisible(tip_theme(light = list(bg = "#ffffff", text = "#6b6b6b"), mode = "light")))
+    expect_snapshot(invisible(tip_theme(
+      light = list(bg = "#ffffff", text = "#767676"),
+      base = tip_base(muted = "#595959"),
+      mode = "light"
+    )))
+    expect_snapshot(invisible(tip_theme(base = tip_base(focus = "#dddddd"), mode = "light")))
+    expect_snapshot(invisible(tip_style(
+      "modern",
+      theme = tip_theme(
+        light = list(bg = "#101418", text = "#f2f2f2"),
+        base = tip_base(muted = "#cbd5e1", link = "#ffffff", accent = "#ffffff"),
+        mode = "light"
+      )
+    )))
+  })
   it("print a theme with the helpers", {
     expect_snapshot(tip_theme(
       light = list(radius = 4),
