@@ -776,7 +776,7 @@ describe("the README's list of what is public on the page", {
     skip_if_not(file.exists(path), "the README is not here")
     lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
     start <- grep("^## What is public on the page", lines)
-    skip_if(length(start) != 1L, "the README has no such section")
+    expect_length(start, 1L)
     section <- lines[start:length(lines)]
     section[seq_len(which(grepl("^## ", section))[2] - 1L)]
   }
