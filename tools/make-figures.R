@@ -511,6 +511,16 @@ recipes <- list(
       evaluate("document.getElementById('longest').click()")
     },
     done = "document.body.innerText.includes('21 days to the next free slot')"
+  ),
+  # Pin the third row first: a pinned row's card is a row of the table, so the first row's place does not move
+  `compare-rows` = list(
+    steps = function(session, evaluate, wait_for) {
+      wait_for("!!document.querySelector('tbody tr')")
+      pin_by_key(session, evaluate, "tbody tr:nth-child(3)")
+      pin_by_key(session, evaluate, "tbody tr:nth-child(1)")
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 715, y = 400)
+    },
+    done = "document.body.innerText.split('Owner').length === 3"
   )
 )
 chosen <- intersect(only, names(recipes))
