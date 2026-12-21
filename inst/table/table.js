@@ -6,6 +6,12 @@
 // engine's own state.
 (() => {
   if (window.Hovercraft?.table) return;
+  if (typeof window.Hovercraft?.register !== 'function') {
+    console.warn(
+      'hovercraft: the table script needs the hovercraft tip engine loaded before it, and it was not, so the script is left out.',
+    );
+    return;
+  }
 
   // `spec` is { attrs: { name: value }, record: name of the record attribute, needs: [fields the tip reads] }; `record`
   // is the row's JSON, or null. A tip whose own fields are all blank in this record (an NA cell) has no tip.

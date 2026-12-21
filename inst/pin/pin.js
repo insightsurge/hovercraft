@@ -7,6 +7,12 @@
 // typed here twice and nothing is inline.
 (() => {
   if (window.Hovercraft?.pins) return;
+  if (typeof window.Hovercraft?.register !== 'function') {
+    console.warn(
+      'hovercraft: the pin script needs the hovercraft tip engine loaded before it, and it was not, so the script is left out.',
+    );
+    return;
+  }
 
   let names = null;
   // A <meta>'s content is base64 of JSON (see tip_meta_value() in R/runtime.R).
