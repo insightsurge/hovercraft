@@ -59,7 +59,7 @@ describe("tip_style()", {
   })
 
   it("reads a theme in every form tip_theme() accepts", {
-    expect_s3_class(tip_style(theme = navy())$theme, "hc_theme")
+    expect_s3_class(tip_style(theme = navy())$theme, "hc_tip_theme")
     expect_identical(quiet(tip_style(theme = list(bg = "#1b3a6b", text = "#ffffff")))$theme$light$bg, "#1b3a6b")
     expect_identical(tip_style(theme = list("--hc-tip-radius" = "8px"))$theme$tokens[[1]], "8px")
     expect_error(tip_style(theme = 3), class = "hc_error_theme")
@@ -67,7 +67,7 @@ describe("tip_style()", {
 
   it("reads a bslib theme", {
     skip_if_not_installed("bslib")
-    expect_s3_class(quiet(tip_style(theme = bslib::bs_theme(version = 5))$theme), "hc_theme")
+    expect_s3_class(quiet(tip_style(theme = bslib::bs_theme(version = 5))$theme), "hc_tip_theme")
   })
   # The two fills differ: bslib's default tip is #f8f8f8 in light mode; "modern" is #FFFFFF, and "dense" is #FBFAF4
   # with a #E6F4F1 code background (inst/engine/presets/). Ratios, from the WCAG formula: #767676 is 4.28:1 on #f8f8f8
@@ -252,7 +252,7 @@ describe("tip_as_style()", {
   it("reads a bslib theme as a theme part", {
     skip_if_not_installed("bslib")
     got <- quiet(tip_as_style(bslib::bs_theme(version = 5)))
-    expect_s3_class(got$theme, "hc_theme")
+    expect_s3_class(got$theme, "hc_tip_theme")
     expect_null(got$preset)
   })
 

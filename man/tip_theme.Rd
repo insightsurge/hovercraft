@@ -2,7 +2,7 @@
 % Please edit documentation in R/theme.R
 \name{tip_theme}
 \alias{tip_theme}
-\alias{+.hc_theme}
+\alias{+.hc_tip_theme}
 \title{A theme for the tips}
 \usage{
 tip_theme(
@@ -27,7 +27,7 @@ tip_theme(
   buttons = NULL
 )
 
-\method{+}{hc_theme}(e1, e2)
+\method{+}{hc_tip_theme}(e1, e2)
 }
 \arguments{
 \item{...}{Must be empty. It makes a misspelt argument an error.}
@@ -39,7 +39,7 @@ tip_theme(
 \verb{, . ' " ( ) # \% _ + * -}.}
 
 \item{pulse}{The colour of the pulse, as the \code{pulse} role of \code{light} and \code{dark} gives it, in a shorter way: one
-colour, used in light and in dark mode, or a light and dark pair such as \code{c("#c026d3", dark = "#f0abfc")}
+colour, used in light and in dark mode, or a light and dark pair such as \code{c(light = "#c026d3", dark = "#f0abfc")}
 (\code{c(light = , dark = )} works too). Give the colour one way, not both. \code{NULL} (the default) leaves it as the
 roles say, and without one the pulse keeps the accent colour.}
 
@@ -67,7 +67,7 @@ value is its light and its dark one, so \code{e1}'s dark value is not kept. \cod
 call gave one.}
 }
 \value{
-A \code{hc_theme} object, to give as \verb{style =} to \code{\link[=use_hovercraft]{use_hovercraft()}} or \code{\link[=tip_on]{tip_on()}}, or to
+A \code{hc_tip_theme} object, to give as \verb{style =} to \code{\link[=use_hovercraft]{use_hovercraft()}} or \code{\link[=tip_on]{tip_on()}}, or to
 \code{\link[=tip_style]{tip_style()}}. Its fields are internal; pass the object on.
 }
 \description{

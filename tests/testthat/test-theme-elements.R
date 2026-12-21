@@ -237,7 +237,7 @@ describe("the helpers", {
     expect_identical(format(tip_base()), "tip_base()")
     expect_identical(
       format(tip_base(fill = c("#fff", dark = "#000"), border = c(dark = "#111"), size = 14)),
-      "tip_base(fill = c(\"#ffffff\", dark = \"#000000\"), border = c(dark = \"#111111\"), size = \"14px\")"
+      "tip_base(fill = c(light = \"#ffffff\", dark = \"#000000\"), border = c(dark = \"#111111\"), size = \"14px\")"
     )
     rect <- tip_box(fill = "#f1f5f9", bleed = TRUE, font = tip_font(family = "Menlo, monospace"))
     expect_identical(
@@ -304,7 +304,7 @@ describe("a theme as plain data", {
     for (unbox in c(TRUE, FALSE)) {
       json <- jsonlite::toJSON(data, auto_unbox = unbox)
       back <- quiet(tip_theme_from_data(jsonlite::fromJSON(json, simplifyVector = FALSE)))
-      expect_s3_class(back, "hc_theme")
+      expect_s3_class(back, "hc_tip_theme")
       for (mode in c("light", "dark")) {
         expect_identical(tip_theme_vars(back, mode), tip_theme_vars(theme, mode))
       }

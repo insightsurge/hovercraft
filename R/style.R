@@ -507,7 +507,7 @@ tip_as_style <- function(x, arg = "style", call = rlang::caller_env()) {
   if (inherits(x, "hc_join")) {
     return(new_tip_style(join = x$type, join_size = x$size, join_anchor = x$anchor))
   }
-  if (inherits(x, c("hc_theme", "bs_theme"))) {
+  if (inherits(x, c("hc_tip_theme", "bs_theme"))) {
     return(new_tip_style(theme = tip_as_theme(x, call)))
   }
   if (is.character(x) && !inherits(x, "AsIs")) {

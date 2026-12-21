@@ -14,7 +14,7 @@
     Condition
       Error in `tip_base()`:
       ! `fill` is not valid: `c("#fff", "#000")`.
-      i It takes a colour name, hex, `rgb()` or `rgba()` text, three numbers from 0 to 255, or a CSS variable; or a light and dark pair such as `c("#0f766e", dark = "#5eead4")`.
+      i It takes a colour name, hex, `rgb()` or `rgba()` text, three numbers from 0 to 255, or a CSS variable; or a light and dark pair such as `c(light = "#0f766e", dark = "#5eead4")`.
 
 ---
 
@@ -139,7 +139,7 @@
     Code
       tip_base(fill = c("#ffffff", dark = "#1e293b"), size = 14)
     Output
-      tip_base(fill = c("#ffffff", dark = "#1e293b"), size = "14px")
+      tip_base(fill = c(light = "#ffffff", dark = "#1e293b"), size = "14px")
 
 ---
 

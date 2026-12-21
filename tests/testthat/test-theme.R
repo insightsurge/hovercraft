@@ -24,7 +24,7 @@ describe("tip_theme()", {
 
   it("keeps the roles in order, as CSS, and an empty theme has none", {
     got <- tip_theme(light = list(bg = "navy", text = "white", radius = 8, shadow = "none", font = "Georgia, serif"))
-    expect_s3_class(got, "hc_theme")
+    expect_s3_class(got, "hc_tip_theme")
     expect_identical(
       got$light,
       list(bg = "#000080", text = "#ffffff", radius = "8px", shadow = "none", font = "Georgia, serif")
@@ -223,7 +223,7 @@ describe("the contrast check", {
       tip_theme(light = list(bg = "#ffffff", text = "#dddddd")),
       hc_warning_contrast = function(w) invokeRestart("muffleWarning")
     )
-    expect_s3_class(got, "hc_theme")
+    expect_s3_class(got, "hc_tip_theme")
   })
 })
 
@@ -395,7 +395,7 @@ describe("a bslib theme", {
 
   it("becomes a shade of the page: the tertiary background is the fill and the text colour the words", {
     theme <- quiet(tip_as_theme(bslib::bs_theme(version = 5, bg = "#ffffff", fg = "#102a43")))
-    expect_s3_class(theme, "hc_theme")
+    expect_s3_class(theme, "hc_tip_theme")
     expect_match(theme$light$text, "^#[0-9a-f]{6}$")
     expect_match(theme$light$bg, "^#[0-9a-f]{6}$")
     expect_false(identical(theme$light$bg, theme$light$text))
@@ -600,7 +600,7 @@ describe("printing a theme", {
       "tip_theme(light = list(bg = \"#111111\"), mode = \"dark\")"
     )
     expect_output(returned <- print(tip_theme()), "tip_theme()", fixed = TRUE)
-    expect_s3_class(returned, "hc_theme")
+    expect_s3_class(returned, "hc_tip_theme")
   })
 
   it("names the variables of a theme made from CSS variables", {
@@ -701,7 +701,7 @@ describe("tip_theme() with the helpers", {
       format(theme),
       paste(
         "tip_theme(light = list(radius = \"4px\"), mode = \"light\",",
-        "base = tip_base(fill = c(\"#ffffff\", dark = \"#1e293b\"), colour = \"#111111\"),",
+        "base = tip_base(fill = c(light = \"#ffffff\", dark = \"#1e293b\"), colour = \"#111111\"),",
         "title = tip_font(weight = 700),",
         "code = tip_box(fill = \"#f1f5f9\", font = tip_font(family = \"Menlo, monospace\")))"
       )
@@ -982,7 +982,7 @@ describe("adding themes with +", {
     left <- quiet(tip_theme(light = list(bg = "#ffffff", text = "#111111"), dark = list(bg = "#000000")))
     right <- quiet(tip_theme(light = list(bg = "#fafafa"), dark = list(text = "#eeeeee")))
     got <- quiet(left + right)
-    expect_s3_class(got, "hc_theme")
+    expect_s3_class(got, "hc_tip_theme")
     expect_identical(got$light, list(bg = "#fafafa", text = "#111111"))
     expect_identical(got$dark, list(bg = "#000000", text = "#eeeeee"))
   })

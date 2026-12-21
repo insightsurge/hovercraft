@@ -114,7 +114,7 @@ tip's own look for a block.
 \details{
 A colour is a colour name, hex, \code{\link[grDevices:rgb]{grDevices::rgb()}} output, \code{"rgba(0, 0, 0, 0.8)"} text, three numbers from 0 to
 255, or a CSS variable such as \code{"--team-blue"}. For a different colour in dark mode, give a pair:
-\code{c("#0f766e", dark = "#5eead4")}. A colour with no dark one is used in dark mode too, so a fill given as a pair
+\code{c(light = "#0f766e", dark = "#5eead4")}. A colour with no dark one is used in dark mode too, so a fill given as a pair
 needs words that read on both of its colours.
 
 A bare number, or text of whole digits, is a number of pixels. Other text carries its unit: \code{"14px"},

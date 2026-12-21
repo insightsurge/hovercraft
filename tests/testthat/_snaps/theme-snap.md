@@ -207,5 +207,5 @@
       colour = c("#111111", dark = "#f1f5f9")), code = tip_box(fill = c("#f1f5f9",
         dark = "#0f172a"), font = tip_font(family = "Menlo, monospace")))
     Output
-      tip_theme(light = list(radius = "4px"), base = tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#111111", dark = "#f1f5f9")), code = tip_box(fill = c("#f1f5f9", dark = "#0f172a"), font = tip_font(family = "Menlo, monospace")))
+      tip_theme(light = list(radius = "4px"), base = tip_base(fill = c(light = "#ffffff", dark = "#1e293b"), colour = c(light = "#111111", dark = "#f1f5f9")), code = tip_box(fill = c(light = "#f1f5f9", dark = "#0f172a"), font = tip_font(family = "Menlo, monospace")))
 

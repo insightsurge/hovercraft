@@ -202,7 +202,7 @@ new_tip_theme <- function(
       blocks = blocks,
       mode_given = mode_given
     ),
-    class = "hc_theme"
+    class = "hc_tip_theme"
   )
 }
 
@@ -305,7 +305,7 @@ new_tip_theme <- function(
 #'   `text` the words of the body, `label` and `value` a field's name and value, and `foot` the words at the foot of a
 #'   template. `text` here is the block, not the `text` role of `light` and `dark`.
 #'
-#' @returns A `hc_theme` object, to give as `style =` to [use_hovercraft()] or [tip_on()], or to
+#' @returns A `hc_tip_theme` object, to give as `style =` to [use_hovercraft()] or [tip_on()], or to
 #'   [tip_style()]. Its fields are internal; pass the object on.
 #' @family tooltips
 #' @examples
@@ -384,9 +384,9 @@ tip_theme <- function(
 #'   call gave one.
 #' @rdname tip_theme
 #' @export
-`+.hc_theme` <- function(e1, e2) {
+`+.hc_tip_theme` <- function(e1, e2) {
   call <- rlang::current_env()
-  if (missing(e2) || !inherits(e1, "hc_theme") || !inherits(e2, "hc_theme")) {
+  if (missing(e2) || !inherits(e1, "hc_tip_theme") || !inherits(e2, "hc_tip_theme")) {
     tip_theme_abort(
       c("{.code +} adds two themes.", i = "Give a {.fn tip_theme} on each side."),
       call = call
@@ -867,7 +867,7 @@ tip_theme_from_bslib <- function(x, call) {
 # Every accepted form of a theme as one object: NULL (the page's own variables), a tip_theme(), a bslib theme, or a
 # named list (roles for both modes, or CSS variables set as given).
 tip_as_theme <- function(x, call = rlang::caller_env()) {
-  if (is.null(x) || inherits(x, "hc_theme")) {
+  if (is.null(x) || inherits(x, "hc_tip_theme")) {
     return(x)
   }
   if (inherits(x, "bs_theme")) {
@@ -932,7 +932,7 @@ tip_theme_tokens <- function(x, call) {
 }
 
 #' @export
-format.hc_theme <- function(x, ...) {
+format.hc_tip_theme <- function(x, ...) {
   tokens <- if (length(x$tokens)) {
     paste0("<tip theme, CSS variables: ", paste0(names(x$tokens), " = ", unlist(x$tokens), collapse = ", "), ">")
   }
@@ -958,7 +958,7 @@ format.hc_theme <- function(x, ...) {
 }
 
 #' @export
-print.hc_theme <- function(x, ...) {
+print.hc_tip_theme <- function(x, ...) {
   cli::cat_line(format(x))
   invisible(x)
 }
