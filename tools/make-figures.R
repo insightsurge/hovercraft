@@ -387,6 +387,15 @@ recipes <- list(
       evaluate("[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Copy').click()")
     },
     done = "document.getElementById('copied').textContent !== ''"
+  ),
+  # The long form opens in the same tip when the reader presses More
+  more = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#export")
+      wait_for("!![...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'More')?.offsetParent")
+      evaluate("[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'More').click()")
+    },
+    done = "document.body.innerText.includes('Dates are written')"
   )
 )
 chosen <- intersect(only, names(recipes))

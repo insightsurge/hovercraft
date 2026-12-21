@@ -177,3 +177,13 @@ needs: 0.1.0
 book: pins
 alt: A pinned tip under the button How to rerun has the title Rerun the import, the line import_visits(since = "2026-12-01") in a code box and a Copy button, which has just said Copied; below it the app says Copied the code.
 live: yes
+
+id: more
+title: A short tip with more on request
+category: Content and templates
+tags: more, tip_more, long form, More button, Less
+summary: Keep the tip short, and let a More button open the longer explanation in the same tip.
+needs: 0.1.0
+book: more
+alt: The tip of the button Export says Saves the table as a CSV file; below a line it says One row for each visit in the current filter, and a Less button sits at the bottom right.
+live: yes
