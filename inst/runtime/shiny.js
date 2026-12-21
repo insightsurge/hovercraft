@@ -277,7 +277,7 @@
       holder.className = cls;
       holder.hidden = true;
       holder.setAttribute('aria-hidden', 'true');
-      holder.setAttribute('data-hovercraft-keep', '');
+      holder.setAttribute('data-hc-keep', '');
       doc.body.append(holder);
     }
     return holder;
@@ -521,9 +521,7 @@
     if (shiny?.setInputValue) {
       shiny.setInputValue(`${id}_retry`, rec.retries, { priority: 'event' });
     }
-    hostEl.dispatchEvent(
-      new CustomEvent('hovercraft:retry', { bubbles: true, detail: { output: id, count: rec.retries } }),
-    );
+    hostEl.dispatchEvent(new CustomEvent('hc:retry', { bubbles: true, detail: { output: id, count: rec.retries } }));
     awaitServer(rec, RETRY_WAIT, () => {
       rec.state = 'error';
       rec.message = NO_ANSWER;

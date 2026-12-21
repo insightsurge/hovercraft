@@ -32,9 +32,9 @@ describe("the theme errors and warnings", {
 
 describe("the theme's errors and warnings with the helpers", {
   it("say a block takes another helper", {
-    expect_snapshot(tip_theme(label = tip_rect()), error = TRUE)
+    expect_snapshot(tip_theme(label = tip_box()), error = TRUE)
     expect_snapshot(tip_theme(text = "#fff"), error = TRUE)
-    expect_snapshot(tip_theme(code = tip_rect(bleed = TRUE)), error = TRUE)
+    expect_snapshot(tip_theme(code = tip_box(bleed = TRUE)), error = TRUE)
   })
   it("say one thing is given both ways", {
     expect_snapshot(tip_theme(light = list(bg = "#fff"), base = tip_base(fill = "#000")), error = TRUE)
@@ -45,14 +45,14 @@ describe("the theme's errors and warnings with the helpers", {
   it("warn about low contrast in a block and in a shared colour", {
     expect_snapshot(invisible(tip_theme(base = tip_base(fill = "#ffffff", colour = "#dddddd"))))
     expect_snapshot(invisible(tip_theme(
-      heading = tip_rect(fill = "#0f766e", colour = "#ffffff"),
+      heading = tip_box(fill = "#0f766e", colour = "#ffffff"),
       title = tip_font(colour = "#134e4a"),
       base = tip_base(muted = "#dddddd")
     )))
-    expect_snapshot(invisible(tip_theme(badge = tip_rect(fill = "#dddddd", colour = "#ffffff"), mode = "light")))
+    expect_snapshot(invisible(tip_theme(badge = tip_box(fill = "#dddddd", colour = "#ffffff"), mode = "light")))
     expect_snapshot(invisible(tip_theme(
       light = list(code_bg = "#f1f5f9", text = "#111111"),
-      code = tip_rect(colour = "#e2e8f0"),
+      code = tip_box(colour = "#e2e8f0"),
       mode = "light"
     )))
     expect_snapshot(invisible(tip_theme(label = tip_font(colour = "#eeeeee"), mode = "light")))
@@ -61,7 +61,7 @@ describe("the theme's errors and warnings with the helpers", {
     expect_snapshot(tip_theme(
       light = list(radius = 4),
       base = tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#111111", dark = "#f1f5f9")),
-      code = tip_rect(fill = c("#f1f5f9", dark = "#0f172a"), font = tip_font(family = "Menlo, monospace"))
+      code = tip_box(fill = c("#f1f5f9", dark = "#0f172a"), font = tip_font(family = "Menlo, monospace"))
     ))
   })
 })

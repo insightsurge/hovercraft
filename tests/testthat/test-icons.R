@@ -5,8 +5,8 @@ describe("tip_toolbar(icons = )", {
   button <- function() htmltools::tags$button("Run", id = "run")
   written <- function(tag) jsonlite::fromJSON(htmltools::tagGetAttribute(tag, tip_icons_attribute()))
   icons_op <- function(deps) {
-    ops <- lapply(Filter(function(d) !is.null(d$meta[["hovercraft-ops"]]), deps), function(d) {
-      jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(d$meta[["hovercraft-ops"]])), simplifyVector = FALSE)
+    ops <- lapply(Filter(function(d) !is.null(d$meta[["hc-ops"]]), deps), function(d) {
+      jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(d$meta[["hc-ops"]])), simplifyVector = FALSE)
     })
     Filter(function(op) identical(op$op, "icons"), unlist(ops, recursive = FALSE))
   }
@@ -49,7 +49,7 @@ describe("tip_toolbar(icons = )", {
 
   it("goes on the wrapper of a disabled control too", {
     tag <- tip_on(button(), "Runs", when_disabled = "Not yet", style = with_icons(list(pin = star)))
-    expect_match(as.character(tag), "data-hovercraft-icons=[^>]*data-hovercraft-when-disabled")
+    expect_match(as.character(tag), "data-hc-icons=[^>]*data-hc-when-disabled")
   })
 
   it("leaves with an earlier tip", {
@@ -60,12 +60,12 @@ describe("tip_toolbar(icons = )", {
   })
 
   it("is no longer an argument of tip_style()", {
-    expect_error(tip_style(icons = list(pin = star)), "icons", class = "hovercraft_error_style")
+    expect_error(tip_style(icons = list(pin = star)), "icons", class = "hc_error_style")
   })
 
   it("is not an argument of tip_on() or use_hovercraft()", {
     expect_error(use_hovercraft(icons = list(pin = star)), "unused argument")
-    expect_error(tip_on(button(), "Runs", icons = list(pin = star)), class = "hovercraft_error_argument")
+    expect_error(tip_on(button(), "Runs", icons = list(pin = star)), class = "hc_error_argument")
   })
 
   it("prints as a call that gives the same icons again", {
@@ -78,7 +78,7 @@ describe("tip_toolbar(icons = )", {
   it("refuses what is not a named list of icon tags, and says what it takes", {
     bad <- list(star, "pin", list(star), list(pin = "info"), list(pim = star), list(pin = star, pin = star))
     for (icons in bad) {
-      expect_error(tip_toolbar(icons = icons), class = "hovercraft_error_icons")
+      expect_error(tip_toolbar(icons = icons), class = "hc_error_icons")
     }
     expect_snapshot(error = TRUE, {
       tip_toolbar(icons = list(pim = star))
@@ -89,7 +89,7 @@ describe("tip_toolbar(icons = )", {
 
   it("refuses an icon that renders as nothing", {
     for (empty in list(htmltools::HTML(""), htmltools::tagList(), htmltools::HTML("  "))) {
-      expect_error(tip_toolbar(icons = list(pin = empty)), class = "hovercraft_error_icons")
+      expect_error(tip_toolbar(icons = list(pin = empty)), class = "hc_error_icons")
     }
   })
 })

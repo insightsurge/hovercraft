@@ -34,7 +34,7 @@ describe("a tip_table() cell next to a row with a long form", {
       on = on
     )
     page <- local_page(app$url, env, init = keep_warnings)
-    expect_true(page$wait_until("document.querySelector('#dt tbody tr[data-hovercraft-tip-id]') !== null"))
+    expect_true(page$wait_until("document.querySelector('#dt tbody tr[data-hc-tip-id]') !== null"))
     page$settle()
     page
   }
@@ -80,10 +80,10 @@ describe("a tip_table() cell next to a row with a long form", {
         on = on
       )
       page <- local_page(app$url, environment(), init = keep_warnings)
-      expect_true(page$wait_until("document.querySelector('#dt tbody tr[data-hovercraft-tip-id]') !== null"))
+      expect_true(page$wait_until("document.querySelector('#dt tbody tr[data-hc-tip-id]') !== null"))
       page$settle()
       cell <- "#dt tbody tr:first-child td:nth-child(2)"
-      button <- ".hovercraft-more-strip-button"
+      button <- ".hc-more-strip-button"
       own_tip_only <- function() {
         got <- page$hover(cell)
         expect_match(got, "^Cell 7", all = FALSE)
@@ -145,7 +145,7 @@ describe("a tip_table() cell next to a row with a long form, on a reactable tabl
     file <- file.path(dir, "page.html")
     htmltools::save_html(widget, file, libdir = "lib")
     page <- local_page(file, env, init = keep_warnings)
-    expect_true(page$wait_until("document.querySelector('.rt-tbody [role=row][data-hovercraft-tip-id]') !== null"))
+    expect_true(page$wait_until("document.querySelector('.rt-tbody [role=row][data-hc-tip-id]') !== null"))
     page$settle()
     page
   }

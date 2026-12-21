@@ -97,7 +97,7 @@ tip_check_events_pin <- function(events, pin_value, call = rlang::caller_env()) 
         "{.arg events} asks for {.val {asked}}, and the tip has no pin.",
         i = "Give {.arg pin} as {.code TRUE} or {.code \"click\"}, or ask only for {.val hint}."
       ),
-      class = "hovercraft_error_events",
+      class = "hc_error_events",
       call = call
     )
   }
@@ -113,7 +113,7 @@ tip_check_session <- function(session, fn, call = rlang::caller_env()) {
         "{.fn {fn}} needs a Shiny session, and there is none.",
         i = "Call it from a server function, an observer or a reactive; inside a module, from the module's server."
       ),
-      class = "hovercraft_error_session",
+      class = "hc_error_session",
       call = call
     )
   }
@@ -126,7 +126,7 @@ tip_session_tables <- function(create = FALSE, session = tip_session()) {
   if (is.null(session) || !is.environment(session$userData)) {
     return(NULL)
   }
-  key <- "hovercraft_tables"
+  key <- "hc_tables"
   if (is.null(session$userData[[key]]) && create) {
     session$userData[[key]] <- new.env(parent = emptyenv())
   }
@@ -156,7 +156,7 @@ tip_table_tip_id <- function(table, row, position) {
 }
 
 tip_check_table_error <- function(message, ..., call, .envir = parent.frame()) {
-  tip_abort(message, class = "hovercraft_error_table", ..., call = call, .envir = .envir)
+  tip_abort(message, class = "hc_error_table", ..., call = call, .envir = .envir)
 }
 
 # What a server call addresses, checked at the call: a tag by its id, or a table's tip by the table, `row` and `column`.
@@ -226,7 +226,7 @@ tip_server_id <- function(target, session) {
           i = "The call was not sent. A column's name is read from the table that {.fn tip_table} drew.",
           i = "Call this after the table is drawn, or give the column's position."
         ),
-        class = "hovercraft_warning_table"
+        class = "hc_warning_table"
       )
       return(NULL)
     }
@@ -272,7 +272,7 @@ tip_send <- function(session, what, build) {
 #' columns, without the row-names column. A name is read from the table that [tip_table()] drew in this session, so the
 #' table has to have been drawn: a name that is not a column of a table already drawn stops with an error that lists the
 #' columns; a name given before the table's first draw is read when the call is sent, and if it is still not a column
-#' then, the call warns (class `hovercraft_warning_table`) and sends nothing. A position needs no table. A column that
+#' then, the call warns (class `hc_warning_table`) and sends nothing. A position needs no table. A column that
 #' the widget hides has no tip. A row that is not on the table's current page has no element yet, in any paged table
 #' (`DT` in client or server mode, `reactable`), so nothing happens until it is on the page.
 #'
@@ -407,7 +407,7 @@ tip_update <- function(
         i = "Give at least one of {.arg text}, {.arg template}, {.arg record} and {.arg placement}.",
         i = "{.code NULL} leaves a value as it is, {.code NA} takes it away."
       ),
-      class = "hovercraft_error_argument"
+      class = "hc_error_argument"
     )
   }
   tip_arg_text(text)
@@ -421,7 +421,7 @@ tip_update <- function(
     template <- NULL
     given <- setdiff(given, "template")
     removed <- union(setdiff(removed, "template"), "text")
-  } else if (inherits(template, "hovercraft_template")) {
+  } else if (inherits(template, "hc_template")) {
     inline <- list(template = template, what = "The {.arg template}")
   } else {
     tip_arg_string(template, "template", null_ok = TRUE, na_ok = TRUE)
@@ -437,7 +437,7 @@ tip_update <- function(
         "A template with {.fn tip_output} cannot be sent from the server.",
         i = "The output's place is made when the tag is drawn: give the template to {.fn tip_on}."
       ),
-      class = "hovercraft_error_template"
+      class = "hc_error_template"
     )
   }
   if (!"placement" %in% removed) {
@@ -455,7 +455,7 @@ tip_update <- function(
         i = "Give the template's name too, so only the columns it names are sent to the page.",
         i = "To change the words only, give {.arg text}."
       ),
-      class = "hovercraft_error_record"
+      class = "hc_error_record"
     )
   }
   session <- tip_check_session(session, "tip_update")

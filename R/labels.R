@@ -63,7 +63,7 @@ tip_check_labels <- function(labels, arg = "labels", call = rlang::caller_env())
         stats::setNames(guesses, rep("i", length(guesses))),
         i = "The keys are {.val {keys}}."
       ),
-      class = "hovercraft_error_labels",
+      class = "hc_error_labels",
       call = call
     )
   }
@@ -80,7 +80,7 @@ tip_closest_label <- function(key, keys) {
 # dependencies: the runtime script merges them in the order they come, a later word over an earlier one.
 tip_labels_dependency <- function(labels) {
   tip_gen_dependency(
-    paste0("hovercraft-labels-", substr(rlang::hash(labels), 1L, 12L)),
+    paste0("hc-labels-", substr(rlang::hash(labels), 1L, 12L)),
     ops = list(list(op = "labels", labels = labels))
   )
 }

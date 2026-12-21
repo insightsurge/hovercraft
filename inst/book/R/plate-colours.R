@@ -124,7 +124,7 @@ colours_steps <- function() {
     ),
     step(
       paste(
-        "Choose *washed out*: the note under the figure shows the package's warning (class `hovercraft_contrast`)",
+        "Choose *washed out*: the note under the figure shows the package's warning (class `hc_warning_contrast`)",
         "for a `text` under 4.5:1 on its `bg`, once for light and once for dark, and the colours are kept."
       ),
       "no warning, or the tip is drawn in other colours.",
@@ -149,7 +149,7 @@ plate_colours_ui <- function() {
       "and a role you leave out keeps the page's. One you set only for light holds in dark too. The",
       htmltools::tags$code("pulse"),
       "role, which also has an argument,",
-      htmltools::tags$code("tip_theme(pulse = c(\"#c026d3\", dark = \"#f0abfc\"))"),
+      htmltools::tags$code("tip_theme(pulse = c(light = \"#c026d3\", dark = \"#f0abfc\"))"),
       ", is the colour of the glow around an item given",
       htmltools::tags$code("pulse = TRUE"),
       "(no contrast is measured for it). A page that has a",

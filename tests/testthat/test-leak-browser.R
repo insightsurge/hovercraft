@@ -75,7 +75,7 @@ leak_shim <- "
       mutation_observers: alive('MutationObserver'),
       resize_observers: alive('ResizeObserver'),
       listeners: listeners.filter((e) => !e.once && !e.signal?.aborted && inPage(e.target)).length,
-      strips: document.querySelectorAll('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle, .hovercraft-more-strip').length,
+      strips: document.querySelectorAll('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle, .hc-more-strip').length,
       parked: document.querySelectorAll('body > .hc-output-park > *').length,
       duplicate_ids: duplicates(),
       panels: window.HovercraftTable?.stats().panels ?? 0,
@@ -141,7 +141,7 @@ describe("a host that Shiny draws again or removes", {
   # What the first row of the reactable says its template is: a name made from the words, so it changes with them.
   row_template <- function(p) {
     p$evaluate(sprintf(
-      "document.querySelector('#leaks_rt [class*=\"hovercraft-row-\"]')?.getAttribute('%s')",
+      "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.getAttribute('%s')",
       tip_attribute("template")
     ))
   }
@@ -153,7 +153,7 @@ describe("a host that Shiny draws again or removes", {
     expect_true(page$wait_until("document.querySelector('#leaks_dt td') !== null"))
     expect_true(page$wait_until("document.querySelector('#leaks_rt .rt-td') !== null"))
     expect_true(page$wait_until(sprintf(
-      "document.querySelector('#leaks_rt [class*=\"hovercraft-row-\"]')?.hasAttribute('%s') === true",
+      "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.hasAttribute('%s') === true",
       tip_attribute("template")
     )))
     first_template <<- row_template(page)
@@ -231,9 +231,9 @@ describe("a host that Shiny draws again or removes", {
     expect_lt(page$evaluate("window.writes"), 5L)
     # The words are the last draw's, not the first's and not an earlier one's: the same as a table drawn once with them.
     fresh <- local_page(bench_url(app, "leaks", list(max_pins = 2, rt = 31)), environment())
-    expect_true(fresh$wait_until("document.querySelector('#leaks_rt [class*=\"hovercraft-row-\"]') !== null"))
+    expect_true(fresh$wait_until("document.querySelector('#leaks_rt [class*=\"hc-row-\"]') !== null"))
     expect_true(fresh$wait_until(sprintf(
-      "document.querySelector('#leaks_rt [class*=\"hovercraft-row-\"]')?.hasAttribute('%s') === true",
+      "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.hasAttribute('%s') === true",
       tip_attribute("template")
     )))
     expect_identical(row_template(page), row_template(fresh))
@@ -378,10 +378,10 @@ describe("a host that Shiny draws again or removes", {
   })
 
   it("takes a panel and the watcher of its table back at each close, over 30 pins and redraws", {
-    expect_true(page$wait_until("document.querySelector('#leaks_dtp tbody tr[data-hovercraft-tip-id]') !== null"))
+    expect_true(page$wait_until("document.querySelector('#leaks_dtp tbody tr[data-hc-tip-id]') !== null"))
     cycle <- function(i) {
       # As a keyboard reader does: the row takes focus (the table gives it a tab stop a frame after it is drawn), then P.
-      row <- "#leaks_dtp tbody tr[data-hovercraft-tip-id]"
+      row <- "#leaks_dtp tbody tr[data-hc-tip-id]"
       expect_true(page$wait_until(sprintf("document.querySelector('%s')?.hasAttribute('tabindex') === true", row)))
       page$evaluate(sprintf("document.querySelector('%s').focus(); 0", row))
       page$press("p", wait = 0)

@@ -31,7 +31,7 @@ from 0 to 800.
 A preset has a delay of its own, which this changes.}
 }
 \value{
-A \code{hovercraft_motion} object, to give to \code{\link[=tip_style]{tip_style()}} as \verb{motion =}, or as \verb{style =}.
+A \code{hc_motion} object, to give to \code{\link[=tip_style]{tip_style()}} as \verb{motion =}, or as \verb{style =}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

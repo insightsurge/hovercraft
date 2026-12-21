@@ -2,7 +2,7 @@
 % Please edit documentation in R/theme.R
 \name{tip_theme}
 \alias{tip_theme}
-\alias{+.hovercraft_theme}
+\alias{+.hc_tip_theme}
 \title{A theme for the tips}
 \usage{
 tip_theme(
@@ -27,7 +27,7 @@ tip_theme(
   buttons = NULL
 )
 
-\method{+}{hovercraft_theme}(e1, e2)
+\method{+}{hc_tip_theme}(e1, e2)
 }
 \arguments{
 \item{...}{Must be empty. It makes a misspelt argument an error.}
@@ -39,7 +39,7 @@ tip_theme(
 \verb{, . ' " ( ) # \% _ + * -}.}
 
 \item{pulse}{The colour of the pulse, as the \code{pulse} role of \code{light} and \code{dark} gives it, in a shorter way: one
-colour, used in light and in dark mode, or a light and dark pair such as \code{c("#c026d3", dark = "#f0abfc")}
+colour, used in light and in dark mode, or a light and dark pair such as \code{c(light = "#c026d3", dark = "#f0abfc")}
 (\code{c(light = , dark = )} works too). Give the colour one way, not both. \code{NULL} (the default) leaves it as the
 roles say, and without one the pulse keeps the accent colour.}
 
@@ -50,7 +50,7 @@ reach it.}
 
 \item{base}{The whole tip and the colours its blocks share: a \code{\link[=tip_base]{tip_base()}}, or \code{NULL}.}
 
-\item{heading, badge, code, output, more, buttons}{Blocks with a box: each a \code{\link[=tip_rect]{tip_rect()}}, or \code{NULL}. \code{heading} holds the
+\item{heading, badge, code, output, more, buttons}{Blocks with a box: each a \code{\link[=tip_box]{tip_box()}}, or \code{NULL}. \code{heading} holds the
 title lines (\code{bleed = TRUE} takes its fill to the tip's edges, as a band), \code{badge} a \code{\link[=tip_badge]{tip_badge()}}, \code{code} a code
 block, \code{output} a \code{\link[=tip_output]{tip_output()}}, \code{more} the More button, and \code{buttons} the pin, Close and page buttons.}
 
@@ -67,13 +67,13 @@ value is its light and its dark one, so \code{e1}'s dark value is not kept. \cod
 call gave one.}
 }
 \value{
-A \code{hovercraft_theme} object, to give as \verb{style =} to \code{\link[=use_hovercraft]{use_hovercraft()}} or \code{\link[=tip_on]{tip_on()}}, or to
+A \code{hc_tip_theme} object, to give as \verb{style =} to \code{\link[=use_hovercraft]{use_hovercraft()}} or \code{\link[=tip_on]{tip_on()}}, or to
 \code{\link[=tip_style]{tip_style()}}. Its fields are internal; pass the object on.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 Sets how the tips look: the fill, words, border and code background, the corner, the shadow and the typeface, for
-light and for dark, and, with \code{\link[=tip_base]{tip_base()}}, \code{\link[=tip_font]{tip_font()}} and \code{\link[=tip_rect]{tip_rect()}}, each part of a tip. A role left out keeps
+light and for dark, and, with \code{\link[=tip_base]{tip_base()}}, \code{\link[=tip_font]{tip_font()}} and \code{\link[=tip_box]{tip_box()}}, each part of a tip. A role left out keeps
 what the page gives: the tip reads Bootstrap's variables where the page has them (bslib), so a page that already has
 a \code{bslib::bs_theme()} needs no theme, and its tips follow light and dark on their own. Use a theme when the tips
 must look different from the page, or when the page has no bslib. Give the result to \code{\link[=use_hovercraft]{use_hovercraft()}} once, in the
@@ -95,11 +95,11 @@ colour of the tip, as it always did. A \code{pulse} colour set farther out, on t
 on a nearer element brings with it, as a theme's accent does.
 
 To style the parts of a tip one by one, give \code{base = tip_base()} for the whole tip and a block helper for each
-block: a \code{\link[=tip_font]{tip_font()}} for \code{kicker}, \code{title}, \code{meta}, \code{text}, \code{label}, \code{value} and \code{foot}, and a \code{\link[=tip_rect]{tip_rect()}} for
+block: a \code{\link[=tip_font]{tip_font()}} for \code{kicker}, \code{title}, \code{meta}, \code{text}, \code{label}, \code{value} and \code{foot}, and a \code{\link[=tip_box]{tip_box()}} for
 \code{heading}, \code{badge}, \code{code}, \code{output}, \code{more} and \code{buttons}. The roles are a short form of the same: \code{bg} is
 \code{tip_base(fill = )}, \code{text}
 is \code{tip_base(colour = )}, \code{border} is \code{tip_base(border = )}, \code{font} is \code{tip_base(family = )}, \code{radius} and \code{shadow}
-are the same words in \code{tip_base()}, and \code{code_bg} is \code{code = tip_rect(fill = )}. Give each one way, not both.
+are the same words in \code{tip_base()}, and \code{code_bg} is \code{code = tip_box(fill = )}. Give each one way, not both.
 \code{tip_theme(text = )} is the text block, not the colour of the words: that is \code{tip_base(colour = )}.
 
 Add two themes with \code{+}: \code{tip_theme(...) + tip_theme(label = tip_font(colour = "#475569"))}. The right side wins
@@ -115,7 +115,7 @@ opaque: with a translucent \code{bg} (\code{"rgba(0, 0, 0, 0.8)"}) the tip has n
 
 The words of a tip must be readable on its fill. For each mode, the \code{text} on the \code{bg} (and on the \code{code_bg}, if you
 give one) is measured, and a ratio below 4.5:1, the usual level for text, gives a warning of class
-\code{hovercraft_contrast}; the colours are kept. \code{tip_base(fill = , colour = )} are measured as \code{bg} and \code{text} are.
+\code{hc_warning_contrast}; the colours are kept. \code{tip_base(fill = , colour = )} are measured as \code{bg} and \code{text} are.
 With the helpers, the \code{muted}, \code{link} and \code{accent} colours are measured on the tip's fill, and a block that sets its
 words or its fill is measured too: its words on the fill behind them (its own fill, the heading's fill behind the
 kicker, title and meta, else the tip's). Words a block leaves out are \code{muted} for \code{kicker}, \code{meta}, \code{label} and
@@ -142,7 +142,7 @@ silence only them:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{withCallingHandlers(
   tip_theme(light = list(bg = "#ffffff", text = "#dddddd")),
-  hovercraft_contrast = function(w) invokeRestart("muffleWarning")
+  hc_warning_contrast = function(w) invokeRestart("muffleWarning")
 )
 }\if{html}{\out{</div>}}
 }
@@ -157,12 +157,15 @@ tip_theme(
 )
 tip_theme(light = list(bg = "--brand-blue", font = "Georgia, serif"))
 tip_theme(light = list(pulse = "#c026d3"), dark = list(pulse = "#f0abfc"))
-tip_theme(pulse = c("#c026d3", dark = "#f0abfc"))
+tip_theme(pulse = c(light = "#c026d3", dark = "#f0abfc"))
 tip_theme(pulse = "#c026d3")
 tip_theme(
-  base = tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#0f172a", dark = "#f1f5f9")),
+  base = tip_base(
+    fill = c(light = "#ffffff", dark = "#1e293b"),
+    colour = c(light = "#0f172a", dark = "#f1f5f9")
+  ),
   title = tip_font(weight = 700),
-  code = tip_rect(fill = c("#f1f5f9", dark = "#0f172a"), radius = 4)
+  code = tip_box(fill = c(light = "#f1f5f9", dark = "#0f172a"), radius = 4)
 )
 tip_theme(light = list(radius = 8)) + tip_theme(label = tip_font(case = "upper"))
 }

@@ -40,7 +40,7 @@ describe("the blocks given HTML", {
     expect_warning(
       tip_text(htmltools::tags$a(href = "/teams/{{ team }}", "{{ team }}")),
       "attribute",
-      class = "hovercraft_warning_html"
+      class = "hc_warning_html"
     )
   })
 
@@ -50,7 +50,7 @@ describe("the blocks given HTML", {
     )))
     expect_warning(
       got <- tip_text(htmltools::HTML("<a title=\"a > b\" href=\"/{{ team }}\">Link</a>")),
-      class = "hovercraft_warning_html"
+      class = "hc_warning_html"
     )
     expect_identical(tip_template_fields(tip_template(got)), character())
   })
@@ -73,7 +73,7 @@ describe("the blocks given HTML", {
         htmltools::tags$b("x")
       )),
       "head",
-      class = "hovercraft_warning_html"
+      class = "hc_warning_html"
     )
   })
 
@@ -81,33 +81,33 @@ describe("the blocks given HTML", {
     expect_error(
       tip_badge(htmltools::tags$span("Late"), status = "{{ tone }}"),
       "fixed",
-      class = "hovercraft_error_argument"
+      class = "hc_error_argument"
     )
   })
 
   it("say that a field value of tip_fields() is plain words", {
-    expect_error(tip_fields(Owner = htmltools::tags$b("x")), "plain words", class = "hovercraft_error_argument")
+    expect_error(tip_fields(Owner = htmltools::tags$b("x")), "plain words", class = "hc_error_argument")
   })
 
   it("check the placeholders in the text", {
-    expect_error(tip_text(htmltools::tags$b("{{ team | nope }}")), class = "hovercraft_error_placeholder")
+    expect_error(tip_text(htmltools::tags$b("{{ team | nope }}")), class = "hc_error_placeholder")
   })
 
   it("take a plain-list html block, checked the same way", {
     got <- tip_template(list(type = "html", html = "<b>{{ team }}</b>", as = "title"))
     expect_identical(got[[1]]$as, "title")
     expect_identical(tip_template_fields(got), "team")
-    expect_error(tip_template(list(type = "html", html = "<b>x</b>", as = "box")), class = "hovercraft_error_argument")
+    expect_error(tip_template(list(type = "html", html = "<b>x</b>", as = "box")), class = "hc_error_argument")
     badge <- tip_template(list(type = "html", html = "<b>x</b>", as = "badge", tone = "info"))
     expect_identical(badge[[1]]$tone, "info")
     expect_error(
       tip_template(list(type = "html", html = "x", as = "badge", tone = "nope")),
-      class = "hovercraft_error_status"
+      class = "hc_error_status"
     )
     expect_error(
       tip_template(list(type = "html", html = "x", tone = "info")),
       "badge",
-      class = "hovercraft_error_argument"
+      class = "hc_error_argument"
     )
   })
 })
@@ -142,7 +142,7 @@ describe("tip_on() given HTML", {
   it("counts empty HTML as no words", {
     expect_null(tip_on(button(), htmltools::HTML(""))$attribs[[tip_attributes()[["template"]]]])
     expect_null(tip_on(button(), "Short", more = htmltools::tagList())$attribs[[tip_more_attribute("held-template")]])
-    expect_error(tip_more(htmltools::HTML(""), label = "Details"), class = "hovercraft_error_argument")
+    expect_error(tip_more(htmltools::HTML(""), label = "Details"), class = "hc_error_argument")
   })
 
   it("beats a template given beside it, without warning about that template's output", {
@@ -157,7 +157,7 @@ describe("tip_on() given HTML", {
     expect_error(
       tip_on(button(), htmltools::tags$b("{{ team }}")),
       "No record was given",
-      class = "hovercraft_error_field"
+      class = "hc_error_field"
     )
   })
 
@@ -171,9 +171,9 @@ describe("tip_on() given HTML", {
 describe("tip_more() and tip_spec() given HTML", {
   it("take a tag, a tag list or HTML() text as content", {
     for (x in list(htmltools::tags$b("x"), htmltools::tagList(htmltools::tags$b("x")), htmltools::HTML("<b>x</b>"))) {
-      expect_s3_class(tip_more(x), "hovercraft_more")
-      expect_s3_class(tip_spec(x), "hovercraft_spec")
-      expect_s3_class(tip_spec("y", more = x), "hovercraft_spec")
+      expect_s3_class(tip_more(x), "hc_more")
+      expect_s3_class(tip_spec(x), "hc_spec")
+      expect_s3_class(tip_spec("y", more = x), "hc_spec")
     }
   })
 })
@@ -236,7 +236,7 @@ describe("tip_update() given HTML", {
     expect_error(
       tip_update("run", text = htmltools::tags$b("{{ team }}"), session = session),
       "No record was given",
-      class = "hovercraft_error_field"
+      class = "hc_error_field"
     )
     expect_length(session$sent(), 0L)
     tip_update("run", text = htmltools::tags$b("{{ team }}"), record = list(team = "Owls"), session = session)

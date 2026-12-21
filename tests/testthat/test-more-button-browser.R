@@ -133,7 +133,7 @@ describe("the More button on a tag", {
   css <- tip_names()$css
   hint_sel <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   pin_sel <- sprintf(".%s.%s-pin:not([hidden])", css, css)
-  strip_button <- ".hovercraft-more-strip-button"
+  strip_button <- ".hc-more-strip-button"
   # Presses the More/Less button. `until` is a JavaScript expression for what the press changes (the long form appearing
   # or going, `aria-expanded`): the test waits for it, so a press that changes nothing fails here, and then for the tip to
   # stop moving.
@@ -189,7 +189,7 @@ describe("the More button on a tag", {
       "M"
     )
     expect_identical(
-      page$evaluate("document.getElementById('go').closest('[data-hovercraft-tip-more]') === null"),
+      page$evaluate("document.getElementById('go').closest('[data-hc-tip-more]') === null"),
       TRUE
     )
   })
@@ -203,7 +203,7 @@ describe("the More button on a tag", {
     expect_identical(expanded(), "false")
     expect_identical(short$side, "below")
     # From here on, count the hint events the page hears: a tip that grows or shrinks sends none.
-    page$evaluate("window.hints = 0; document.addEventListener('hovercraft:hint', () => { window.hints += 1; }); 0")
+    page$evaluate("window.hints = 0; document.addEventListener('hc:hint', () => { window.hints += 1; }); 0")
     press_button(until = has_words("business hours"))
     long <- box_of()
     expect_match(long$text, "business hours")
@@ -526,20 +526,20 @@ describe("the More button on a tag", {
   })
 
   it("says only the long form to a screen reader, and clears it when the tip goes", {
-    live <- function() page$evaluate("document.querySelector('.hovercraft-more-strip-live')?.textContent ?? ''")
+    live <- function() page$evaluate("document.querySelector('.hc-more-strip-live')?.textContent ?? ''")
     # "Short middle tip" would show if the short form were read again; the long words hold "Unless" nowhere, so the check
     # is on what is said.
     wait_hint("#go")
     press_button()
     expect_true(page$wait_until(
-      "(document.querySelector('.hovercraft-more-strip-live')?.textContent ?? '').includes('business hours')"
+      "(document.querySelector('.hc-more-strip-live')?.textContent ?? '').includes('business hours')"
     ))
     expect_no_match(live(), "Short tip", fixed = TRUE)
     press_button()
-    expect_true(page$wait_until("document.querySelector('.hovercraft-more-strip-live')?.textContent === 'Less'"))
+    expect_true(page$wait_until("document.querySelector('.hc-more-strip-live')?.textContent === 'Less'"))
     press_button()
     rest()
-    expect_true(page$wait_until("(document.querySelector('.hovercraft-more-strip-live')?.textContent ?? '') === ''"))
+    expect_true(page$wait_until("(document.querySelector('.hc-more-strip-live')?.textContent ?? '') === ''"))
   })
 
   it("removes the button when a renderUI() draws the item again, with no error", {
@@ -601,14 +601,14 @@ describe("the More button in a DT and a reactable table", {
   page <- local_page(app$url, environment())
   css <- tip_names()$css
   hint_sel <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
-  strip_button <- ".hovercraft-more-strip-button"
+  strip_button <- ".hc-more-strip-button"
   text <- function() page$evaluate(sprintf("document.querySelector('%s')?.textContent ?? ''", hint_sel))
 
   it("starts and draws the tables with the long form held, not shown", {
     expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_until("document.querySelectorAll('#dt tbody td[data-hovercraft-tip-id]').length === 2"))
-    expect_true(page$wait_until("document.querySelectorAll('#rt [role=cell][data-hovercraft-tip-id]').length === 2"))
-    expect_identical(page$evaluate("document.querySelectorAll('[data-hovercraft-tip-more-on]').length"), 0L)
+    expect_true(page$wait_until("document.querySelectorAll('#dt tbody td[data-hc-tip-id]').length === 2"))
+    expect_true(page$wait_until("document.querySelectorAll('#rt [role=cell][data-hc-tip-id]').length === 2"))
+    expect_identical(page$evaluate("document.querySelectorAll('[data-hc-tip-more-on]').length"), 0L)
     expect_identical(page$evaluate("document.querySelector('#dt tbody td').getAttribute('aria-keyshortcuts')"), "M")
   })
 
@@ -691,7 +691,7 @@ describe("the More button on a page whose only long form comes from renderUI()",
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url)
-  strip_button <- ".hovercraft-more-strip:not([hidden]) .hovercraft-more-strip-button"
+  strip_button <- ".hc-more-strip:not([hidden]) .hc-more-strip-button"
 
   it("draws the More button, and the button opens the long form", {
     expect_true(page$wait_until("!!document.getElementById('dy')", 20))
@@ -717,11 +717,11 @@ describe("the More button as its tip closes", {
   it("leaves with the tip's exit, not before it", {
     expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
     page$hover("#go")
-    expect_true(page$wait_until("!!document.querySelector('.hovercraft-more-strip-button')"))
+    expect_true(page$wait_until("!!document.querySelector('.hc-more-strip-button')"))
     page$evaluate(sprintf(
       paste0(
         "window.__gone = null; const box = document.querySelector('.%s:not([hidden])');",
-        " new MutationObserver(() => { const b = document.querySelector('.hovercraft-more-strip-button');",
+        " new MutationObserver(() => { const b = document.querySelector('.hc-more-strip-button');",
         " if (window.__gone === null && (!b || !b.checkVisibility())) window.__gone = box.hasAttribute('data-leaving'); })",
         ".observe(document.body, { subtree: true, childList: true, attributes: true }); 0"
       ),

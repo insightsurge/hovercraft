@@ -133,14 +133,14 @@ describe("labels = changes the words a tip shows itself", {
   button <- function(id) {
     page$evaluate("document.activeElement?.blur()")
     page$evaluate(sprintf("document.getElementById('%s').focus(); 0", id))
-    expect_true(page$wait_until("document.querySelector('.hovercraft-more-strip-button') !== null"))
+    expect_true(page$wait_until("document.querySelector('.hc-more-strip-button') !== null"))
     page$settle()
-    before <- page$evaluate("document.querySelector('.hovercraft-more-strip-button').textContent")
+    before <- page$evaluate("document.querySelector('.hc-more-strip-button').textContent")
     page$press("m", wait = 0)
     expect_true(page$wait_until(
-      "document.querySelector('.hovercraft-more-strip-button')?.getAttribute('aria-expanded') === 'true'"
+      "document.querySelector('.hc-more-strip-button')?.getAttribute('aria-expanded') === 'true'"
     ))
-    after <- page$evaluate("document.querySelector('.hovercraft-more-strip-button').textContent")
+    after <- page$evaluate("document.querySelector('.hc-more-strip-button').textContent")
     page$press("Escape", wait = 0)
     page$evaluate("document.activeElement?.blur()")
     expect_true(page$wait_closed())

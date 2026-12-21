@@ -9,13 +9,13 @@ withr::defer(tip_reset())
 
 describe("hovercraft_book()", {
   it("checks its arguments, with the package's own error class", {
-    expect_error(hovercraft_book(section = "nope", run = FALSE), class = "hovercraft_error_argument")
-    expect_error(hovercraft_book(section = c("start", "pins"), run = FALSE), class = "hovercraft_error_argument")
-    expect_error(hovercraft_book(section = 1, run = FALSE), class = "hovercraft_error_argument")
-    expect_error(hovercraft_book(checklist = NA, run = FALSE), class = "hovercraft_error_argument")
-    expect_error(hovercraft_book(run = "no"), class = "hovercraft_error_argument")
-    expect_error(hovercraft_book("pins", TRUE), class = "hovercraft_error_argument")
-    expect_error(hovercraft_book(chekclist = TRUE, run = FALSE), "must be empty", class = "hovercraft_error_argument")
+    expect_error(hovercraft_book(section = "nope", run = FALSE), class = "hc_error_argument")
+    expect_error(hovercraft_book(section = c("start", "pins"), run = FALSE), class = "hc_error_argument")
+    expect_error(hovercraft_book(section = 1, run = FALSE), class = "hc_error_argument")
+    expect_error(hovercraft_book(checklist = NA, run = FALSE), class = "hc_error_argument")
+    expect_error(hovercraft_book(run = "no"), class = "hc_error_argument")
+    expect_error(hovercraft_book("pins", TRUE), class = "hc_error_argument")
+    expect_error(hovercraft_book(chekclist = TRUE, run = FALSE), "must be empty", class = "hc_error_argument")
   })
 
   it("returns the app with run = FALSE, and puts the section and the checklist in the first page's address", {
@@ -43,7 +43,7 @@ describe("hovercraft_book()", {
     skip_if_not_installed("shiny")
     skip_if_not_installed("bslib")
     local_mocked_bindings(book_interactive = function() FALSE)
-    expect_error(hovercraft_book(), "interactive R session", class = "hovercraft_error_book")
+    expect_error(hovercraft_book(), "interactive R session", class = "hc_error_book")
     local_mocked_bindings(book_interactive = function() TRUE)
     local_mocked_bindings(runApp = function(appDir, ...) inherits(appDir, "shiny.appobj"), .package = "shiny")
     expect_true(hovercraft_book())
@@ -211,8 +211,8 @@ describe("the page-wide settings a section reloads the page with", {
     expect_identical(odd[c("max_pins", "keys")], list(max_pins = "1", keys = "all"))
     deps <- htmltools::findDependencies(book$book_page(query))
     names <- vapply(deps, function(d) d$name, "")
-    expect_true("hovercraft-max-pins-3" %in% names)
-    expect_true("hovercraft-keys-pin" %in% names)
+    expect_true("hc-max-pins-3" %in% names)
+    expect_true("hc-keys-pin" %in% names)
   })
 
   it("turns each keys choice into the value use_hovercraft() takes", {

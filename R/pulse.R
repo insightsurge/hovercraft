@@ -28,7 +28,7 @@ tip_check_pulse <- function(x, arg = "pulse", call = rlang::caller_env()) {
         "{.arg {arg}} must be {.code TRUE}, {.code FALSE} or one of the looks {.val {tip_pulse_looks()}}.",
         i = "A look turns the pulse on and says how it is drawn."
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
@@ -99,13 +99,13 @@ tip_pulse_dependency <- function() {
   )
   # The names are data in a <meta>, which inst/pulse/pulse.js reads when it loads; no inline script starts it.
   htmltools::htmlDependency(
-    name = "hovercraft-pulse",
+    name = "hc-pulse",
     version = tip_package_version(),
     src = "pulse",
     package = "hovercraft",
     script = "pulse.js",
     stylesheet = c("pulse.css", "presets.css"),
-    meta = list("hovercraft-pulse-config" = tip_meta_value(config)),
+    meta = list("hc-pulse-config" = tip_meta_value(config)),
     all_files = FALSE
   )
 }

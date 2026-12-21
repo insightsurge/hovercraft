@@ -19,7 +19,7 @@ describe("the More button with several pinned tips", {
   }
   boxes_js <- paste(
     "(() => {",
-    "  const buttons = [...document.querySelectorAll('.hovercraft-more-strip-button')];",
+    "  const buttons = [...document.querySelectorAll('.hc-more-strip-button')];",
     "  const inside = (b, r) => { const q = b.getBoundingClientRect(); const x = q.left + q.width / 2; const y = q.top + q.height / 2;",
     "    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };",
     "  return JSON.stringify([...document.querySelectorAll('.hc-tip-pin:not([hidden])')].map((box) => {",
@@ -40,7 +40,7 @@ describe("the More button with several pinned tips", {
       paste(
         "(() => { const box = [...document.querySelectorAll('.hc-tip-pin:not([hidden])')].find((b) => b.textContent.includes('Short %s'));",
         "const r = box.getBoundingClientRect();",
-        "const btn = [...document.querySelectorAll('.hovercraft-more-strip-button')].find((b) => { const q = b.getBoundingClientRect();",
+        "const btn = [...document.querySelectorAll('.hc-more-strip-button')].find((b) => { const q = b.getBoundingClientRect();",
         "  const x = q.left + q.width / 2; const y = q.top + q.height / 2; return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });",
         "btn.click(); })()"
       ),
@@ -78,7 +78,7 @@ describe("the More button with several pinned tips", {
     expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
     pin(page, "one")
     pin(page, "two")
-    expect_true(page$wait_until("document.querySelectorAll('.hovercraft-more-strip-button').length === 2"))
+    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 2"))
     got <- state(page)
     expect_setequal(names(got), c("one", "two"))
     for (id in c("one", "two")) {
@@ -98,7 +98,7 @@ describe("the More button with several pinned tips", {
     expect_true(is_now(page, "one", FALSE, "More"))
     expect_true(is_now(page, "two", TRUE, "Less"))
     # Both pins are still open, the page said nothing was wrong.
-    expect_identical(page$evaluate("document.querySelectorAll('[data-hovercraft-tip-open=\"pin\"]').length"), 2L)
+    expect_identical(page$evaluate("document.querySelectorAll('[data-hc-tip-open=\"pin\"]').length"), 2L)
     expect_identical(page$problems(), character())
   })
 
@@ -115,9 +115,9 @@ describe("the More button with several pinned tips", {
     expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
     pin(page, "one")
     pin(page, "two")
-    expect_true(page$wait_until("document.querySelectorAll('.hovercraft-more-strip-button').length === 2"))
+    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 2"))
     page$hover("#hov")
-    expect_true(page$wait_until("document.querySelectorAll('.hovercraft-more-strip-button').length === 3"))
+    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 3"))
     got <- state(page)
     expect_setequal(names(got), c("one", "two"))
     for (id in c("one", "two")) {
@@ -125,7 +125,7 @@ describe("the More button with several pinned tips", {
     }
     # The hint's own button opens the hint's long form without touching the pins.
     page$evaluate(
-      "[...document.querySelectorAll('.hovercraft-more-strip-button')].find((b) => !b.closest('.hc-tip-pin') && b.getBoundingClientRect().left > 600).click(); 0"
+      "[...document.querySelectorAll('.hc-more-strip-button')].find((b) => !b.closest('.hc-tip-pin') && b.getBoundingClientRect().left > 600).click(); 0"
     )
     expect_true(page$wait_until(
       "[...document.querySelectorAll('.hc-tip:not(.hc-tip-pin):not([hidden])')].some((b) => b.textContent.includes('LONG'))"
@@ -143,7 +143,7 @@ describe("the More button with several pinned tips", {
     expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
     pin(page, "one")
     pin(page, "two")
-    expect_true(page$wait_until("document.querySelectorAll('.hovercraft-more-strip-button').length === 2"))
+    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 2"))
     focus_box <- function(id) {
       page$evaluate(sprintf(
         "[...document.querySelectorAll('.hc-tip-pin:not([hidden])')].find((b) => b.textContent.includes('Short %s')).focus(); 0",
@@ -215,9 +215,9 @@ describe("the More button with several pinned tips", {
     )
     expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
     pin(page, "one")
-    expect_true(page$wait_until("document.querySelectorAll('.hovercraft-more-strip-button').length === 1"))
+    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
     page$hover("#two")
-    expect_true(page$wait_until("document.querySelectorAll('.hovercraft-more-strip-button').length === 2"))
+    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 2"))
     page$settle()
     # The hint opens above its item, over the pinned tip, so its box and its button sit over the pinned tip's button.
     # What sits at the points that matter, read after the page order is as built or turned round (the pinned box and its
@@ -227,8 +227,8 @@ describe("the More button with several pinned tips", {
       "(() => {",
       "  const hint = document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden])');",
       "  const pinned = document.querySelector('.hc-tip.hc-tip-pin:not([hidden])');",
-      "  const hintButton = document.querySelector('.hovercraft-more-strip-hint .hovercraft-more-strip-button');",
-      "  const pinButton = document.querySelector('.hovercraft-more-strip:not(.hovercraft-more-strip-hint) .hovercraft-more-strip-button');",
+      "  const hintButton = document.querySelector('.hc-more-strip-hint .hc-more-strip-button');",
+      "  const pinButton = document.querySelector('.hc-more-strip:not(.hc-more-strip-hint) .hc-more-strip-button');",
       "  const centre = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };",
       "  const at = ([x, y]) => document.elementFromPoint(x, y);",
       "  const h = hint.getBoundingClientRect(); const p = pinned.getBoundingClientRect();",
@@ -240,13 +240,13 @@ describe("the More button with several pinned tips", {
       "  return JSON.stringify({",
       "    overlap: [right - left, bottom - top],",
       "    pin_button_under_hint: inside(centre(pinButton), h),",
-      "    mid_in_hint: !!overHint?.closest('.hc-tip:not(.hc-tip-pin)') || !!overHint?.closest('.hovercraft-more-strip-hint'),",
+      "    mid_in_hint: !!overHint?.closest('.hc-tip:not(.hc-tip-pin)') || !!overHint?.closest('.hc-more-strip-hint'),",
       "    hint_button_hit: overHintButton === hintButton,",
-      "    pin_button_hit: overPinButton === pinButton || !!overPinButton?.closest('.hovercraft-more-strip:not(.hovercraft-more-strip-hint)'),",
+      "    pin_button_hit: overPinButton === pinButton || !!overPinButton?.closest('.hc-more-strip:not(.hc-more-strip-hint)'),",
       "    pin_spot_in_hint: !!overPinButton?.closest('.hc-tip:not(.hc-tip-pin)'),",
       "    z: { hint: +getComputedStyle(hint).zIndex, pinned: +getComputedStyle(pinned).zIndex,",
-      "      hintButton: +getComputedStyle(hintButton.closest('.hovercraft-more-strip')).zIndex,",
-      "      pinButton: +getComputedStyle(pinButton.closest('.hovercraft-more-strip')).zIndex }",
+      "      hintButton: +getComputedStyle(hintButton.closest('.hc-more-strip')).zIndex,",
+      "      pinButton: +getComputedStyle(pinButton.closest('.hc-more-strip')).zIndex }",
       "  });",
       "})()"
     )
@@ -268,7 +268,7 @@ describe("the More button with several pinned tips", {
     expect_gt(first$z$hintButton, first$z$pinButton)
     # Turn the page order round: the pinned box and its button come after the hint's in the page.
     page$evaluate(
-      "document.querySelectorAll('.hc-tip.hc-tip-pin, .hovercraft-more-strip:not(.hovercraft-more-strip-hint)').forEach((n) => n.parentNode.append(n)); 0"
+      "document.querySelectorAll('.hc-tip.hc-tip-pin, .hc-more-strip:not(.hc-more-strip-hint)').forEach((n) => n.parentNode.append(n)); 0"
     )
     page$settle()
     check(probe())
@@ -281,7 +281,7 @@ describe("the More button with several pinned tips", {
     )
     expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
     pin(page, "one")
-    expect_true(page$wait_until("document.querySelectorAll('.hovercraft-more-strip-button').length === 1"))
+    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
     page$evaluate("document.querySelector('.hc-tip-pin:not([hidden])').focus(); 0")
     page$press("m")
     page$hold(0.3) # the key must not toggle a pinned tip: nothing happening has no signal
@@ -292,7 +292,7 @@ describe("the More button with several pinned tips", {
     on <- local_page(page_file(use_hovercraft(), item("one", 40, 40)), environment())
     expect_true(on$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
     pin(on, "one")
-    expect_true(on$wait_until("document.querySelectorAll('.hovercraft-more-strip-button').length === 1"))
+    expect_true(on$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
     on$evaluate("document.querySelector('.hc-tip-pin:not([hidden])').focus(); 0")
     on$press("m", wait = 0)
     expect_true(on$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.long)")))

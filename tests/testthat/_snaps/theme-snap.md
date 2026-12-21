@@ -108,10 +108,10 @@
 # the theme's errors and warnings with the helpers / say a block takes another helper
 
     Code
-      tip_theme(label = tip_rect())
+      tip_theme(label = tip_box())
     Condition
       Error in `tip_theme()`:
-      ! `label` styles the label block and takes a `tip_font()`; this is a `tip_rect()`.
+      ! `label` styles the label block and takes a `tip_font()`; this is a `tip_box()`.
 
 ---
 
@@ -125,7 +125,7 @@
 ---
 
     Code
-      tip_theme(code = tip_rect(bleed = TRUE))
+      tip_theme(code = tip_box(bleed = TRUE))
     Condition
       Error in `tip_theme()`:
       ! `code` has `bleed`, which is for `heading` only.
@@ -161,7 +161,7 @@
 ---
 
     Code
-      invisible(tip_theme(heading = tip_rect(fill = "#0f766e", colour = "#ffffff"),
+      invisible(tip_theme(heading = tip_box(fill = "#0f766e", colour = "#ffffff"),
       title = tip_font(colour = "#134e4a"), base = tip_base(muted = "#dddddd")))
     Condition
       Warning in `tip_theme()`:
@@ -174,7 +174,7 @@
 ---
 
     Code
-      invisible(tip_theme(badge = tip_rect(fill = "#dddddd", colour = "#ffffff"),
+      invisible(tip_theme(badge = tip_box(fill = "#dddddd", colour = "#ffffff"),
       mode = "light"))
     Condition
       Warning in `tip_theme()`:
@@ -184,7 +184,7 @@
 ---
 
     Code
-      invisible(tip_theme(light = list(code_bg = "#f1f5f9", text = "#111111"), code = tip_rect(
+      invisible(tip_theme(light = list(code_bg = "#f1f5f9", text = "#111111"), code = tip_box(
         colour = "#e2e8f0"), mode = "light"))
     Condition
       Warning in `tip_theme()`:
@@ -204,8 +204,8 @@
 
     Code
       tip_theme(light = list(radius = 4), base = tip_base(fill = c("#ffffff", dark = "#1e293b"),
-      colour = c("#111111", dark = "#f1f5f9")), code = tip_rect(fill = c("#f1f5f9",
+      colour = c("#111111", dark = "#f1f5f9")), code = tip_box(fill = c("#f1f5f9",
         dark = "#0f172a"), font = tip_font(family = "Menlo, monospace")))
     Output
-      tip_theme(light = list(radius = "4px"), base = tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#111111", dark = "#f1f5f9")), code = tip_rect(fill = c("#f1f5f9", dark = "#0f172a"), font = tip_font(family = "Menlo, monospace")))
+      tip_theme(light = list(radius = "4px"), base = tip_base(fill = c(light = "#ffffff", dark = "#1e293b"), colour = c(light = "#111111", dark = "#f1f5f9")), code = tip_box(fill = c(light = "#f1f5f9", dark = "#0f172a"), font = tip_font(family = "Menlo, monospace")))
 

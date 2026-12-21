@@ -517,8 +517,9 @@ describe("join and tip_motion() in the page", {
   it("takes a tag's join and motion, part by part, over the page's", {
     open_tip(page, "lit")
     expect_true(page$wait_until(sprintf(
-      "document.querySelector('.%1$s-join')?.style.getPropertyValue('--%1$s-join-width') === '3'",
-      css
+      "document.querySelector('.%1$s-join')?.style.getPropertyValue('--%2$s-i-tip-join-width') === '3'",
+      css,
+      tip_names()$prefix
     )))
     plain <- open_tip(page, "plain")
     expect_no_match(frames(plain), "translate|scale")
@@ -753,7 +754,7 @@ describe("tip_toolbar() edits a preset on one tag", {
       toolbar_tag("sober-round", tip_style("sober", toolbar = tip_toolbar(rounded = TRUE))),
       toolbar_tag(
         "sober-own",
-        tip_style("sober", theme = tip_theme(buttons = tip_rect(radius = 5)), toolbar = tip_toolbar(rounded = TRUE))
+        tip_style("sober", theme = tip_theme(buttons = tip_box(radius = 5)), toolbar = tip_toolbar(rounded = TRUE))
       ),
       toolbar_tag("alone", tip_toolbar(chip = TRUE, rounded = TRUE, offset = -4))
     ),

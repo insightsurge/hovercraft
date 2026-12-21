@@ -43,7 +43,7 @@ direction, or \code{"top"} for an icon button in the tip's top corner. \code{NUL
 and a link at the start. \code{"top"} cannot go with \code{as = "link"}. Only with \code{on = "button"}.}
 }
 \value{
-An object of class \code{hovercraft_more}, to give as \code{more} to \code{\link[=tip_on]{tip_on()}} or \code{\link[=tip_spec]{tip_spec()}}.
+An object of class \code{hc_more}, to give as \code{more} to \code{\link[=tip_on]{tip_on()}} or \code{\link[=tip_spec]{tip_spec()}}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

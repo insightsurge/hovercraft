@@ -1,6 +1,6 @@
-// hovercraft tip engine 0.64.0, built from its source; do not edit.
+// hovercraft tip engine 0.64.1, built from its source; do not edit.
 (() => {
-  const VERSION = '0.64.0';
+  const VERSION = '0.64.1';
   if (window.Hovercraft) return;
   const noted = new Set();
   const given = (v) => v !== null && v !== undefined;
@@ -444,19 +444,19 @@
     if (mdStarts(href, MD_LINK_BLANK)) a.setAttribute('target', '_blank');
     a.addEventListener('click', (e) => {
       e.stopPropagation();
-      const root = a.closest('[data-hovercraft-visual]');
+      const root = a.closest('[data-hc-visual]');
       const detail = stamp(
         {
           href,
           by: 'reader',
           field: at.field,
           id: at.id,
-          part: root?.dataset.hovercraftVisual ?? null,
-          name: root?.dataset.hovercraftName ?? null,
+          part: root?.dataset.hcVisual ?? null,
+          name: root?.dataset.hcName ?? null,
         },
         a.ownerDocument,
       );
-      (root ?? a).dispatchEvent(new CustomEvent('hovercraft:link', { bubbles: true, detail }));
+      (root ?? a).dispatchEvent(new CustomEvent('hc:link', { bubbles: true, detail }));
     });
     return a;
   }
@@ -578,7 +578,7 @@
   };
   Object.freeze(markdown);
   const TIP_NAMES = Object.freeze({
-    attr: 'data-hovercraft-tip',
+    attr: 'data-hc-tip',
     css: 'hc-tip',
     who: 'Hovercraft',
     standalone: true,
@@ -588,6 +588,7 @@
   function createTipEngine(env) {
     const NAMES = TIP_NAMES;
     const CSS = NAMES.css;
+    const PRIV = '--hc-i-tip';
     const HINT_DELAY = 300;
     const JOINS = ['arrow', 'none', 'line', 'leader', 'curve'];
     const SHAPES = ['card', 'cut', 'pill', 'block', 'edge'];
@@ -901,12 +902,12 @@
     const DASH = '–';
     const MODAL = 'dialog[open], [aria-modal="true"], .modal.show, .modal.in';
     const MARKS = [
-      'data-hovercraft-theme',
-      'data-hovercraft-look',
-      'data-hovercraft-palette',
-      'data-hovercraft-decor',
-      'data-hovercraft-motion-speed',
-      'data-hovercraft-motion-type',
+      'data-hc-theme',
+      'data-hc-look',
+      'data-hc-palette',
+      'data-hc-decor',
+      'data-hc-motion-speed',
+      'data-hc-motion-type',
     ];
     const tipOwn = (o, k) => Object.hasOwn(o, k);
     const tipObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -1267,7 +1268,7 @@
       const at = item && anchor.contains(item) ? item : anchor;
       return !line && anchorAt(at) === ANCHORS[1] ? contentBox(at) : null;
     };
-    const CODE_FILL = 'color-mix(in srgb, var(--hc-tip-ink) 12%, transparent)';
+    const CODE_FILL = 'color-mix(in srgb, var(--hc-i-tip-ink) 12%, transparent)';
     const dressed = new WeakMap();
     const THEMED = `data-${CSS}-themed`;
     function dress(box, anchor, mode) {
@@ -1279,21 +1280,21 @@
       const carried = declaredAt(anchor, above, CARRIED, { stop: preset ? at.node : null });
       for (const [prop, value] of carried) set[prop] = value;
       Object.assign(set, buttonSettings(anchor, preset, at, root));
-      if (preset && set[`--${CSS}-button-radius`] === '50%' && !carried.has('--hovercraft-tip-buttons-radius'))
+      if (preset && set[`${PRIV}-button-radius`] === '50%' && !carried.has('--hc-tip-buttons-radius'))
         set['buttons-radius'] = 'initial';
       for (const [prop, value] of declaredAt(anchor, box.parentElement, ['layer'])) set[prop] = value;
-      const shapeSize = `--${CSS}-shape-size`;
+      const shapeSize = `${PRIV}-shape-size`;
       if (set[shapeSize] !== undefined && set[shapeSize] !== null)
-        set[shapeSize] = shapeSizeOf(set[`--${CSS}-shape`] ?? SHAPES[0], set[shapeSize]);
+        set[shapeSize] = shapeSizeOf(set[`${PRIV}-shape`] ?? SHAPES[0], set[shapeSize]);
       const made = Object.entries(set)
         .filter(([, value]) => value !== undefined && value !== null)
-        .map(([prop, value]) => [prop.startsWith('--') ? prop : `--hovercraft-tip-${prop}`, String(value)]);
+        .map(([prop, value]) => [prop.startsWith('--') ? prop : `--hc-tip-${prop}`, String(value)]);
       const name = preset ? at.name : null;
       if (box.getAttribute(PRESET_ATTR) !== name) {
         if (name) box.setAttribute(PRESET_ATTR, name);
         else box.removeAttribute(PRESET_ATTR);
       }
-      const shape = set[`--${CSS}-shape`];
+      const shape = set[`${PRIV}-shape`];
       if ((box.dataset.shape ?? null) !== (shape ?? null)) {
         if (shape) box.dataset.shape = shape;
         else delete box.dataset.shape;
@@ -1306,7 +1307,7 @@
       else dressed.delete(box);
       const style = box.ownerDocument.defaultView?.getComputedStyle(box);
       const themed = style
-        ? BLOCK_KEYS.filter((key) => style.getPropertyValue(`--hovercraft-tip-${key}`).trim() !== '').join(' ')
+        ? BLOCK_KEYS.filter((key) => style.getPropertyValue(`--hc-tip-${key}`).trim() !== '').join(' ')
         : '';
       if ((box.getAttribute(THEMED) ?? '') !== themed) {
         if (themed) box.setAttribute(THEMED, themed);
@@ -1347,7 +1348,7 @@
     function motionSettingAt(from) {
       return merged(from, ({ mine }) => (mine?.motion ? [mine.motion] : []), DEFAULT_MOTION);
     }
-    const MOTION_VAR = '--hovercraft-tip-motion';
+    const MOTION_VAR = '--hc-tip-motion';
     function motionAt(anchor, box) {
       const out = { ...DEFAULT_MOTION };
       const activePreset = presetFrom(anchor);
@@ -1376,22 +1377,22 @@
       return out;
     }
     const SETTING_VARS = {
-      gap: (n) => ({ [`--${CSS}-gap-px`]: `${Number.isFinite(n) ? n : GAP}px` }),
-      buttons_offset: (n) => ({ [`--${CSS}-buttons-offset`]: Number.isFinite(n) ? `${n}px` : null }),
+      gap: (n) => ({ [`${PRIV}-gap-px`]: `${Number.isFinite(n) ? n : GAP}px` }),
+      buttons_offset: (n) => ({ [`${PRIV}-buttons-offset`]: Number.isFinite(n) ? `${n}px` : null }),
       buttons_chip: (on) => ({
-        [`--${CSS}-buttons-fill`]: on === true ? `var(--${CSS}-bg)` : null,
-        [`--${CSS}-buttons-edge`]: on === true ? `var(--${CSS}-edge)` : null,
-        [`--${CSS}-buttons-shadow`]: on === true ? 'var(--hovercraft-shadow-1)' : null,
+        [`${PRIV}-buttons-fill`]: on === true ? `var(${PRIV}-bg)` : null,
+        [`${PRIV}-buttons-edge`]: on === true ? `var(${PRIV}-edge)` : null,
+        [`${PRIV}-buttons-shadow`]: on === true ? 'var(--hc-shadow-1)' : null,
       }),
       buttons_shape: (shape) => ({
-        [`--${CSS}-button-radius`]: shape === BUTTON_SHAPES[1] ? '50%' : null,
-        [`--${CSS}-buttons-corner`]:
-          shape === BUTTON_SHAPES[1] ? `calc(var(--${CSS}-button) / 2 + var(--hovercraft-line-width, 1px))` : null,
+        [`${PRIV}-button-radius`]: shape === BUTTON_SHAPES[1] ? '50%' : null,
+        [`${PRIV}-buttons-corner`]:
+          shape === BUTTON_SHAPES[1] ? `calc(var(${PRIV}-button) / 2 + var(--hc-line-width, 1px))` : null,
       }),
-      shape: (shape) => ({ [`--${CSS}-shape`]: SHAPES.includes(shape) && shape !== SHAPES[0] ? shape : null }),
-      join_size: (n) => ({ [`--${CSS}-join-size`]: Number.isFinite(n) ? String(n) : null }),
-      shape_size: (n) => ({ [`--${CSS}-shape-size`]: Number.isFinite(n) ? String(n) : null }),
-      join_anchor: (word) => ({ [`--${CSS}-join-anchor`]: JOIN_ANCHORS.includes(word) ? word : null }),
+      shape: (shape) => ({ [`${PRIV}-shape`]: SHAPES.includes(shape) && shape !== SHAPES[0] ? shape : null }),
+      join_size: (n) => ({ [`${PRIV}-join-size`]: Number.isFinite(n) ? String(n) : null }),
+      shape_size: (n) => ({ [`${PRIV}-shape-size`]: Number.isFinite(n) ? String(n) : null }),
+      join_anchor: (word) => ({ [`${PRIV}-join-anchor`]: JOIN_ANCHORS.includes(word) ? word : null }),
     };
     const numberText = (row) =>
       row.grammar === 'css_length'
@@ -1422,7 +1423,7 @@
       const found = declaredAt(anchor, above, keys, { stop: above ? at.node : null, inline: true });
       const out = {};
       for (const row of BUTTON_SETTINGS) {
-        const prop = `--hovercraft-tip-${row.set}`;
+        const prop = `--hc-tip-${row.set}`;
         const text = found.get(prop);
         if (text === undefined || text === 'initial') continue;
         const value = row.read(text);
@@ -1447,8 +1448,8 @@
         note(
           `${row.set}|${kind}|${raw}`,
           spec
-            ? `--hovercraft-tip-${row.set} ${raw} does not fit ${words('misfit')} (${range}); ${spec.size} is used.`
-            : `--hovercraft-tip-${row.set} ${raw} is ignored: ${words('unsized')}.`,
+            ? `--hc-tip-${row.set} ${raw} does not fit ${words('misfit')} (${range}); ${spec.size} is used.`
+            : `--hc-tip-${row.set} ${raw} is ignored: ${words('unsized')}.`,
         );
       }
       return undefined;
@@ -1466,7 +1467,7 @@
         ink: s.ink,
         line: s.line,
         'code-bg': codeFill ?? s.code_bg ?? CODE_FILL,
-        shadow: s.shadow ?? p.light.shadow ?? 'var(--hovercraft-shadow-2)',
+        shadow: s.shadow ?? p.light.shadow ?? 'var(--hc-shadow-2)',
         'max-width': `${p.max_width ?? 320}px`,
         'pin-width': `${p.pin_width ?? 420}px`,
         motion: 'initial',
@@ -1478,8 +1479,8 @@
       const root = anchor.ownerDocument.documentElement;
       const above = at && (at.node === root ? root : at.node.parentElement);
       const css = at
-        ? declaredAt(anchor, above, ['delay'], { stop: at.node }).get('--hovercraft-tip-delay')
-        : cssProp(anchor, '--hovercraft-tip-delay');
+        ? declaredAt(anchor, above, ['delay'], { stop: at.node }).get('--hc-tip-delay')
+        : cssProp(anchor, '--hc-tip-delay');
       const ms = Number.parseFloat(css);
       if (Number.isFinite(ms) && ms >= 0 && ms <= 800) return ms;
       return (at && presetData(at.name).delay) ?? HINT_DELAY;
@@ -2055,7 +2056,7 @@
       const pin = el(doc, 'div', `${CSS} ${CSS}-pin`);
       pin.setAttribute('role', 'dialog');
       pin.setAttribute('tabindex', '-1');
-      pin.setAttribute('data-hovercraft-keep', '');
+      pin.setAttribute('data-hc-keep', '');
       pin.setAttribute(`${NAMES.attr}-box`, '');
       pin.hidden = true;
       return pin;
@@ -2082,14 +2083,14 @@
       const hint = el(doc, 'div', CSS);
       hint.setAttribute('role', 'tooltip');
       hint.setAttribute('aria-hidden', 'true');
-      hint.setAttribute('data-hovercraft-keep', '');
+      hint.setAttribute('data-hc-keep', '');
       hint.hidden = true;
       const pin = makePin(doc);
       hint.setAttribute(`${NAMES.attr}-box`, '');
       const live = el(doc, 'div', `${CSS}-live`);
       live.setAttribute('role', 'status');
       live.setAttribute('aria-live', 'polite');
-      live.setAttribute('data-hovercraft-keep', '');
+      live.setAttribute('data-hc-keep', '');
       const view = doc.defaultView;
       const sizes =
         typeof view?.ResizeObserver === 'function'
@@ -2117,7 +2118,7 @@
       const read = (attr) => anchor.closest(`[${attr}]`)?.getAttribute(attr);
       const page = anchor.ownerDocument;
       const root = (attr) => page.documentElement.getAttribute(attr) ?? page.body?.getAttribute(attr);
-      let mode = read('data-hovercraft-mode') ?? (NAMES.standalone ? root('data-bs-theme') : 'light');
+      let mode = read('data-hc-mode') ?? (NAMES.standalone ? root('data-bs-theme') : 'light');
       if (mode !== 'light' && mode !== 'dark') {
         mode = anchor.ownerDocument.defaultView?.matchMedia?.('(prefers-color-scheme: dark)').matches
           ? 'dark'
@@ -2319,7 +2320,7 @@
       };
     }
     function gapOf(box) {
-      const raw = cssProp(box, `--${CSS}-gap-px`);
+      const raw = cssProp(box, `${PRIV}-gap-px`);
       return readGap(raw) ?? GAP;
     }
     const THEME_KEYS = [
@@ -2348,7 +2349,7 @@
       }
       const named = new Set(span.flatMap(({ attr }) => (attr(SET_ATTR) ?? '').split(/\s+/)));
       for (const key of keys) {
-        const prop = `--hovercraft-tip-${key}`;
+        const prop = `--hc-tip-${key}`;
         const value = at.getPropertyValue(prop).trim();
         const outer = over?.getPropertyValue(prop).trim() ?? '';
         const here = named.has(key) || (inline && span.some(({ node }) => node.style?.getPropertyValue(prop).trim()));
@@ -2363,7 +2364,7 @@
         else box.removeAttribute(mark);
       }
       const next = modeOf(anchor);
-      if (!NAMES.standalone) box.setAttribute('data-hovercraft-mode', next);
+      if (!NAMES.standalone) box.setAttribute('data-hc-mode', next);
       classed(box, anchor);
       dress(box, anchor, next);
       motionConfigs.set(box, motionAt(anchor, box));
@@ -2404,9 +2405,9 @@
       if (!keep) uncap(box);
       const setReach = (px) => {
         const reach = px === GAP ? '' : `${px}px`;
-        if (box.style.getPropertyValue('--hc-tip-reach') !== reach) {
-          if (reach) box.style.setProperty('--hc-tip-reach', reach);
-          else box.style.removeProperty('--hc-tip-reach');
+        if (box.style.getPropertyValue('--hc-i-tip-reach') !== reach) {
+          if (reach) box.style.setProperty('--hc-i-tip-reach', reach);
+          else box.style.removeProperty('--hc-i-tip-reach');
         }
       };
       setReach(baseGap);
@@ -2551,12 +2552,12 @@
       return true;
     }
     const EDGE = { below: 'top', above: 'bottom', right: 'left', left: 'right' };
-    const AT = '--hc-tip-arrow-at';
-    const SIZE = '--hc-tip-arrow-size';
+    const AT = '--hc-i-tip-arrow-at';
+    const SIZE = '--hc-i-tip-arrow-size';
     const BASE = 12;
     function joinSizeOf(box, kind, quiet = false) {
       const size = SETTINGS.join_size.by[kind]?.size ?? null;
-      const raw = cssProp(box, `--${CSS}-join-size`);
+      const raw = cssProp(box, `${PRIV}-join-size`);
       return raw === '' ? size : (dependentSize('join_size', kind, raw, quiet) ?? size);
     }
     const arrowSizeOf = (box, quiet = false) => joinSizeOf(box, 'arrow', quiet);
@@ -2681,11 +2682,11 @@
     }
     const BAND = `:scope > .${CSS}-heading:first-child, :scope > .${CSS}-buttons + .${CSS}-heading, :scope > .${CSS}-scroll > .${CSS}-heading:first-child`;
     function arrowFill(box, edge) {
-      const FILL = `--${CSS}-arrow-fill`;
+      const FILL = `${PRIV}-arrow-fill`;
       const band = edge === 'top' && box.dataset.buttons !== 'row' ? box.querySelector(BAND) : null;
       const style = band ? box.ownerDocument.defaultView.getComputedStyle(band) : null;
       const fill =
-        style && Number.parseFloat(style.getPropertyValue(`--${CSS}-bleed`)) >= 1 && solid(style.backgroundColor)
+        style && Number.parseFloat(style.getPropertyValue(`${PRIV}-bleed`)) >= 1 && solid(style.backgroundColor)
           ? style.backgroundColor
           : '';
       if (box.style.getPropertyValue(FILL) !== fill) {
@@ -2751,13 +2752,13 @@
     }
     function overEdge(box) {
       const view = box.ownerDocument.defaultView;
-      return Number.parseFloat(view.getComputedStyle(box).getPropertyValue(`--${CSS}-buttons-offset`)) < 0;
+      return Number.parseFloat(view.getComputedStyle(box).getPropertyValue(`${PRIV}-buttons-offset`)) < 0;
     }
     function slotRoom(box) {
       const side = box.dataset.side;
       if (!side || side === 'sheet' || side === 'in' || !box.querySelector(`:scope > .${CSS}-buttons`)) return 0;
       const view = box.ownerDocument.defaultView;
-      const off = Number.parseFloat(view.getComputedStyle(box).getPropertyValue(`--${CSS}-buttons-offset`));
+      const off = Number.parseFloat(view.getComputedStyle(box).getPropertyValue(`${PRIV}-buttons-offset`));
       return off < 0 ? -off : 0;
     }
     function roomForButtons(box) {
@@ -3039,7 +3040,7 @@
       if (!pad) {
         pad = el(doc, 'div', `${CSS}-room`);
         pad.setAttribute('aria-hidden', 'true');
-        pad.setAttribute('data-hovercraft-keep', '');
+        pad.setAttribute('data-hc-keep', '');
         pad.base = page.scrollHeight;
         pad.owners = new Set();
         doc.body.append(pad);
@@ -3314,7 +3315,7 @@
     };
     function hostSlot(node, b) {
       const slot = slotId(b.id);
-      node.setAttribute('data-hovercraft-host', slot);
+      node.setAttribute('data-hc-host', slot);
       const room = lengthOf(b.height);
       if (room) node.style.minHeight = room;
       else node.style.removeProperty('min-height');
@@ -3411,7 +3412,7 @@
       for (let n = anchor; n?.nodeType === 1; n = n.parentElement)
         seen.observe(n, {
           attributes: true,
-          attributeFilter: ['data-hovercraft-mode', 'data-bs-theme', ...watched],
+          attributeFilter: ['data-hc-mode', 'data-bs-theme', ...watched],
         });
       const stop = () => {
         seen.disconnect();
@@ -3522,9 +3523,9 @@
         else delete box.dataset.buttons;
       }
       const count = mode ? String(n) : '';
-      if (box.style.getPropertyValue(`--${CSS}-buttons-n`) !== count) {
-        if (count) box.style.setProperty(`--${CSS}-buttons-n`, count);
-        else box.style.removeProperty(`--${CSS}-buttons-n`);
+      if (box.style.getPropertyValue(`${PRIV}-buttons-n`) !== count) {
+        if (count) box.style.setProperty(`${PRIV}-buttons-n`, count);
+        else box.style.removeProperty(`${PRIV}-buttons-n`);
       }
     }
     function slotOf(doc, box, content, { pinned, item, handle, onPin }) {
@@ -3690,7 +3691,7 @@
         for (const n of treeOf(blocks)) draw(n, wrap, longCtx);
         if (!pinned && wrap.firstChild) {
           wrap.setAttribute('tabindex', '-1');
-          if (content.more.height) wrap.style.setProperty('--hovercraft-tip-more-max-height', content.more.height);
+          if (content.more.height) wrap.style.setProperty('--hc-tip-more-max-height', content.more.height);
           stage.append(wrap);
         }
       }
@@ -4612,7 +4613,7 @@
       function emitHint(state, h, info, from) {
         env.emit(
           host,
-          'hovercraft:hint',
+          'hc:hint',
           {
             state,
             id: h.id,
@@ -5129,7 +5130,7 @@
       function emitTip(state, id, kind, reason, text, info, from, item = null, slots = []) {
         env.emit(
           host,
-          'hovercraft:tip',
+          'hc:tip',
           {
             state,
             id,
@@ -5295,7 +5296,7 @@
         const onCopy = (code, field, block, status, via) =>
           copyText(doc, code, pbox, (ok) => {
             const item = p.item();
-            env.emit(host, 'hovercraft:copy', { id: key, kind, field, block, ok, by: 'reader', via }, item);
+            env.emit(host, 'hc:copy', { id: key, kind, field, block, ok, by: 'reader', via }, item);
             status.textContent = '';
             clearTimeout(status.tipTimer);
             setTimeout(() => {
@@ -5323,7 +5324,7 @@
           const hit = X.itemAt(e.target);
           if (into || e === born || (hit && X.canPin(hit)) || inTip(e.target) || fromTip(e) || X.partOf(e.target))
             return;
-          if (e.target.closest?.('[data-hovercraft-keep]')) return;
+          if (e.target.closest?.('[data-hc-keep]')) return;
           shut({ reason: 'outside', by: 'reader', via: 'click' });
         };
         owner.addEventListener('click', inside);
@@ -5371,7 +5372,7 @@
         seen?.observe(n);
         const WATCHED = [
           ...MARKS,
-          'data-hovercraft-mode',
+          'data-hc-mode',
           'data-bs-theme',
           CLASS_ATTR,
           ANCHOR_ATTR,
@@ -5630,7 +5631,7 @@
       return (word === 'start') !== flip ? lo + inset : hi - inset;
     }
     function aimOf(box, anchor, item) {
-      const word = cssProp(box, `--${CSS}-join-anchor`);
+      const word = cssProp(box, `${PRIV}-join-anchor`);
       const entry = entries.get(item ?? anchor) ?? null;
       return {
         word: JOIN_ANCHORS.includes(word) ? word : 'center',
@@ -5906,7 +5907,7 @@
       if (!st) {
         const svg = svgNode(doc, 'svg', JOIN_CLS);
         svg.setAttribute('aria-hidden', 'true');
-        svg.setAttribute('data-hovercraft-keep', '');
+        svg.setAttribute('data-hc-keep', '');
         const line = svgNode(doc, 'path', `${JOIN_CLS}-line`);
         svg.append(line);
         st = { svg, node: svg, line, dot: null, chev: null, raf: 0, lastD: '', anim: null, cancelDraw: null };
@@ -5915,25 +5916,25 @@
       const aim = aimOf(box, anchor, item);
       Object.assign(st, { box, anchor, item, lineRow, kind, isPin, aim, dotR: Math.max(3, r1(size * 1.5)) });
       const width = String(size);
-      if (st.svg.style.getPropertyValue(`--${CSS}-join-width`) !== width)
-        st.svg.style.setProperty(`--${CSS}-join-width`, width);
+      if (st.svg.style.getPropertyValue(`${PRIV}-join-width`) !== width)
+        st.svg.style.setProperty(`${PRIV}-join-width`, width);
       const host = box.parentNode;
       if (box.hasAttribute('popover') && st.node === st.svg) {
         st.node = doc.createElement('div');
         st.node.className = `${JOIN_CLS}-layer`;
         st.node.setAttribute('popover', 'manual');
-        st.node.setAttribute('data-hovercraft-keep', '');
+        st.node.setAttribute('data-hc-keep', '');
         st.node.append(st.svg);
       }
       watchJoin(st);
       const cs = view?.getComputedStyle(box);
-      const colour = cs?.getPropertyValue(`--${CSS}-join`).trim() || cs?.borderTopColor;
-      if (colour && st.svg.style.getPropertyValue(`--${CSS}-join-line`) !== colour) {
-        st.svg.style.setProperty(`--${CSS}-join-line`, colour);
+      const colour = cs?.getPropertyValue(`${PRIV}-join`).trim() || cs?.borderTopColor;
+      if (colour && st.svg.style.getPropertyValue(`${PRIV}-join-line`) !== colour) {
+        st.svg.style.setProperty(`${PRIV}-join-line`, colour);
       }
-      const layer = box.style.getPropertyValue('--hovercraft-tip-layer').trim();
-      if (layer) st.svg.style.setProperty('--hovercraft-tip-layer', layer);
-      else st.svg.style.removeProperty('--hovercraft-tip-layer');
+      const layer = box.style.getPropertyValue('--hc-tip-layer').trim();
+      if (layer) st.svg.style.setProperty('--hc-tip-layer', layer);
+      else st.svg.style.removeProperty('--hc-tip-layer');
       paintJoin(st);
       repaintJoin(box);
     }
@@ -5954,9 +5955,9 @@
       const doc = box.ownerDocument;
       if (doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
       const from = joins.get(box)?.anchor ?? box;
-      const still = '[data-hovercraft-motion-type="none"]';
+      const still = '[data-hc-motion-type="none"]';
       if (from.closest(still) || box.closest(still)) return false;
-      const scale = doc.defaultView?.getComputedStyle(from).getPropertyValue('--hovercraft-motion-scale');
+      const scale = doc.defaultView?.getComputedStyle(from).getPropertyValue('--hc-motion-scale');
       if (scale?.trim() === '0') return false;
       return !!MOTION_ENTER[(motionConfigs.get(box) ?? DEFAULT_MOTION).enter];
     }

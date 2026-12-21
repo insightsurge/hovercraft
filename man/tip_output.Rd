@@ -79,7 +79,7 @@ that holds an output and cannot pin warns once; give it \code{pin = FALSE} if th
 with \code{options = list(dropdownParent = "body")} and the calendar of \code{shinyWidgets::airDatepickerInput()} are put
 above the tips, and a click in them (a pick, a calendar's month arrow) leaves the tip pinned. Another widget that
 moves its list to \verb{<body>} needs a \code{z-index} above the tip layer: give its list
-\code{z-index: calc(var(--hovercraft-tip-layer, 1100) + 4)} in your own CSS, and a click in it closes the tip.
+\code{z-index: calc(var(--hc-tip-layer, 1100) + 4)} in your own CSS, and a click in it closes the tip.
 \item \strong{Set an input's value in its render.} Shiny does not draw an output that is out of sight, so an
 \code{update*Input()} sent while the tip, or its long form, is closed reaches an input that does not exist yet, and is
 lost. Give the value in the \code{renderUI()} that makes the input (\verb{selected = }), or keep the output drawn with

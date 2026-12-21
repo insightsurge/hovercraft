@@ -39,7 +39,7 @@ tip_output_tags <- function(templates) {
   out <- list()
   for (template in templates) {
     for (block in template) {
-      tag <- attr(block, "hovercraft_output_tag")
+      tag <- attr(block, "hc_output_tag")
       if (!is.null(tag) && !block$output %in% seen) {
         seen <- c(seen, block$output)
         out <- c(out, list(tag))
@@ -78,7 +78,7 @@ tip_warn_output_no_pin <- function(outputs, pin, fix, off = "{.code pin = FALSE}
       i = fix,
       i = paste("Or give", off, "if the output is only to look at.")
     ),
-    class = "hovercraft_warning_output_pin",
+    class = "hc_warning_output_pin",
     call = call,
     .frequency = "once",
     .frequency_id = paste0("hovercraft_output_pin_", paste(outputs, collapse = " "))
@@ -147,7 +147,7 @@ tip_output_park_class <- function() paste0(tip_output_class(), "-park")
 #'   with `options = list(dropdownParent = "body")` and the calendar of `shinyWidgets::airDatepickerInput()` are put
 #'   above the tips, and a click in them (a pick, a calendar's month arrow) leaves the tip pinned. Another widget that
 #'   moves its list to `<body>` needs a `z-index` above the tip layer: give its list
-#'   `z-index: calc(var(--hovercraft-tip-layer, 1100) + 4)` in your own CSS, and a click in it closes the tip.
+#'   `z-index: calc(var(--hc-tip-layer, 1100) + 4)` in your own CSS, and a click in it closes the tip.
 #' * **Set an input's value in its render.** Shiny does not draw an output that is out of sight, so an
 #'   `update*Input()` sent while the tip, or its long form, is closed reaches an input that does not exist yet, and is
 #'   lost. Give the value in the `renderUI()` that makes the input (`selected = `), or keep the output drawn with
@@ -244,7 +244,7 @@ tip_output <- function(output, keep_alive = TRUE) {
             "or pass the output id as a string."
           )
         ),
-        class = "hovercraft_error_argument",
+        class = "hc_error_argument",
         call = call
       )
     }
@@ -256,7 +256,7 @@ tip_output <- function(output, keep_alive = TRUE) {
   }
   block <- tip_block("output", output = output, keep_alive = keep_alive)
   if (!is.null(tag)) {
-    attr(block, "hovercraft_output_tag") <- tag
+    attr(block, "hc_output_tag") <- tag
   }
   block
 }

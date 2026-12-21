@@ -79,7 +79,7 @@ describe("a selectize and a delegated handler in a DT row card shown in place", 
     scores = scores
   )
   page <- local_page(app$url, environment())
-  dt_row <- function(id, n) sprintf("#%s tbody tr[data-hovercraft-tip-id=\"%s/row/%d\"]", id, id, n)
+  dt_row <- function(id, n) sprintf("#%s tbody tr[data-hc-tip-id=\"%s/row/%d\"]", id, id, n)
   # Pins the row with the pin key and opens the card's long form.
   open_card <- function(id) {
     # The pin key pins the row whose hint is on show before the one that has the focus, and the last press left the pointer
@@ -95,16 +95,16 @@ describe("a selectize and a delegated handler in a DT row card shown in place", 
       tip_names()$attribute
     )))
     expect_true(page$wait_until(
-      "document.querySelector('[data-hovercraft-panel] .hovercraft-more-strip-in button') !== null"
+      "document.querySelector('[data-hc-panel] .hc-more-strip-in button') !== null"
     ))
     page$click_now(
-      "[data-hovercraft-panel] .hovercraft-more-strip-in button",
-      until = "document.querySelector('[data-hovercraft-panel] #pick + .selectize-control') !== null"
+      "[data-hc-panel] .hc-more-strip-in button",
+      until = "document.querySelector('[data-hc-panel] #pick + .selectize-control') !== null"
     )
     # The output was last shown in another row's card: it says "Loading…" over it until the server answers for this row,
     # or for about 1.5 s when the server sends nothing new (it does not read the open row here).
     expect_true(page$wait_until(
-      "document.querySelector('[data-hovercraft-panel] [data-hc-output=pickers]')?.dataset.state === 'ready'"
+      "document.querySelector('[data-hc-panel] [data-hc-output=pickers]')?.dataset.state === 'ready'"
     ))
   }
   # Closing the card hands the focus back to its row and moves the table below up under the pointer, which then opens
@@ -112,7 +112,7 @@ describe("a selectize and a delegated handler in a DT row card shown in place", 
   # before the next press, as in `test-table-pin-browser.R`.
   close_all <- function() {
     page$evaluate("window.Hovercraft.close(); 0")
-    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+    expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 0"))
     page$evaluate("document.activeElement?.blur(); 0")
     page$mouse(5, 5)
     expect_true(page$wait_closed())
@@ -150,7 +150,7 @@ describe("a selectize and a delegated handler in a DT row card shown in place", 
     expect_true(page$wait_reported("picks", "JSON.stringify([].concat(v)) === '[\"c\"]'"))
     expect_identical(as.integer(unlist(page$reported("one_rows_selected"))), 3L)
     expect_identical(page$reported("one_cell_clicked"), clicked)
-    expect_false(page$evaluate("document.querySelector('[data-hovercraft-panel]').classList.contains('selected')"))
+    expect_false(page$evaluate("document.querySelector('[data-hc-panel]').classList.contains('selected')"))
     close_all()
   })
 
@@ -162,11 +162,11 @@ describe("a selectize and a delegated handler in a DT row card shown in place", 
     # The pointer rests on row 2: its hint opens after the engine's delay, before the card opens on row 1.
     expect_true(page$wait_open())
     open_card("one")
-    mouse_on(page, "[data-hovercraft-panel] .card-go")
+    mouse_on(page, "[data-hc-panel] .card-go")
     expect_true(page$wait_reported("went", "v === 1"))
-    mouse_on(page, "[data-hovercraft-panel] .card-go")
+    mouse_on(page, "[data-hc-panel] .card-go")
     expect_true(page$wait_reported("went", "v === 2"))
-    mouse_on(page, "[data-hovercraft-panel] .card-go", clicks = 2L)
+    mouse_on(page, "[data-hc-panel] .card-go", clicks = 2L)
     expect_true(page$wait_reported("doubled", "v === 1"))
     expect_true(page$wait_reported("went", "v === 4"))
     expect_identical(as.integer(unlist(page$reported("one_rows_selected"))), 2L)
@@ -216,8 +216,8 @@ describe("a scrollX DT in a DT row card shown in place", {
     teams = teams
   )
   page <- local_page(app$url, environment())
-  row <- "#teams tbody tr[data-hovercraft-tip-id=\"teams/row/1\"]"
-  inner <- "[data-hovercraft-panel] .dataTables_scrollBody"
+  row <- "#teams tbody tr[data-hc-tip-id=\"teams/row/1\"]"
+  inner <- "[data-hc-panel] .dataTables_scrollBody"
 
   it("starts", {
     expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
@@ -228,20 +228,20 @@ describe("a scrollX DT in a DT row card shown in place", {
   it("is as wide as the row's table, and the table it holds scrolls sideways", {
     page$pin_key(row)
     expect_true(page$wait_until(
-      "document.querySelector('[data-hovercraft-panel] .hovercraft-more-strip-in button') !== null"
+      "document.querySelector('[data-hc-panel] .hc-more-strip-in button') !== null"
     ))
     page$click_now(
-      "[data-hovercraft-panel] .hovercraft-more-strip-in button",
+      "[data-hc-panel] .hc-more-strip-in button",
       until = sprintf("document.querySelector('%s table tbody tr') !== null", inner)
     )
     # A sort draws the inner table again; the card is sized again when it does.
     page$click_now(
-      "[data-hovercraft-panel] .dataTables_scrollHead th:nth-child(2)",
-      until = "document.querySelector('[data-hovercraft-panel] .dataTables_scrollHead th:nth-child(2)')?.getAttribute('aria-sort') !== null"
+      "[data-hc-panel] .dataTables_scrollHead th:nth-child(2)",
+      until = "document.querySelector('[data-hc-panel] .dataTables_scrollHead th:nth-child(2)')?.getAttribute('aria-sort') !== null"
     )
     page$settle()
     outer <- page$rect("#teams .dataTables_wrapper")
-    card <- page$rect(".hovercraft-panel-box")
+    card <- page$rect(".hc-panel-box")
     expect_gt(card$width, outer$width - 40)
     scroll <- page$evaluate(sprintf(
       "(() => { const b = document.querySelector('%s'); return [b.clientWidth, b.scrollWidth]; })()",
@@ -250,6 +250,6 @@ describe("a scrollX DT in a DT row card shown in place", {
     expect_gt(scroll[[1]], 200)
     expect_gt(scroll[[2]], scroll[[1]])
     page$evaluate("window.Hovercraft.close(); 0")
-    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+    expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 0"))
   })
 })

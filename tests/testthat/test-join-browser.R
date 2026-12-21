@@ -52,13 +52,14 @@ describe("tip_join() in a real tip", {
         " const after = getComputedStyle(box, '::after');",
         " const point = path ? path.getAttribute('d').match(/^M([0-9.]+),([0-9.]+)/).slice(1).map(Number) : null;",
         " return JSON.stringify({ arrow: after.width, arrows: after.content !== 'none',",
-        " stroke: svg ? svg.style.getPropertyValue('--%1$s-join-width') : null,",
-        " colour: svg ? svg.style.getPropertyValue('--%1$s-join-line') : null,",
+        " stroke: svg ? svg.style.getPropertyValue('--%3$s-i-tip-join-width') : null,",
+        " colour: svg ? svg.style.getPropertyValue('--%3$s-i-tip-join-line') : null,",
         " dot: svg?.querySelector('circle')?.getAttribute('r') ?? null,",
         " start: point ? point[0] - item.left : null, width: item.width }); })()"
       ),
       css,
-      id
+      id,
+      tip_names()$prefix
     )))
   }
 
@@ -142,8 +143,9 @@ describe("a preset the page gives over the option's join", {
     expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
     page$hover("#lively")
     expect_true(page$wait_until(sprintf(
-      "document.querySelector('.%1$s-join')?.style.getPropertyValue('--%1$s-join-width') === '1.25'",
-      tip_names()$css
+      "document.querySelector('.%1$s-join')?.style.getPropertyValue('--%2$s-i-tip-join-width') === '1.25'",
+      tip_names()$css,
+      tip_names()$prefix
     )))
     expect_identical(page$problems(), character())
   })

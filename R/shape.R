@@ -6,7 +6,7 @@ tip_shape_names <- function() unlist(tip_size_field("shape")$values)
 
 # `shape =`: NULL, or one of the shapes the engine draws.
 tip_style_shape <- function(x, arg, call) {
-  tip_check_value(tip_size_field("shape"), x, arg, call, what = "a shape", class = "hovercraft_error_style_shape")
+  tip_check_value(tip_size_field("shape"), x, arg, call, what = "a shape", class = "hc_error_style_shape")
 }
 
 # The engine's page and tag setting for a style's shape, as the value of its CSS variable, named by the engine's own

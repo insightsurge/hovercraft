@@ -7,7 +7,7 @@ describe("the block functions", {
     expect_identical(unclass(tip_code("sql")), list(type = "code", field = "sql"))
     expect_identical(unclass(tip_code("sql", language = "sql"))$language, "sql")
     for (block in list(tip_title("a"), tip_text("a"), tip_badge("a"), tip_fields(A = "a"), tip_code("a"))) {
-      expect_s3_class(block, "hovercraft_block")
+      expect_s3_class(block, "hc_block")
     }
   })
 
@@ -20,26 +20,26 @@ describe("the block functions", {
   })
 
   it("check the placeholder syntax when a badge's status uses one", {
-    expect_error(tip_badge("a", status = "{{ }}"), class = "hovercraft_error_placeholder")
-    expect_error(tip_badge("a", status = "{{ tone"), class = "hovercraft_error_placeholder")
-    expect_error(tip_badge("a", status = "{{ tone | nope }}"), class = "hovercraft_error_placeholder")
+    expect_error(tip_badge("a", status = "{{ }}"), class = "hc_error_placeholder")
+    expect_error(tip_badge("a", status = "{{ tone"), class = "hc_error_placeholder")
+    expect_error(tip_badge("a", status = "{{ tone | nope }}"), class = "hc_error_placeholder")
   })
 
   it("take a status placeholder only when it is the whole value", {
-    expect_s3_class(tip_badge("a", status = "{{ tone }}"), "hovercraft_block")
-    expect_s3_class(tip_badge("a", status = "  {{ tone }}  "), "hovercraft_block")
+    expect_s3_class(tip_badge("a", status = "{{ tone }}"), "hc_block")
+    expect_s3_class(tip_badge("a", status = "  {{ tone }}  "), "hc_block")
     # "pre success" is not one of the four words, so a badge made from it would always be plain.
-    expect_error(tip_badge("a", status = "pre {{ tone }}"), class = "hovercraft_error_status")
-    expect_error(tip_badge("a", status = "{{ tone }} post"), class = "hovercraft_error_status")
-    expect_error(tip_badge("a", status = "{{ a }}{{ b }}"), class = "hovercraft_error_status")
+    expect_error(tip_badge("a", status = "pre {{ tone }}"), class = "hc_error_status")
+    expect_error(tip_badge("a", status = "{{ tone }} post"), class = "hc_error_status")
+    expect_error(tip_badge("a", status = "{{ a }}{{ b }}"), class = "hc_error_status")
   })
 
   it("stop on any other status word, and list the four", {
-    err <- expect_error(tip_badge("a", status = "ok"), class = "hovercraft_error_status")
+    err <- expect_error(tip_badge("a", status = "ok"), class = "hc_error_status")
     for (word in c("success", "warning", "danger", "info")) {
       expect_match(conditionMessage(err), word, fixed = TRUE)
     }
-    expect_error(tip_badge("a", status = "Warning"), class = "hovercraft_error_status")
+    expect_error(tip_badge("a", status = "Warning"), class = "hc_error_status")
     expect_error(tip_badge("a", tone = "warning"), "unused argument")
   })
 
@@ -51,32 +51,32 @@ describe("the block functions", {
   })
 
   it("check each argument, with an error of the package's class that says the fix", {
-    expect_error(tip_title(1), "text", class = "hovercraft_error_argument")
-    expect_error(tip_title(""), "text", class = "hovercraft_error_argument")
-    expect_error(tip_badge("a", status = 1), "status", class = "hovercraft_error_argument")
-    expect_error(tip_fields(), "\\.\\.\\.", class = "hovercraft_error_argument")
-    expect_error(tip_fields("a"), "\\.\\.\\.", class = "hovercraft_error_argument")
-    expect_error(tip_fields(A = 1), "A", class = "hovercraft_error_argument")
-    expect_error(tip_code(1), "field", class = "hovercraft_error_argument")
-    expect_error(tip_code("a", language = 1), "language", class = "hovercraft_error_argument")
-    expect_error(tip_code("a", copy = "yes"), "copy", class = "hovercraft_error_argument")
+    expect_error(tip_title(1), "text", class = "hc_error_argument")
+    expect_error(tip_title(""), "text", class = "hc_error_argument")
+    expect_error(tip_badge("a", status = 1), "status", class = "hc_error_argument")
+    expect_error(tip_fields(), "\\.\\.\\.", class = "hc_error_argument")
+    expect_error(tip_fields("a"), "\\.\\.\\.", class = "hc_error_argument")
+    expect_error(tip_fields(A = 1), "A", class = "hc_error_argument")
+    expect_error(tip_code(1), "field", class = "hc_error_argument")
+    expect_error(tip_code("a", language = 1), "language", class = "hc_error_argument")
+    expect_error(tip_code("a", copy = "yes"), "copy", class = "hc_error_argument")
   })
 
   it("check the placeholders in every text", {
-    expect_error(tip_title("{{ a"), class = "hovercraft_error_placeholder")
-    expect_error(tip_text("{{ a | nope }}"), class = "hovercraft_error_placeholder")
-    expect_error(tip_badge("{{ }}"), class = "hovercraft_error_placeholder")
-    expect_error(tip_fields(A = "{{ a | number:x }}"), class = "hovercraft_error_placeholder")
+    expect_error(tip_title("{{ a"), class = "hc_error_placeholder")
+    expect_error(tip_text("{{ a | nope }}"), class = "hc_error_placeholder")
+    expect_error(tip_badge("{{ }}"), class = "hc_error_placeholder")
+    expect_error(tip_fields(A = "{{ a | number:x }}"), class = "hc_error_placeholder")
   })
 
   it("accept {{ in a label, but warn: a label is plain text", {
-    expect_warning(tip_fields(`{{ a }}` = "b"), class = "hovercraft_warning_label")
+    expect_warning(tip_fields(`{{ a }}` = "b"), class = "hc_warning_label")
   })
 
   it("take Copy, which the engine draws in a tip that stays open, and write nothing for no Copy", {
     expect_true(tip_code("a", copy = TRUE)$copy)
     expect_false("copy" %in% names(tip_code("a")))
-    expect_error(tip_code("a", copy = "yes"), class = "hovercraft_error_argument")
+    expect_error(tip_code("a", copy = "yes"), class = "hc_error_argument")
   })
 
   it("print one line", {
@@ -98,10 +98,10 @@ describe("tip_title(kicker =, meta =)", {
   })
 
   it("takes one string with placeholders, checked as the title's are", {
-    expect_error(tip_title("a", kicker = 1), "kicker", class = "hovercraft_error_argument")
-    expect_error(tip_title("a", meta = ""), "meta", class = "hovercraft_error_argument")
-    expect_error(tip_title("a", kicker = "{{ x"), class = "hovercraft_error_placeholder")
-    expect_error(tip_title("a", meta = "{{ x"), class = "hovercraft_error_placeholder")
+    expect_error(tip_title("a", kicker = 1), "kicker", class = "hc_error_argument")
+    expect_error(tip_title("a", meta = ""), "meta", class = "hc_error_argument")
+    expect_error(tip_title("a", kicker = "{{ x"), class = "hc_error_placeholder")
+    expect_error(tip_title("a", meta = "{{ x"), class = "hc_error_placeholder")
   })
 
   it("keeps a record column that only the kicker or the meta names", {
@@ -117,16 +117,16 @@ describe("tip_title(kicker =, meta =)", {
 
   it("takes plain words only, and no HTML title beside them", {
     bold <- htmltools::tags$b("Saved")
-    expect_error(tip_title("a", kicker = bold), "kicker", class = "hovercraft_error_argument")
-    expect_error(tip_title(bold, kicker = "k"), "HTML", class = "hovercraft_error_argument")
-    expect_error(tip_title(bold, meta = "m"), "HTML", class = "hovercraft_error_argument")
+    expect_error(tip_title("a", kicker = bold), "kicker", class = "hc_error_argument")
+    expect_error(tip_title(bold, kicker = "k"), "HTML", class = "hc_error_argument")
+    expect_error(tip_title(bold, meta = "m"), "HTML", class = "hc_error_argument")
     expect_identical(tip_title(bold)$type, "html")
   })
 })
 
 describe("a blank kicker or meta", {
   it("is refused", {
-    expect_error(tip_title("a", kicker = "  "), "kicker", class = "hovercraft_error_argument")
-    expect_error(tip_title("a", meta = "\n"), "meta", class = "hovercraft_error_argument")
+    expect_error(tip_title("a", kicker = "  "), "kicker", class = "hc_error_argument")
+    expect_error(tip_title("a", meta = "\n"), "meta", class = "hc_error_argument")
   })
 })

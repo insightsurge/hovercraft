@@ -143,7 +143,7 @@ calls and the output (`tip_show()`, `tip_hide()`, `tip_update()`, `tip_output()`
 current ones do not change); and `use_hovercraft(style = )` with a preset name, with `max_pins`.
 
 Experimental, and may change in a later release: tables (`tip_table()`, `tip_spec()`), `events`, `when_disabled`, looks
-given as objects (`tip_style()`, `tip_theme()`, `tip_base()`, `tip_font()`, `tip_rect()`, `tip_motion()`, `tip_marker()`),
+given as objects (`tip_style()`, `tip_theme()`, `tip_base()`, `tip_font()`, `tip_box()`, `tip_motion()`, `tip_marker()`),
 `marker`, `pulse`, `labels`, `tip_more()`, `keys` and `hovercraft_book()`.
 Each help page says which part is which.
 
@@ -152,12 +152,12 @@ Each help page says which part is which.
 hovercraft puts the hovercraft tip engine and a few helper scripts on a page. Your own CSS and JavaScript may rely on:
 
 - the `Hovercraft` global of the hovercraft tip engine: `define`, `attach`, `show`, `hide`, `pin` and `close` are public; `block`, `host`, `slotButtons` and `tooltip` are experimental and may change in any release;
-- the events it sends: `hovercraft:tip`, `hovercraft:hint` and `hovercraft:copy`;
-- the `data-hovercraft-tip*` attributes, except `data-hovercraft-tip-set`, which is internal;
-- the `hc-*` classes of the tip, and the `--hovercraft-tip-*` CSS variables that `tip_style(theme = )` sets.
+- the events it sends: `hc:tip`, `hc:hint` and `hc:copy`;
+- the `data-hc-tip*` attributes, except `data-hc-tip-set`, which is internal;
+- the `hc-*` classes of the tip, and the `--hc-tip-*` CSS variables that `tip_style(theme = )` sets.
 
 Everything else on the page is internal and may change in any release: the helper scripts and their other global names,
-file names and URLs, the settings tags, other classes and CSS variables, and the other `data-hovercraft-*` attributes.
+file names and URLs, the settings tags, other classes and CSS variables, and the other `data-hc-*` attributes.
 
 ## Getting help and contributing
 

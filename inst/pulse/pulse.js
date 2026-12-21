@@ -3,7 +3,7 @@
 // stops one item's glow when its tip opens (the engine's hint and pin events say so, whether a pointer, the keyboard or
 // the app opened it) by writing the seen attribute; the pulse attribute itself is never touched, so a table that writes it
 // again finds nothing changed. Nothing is stored: a new visit starts every glow again, and an item drawn again in the same visit (a
-// table row that pages back in) stays quiet. R gives the names as data in a <meta name="hovercraft-pulse-config">.
+// table row that pages back in) stays quiet. R gives the names as data in a <meta name="hc-pulse-config">.
 (() => {
   if (window.HovercraftPulse) return;
 
@@ -123,6 +123,6 @@
       });
     },
   });
-  const meta = document.querySelector('meta[name="hovercraft-pulse-config"]');
+  const meta = document.querySelector('meta[name="hc-pulse-config"]');
   if (meta) window.HovercraftPulse.start(decode(meta.content));
 })();

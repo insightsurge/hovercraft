@@ -32,7 +32,7 @@ describe("the bench's placement scenarios", {
   }
   # Presses the More (or Less) button on the pinned tip on show.
   press_more <- function(page) {
-    page$click_now(".hovercraft-more-strip-button")
+    page$click_now(".hc-more-strip-button")
     page$settle()
   }
 

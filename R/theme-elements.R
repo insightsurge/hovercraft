@@ -1,6 +1,6 @@
 # The parts of a tip a theme can style one by one: the base (the whole tip and the colours its parts share) and the
 # blocks (the title, a field's label, a code block...). Three helpers build them: tip_base(), tip_font() for a block of
-# words and tip_rect() for a block with a box. Each helper keeps the values it was given in their R form (`case =
+# words and tip_box() for a block with a box. Each helper keeps the values it was given in their R form (`case =
 # "upper"`, `tracking = 0.05`) so that its own readers take them again; they become CSS only when the theme is written.
 
 # The one table of names: each block and the helper that styles it, and each property with the helpers that take it,
@@ -39,7 +39,8 @@ tip_part_props <- list(
 )
 
 # The S3 class of each helper's object.
-tip_part_class <- c(base = "hovercraft_base", font = "hovercraft_font", rect = "hovercraft_rect")
+tip_part_class <- c(base = "hc_base", font = "hc_font", rect = "hc_box")
+tip_part_fn <- c(base = "tip_base", font = "tip_font", rect = "tip_box")
 
 # The properties a helper takes, in the table's order.
 tip_helper_props <- function(helper) {
@@ -187,7 +188,7 @@ tip_kinds <- function() {
       read = "tip_read_colour",
       takes = paste(
         "a colour name, hex, {.code rgb()} or {.code rgba()} text, three numbers from 0 to 255, or a CSS variable;",
-        "or a light and dark pair such as {.code c(\"#0f766e\", dark = \"#5eead4\")}"
+        "or a light and dark pair such as {.code c(light = \"#0f766e\", dark = \"#5eead4\")}"
       )
     ),
     size = list(
@@ -331,7 +332,7 @@ tip_part_build <- function(helper, env, ...) {
   tip_check_dots(
     ...,
     args = tip_formal_names(sys.function(sys.parent())),
-    class = "hovercraft_error_theme",
+    class = "hc_error_theme",
     call = call
   )
   colour <- tip_colour_alias(env$colour, env$color, call)
@@ -341,7 +342,7 @@ tip_part_build <- function(helper, env, ...) {
   given <- Filter(Negate(is.null), given)
   values <- Map(function(value, prop) tip_read_prop(value, prop, call), given, names(given))
   if (helper == "rect" && !is.null(env$font)) {
-    font <- tip_rect_font(env$font, values, call)
+    font <- tip_box_font(env$font, values, call)
     # A tip_font() given nothing sets nothing.
     if (length(font)) {
       values$font <- font
@@ -351,7 +352,7 @@ tip_part_build <- function(helper, env, ...) {
 }
 
 # A rect's `font =`: only a tip_font(), and none of the properties the rect sets itself.
-tip_rect_font <- function(font, values, call) {
+tip_box_font <- function(font, values, call) {
   if (!inherits(font, tip_part_class[["font"]])) {
     tip_theme_abort(
       c("{.arg font} takes a {.fn tip_font}.", i = "Give {.code font = tip_font(family = \"Menlo, monospace\")}."),
@@ -362,7 +363,7 @@ tip_rect_font <- function(font, values, call) {
   if (length(both)) {
     tip_theme_abort(
       c(
-        "{.arg {both[[1]]}} is given twice: in {.fn tip_rect} and in its {.code font = tip_font()}.",
+        "{.arg {both[[1]]}} is given twice: in {.fn tip_box} and in its {.code font = tip_font()}.",
         i = "Give it once."
       ),
       call = call
@@ -376,16 +377,16 @@ tip_rect_font <- function(font, values, call) {
 #' `r lifecycle::badge("experimental")`
 #' Three helpers for [tip_theme()]. `tip_base()` styles the whole tip and sets the colours its parts share.
 #' `tip_font()` styles a block of words: a template's kicker, title and meta, its text, field labels and values, and its
-#' foot. `tip_rect()`
+#' foot. `tip_box()`
 #' styles a block with a box: the heading, a badge, a code block, an output, the More button and the tip's buttons.
-#' Give them to [tip_theme()]: `tip_theme(base = tip_base(...), title = tip_font(...), code = tip_rect(...))`. A
+#' Give them to [tip_theme()]: `tip_theme(base = tip_base(...), title = tip_font(...), code = tip_box(...))`. A
 #' property left out keeps what the tip has without it: the value the page or the preset gives for the base, and the
 #' tip's own look for a block.
 #'
 #' A colour is a colour name, hex, [grDevices::rgb()] output, `"rgba(0, 0, 0, 0.8)"` text, three numbers from 0 to
 #' 255, or a CSS variable such as `"--team-blue"`. For a different colour in dark mode, give a pair:
-#' `c("#0f766e", dark = "#5eead4")`. A colour with no dark one is used in dark mode too, so a fill given as a pair
-#' needs words that read on both of its colours.
+#' `c(light = "#0f766e", dark = "#5eead4")`. A colour with no dark one is used in dark mode too, so a fill given as a
+#' pair needs words that read on both of its colours.
 #'
 #' A bare number, or text of whole digits, is a number of pixels. Other text carries its unit: `"14px"`,
 #'   `"0.85em"` or `"1rem"`. `1em` is the size of
@@ -428,20 +429,24 @@ tip_rect_font <- function(font, values, call) {
 #'   then sit on the band, and their words are measured on its fill unless `buttons` sets a fill of its own.
 #' @param font The words in the box: a `tip_font()`. When the box sets `colour`, the font cannot set it again.
 #'
-#' @returns `tip_base()` a `hovercraft_base` object, `tip_font()` a `hovercraft_font` object and `tip_rect()` a
-#'   `hovercraft_rect` object, to give to [tip_theme()]. Their fields are internal.
+#' @returns `tip_base()` a `hc_base` object, `tip_font()` a `hc_font` object and `tip_box()` a
+#'   `hc_box` object, to give to [tip_theme()]. Their fields are internal.
 #' @family tooltips
 #' @examples
-#' tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#0f172a", dark = "#f1f5f9"), size = 14)
+#' tip_base(
+#'   fill = c(light = "#ffffff", dark = "#1e293b"),
+#'   colour = c(light = "#0f172a", dark = "#f1f5f9"),
+#'   size = 14
+#' )
 #' tip_font(weight = 700, case = "upper", tracking = 0.05)
-#' tip_rect(fill = "#f1f5f9", radius = 4, font = tip_font(family = "Menlo, monospace"))
+#' tip_box(fill = "#f1f5f9", radius = 4, font = tip_font(family = "Menlo, monospace"))
 #' tip_theme(
 #'   base = tip_base(fill = "#ffffff", colour = "#0f172a", muted = "#475569", radius = 8),
-#'   heading = tip_rect(fill = "#0f766e", colour = "#ffffff", bleed = TRUE),
+#'   heading = tip_box(fill = "#0f766e", colour = "#ffffff", bleed = TRUE),
 #'   title = tip_font(weight = 700, colour = "#ffffff"),
 #'   label = tip_font(case = "upper", size = "0.8em"),
 #'   # The corner buttons sit on the band: a fill of their own keeps them readable there.
-#'   buttons = tip_rect(fill = "#ffffff", border = "#0f766e")
+#'   buttons = tip_box(fill = "#ffffff", border = "#0f766e")
 #' )
 #' @export
 tip_base <- function(
@@ -482,7 +487,7 @@ tip_font <- function(
 
 #' @rdname tip_base
 #' @export
-tip_rect <- function(
+tip_box <- function(
   ...,
   fill = NULL,
   colour = NULL,
@@ -498,13 +503,12 @@ tip_rect <- function(
 
 # ---- Showing them ----------------------------------------------------------------------------------------------------
 
-# A stored value as the R code that gives it again: a colour pair as c("#fff", dark = "#000").
+# A stored value as the R code that gives it again: a colour pair as c(light = "#fff", dark = "#000").
 tip_value_code <- function(value, prop) {
   if (tip_part_props[[prop]]$kind != "colour" || identical(names(value), "light")) {
     return(unname(value))
   }
   args <- as.list(value)
-  names(args)[names(args) == "light"] <- ""
   as.call(c(list(as.name("c")), args))
 }
 
@@ -516,7 +520,7 @@ tip_part_call <- function(part, helper) {
   if (!is.null(part[["font"]])) {
     args$font <- tip_part_call(part[["font"]], "font")
   }
-  as.call(c(list(as.name(paste0("tip_", helper))), args))
+  as.call(c(list(as.name(tip_part_fn[[helper]])), args))
 }
 
 tip_deparse <- function(call) {
@@ -533,22 +537,22 @@ tip_part_print <- function(x) {
 }
 
 #' @export
-format.hovercraft_base <- function(x, ...) tip_part_format(x)
+format.hc_base <- function(x, ...) tip_part_format(x)
 
 #' @export
-format.hovercraft_font <- function(x, ...) tip_part_format(x)
+format.hc_font <- function(x, ...) tip_part_format(x)
 
 #' @export
-format.hovercraft_rect <- function(x, ...) tip_part_format(x)
+format.hc_box <- function(x, ...) tip_part_format(x)
 
 #' @export
-print.hovercraft_base <- function(x, ...) tip_part_print(x)
+print.hc_base <- function(x, ...) tip_part_print(x)
 
 #' @export
-print.hovercraft_font <- function(x, ...) tip_part_print(x)
+print.hc_font <- function(x, ...) tip_part_print(x)
 
 #' @export
-print.hovercraft_rect <- function(x, ...) tip_part_print(x)
+print.hc_box <- function(x, ...) tip_part_print(x)
 
 # ---- In a theme ------------------------------------------------------------------------------------------------------
 
@@ -567,10 +571,10 @@ tip_theme_part <- function(x, arg, helper, call) {
   if (is.null(x)) {
     return(NULL)
   }
-  want <- paste0("tip_", helper)
+  want <- tip_part_fn[[helper]]
   what <- if (arg == "base") "the whole tip" else paste("the", arg, "block")
   if (!inherits(x, tip_part_class[[helper]])) {
-    got <- if (inherits(x, tip_part_class)) paste0("a {.fn ", "tip_", tip_part_helper(x), "}") else "not one"
+    got <- if (inherits(x, tip_part_class)) paste0("a {.fn ", tip_part_fn[[tip_part_helper(x)]], "}") else "not one"
     # A block named like a role: say where the role goes.
     role <- if (arg %in% names(tip_roles)) {
       c(
@@ -621,9 +625,9 @@ tip_theme_entries <- function(theme) {
   for (block in names(theme$blocks)) {
     helper <- tip_theme_blocks()[[block]]$helper
     x <- theme$blocks[[block]]
-    out <- c(out, part(x, helper, block, c("blocks", block), paste0(block, " = tip_", helper, "(%s = )")))
+    out <- c(out, part(x, helper, block, c("blocks", block), paste0(block, " = ", tip_part_fn[[helper]], "(%s = )")))
     if (!is.null(x[["font"]])) {
-      font <- paste0(block, " = tip_rect(font = tip_font(%s = ))")
+      font <- paste0(block, " = tip_box(font = tip_font(%s = ))")
       out <- c(out, part(x[["font"]], "font", block, c("blocks", block, "font"), font))
     }
   }
@@ -825,7 +829,7 @@ tip_theme_from_data <- function(x, call = rlang::caller_env()) {
       }
     })
     names(args) <- names(values)
-    do.call(paste0("tip_", helper), args)
+    do.call(tip_part_fn[[helper]], args)
   }
   args <- x[setdiff(names(x), "variables")]
   if (!is.null(args[["base"]])) {

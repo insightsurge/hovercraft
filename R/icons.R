@@ -31,7 +31,7 @@ tip_check_icons <- function(icons, arg = "icons", call = rlang::caller_env()) {
           "{.val {keys}}, or {.code NULL} for the built-in icons."
         )
       ),
-      class = "hovercraft_error_icons",
+      class = "hc_error_icons",
       call = call,
       .envir = parent.frame()
     )

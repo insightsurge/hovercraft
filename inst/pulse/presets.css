@@ -1,32 +1,32 @@
-[data-hovercraft-tip-preset] {
+[data-hc-tip-preset] {
   --hc-pulse-light: initial;
   --hc-pulse-dark: initial;
 }
-[data-hovercraft-tip-preset="bubble"] {
+[data-hc-tip-preset="bubble"] {
   --hc-pulse-light: #0f766e;
   --hc-pulse-dark: #5eead4;
 }
-[data-hovercraft-tip-preset="hud"] {
+[data-hc-tip-preset="hud"] {
   --hc-pulse-light: #005f99;
   --hc-pulse-dark: #38bdf8;
 }
-[data-hovercraft-tip-preset="lively"] {
+[data-hc-tip-preset="lively"] {
   --hc-pulse-light: #6d28d9;
   --hc-pulse-dark: #c4b5fd;
 }
-[data-hovercraft-tip-preset="modern"] {
+[data-hc-tip-preset="modern"] {
   --hc-pulse-light: #1d4ed8;
   --hc-pulse-dark: #60a5fa;
 }
-[data-hovercraft-tip-preset="sober"] {
+[data-hc-tip-preset="sober"] {
   --hc-pulse-light: #3d4652;
   --hc-pulse-dark: #b6bfc9;
 }
-[data-hovercraft-tip-preset="swiss"] {
+[data-hc-tip-preset="swiss"] {
   --hc-pulse-light: #c81e2b;
   --hc-pulse-dark: #ff6b74;
 }
-[data-hovercraft-tip-preset="terminal"] {
+[data-hc-tip-preset="terminal"] {
   --hc-pulse-light: #6a3fc9;
   --hc-pulse-dark: #bd93f9;
 }

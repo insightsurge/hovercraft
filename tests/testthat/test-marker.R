@@ -7,12 +7,12 @@ marker_attribute <- function(key = NULL) {
   paste0("data-", tip_names()$prefix, "-marker", if (!is.null(key)) paste0("-", key))
 }
 has_marker_dep <- function(tag) {
-  "hovercraft-marker" %in% vapply(htmltools::htmlDependencies(tag), function(d) d$name, "")
+  "hc-marker" %in% vapply(htmltools::htmlDependencies(tag), function(d) d$name, "")
 }
 
 describe("tip_marker()", {
   it("holds the type, with a line only for an underline and an icon only for an icon", {
-    expect_s3_class(tip_marker("underline"), "hovercraft_marker")
+    expect_s3_class(tip_marker("underline"), "hc_marker")
     expect_identical(tip_marker("underline", line = "wavy")$line, "wavy")
     expect_null(tip_marker("underline")$line)
     expect_identical(tip_marker("icon", icon = htmltools::tags$b("?"))$icon, htmltools::tags$b("?"))
@@ -22,39 +22,39 @@ describe("tip_marker()", {
     for (type in c("none", "underline", "icon", "corner")) {
       expect_identical(tip_marker(type)$type, type)
     }
-    expect_error(tip_marker("undrline"), class = "hovercraft_error_marker_type")
+    expect_error(tip_marker("undrline"), class = "hc_error_marker_type")
     expect_error(tip_marker("undrline"), "underline")
-    expect_error(tip_marker(), class = "hovercraft_error_marker_type")
-    expect_error(tip_marker(c("icon", "corner")), class = "hovercraft_error_marker_type")
-    expect_error(tip_marker(NA_character_), class = "hovercraft_error_marker_type")
+    expect_error(tip_marker(), class = "hc_error_marker_type")
+    expect_error(tip_marker(c("icon", "corner")), class = "hc_error_marker_type")
+    expect_error(tip_marker(NA_character_), class = "hc_error_marker_type")
   })
 
   it("stops on a line for any type but underline, and on a line that is not one", {
-    expect_error(tip_marker("corner", line = "wavy"), class = "hovercraft_error_marker_line")
-    expect_error(tip_marker("icon", line = "dotted"), class = "hovercraft_error_marker_line")
+    expect_error(tip_marker("corner", line = "wavy"), class = "hc_error_marker_line")
+    expect_error(tip_marker("icon", line = "dotted"), class = "hc_error_marker_line")
     expect_error(tip_marker("underline", line = "wavey"), "wavy")
-    expect_error(tip_marker("underline", line = c("dotted", "dashed")), class = "hovercraft_error_marker_line")
+    expect_error(tip_marker("underline", line = c("dotted", "dashed")), class = "hc_error_marker_line")
     for (line in c("dotted", "dashed", "wavy")) {
       expect_identical(tip_marker("underline", line = line)$line, line)
     }
   })
 
   it("stops on an icon for any type but icon, and on an icon that is a name", {
-    expect_error(tip_marker("underline", icon = htmltools::tags$b("?")), class = "hovercraft_error_marker_icon")
-    expect_error(tip_marker("icon", icon = "info"), class = "hovercraft_error_marker_icon")
+    expect_error(tip_marker("underline", icon = htmltools::tags$b("?")), class = "hc_error_marker_icon")
+    expect_error(tip_marker("icon", icon = "info"), class = "hc_error_marker_icon")
     expect_error(tip_marker("icon", icon = "info"), "bs_icon")
     expect_error(tip_marker("icon", icon = "info"), "fa\\(")
-    expect_error(tip_marker("icon", icon = 3), class = "hovercraft_error_marker_icon")
+    expect_error(tip_marker("icon", icon = 3), class = "hc_error_marker_icon")
   })
 
   it("takes markup as an icon, as an icon package such as fontawesome gives", {
-    expect_s3_class(tip_marker("icon", icon = htmltools::HTML("<svg></svg>")), "hovercraft_marker")
+    expect_s3_class(tip_marker("icon", icon = htmltools::HTML("<svg></svg>")), "hc_marker")
     expect_identical(tip_as_marker(htmltools::HTML("<svg></svg>"))$type, "icon")
   })
 
   it("makes a misspelt argument an error", {
-    expect_error(tip_marker("underline", lines = "wavy"), class = "hovercraft_error_marker")
-    expect_error(tip_marker("underline", "wavy"), class = "hovercraft_error_marker")
+    expect_error(tip_marker("underline", lines = "wavy"), class = "hc_error_marker")
+    expect_error(tip_marker("underline", "wavy"), class = "hc_error_marker")
   })
 
   it("prints as the call that made it", {
@@ -81,10 +81,10 @@ describe("tip_as_marker()", {
   })
 
   it("stops on a list, a number or a word that is not a type", {
-    expect_error(tip_as_marker(list("underline")), class = "hovercraft_error_marker_type")
-    expect_error(tip_as_marker(3), class = "hovercraft_error_marker_type")
-    expect_error(tip_as_marker("wavy"), class = "hovercraft_error_marker_type")
-    expect_error(tip_as_marker(I("underline")), class = "hovercraft_error_marker_type")
+    expect_error(tip_as_marker(list("underline")), class = "hc_error_marker_type")
+    expect_error(tip_as_marker(3), class = "hc_error_marker_type")
+    expect_error(tip_as_marker("wavy"), class = "hc_error_marker_type")
+    expect_error(tip_as_marker(I("underline")), class = "hc_error_marker_type")
   })
 })
 
@@ -144,7 +144,7 @@ describe("tip_on(marker =)", {
     tag <- marked(span(), shiny::icon("flag"))
     names <- vapply(htmltools::htmlDependencies(tag), function(d) d$name, "")
     expect_true("font-awesome" %in% names)
-    expect_true("hovercraft-marker" %in% names)
+    expect_true("hc-marker" %in% names)
   })
 
   it("puts the words of a block tag in a span for an underline, and leaves an inline tag as it is", {
@@ -171,21 +171,21 @@ describe("tip_on(marker =)", {
       "underline"
     )
     html <- as.character(box)
-    expect_equal(lengths(regmatches(html, gregexpr("hc-marker-text", html, fixed = TRUE))), 2L)
+    expect_equal(lengths(regmatches(html, gregexpr("class=\"hc-marker-text\"", html, fixed = TRUE))), 2L)
     expect_match(html, "<p>A block</p>", fixed = TRUE)
     expect_match(html, "in a list", fixed = TRUE)
   })
 
   it("stops on an underline for a block tag that holds no words, and says where the marker goes", {
     block <- htmltools::tags$div(htmltools::tags$p("Only a block"), tabindex = "0")
-    expect_error(quiet(tip_on(block, "A tip", marker = "underline")), class = "hovercraft_error_marker_tag")
+    expect_error(quiet(tip_on(block, "A tip", marker = "underline")), class = "hc_error_marker_tag")
     expect_error(quiet(tip_on(block, "A tip", marker = "underline")), "label")
     # an icon or a corner needs no words
     expect_no_error(marked(block, "corner"))
     expect_no_error(marked(block, "icon"))
     skip_if_not_installed("bslib")
     no_title <- bslib::card(bslib::card_body("Body"))
-    expect_error(quiet(tip_on(no_title, "A tip", marker = "underline")), class = "hovercraft_error_marker_tag")
+    expect_error(quiet(tip_on(no_title, "A tip", marker = "underline")), class = "hc_error_marker_tag")
   })
 
   it("marks the title of a value box, and its icon goes in the title too", {
@@ -206,16 +206,16 @@ describe("tip_on(marker =)", {
   it("stops on a tag that holds nothing, naming the fix", {
     expect_error(
       quiet(tip_on(htmltools::tags$input(), "A tip", marker = "icon")),
-      class = "hovercraft_error_marker_tag"
+      class = "hc_error_marker_tag"
     )
     expect_error(quiet(tip_on(htmltools::tags$img(), "A tip", marker = "corner")), "around it")
     expect_no_error(marked(htmltools::tags$input(), "none"))
   })
 
   it("stops on a marker that is not one, before anything else is done", {
-    expect_error(quiet(tip_on(span(), "A tip", marker = "under")), class = "hovercraft_error_marker_type")
-    expect_error(quiet(tip_on(span(), "A tip", marker = list())), class = "hovercraft_error_marker_type")
-    expect_error(quiet(tip_on(span(), "A tip", marker = TRUE)), class = "hovercraft_error_marker_type")
+    expect_error(quiet(tip_on(span(), "A tip", marker = "under")), class = "hc_error_marker_type")
+    expect_error(quiet(tip_on(span(), "A tip", marker = list())), class = "hc_error_marker_type")
+    expect_error(quiet(tip_on(span(), "A tip", marker = TRUE)), class = "hc_error_marker_type")
   })
 
   it("is replaced by a later call: its attributes, its icon and its span go with it", {
@@ -239,7 +239,7 @@ describe("tip_on(marker =)", {
     once <- marked(htmltools::tags$td("14.8%", tabindex = "0"), "underline")
     twice <- quiet(tip_on(once, "A tip", marker = "underline"))
     expect_equal(
-      lengths(regmatches(as.character(twice), gregexpr("hc-marker-text", as.character(twice), fixed = TRUE))),
+      lengths(regmatches(as.character(twice), gregexpr("class=\"hc-marker-text\"", as.character(twice), fixed = TRUE))),
       1L
     )
   })
@@ -256,7 +256,7 @@ describe("tip_on(marker =)", {
   })
 
   it("does not pass marker through ... : a misspelt argument is still an error", {
-    expect_error(quiet(tip_on(span(), "A tip", markers = "icon")), class = "hovercraft_error_argument")
+    expect_error(quiet(tip_on(span(), "A tip", markers = "icon")), class = "hc_error_argument")
   })
 })
 
@@ -306,7 +306,7 @@ describe("the marker stylesheet", {
 describe("tip_marker_dependency()", {
   it("is its own dependency, named for the marker layer and served from inst/marker", {
     dep <- tip_marker_dependency()
-    expect_identical(dep$name, "hovercraft-marker")
+    expect_identical(dep$name, "hc-marker")
     expect_identical(dep$stylesheet, "marker.css")
     expect_true(file.exists(file.path(system.file("marker", package = "hovercraft"), "marker.css")))
   })

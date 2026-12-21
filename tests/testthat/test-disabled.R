@@ -13,7 +13,7 @@ describe("tip_on(when_disabled = )", {
     expect_identical(inner$name, "button")
     expect_identical(attrs(inner)[[tip_names()$attribute]], "Runs the **check**")
     names <- vapply(htmltools::findDependencies(got), function(x) x$name, "")
-    expect_true(all(c("hovercraft", "hovercraft-disabled") %in% names))
+    expect_true(all(c("hovercraft", "hc-disabled") %in% names))
   })
 
   it("does not write the engine's reason attribute itself: the layer does, while the control is disabled", {
@@ -25,14 +25,14 @@ describe("tip_on(when_disabled = )", {
   it("leaves a tag without when_disabled as it was, with no wrapper and no layer", {
     got <- tip_on(disabled_button(), "Runs")
     expect_identical(got$name, "button")
-    expect_false("hovercraft-disabled" %in% vapply(htmltools::findDependencies(got), function(x) x$name, ""))
+    expect_false("hc-disabled" %in% vapply(htmltools::findDependencies(got), function(x) x$name, ""))
   })
 
   it("takes a tag that has only a reason, and still asks for text or a reason when neither is given", {
     got <- tip_on(disabled_button(), when_disabled = "Why")
     expect_identical(got$children[[1]]$name, "button")
     expect_false(tip_names()$attribute %in% names(got$children[[1]]$attribs))
-    expect_error(tip_on(disabled_button()), class = "hovercraft_error_tip")
+    expect_error(tip_on(disabled_button()), class = "hc_error_tip")
   })
 
   it("keeps the id and the events on the control and finds the control in a Shiny input's own div", {
@@ -119,7 +119,7 @@ describe("tip_on(when_disabled = )", {
   it("leaves a marker off a tag that has a reason and no tip of its own, and says so", {
     expect_warning(
       got <- tip_on(disabled_button(), marker = "corner", when_disabled = "Why"),
-      class = "hovercraft_warning_marker"
+      class = "hc_warning_marker"
     )
     expect_false(any(grepl(tip_marker_attribute(), names(got$children[[1]]$attribs), fixed = TRUE)))
     expect_no_warning(marked <- tip_on(disabled_button(), "Runs", marker = "corner", when_disabled = "Why"))
@@ -127,21 +127,21 @@ describe("tip_on(when_disabled = )", {
   })
 
   it("refuses a reason that is only blanks, since the tip would have nothing to say", {
-    expect_error(tip_on(disabled_button(), "x", when_disabled = "   "), class = "hovercraft_error_argument")
+    expect_error(tip_on(disabled_button(), "x", when_disabled = "   "), class = "hc_error_argument")
     expect_error(tip_on(disabled_button(), "x", when_disabled = "\t "), "blanks")
   })
 
   it("refuses a reason that is not one non-empty string, with the fix", {
-    expect_error(tip_on(disabled_button(), "x", when_disabled = c("a", "b")), class = "hovercraft_error_argument")
-    expect_error(tip_on(disabled_button(), "x", when_disabled = ""), class = "hovercraft_error_argument")
-    expect_error(tip_on(disabled_button(), "x", when_disabled = NA_character_), class = "hovercraft_error_argument")
+    expect_error(tip_on(disabled_button(), "x", when_disabled = c("a", "b")), class = "hc_error_argument")
+    expect_error(tip_on(disabled_button(), "x", when_disabled = ""), class = "hc_error_argument")
+    expect_error(tip_on(disabled_button(), "x", when_disabled = NA_character_), class = "hc_error_argument")
     expect_error(tip_on(disabled_button(), "x", when_disabled = 1), "string")
   })
 
   it("refuses a tag with no control that can be disabled inside it, and says which controls do", {
     expect_error(
       tip_on(htmltools::tags$div("Run"), "x", when_disabled = "Why"),
-      class = "hovercraft_error_when_disabled"
+      class = "hc_error_when_disabled"
     )
     expect_error(tip_on(htmltools::tags$a("Run", href = "#"), "x", when_disabled = "Why"), "button")
     expect_no_error(tip_on(htmltools::tags$div(htmltools::tags$input(type = "text")), "x", when_disabled = "Why"))
@@ -162,7 +162,7 @@ describe("the layer's files", {
     expect_false(grepl(tip_disabled_attribute(), js, fixed = TRUE))
     dependency <- tip_disabled_dependency()
     expect_null(dependency$head)
-    config <- dep_config(dependency, "hovercraft-disabled-config")
+    config <- dep_config(dependency, "hc-disabled-config")
     expect_identical(config$reason, tip_attribute("reason"))
     expect_identical(config$own, tip_disabled_attribute())
     expect_identical(config$style, tip_disabled_attribute("style"))

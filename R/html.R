@@ -88,7 +88,7 @@ tip_html_block <- function(x, as = "text", tone = NULL, what = "The HTML", call 
         "{what} has content for the page head ({.fn tags$head} or {.fn singleton} in it), which a tip does not hold.",
         i = "Put it in the page UI, or give it to the tags as an {.fn htmltools::htmlDependency}."
       ),
-      class = "hovercraft_warning_html",
+      class = "hc_warning_html",
       call = call
     )
   }
@@ -118,7 +118,7 @@ tip_html_from_list <- function(html, as = "text", tone = NULL) {
         "{.arg tone} goes with {.code as = \"badge\"} only.",
         i = "Take {.arg tone} out, or set {.code as = \"badge\"}."
       ),
-      class = "hovercraft_error_argument"
+      class = "hc_error_argument"
     )
   }
   tip_html_block(htmltools::HTML(html), as = as, what = "The HTML of the html block")
@@ -146,7 +146,7 @@ tip_html_warn_attributes <- function(html, what, call) {
         "{what} has a placeholder inside an attribute, which is not filled: it stays as written.",
         i = "Placeholders are filled in the text between the tags only, as text."
       ),
-      class = "hovercraft_warning_html",
+      class = "hc_warning_html",
       call = call
     )
   }

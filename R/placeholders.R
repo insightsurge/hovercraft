@@ -136,7 +136,7 @@ tip_check_text <- function(text, what, call = rlang::caller_env()) {
           "}, with one filter at most."
         )
       ),
-      class = "hovercraft_error_placeholder",
+      class = "hc_error_placeholder",
       call = call
     )
   }

@@ -18,20 +18,20 @@ describe("tip_on(pin = )", {
 
   it("takes the id of the tag when there is no id argument, and needs one", {
     expect_identical(attrs(tip_on(button(), "Runs", pin = TRUE))[[tip_attribute("pin")]], "manual")
-    expect_error(tip_on(htmltools::tags$div("Row"), "Runs", pin = TRUE), class = "hovercraft_error_pin")
+    expect_error(tip_on(htmltools::tags$div("Row"), "Runs", pin = TRUE), class = "hc_error_pin")
     expect_error(tip_on(htmltools::tags$div("Row"), "Runs", pin = TRUE), "id")
   })
 
   it("refuses a value that is not NULL, FALSE, TRUE or \"click\"", {
     for (bad in list("manual", "yes", 1, NA, c(TRUE, FALSE))) {
-      expect_error(tip_on(button(), "Runs", id = "r", pin = bad), class = "hovercraft_error_argument")
+      expect_error(tip_on(button(), "Runs", id = "r", pin = bad), class = "hc_error_argument")
     }
   })
 
   it("refuses a tag the engine does not pin, because its own click does something else", {
-    expect_error(tip_on(htmltools::tags$a("Go", href = "#", id = "a"), "x", pin = TRUE), class = "hovercraft_error_pin")
+    expect_error(tip_on(htmltools::tags$a("Go", href = "#", id = "a"), "x", pin = TRUE), class = "hc_error_pin")
     expect_error(tip_on(htmltools::tags$button("Go", id = "a", type = "submit"), "x", pin = TRUE), "cannot pin")
-    expect_error(tip_on(htmltools::tags$input(id = "a"), "x", pin = "click"), class = "hovercraft_error_pin")
+    expect_error(tip_on(htmltools::tags$input(id = "a"), "x", pin = "click"), class = "hc_error_pin")
     expect_error(tip_on(htmltools::tags$div(id = "a", contenteditable = "true"), "x", pin = TRUE), "cannot pin")
     expect_no_error(suppressWarnings(tip_on(htmltools::tags$a("Go", id = "a"), "x", pin = TRUE)))
     expect_no_error(tip_on(htmltools::tags$div(id = "a", contenteditable = "false"), "x", pin = TRUE))
@@ -53,13 +53,13 @@ describe("tip_on(pin = )", {
 
   it("stops on a refused selector it cannot read, so a new form in the engine is not missed", {
     local_mocked_bindings(tip_contract = function() list(refused = list("div > a")))
-    expect_error(tip_pin_refused(htmltools::tags$div()), class = "hovercraft_error_pin")
+    expect_error(tip_pin_refused(htmltools::tags$div()), class = "hc_error_pin")
   })
 
   it("attaches the pin layer only for a tag that can pin, and replaces an earlier pin", {
     names_of <- function(tag) vapply(htmltools::findDependencies(tag), function(x) x$name, "")
-    expect_true("hovercraft-pin" %in% names_of(tip_on(button(), "Runs", pin = TRUE)))
-    expect_false("hovercraft-pin" %in% names_of(tip_on(button(), "Runs")))
+    expect_true("hc-pin" %in% names_of(tip_on(button(), "Runs", pin = TRUE)))
+    expect_false("hc-pin" %in% names_of(tip_on(button(), "Runs")))
     again <- tip_on(
       tip_on(htmltools::tags$span("Go", tabindex = "0"), "One", id = "go", pin = TRUE),
       "Two",
@@ -94,7 +94,7 @@ describe("tip_on(pin = )", {
     expect_identical(keys(pinned), "Alt+R P")
     # Tipped again, the tag has the page's tokens and one of each of ours: never "P P".
     # Tipping a tag again warns once a session (tested in "replaces a pin ... and says so once"); here only the keys count.
-    retip <- function(tag, ...) suppressWarnings(tip_on(tag, ...), classes = "hovercraft_warning_retip")
+    retip <- function(tag, ...) suppressWarnings(tip_on(tag, ...), classes = "hc_warning_retip")
     again <- retip(pinned, "Runs again", pin = TRUE)
     expect_identical(keys(again), "Alt+R P")
     expect_identical(keys(retip(tip_on(button(), "A", pin = TRUE), "B", pin = TRUE)), "P")
@@ -113,14 +113,14 @@ describe("tip_on(pin = )", {
     expect_identical(tip_check_pin(NULL), NULL)
     expect_false(tip_attribute("pin") %in% names(tip_on(button(), "Runs", pin = NULL)$attribs))
     expect_false(tip_attribute("pin") %in% names(tip_on(button(), "Runs", pin = FALSE)$attribs))
-    expect_error(tip_on(button(), "Runs", pin = NA), class = "hovercraft_error_argument")
+    expect_error(tip_on(button(), "Runs", pin = NA), class = "hc_error_argument")
     expect_identical(formals(tip_on)$pin, NULL)
   })
 
   it("replaces a pin, its id and its events when the tag is tipped again, and says so once", {
     first <- tip_on(button(), "One", id = "run_tip", pin = TRUE, events = "pin")
-    rlang::reset_warning_verbosity("hovercraft-retip")
-    expect_warning(again <- tip_on(first, "Two"), class = "hovercraft_warning_retip")
+    rlang::reset_warning_verbosity("hc-retip")
+    expect_warning(again <- tip_on(first, "Two"), class = "hc_warning_retip")
     expect_warning(tip_on(first, "Three"), regexp = NA)
     expect_identical(attrs(again)[[tip_names()$attribute]], "Two")
     for (name in c("pin", "id")) {
@@ -138,7 +138,7 @@ describe("tip_on(pin = )", {
 
   it("lets tip_more(on = \"pin\") follow the pin argument", {
     expect_no_error(tip_on(button(), "Short", more = tip_more("Long", on = "pin"), pin = TRUE))
-    expect_error(tip_on(button(), "Short", more = tip_more("Long", on = "pin")), class = "hovercraft_error_pin")
+    expect_error(tip_on(button(), "Short", more = tip_more("Long", on = "pin")), class = "hc_error_pin")
   })
 
   it("warns nothing and writes no pin for a tag with no pin", {
@@ -174,7 +174,7 @@ describe("the pin layer's files", {
     dependency <- tip_pin_dependency()
     expect_null(dependency$head)
     config <- jsonlite::fromJSON(
-      rawToChar(jsonlite::base64_dec(dependency$meta[["hovercraft-pin-config"]])),
+      rawToChar(jsonlite::base64_dec(dependency$meta[["hc-pin-config"]])),
       simplifyVector = TRUE
     )
     expect_identical(config$attributes$pin, tip_attribute("pin"))

@@ -18,7 +18,7 @@ from 8 to 12 for an arrow, from 1 to 4 (decimals allowed) for a line, leader or 
 default) to inherit, which is the centre when nothing sets it.}
 }
 \value{
-A \code{hovercraft_join} object, to give to \code{\link[=tip_style]{tip_style()}} as \verb{join =}, or as \verb{style =}.
+A \code{hc_join} object, to give to \code{\link[=tip_style]{tip_style()}} as \verb{join =}, or as \verb{style =}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
@@ -34,7 +34,7 @@ and no join). Only the tip's own colours draw them; the colour of a line stays i
 \code{size} is the side of an arrow's square, a whole number of pixels from 8 to 12 (8 when left out), or the stroke of a
 line, leader or curve, from 1 to 4 pixels with decimals (1.25 when left out; a leader's dot grows with it). R checks
 it against the ranges in the engine's page contract, so a size an arrow cannot take stops with an error that names
-the range. A join of \code{"none"} has no size: a \code{size} given with it warns (class \code{hovercraft_warning_join_size}) and is
+the range. A join of \code{"none"} has no size: a \code{size} given with it warns (class \code{hc_warning_join_size}) and is
 not written.
 
 \code{anchor} says where along the item's facing edge the join lands: \code{"center"} (the engine's default), \code{"start"} or

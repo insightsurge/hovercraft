@@ -5,7 +5,7 @@
 # which value wins. The icons are R's own (R/icons.R). Colours of each button stay in tip_theme(buttons = ).
 
 new_tip_toolbar <- function(parts) {
-  structure(Filter(Negate(is.null), parts), class = "hovercraft_toolbar")
+  structure(Filter(Negate(is.null), parts), class = "hc_toolbar")
 }
 
 # `near` over `far`, part by part; the icons merge button by button. Either may be NULL.
@@ -71,11 +71,11 @@ tip_toolbar_values <- function(buttons) {
 #'   given with it measures the buttons on the chip when there is one.
 #' @param rounded `TRUE` for round buttons, `FALSE` for square ones, or `NULL` (the default) to inherit. Round buttons
 #'   replace the corner a preset gives its buttons block; square buttons leave it as it is (sober and dense keep their
-#'   small corner). A corner you give with `tip_theme(buttons = tip_rect(radius = ))` beats `rounded`.
+#'   small corner). A corner you give with `tip_theme(buttons = tip_box(radius = ))` beats `rounded`.
 #' @param icons The icons of the tip's buttons, a named list of icon tags keyed `pin`, `close` and `more`, or `NULL`
 #'   (the default) to inherit. See the section on icons.
 #'
-#' @returns A `hovercraft_toolbar` object, to give to [tip_style()] as `toolbar =`, or as `style =`.
+#' @returns A `hc_toolbar` object, to give to [tip_style()] as `toolbar =`, or as `style =`.
 #' @family tooltips
 #' @examples
 #' tip_style("modern", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = TRUE))
@@ -87,7 +87,7 @@ tip_toolbar_values <- function(buttons) {
 #' @export
 tip_toolbar <- function(..., offset = NULL, chip = NULL, rounded = NULL, icons = NULL) {
   call <- rlang::current_env()
-  tip_check_dots(..., args = c("offset", "chip", "rounded", "icons"), class = "hovercraft_error_style")
+  tip_check_dots(..., args = c("offset", "chip", "rounded", "icons"), class = "hc_error_style")
   new_tip_toolbar(list(
     offset = tip_style_number(offset, "offset", call, field = "buttons_offset"),
     chip = tip_check_value(tip_size_field("buttons_chip"), chip, "chip", call),
@@ -98,7 +98,7 @@ tip_toolbar <- function(..., offset = NULL, chip = NULL, rounded = NULL, icons =
 }
 
 #' @export
-format.hovercraft_toolbar <- function(x, ...) {
+format.hc_toolbar <- function(x, ...) {
   parts <- c(
     if (!is.null(x$offset)) paste0("offset = ", x$offset),
     if (!is.null(x$chip)) paste0("chip = ", x$chip),
@@ -109,7 +109,7 @@ format.hovercraft_toolbar <- function(x, ...) {
 }
 
 #' @export
-print.hovercraft_toolbar <- function(x, ...) {
+print.hc_toolbar <- function(x, ...) {
   cli::cat_line(format(x))
   invisible(x)
 }

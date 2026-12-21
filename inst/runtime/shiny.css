@@ -5,30 +5,30 @@
   display: none;
 }
 
-/* The output block of a theme (tip_theme(output = tip_rect())). A variable left out keeps what is drawn today: no
+/* The output block of a theme (tip_theme(output = tip_box())). A variable left out keeps what is drawn today: no
    fill, edge or padding, and the tip's own words. The size is held to the tip's floor, and the edge is drawn, only
    when a theme sets them: a private variable built from an unset one is not valid, so its fallback is used. */
 .hc-output {
-  --hc-output-size: max(var(--hc-tip-floor, 12px), var(--hovercraft-tip-output-size));
-  --hc-output-edge: 1px solid var(--hovercraft-tip-output-line);
+  --hc-output-size: max(var(--hc-i-tip-floor, 12px), var(--hc-tip-output-size));
+  --hc-output-edge: 1px solid var(--hc-tip-output-line);
   position: relative;
   box-sizing: border-box;
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  margin-block-start: var(--hovercraft-space-1, 4px);
-  padding: var(--hovercraft-tip-output-pad, 0);
+  margin-block-start: var(--hc-space-1, 4px);
+  padding: var(--hc-tip-output-pad, 0);
   border: var(--hc-output-edge, 0);
-  border-radius: var(--hovercraft-tip-output-radius, 0);
-  background-color: var(--hovercraft-tip-output-bg, transparent);
-  color: var(--hovercraft-tip-output-ink, inherit);
-  font-family: var(--hovercraft-tip-output-font, inherit);
+  border-radius: var(--hc-tip-output-radius, 0);
+  background-color: var(--hc-tip-output-bg, transparent);
+  color: var(--hc-tip-output-ink, inherit);
+  font-family: var(--hc-tip-output-font, inherit);
   font-size: var(--hc-output-size, inherit);
-  font-weight: var(--hovercraft-tip-output-weight, inherit);
-  font-style: var(--hovercraft-tip-output-style, inherit);
-  text-transform: var(--hovercraft-tip-output-case, inherit);
-  letter-spacing: var(--hovercraft-tip-output-tracking, inherit);
-  line-height: var(--hovercraft-tip-output-lineheight, inherit);
+  font-weight: var(--hc-tip-output-weight, inherit);
+  font-style: var(--hc-tip-output-style, inherit);
+  text-transform: var(--hc-tip-output-case, inherit);
+  letter-spacing: var(--hc-tip-output-tracking, inherit);
+  line-height: var(--hc-tip-output-lineheight, inherit);
 }
 
 .hc-output-host {
@@ -47,9 +47,9 @@
 .hc-output-loading {
   display: flex;
   align-items: center;
-  gap: var(--hovercraft-space-2, 8px);
-  padding: var(--hovercraft-space-2, 8px) 0;
-  color: var(--hovercraft-tip-output-ink, var(--hc-tip-quiet, inherit));
+  gap: var(--hc-space-2, 8px);
+  padding: var(--hc-space-2, 8px) 0;
+  color: var(--hc-tip-output-ink, var(--hc-i-tip-quiet, inherit));
   font-size: 0.92em;
 }
 
@@ -87,9 +87,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--hovercraft-space-2, 8px);
+  gap: var(--hc-space-2, 8px);
   padding: 6px 10px;
-  border-radius: var(--hovercraft-radius-s, 6px);
+  border-radius: var(--hc-radius-s, 6px);
   border: 1px solid var(--bs-danger-border-subtle, #f1aeb5);
   background: var(--bs-danger-bg-subtle, #f8d7da);
   color: var(--bs-danger-text-emphasis, #58151c);
@@ -97,7 +97,7 @@
 }
 
 [data-bs-theme="dark"] .hc-output-error,
-[data-hovercraft-mode="dark"] .hc-output-error {
+[data-hc-mode="dark"] .hc-output-error {
   border-color: var(--bs-danger-border-subtle, #842029);
   background: var(--bs-danger-bg-subtle, #2c0b0e);
   color: var(--bs-danger-text-emphasis, #ea868f);
@@ -105,7 +105,7 @@
 
 /* The operating system's dark mode, on a page that has no `data-bs-theme` (a tip forced to light stays light). */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-bs-theme]) .hc-output-error:not([data-hovercraft-mode="light"] .hc-output-error) {
+  :root:not([data-bs-theme]) .hc-output-error:not([data-hc-mode="light"] .hc-output-error) {
     border-color: var(--bs-danger-border-subtle, #842029);
     background: var(--bs-danger-bg-subtle, #2c0b0e);
     color: var(--bs-danger-text-emphasis, #ea868f);
@@ -126,7 +126,7 @@
   color: inherit;
   background: transparent;
   border: 1px solid currentColor;
-  border-radius: var(--hovercraft-radius-s, 6px);
+  border-radius: var(--hc-radius-s, 6px);
   padding: 2px 10px;
   min-block-size: 26px;
   cursor: pointer;
@@ -134,7 +134,7 @@
 }
 
 .hc-output-retry:focus-visible {
-  outline: var(--hovercraft-focus-width, 2px) solid currentColor;
+  outline: var(--hc-focus-width, 2px) solid currentColor;
   outline-offset: 2px;
 }
 
@@ -151,7 +151,7 @@
 
 .hc-output-moved {
   padding: 6px 0;
-  color: var(--hovercraft-tip-output-ink, var(--hc-tip-quiet, inherit));
+  color: var(--hc-tip-output-ink, var(--hc-i-tip-quiet, inherit));
   font-style: italic;
   font-size: 0.92em;
 }
@@ -166,7 +166,7 @@
 
 .hc-output-empty {
   padding: 6px 0;
-  color: var(--hovercraft-tip-output-ink, var(--hc-tip-quiet, inherit));
+  color: var(--hc-tip-output-ink, var(--hc-i-tip-quiet, inherit));
   font-style: italic;
   font-size: 0.92em;
 }
@@ -196,23 +196,23 @@
 
 .hc-slot-divider {
   border: 0;
-  border-top: 1px solid var(--hc-tip-edge, currentColor);
+  border-top: 1px solid var(--hc-i-tip-edge, currentColor);
   opacity: 0.35;
-  margin: var(--hovercraft-space-2, 8px) 0 var(--hovercraft-space-1, 4px);
+  margin: var(--hc-space-2, 8px) 0 var(--hc-space-1, 4px);
 }
 
 /* The foot block of a theme (tip_theme(foot = tip_font())): its words are the theme's `muted` colour, then the tip's
    quiet words as today. Its size is held to the tip's floor only when a theme sets it. */
 .hc-slot-divider + .hc-tip-group {
-  --hc-foot-size: max(var(--hc-tip-floor, 12px), var(--hovercraft-tip-foot-size));
-  color: var(--hovercraft-tip-foot-ink, var(--hovercraft-tip-muted, var(--hc-tip-quiet, inherit)));
-  font-family: var(--hovercraft-tip-foot-font, inherit);
+  --hc-foot-size: max(var(--hc-i-tip-floor, 12px), var(--hc-tip-foot-size));
+  color: var(--hc-tip-foot-ink, var(--hc-tip-muted, var(--hc-i-tip-quiet, inherit)));
+  font-family: var(--hc-tip-foot-font, inherit);
   font-size: var(--hc-foot-size, 0.92em);
-  font-weight: var(--hovercraft-tip-foot-weight, inherit);
-  font-style: var(--hovercraft-tip-foot-style, inherit);
-  text-transform: var(--hovercraft-tip-foot-case, inherit);
-  letter-spacing: var(--hovercraft-tip-foot-tracking, inherit);
-  line-height: var(--hovercraft-tip-foot-lineheight, inherit);
+  font-weight: var(--hc-tip-foot-weight, inherit);
+  font-style: var(--hc-tip-foot-style, inherit);
+  text-transform: var(--hc-tip-foot-case, inherit);
+  letter-spacing: var(--hc-tip-foot-tracking, inherit);
+  line-height: var(--hc-tip-foot-lineheight, inherit);
 }
 
 /* A text block in the foot keeps the foot's words, not the theme's `text` block. */
@@ -227,8 +227,8 @@
 
 .hc-tip-more {
   border-top: 1px solid rgba(127, 127, 127, 0.25);
-  padding-block-start: var(--hovercraft-space-1, 4px);
-  margin-block-start: var(--hovercraft-space-2, 8px);
+  padding-block-start: var(--hc-space-1, 4px);
+  margin-block-start: var(--hc-space-2, 8px);
   font: inherit;
   color: inherit;
   line-height: inherit;
@@ -236,19 +236,19 @@
 
 @supports (color: color-mix(in srgb, red 50%, blue)) {
   .hc-tip-more {
-    border-top-color: color-mix(in srgb, var(--hc-tip-ink, currentColor) 16%, transparent);
+    border-top-color: color-mix(in srgb, var(--hc-i-tip-ink, currentColor) 16%, transparent);
   }
 }
 
 .hc-long-first {
   border-top: 1px solid rgba(127, 127, 127, 0.25);
-  padding-block-start: var(--hovercraft-space-1, 4px);
-  margin-block-start: var(--hovercraft-space-2, 8px);
+  padding-block-start: var(--hc-space-1, 4px);
+  margin-block-start: var(--hc-space-2, 8px);
 }
 
 @supports (color: color-mix(in srgb, red 50%, blue)) {
   .hc-long-first {
-    border-top-color: color-mix(in srgb, var(--hc-tip-ink, currentColor) 16%, transparent);
+    border-top-color: color-mix(in srgb, var(--hc-i-tip-ink, currentColor) 16%, transparent);
   }
 }
 
@@ -281,7 +281,7 @@
 }
 
 .hc-tip.hc-tip-pin[data-side="sheet"] {
-  padding-block-end: calc(var(--hovercraft-space-3, 12px) + env(safe-area-inset-bottom, 0px));
+  padding-block-end: calc(var(--hc-space-3, 12px) + env(safe-area-inset-bottom, 0px));
 }
 
 /* A DT table in a tip (#259). DT's Bootstrap layout puts its controls in `col-md-*` columns, which switch on the window
@@ -290,7 +290,7 @@
    rows stack, the search input fills its row and the pager wraps. Only a slot with a DT table is a container, so other
    outputs keep their own size. */
 .hc-tip .hc-output:has(.dataTables_wrapper) {
-  container: hovercraft-output / inline-size;
+  container: hc-output / inline-size;
 }
 
 /* Bootstrap's row gutters pull DT's rows past the edges of the output, which makes the tip scroll sideways. */
@@ -298,7 +298,7 @@
   --bs-gutter-x: 0;
 }
 
-@container hovercraft-output (max-width: 34rem) {
+@container hc-output (max-width: 34rem) {
   .dataTables_wrapper > .row > [class*="col-"] {
     flex: 0 0 100%;
     max-width: 100%;

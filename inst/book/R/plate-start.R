@@ -49,7 +49,7 @@ start_hero_code <- function() {
     light = code_list(list(bg = "#ffffff", text = "#1b1f24", border = "#8fb2cf", code_bg = "#e2eaf1")),
     dark = code_list(list(bg = "#173b5e", text = "#eef3f7", border = "#4b7aa3", code_bg = "#0f2c47")),
     # The editorial look's own muted colour is too faint on this dark fill, so the theme gives its own.
-    base = code_call("tip_base", muted = code_call("c", code_str("#7a6f64"), dark = code_str("#c3d0dc")))
+    base = code_call("tip_base", muted = code_call("c", light = code_str("#7a6f64"), dark = code_str("#c3d0dc")))
   )
   word <- code_call(
     "tip_on",

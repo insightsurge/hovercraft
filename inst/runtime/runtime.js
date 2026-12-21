@@ -1,7 +1,7 @@
 // hovercraft's start script, on top of the hovercraft tip engine; it never changes the engine. It attaches the engine to the page,
 // starts the Shiny layer and runs the operations the page carries as data: defining a template, parking an output, setting
-// the page's preset. Nothing here is inline: R gives the names in a <meta name="hovercraft-config">, and the operations in
-// <meta name="hovercraft-ops"> or <script type="application/json" data-hovercraft-ops>, which a browser does not run, so a
+// the page's preset. Nothing here is inline: R gives the names in a <meta name="hc-config">, and the operations in
+// <meta name="hc-ops"> or <script type="application/json" data-hc-ops>, which a browser does not run, so a
 // strict Content-Security-Policy (`script-src 'self'; style-src 'self'`) allows the page.
 (() => {
   if (window.HovercraftRuntime) return;
@@ -9,7 +9,7 @@
   const decode = (content) =>
     JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0))));
   const config = (() => {
-    const meta = document.querySelector('meta[name="hovercraft-config"]');
+    const meta = document.querySelector('meta[name="hc-config"]');
     return meta ? decode(meta.content) : null;
   })();
   if (!config) return;
@@ -59,7 +59,7 @@
   // is a list of keys ("P M", or a page's own "Alt+R P"). When a key is off, only its token goes, from every tip's item, and
   // the attribute goes when no token is left. The letters are those the pin and More scripts are configured with (their
   // <meta> may arrive after this script, so they are read when needed); a page without that config has the built-in ones.
-  const KEY_CONFIG = { pin: ['p', 'hovercraft-pin-config'], more: ['m', 'hovercraft-more-config'] };
+  const KEY_CONFIG = { pin: ['p', 'hc-pin-config'], more: ['m', 'hc-more-config'] };
   const letterOf = (name) => {
     const [builtIn, meta] = KEY_CONFIG[name];
     const found = document.querySelector(`meta[name="${meta}"]`);
@@ -258,7 +258,7 @@
     },
   };
 
-  const SOURCES = 'meta[name="hovercraft-ops"], script[type="application/json"][data-hovercraft-ops]';
+  const SOURCES = 'meta[name="hc-ops"], script[type="application/json"][data-hc-ops]';
   const done = new WeakSet();
   // One element's operations, once. A malformed block is one the page's author wrote by hand: say so, and go on.
   const read = (element) => {

@@ -12,13 +12,13 @@
 # it last.
 tip_runtime_dependency <- function() {
   htmltools::htmlDependency(
-    name = "hovercraft-runtime",
+    name = "hc-runtime",
     version = tip_package_version(),
     src = "runtime",
     package = "hovercraft",
     script = c("shiny.js", "runtime.js"),
     stylesheet = c("shiny.css", "status.css"),
-    meta = list("hovercraft-config" = tip_meta_value(tip_runtime_config())),
+    meta = list("hc-config" = tip_meta_value(tip_runtime_config())),
     all_files = FALSE
   )
 }
@@ -44,7 +44,7 @@ tip_gen_dependency <- function(name, css = "", ops = list()) {
     version = tip_package_version(),
     src = "runtime",
     package = "hovercraft",
-    meta = if (length(ops)) list("hovercraft-ops" = tip_meta_value(unname(ops))),
+    meta = if (length(ops)) list("hc-ops" = tip_meta_value(unname(ops))),
     all_files = FALSE
   )
 }
@@ -61,5 +61,5 @@ tip_ops_json <- function(ops) {
 
 # The operations as a JSON data block for a tag, such as the output of tip_define(). A browser does not run it.
 tip_ops_script <- function(ops) {
-  htmltools::tags$script(type = "application/json", `data-hovercraft-ops` = "", htmltools::HTML(tip_ops_json(ops)))
+  htmltools::tags$script(type = "application/json", `data-hc-ops` = "", htmltools::HTML(tip_ops_json(ops)))
 }

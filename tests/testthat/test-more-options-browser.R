@@ -46,7 +46,7 @@ describe("tip_more() options for opening the long form", {
   }
   buttons <- function(page) {
     page$evaluate(
-      "document.querySelectorAll('.hovercraft-more-strip:not([hidden]) .hovercraft-more-strip-button').length"
+      "document.querySelectorAll('.hc-more-strip:not([hidden]) .hc-more-strip-button').length"
     )
   }
 
@@ -62,7 +62,7 @@ describe("tip_more() options for opening the long form", {
   # A real click on the More / Less button that is on show.
   press_more <- function(page) {
     at <- jsonlite::fromJSON(page$evaluate(
-      "(() => { const r = document.querySelector('.hovercraft-more-strip:not([hidden]) .hovercraft-more-strip-button').getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()"
+      "(() => { const r = document.querySelector('.hc-more-strip:not([hidden]) .hc-more-strip-button').getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()"
     ))
     page$mouse(at[[1]], at[[2]], click = TRUE)
     page$settle()
@@ -146,11 +146,11 @@ describe("tip_more() options for opening the long form", {
     page <- local_page(page_file(use_hovercraft(), button("one", 60, 60, pin = TRUE)), environment())
     expect_true(page$wait_until(ready))
     page$hover("#one")
-    expect_true(page$wait_until("document.querySelector('.hovercraft-more-strip-button') !== null"))
+    expect_true(page$wait_until("document.querySelector('.hc-more-strip-button') !== null"))
     press_more(page)
     expect_true(page$wait_until(long_in(page, pin_sel)))
     expect_identical(state_of(page, "one"), "pin")
-    expect_identical(text_of(page, ".hovercraft-more-strip-button"), "Less")
+    expect_identical(text_of(page, ".hc-more-strip-button"), "Less")
     press_more(page)
     expect_true(page$wait_until(sprintf("!%s", long_in(page, pin_sel))))
     expect_identical(state_of(page, "one"), "pin")
@@ -163,7 +163,7 @@ describe("tip_more() options for opening the long form", {
     page <- local_page(page_file(use_hovercraft(), button("one", 60, 60)), environment())
     expect_true(page$wait_until(ready))
     page$hover("#one")
-    expect_true(page$wait_until("document.querySelector('.hovercraft-more-strip-button') !== null"))
+    expect_true(page$wait_until("document.querySelector('.hc-more-strip-button') !== null"))
     press_more(page)
     expect_true(page$wait_until(long_in(page, hint_sel)))
     page$hold(0.3) # the button must pin nothing: nothing happening has no signal
@@ -174,10 +174,10 @@ describe("tip_more() options for opening the long form", {
     page <- local_page(page_file(use_hovercraft(), button("one", 60, 60, pin = TRUE)), environment())
     expect_true(page$wait_until(ready))
     page$hover("#one")
-    expect_true(page$wait_until("document.querySelector('.hovercraft-more-strip-button') !== null"))
+    expect_true(page$wait_until("document.querySelector('.hc-more-strip-button') !== null"))
     press_more(page)
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", pin_sel)))
-    expect_true(page$wait_until("document.querySelector('.hovercraft-more-strip-live')?.textContent.includes('LONG')"))
+    expect_true(page$wait_until("document.querySelector('.hc-more-strip-live')?.textContent.includes('LONG')"))
   })
 
   it("pins with the M key too when the tip says so", {
@@ -193,7 +193,7 @@ describe("tip_more() options for opening the long form", {
   # Where the control sits in the tip: its distance from the tip's left and right edges, and how it looks.
   control <- function(page) {
     jsonlite::fromJSON(page$evaluate(sprintf(
-      "(() => { const box = document.querySelector('%s'); const b = document.querySelector('.hovercraft-more-strip-button'); const r = box.getBoundingClientRect(); const q = b.getBoundingClientRect(); const s = getComputedStyle(b); const t = getComputedStyle(box);
+      "(() => { const box = document.querySelector('%s'); const b = document.querySelector('.hc-more-strip-button'); const r = box.getBoundingClientRect(); const q = b.getBoundingClientRect(); const s = getComputedStyle(b); const t = getComputedStyle(box);
         return JSON.stringify({ from_left: q.left - r.left, from_right: r.right - q.right, bottom_gap: r.bottom - q.bottom, tag: b.tagName, words: b.textContent, expanded: b.getAttribute('aria-expanded'),
           italic: s.fontStyle, underline: s.textDecorationLine, border: s.borderTopColor, colour: s.color, box_colour: t.color, tab: b.tabIndex, height: q.height }); })()",
       hint_sel
@@ -202,7 +202,7 @@ describe("tip_more() options for opening the long form", {
   show <- function(page, id = "one") {
     expect_true(page$wait_until(ready))
     page$hover(sprintf("#%s", id))
-    expect_true(page$wait_until("document.querySelector('.hovercraft-more-strip-button') !== null"))
+    expect_true(page$wait_until("document.querySelector('.hc-more-strip-button') !== null"))
     page$settle()
     control(page)
   }
@@ -224,7 +224,7 @@ describe("tip_more() options for opening the long form", {
     expect_gte(got$height, 24)
     press_more(page)
     expect_true(page$wait_until(long_in(page, hint_sel)))
-    expect_identical(text_of(page, ".hovercraft-more-strip-button"), "Less")
+    expect_identical(text_of(page, ".hc-more-strip-button"), "Less")
     expect_identical(control(page)$expanded, "true")
     # The M key does the same as the click, and the item announces it.
     expect_identical(page$evaluate("document.getElementById('one').getAttribute('aria-keyshortcuts')"), "M")
@@ -286,9 +286,9 @@ describe("tip_more() options for opening the long form", {
     expect_true(page$wait_until(ready))
     page$evaluate("window.Hovercraft.pin(document.getElementById('one'), { by: 'reader', via: 'key' }); 0")
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", pin_sel)))
-    expect_true(page$wait_until("document.querySelector('.hovercraft-more-strip-button') !== null"))
-    expect_identical(page$evaluate("document.querySelector('.hovercraft-more-strip-button').tabIndex"), 0L)
-    expect_identical(page$evaluate("document.querySelector('.hovercraft-more-strip-button').tagName"), "BUTTON")
+    expect_true(page$wait_until("document.querySelector('.hc-more-strip-button') !== null"))
+    expect_identical(page$evaluate("document.querySelector('.hc-more-strip-button').tabIndex"), 0L)
+    expect_identical(page$evaluate("document.querySelector('.hc-more-strip-button').tagName"), "BUTTON")
     page$evaluate("document.querySelector('%s').focus(); 0" |> sprintf(pin_sel))
     page$press("m", wait = 0)
     expect_true(page$wait_until(long_in(page, pin_sel)))
@@ -297,8 +297,8 @@ describe("tip_more() options for opening the long form", {
   })
 
   it("refuses as and where where there is no control", {
-    expect_error(tip_more("Long", on = "click", as = "link"), "no control|none", class = "hovercraft_error_argument")
-    expect_error(tip_more("Long", on = "hover", where = "start"), class = "hovercraft_error_argument")
+    expect_error(tip_more("Long", on = "click", as = "link"), "no control|none", class = "hc_error_argument")
+    expect_error(tip_more("Long", on = "hover", where = "start"), class = "hc_error_argument")
   })
 })
 
@@ -338,13 +338,13 @@ describe("the More link in a row's panel", {
     scores = scores
   )
   page <- local_page(app$url, environment())
-  row_of <- function(id) sprintf("#%s tbody tr[data-hovercraft-tip-id=\"%s/row/2\"]", id, id)
+  row_of <- function(id) sprintf("#%s tbody tr[data-hc-tip-id=\"%s/row/2\"]", id, id)
   measure <- function(id) {
     jsonlite::fromJSON(page$evaluate(sprintf(
       "(() => {
-        const panel = document.querySelector('#%s [data-hovercraft-panel]');
+        const panel = document.querySelector('#%s [data-hc-panel]');
         const card = panel.querySelector('.hc-tip');
-        const b = panel.querySelector('.hovercraft-more-strip-in button');
+        const b = panel.querySelector('.hc-more-strip-in button');
         // A pinned card's padding is on its scrolling part.
         const style = getComputedStyle(card.querySelector('.hc-tip-scroll'));
         const r = card.getBoundingClientRect(); const q = b.getBoundingClientRect();
@@ -369,14 +369,14 @@ describe("the More link in a row's panel", {
       id <- case$id
       withr::defer({
         page$evaluate("window.Hovercraft.close(); 0")
-        expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+        expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 0"))
       })
       selector <- row_of(id)
       expect_true(page$wait_until(sprintf("document.querySelector('%s')?.hasAttribute('tabindex') === true", selector)))
       page$evaluate(sprintf("document.querySelector('%s').focus()", selector))
       page$press("p", wait = 0)
       expect_true(page$wait_until(sprintf(
-        "document.querySelector('#%s [data-hovercraft-panel] .hovercraft-more-strip-in button') !== null",
+        "document.querySelector('#%s [data-hc-panel] .hc-more-strip-in button') !== null",
         id
       )))
       m <- measure(id)

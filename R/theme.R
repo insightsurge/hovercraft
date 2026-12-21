@@ -63,7 +63,7 @@ tip_preset_assumed <- function(preset, chip = NULL) {
 }
 
 tip_theme_abort <- function(message, ..., call, .envir = parent.frame()) {
-  tip_abort(message, class = "hovercraft_error_theme", ..., call = call, .envir = .envir)
+  tip_abort(message, class = "hc_error_theme", ..., call = call, .envir = .envir)
 }
 
 # `pulse =` of tip_theme(): the colour of the pulse, one colour for both modes or a light and dark pair, as the helpers
@@ -202,7 +202,7 @@ new_tip_theme <- function(
       blocks = blocks,
       mode_given = mode_given
     ),
-    class = "hovercraft_theme"
+    class = "hc_tip_theme"
   )
 }
 
@@ -210,7 +210,7 @@ new_tip_theme <- function(
 #'
 #' `r lifecycle::badge("experimental")`
 #' Sets how the tips look: the fill, words, border and code background, the corner, the shadow and the typeface, for
-#' light and for dark, and, with [tip_base()], [tip_font()] and [tip_rect()], each part of a tip. A role left out keeps
+#' light and for dark, and, with [tip_base()], [tip_font()] and [tip_box()], each part of a tip. A role left out keeps
 #' what the page gives: the tip reads Bootstrap's variables where the page has them (bslib), so a page that already has
 #' a `bslib::bs_theme()` needs no theme, and its tips follow light and dark on their own. Use a theme when the tips
 #' must look different from the page, or when the page has no bslib. Give the result to [use_hovercraft()] once, in the
@@ -231,11 +231,11 @@ new_tip_theme <- function(
 #' on a nearer element brings with it, as a theme's accent does.
 #'
 #' To style the parts of a tip one by one, give `base = tip_base()` for the whole tip and a block helper for each
-#' block: a [tip_font()] for `kicker`, `title`, `meta`, `text`, `label`, `value` and `foot`, and a [tip_rect()] for
+#' block: a [tip_font()] for `kicker`, `title`, `meta`, `text`, `label`, `value` and `foot`, and a [tip_box()] for
 #' `heading`, `badge`, `code`, `output`, `more` and `buttons`. The roles are a short form of the same: `bg` is
 #' `tip_base(fill = )`, `text`
 #' is `tip_base(colour = )`, `border` is `tip_base(border = )`, `font` is `tip_base(family = )`, `radius` and `shadow`
-#' are the same words in `tip_base()`, and `code_bg` is `code = tip_rect(fill = )`. Give each one way, not both.
+#' are the same words in `tip_base()`, and `code_bg` is `code = tip_box(fill = )`. Give each one way, not both.
 #' `tip_theme(text = )` is the text block, not the colour of the words: that is `tip_base(colour = )`.
 #'
 #' Add two themes with `+`: `tip_theme(...) + tip_theme(label = tip_font(colour = "#475569"))`. The right side wins
@@ -250,7 +250,7 @@ new_tip_theme <- function(
 #' @section Contrast warnings:
 #' The words of a tip must be readable on its fill. For each mode, the `text` on the `bg` (and on the `code_bg`, if you
 #' give one) is measured, and a ratio below 4.5:1, the usual level for text, gives a warning of class
-#' `hovercraft_contrast`; the colours are kept. `tip_base(fill = , colour = )` are measured as `bg` and `text` are.
+#' `hc_warning_contrast`; the colours are kept. `tip_base(fill = , colour = )` are measured as `bg` and `text` are.
 #' With the helpers, the `muted`, `link` and `accent` colours are measured on the tip's fill, and a block that sets its
 #' words or its fill is measured too: its words on the fill behind them (its own fill, the heading's fill behind the
 #' kicker, title and meta, else the tip's). Words a block leaves out are `muted` for `kicker`, `meta`, `label` and
@@ -277,7 +277,7 @@ new_tip_theme <- function(
 #' ```r
 #' withCallingHandlers(
 #'   tip_theme(light = list(bg = "#ffffff", text = "#dddddd")),
-#'   hovercraft_contrast = function(w) invokeRestart("muffleWarning")
+#'   hc_warning_contrast = function(w) invokeRestart("muffleWarning")
 #' )
 #' ```
 #'
@@ -288,7 +288,7 @@ new_tip_theme <- function(
 #'   `"none"`; `font` is CSS `font-family` text. Values may only hold letters, digits, spaces and
 #'   `, . ' " ( ) # % _ + * -`.
 #' @param pulse The colour of the pulse, as the `pulse` role of `light` and `dark` gives it, in a shorter way: one
-#'   colour, used in light and in dark mode, or a light and dark pair such as `c("#c026d3", dark = "#f0abfc")`
+#'   colour, used in light and in dark mode, or a light and dark pair such as `c(light = "#c026d3", dark = "#f0abfc")`
 #'   (`c(light = , dark = )` works too). Give the colour one way, not both. `NULL` (the default) leaves it as the
 #'   roles say, and without one the pulse keeps the accent colour.
 #' @param mode `"auto"` (the default) follows the page: the `data-bs-theme` attribute that `input_dark_mode()` in
@@ -296,7 +296,7 @@ new_tip_theme <- function(
 #'   the page says. A tip is drawn at the page level, so a `data-bs-theme` on a smaller part of the page does not
 #'   reach it.
 #' @param base The whole tip and the colours its blocks share: a [tip_base()], or `NULL`.
-#' @param heading,badge,code,output,more,buttons Blocks with a box: each a [tip_rect()], or `NULL`. `heading` holds the
+#' @param heading,badge,code,output,more,buttons Blocks with a box: each a [tip_box()], or `NULL`. `heading` holds the
 #'   title lines (`bleed = TRUE` takes its fill to the tip's edges, as a band), `badge` a [tip_badge()], `code` a code
 #'   block, `output` a [tip_output()], `more` the More button, and `buttons` the pin, Close and page buttons.
 #' @param kicker,title,meta,text,label,value,foot Blocks of words: each a [tip_font()], or `NULL`. `title` is the title
@@ -305,7 +305,7 @@ new_tip_theme <- function(
 #'   `text` the words of the body, `label` and `value` a field's name and value, and `foot` the words at the foot of a
 #'   template. `text` here is the block, not the `text` role of `light` and `dark`.
 #'
-#' @returns A `hovercraft_theme` object, to give as `style =` to [use_hovercraft()] or [tip_on()], or to
+#' @returns A `hc_tip_theme` object, to give as `style =` to [use_hovercraft()] or [tip_on()], or to
 #'   [tip_style()]. Its fields are internal; pass the object on.
 #' @family tooltips
 #' @examples
@@ -318,12 +318,15 @@ new_tip_theme <- function(
 #' )
 #' tip_theme(light = list(bg = "--brand-blue", font = "Georgia, serif"))
 #' tip_theme(light = list(pulse = "#c026d3"), dark = list(pulse = "#f0abfc"))
-#' tip_theme(pulse = c("#c026d3", dark = "#f0abfc"))
+#' tip_theme(pulse = c(light = "#c026d3", dark = "#f0abfc"))
 #' tip_theme(pulse = "#c026d3")
 #' tip_theme(
-#'   base = tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#0f172a", dark = "#f1f5f9")),
+#'   base = tip_base(
+#'     fill = c(light = "#ffffff", dark = "#1e293b"),
+#'     colour = c(light = "#0f172a", dark = "#f1f5f9")
+#'   ),
 #'   title = tip_font(weight = 700),
-#'   code = tip_rect(fill = c("#f1f5f9", dark = "#0f172a"), radius = 4)
+#'   code = tip_box(fill = c(light = "#f1f5f9", dark = "#0f172a"), radius = 4)
 #' )
 #' tip_theme(light = list(radius = 8)) + tip_theme(label = tip_font(case = "upper"))
 #' @export
@@ -350,7 +353,7 @@ tip_theme <- function(
 ) {
   call <- rlang::current_env()
   tip_check_role_arguments(..., args = tip_formal_names(sys.function()), call = call)
-  tip_check_dots(..., args = tip_formal_names(sys.function()), class = "hovercraft_error_theme")
+  tip_check_dots(..., args = tip_formal_names(sys.function()), class = "hc_error_theme")
   tip_arg_list(light, "light", null_ok = TRUE, fix = "Give a named list of roles, or {.code NULL}.")
   tip_arg_list(dark, "dark", null_ok = TRUE, fix = "Give a named list of roles, or {.code NULL}.")
   given <- tip_pulse_colour(pulse, light, dark, call)
@@ -384,9 +387,9 @@ tip_theme <- function(
 #'   call gave one.
 #' @rdname tip_theme
 #' @export
-`+.hovercraft_theme` <- function(e1, e2) {
+`+.hc_tip_theme` <- function(e1, e2) {
   call <- rlang::current_env()
-  if (missing(e2) || !inherits(e1, "hovercraft_theme") || !inherits(e2, "hovercraft_theme")) {
+  if (missing(e2) || !inherits(e1, "hc_tip_theme") || !inherits(e2, "hc_tip_theme")) {
     tip_theme_abort(
       c("{.code +} adds two themes.", i = "Give a {.fn tip_theme} on each side."),
       call = call
@@ -475,9 +478,9 @@ tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
   if (!isTRUE(option) && !isFALSE(option)) {
     tip_warn(
       "{.code options(hovercraft.contrast_warnings)} must be {.code TRUE} or {.code FALSE}; using {.code TRUE}.",
-      class = "hovercraft_warning_option",
+      class = "hc_warning_option",
       .frequency = "once",
-      .frequency_id = "hovercraft-contrast-option"
+      .frequency_id = "hc-contrast-option"
     )
   } else if (isFALSE(option)) {
     return(invisible())
@@ -493,7 +496,7 @@ tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
       said <- sprintf(pair$said, paste(pair$modes, collapse = " and "), format(round(ratio, 2), nsmall = 2))
       tip_warn(
         c(said, i = pair$hint %||% "Text needs 4.5:1. The colours are kept; change one of them."),
-        class = "hovercraft_contrast",
+        class = "hc_warning_contrast",
         call = call
       )
     }
@@ -826,7 +829,7 @@ tip_theme_from_bslib <- function(x, call) {
     }
     got <- tryCatch(
       tip_role_value(value, role, "theme", call),
-      hovercraft_error_theme = function(e) NULL
+      hc_error_theme = function(e) NULL
     )
     if (is.null(got)) {
       tip_warn(
@@ -834,7 +837,7 @@ tip_theme_from_bslib <- function(x, call) {
           "The bslib value {.val {value}} for the {.field {role}} role could not be read.",
           i = "That role keeps what the page gives."
         ),
-        class = "hovercraft_warning_theme",
+        class = "hc_warning_theme",
         call = call
       )
     }
@@ -867,7 +870,7 @@ tip_theme_from_bslib <- function(x, call) {
 # Every accepted form of a theme as one object: NULL (the page's own variables), a tip_theme(), a bslib theme, or a
 # named list (roles for both modes, or CSS variables set as given).
 tip_as_theme <- function(x, call = rlang::caller_env()) {
-  if (is.null(x) || inherits(x, "hovercraft_theme")) {
+  if (is.null(x) || inherits(x, "hc_tip_theme")) {
     return(x)
   }
   if (inherits(x, "bs_theme")) {
@@ -932,7 +935,7 @@ tip_theme_tokens <- function(x, call) {
 }
 
 #' @export
-format.hovercraft_theme <- function(x, ...) {
+format.hc_tip_theme <- function(x, ...) {
   tokens <- if (length(x$tokens)) {
     paste0("<tip theme, CSS variables: ", paste0(names(x$tokens), " = ", unlist(x$tokens), collapse = ", "), ">")
   }
@@ -958,7 +961,7 @@ format.hovercraft_theme <- function(x, ...) {
 }
 
 #' @export
-print.hovercraft_theme <- function(x, ...) {
+print.hc_tip_theme <- function(x, ...) {
   cli::cat_line(format(x))
   invisible(x)
 }

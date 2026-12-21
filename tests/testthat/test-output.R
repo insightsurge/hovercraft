@@ -6,7 +6,7 @@ describe("tip_output()", {
 
   it("builds a classed output block with keep_alive = TRUE by default and accepts module ids", {
     got <- tip_output("detail_plot")
-    expect_s3_class(got, "hovercraft_block")
+    expect_s3_class(got, "hc_block")
     expect_identical(unclass(got), list(type = "output", output = "detail_plot", keep_alive = TRUE))
 
     mod <- tip_output("mod1-detail_table", keep_alive = FALSE)
@@ -18,13 +18,13 @@ describe("tip_output()", {
     block <- tip_output(shiny::plotOutput("mod1-my_plot"))
     expect_identical(block$output, "mod1-my_plot")
     expect_true(isTRUE(block$keep_alive))
-    expect_false(is.null(attr(block, "hovercraft_output_tag")))
+    expect_false(is.null(attr(block, "hc_output_tag")))
 
     defined <- tip_define(card = tip_template(tip_title("{{ label }}"), block))
     html <- as.character(defined)
     expect_match(html, "\"type\":\"output\",\"output\":\"mod1-my_plot\",\"keep_alive\":true", fixed = TRUE)
     expect_match(html, "{\"op\":\"park\",\"id\":\"mod1-my_plot\"}", fixed = TRUE)
-    expect_match(html, "<script type=\"application/json\" data-hovercraft-ops", fixed = TRUE)
+    expect_match(html, "<script type=\"application/json\" data-hc-ops", fixed = TRUE)
     expect_match(html, "class=\"hc-output-park\"", fixed = TRUE)
     expect_match(html, "id=\"mod1-my_plot\"", fixed = TRUE)
   })
@@ -42,19 +42,19 @@ describe("tip_output()", {
     expect_identical(tip_output(tag_with_id)$output, "custom_out")
 
     no_id <- htmltools::tags$div(htmltools::tags$span("hi"))
-    expect_error(tip_output(no_id), "no Shiny output id", class = "hovercraft_error_argument")
+    expect_error(tip_output(no_id), "no Shiny output id", class = "hc_error_argument")
 
     spinner_only <- htmltools::tags$div(id = "spinner-123")
-    expect_error(tip_output(spinner_only), "no Shiny output id", class = "hovercraft_error_argument")
+    expect_error(tip_output(spinner_only), "no Shiny output id", class = "hc_error_argument")
   })
 
   it("checks output and keep_alive arguments with classed errors", {
-    expect_error(tip_output(1), "output", class = "hovercraft_error_argument")
-    expect_error(tip_output(""), "output", class = "hovercraft_error_argument")
-    expect_error(tip_output("has space"), "output", class = "hovercraft_error_argument")
-    expect_error(tip_output(NULL), "output", class = "hovercraft_error_argument")
-    expect_error(tip_output("p", keep_alive = "yes"), "keep_alive", class = "hovercraft_error_argument")
-    expect_error(tip_output("p", keep_alive = NA), "keep_alive", class = "hovercraft_error_argument")
+    expect_error(tip_output(1), "output", class = "hc_error_argument")
+    expect_error(tip_output(""), "output", class = "hc_error_argument")
+    expect_error(tip_output("has space"), "output", class = "hc_error_argument")
+    expect_error(tip_output(NULL), "output", class = "hc_error_argument")
+    expect_error(tip_output("p", keep_alive = "yes"), "keep_alive", class = "hc_error_argument")
+    expect_error(tip_output("p", keep_alive = NA), "keep_alive", class = "hc_error_argument")
   })
 
   it("works as a plain list inside tip_template() and rejects unknown fields", {
@@ -63,7 +63,7 @@ describe("tip_output()", {
     expect_false(tpl[[1]]$keep_alive)
     expect_error(
       tip_template(list(type = "output", output = "p", extra = 1)),
-      class = "hovercraft_error_block"
+      class = "hc_error_block"
     )
   })
 
@@ -74,11 +74,11 @@ describe("tip_output()", {
 
     btn_a <- suppressWarnings(
       tip_on(htmltools::tags$button("A"), template = "live", record = list(label = "Owls"), id = "item_a"),
-      classes = "hovercraft_warning_output_pin"
+      classes = "hc_warning_output_pin"
     )
     btn_b <- suppressWarnings(
       tip_on(htmltools::tags$button("A"), template = "live", record = list(label = "Owls"), id = "item_a"),
-      classes = "hovercraft_warning_output_pin"
+      classes = "hc_warning_output_pin"
     )
     expect_identical(as.character(btn_a), as.character(btn_b))
     expect_identical(tip_known()$live$fields, "label")

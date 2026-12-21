@@ -25,7 +25,7 @@ describe("More on a hint whose long form holds an output", {
   page <- local_page(app$url, environment())
   css <- tip_names()$css
   pinned_js <- sprintf("document.querySelector('.%s-pin:not([hidden])') !== null", css)
-  hint_more <- ".hovercraft-more-strip-hint button"
+  hint_more <- ".hc-more-strip-hint button"
 
   it("starts", {
     expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
@@ -199,7 +199,7 @@ describe("A DT row tip that holds an output, with the pointer resting in its hin
   css <- tip_names()$css
   hint <- sprintf(".%1$s:not(.%1$s-pin):not([hidden])", css)
   pins_js <- sprintf("document.querySelectorAll('.%s-pin:not([hidden])').length", css)
-  dt_row <- function(id, n) sprintf("#%s tbody tr[data-hovercraft-tip-id=\"%s/row/%d\"]", id, id, n)
+  dt_row <- function(id, n) sprintf("#%s tbody tr[data-hc-tip-id=\"%s/row/%d\"]", id, id, n)
   rest_in_hint <- function() {
     spot <- page$centre(hint)
     page$mouse(spot[[1]], spot[[2]])
@@ -231,6 +231,6 @@ describe("A DT row tip that holds an output, with the pointer resting in its hin
     # Nothing to wait for: the rest timer (250 ms) runs out with no pin and no panel.
     page$hold(0.6)
     expect_identical(page$evaluate(pins_js), 0L)
-    expect_identical(page$evaluate("document.querySelectorAll('[data-hovercraft-panel]').length"), 0L)
+    expect_identical(page$evaluate("document.querySelectorAll('[data-hc-panel]').length"), 0L)
   })
 })

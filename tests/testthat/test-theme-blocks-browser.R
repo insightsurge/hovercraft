@@ -40,8 +40,8 @@ block_specs <- list(
   ),
   list(block = "buttons", select = ".hc-tip-handle", prop = "color", light = "#166534", dark = "#86efac"),
   list(block = "buttons", select = ".hc-tip-handle", prop = "backgroundColor", light = "#dcfce7", dark = "#052e16"),
-  list(block = "more", select = ".hovercraft-more-slot", prop = "color", light = "#991b1b", dark = "#fca5a5"),
-  list(block = "more", select = ".hovercraft-more-slot", prop = "backgroundColor", light = "#fee2e2", dark = "#450a0a")
+  list(block = "more", select = ".hc-more-slot", prop = "color", light = "#991b1b", dark = "#fca5a5"),
+  list(block = "more", select = ".hc-more-slot", prop = "backgroundColor", light = "#fee2e2", dark = "#450a0a")
 )
 
 # The theme that gives each block the values in `block_specs`.
@@ -52,18 +52,18 @@ blocks_theme <- function() {
   }
   weight <- function(block) as.numeric(at(block, "fontWeight")[[1]])
   suppressWarnings(tip_theme(
-    heading = tip_rect(fill = at("heading", "backgroundColor")),
+    heading = tip_box(fill = at("heading", "backgroundColor")),
     kicker = tip_font(colour = at("kicker", "color"), weight = weight("kicker")),
     title = tip_font(colour = at("title", "color"), weight = weight("title")),
     meta = tip_font(colour = at("meta", "color"), weight = weight("meta")),
     text = tip_font(colour = at("text", "color"), weight = weight("text")),
-    badge = tip_rect(fill = at("badge", "backgroundColor"), colour = at("badge", "color")),
+    badge = tip_box(fill = at("badge", "backgroundColor"), colour = at("badge", "color")),
     label = tip_font(colour = at("label", "color"), weight = weight("label")),
     value = tip_font(colour = at("value", "color"), weight = weight("value")),
-    code = tip_rect(fill = at("code", "backgroundColor"), colour = at("code", "color")),
+    code = tip_box(fill = at("code", "backgroundColor"), colour = at("code", "color")),
     foot = tip_font(colour = at("foot", "color")),
-    buttons = tip_rect(fill = at("buttons", "backgroundColor"), colour = at("buttons", "color")),
-    more = tip_rect(fill = at("more", "backgroundColor"), colour = at("more", "color"))
+    buttons = tip_box(fill = at("buttons", "backgroundColor"), colour = at("buttons", "color")),
+    more = tip_box(fill = at("more", "backgroundColor"), colour = at("more", "color"))
   ))
 }
 
@@ -203,7 +203,7 @@ describe("a theme's block values on the drawn tip, given to a table row", {
   })
 })
 
-# The tip's shadow (the `shadow` role, `--hovercraft-tip-shadow`, #300) reaches the box the page draws, in light and dark.
+# The tip's shadow (the `shadow` role, `--hc-tip-shadow`, #300) reaches the box the page draws, in light and dark.
 shadow_theme <- function() {
   tip_theme(
     light = list(shadow = "0 0 0 3px rgba(255, 0, 0, 0.5)"),

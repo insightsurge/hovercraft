@@ -76,7 +76,7 @@ hovercraft_book <- function(section = NULL, ..., checklist = FALSE, run = TRUE) 
         "{.fn hovercraft_book} runs the app only in an interactive R session.",
         i = "Use {.code hovercraft_book(run = FALSE)} to get the app without running it."
       ),
-      class = "hovercraft_error_book"
+      class = "hc_error_book"
     )
   }
   shiny::runApp(app)

@@ -198,7 +198,7 @@
   // inside a panel belongs to a table the panel holds (a DT with `scrollX` in the long form), never to the row's table:
   // sizing the panel by its own content would shrink it to nothing.
   const own = (p, selector) =>
-    [...p.root.querySelectorAll(selector)].find((box) => !box.closest('[data-hovercraft-panel]')) ?? null;
+    [...p.root.querySelectorAll(selector)].find((box) => !box.closest('[data-hc-panel]')) ?? null;
   const scrollerOf = (p) =>
     p.kind === 'dt'
       ? (own(p, '.dataTables_scrollBody') ?? own(p, '.dataTables_wrapper') ?? p.root)
@@ -257,10 +257,10 @@
     const holder = doc.createElement(dt ? 'tr' : 'div');
     const cell = doc.createElement(dt ? 'td' : 'div');
     const box = doc.createElement('div');
-    holder.className = 'hovercraft-panel';
-    holder.setAttribute('data-hovercraft-panel', '');
-    cell.className = 'hovercraft-panel-cell';
-    box.className = 'hovercraft-panel-box';
+    holder.className = 'hc-panel';
+    holder.setAttribute('data-hc-panel', '');
+    cell.className = 'hc-panel-cell';
+    box.className = 'hc-panel-box';
     if (!dt) {
       holder.setAttribute('role', 'row');
       cell.setAttribute('role', 'cell');
@@ -391,7 +391,7 @@
     if (!cfg?.panel) {
       // The table is drawn again without a panel: what it had made goes.
       panelTables.delete(el);
-      jq?.(el).off('.hovercraftPanel');
+      jq?.(el).off('.hcPanel');
       return;
     }
     panelCfg = cfg.panel;
@@ -404,8 +404,8 @@
     // made (the table may come after this hook) and the next render of the same element replaces it.
     if (jq) {
       jq(el)
-        .off('.hovercraftPanel')
-        .on('draw.dt.hovercraftPanel column-visibility.dt.hovercraftPanel', () => syncPanels(el, cfg.panel.id));
+        .off('.hcPanel')
+        .on('draw.dt.hcPanel column-visibility.dt.hcPanel', () => syncPanels(el, cfg.panel.id));
     }
   };
 
@@ -488,9 +488,9 @@
   };
   const rowClass = (rowInfo, fields) => {
     if (!rowInfo || rowInfo.aggregated) return '';
-    const own = `hovercraft-row-${rowInfo.index}`;
+    const own = `hc-row-${rowInfo.index}`;
     if (!fields?.length) return own;
-    return `${own} hovercraft-rec-${toBase64Url(recordFrom(fields, (field) => rowInfo.values?.[field]))}`;
+    return `${own} hc-rec-${toBase64Url(recordFrom(fields, (field) => rowInfo.values?.[field]))}`;
   };
 
   // reactable keeps no row data in the page, so R puts a class on each row, cell and header cell (its own `rowClass`,
@@ -500,30 +500,30 @@
   const reactable = (el, cfg) => {
     // The record a row's class holds, or null: a cell reads its row's.
     const recordOf = (node) => {
-      const row = node.matches('[class*="hovercraft-rec-"]') ? node : node.closest('[class*="hovercraft-rec-"]');
-      const hit = /(?:^|\s)hovercraft-rec-([A-Za-z0-9_-]+)(?:\s|$)/.exec(row?.getAttribute('class') ?? '');
+      const row = node.matches('[class*="hc-rec-"]') ? node : node.closest('[class*="hc-rec-"]');
+      const hit = /(?:^|\s)hc-rec-([A-Za-z0-9_-]+)(?:\s|$)/.exec(row?.getAttribute('class') ?? '');
       return hit ? fromBase64Url(hit[1]) : null;
     };
     const pick = (node, prefix) => {
-      const hit = new RegExp(`(?:^|\\s)hovercraft-${prefix}-(\\d+)(?:-(\\d+))?(?:\\s|$)`).exec(
+      const hit = new RegExp(`(?:^|\\s)hc-${prefix}-(\\d+)(?:-(\\d+))?(?:\\s|$)`).exec(
         node.getAttribute('class') ?? '',
       );
       return hit ? [Number(hit[1]), hit[2] === undefined ? null : Number(hit[2])] : null;
     };
     const apply = () => {
       let changed = false;
-      for (const node of el.querySelectorAll('[class*="hovercraft-row-"]')) {
+      for (const node of el.querySelectorAll('[class*="hc-row-"]')) {
         const at = pick(node, 'row');
         if (at && cfg.rows) changed = mark(node, cfg.rows, recordOf(node), at[0] + 1) || changed;
       }
-      for (const node of el.querySelectorAll('[class*="hovercraft-cell-"]')) {
+      for (const node of el.querySelectorAll('[class*="hc-cell-"]')) {
         const at = pick(node, 'cell');
         const spec = at && cfg.cells[at[0]];
         if (spec) changed = mark(node, spec, recordOf(node), at[1] + 1) || changed;
       }
       // reactable puts `headerClassName` on the filter cell under the header too (`filterable = TRUE`); the tip belongs to
       // the header cell only, so the filter box stays free for the reader to use and nothing is described twice.
-      for (const node of el.querySelectorAll('[class*="hovercraft-head-"]:not(.rt-td-filter)')) {
+      for (const node of el.querySelectorAll('[class*="hc-head-"]:not(.rt-td-filter)')) {
         const at = pick(node, 'head');
         const spec = at && cfg.headers[at[0]];
         if (spec) changed = mark(node, spec, null, null) || changed;

@@ -51,7 +51,7 @@ tip_check_columns <- function(data, call = rlang::caller_env()) {
         "Columns that hold a data frame or a matrix: {.val {bad}}. A tip takes one value per column.",
         i = "Spread them into plain columns first, one column for each value."
       ),
-      class = "hovercraft_error_record",
+      class = "hc_error_record",
       call = call
     )
   }
@@ -68,7 +68,7 @@ tip_record <- function(record, keep = NULL, call = rlang::caller_env()) {
           "{.arg record} is a data frame of {nrow(record)} rows; a tip takes one.",
           i = "Give one row, such as {.code data[1, ]}, or a named list."
         ),
-        class = "hovercraft_error_record",
+        class = "hc_error_record",
         call = call
       )
     }
@@ -99,7 +99,7 @@ tip_record <- function(record, keep = NULL, call = rlang::caller_env()) {
         tip_bullets(problems),
         i = "Keep only the columns the template names."
       ),
-      class = "hovercraft_error_record",
+      class = "hc_error_record",
       call = call
     )
   }
@@ -114,7 +114,7 @@ tip_record <- function(record, keep = NULL, call = rlang::caller_env()) {
         "{.val {big}} {?is a/are} whole number{?s} above 2^53, which cannot be kept exactly.",
         i = "Ids belong in text: use {.code as.character()}."
       ),
-      class = "hovercraft_warning_number",
+      class = "hc_warning_number",
       call = call
     )
   }

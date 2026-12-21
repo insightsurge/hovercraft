@@ -332,7 +332,7 @@ describe("hovercraft book's newer sections in a browser", {
   tip <- function(id) sprintf("[%s-id=\"%s\"]", tip_names()$attribute, id)
   shown <- sprintf("document.querySelector('.%s:not([hidden])')", tip_names()$css)
   # The More control is drawn beside the tip's box, not in it: its words are the button's text.
-  control <- "document.querySelector('.hovercraft-more-strip:not([hidden]) .hovercraft-more-strip-button')"
+  control <- "document.querySelector('.hc-more-strip:not([hidden]) .hc-more-strip-button')"
   says <- function(words) sprintf("(%s?.textContent ?? '').includes(%s)", control, json(words))
   ticked <- function(plate, i) {
     sprintf("!!document.querySelector('[data-steps=\"%s\"] > li[data-i=\"%d\"].ck-done')", plate, i)
@@ -372,7 +372,7 @@ describe("hovercraft book's newer sections in a browser", {
     focus(row)
     page$press("p", wait = 0)
     card <- sprintf(
-      "document.querySelector(%s)?.nextElementSibling?.hasAttribute('data-hovercraft-panel') === true",
+      "document.querySelector(%s)?.nextElementSibling?.hasAttribute('data-hc-panel') === true",
       json(row)
     )
     expect_true(page$wait_until(card))
@@ -384,7 +384,7 @@ describe("hovercraft book's newer sections in a browser", {
     page$hold(0.4)
     expect_true(js(card))
     page$press("Escape", wait = 0)
-    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+    expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 0"))
   })
 
   it("grows a tip in place with More, says Less, and takes the words chosen (The More button)", {

@@ -9,7 +9,7 @@ join_attribute <- function() tip_attribute("join")
 describe("tip_motion()", {
   it("takes each part from the engine's words, and leaves the rest to be inherited", {
     got <- tip_motion(enter = "rise", exit = "fade", speed = "slow", across = "glide", delay = 500)
-    expect_s3_class(got, "hovercraft_motion")
+    expect_s3_class(got, "hc_motion")
     expect_identical(
       unclass(got),
       list(enter = "rise", exit = "fade", speed = "slow", across = "glide", delay = 500L)
@@ -19,15 +19,15 @@ describe("tip_motion()", {
   })
 
   it("refuses a word or a delay the engine does not take, with a classed error", {
-    expect_error(tip_motion(enter = "unfold"), "rise", class = "hovercraft_error_style_motion")
-    expect_error(tip_motion(exit = "slide"), "mirror", class = "hovercraft_error_style_motion")
-    expect_error(tip_motion(speed = "quick"), "normal", class = "hovercraft_error_style_motion")
-    expect_error(tip_motion(across = "move"), "glide", class = "hovercraft_error_style_motion")
-    expect_error(tip_motion(delay = 801), "800", class = "hovercraft_error_style_range")
-    expect_error(tip_motion(delay = 0.5), class = "hovercraft_error_style_range")
-    expect_error(tip_motion(enter = 1), class = "hovercraft_error_argument")
-    expect_error(tip_motion("rise"), "unnamed", class = "hovercraft_error_style")
-    expect_error(tip_motion(entr = "rise"), "entr", class = "hovercraft_error_style")
+    expect_error(tip_motion(enter = "unfold"), "rise", class = "hc_error_style_motion")
+    expect_error(tip_motion(exit = "slide"), "mirror", class = "hc_error_style_motion")
+    expect_error(tip_motion(speed = "quick"), "normal", class = "hc_error_style_motion")
+    expect_error(tip_motion(across = "move"), "glide", class = "hc_error_style_motion")
+    expect_error(tip_motion(delay = 801), "800", class = "hc_error_style_range")
+    expect_error(tip_motion(delay = 0.5), class = "hc_error_style_range")
+    expect_error(tip_motion(enter = 1), class = "hc_error_argument")
+    expect_error(tip_motion("rise"), "unnamed", class = "hc_error_style")
+    expect_error(tip_motion(entr = "rise"), "entr", class = "hc_error_style")
   })
 
   it("prints as the call that makes it", {
@@ -44,8 +44,8 @@ describe("tip_style(join =, motion =)", {
   })
 
   it("refuses a join the engine does not draw", {
-    expect_error(tip_style(join = "stalk"), "leader", class = "hovercraft_error_style_join")
-    expect_error(tip_style(join = 1), class = "hovercraft_error_argument")
+    expect_error(tip_style(join = "stalk"), "leader", class = "hc_error_style_join")
+    expect_error(tip_style(join = 1), class = "hc_error_argument")
   })
 
   it("writes fade, slide and none as the same CSS as before, and nothing else", {
@@ -71,8 +71,8 @@ describe("tip_style(join =, motion =)", {
     expect_match(tag_html(tip_style(join = "leader")), paste0(join_attribute(), "=\"leader\""), fixed = TRUE)
     page <- tip_style_page(tip_style(join = "curve", motion = tip_motion(across = "glide")))
     ops <- unlist(
-      lapply(Filter(function(dep) !is.null(dep$meta[["hovercraft-ops"]]), page), function(dep) {
-        jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hovercraft-ops"]])), simplifyVector = FALSE)
+      lapply(Filter(function(dep) !is.null(dep$meta[["hc-ops"]]), page), function(dep) {
+        jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hc-ops"]])), simplifyVector = FALSE)
       }),
       recursive = FALSE
     )
@@ -115,7 +115,7 @@ describe("a row's style merged into its table's", {
 
   it("has its contrast checked as merged, with one warning for each distinct failing check", {
     warnings <- list()
-    withCallingHandlers(dark_on_dark(), hovercraft_contrast = function(w) {
+    withCallingHandlers(dark_on_dark(), hc_warning_contrast = function(w) {
       warnings[[length(warnings) + 1L]] <<- w
       invokeRestart("muffleWarning")
     })
@@ -135,7 +135,7 @@ describe("a row's style merged into its table's", {
         rows = tip_spec("{{ a }}", style = tip_theme(mode = "light", base = tip_base(colour = "#f0f0f0")))
       ),
       "#fbfaf4",
-      class = "hovercraft_contrast"
+      class = "hc_warning_contrast"
     )
   })
 })

@@ -3,7 +3,7 @@
 
 /* The tip under the pointer is on top of the pinned tips, and its More button on top of it. The engine puts the hint and the pinned boxes in one layer, so the page order would decide. */
 .hc-tip:not(.hc-tip-pin) {
-  z-index: calc(var(--hovercraft-tip-layer, 1100) + 2);
+  z-index: calc(var(--hc-tip-layer, 1100) + 2);
 }
 
 /* A widget's list that the widget moves to <body> (a selectize with `dropdownParent = "body"`, shinyWidgets'
@@ -13,5 +13,5 @@
    inst/pin/pin.js lists the same two selectors (POPUPS), so a click in them does not close the tip. */
 body:has(.hc-tip-pin:not([hidden]):not([data-side="in"])) > .selectize-dropdown,
 body:has(.hc-tip-pin:not([hidden]):not([data-side="in"])) > .air-datepicker-global-container {
-  z-index: calc(var(--hovercraft-tip-layer, 1100) + 4);
+  z-index: calc(var(--hc-tip-layer, 1100) + 4);
 }

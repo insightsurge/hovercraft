@@ -95,14 +95,14 @@ describe("the inputs of tip_table() in a Shiny app", {
   close_all <- function() page$evaluate(sprintf("window.%s.close(); 0", global))
   open_pins <- function() {
     as.character(jsonlite::fromJSON(page$evaluate(
-      "JSON.stringify([...document.querySelectorAll('[data-hovercraft-tip-open=pin]')].map((n) => n.getAttribute('data-hovercraft-tip-id')))"
+      "JSON.stringify([...document.querySelectorAll('[data-hc-tip-open=pin]')].map((n) => n.getAttribute('data-hc-tip-id')))"
     )))
   }
   rows_in <- function(id, type = "dt") {
     if (type == "dt") {
-      sprintf("#%s tbody tr[data-hovercraft-tip-id]", id)
+      sprintf("#%s tbody tr[data-hc-tip-id]", id)
     } else {
-      sprintf("#%s [role=row][data-hovercraft-tip-id]", id)
+      sprintf("#%s [role=row][data-hc-tip-id]", id)
     }
   }
 
@@ -133,7 +133,7 @@ describe("the inputs of tip_table() in a Shiny app", {
     page$evaluate("$('#dtc table').DataTable().order([1, 'desc']).draw(); 0")
     expect_true(page$wait_until("document.querySelector('#dtc tbody td').textContent.startsWith('Lynx')"))
     expect_true(page$wait_until(
-      "document.querySelector('#dtc tbody tr:nth-child(1)').getAttribute('data-hovercraft-tip-id') === 'dtc/row/4'"
+      "document.querySelector('#dtc tbody tr:nth-child(1)').getAttribute('data-hc-tip-id') === 'dtc/row/4'"
     ))
     # Hares is the fifth row on the screen and the third in the data.
     pin_row(rows_in("dtc"), "Hares")
@@ -170,7 +170,7 @@ describe("the inputs of tip_table() in a Shiny app", {
     page$evaluate("$('#dts table').DataTable().order([1, 'asc']).draw(); 0")
     expect_true(page$wait_until("document.querySelector('#dts tbody td').textContent.startsWith('Voles')"))
     expect_true(page$wait_until(
-      "document.querySelector('#dts tbody tr:nth-child(1)').getAttribute('data-hovercraft-tip-id') === 'dts/row/5'"
+      "document.querySelector('#dts tbody tr:nth-child(1)').getAttribute('data-hc-tip-id') === 'dts/row/5'"
     ))
     # Sorted by wins ascending, the third row on the page is Moles (data row 6), and Hares (data row 3) the second.
     pin_row(rows_in("dts"), "Hares")
@@ -196,10 +196,10 @@ describe("the inputs of tip_table() in a Shiny app", {
     # The sort has landed when the rows carry the addresses of their new places, not only their new text: Voles (data
     # row 5) first, and the Hares row (data row 3) with its own address. Then the page is left to settle (#175).
     expect_true(page$wait_until(
-      "(() => { const first = document.querySelector('#rt [role=row][data-hovercraft-tip-id]'); return first.textContent.trim().startsWith('Voles') && first.getAttribute('data-hovercraft-tip-id') === 'rt/row/5'; })()"
+      "(() => { const first = document.querySelector('#rt [role=row][data-hc-tip-id]'); return first.textContent.trim().startsWith('Voles') && first.getAttribute('data-hc-tip-id') === 'rt/row/5'; })()"
     ))
     expect_true(page$wait_until(sprintf(
-      "%s?.getAttribute('data-hovercraft-tip-id') === 'rt/row/3'",
+      "%s?.getAttribute('data-hc-tip-id') === 'rt/row/3'",
       row_of(rows_in("rt", "rt"), "Hares")
     )))
     page$settle()
@@ -223,7 +223,7 @@ describe("the inputs of tip_table() in a Shiny app", {
   it("sends a hint input for the table too, with the same address", {
     page$evaluate("window.Hovercraft.hide(); 0")
     # Foxes is data row 2, wherever the table has put it on the screen.
-    page$hover("#dtc tbody tr[data-hovercraft-tip-id='dtc/row/2'] td:nth-child(1)")
+    page$hover("#dtc tbody tr[data-hc-tip-id='dtc/row/2'] td:nth-child(1)")
     expect_true(page$wait_reported("dtc_hint", "v.state === 'shown'"))
     got <- page$reported("dtc_hint")
     expect_identical(got$target, "row")
@@ -235,8 +235,8 @@ describe("the inputs of tip_table() in a Shiny app", {
   })
 
   it("lists several pins oldest first, and removes the one that was closed", {
-    page$evaluate("document.documentElement.setAttribute('data-hovercraft-tip-pins', '3'); 0")
-    withr::defer(page$evaluate("document.documentElement.removeAttribute('data-hovercraft-tip-pins'); 0"))
+    page$evaluate("document.documentElement.setAttribute('data-hc-tip-pins', '3'); 0")
+    withr::defer(page$evaluate("document.documentElement.removeAttribute('data-hc-tip-pins'); 0"))
     # The table was sorted by wins, descending: pin the data rows in the order 2, 1, 3.
     for (i in 1:3) {
       pin_row(rows_in("dtc"), c("Foxes", "Owls", "Hares")[[i]])
@@ -258,8 +258,8 @@ describe("the inputs of tip_table() in a Shiny app", {
 
   it("closes only the pin of a row that is given another data row, when several pins are allowed", {
     expect_true(page$wait_until(sprintf("document.querySelectorAll('%s').length === 3", rows_in("rt2", "rt"))))
-    page$evaluate("document.documentElement.setAttribute('data-hovercraft-tip-pins', '3'); 0")
-    withr::defer(page$evaluate("document.documentElement.removeAttribute('data-hovercraft-tip-pins'); 0"))
+    page$evaluate("document.documentElement.setAttribute('data-hc-tip-pins', '3'); 0")
+    withr::defer(page$evaluate("document.documentElement.removeAttribute('data-hc-tip-pins'); 0"))
     pin_row(rows_in("rt2", "rt"), "A")
     expect_true(page$wait_reported("rt2_pinned", "v.length === 1"))
     pin_row(rows_in("rt2", "rt"), "B")
@@ -271,8 +271,8 @@ describe("the inputs of tip_table() in a Shiny app", {
     page$evaluate(sprintf(
       "(() => {
         const el = %s;
-        const id = { attribute: 'data-hovercraft-tip-id', base: 'rt2', target: 'row' };
-        HovercraftTable.mark(el, { attrs: {}, record: 'data-hovercraft-tip-record', needs: [], id }, null, 3);
+        const id = { attribute: 'data-hc-tip-id', base: 'rt2', target: 'row' };
+        HovercraftTable.mark(el, { attrs: {}, record: 'data-hc-tip-record', needs: [], id }, null, 3);
       })()",
       row_of(rows_in("rt2", "rt"), "A")
     ))
@@ -290,10 +290,10 @@ describe("the inputs of tip_table() in a Shiny app", {
   it("keeps the list of pins true when Shiny draws the table again while a row is pinned", {
     pin_row(rows_in("dtc"), "Owls")
     expect_true(page$wait_reported("dtc_pinned", "v.length === 1"))
-    page$evaluate("window.oldRow = document.querySelector('[data-hovercraft-tip-open=pin]'); 0")
+    page$evaluate("window.oldRow = document.querySelector('[data-hc-tip-open=pin]'); 0")
     page$evaluate("Shiny.setInputValue('rerender', Date.now(), { priority: 'event' })")
     expect_true(page$wait_until("window.oldRow.isConnected === false"))
-    expect_true(page$wait_until("document.querySelector('[data-hovercraft-tip-open=pin]')?.isConnected === true"))
+    expect_true(page$wait_until("document.querySelector('[data-hc-tip-open=pin]')?.isConnected === true"))
     page$settle()
     # What the server believes is pinned is what the page holds: the same count, the same row.
     held <- open_pins()
