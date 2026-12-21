@@ -277,3 +277,13 @@ needs: 0.1.0
 book: columns
 alt: A table of four study sites with the columns site, enrolled, dropped and lead. Small triangles mark the site and dropped cells and the enrolled and dropped headers, and the tip under the Bristol dropped cell reads Bristol: 9 of 62 left before the last visit.
 live: yes
+
+id: row-from-server
+title: Open a row's tip from the server
+category: Tables
+tags: tip_show, tip_table, row, id, server, DT
+summary: Point the reader at one row of a table by opening that row's tip from the server.
+needs: 0.1.0
+book: table_server
+alt: A button Show the longest wait above a table of four clinics. After the click, the tip of the Old Mill row has opened by itself and reads Old Mill: 21 days to the next free slot.
+live: no

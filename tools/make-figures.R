@@ -504,6 +504,13 @@ recipes <- list(
       rest_on(session, evaluate, "tbody tr:nth-child(2) td:nth-child(3)")
     },
     done = "document.body.innerText.includes('of 62 left')"
+  ),
+  `row-from-server` = list(
+    steps = function(session, evaluate, wait_for) {
+      wait_for("!!document.querySelector('#clinics tbody tr')")
+      evaluate("document.getElementById('longest').click()")
+    },
+    done = "document.body.innerText.includes('21 days to the next free slot')"
   )
 )
 chosen <- intersect(only, names(recipes))
