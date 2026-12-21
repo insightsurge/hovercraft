@@ -122,15 +122,18 @@ describe("tip_shape() intensity and colour in a real tip", {
   path <- page_file(
     use_hovercraft(),
     !!!items,
+    # The colour items sit in a second column: the first column fills the 700 px viewport.
     shape_item(
       "offset-col",
-      700L,
-      tip_style("swiss", shape = tip_shape("offset", colour = c(light = "#1D4ED8", dark = "#93C5FD")))
+      40L,
+      tip_style("swiss", shape = tip_shape("offset", colour = c(light = "#1D4ED8", dark = "#93C5FD"))),
+      left = 600L
     ),
     shape_item(
       "edge-col",
-      760L,
-      tip_style("sober", shape = tip_shape("edge", colour = c(light = "#B45309", dark = "#FBBF24")))
+      120L,
+      tip_style("sober", shape = tip_shape("edge", colour = c(light = "#B45309", dark = "#FBBF24"))),
+      left = 600L
     )
   )
   page <- local_page(path, environment())
