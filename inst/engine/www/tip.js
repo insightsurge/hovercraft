@@ -1,6 +1,6 @@
-// hovercraft tip engine 0.64.1, built from its source; do not edit.
+// hovercraft tip engine 0.65.0, built from its source; do not edit.
 (() => {
-  const VERSION = '0.64.1';
+  const VERSION = '0.65.0';
   if (window.Hovercraft) return;
   const noted = new Set();
   const given = (v) => v !== null && v !== undefined;
@@ -587,6 +587,7 @@
 
   function createTipEngine(env) {
     const NAMES = TIP_NAMES;
+    const ATTR_PREFIX = NAMES.attrPrefix ?? NAMES.attr;
     const CSS = NAMES.css;
     const PRIV = '--hc-i-tip';
     const HINT_DELAY = 300;
@@ -1070,8 +1071,8 @@
       return 'auto';
     }
     const PRESET_NONE = 'none';
-    const PRESET_ATTR = `${NAMES.attr}-preset`;
-    const SET_ATTR = `${NAMES.attr}-set`;
+    const PRESET_ATTR = `${ATTR_PREFIX}-preset`;
+    const SET_ATTR = `${ATTR_PREFIX}-set`;
     const presetCache = new Map();
     const presetData = (name) => {
       if (!Object.hasOwn(PRESET_TEXT, name)) return null;
@@ -1102,10 +1103,10 @@
         }) ?? null
       );
     }
-    const CLASS_ATTR = `${NAMES.attr}-class`;
+    const CLASS_ATTR = `${ATTR_PREFIX}-class`;
     const CLASS_TOKEN = /^-?[_a-zA-Z][_a-zA-Z0-9-]*$/;
-    const MORE_ON_ATTR = `${NAMES.attr}-more-on`;
-    const MORE_CUE_ATTR = `${NAMES.attr}-more-cue`;
+    const MORE_ON_ATTR = `${ATTR_PREFIX}-more-on`;
+    const MORE_CUE_ATTR = `${ATTR_PREFIX}-more-cue`;
     function moreWord(v, words, where) {
       const word = typeof v === 'string' ? v.trim() : '';
       if (words.includes(word)) return word;
@@ -1161,17 +1162,17 @@
       for (const token of classAdded.get(box) ?? []) box.classList.remove(token);
       classAdded.delete(box);
     }
-    const OPEN_ATTR = `${NAMES.attr}-open`;
-    const PART = `[${NAMES.attr}-part]`;
+    const OPEN_ATTR = `${ATTR_PREFIX}-open`;
+    const PART = `[${ATTR_PREFIX}-part]`;
     function markOpen(el, kind) {
       if (el?.nodeType === 1 && el.getAttribute(OPEN_ATTR) !== kind) el.setAttribute(OPEN_ATTR, kind);
     }
     function unmarkOpen(el, kind) {
       if (el?.nodeType === 1 && el.getAttribute(OPEN_ATTR) === kind) el.removeAttribute(OPEN_ATTR);
     }
-    const ANCHOR_ATTR = `${NAMES.attr}-anchor`;
-    const JOIN_ATTR = `${NAMES.attr}-join`;
-    const ARROW_ATTR = `${NAMES.attr}-arrow`;
+    const ANCHOR_ATTR = `${ATTR_PREFIX}-anchor`;
+    const JOIN_ATTR = `${ATTR_PREFIX}-join`;
+    const ARROW_ATTR = `${ATTR_PREFIX}-arrow`;
     function joinWord(v, where) {
       const word = typeof v === 'string' ? v.trim() : '';
       if (JOINS.includes(word)) return word;
@@ -2057,7 +2058,7 @@
       pin.setAttribute('role', 'dialog');
       pin.setAttribute('tabindex', '-1');
       pin.setAttribute('data-hc-keep', '');
-      pin.setAttribute(`${NAMES.attr}-box`, '');
+      pin.setAttribute(`${ATTR_PREFIX}-box`, '');
       pin.hidden = true;
       return pin;
     }
@@ -2075,7 +2076,7 @@
       return slot;
     }
     function pinLimit(doc) {
-      const n = Number.parseInt(doc.documentElement.getAttribute(`${NAMES.attr}-pins`), 10);
+      const n = Number.parseInt(doc.documentElement.getAttribute(`${ATTR_PREFIX}-pins`), 10);
       return n >= PIN_LIMIT.min ? Math.min(n, PIN_LIMIT.max) : PIN_LIMIT.default;
     }
     function boxesOf(doc) {
@@ -2086,7 +2087,7 @@
       hint.setAttribute('data-hc-keep', '');
       hint.hidden = true;
       const pin = makePin(doc);
-      hint.setAttribute(`${NAMES.attr}-box`, '');
+      hint.setAttribute(`${ATTR_PREFIX}-box`, '');
       const live = el(doc, 'div', `${CSS}-live`);
       live.setAttribute('role', 'status');
       live.setAttribute('aria-live', 'polite');
@@ -3998,7 +3999,7 @@
         }
       };
       const onMove = (e) => {
-        if (e?.target?.closest?.(`[${NAMES.attr}-box]`)) return;
+        if (e?.target?.closest?.(`[${ATTR_PREFIX}-box]`)) return;
         if (page.hint) page.hint.place(false, page.hint.kept === true);
         for (const q of [...page.pins]) q.place(false);
       };
@@ -4106,7 +4107,7 @@
       const items = () => [...box.querySelectorAll(selector)].filter((n) => box.contains(n));
       const itemOf = (target) => {
         const n = target?.closest?.(selector);
-        if (n?.contains(target.closest(`[${NAMES.attr}-box]`))) return null;
+        if (n?.contains(target.closest(`[${ATTR_PREFIX}-box]`))) return null;
         return n && box.contains(n) ? n : null;
       };
       const recOf = (n) => {
@@ -4150,7 +4151,7 @@
         }
         return c;
       };
-      const PLACE_ATTR = `${NAMES.attr}-placement`;
+      const PLACE_ATTR = `${ATTR_PREFIX}-placement`;
       const placementOf = (n) => {
         const set = first(n, ({ mine, attr }) => {
           const text = attr(PLACE_ATTR);
@@ -4163,7 +4164,7 @@
         return given === 'auto' || given === undefined || given === null ? 'auto' : placementWord(given, 'ui.tips');
       };
       const joinOf = (n) => joinAt(n);
-      const HANDLE_ATTR = `${NAMES.attr}-pin-handle`;
+      const HANDLE_ATTR = `${ATTR_PREFIX}-pin-handle`;
       const handleOf = (n) => {
         const on = first(n, ({ mine, attr }) => {
           const text = attr(HANDLE_ATTR);
@@ -4670,11 +4671,11 @@
           attributes: true,
           attributeFilter: [
             ATTR,
-            `${ATTR}-template`,
-            `${ATTR}-record`,
-            `${ATTR}-reason`,
-            `${ATTR}-more`,
-            `${ATTR}-more-template`,
+            `${ATTR_PREFIX}-template`,
+            `${ATTR_PREFIX}-record`,
+            `${ATTR_PREFIX}-reason`,
+            `${ATTR_PREFIX}-more`,
+            `${ATTR_PREFIX}-more-template`,
             MORE_ON_ATTR,
             MORE_CUE_ATTR,
             X.HANDLE_ATTR,
@@ -5208,7 +5209,8 @@
       const containerFor = (c) => {
         if (c == null) return null;
         const hit = c.nodeType === 1 ? X.itemAt(c) : null;
-        if (c.nodeType === 1 && c.isConnected && !(hit && X.canPin(hit)) && !c.closest(`[${NAMES.attr}-box]`)) return c;
+        if (c.nodeType === 1 && c.isConnected && !(hit && X.canPin(hit)) && !c.closest(`[${ATTR_PREFIX}-box]`))
+          return c;
         note(
           'pin|into',
           'pin(el, { into }): into is not an element in the page outside every item that can pin and every tip; not pinned.',
@@ -6045,24 +6047,24 @@
     function attach(scope = document) {
       const at = scope?.nodeType === 9 ? scope.documentElement : scope;
       if (attached.has(at)) return attached.get(at);
-      const PIN_ATTR = `${ATTR}-pin`;
+      const PIN_ATTR = `${ATTR_PREFIX}-pin`;
       const PIN = `[${PIN_ATTR}]`;
-      const REASON = `${ATTR}-reason`;
+      const REASON = `${ATTR_PREFIX}-reason`;
       const GIVEN = '[data-reason][aria-disabled="true"], [data-reason]:disabled';
-      const selector = `[${ATTR}], [${ATTR}-template], [${ATTR}-more], [${ATTR}-more-template], [${REASON}], ${GIVEN}, ${PIN}`;
+      const selector = `[${ATTR}], [${ATTR_PREFIX}-template], [${ATTR_PREFIX}-more], [${ATTR_PREFIX}-more-template], [${REASON}], ${GIVEN}, ${PIN}`;
       const ours = (n) => !(NAMES.skip && n.closest(NAMES.skip)) && !n.matches(BSLIB);
       const reasonAt = (n) => {
         const why = n.getAttribute(REASON) ?? (n.matches(GIVEN) ? n.dataset.reason : null);
         return tipText(why) ? why : null;
       };
-      const idOf = (n) => n.getAttribute(`${ATTR}-id`) || n.id || '';
+      const idOf = (n) => n.getAttribute(`${ATTR_PREFIX}-id`) || n.id || '';
       const kindOf = (n) => {
-        const kind = n.getAttribute(`${ATTR}-kind`);
+        const kind = n.getAttribute(`${ATTR_PREFIX}-kind`);
         if (kind === null) return KIND_DEFAULT;
         if (KIND.test(kind)) return kind;
         note(
           `kind|${kind}`,
-          `${ATTR}-kind "${kind}" must be lower-case words joined with _; the events say "${KIND_DEFAULT}".`,
+          `${ATTR_PREFIX}-kind "${kind}" must be lower-case words joined with _; the events say "${KIND_DEFAULT}".`,
         );
         return KIND_DEFAULT;
       };
@@ -6070,7 +6072,7 @@
         const button = n.closest('button');
         if (n.closest(REFUSED) || (button?.form && (button.type === 'submit' || button.type === 'reset')))
           return 'its click does something else';
-        if (!idOf(n)) return `it has no ${ATTR}-id or id`;
+        if (!idOf(n)) return `it has no ${ATTR_PREFIX}-id or id`;
         return null;
       };
       const pinnable = (n) => !!n?.hasAttribute(PIN_ATTR) && n.matches(selector) && ours(n) && refusal(n) === null;
@@ -6090,22 +6092,22 @@
           record: (n) => {
             if (!ours(n)) return null;
             let row = {};
-            const raw = n.getAttribute(`${ATTR}-record`);
+            const raw = n.getAttribute(`${ATTR_PREFIX}-record`);
             if (raw) {
               try {
                 const parsed = JSON.parse(raw);
                 if (tipObject(parsed)) row = parsed;
               } catch {
-                note(`record|${raw}`, `${ATTR}-record must be JSON: ${raw}`);
+                note(`record|${raw}`, `${ATTR_PREFIX}-record must be JSON: ${raw}`);
               }
             }
             const text = n.getAttribute(ATTR);
             if (tipText(text)) row = { ...row, tooltip: text };
-            const name = n.getAttribute(`${ATTR}-template`);
+            const name = n.getAttribute(`${ATTR_PREFIX}-template`);
             if (name && !tipText(text)) own.set(n, { ...(own.get(n) ?? {}), tooltip_template: name });
-            const long = n.getAttribute(`${ATTR}-more`);
+            const long = n.getAttribute(`${ATTR_PREFIX}-more`);
             if (tipText(long)) row = { ...row, tooltip_more: long };
-            const longName = n.getAttribute(`${ATTR}-more-template`);
+            const longName = n.getAttribute(`${ATTR_PREFIX}-more-template`);
             const held = own.get(n);
             if (longName && !tipText(long)) own.set(n, { ...(held ?? {}), tooltip_more_template: longName });
             else if (held && tipOwn(held, 'tooltip_more_template')) delete held.tooltip_more_template;
@@ -6455,7 +6457,23 @@
       return () => doc.removeEventListener('click', fn);
     },
   });
-  window.Hovercraft = Object.freeze({
+  const GLOBAL = 'Hovercraft';
+  const MEMBER = /^[a-z][a-zA-Z0-9]*$/;
+  const api = {};
+  const addMember = (name, value) => {
+    Object.defineProperty(api, name, { value, enumerable: true, writable: false, configurable: false });
+  };
+  const register = (name, member) => {
+    if (typeof name !== 'string' || !MEMBER.test(name)) {
+      throw new Error(`${GLOBAL}.register: "${String(name)}" must match ^[a-z][a-zA-Z0-9]*$.`);
+    }
+    if (name in api) {
+      throw new Error(`${GLOBAL}.register: "${name}" is already registered on ${GLOBAL}.`);
+    }
+    addMember(name, member);
+    return member;
+  };
+  for (const [name, value] of Object.entries({
     version: VERSION,
     define: engine.define,
     attach: engine.attach,
@@ -6467,5 +6485,9 @@
     hide: engine.hide,
     pin: engine.pin,
     close: engine.close,
-  });
+    register,
+  })) {
+    addMember(name, value);
+  }
+  window.Hovercraft = api;
 })();
