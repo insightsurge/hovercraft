@@ -181,9 +181,9 @@ describe("server calls on the tips of a table in a Shiny app", {
 
   it("does not carry the text of tip_update(row = ) to another row when reactable reuses its nodes", {
     call("update", "rt", row = 1, text = "X")
-    expect_true(page$wait_until("document.querySelector('#rt [data-hc-tip=\"X\"]') !== null"))
+    expect_true(page$wait_until(with_attrs("document.querySelector('#rt [<attr:tip>=\"X\"]') !== null")))
     expect_identical(
-      page$evaluate(with_attrs("document.querySelector('#rt [data-hc-tip=\"X\"]').getAttribute('<attr:id>')")),
+      page$evaluate(with_attrs("document.querySelector('#rt [<attr:tip>=\"X\"]').getAttribute('<attr:id>')")),
       "rt/row/1"
     )
     # Sorting the other way gives the nodes other rows; the text goes with row 1, not with the node.
@@ -194,7 +194,7 @@ describe("server calls on the tips of a table in a Shiny app", {
     page$hold(0.5) # the layer marks the reused rows a moment after the sort
     owners <- page$evaluate(
       with_attrs(
-        "JSON.stringify([...document.querySelectorAll('#rt [data-hc-tip=\"X\"]')].map((n) => n.getAttribute('<attr:id>')))"
+        "JSON.stringify([...document.querySelectorAll('#rt [<attr:tip>=\"X\"]')].map((n) => n.getAttribute('<attr:id>')))"
       )
     )
     expect_true(all(jsonlite::fromJSON(owners) == "rt/row/1"))

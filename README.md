@@ -151,12 +151,12 @@ Each help page says which part is which.
 
 hovercraft puts the hovercraft tip engine and a few helper scripts on a page. Your own CSS and JavaScript may rely on:
 
-- the `Hovercraft` global of the hovercraft tip engine: `define`, `attach`, `show`, `hide`, `pin` and `close` are public; `block`, `host`, `slotButtons` and `tooltip` are experimental and may change in any release;
+- the `Hovercraft` global of the hovercraft tip engine: `define`, `attach`, `show`, `hide`, `pin` and `close` are public, with `version`; `block`, `host`, `slotButtons` and `tooltip` are experimental and may change in any release. `register` is for hovercraft's own page scripts, which use it to add `table`, `pins`, `more`, `pulse`, `shiny`, `runtime` and `disabled`: all of these are internal;
 - the events it sends: `hc:tip`, `hc:hint` and `hc:copy`;
 - the engine's attributes: `data-hc-tip`, and `data-hc-` followed by `template`, `record`, `reason`, `pin`, `pins`, `id`, `kind`, `placement`, `preset`, `arrow`, `join`, `class`, `open`, `anchor`, `part`, `more`, `more-template`, `more-on`, `more-cue` or `pin-handle`, and `data-hc-tip-themed`; `data-hc-set` is internal;
 - the `hc-*` classes of the tip, and the `--hc-tip-*` CSS variables that `tip_style(theme = )` sets.
 
-Everything else on the page is internal and may change in any release: the helper scripts and their other global names,
+Everything else on the page is internal and may change in any release: the helper scripts,
 file names and URLs, the settings tags, other classes and CSS variables, and the other `data-hc-*` attributes.
 
 ## Getting help and contributing

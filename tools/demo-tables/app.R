@@ -269,7 +269,7 @@ ui <- bslib::page_fluid(
   example(
     "rt_cell",
     "reactable with tip_on() in a cell function (no tip_table(), like reactable's tippy cookbook example)",
-    "#rt_cell [role=columnheader] span[data-hc-tip]",
+    paste0("#rt_cell [role=columnheader] span[", tip_attribute("tip"), "]"),
     paste0("#rt_cell [role=cell] span[", tip_attribute("template"), "]"),
     reactable::reactableOutput("rt_cell", height = "auto")
   ),
