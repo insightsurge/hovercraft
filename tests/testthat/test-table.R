@@ -1552,6 +1552,84 @@ describe("tip_table() with a toolbar", {
     )
     expect_length(with_cell, length(row_only))
   })
+
+  # A join colour that passes on the default tip but not on this fill.
+  join_style <- quiet(tip_style(join = tip_join("line", colour = c(light = "#1D4ED8", dark = "#93C5FD"))))
+  dark_fill <- tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light")
+
+  it("does not measure a join colour on the fill of a row, which draws no join", {
+    got <- contrast_warnings(
+      tip_table(dt(), rows = tip_spec("{{ team }}", style = dark_fill), style = join_style)
+    )
+    expect_length(got, 0L)
+  })
+
+  it("measures the join colour of the table on a cell's own fill, once across cells", {
+    got <- contrast_warnings(
+      tip_table(
+        dt(),
+        cells = list(
+          team = tip_spec("{{ team }}", style = dark_fill),
+          wins = tip_spec("{{ wins }}", style = dark_fill)
+        ),
+        style = join_style
+      )
+    )
+    expect_length(got, 1L)
+    expect_s3_class(got[[1L]], "hc_warning_contrast")
+    expect_match(conditionMessage(got[[1L]]), "light mode the join's colour.*#101418")
+  })
+
+  it("measures the join colour of the table on a row's fill, and a cell that takes it from the row", {
+    got <- contrast_warnings(
+      tip_table(
+        dt(),
+        rows = tip_spec("{{ team }}", style = dark_fill),
+        cells = c(wins = "{{ wins }}"),
+        style = join_style
+      )
+    )
+    expect_length(got, 1L)
+    expect_match(conditionMessage(got[[1L]]), "light mode the join's colour.*#101418")
+  })
+
+  it("measures a target's own join colour on the table's fill", {
+    table_style <- quiet(tip_style(theme = dark_fill))
+    got <- contrast_warnings(
+      tip_table(
+        dt(),
+        cells = list(
+          team = tip_spec("{{ team }}", style = tip_join(colour = c(light = "#1D4ED8", dark = "#93C5FD")))
+        ),
+        style = table_style
+      )
+    )
+    expect_length(got, 1L)
+    expect_match(conditionMessage(got[[1L]]), "light mode the join's colour.*#101418")
+  })
+
+  it("does not measure a join colour that passes, a join of none, or a target that only moves the buttons", {
+    light_fill <- tip_theme(light = list(bg = "#ffffff", text = "#101418"), mode = "light")
+    expect_length(
+      contrast_warnings(
+        tip_table(dt(), cells = list(team = tip_spec("{{ team }}", style = light_fill)), style = join_style)
+      ),
+      0L
+    )
+    none_style <- quiet(tip_style(join = tip_join("none", colour = c(light = "#1D4ED8", dark = "#93C5FD"))))
+    expect_length(
+      contrast_warnings(
+        tip_table(dt(), cells = list(team = tip_spec("{{ team }}", style = dark_fill)), style = none_style)
+      ),
+      0L
+    )
+    expect_length(
+      contrast_warnings(
+        tip_table(dt(), cells = list(wins = tip_spec("x", style = tip_toolbar(offset = 4))), style = join_style)
+      ),
+      0L
+    )
+  })
 })
 
 describe("tip_title(icon = ) in tip_table() and tip_spec()", {

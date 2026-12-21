@@ -264,6 +264,22 @@ describe("tip_style(join = tip_join())", {
     expect_no_match(css_of(tip_style_page(both_same)), "#0f766e", fixed = TRUE)
   })
 
+  it("gives a dark-only join colour the light value of a farther token", {
+    tok_name <- variable("join-colour")
+    tok_style <- tip_style(theme = stats::setNames(list("#0F766E"), tok_name))
+    dark_only <- tip_style(join = tip_join(colour = c(dark = "#5EEAD4")))
+    got <- tip_style_over(dark_only, tok_style)
+    expect_identical(got$join_colour, c(light = "#0f766e", dark = "#5eead4"))
+    expect_null(got$theme$tokens[[tok_name]])
+    css <- css_of(tip_style_page(got))
+    expect_match(css, paste0(tok_name, ": #0f766e;"), fixed = TRUE)
+    expect_match(css, paste0(tok_name, ": #5eead4;"), fixed = TRUE)
+    # A full pair replaces the token.
+    full <- tip_style_over(tip_style(join = tip_join(colour = c(light = "#1D4ED8", dark = "#5EEAD4"))), tok_style)
+    expect_identical(full$join_colour, c(light = "#1d4ed8", dark = "#5eead4"))
+    expect_null(full$theme$tokens[[tok_name]])
+  })
+
   it("refuses the highlight join, which is gone, with the joins that exist", {
     expect_error(tip_style(join = "highlight"), "arrow", class = "hc_error_style_join")
     expect_error(tip_style(join = "highlight"), "not a join", class = "hc_error_style_join")

@@ -113,15 +113,7 @@ tip_join_contrast <- function(colour, call, type = NULL, theme = NULL, assumed =
   if (is.null(colour) || identical(type, "none")) {
     return(invisible())
   }
-  option <- getOption("hovercraft.contrast_warnings", TRUE)
-  if (!isTRUE(option) && !isFALSE(option)) {
-    tip_warn(
-      "{.code options(hovercraft.contrast_warnings)} must be {.code TRUE} or {.code FALSE}; using {.code TRUE}.",
-      class = "hc_warning_option",
-      .frequency = "once",
-      .frequency_id = "hc-contrast-option"
-    )
-  } else if (isFALSE(option)) {
+  if (!tip_contrast_warnings_on()) {
     return(invisible())
   }
   target <- tip_join_contrast_target()

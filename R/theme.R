@@ -469,11 +469,9 @@ tip_theme_roles <- function(theme, mode) {
   out
 }
 
-# Warns when the words of a tip, in a mode the theme uses, are below 4.5:1 on their fill (or on a code background). One
-# warning for each pair of colours, naming every mode it holds in. `assumed` gives the roles the theme leaves out: the
-# tip a bslib page draws by default, or a preset's (tip_preset_assumed()). The pairs are the tip's own words on its fill
-# and code background, then each block's words and each shared colour (tip_contrast_parts()).
-tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
+# Whether the contrast checks run: `options(hovercraft.contrast_warnings = FALSE)` turns them off. A value that is not
+# TRUE or FALSE warns once and counts as TRUE, so a typo never switches the checks off. Every contrast check asks here.
+tip_contrast_warnings_on <- function() {
   option <- getOption("hovercraft.contrast_warnings", TRUE)
   if (!isTRUE(option) && !isFALSE(option)) {
     tip_warn(
@@ -482,7 +480,17 @@ tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
       .frequency = "once",
       .frequency_id = "hc-contrast-option"
     )
-  } else if (isFALSE(option)) {
+    return(TRUE)
+  }
+  option
+}
+
+# Warns when the words of a tip, in a mode the theme uses, are below 4.5:1 on their fill (or on a code background). One
+# warning for each pair of colours, naming every mode it holds in. `assumed` gives the roles the theme leaves out: the
+# tip a bslib page draws by default, or a preset's (tip_preset_assumed()). The pairs are the tip's own words on its fill
+# and code background, then each block's words and each shared colour (tip_contrast_parts()).
+tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
+  if (!tip_contrast_warnings_on()) {
     return(invisible())
   }
   found <- list()
