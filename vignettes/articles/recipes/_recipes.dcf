@@ -107,3 +107,13 @@ needs: 0.1.0
 book: size
 alt: A narrow tip beside the button Rest on me and a wide pinned tip beside the button Pin me, both with the same long note and set well apart from their buttons.
 live: yes
+
+id: marker
+title: Mark the words that have a tip
+category: Looks
+tags: tip_marker, marker, underline, icon, corner, cue
+summary: An underline, a small icon or a corner tells the reader which words and boxes have a tip.
+needs: 0.1.0
+book: markers
+alt: A sentence where baseline has a dotted underline, responder a wavy one and safety set a small icon, above a box Open queries: 14 with a corner mark and its open tip.
+live: yes

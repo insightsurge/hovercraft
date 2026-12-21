@@ -347,6 +347,11 @@ recipes <- list(
       rest_on(session, evaluate, "#hint")
     },
     done = "document.body.innerText.split('Compares every visit').length === 3"
+  ),
+  # The box's tip opens below it and covers none of the marked words
+  marker = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, ".card"),
+    done = "document.body.innerText.includes('older than a week')"
   )
 )
 chosen <- intersect(only, names(recipes))
