@@ -164,7 +164,7 @@ describe("the browser helpers' keys, typing, console and log", {
     page$evaluate("document.getElementById('field').focus(); 0")
     page$type("ab")
     page$type("c")
-    expect_identical(page$evaluate("document.getElementById('field').value"), "abc")
+    expect_true(page$wait_until("document.getElementById('field').value === 'abc'"))
   })
 
   it("fails typing when the field does not take the text, naming the text", {
