@@ -532,8 +532,8 @@ tip_contrast_mix <- function(ink, share, under) {
 tip_share_said <- function(share) paste0(format(share * 100), "%%")
 
 # Warns when a pair of colours the theme draws, in a mode it uses, is below the ratio the engine's contract gives that
-# pair, one for words and a lower one for a mark such as an edge. One warning for each pair of colours, naming every mode it
-# holds in. `assumed` gives the roles the theme leaves out: the tip a bslib page draws by default, or a preset's
+# pair, one for words and a lower one for a mark such as an edge. One warning for each pair of colours, naming every
+# mode it holds in. `assumed` gives the roles the theme leaves out: the tip a bslib page draws by default, or a preset's
 # (tip_preset_assumed()). The pairs are the tip's own words on its fill and code background, then each block's words
 # and each shared colour (tip_contrast_parts()), then the marks: the tip's edge, the focus ring and each block's edge
 # (tip_contrast_marks()).
