@@ -267,3 +267,13 @@ needs: 0.1.0
 book: server
 alt: Two buttons, North and South, each with a line below it. North is pinned, its tip says Runs the check for North. Last run: 12 minutes ago, and its line reads North: pinned; South's reads South: not pinned.
 live: no
+
+id: columns-headers
+title: A different tip per column, and tips on headers
+category: Tables
+tags: tip_table, cells, headers, tip_spec, marker, corner, DT, column
+summary: Give the cells of a column their own tip, explain a header, and mark the cells and headers that have one.
+needs: 0.1.0
+book: columns
+alt: A table of four study sites with the columns site, enrolled, dropped and lead. Small triangles mark the site and dropped cells and the enrolled and dropped headers, and the tip under the Bristol dropped cell reads Bristol: 9 of 62 left before the last visit.
+live: yes

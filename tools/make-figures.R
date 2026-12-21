@@ -496,6 +496,14 @@ recipes <- list(
     steps = function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#north-run"),
     done = "document.getElementById('north-state').textContent === 'North: pinned' &&
       document.body.innerText.includes('12 minutes')"
+  ),
+  # A cell's own tip, with the corner marks on the cells and headers that have one
+  `columns-headers` = list(
+    steps = function(session, evaluate, wait_for) {
+      wait_for("!!document.querySelector('tbody tr')")
+      rest_on(session, evaluate, "tbody tr:nth-child(2) td:nth-child(3)")
+    },
+    done = "document.body.innerText.includes('of 62 left')"
   )
 )
 chosen <- intersect(only, names(recipes))
