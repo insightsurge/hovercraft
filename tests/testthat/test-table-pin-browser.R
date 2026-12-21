@@ -213,8 +213,9 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
         expect_true(page$wait_pinned())
         page$settle()
         after <- page$rect(pinned_box)
-        expect_equal(after$left, before$left, tolerance = 1, scale = 1, label = paste(kind, by, "left"))
-        expect_equal(after$top, before$top, tolerance = 1, scale = 1, label = paste(kind, by, "top"))
+        # In pixels, one at most: a half-pixel layout rounds either way.
+        expect_lte(abs(after$left - before$left), 1, label = paste(kind, by, "left"))
+        expect_lte(abs(after$top - before$top), 1, label = paste(kind, by, "top"))
       }
     }
     reset()

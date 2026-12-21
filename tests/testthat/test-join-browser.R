@@ -95,7 +95,8 @@ describe("tip_join() in a real tip", {
     center <- drawn("center")
     end <- drawn("end")
     expect_lt(start$start, 20)
-    expect_equal(center$start, center$width / 2, tolerance = 1)
+    # In pixels: the engine puts the join's start on the middle of the item, within a pixel of rounding.
+    expect_lte(abs(center$start - center$width / 2), 1)
     expect_gt(end$start, end$width - 20)
   })
 
