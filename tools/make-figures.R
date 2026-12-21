@@ -478,6 +478,11 @@ recipes <- list(
     },
     done = "document.getElementById('now').textContent === 'Pinned now: North, East' &&
       document.getElementById('last').textContent.includes('East pinned')"
+  ),
+  # The tip shows the error and its Retry button
+  retry = list(
+    steps = function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#report"),
+    done = "!!document.querySelector('.hc-tip-pin:not([hidden]) .hc-output-retry')?.offsetParent"
   )
 )
 chosen <- intersect(only, names(recipes))

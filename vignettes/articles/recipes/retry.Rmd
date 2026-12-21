@@ -1,0 +1,45 @@
+---
+title: "Retry an output that failed"
+description: >
+  When an output in a tip fails, the tip shows the error and a Retry button that runs the render again.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "retry"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The report in a tip comes from a source that sometimes does not answer, and the reader should be able to ask again from
+the tip.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_output("report_text")` puts a Shiny output inside the tip. When its render fails, the tip shows the error and a
+Retry button. Retry sets `input$report_text_retry`, the output's id and `_retry`.
+
+Shiny runs a render again only when something it reads changes, so the render has to read that input. Put
+`input$report_text_retry` on a line of its own at the top of it, as the app does. Without that line the button does
+nothing, and after a few seconds the tip says the server did not run the output again; Retry stays there.
+
+The matching `textOutput()` goes in the page's UI, and hovercraft moves it into the tip while the tip is open. A tip
+that holds an output pins itself once the pointer has rested in it, so the tag has `pin = TRUE`. The `tries` counter
+only makes the first run fail, as a source that did not answer would.
+
+## See also
+
+`r recipe_book(id)`

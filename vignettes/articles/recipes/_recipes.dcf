@@ -247,3 +247,13 @@ needs: 0.1.0
 book: inputs
 alt: Three buttons, North, South and East, with tips pinned beside North and East, and below them the lines Pinned now: North, East and Last event: East pinned (by the reader).
 live: no
+
+id: retry
+title: Retry an output that failed
+category: Server-side updates
+tags: tip_output, retry, error, output, render, failed
+summary: When an output in a tip fails, the tip shows the error and a Retry button that runs the render again.
+needs: 0.1.0
+book: output
+alt: The tip of the button Weekly report shows a red box with the words The clinic server did not answer and a Retry button.
+live: no
