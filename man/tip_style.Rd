@@ -62,7 +62,7 @@ inherit.}
 \code{NULL} (the default) to inherit. See the section on the buttons area.}
 }
 \value{
-A \code{hovercraft_style} object, to give as \verb{style =} to \code{\link[=tip_on]{tip_on()}} or \code{\link[=use_hovercraft]{use_hovercraft()}}. Its fields are
+A \code{hc_style} object, to give as \verb{style =} to \code{\link[=tip_on]{tip_on()}} or \code{\link[=use_hovercraft]{use_hovercraft()}}. Its fields are
 internal; pass the object on.
 }
 \description{
@@ -73,7 +73,7 @@ and how it enters and how big it is. Give the
 result as \verb{style =} to \code{\link[=tip_on]{tip_on()}} for one tag, to \code{\link[=tip_table]{tip_table()}} or \code{\link[=tip_spec]{tip_spec()}}, or to \code{\link[=use_hovercraft]{use_hovercraft()}} for the
 whole page.
 A preset is a look to edit: give it with the theme and toolbar you want changed, as in
-\code{tip_style("modern", theme = tip_theme(heading = tip_rect(fill = "#b91c1c")))}, and it keeps the rest.
+\code{tip_style("modern", theme = tip_theme(heading = tip_box(fill = "#b91c1c")))}, and it keeps the rest.
 A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
 every page of an app can also be set once, with \code{options(hovercraft.style = )}; see \code{\link[=use_hovercraft]{use_hovercraft()}}.
 }
@@ -170,7 +170,7 @@ pulse held still, at any speed.
 \section{Themes on one tag}{
 
 A theme given to a tag sets whatever a \code{\link[=tip_theme]{tip_theme()}} sets: the roles \code{bg}, \code{text}, \code{border}, \code{code_bg}, \code{pulse},
-\code{radius}, \code{shadow} and \code{font}, and the base and blocks given with \code{\link[=tip_base]{tip_base()}}, \code{\link[=tip_font]{tip_font()}} and \code{\link[=tip_rect]{tip_rect()}}. CSS
+\code{radius}, \code{shadow} and \code{font}, and the base and blocks given with \code{\link[=tip_base]{tip_base()}}, \code{\link[=tip_font]{tip_font()}} and \code{\link[=tip_box]{tip_box()}}. CSS
 variables given as a list of names that start with \verb{--} reach the tip only from the page, not from a tag, because a
 tip is drawn away from its tag.
 }

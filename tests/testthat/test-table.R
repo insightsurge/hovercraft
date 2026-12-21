@@ -213,7 +213,7 @@ describe("tip_table() on a DT table", {
   it("defines the templates and attaches the engine and the layer", {
     got <- tip_table(dt(), rows = "{{ team }}", headers = c(wins = "Games won"))
     deps <- vapply(got$dependencies, function(d) d$name, "")
-    expect_true(all(c("hovercraft", "hovercraft-table") %in% deps))
+    expect_true(all(c("hovercraft", "hc-table") %in% deps))
     hook <- got$jsHooks$render[[1]]
     expect_length(hook$data$defines, 2L)
     expect_true(all(grepl("^table_[a-f0-9]{12}$", names(hook$data$defines))))
@@ -251,7 +251,7 @@ describe("tip_table() on a DT table", {
     nested$note <- list(1, 2, "x")
     expect_error(
       tip_table(DT::datatable(nested, rownames = FALSE), rows = "{{ note }}"),
-      class = "hovercraft_error_record"
+      class = "hc_error_record"
     )
     # A list column that no tip reads is not the tip's concern.
     expect_s3_class(tip_table(DT::datatable(nested, rownames = FALSE), rows = "{{ team }}"), "datatables")
@@ -260,7 +260,7 @@ describe("tip_table() on a DT table", {
   it("refuses options it would overwrite", {
     expect_error(
       tip_table(dt(options = list(createdRow = DT::JS("function() {}"))), rows = "{{ team }}"),
-      class = "hovercraft_error_widget"
+      class = "hc_error_widget"
     )
   })
 
@@ -283,8 +283,8 @@ describe("tip_table() on a reactable table", {
     got <- tip_table(rt(), rows = "{{ team }}", cells = c(wins = "{{ wins }}"), headers = c(losses = "Games lost"))
     attribs <- got$x$tag$attribs
     expect_match(js(attribs$rowClassName), "HovercraftTable.rowClass(rowInfo, [\"team\",\"wins\"])", fixed = TRUE)
-    expect_match(js(attribs$columns[[2]]$className), "hovercraft-cell-1-", fixed = TRUE)
-    expect_identical(attribs$columns[[3]]$headerClassName, "hovercraft-head-2")
+    expect_match(js(attribs$columns[[2]]$className), "hc-cell-1-", fixed = TRUE)
+    expect_identical(attribs$columns[[3]]$headerClassName, "hc-head-2")
     cfg <- got$jsHooks$render[[1]]$data
     expect_null(cfg$records)
     expect_named(cfg$cells, "1")
@@ -308,7 +308,7 @@ describe("tip_table() on a reactable table", {
     attribs <- got$x$tag$attribs
     expect_match(js(attribs$rowClassName), "\"mine\"", fixed = TRUE)
     expect_match(js(attribs$columns[[2]]$className), "mine-too", fixed = TRUE)
-    expect_identical(attribs$columns[[3]]$headerClassName, "hdr hovercraft-head-2")
+    expect_identical(attribs$columns[[3]]$headerClassName, "hdr hc-head-2")
   })
 
   it("refuses a header class that is a function", {
@@ -317,7 +317,7 @@ describe("tip_table() on a reactable table", {
         rt(columns = list(wins = reactable::colDef(headerClass = reactable::JS("function() { return 'a'; }")))),
         headers = c(wins = "x")
       ),
-      class = "hovercraft_error_widget"
+      class = "hc_error_widget"
     )
   })
 
@@ -359,7 +359,7 @@ describe("tip_table() on a reactable table", {
   it("attaches the engine and the layer", {
     got <- tip_table(rt(), rows = "{{ team }}")
     deps <- vapply(got$dependencies, function(d) d$name, "")
-    expect_true(all(c("hovercraft", "hovercraft-table") %in% deps))
+    expect_true(all(c("hovercraft", "hc-table") %in% deps))
   })
 
   it("lists a cell tip's fields, so a blank cell can have none", {
@@ -370,49 +370,49 @@ describe("tip_table() on a reactable table", {
 
 describe("tip_table() checks", {
   it("says what it takes when the widget is something else", {
-    expect_error(tip_table(scores, rows = "x"), class = "hovercraft_error_widget")
-    expect_error(tip_table(htmltools::tags$table(), rows = "x"), class = "hovercraft_error_widget")
+    expect_error(tip_table(scores, rows = "x"), class = "hc_error_widget")
+    expect_error(tip_table(htmltools::tags$table(), rows = "x"), class = "hc_error_widget")
   })
 
   it("needs a tip to put", {
-    expect_error(tip_table(dt()), class = "hovercraft_error_tip")
-    expect_error(tip_table(dt(), rows = "", cells = c(wins = NA)), class = "hovercraft_error_tip")
+    expect_error(tip_table(dt()), class = "hc_error_tip")
+    expect_error(tip_table(dt(), rows = "", cells = c(wins = NA)), class = "hc_error_tip")
   })
 
   it("lists the table's columns when a placeholder names one it does not have", {
-    expect_error(tip_table(dt(), rows = "{{ nope }}"), class = "hovercraft_error_field")
-    expect_error(tip_table(rt(), cells = c(wins = "{{ losss }}")), "losses", class = "hovercraft_error_field")
-    expect_error(tip_table(dt(), rows = tip_template(tip_text("{{ nope }}"))), class = "hovercraft_error_field")
+    expect_error(tip_table(dt(), rows = "{{ nope }}"), class = "hc_error_field")
+    expect_error(tip_table(rt(), cells = c(wins = "{{ losss }}")), "losses", class = "hc_error_field")
+    expect_error(tip_table(dt(), rows = tip_template(tip_text("{{ nope }}"))), class = "hc_error_field")
   })
 
   it("keeps names that start with a dot for hovercraft", {
-    expect_error(tip_table(dt(), rows = "{{ .value }}"), "dot", class = "hovercraft_error_field")
+    expect_error(tip_table(dt(), rows = "{{ .value }}"), "dot", class = "hc_error_field")
   })
 
   it("lists the columns when a cell or header names one that does not exist", {
-    expect_error(tip_table(dt(), cells = c(winz = "x")), "wins", class = "hovercraft_error_field")
-    expect_error(tip_table(dt(), headers = c(winz = "x")), "wins", class = "hovercraft_error_field")
+    expect_error(tip_table(dt(), cells = c(winz = "x")), "wins", class = "hc_error_field")
+    expect_error(tip_table(dt(), headers = c(winz = "x")), "wins", class = "hc_error_field")
   })
 
   it("gives a header tip no row to read", {
-    expect_error(tip_table(dt(), headers = c(wins = "{{ wins }}")), "no row", class = "hovercraft_error_field")
+    expect_error(tip_table(dt(), headers = c(wins = "{{ wins }}")), "no row", class = "hc_error_field")
   })
 
   it("wants cells and headers named, one entry per column", {
-    expect_error(tip_table(dt(), cells = "x"), class = "hovercraft_error_argument")
-    expect_error(tip_table(dt(), cells = c("x", "y")), class = "hovercraft_error_argument")
-    expect_error(tip_table(dt(), rows = 1), class = "hovercraft_error_argument")
-    expect_error(tip_table(dt(), cells = tip_template(tip_text("x"))), class = "hovercraft_error_argument")
+    expect_error(tip_table(dt(), cells = "x"), class = "hc_error_argument")
+    expect_error(tip_table(dt(), cells = c("x", "y")), class = "hc_error_argument")
+    expect_error(tip_table(dt(), rows = 1), class = "hc_error_argument")
+    expect_error(tip_table(dt(), cells = tip_template(tip_text("x"))), class = "hc_error_argument")
   })
 
   it("checks the placeholders' syntax, the placement and the id", {
-    expect_error(tip_table(dt(), rows = "{{ team | shout }}"), class = "hovercraft_error_placeholder")
-    expect_error(tip_table(dt(), rows = "x", placement = "above"), class = "hovercraft_error_argument")
+    expect_error(tip_table(dt(), rows = "{{ team | shout }}"), class = "hc_error_placeholder")
+    expect_error(tip_table(dt(), rows = "x", placement = "above"), class = "hc_error_argument")
   })
 
   it("refuses a colon in an id, which Shiny would read as the type of the input", {
-    expect_error(tip_table(dt(), rows = "x", id = "a:b"), "colon", class = "hovercraft_error_argument")
-    expect_error(tip_on(htmltools::tags$span("x"), "y", id = "a:b"), "colon", class = "hovercraft_error_argument")
+    expect_error(tip_table(dt(), rows = "x", id = "a:b"), "colon", class = "hc_error_argument")
+    expect_error(tip_on(htmltools::tags$span("x"), "y", id = "a:b"), "colon", class = "hc_error_argument")
   })
 
   it("takes a Shiny id: any string without whitespace, hyphens from ns() included", {
@@ -420,25 +420,25 @@ describe("tip_table() checks", {
       expect_no_error(tip_table(dt(), rows = "x", id = id))
     }
     for (bad in list("", "Not Allowed", " a", NA_character_, c("a", "b"), 1, "tab\tbed", character())) {
-      expect_error(tip_table(dt(), rows = "x", id = bad), "id", class = "hovercraft_error_argument")
+      expect_error(tip_table(dt(), rows = "x", id = bad), "id", class = "hc_error_argument")
     }
   })
 
   it("makes a misspelt argument an error", {
-    expect_error(tip_table(dt(), row = "x"), class = "hovercraft_error_argument")
+    expect_error(tip_table(dt(), row = "x"), class = "hc_error_argument")
   })
 
   it("refuses a column that holds a data frame", {
     wide <- scores
     wide$nested <- data.frame(a = 1:3)
-    expect_error(tip_table(DT::datatable(wide), rows = "{{ nested }}"), class = "hovercraft_error_record")
+    expect_error(tip_table(DT::datatable(wide), rows = "{{ nested }}"), class = "hc_error_record")
   })
 })
 
 describe("tip_spec()", {
   it("holds the words and a placement, with the class tip_table() reads", {
     got <- tip_spec("{{ team }}", placement = "right")
-    expect_s3_class(got, "hovercraft_spec")
+    expect_s3_class(got, "hc_spec")
     expect_identical(got$content, "{{ team }}")
     expect_identical(got$placement, "right")
     expect_null(tip_spec("x")$placement)
@@ -450,13 +450,13 @@ describe("tip_spec()", {
     expect_no_error(tip_spec(""))
     expect_no_error(tip_spec(tip_template(tip_text("x"))))
     for (bad in list(1, c("a", "b"), NULL, list("a"), mean)) {
-      expect_error(tip_spec(bad), "content", class = "hovercraft_error_argument")
+      expect_error(tip_spec(bad), "content", class = "hc_error_argument")
     }
   })
 
   it("checks the placement and makes a misspelt argument an error", {
-    expect_error(tip_spec("x", placement = "above"), "placement", class = "hovercraft_error_argument")
-    expect_error(tip_spec("x", plcement = "right"), class = "hovercraft_error_argument")
+    expect_error(tip_spec("x", placement = "above"), "placement", class = "hc_error_argument")
+    expect_error(tip_spec("x", plcement = "right"), class = "hc_error_argument")
   })
 })
 
@@ -533,23 +533,23 @@ describe("tip_spec() in tip_table()", {
     expect_length(Filter(function(def) !is.null(def$createdCell), got$x$options$columnDefs), 1L)
     expect_error(
       tip_table(dt(), rows = tip_spec(NA), cells = list(wins = tip_spec(NA))),
-      class = "hovercraft_error_tip"
+      class = "hc_error_tip"
     )
   })
 
   it("checks a spec's words against the table like any other words", {
-    expect_error(tip_table(dt(), rows = tip_spec("{{ nope }}")), "nope", class = "hovercraft_error_field")
+    expect_error(tip_table(dt(), rows = tip_spec("{{ nope }}")), "nope", class = "hc_error_field")
     expect_error(
       tip_table(dt(), cells = list(wins = tip_spec("{{ nope }}"))),
       "does not have",
-      class = "hovercraft_error_field"
+      class = "hc_error_field"
     )
     expect_error(
       tip_table(dt(), headers = list(wins = tip_spec("{{ wins }}"))),
       "no row",
-      class = "hovercraft_error_field"
+      class = "hc_error_field"
     )
-    expect_error(tip_table(dt(), cells = list(winz = tip_spec("x"))), "wins", class = "hovercraft_error_field")
+    expect_error(tip_table(dt(), cells = list(winz = tip_spec("x"))), "wins", class = "hc_error_field")
   })
 
   it("accepts a template and a spec holding one next to plain words", {
@@ -565,9 +565,9 @@ describe("tip_spec() in tip_table()", {
     expect_error(
       tip_table(dt(), cells = tip_spec("x")),
       "tip_spec",
-      class = "hovercraft_error_argument"
+      class = "hc_error_argument"
     )
-    expect_error(tip_table(dt(), headers = tip_spec("x")), class = "hovercraft_error_argument")
+    expect_error(tip_table(dt(), headers = tip_spec("x")), class = "hc_error_argument")
   })
 })
 
@@ -603,7 +603,7 @@ describe("tip_table(marker =)", {
     cells <- Filter(function(def) !is.null(def$createdCell), got$x$options$columnDefs)
     js(cells[[1]]$createdCell)
   }
-  has_marker_dep <- function(widget) "hovercraft-marker" %in% vapply(widget$dependencies, function(d) d$name, "")
+  has_marker_dep <- function(widget) "hc-marker" %in% vapply(widget$dependencies, function(d) d$name, "")
 
   it("writes the corner and its table flag on the cells and header cells that have a tip, and adds the stylesheet", {
     got <- tip_table(dt(), cells = c(wins = "{{ wins }}"), headers = c(losses = "Games lost"), marker = "corner")
@@ -657,26 +657,26 @@ describe("tip_table(marker =)", {
   it("stops on a marker a table cannot draw yet, and on a marker that has nothing to mark", {
     expect_error(
       tip_table(dt(), cells = c(wins = "x"), marker = "underline"),
-      class = "hovercraft_error_marker_table"
+      class = "hc_error_marker_table"
     )
-    expect_error(tip_table(dt(), cells = c(wins = "x"), marker = "icon"), class = "hovercraft_error_marker_table")
+    expect_error(tip_table(dt(), cells = c(wins = "x"), marker = "icon"), class = "hc_error_marker_table")
     expect_error(
       tip_table(dt(), cells = list(wins = tip_spec("x", marker = tip_marker("icon", icon = htmltools::tags$b("?"))))),
-      class = "hovercraft_error_marker_table"
+      class = "hc_error_marker_table"
     )
     expect_error(
       tip_table(dt(), rows = tip_spec("{{ team }}", marker = "corner")),
-      class = "hovercraft_error_marker_table"
+      class = "hc_error_marker_table"
     )
-    expect_error(tip_table(dt(), rows = "{{ team }}", marker = "corner"), class = "hovercraft_error_marker_table")
-    expect_error(tip_table(dt(), cells = c(wins = "x"), marker = "dotted"), class = "hovercraft_error_marker_type")
-    expect_error(tip_table(dt(), cells = c(wins = "x"), marker = 1), class = "hovercraft_error_marker_type")
+    expect_error(tip_table(dt(), rows = "{{ team }}", marker = "corner"), class = "hc_error_marker_table")
+    expect_error(tip_table(dt(), cells = c(wins = "x"), marker = "dotted"), class = "hc_error_marker_type")
+    expect_error(tip_table(dt(), cells = c(wins = "x"), marker = 1), class = "hc_error_marker_type")
   })
 
   it("lets tip_spec() keep a marker, and refuses a misspelt one", {
     expect_identical(tip_spec("x", marker = "corner")$marker$type, "corner")
     expect_null(tip_spec("x")$marker)
-    expect_error(tip_spec("x", marker = "cornr"), class = "hovercraft_error_marker_type")
+    expect_error(tip_spec("x", marker = "cornr"), class = "hc_error_marker_type")
   })
 })
 
@@ -688,7 +688,7 @@ describe("tip_table(style =)", {
   preset <- function() tip_attribute("preset")
   theme_dep <- function(widget) {
     names <- vapply(widget$dependencies, function(d) d$name, "")
-    names[startsWith(names, "hovercraft-theme-")]
+    names[startsWith(names, "hc-theme-")]
   }
   ink <- tip_theme(light = list(bg = "#1b3a6b", text = "#ffffff"))
 
@@ -765,15 +765,15 @@ describe("tip_table(style =)", {
         vapply(got$dependencies, function(d) dep_css(d), ""),
         collapse = ""
       ),
-      "--hovercraft-tip-motion: slide;",
+      "--hc-tip-motion: slide;",
       fixed = TRUE
     )
   })
 
   it("stops on what style does not take, as tip_on() does", {
-    expect_error(tip_table(dt(), rows = "x", style = "nope"), class = "hovercraft_error_style")
-    expect_error(tip_table(dt(), rows = "x", style = list(bg = "red")), class = "hovercraft_error_style")
-    expect_error(tip_spec("x", style = "color: red"), class = "hovercraft_error_style")
+    expect_error(tip_table(dt(), rows = "x", style = "nope"), class = "hc_error_style")
+    expect_error(tip_table(dt(), rows = "x", style = list(bg = "red")), class = "hc_error_style")
+    expect_error(tip_spec("x", style = "color: red"), class = "hc_error_style")
   })
 
   it("lets tip_spec() keep a style", {
@@ -787,11 +787,11 @@ describe("tip_spec(more =) in tip_table()", {
 
   it("stores more on tip_spec(), as words, a template or a tip_more(), and validates it", {
     s <- tip_spec("{{ team }}", more = tip_more("{{ note }}", on = "hover"))
-    expect_s3_class(s$more, "hovercraft_more")
+    expect_s3_class(s$more, "hc_more")
     expect_identical(s$more$on, "hover")
     expect_identical(tip_spec("{{ team }}", more = "{{ note }}")$more, "{{ note }}")
-    expect_error(tip_spec("x", more = 1), "more", class = "hovercraft_error_argument")
-    expect_error(tip_spec("x", more = "y", more_on = "hover"), class = "hovercraft_error_argument")
+    expect_error(tip_spec("x", more = 1), "more", class = "hc_error_argument")
+    expect_error(tip_spec("x", more = "y", more_on = "hover"), class = "hc_error_argument")
   })
 
   it("holds the long form behind a button on DT and reactable cells, as the engine's attributes are left off", {
@@ -804,7 +804,7 @@ describe("tip_spec(more =) in tip_table()", {
     expect_match(js(defs[[1]]$createdCell), sprintf("\"reset\":[\"%s\"", tip_attribute("more")), fixed = TRUE)
     expect_match(js(defs[[1]]$createdCell), "\"aria-keyshortcuts\":\"M\"", fixed = TRUE)
     expect_length(got_dt$jsHooks$render[[1]]$data$defines, 2L)
-    expect_true("hovercraft-more" %in% vapply(got_dt$dependencies, function(dep) dep$name, ""))
+    expect_true("hc-more" %in% vapply(got_dt$dependencies, function(dep) dep$name, ""))
 
     got_rt <- tip_table(rt(), cells = list(team = tip_spec("{{ team }}", more = tip_template(tip_text("{{ note }}")))))
     cfg <- got_rt$jsHooks$render[[1]]$data
@@ -853,7 +853,7 @@ describe("tip_spec(more =) in tip_table()", {
     expect_match(cfg$cells[["0"]]$attrs[[tip_attribute("more_template")]], "^table_[a-f0-9]{12}$")
     expect_identical(cfg$cells[["0"]]$attrs[[tip_attribute("more_on")]], "hover")
     expect_null(cfg$cells[["0"]]$attrs[["aria-keyshortcuts"]])
-    expect_false("hovercraft-more" %in% vapply(got$dependencies, function(dep) dep$name, ""))
+    expect_false("hc-more" %in% vapply(got$dependencies, function(dep) dep$name, ""))
   })
 
   it("holds the words of the buttons as data, and announces both keys on a row that pins", {
@@ -870,7 +870,7 @@ describe("tip_spec(more =) in tip_table()", {
   it("stops with a classed pin error when tip_more(on = 'pin') is in a target that cannot pin", {
     expect_error(
       tip_table(dt(), cells = list(team = tip_spec("{{ team }}", more = tip_more("{{ note }}", on = "pin")))),
-      class = "hovercraft_error_pin"
+      class = "hc_error_pin"
     )
   })
 })
@@ -880,7 +880,7 @@ describe("tip_output() in a tip_table() template", {
     skip_if_not_installed("shiny")
     tpl <- tip_template(tip_title("{{ team }}"), tip_output("row_plot"))
     # A row tip with an output and no pin warns (#258); what is checked here is the parking.
-    quiet <- function(x) suppressWarnings(x, classes = "hovercraft_warning_output_pin")
+    quiet <- function(x) suppressWarnings(x, classes = "hc_warning_output_pin")
     got <- quiet(tip_table(dt(), rows = tpl))
     expect_match(js(got$jsHooks$render[[1]]$code), "cfg.park", fixed = TRUE)
     expect_identical(got$jsHooks$render[[1]]$data$park, list("row_plot"))
@@ -892,9 +892,9 @@ describe("tip_output() in a tip_table() template", {
   it("refuses an output given as a tag, which a table cannot place in the page", {
     skip_if_not_installed("shiny")
     tpl <- tip_template(tip_title("{{ team }}"), tip_output(shiny::plotOutput("row_plot")))
-    err <- expect_error(tip_table(dt(), rows = tpl), class = "hovercraft_error_output")
+    err <- expect_error(tip_table(dt(), rows = tpl), class = "hc_error_output")
     expect_match(conditionMessage(err), "tip_output(\"detail\")", fixed = TRUE)
-    expect_error(tip_table(rt(), cells = list(wins = tip_spec("x", more = tpl))), class = "hovercraft_error_output")
+    expect_error(tip_table(rt(), cells = list(wins = tip_spec("x", more = tpl))), class = "hc_error_output")
   })
 })
 
@@ -933,10 +933,10 @@ describe("tip_spec(pin = TRUE, events = ) for the rows of tip_table()", {
   })
 
   it("adds the pin layer only with a pin, and tells the table's script how the engine marks a pin", {
-    expect_true("hovercraft-pin" %in% deps(tip_table(dt(), rows = pinned, id = "t")))
-    expect_true("hovercraft-pin" %in% deps(tip_table(rt(), rows = pinned, id = "t")))
-    expect_false("hovercraft-pin" %in% deps(tip_table(dt(), rows = rows, id = "t")))
-    expect_false("hovercraft-pin" %in% deps(tip_table(rt(), rows = tip_spec(rows, pin = FALSE), id = "t")))
+    expect_true("hc-pin" %in% deps(tip_table(dt(), rows = pinned, id = "t")))
+    expect_true("hc-pin" %in% deps(tip_table(rt(), rows = pinned, id = "t")))
+    expect_false("hc-pin" %in% deps(tip_table(dt(), rows = rows, id = "t")))
+    expect_false("hc-pin" %in% deps(tip_table(rt(), rows = tip_spec(rows, pin = FALSE), id = "t")))
     plain <- tip_table(rt(), rows = rows, id = "t")$jsHooks$render[[1]]$data
     expect_null(plain$rows$attrs[[tip_attribute("pin")]])
     open <- tip_table(rt(), rows = pinned, id = "t")$jsHooks$render[[1]]$data$open
@@ -972,9 +972,9 @@ describe("tip_spec(pin = TRUE, events = ) for the rows of tip_table()", {
     got <- tip_table(rt(), rows = more, id = "t")
     expect_identical(got$jsHooks$render[[1]]$data$rows$attrs[[tip_attribute("more_on")]], "pin")
     spec <- tip_spec("{{ team }}", more = tip_more("{{ note }}", on = "pin"))
-    expect_error(tip_table(rt(), rows = spec, id = "t"), class = "hovercraft_error_pin")
-    expect_error(tip_table(rt(), cells = list(team = more), rows = "x", id = "t"), class = "hovercraft_error_pin")
-    expect_error(tip_table(rt(), cells = list(team = spec), rows = "x", id = "t"), class = "hovercraft_error_pin")
+    expect_error(tip_table(rt(), rows = spec, id = "t"), class = "hc_error_pin")
+    expect_error(tip_table(rt(), cells = list(team = more), rows = "x", id = "t"), class = "hc_error_pin")
+    expect_error(tip_table(rt(), cells = list(team = spec), rows = "x", id = "t"), class = "hc_error_pin")
   })
 
   it("lets the More button of a row pin it, and only on a row with a pin", {
@@ -986,8 +986,8 @@ describe("tip_spec(pin = TRUE, events = ) for the rows of tip_table()", {
     plain <- tip_table(rt(), rows = tip_spec("{{ team }}", more = "{{ note }}", pin = TRUE), id = "t")
     expect_null(plain$jsHooks$render[[1]]$data$rows$attrs[[tip_more_attribute("pin")]])
     spec <- tip_spec("{{ team }}", more = tip_more("{{ note }}", pin = TRUE))
-    expect_error(tip_table(rt(), rows = spec, id = "t"), "take `pin = TRUE` out", class = "hovercraft_error_pin")
-    expect_error(tip_table(rt(), cells = list(team = more), rows = "x", id = "t"), class = "hovercraft_error_pin")
+    expect_error(tip_table(rt(), rows = spec, id = "t"), "take `pin = TRUE` out", class = "hc_error_pin")
+    expect_error(tip_table(rt(), cells = list(team = more), rows = "x", id = "t"), class = "hc_error_pin")
   })
 
   it("writes the look and the side of the control of a row, a cell and a header cell", {
@@ -1010,28 +1010,28 @@ describe("tip_spec(pin = TRUE, events = ) for the rows of tip_table()", {
 
   it("refuses a click that opens the long form, because a click on a table selects a row", {
     click <- tip_spec("{{ team }}", more = tip_more("{{ note }}", on = "click"), pin = TRUE)
-    expect_error(tip_table(rt(), rows = click, id = "t"), "selects a row", class = "hovercraft_error_more")
+    expect_error(tip_table(rt(), rows = click, id = "t"), "selects a row", class = "hc_error_more")
     cell <- tip_spec("{{ team }}", more = tip_more("{{ note }}", on = "click"))
-    expect_error(tip_table(rt(), cells = list(team = cell), rows = "x", id = "t"), class = "hovercraft_error_more")
+    expect_error(tip_table(rt(), cells = list(team = cell), rows = "x", id = "t"), class = "hc_error_more")
   })
 
   it("refuses the click pin, a pin or events with no id, and a wrong value", {
-    expect_error(tip_table(dt(), rows = tip_spec(rows, pin = "click"), id = "t"), class = "hovercraft_error_pin")
-    expect_error(tip_table(dt(), rows = pinned), class = "hovercraft_error_pin")
-    expect_error(tip_table(dt(), rows = tip_spec(rows, events = "hint")), class = "hovercraft_error_events")
-    expect_error(tip_spec(rows, pin = "yes"), class = "hovercraft_error_argument")
-    expect_error(tip_spec(rows, events = "click"), class = "hovercraft_error_argument")
-    expect_error(tip_spec(rows, pinn = TRUE), class = "hovercraft_error_argument")
+    expect_error(tip_table(dt(), rows = tip_spec(rows, pin = "click"), id = "t"), class = "hc_error_pin")
+    expect_error(tip_table(dt(), rows = pinned), class = "hc_error_pin")
+    expect_error(tip_table(dt(), rows = tip_spec(rows, events = "hint")), class = "hc_error_events")
+    expect_error(tip_spec(rows, pin = "yes"), class = "hc_error_argument")
+    expect_error(tip_spec(rows, events = "click"), class = "hc_error_argument")
+    expect_error(tip_spec(rows, pinn = TRUE), class = "hc_error_argument")
   })
 
   it("stops a pin or events given to cells or headers: only rows pin and send events for now", {
     for (what in c("cells", "headers")) {
       with_pin <- list(widget = dt(), rows = "x", id = "t")
       with_pin[[what]] <- list(wins = tip_spec("x", pin = TRUE))
-      expect_error(do.call(tip_table, with_pin), class = "hovercraft_error_pin")
+      expect_error(do.call(tip_table, with_pin), class = "hc_error_pin")
       with_events <- list(widget = dt(), rows = "x", id = "t")
       with_events[[what]] <- list(wins = tip_spec("x", events = "hint"))
-      expect_error(do.call(tip_table, with_events), class = "hovercraft_error_events")
+      expect_error(do.call(tip_table, with_events), class = "hc_error_events")
     }
     expect_error(tip_table(dt(), cells = list(wins = tip_spec("x", pin = TRUE))), "only rows pin for now")
     expect_error(
@@ -1041,35 +1041,35 @@ describe("tip_spec(pin = TRUE, events = ) for the rows of tip_table()", {
   })
 
   it("stops a spec for the rows that holds no words but asks for a pin or events", {
-    expect_error(tip_table(dt(), rows = tip_spec(NA, pin = TRUE), id = "t"), class = "hovercraft_error_pin")
-    expect_error(tip_table(dt(), rows = tip_spec("", events = "hint"), id = "t"), class = "hovercraft_error_events")
+    expect_error(tip_table(dt(), rows = tip_spec(NA, pin = TRUE), id = "t"), class = "hc_error_pin")
+    expect_error(tip_table(dt(), rows = tip_spec("", events = "hint"), id = "t"), class = "hc_error_events")
   })
 
   it("stops events of the pin or the copy without a pin in a spec, as tip_on() does", {
-    expect_error(tip_spec(rows, events = "pin"), "no pin", class = "hovercraft_error_events")
-    expect_error(tip_spec(rows, events = c("hint", "copy")), "copy", class = "hovercraft_error_events")
-    expect_error(tip_spec(rows, pin = FALSE, events = "pin"), class = "hovercraft_error_events")
-    expect_s3_class(tip_spec(rows, events = "hint"), "hovercraft_spec")
-    expect_s3_class(tip_spec(rows, pin = TRUE, events = c("hint", "pin", "copy")), "hovercraft_spec")
+    expect_error(tip_spec(rows, events = "pin"), "no pin", class = "hc_error_events")
+    expect_error(tip_spec(rows, events = c("hint", "copy")), "copy", class = "hc_error_events")
+    expect_error(tip_spec(rows, pin = FALSE, events = "pin"), class = "hc_error_events")
+    expect_s3_class(tip_spec(rows, events = "hint"), "hc_spec")
+    expect_s3_class(tip_spec(rows, pin = TRUE, events = c("hint", "pin", "copy")), "hc_spec")
   })
 
   it("refuses a list of CSS variables as the style of the table or of a spec, as tip_on() does", {
     css <- tip_style(theme = list("--x" = "red"))
-    expect_error(tip_table(dt(), rows = rows, style = css), "CSS variables", class = "hovercraft_error_style")
-    expect_error(tip_table(dt(), rows = tip_spec(rows, style = css)), "CSS variables", class = "hovercraft_error_style")
+    expect_error(tip_table(dt(), rows = rows, style = css), "CSS variables", class = "hc_error_style")
+    expect_error(tip_table(dt(), rows = tip_spec(rows, style = css)), "CSS variables", class = "hc_error_style")
     expect_error(
       tip_table(dt(), cells = list(wins = tip_spec("x", style = css))),
       "CSS variables",
-      class = "hovercraft_error_style"
+      class = "hc_error_style"
     )
   })
 
   it("no longer takes pin or events on the table, and says where they went", {
-    expect_error(tip_table(dt(), rows = rows, id = "t", pin = TRUE), "tip_spec", class = "hovercraft_error_argument")
+    expect_error(tip_table(dt(), rows = rows, id = "t", pin = TRUE), "tip_spec", class = "hc_error_argument")
     expect_error(
       tip_table(dt(), rows = rows, id = "t", events = "pin"),
       "tip_spec",
-      class = "hovercraft_error_argument"
+      class = "hc_error_argument"
     )
   })
 })
@@ -1127,7 +1127,7 @@ describe("the _pinned input of a table", {
   })
 
   it("is registered with Shiny when the package loads, under the type the page names", {
-    expect_identical(tip_pinned_input_type(), "hovercraft.pinned")
+    expect_identical(tip_pinned_input_type(), "hc.pinned")
     expect_identical(tip_runtime_config()$pinnedType, tip_pinned_input_type())
     # A type that is already registered refuses a second handler unless it is forced.
     expect_error(shiny::registerInputHandler(tip_pinned_input_type(), function(...) NULL), "already")
@@ -1154,21 +1154,21 @@ describe("tip_table() on the names it is given", {
     expect_error(
       tip_table(dt(), cells = list(wins = "a", wins = "b")),
       "more than once",
-      class = "hovercraft_error_field"
+      class = "hc_error_field"
     )
     expect_error(
       tip_table(rt(), headers = list(team = "a", wins = "b", team = "c")),
       "team",
-      class = "hovercraft_error_field"
+      class = "hc_error_field"
     )
   })
 
   it("stops words that are exactly the name of a template made with tip_define()", {
     withr::defer(tip_reset())
     tip_define(row_tip = tip_template(tip_text("{{ team }}")))
-    expect_error(tip_table(dt(), rows = "row_tip"), "tip_template", class = "hovercraft_error_template")
-    expect_error(tip_table(dt(), cells = c(wins = "row_tip")), class = "hovercraft_error_template")
-    expect_error(tip_table(dt(), rows = tip_spec("row_tip")), class = "hovercraft_error_template")
+    expect_error(tip_table(dt(), rows = "row_tip"), "tip_template", class = "hc_error_template")
+    expect_error(tip_table(dt(), cells = c(wins = "row_tip")), class = "hc_error_template")
+    expect_error(tip_table(dt(), rows = tip_spec("row_tip")), class = "hc_error_template")
     # Words that only start with the name, and the template itself, are fine.
     expect_s3_class(tip_table(dt(), rows = "row_tip is"), "datatables")
     expect_s3_class(tip_table(dt(), rows = tip_template(tip_text("{{ team }}"))), "datatables")
@@ -1178,9 +1178,9 @@ describe("tip_table() on the names it is given", {
 describe("tip_table(max_pins =)", {
   pins <- function(...) tip_spec("{{ team }}", pin = TRUE, ...)
   ops_of <- function(widget) {
-    deps <- Filter(function(dep) grepl("^hovercraft-pins-", dep$name), widget$dependencies)
+    deps <- Filter(function(dep) grepl("^hc-pins-", dep$name), widget$dependencies)
     lapply(deps, function(dep) {
-      jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hovercraft-ops"]])), simplifyVector = FALSE)[[1]]
+      jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hc-ops"]])), simplifyVector = FALSE)[[1]]
     })
   }
 
@@ -1209,14 +1209,14 @@ describe("tip_table(max_pins =)", {
     for (bad in list(0, 11, 1.5, NA, "2", c(1, 2))) {
       expect_error(
         tip_table(dt(), rows = pins(), id = "scores", max_pins = bad),
-        class = "hovercraft_error_argument"
+        class = "hc_error_argument"
       )
     }
     expect_no_error(tip_table(dt(), rows = pins(), id = "scores", max_pins = 10))
   })
 
   it("needs the table's id and a rows spec that pins, and says which is missing", {
-    expect_error(tip_table(dt(), rows = pins(), max_pins = 2), class = "hovercraft_error_pin")
+    expect_error(tip_table(dt(), rows = pins(), max_pins = 2), class = "hc_error_pin")
     expect_error(tip_table(dt(), rows = pins(), max_pins = 2), "max_pins")
     expect_error(tip_table(dt(), rows = pins(), max_pins = 2), "id")
     expect_error(tip_table(dt(), rows = "{{ team }}", id = "scores", max_pins = 2), "max_pins")
@@ -1242,7 +1242,7 @@ describe("tip_spec(to = ) for the rows of tip_table()", {
     expect_identical(tip_spec(rows, to = "in_place")$to, "in_place")
     expect_identical(tip_spec(rows, to = "in_place")$to, tip_spec(rows, pin = NULL, to = "in_place")$to)
     for (bad in list("beside", "", NA_character_, c("float", "in_place"), TRUE, 1)) {
-      expect_error(tip_spec(rows, to = bad), "to", class = "hovercraft_error_argument")
+      expect_error(tip_spec(rows, to = bad), "to", class = "hc_error_argument")
     }
   })
 
@@ -1267,7 +1267,7 @@ describe("tip_spec(to = ) for the rows of tip_table()", {
 
   it("adds the panel's stylesheet only when a row opens in place", {
     css <- function(widget) {
-      table <- Filter(function(dep) dep$name == "hovercraft-table", widget$dependencies)[[1]]
+      table <- Filter(function(dep) dep$name == "hc-table", widget$dependencies)[[1]]
       table$stylesheet
     }
     expect_identical(css(tip_table(rt(), rows = tip_spec(rows, pin = TRUE, to = "in_place"), id = "t")), "table.css")
@@ -1279,17 +1279,17 @@ describe("tip_spec(to = ) for the rows of tip_table()", {
     expect_error(
       tip_table(rt(), rows = tip_spec(rows, to = "in_place"), id = "t"),
       "a pin",
-      class = "hovercraft_error_pin"
+      class = "hc_error_pin"
     )
     expect_error(
       tip_table(rt(), rows = tip_spec(rows, pin = TRUE, to = "in_place")),
       "table's id",
-      class = "hovercraft_error_pin"
+      class = "hc_error_pin"
     )
     expect_error(
       tip_table(rt(), rows = tip_spec(rows, to = "in_place")),
       "a pin and the table's id",
-      class = "hovercraft_error_pin"
+      class = "hc_error_pin"
     )
   })
 
@@ -1298,12 +1298,12 @@ describe("tip_spec(to = ) for the rows of tip_table()", {
     expect_error(
       tip_table(rt(), cells = list(wins = spec), id = "t"),
       "only rows open in place",
-      class = "hovercraft_error_pin"
+      class = "hc_error_pin"
     )
     expect_error(
       tip_table(rt(), headers = list(wins = spec), id = "t"),
       "only rows open in place",
-      class = "hovercraft_error_pin"
+      class = "hc_error_pin"
     )
     expect_no_error(tip_table(rt(), cells = list(wins = tip_spec("x", to = "float")), id = "t"))
   })
@@ -1314,7 +1314,7 @@ describe("tip_spec(to = ) for the rows of tip_table()", {
     expect_error(
       tip_table(fixed, rows = tip_spec(rows, pin = TRUE, to = "in_place"), id = "t"),
       "FixedColumns",
-      class = "hovercraft_error_widget"
+      class = "hc_error_widget"
     )
     expect_no_error(tip_table(fixed, rows = tip_spec(rows, pin = TRUE), id = "t"))
     expect_no_error(tip_table(dt(), rows = tip_spec(rows, pin = TRUE, to = "in_place"), id = "t"))
@@ -1337,11 +1337,11 @@ describe("tip_spec(to = ) for the rows of tip_table()", {
   it("spells the panel's class names as the table layer writes them", {
     css <- paste(readLines(system.file("table", "table.css", package = "hovercraft")), collapse = "\n")
     js <- paste(readLines(system.file("table", "table.js", package = "hovercraft")), collapse = "\n")
-    for (name in c("hovercraft-panel-box", "hovercraft-panel-cell", "hovercraft-more-strip-in")) {
+    for (name in c("hc-panel-box", "hc-panel-cell", "hc-more-strip-in")) {
       expect_true(grepl(name, css, fixed = TRUE), info = name)
     }
-    expect_true(grepl("hovercraft-panel-box", js, fixed = TRUE))
-    expect_true(grepl("data-hovercraft-panel", js, fixed = TRUE))
+    expect_true(grepl("hc-panel-box", js, fixed = TRUE))
+    expect_true(grepl("data-hc-panel", js, fixed = TRUE))
   })
 })
 
@@ -1357,16 +1357,16 @@ describe("tip_table() with a toolbar", {
       "\\1",
       look_of(got, column)
     )
-    dep <- Filter(function(d) identical(d$name, paste0("hovercraft-theme-", hash)), got$dependencies)
+    dep <- Filter(function(d) identical(d$name, paste0("hc-theme-", hash)), got$dependencies)
     dep_css(dep[[1]])
   }
   setting <- function(name) paste0("--", sub("^data-", "", tip_names()$attribute), "-buttons-", name)
-  quiet <- function(x) withCallingHandlers(x, hovercraft_contrast = function(w) invokeRestart("muffleWarning"))
+  quiet <- function(x) withCallingHandlers(x, hc_warning_contrast = function(w) invokeRestart("muffleWarning"))
   contrast_warnings <- function(expr) {
     found <- list()
     withCallingHandlers(
       expr,
-      hovercraft_contrast = function(w) {
+      hc_warning_contrast = function(w) {
         found[[length(found) + 1L]] <<- w
         invokeRestart("muffleWarning")
       }
@@ -1374,7 +1374,7 @@ describe("tip_table() with a toolbar", {
     found
   }
   # A heading band under the corner buttons: measured on the band unless a chip sits behind them.
-  band <- quiet(tip_theme(heading = tip_rect(fill = "#b91c1c", bleed = TRUE, colour = "#ffffff")))
+  band <- quiet(tip_theme(heading = tip_box(fill = "#b91c1c", bleed = TRUE, colour = "#ffffff")))
   faint <- quiet(tip_theme(light = list(bg = "#ffffff", text = "#eeeeee")))
 
   it("writes the toolbar of the table's style on every cell", {
@@ -1409,7 +1409,7 @@ describe("tip_table() with a toolbar", {
     expect_match(kept, paste0(setting("offset"), ": 2px;"), fixed = TRUE)
     expect_no_match(kept, setting("shape"), fixed = TRUE)
     row_css <- paste(
-      vapply(got$dependencies, function(d) if (startsWith(d$name, "hovercraft-theme-")) dep_css(d) else "", ""),
+      vapply(got$dependencies, function(d) if (startsWith(d$name, "hc-theme-")) dep_css(d) else "", ""),
       collapse = "\n"
     )
     expect_match(row_css, paste0(setting("chip"), ": 1;"), fixed = TRUE)
@@ -1469,7 +1469,7 @@ describe("tip_table() with a toolbar", {
     )
     messages <- vapply(got, conditionMessage, "")
     expect_length(got, 2L)
-    expect_s3_class(got[[1L]], "hovercraft_contrast")
+    expect_s3_class(got[[1L]], "hc_warning_contrast")
     expect_true(any(grepl("muted", messages, fixed = TRUE)))
     expect_true(any(grepl("accent", messages, fixed = TRUE)))
   })

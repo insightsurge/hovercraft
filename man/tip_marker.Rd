@@ -18,7 +18,7 @@ tip preset in use. \code{"wavy"} is a long gentle wave in the text's own colour,
 \code{NULL} (the default) for the built-in one. It is added to the tag as a child that a screen reader skips.}
 }
 \value{
-A \code{hovercraft_marker} object, to give as \verb{marker =} to \code{\link[=tip_on]{tip_on()}}, \code{\link[=tip_table]{tip_table()}} or \code{\link[=tip_spec]{tip_spec()}}. Its
+A \code{hc_marker} object, to give as \verb{marker =} to \code{\link[=tip_on]{tip_on()}}, \code{\link[=tip_table]{tip_table()}} or \code{\link[=tip_spec]{tip_spec()}}. Its
 fields are internal; pass the object on.
 }
 \description{

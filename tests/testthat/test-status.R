@@ -16,19 +16,19 @@ describe("the badge status stylesheet", {
   })
 
   it("is dark in the operating system's dark mode when the page has no theme, and in the tip's own dark mode", {
-    expect_match(css, "[data-hovercraft-mode=\"dark\"] ", fixed = TRUE)
+    expect_match(css, "[data-hc-mode=\"dark\"] ", fixed = TRUE)
     expect_match(css, "@media (prefers-color-scheme:dark){:root:not([data-bs-theme])", fixed = TRUE)
     # A tip that is forced to light mode stays light in a dark system.
-    expect_match(css, ":not([data-hovercraft-mode=\"light\"])", fixed = TRUE)
+    expect_match(css, ":not([data-hc-mode=\"light\"])", fixed = TRUE)
   })
 
   it("is dark in the operating system's dark mode for the output error, and logical for the table panel", {
     shiny <- paste(readLines(system.file("runtime", "shiny.css", package = "hovercraft")), collapse = "\n")
     expect_match(shiny, "@media (prefers-color-scheme: dark)", fixed = TRUE)
     expect_match(shiny, ":root:not([data-bs-theme]) .hc-output-error", fixed = TRUE)
-    expect_match(shiny, "[data-hovercraft-mode=\"dark\"] .hc-output-error", fixed = TRUE)
+    expect_match(shiny, "[data-hc-mode=\"dark\"] .hc-output-error", fixed = TRUE)
     table <- paste(readLines(system.file("table", "table.css", package = "hovercraft")), collapse = "\n")
-    panel <- sub("^.*?(\\.hovercraft-panel-box \\{[^}]*position: sticky[^}]*\\}).*$", "\\1", table, perl = TRUE)
+    panel <- sub("^.*?(\\.hc-panel-box \\{[^}]*position: sticky[^}]*\\}).*$", "\\1", table, perl = TRUE)
     expect_match(panel, "inset-inline-start: 0", fixed = TRUE)
     expect_no_match(panel, "left:", fixed = TRUE)
   })

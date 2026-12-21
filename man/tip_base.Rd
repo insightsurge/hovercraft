@@ -3,7 +3,7 @@
 \name{tip_base}
 \alias{tip_base}
 \alias{tip_font}
-\alias{tip_rect}
+\alias{tip_box}
 \title{Style each part of a tip}
 \usage{
 tip_base(
@@ -36,7 +36,7 @@ tip_font(
   color = NULL
 )
 
-tip_rect(
+tip_box(
   ...,
   fill = NULL,
   colour = NULL,
@@ -98,16 +98,16 @@ then sit on the band, and their words are measured on its fill unless \code{butt
 \item{font}{The words in the box: a \code{tip_font()}. When the box sets \code{colour}, the font cannot set it again.}
 }
 \value{
-\code{tip_base()} a \code{hovercraft_base} object, \code{tip_font()} a \code{hovercraft_font} object and \code{tip_rect()} a
-\code{hovercraft_rect} object, to give to \code{\link[=tip_theme]{tip_theme()}}. Their fields are internal.
+\code{tip_base()} a \code{hc_base} object, \code{tip_font()} a \code{hc_font} object and \code{tip_box()} a
+\code{hc_box} object, to give to \code{\link[=tip_theme]{tip_theme()}}. Their fields are internal.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 Three helpers for \code{\link[=tip_theme]{tip_theme()}}. \code{tip_base()} styles the whole tip and sets the colours its parts share.
 \code{tip_font()} styles a block of words: a template's kicker, title and meta, its text, field labels and values, and its
-foot. \code{tip_rect()}
+foot. \code{tip_box()}
 styles a block with a box: the heading, a badge, a code block, an output, the More button and the tip's buttons.
-Give them to \code{\link[=tip_theme]{tip_theme()}}: \code{tip_theme(base = tip_base(...), title = tip_font(...), code = tip_rect(...))}. A
+Give them to \code{\link[=tip_theme]{tip_theme()}}: \code{tip_theme(base = tip_base(...), title = tip_font(...), code = tip_box(...))}. A
 property left out keeps what the tip has without it: the value the page or the preset gives for the base, and the
 tip's own look for a block.
 }
@@ -128,16 +128,16 @@ when it has none of its own; a heading that sets its own words gives them to the
 \code{\link[=tip_theme]{tip_theme()}} measures them for contrast; see its section on contrast warnings.
 }
 \examples{
-tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = c("#0f172a", dark = "#f1f5f9"), size = 14)
+tip_base(fill = c(light = "#ffffff", dark = "#1e293b"), colour = c(light = "#0f172a", dark = "#f1f5f9"), size = 14)
 tip_font(weight = 700, case = "upper", tracking = 0.05)
-tip_rect(fill = "#f1f5f9", radius = 4, font = tip_font(family = "Menlo, monospace"))
+tip_box(fill = "#f1f5f9", radius = 4, font = tip_font(family = "Menlo, monospace"))
 tip_theme(
   base = tip_base(fill = "#ffffff", colour = "#0f172a", muted = "#475569", radius = 8),
-  heading = tip_rect(fill = "#0f766e", colour = "#ffffff", bleed = TRUE),
+  heading = tip_box(fill = "#0f766e", colour = "#ffffff", bleed = TRUE),
   title = tip_font(weight = 700, colour = "#ffffff"),
   label = tip_font(case = "upper", size = "0.8em"),
   # The corner buttons sit on the band: a fill of their own keeps them readable there.
-  buttons = tip_rect(fill = "#ffffff", border = "#0f766e")
+  buttons = tip_box(fill = "#ffffff", border = "#0f766e")
 )
 }
 \seealso{

@@ -1,9 +1,9 @@
 # Errors and warnings are classed, so a caller (and a test) can tell one kind from another. Every error also has the
-# class `hovercraft_error`, every warning `hovercraft_warning`. `call` is the user-facing function. Data that goes into
+# class `hc_error`, every warning `hc_warning`. `call` is the user-facing function. Data that goes into
 # a message is substituted by cli (`{.val {x}}`), which keeps braces in it from being read again.
 
 tip_abort <- function(message, class = NULL, ..., call = rlang::caller_env(), .envir = parent.frame()) {
-  cli::cli_abort(message, class = c(class, "hovercraft_error"), ..., call = call, .envir = .envir)
+  cli::cli_abort(message, class = c(class, "hc_error"), ..., call = call, .envir = .envir)
 }
 
 # The message is given to rlang as a function, so cli formats it only when the warning is shown or read. `cli_warn()`
@@ -14,7 +14,7 @@ tip_warn <- function(message, class = NULL, ..., call = rlang::caller_env(), .en
   force(message)
   rlang::warn(
     function(cnd, ...) cli::format_warning(message, .envir = .envir),
-    class = c(class, "hovercraft_warning"),
+    class = c(class, "hc_warning"),
     ...,
     call = call,
     use_cli_format = FALSE

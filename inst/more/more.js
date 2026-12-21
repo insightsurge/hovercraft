@@ -7,15 +7,15 @@
 // tip again in place: it keeps the tip open, on its side and at its edge (engine 0.58.0), and sends no event for a hint.
 // A pinned tip drawn again sends `updated`. Like inst/pin/pin.js the button is a separate element that carries the part
 // mark, because a hint is read-only for a screen reader; in a pinned tip it is a tab stop after the tip's own. R gives
-// the names as data in a <meta name="hovercraft-more-config">.
+// the names as data in a <meta name="hc-more-config">.
 (() => {
   if (window.HovercraftMore) return;
 
   let names = null;
   const decode = (content) =>
     JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0))));
-  const STRIP = 'hovercraft-more-strip';
-  const SLOT = 'hovercraft-more-slot';
+  const STRIP = 'hc-more-strip';
+  const SLOT = 'hc-more-slot';
   // How long a button stays after its hint was told to close, so it fades with the hint and never outlives it.
   const LINGER = 600;
   // What is open now: one button for the hint, and one for each pinned tip (the page can keep several pins), so a hint
@@ -232,7 +232,7 @@
       put(o, 'color', style.color);
       if (o.written.bg !== style.backgroundColor) {
         o.written.bg = style.backgroundColor;
-        strip.style.setProperty('--hovercraft-more-bg', style.backgroundColor);
+        strip.style.setProperty('--hc-more-bg', style.backgroundColor);
       }
       o.frame = view.requestAnimationFrame(() => place(o));
       return;
@@ -250,7 +250,7 @@
     // The button is opaque in the tip's own colour, so it does not show the words that scroll under it.
     if (o.written.bg !== style.backgroundColor) {
       o.written.bg = style.backgroundColor;
-      strip.style.setProperty('--hovercraft-more-bg', style.backgroundColor);
+      strip.style.setProperty('--hc-more-bg', style.backgroundColor);
     }
     put(o, 'opacity', style.opacity);
     o.frame = view.requestAnimationFrame(() => place(o));
@@ -565,6 +565,6 @@
       document.addEventListener('keydown', onTab, true);
     },
   });
-  const meta = document.querySelector('meta[name="hovercraft-more-config"]');
+  const meta = document.querySelector('meta[name="hc-more-config"]');
   if (meta) window.HovercraftMore.start(decode(meta.content));
 })();

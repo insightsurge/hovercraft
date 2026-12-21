@@ -10,7 +10,7 @@ describe("tip_on(focusable = TRUE)", {
     tip_on(tags$span("Baseline", id = "stop", role = "button"), "The first screening value", focusable = TRUE),
     suppressWarnings(
       tip_on(tags$span("Week 4", id = "plain", role = "button"), "The fourth week"),
-      classes = "hovercraft_warning_focus"
+      classes = "hc_warning_focus"
     ),
     tags$button("After", id = "after")
   )

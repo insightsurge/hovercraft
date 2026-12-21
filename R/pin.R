@@ -35,7 +35,7 @@ tip_check_pin_id <- function(effective_id, call = rlang::caller_env()) {
         "{.arg pin} needs an id, and the tag has none.",
         i = "Give {.fn tip_on} an {.arg id}, or the tag an {.code id} of its own."
       ),
-      class = "hovercraft_error_pin",
+      class = "hc_error_pin",
       call = call
     )
   }
@@ -61,7 +61,7 @@ tip_selector_matches <- function(selector, tag) {
         "The hovercraft tip engine refuses to pin {.val {selector}}, a selector this hovercraft cannot read.",
         i = "Update hovercraft to the version made for this copy of the engine."
       ),
-      class = "hovercraft_error_pin",
+      class = "hc_error_pin",
       call = NULL
     )
   }
@@ -90,7 +90,7 @@ tip_check_pin_tag <- function(tag, call = rlang::caller_env()) {
         "{.arg pin} is given, but a {.code <{tag$name}>} tag cannot pin: its own click does something else.",
         i = "Put the tip on a button that does not submit a form, or on a {.code <div>} or {.code <span>} around it."
       ),
-      class = "hovercraft_error_pin",
+      class = "hc_error_pin",
       call = call
     )
   }
@@ -144,7 +144,7 @@ tip_check_pin_click <- function(tag, call = rlang::caller_env()) {
         "{.code pin = \"click\"} is given, but a {.code <{tag$name}>} tag cannot pin: its click does something else.",
         i = "Put the tip on a {.code <div>} or {.code <span>} around it, and give that {.code pin = TRUE}."
       ),
-      class = "hovercraft_error_pin",
+      class = "hc_error_pin",
       call = call
     )
   }
@@ -156,7 +156,7 @@ tip_check_pin_click <- function(tag, call = rlang::caller_env()) {
         paste0("{.code pin = \"click\"} cannot go on a tag that ", where, ": a click would pin it, not use it."),
         i = "Use {.code pin = TRUE}: the pin button in the tip's corner and the pin key pin it; a click still works."
       ),
-      class = "hovercraft_error_pin",
+      class = "hc_error_pin",
       call = call
     )
   }
@@ -185,13 +185,13 @@ tip_pin_dependency <- function() {
   )
   # The names are data in a <meta>, which inst/pin/pin.js reads when it loads; no inline script starts it.
   htmltools::htmlDependency(
-    name = "hovercraft-pin",
+    name = "hc-pin",
     version = as.character(getNamespaceVersion("hovercraft")),
     src = "pin",
     package = "hovercraft",
     script = "pin.js",
     stylesheet = "pin.css",
-    meta = list("hovercraft-pin-config" = tip_meta_value(config)),
+    meta = list("hc-pin-config" = tip_meta_value(config)),
     all_files = FALSE
   )
 }
@@ -245,18 +245,18 @@ tip_check_keys <- function(keys, call = rlang::caller_env()) {
 # The number of pins in a dependency of its own, named by the number: htmltools keeps one dependency of a name, so two
 # numbers are two dependencies, and the runtime script sees both and warns when they differ.
 tip_max_pins_dependency <- function(max_pins) {
-  tip_gen_dependency(paste0("hovercraft-max-pins-", max_pins), ops = list(list(op = "maxPins", value = max_pins)))
+  tip_gen_dependency(paste0("hc-max-pins-", max_pins), ops = list(list(op = "maxPins", value = max_pins)))
 }
 
 tip_keys_dependency <- function(off) {
-  name <- paste0("hovercraft-keys-", if (length(off)) paste(off, collapse = "-") else "none")
+  name <- paste0("hc-keys-", if (length(off)) paste(off, collapse = "-") else "none")
   tip_gen_dependency(name, ops = list(list(op = "keys", off = as.list(off))))
 }
 
 # A table's own count of pins, by the table's id as the inputs know it.
 tip_table_pins_dependency <- function(id, max) {
   tip_gen_dependency(
-    paste0("hovercraft-pins-", substr(rlang::hash(list(id, max)), 1L, 12L)),
+    paste0("hc-pins-", substr(rlang::hash(list(id, max)), 1L, 12L)),
     ops = list(list(op = "tablePins", id = id, max = max))
   )
 }

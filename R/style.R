@@ -4,7 +4,7 @@
 # and CSS variables for a theme. Nothing here edits the engine.
 
 tip_style_abort <- function(message, ..., class = NULL, call, .envir = parent.frame()) {
-  tip_abort(message, class = c(class, "hovercraft_error_style"), ..., call = call, .envir = .envir)
+  tip_abort(message, class = c(class, "hc_error_style"), ..., call = call, .envir = .envir)
 }
 
 # The preset names the engine ships, from its page contract, and the word that turns an inherited preset off.
@@ -35,7 +35,7 @@ tip_style_preset <- function(x, arg, call) {
           "and {.code tip_style(class = )} for your own CSS."
         )
       ),
-      class = "hovercraft_error_style_css",
+      class = "hc_error_style_css",
       call = call
     )
   }
@@ -108,7 +108,7 @@ tip_style_number <- function(x, arg, call, field = arg) {
 
 # `motion =`, a word or a tip_motion(), as a tip_motion(): a word is how a tip enters.
 tip_style_motion <- function(x, arg, call) {
-  if (is.null(x) || inherits(x, "hovercraft_motion")) {
+  if (is.null(x) || inherits(x, "hc_motion")) {
     return(x)
   }
   new_tip_motion(list(enter = tip_motion_word(x, "enter", arg, call)))
@@ -116,7 +116,7 @@ tip_style_motion <- function(x, arg, call) {
 
 # `toolbar =`: NULL, or a tip_toolbar().
 tip_style_toolbar_arg <- function(x, arg, call) {
-  if (is.null(x) || inherits(x, "hovercraft_toolbar")) {
+  if (is.null(x) || inherits(x, "hc_toolbar")) {
     return(x)
   }
   tip_style_abort(
@@ -124,7 +124,7 @@ tip_style_toolbar_arg <- function(x, arg, call) {
       "{.arg {arg}} must be made with {.fn tip_toolbar}, not {.obj_type_friendly {x}}.",
       i = "Give {.code tip_toolbar(offset = , chip = , rounded = , icons = )}, or {.code NULL} to inherit."
     ),
-    class = "hovercraft_error_style_toolbar",
+    class = "hc_error_style_toolbar",
     call = call
   )
 }
@@ -140,7 +140,7 @@ tip_style_pulse <- function(x, arg, call) {
         "{.arg {arg}} must be one of the looks of the pulse, {.val {tip_pulse_looks()}}.",
         i = "{.code tip_style(pulse = )} sets only the look; {.code tip_on(pulse = TRUE)} turns the pulse on."
       ),
-      class = "hovercraft_error_style_pulse",
+      class = "hc_error_style_pulse",
       call = call
     )
   }
@@ -149,12 +149,12 @@ tip_style_pulse <- function(x, arg, call) {
 
 # `join =`: NULL, or one of the joins the engine draws.
 tip_style_join <- function(x, arg, call) {
-  tip_check_value(tip_size_field("join"), x, arg, call, what = "a join", class = "hovercraft_error_style_join")
+  tip_check_value(tip_size_field("join"), x, arg, call, what = "a join", class = "hc_error_style_join")
 }
 
 # `join =`: a word, or a tip_join(), as a tip_join() (a word is a join with no size and no anchor).
 tip_style_join_part <- function(x, arg, call) {
-  if (inherits(x, "hovercraft_join") || is.null(x)) {
+  if (inherits(x, "hc_join") || is.null(x)) {
     return(x)
   }
   new_tip_join(tip_style_join(x, arg, call))
@@ -177,7 +177,7 @@ new_tip_style <- function(
 ) {
   # A style keeps how a tip enters in `motion`, as a word, and the other parts of a tip_motion() in `moves`.
   moves <- NULL
-  if (inherits(motion, "hovercraft_motion")) {
+  if (inherits(motion, "hc_motion")) {
     rest <- unclass(motion)[names(motion) != "enter"]
     moves <- if (length(rest)) rest
     motion <- motion$enter
@@ -203,7 +203,7 @@ new_tip_style <- function(
       pulse = pulse,
       moves = moves
     ),
-    class = "hovercraft_style"
+    class = "hc_style"
   )
 }
 
@@ -216,7 +216,7 @@ tip_style_over <- function(near, far) {
   # A theme on each side merges value by value, the nearer winning; each was checked for contrast when it was made.
   theme <- near$theme %||% far$theme
   if (!is.null(near$theme) && !is.null(far$theme)) {
-    theme <- withCallingHandlers(far$theme + near$theme, hovercraft_contrast = function(w) {
+    theme <- withCallingHandlers(far$theme + near$theme, hc_warning_contrast = function(w) {
       invokeRestart("muffleWarning")
     })
   }
@@ -264,7 +264,7 @@ tip_style_moving <- function(style) {
 #' result as `style =` to [tip_on()] for one tag, to [tip_table()] or [tip_spec()], or to [use_hovercraft()] for the
 #' whole page.
 #' A preset is a look to edit: give it with the theme and toolbar you want changed, as in
-#' `tip_style("modern", theme = tip_theme(heading = tip_rect(fill = "#b91c1c")))`, and it keeps the rest.
+#' `tip_style("modern", theme = tip_theme(heading = tip_box(fill = "#b91c1c")))`, and it keeps the rest.
 #' A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
 #' every page of an app can also be set once, with `options(hovercraft.style = )`; see [use_hovercraft()].
 #'
@@ -349,7 +349,7 @@ tip_style_moving <- function(style) {
 #'
 #' @section Themes on one tag:
 #' A theme given to a tag sets whatever a [tip_theme()] sets: the roles `bg`, `text`, `border`, `code_bg`, `pulse`,
-#' `radius`, `shadow` and `font`, and the base and blocks given with [tip_base()], [tip_font()] and [tip_rect()]. CSS
+#' `radius`, `shadow` and `font`, and the base and blocks given with [tip_base()], [tip_font()] and [tip_box()]. CSS
 #' variables given as a list of names that start with `--` reach the tip only from the page, not from a tag, because a
 #' tip is drawn away from its tag.
 #'
@@ -383,7 +383,7 @@ tip_style_moving <- function(style) {
 #' @param toolbar The look of the buttons area, a [tip_toolbar()] (its offset, chip, rounded corners and icons), or
 #'   `NULL` (the default) to inherit. See the section on the buttons area.
 #'
-#' @returns A `hovercraft_style` object, to give as `style =` to [tip_on()] or [use_hovercraft()]. Its fields are
+#' @returns A `hc_style` object, to give as `style =` to [tip_on()] or [use_hovercraft()]. Its fields are
 #'   internal; pass the object on.
 #' @family tooltips
 #' @examples
@@ -432,7 +432,7 @@ tip_style <- function(
       "pin_width",
       "toolbar"
     ),
-    class = "hovercraft_error_style"
+    class = "hc_error_style"
   )
   preset <- tip_style_preset(preset, "preset", call)
   toolbar <- tip_style_toolbar_arg(toolbar, "toolbar", call)
@@ -446,7 +446,7 @@ tip_style <- function(
   } else {
     theme <- withCallingHandlers(
       tip_as_theme(theme, call),
-      hovercraft_contrast = function(w) invokeRestart("muffleWarning")
+      hc_warning_contrast = function(w) invokeRestart("muffleWarning")
     )
     if (!is.null(theme)) {
       tip_theme_contrast(theme, call, assumed)
@@ -495,19 +495,19 @@ tip_presets <- function() {
 # tip_style(<part>) (for now a tip_theme() or a bslib theme). A bare list is not taken: it is ambiguous once a style has
 # more parts than a theme.
 tip_as_style <- function(x, arg = "style", call = rlang::caller_env()) {
-  if (is.null(x) || inherits(x, "hovercraft_style")) {
+  if (is.null(x) || inherits(x, "hc_style")) {
     return(x)
   }
-  if (inherits(x, "hovercraft_motion")) {
+  if (inherits(x, "hc_motion")) {
     return(new_tip_style(motion = tip_style_motion(x, arg, call)))
   }
-  if (inherits(x, "hovercraft_toolbar")) {
+  if (inherits(x, "hc_toolbar")) {
     return(new_tip_style(toolbar = x))
   }
-  if (inherits(x, "hovercraft_join")) {
+  if (inherits(x, "hc_join")) {
     return(new_tip_style(join = x$type, join_size = x$size, join_anchor = x$anchor))
   }
-  if (inherits(x, c("hovercraft_theme", "bs_theme"))) {
+  if (inherits(x, c("hc_theme", "bs_theme"))) {
     return(new_tip_style(theme = tip_as_theme(x, call)))
   }
   if (is.character(x) && !inherits(x, "AsIs")) {
@@ -560,7 +560,7 @@ tip_size_values <- function(style) {
 # icons, all set by the runtime script from data. The engine reads a preset from the attribute before its settings. Its
 # own dependency, not part of the engine's, so that the plain engine dependency every tag attaches can never replace it,
 # with the dependencies of the icon tags after it. NULL when the style sets nothing.
-tip_style_page <- function(style, name = "hovercraft-style", layer = NULL, under = NULL) {
+tip_style_page <- function(style, name = "hc-style", layer = NULL, under = NULL) {
   reset <- tip_style_resets(style, under)
   css <- paste0(
     if (is.null(style$theme)) "" else tip_theme_css(style$theme, "body"),
@@ -629,7 +629,7 @@ tip_style_resets <- function(style, under) {
 }
 
 # The variables a theme writes, in light and dark alike, without their leading `--`: the engine's
-# (`hovercraft-tip-bg`) and hovercraft's own (`hovercraft-badge-own-bg`, which inst/runtime/status.css reads).
+# (`hc-tip-bg`) and hovercraft's own (`hc-badge-own-bg`, which inst/runtime/status.css reads).
 tip_theme_variables <- function(theme) {
   if (is.null(theme)) {
     return(character())
@@ -676,7 +676,7 @@ tip_style_option <- function(call = rlang::caller_env()) {
     style <- tip_as_style(x, "options(hovercraft.style)", call)
     tip_style_cache$given <- style
     tip_style_cache$style <- if (!is.null(style)) {
-      tip_style_page(style, "hovercraft-style-option", layer = "hovercraft-style-option")
+      tip_style_page(style, "hc-style-option", layer = "hc-style-option")
     }
     tip_style_cache$key <- key
   }
@@ -704,7 +704,7 @@ tip_check_style_tokens <- function(style, call = rlang::caller_env()) {
         i = "Give {.fn tip_theme} roles instead, such as {.code tip_theme(light = list(radius = 8))}.",
         i = "A list of CSS variables is for the whole page: give it to {.fn use_hovercraft}."
       ),
-      class = "hovercraft_error_style",
+      class = "hc_error_style",
       call = call
     )
   }
@@ -755,7 +755,7 @@ tip_style_tag <- function(style, call = rlang::caller_env()) {
         unique(c(names(tip_size_values(style)), tip_setting_names(tip_theme_variables(style$theme)))),
         collapse = " "
       )
-      deps <- c(deps, list(tip_gen_dependency(paste0("hovercraft-theme-", hash), css)))
+      deps <- c(deps, list(tip_gen_dependency(paste0("hc-theme-", hash), css)))
     }
   }
   list(attribs = attribs, deps = deps)
@@ -781,7 +781,7 @@ tip_icons_shown <- function(html) {
 }
 
 #' @export
-format.hovercraft_style <- function(x, ...) {
+format.hc_style <- function(x, ...) {
   args <- c(
     if (!is.null(x$preset)) encodeString(x$preset, quote = "\""),
     if (!is.null(x$theme)) paste0("theme = ", format(x$theme)),
@@ -799,7 +799,7 @@ format.hovercraft_style <- function(x, ...) {
 }
 
 #' @export
-print.hovercraft_style <- function(x, ...) {
+print.hc_style <- function(x, ...) {
   cli::cat_line(format(x))
   invisible(x)
 }

@@ -26,7 +26,7 @@ describe("tip_presets()", {
 describe("tip_style()", {
   it("holds nothing when it is given nothing, so it inherits everything", {
     got <- tip_style()
-    expect_s3_class(got, "hovercraft_style")
+    expect_s3_class(got, "hc_style")
     expect_null(got$preset)
     expect_null(got$theme)
     expect_null(got$class)
@@ -39,43 +39,43 @@ describe("tip_style()", {
   })
 
   it("stops on a name that is not a preset, and names the close one", {
-    expect_error(tip_style("sobre"), class = "hovercraft_error_style")
+    expect_error(tip_style("sobre"), class = "hc_error_style")
     expect_error(tip_style("sobre"), "sober")
-    expect_error(tip_style(3), class = "hovercraft_error_argument")
-    expect_error(tip_style(c("sober", "dense")), class = "hovercraft_error_argument")
+    expect_error(tip_style(3), class = "hc_error_argument")
+    expect_error(tip_style(c("sober", "dense")), class = "hc_error_argument")
   })
 
   it("stops on a string that looks like CSS, with a class that is also a style error", {
     for (text in c("color: red", "color:red", "a;b", "sober; dense")) {
-      expect_error(tip_style(text), class = "hovercraft_error_style_css")
+      expect_error(tip_style(text), class = "hc_error_style_css")
     }
     err <- rlang::catch_cnd(tip_style("color: red"))
-    expect_true(all(c("hovercraft_error_style_css", "hovercraft_error_style", "hovercraft_error") %in% class(err)))
+    expect_true(all(c("hc_error_style_css", "hc_error_style", "hc_error") %in% class(err)))
   })
 
   it("makes a misspelt argument an error", {
-    expect_error(tip_style("sober", themee = navy()), class = "hovercraft_error_style")
-    expect_error(tip_style("sober", "dense"), class = "hovercraft_error_style")
+    expect_error(tip_style("sober", themee = navy()), class = "hc_error_style")
+    expect_error(tip_style("sober", "dense"), class = "hc_error_style")
   })
 
   it("reads a theme in every form tip_theme() accepts", {
-    expect_s3_class(tip_style(theme = navy())$theme, "hovercraft_theme")
+    expect_s3_class(tip_style(theme = navy())$theme, "hc_theme")
     expect_identical(quiet(tip_style(theme = list(bg = "#1b3a6b", text = "#ffffff")))$theme$light$bg, "#1b3a6b")
-    expect_identical(tip_style(theme = list("--hovercraft-tip-radius" = "8px"))$theme$tokens[[1]], "8px")
-    expect_error(tip_style(theme = 3), class = "hovercraft_error_theme")
+    expect_identical(tip_style(theme = list("--hc-tip-radius" = "8px"))$theme$tokens[[1]], "8px")
+    expect_error(tip_style(theme = 3), class = "hc_error_theme")
   })
 
   it("reads a bslib theme", {
     skip_if_not_installed("bslib")
-    expect_s3_class(quiet(tip_style(theme = bslib::bs_theme(version = 5))$theme), "hovercraft_theme")
+    expect_s3_class(quiet(tip_style(theme = bslib::bs_theme(version = 5))$theme), "hc_theme")
   })
   # The two fills differ: bslib's default tip is #f8f8f8 in light mode; "modern" is #FFFFFF, and "dense" is #FBFAF4
   # with a #E6F4F1 code background (inst/engine/presets/). Ratios, from the WCAG formula: #767676 is 4.28:1 on #f8f8f8
   # and 4.54:1 on #FFFFFF; #707070 is 4.66:1 on #f8f8f8, 4.74:1 on #FBFAF4 and 4.38:1 on #E6F4F1.
   it("measures a theme given with a preset against the preset's fill, not bslib's default", {
     words <- function(ink) substitute(tip_theme(light = list(text = ink), mode = "light"), list(ink = ink))
-    expect_warning(eval(words("#767676")), "#f8f8f8", class = "hovercraft_contrast")
-    expect_warning(tip_style(theme = eval(words("#767676"))), "#f8f8f8", class = "hovercraft_contrast")
+    expect_warning(eval(words("#767676")), "#f8f8f8", class = "hc_warning_contrast")
+    expect_warning(tip_style(theme = eval(words("#767676"))), "#f8f8f8", class = "hc_warning_contrast")
     expect_no_warning(got <- tip_style("modern", theme = eval(words("#767676"))))
     expect_identical(got$theme$light$text, "#767676")
     expect_identical(got$preset, "modern")
@@ -86,7 +86,7 @@ describe("tip_style()", {
     expect_warning(
       tip_style("dense", theme = tip_theme(light = list(text = "#707070"), mode = "light")),
       "code_bg `#e6f4f1`",
-      class = "hovercraft_contrast"
+      class = "hc_warning_contrast"
     )
   })
 
@@ -94,12 +94,12 @@ describe("tip_style()", {
     expect_warning(
       tip_style("none", theme = tip_theme(light = list(text = "#767676"), mode = "light")),
       "#f8f8f8",
-      class = "hovercraft_contrast"
+      class = "hc_warning_contrast"
     )
     n <- 0L
     withCallingHandlers(
       tip_style("modern", theme = tip_theme(light = list(text = "#dddddd"), mode = "light")),
-      hovercraft_contrast = function(w) {
+      hc_warning_contrast = function(w) {
         n <<- n + 1L
         invokeRestart("muffleWarning")
       }
@@ -131,21 +131,21 @@ describe("tip_style(class =)", {
       expect_true(grepl(pattern, ok, perl = TRUE))
     }
     for (bad in c("1a", "a.b", "a!", "-1", "--", "a#b")) {
-      expect_error(tip_style(class = bad), class = "hovercraft_error_style")
+      expect_error(tip_style(class = bad), class = "hc_error_style")
     }
   })
 
   it("stops on a name that starts with the tip's own prefix", {
     prefix <- tip_names()$css
-    expect_error(tip_style(class = paste0(prefix, "-x")), prefix, class = "hovercraft_error_style")
-    expect_error(tip_style(class = c("fine", prefix)), class = "hovercraft_error_style")
+    expect_error(tip_style(class = paste0(prefix, "-x")), prefix, class = "hc_error_style")
+    expect_error(tip_style(class = c("fine", prefix)), class = "hc_error_style")
     expect_identical(tip_style(class = "hc")$class, "hc") # only the reserved start is refused
   })
 
   it("stops on anything that is not text", {
-    expect_error(tip_style(class = 1), class = "hovercraft_error_argument")
-    expect_error(tip_style(class = NA_character_), class = "hovercraft_error_argument")
-    expect_error(tip_style(class = character()), class = "hovercraft_error_argument")
+    expect_error(tip_style(class = 1), class = "hc_error_argument")
+    expect_error(tip_style(class = NA_character_), class = "hc_error_argument")
+    expect_error(tip_style(class = character()), class = "hc_error_argument")
   })
 })
 
@@ -174,15 +174,15 @@ describe("tip_style(motion =, gap =, max_width =, pin_width =)", {
       field <- fields()[[arg]]
       expect_identical(with_arg(arg, field$min)[[arg]], field$min)
       expect_identical(with_arg(arg, field$max)[[arg]], field$max)
-      expect_error(with_arg(arg, field$min - 1), class = "hovercraft_error_style_range")
-      expect_error(with_arg(arg, field$max + 1), class = "hovercraft_error_style_range")
+      expect_error(with_arg(arg, field$min - 1), class = "hc_error_style_range")
+      expect_error(with_arg(arg, field$max + 1), class = "hc_error_style_range")
     }
   })
 
   it("names the range, and the argument, in the error", {
     err <- rlang::catch_cnd(tip_style(gap = 30))
-    expect_s3_class(err, "hovercraft_error_style_range")
-    expect_s3_class(err, "hovercraft_error_style")
+    expect_s3_class(err, "hc_error_style_range")
+    expect_s3_class(err, "hc_error_style")
     expect_match(conditionMessage(err), "`gap`", fixed = TRUE)
     expect_match(conditionMessage(err), "0 to 24", fixed = TRUE)
     expect_match(conditionMessage(rlang::catch_cnd(tip_style(max_width = 100))), "160 to 640", fixed = TRUE)
@@ -190,9 +190,9 @@ describe("tip_style(motion =, gap =, max_width =, pin_width =)", {
   })
 
   it("stops on a fraction, and on what is not one number", {
-    expect_error(tip_style(gap = 2.5), class = "hovercraft_error_style_range")
+    expect_error(tip_style(gap = 2.5), class = "hc_error_style_range")
     for (bad in list("a", c(1, 2), NA_real_, Inf, TRUE, list(1))) {
-      expect_error(tip_style(gap = bad), class = "hovercraft_error_argument")
+      expect_error(tip_style(gap = bad), class = "hc_error_argument")
     }
   })
 
@@ -200,15 +200,15 @@ describe("tip_style(motion =, gap =, max_width =, pin_width =)", {
     for (word in unlist(fields()$motion$values)) {
       expect_identical(tip_style(motion = word)$motion, word)
     }
-    expect_error(tip_style(motion = "slid"), class = "hovercraft_error_style_motion")
+    expect_error(tip_style(motion = "slid"), class = "hc_error_style_motion")
     expect_error(tip_style(motion = "slid"), "slide")
-    expect_error(tip_style(motion = "Fade"), class = "hovercraft_error_style")
-    expect_error(tip_style(motion = c("fade", "none")), class = "hovercraft_error_argument")
-    expect_error(tip_style(motion = 1), class = "hovercraft_error_argument")
+    expect_error(tip_style(motion = "Fade"), class = "hc_error_style")
+    expect_error(tip_style(motion = c("fade", "none")), class = "hc_error_argument")
+    expect_error(tip_style(motion = 1), class = "hc_error_argument")
   })
 
   it("has no delay: the engine reads one only from a preset's own file, so it is a misspelt argument", {
-    expect_error(tip_style(delay = 300), class = "hovercraft_error_style")
+    expect_error(tip_style(delay = 300), class = "hc_error_style")
     expect_error(tip_style(delay = 300), "delay")
   })
 })
@@ -243,7 +243,7 @@ describe("tip_as_style()", {
   it("reads one part of a style as tip_style(<part>)", {
     theme <- navy()
     got <- tip_as_style(theme)
-    expect_s3_class(got, "hovercraft_style")
+    expect_s3_class(got, "hc_style")
     expect_identical(got$theme, theme)
     expect_null(got$preset)
     expect_identical(tip_as_style(theme), tip_style(theme = theme))
@@ -252,31 +252,31 @@ describe("tip_as_style()", {
   it("reads a bslib theme as a theme part", {
     skip_if_not_installed("bslib")
     got <- quiet(tip_as_style(bslib::bs_theme(version = 5)))
-    expect_s3_class(got$theme, "hovercraft_theme")
+    expect_s3_class(got$theme, "hc_theme")
     expect_null(got$preset)
   })
 
   it("stops on a bare list and points to tip_theme() and tip_style(theme =)", {
-    expect_error(tip_as_style(list(bg = "red")), "tip_theme", class = "hovercraft_error_style")
-    expect_error(tip_as_style(list("--a" = "1px")), "theme = list", class = "hovercraft_error_style")
-    expect_error(tip_as_style(list()), class = "hovercraft_error_style")
+    expect_error(tip_as_style(list(bg = "red")), "tip_theme", class = "hc_error_style")
+    expect_error(tip_as_style(list("--a" = "1px")), "theme = list", class = "hc_error_style")
+    expect_error(tip_as_style(list()), class = "hc_error_style")
   })
 
   it("stops on a string that looks like CSS, naming the argument", {
     err <- rlang::catch_cnd(tip_as_style("color: red"))
-    expect_s3_class(err, "hovercraft_error_style_css")
+    expect_s3_class(err, "hc_error_style_css")
     expect_match(conditionMessage(err), "`style`", fixed = TRUE)
     expect_error(tip_as_style("color: red", "other"), "`other`", fixed = TRUE)
-    expect_error(tip_as_style("font-size: 12px; color: red"), class = "hovercraft_error_style_css")
+    expect_error(tip_as_style("font-size: 12px; color: red"), class = "hc_error_style_css")
   })
 
   it("stops on a name that is not a preset, and on anything else", {
-    expect_error(tip_as_style("nope"), class = "hovercraft_error_style")
-    expect_error(tip_as_style(c("sober", "dense")), class = "hovercraft_error_argument")
-    expect_error(tip_as_style(NA_character_), class = "hovercraft_error_argument")
-    expect_error(tip_as_style(3), class = "hovercraft_error_style")
-    expect_error(tip_as_style(TRUE), class = "hovercraft_error_style")
-    expect_error(tip_as_style(htmltools::tags$b("x")), class = "hovercraft_error_style")
+    expect_error(tip_as_style("nope"), class = "hc_error_style")
+    expect_error(tip_as_style(c("sober", "dense")), class = "hc_error_argument")
+    expect_error(tip_as_style(NA_character_), class = "hc_error_argument")
+    expect_error(tip_as_style(3), class = "hc_error_style")
+    expect_error(tip_as_style(TRUE), class = "hc_error_style")
+    expect_error(tip_as_style(htmltools::tags$b("x")), class = "hc_error_style")
   })
 })
 
@@ -295,7 +295,7 @@ describe("printing a style", {
     )
     expect_identical(format(tip_style(gap = 0)), "tip_style(gap = 0)")
     expect_output(returned <- print(tip_style("sober")), "tip_style(\"sober\")", fixed = TRUE)
-    expect_s3_class(returned, "hovercraft_style")
+    expect_s3_class(returned, "hc_style")
   })
 })
 
@@ -303,7 +303,7 @@ describe("the page's style, from use_hovercraft(style =)", {
   it("is the engine and the runtime alone for NULL and for a style that sets nothing", {
     for (style in list(NULL, tip_style())) {
       deps <- use_hovercraft(style = style)
-      expect_identical(vapply(deps, function(d) d$name, ""), c("hovercraft", "hovercraft-runtime"))
+      expect_identical(vapply(deps, function(d) d$name, ""), c("hovercraft", "hc-runtime"))
     }
     expect_null(tip_style_page(tip_style()))
   })
@@ -311,8 +311,8 @@ describe("the page's style, from use_hovercraft(style =)", {
   it("writes the page preset as the engine's attribute on the page, as data the runtime script reads", {
     deps <- use_hovercraft(style = "lively")
     expect_length(deps, 3L)
-    expect_identical(deps[[2]]$name, "hovercraft-style")
-    expect_identical(deps[[3]]$name, "hovercraft-runtime")
+    expect_identical(deps[[2]]$name, "hc-style")
+    expect_identical(deps[[3]]$name, "hc-runtime")
     expect_match(dep_ops(deps[[2]]), "\"op\":\"page\"", fixed = TRUE)
     expect_match(dep_ops(deps[[2]]), sprintf("\"%s\":\"lively\"", tip_attribute("preset")), fixed = TRUE)
     expect_null(deps[[2]]$stylesheet)
@@ -332,7 +332,7 @@ describe("the page's style, from use_hovercraft(style =)", {
     deps <- use_hovercraft(style = tip_style("sober", theme = navy()))
     expect_length(deps, 3L)
     expect_match(dep_css(deps[[2]]), "^body \\{")
-    expect_match(dep_css(deps[[2]]), "--hovercraft-tip-bg: #1b3a6b;", fixed = TRUE)
+    expect_match(dep_css(deps[[2]]), "--hc-tip-bg: #1b3a6b;", fixed = TRUE)
     expect_match(dep_ops(deps[[2]]), "\"sober\"", fixed = TRUE)
     expect_no_match(dep_css(deps[[2]]), ":root {", fixed = TRUE)
   })
@@ -341,17 +341,17 @@ describe("the page's style, from use_hovercraft(style =)", {
     deps <- use_hovercraft(style = tip_style(motion = "slide", gap = 12, max_width = 280, pin_width = 500))
     expect_length(deps, 3L)
     expect_match(dep_css(deps[[2]]), "^body \\{")
-    expect_match(dep_css(deps[[2]]), "--hovercraft-tip-motion: slide;", fixed = TRUE)
-    expect_match(dep_css(deps[[2]]), "--hovercraft-tip-gap: 12px;", fixed = TRUE)
-    expect_match(dep_css(deps[[2]]), "--hovercraft-tip-max-width: 280px;", fixed = TRUE)
-    expect_match(dep_css(deps[[2]]), "--hovercraft-tip-pin-width: 500px;", fixed = TRUE)
+    expect_match(dep_css(deps[[2]]), "--hc-tip-motion: slide;", fixed = TRUE)
+    expect_match(dep_css(deps[[2]]), "--hc-tip-gap: 12px;", fixed = TRUE)
+    expect_match(dep_css(deps[[2]]), "--hc-tip-max-width: 280px;", fixed = TRUE)
+    expect_match(dep_css(deps[[2]]), "--hc-tip-pin-width: 500px;", fixed = TRUE)
     expect_no_match(dep_ops(deps[[2]]), "\"op\":\"page\"", fixed = TRUE)
   })
 
   it("writes only the settings that were given, next to a theme and a preset", {
     deps <- use_hovercraft(style = tip_style("sober", theme = navy(), gap = 0))
-    expect_match(dep_css(deps[[2]]), "--hovercraft-tip-bg: #1b3a6b;", fixed = TRUE)
-    expect_match(dep_css(deps[[2]]), "--hovercraft-tip-gap: 0px;", fixed = TRUE)
+    expect_match(dep_css(deps[[2]]), "--hc-tip-bg: #1b3a6b;", fixed = TRUE)
+    expect_match(dep_css(deps[[2]]), "--hc-tip-gap: 0px;", fixed = TRUE)
     expect_no_match(dep_css(deps[[2]]), "motion", fixed = TRUE)
     expect_no_match(dep_css(deps[[2]]), "max-width", fixed = TRUE)
     expect_match(dep_ops(deps[[2]]), "\"sober\"", fixed = TRUE)
@@ -366,15 +366,15 @@ describe("the page's style, from use_hovercraft(style =)", {
     page <- use_hovercraft(style = "sober")
     tag <- tip_on(button(), "t")
     names_of <- function(deps) vapply(htmltools::resolveDependencies(deps), function(d) d$name, "")
-    wanted <- c("hovercraft", "hovercraft-style", "hovercraft-runtime")
+    wanted <- c("hovercraft", "hc-style", "hc-runtime")
     expect_setequal(names_of(c(htmltools::findDependencies(tag), page)), wanted)
     expect_setequal(names_of(c(page, htmltools::findDependencies(tag))), wanted)
     expect_length(names_of(c(page, htmltools::findDependencies(tag))), 3L)
   })
 
   it("stops on CSS and on a bare list, as style = does everywhere", {
-    expect_error(use_hovercraft(style = "color: red"), class = "hovercraft_error_style_css")
-    expect_error(use_hovercraft(style = list(bg = "red")), class = "hovercraft_error_style")
+    expect_error(use_hovercraft(style = "color: red"), class = "hc_error_style_css")
+    expect_error(use_hovercraft(style = list(bg = "red")), class = "hc_error_style")
   })
 })
 
@@ -408,11 +408,11 @@ describe("tip_on(style =)", {
     deps <- htmltools::findDependencies(tag)
     expect_identical(
       vapply(deps, function(d) d$name, ""),
-      c("hovercraft", paste0("hovercraft-theme-", hash), "hovercraft-runtime")
+      c("hovercraft", paste0("hc-theme-", hash), "hc-runtime")
     )
     css <- dep_css(deps[[2]])
     expect_match(css, sprintf("[%s=\"%s\"] {", tip_theme_attribute(), hash), fixed = TRUE)
-    expect_match(css, "--hovercraft-tip-bg: #1b3a6b;", fixed = TRUE)
+    expect_match(css, "--hc-tip-bg: #1b3a6b;", fixed = TRUE)
     expect_no_match(css, "body", fixed = TRUE)
     expect_null(attr_of(tag, tip_attribute("preset")))
   })
@@ -441,7 +441,7 @@ describe("tip_on(style =)", {
     expect_warning(
       style <- tip_style("editorial", theme = navy(), class = "wide"),
       "code_bg",
-      class = "hovercraft_contrast"
+      class = "hc_warning_contrast"
     )
     tag <- tip_on(button(), "t", style = style)
     expect_identical(attr_of(tag, tip_attribute("preset")), "editorial")
@@ -456,21 +456,21 @@ describe("tip_on(style =)", {
     deps <- htmltools::findDependencies(tag)
     expect_identical(
       vapply(deps, function(d) d$name, ""),
-      c("hovercraft", paste0("hovercraft-theme-", hash), "hovercraft-runtime")
+      c("hovercraft", paste0("hc-theme-", hash), "hc-runtime")
     )
     css <- dep_css(deps[[2]])
     expect_match(css, sprintf("[%s=\"%s\"] {", tip_theme_attribute(), hash), fixed = TRUE)
-    expect_match(css, "--hovercraft-tip-motion: none;", fixed = TRUE)
-    expect_match(css, "--hovercraft-tip-gap: 2px;", fixed = TRUE)
-    expect_match(css, "--hovercraft-tip-max-width: 200px;", fixed = TRUE)
-    expect_match(css, "--hovercraft-tip-pin-width: 300px;", fixed = TRUE)
+    expect_match(css, "--hc-tip-motion: none;", fixed = TRUE)
+    expect_match(css, "--hc-tip-gap: 2px;", fixed = TRUE)
+    expect_match(css, "--hc-tip-max-width: 200px;", fixed = TRUE)
+    expect_match(css, "--hc-tip-pin-width: 300px;", fixed = TRUE)
     expect_no_match(css, "body", fixed = TRUE)
   })
 
   it("writes only the settings the tag sets, so the page's others still apply", {
     tag <- tip_on(button(), "t", style = tip_style(gap = 2))
     css <- dep_css(htmltools::findDependencies(tag)[[2]])
-    expect_match(css, "--hovercraft-tip-gap: 2px;", fixed = TRUE)
+    expect_match(css, "--hc-tip-gap: 2px;", fixed = TRUE)
     expect_no_match(css, "motion", fixed = TRUE)
   })
 
@@ -486,8 +486,8 @@ describe("tip_on(style =)", {
     tag <- tip_on(button(), "t", style = tip_style(theme = navy(), gap = 2))
     deps <- htmltools::findDependencies(tag)
     expect_length(deps, 3L)
-    expect_match(dep_css(deps[[2]]), "--hovercraft-tip-bg: #1b3a6b;", fixed = TRUE)
-    expect_match(dep_css(deps[[2]]), "--hovercraft-tip-gap: 2px;", fixed = TRUE)
+    expect_match(dep_css(deps[[2]]), "--hc-tip-bg: #1b3a6b;", fixed = TRUE)
+    expect_match(dep_css(deps[[2]]), "--hc-tip-gap: 2px;", fixed = TRUE)
     expect_false(
       identical(
         attr_of(tag, tip_theme_attribute()),
@@ -508,7 +508,7 @@ describe("tip_on(style =)", {
     # The engine and the runtime only: no dependency of a theme.
     expect_identical(
       vapply(htmltools::findDependencies(tag), function(d) d$name, ""),
-      c("hovercraft", "hovercraft-runtime")
+      c("hovercraft", "hc-runtime")
     )
   })
 
@@ -524,10 +524,10 @@ describe("tip_on(style =)", {
   })
 
   it("stops on CSS, a bare list and a bad preset, before it looks at the text", {
-    expect_error(tip_on(button(), "t", style = "color: red"), class = "hovercraft_error_style_css")
-    expect_error(tip_on(button(), "t", style = list(bg = "red")), class = "hovercraft_error_style")
-    expect_error(tip_on(button(), "t", style = "nope"), class = "hovercraft_error_style")
-    expect_error(tip_on(button(), "", style = "color: red"), class = "hovercraft_error_style_css")
+    expect_error(tip_on(button(), "t", style = "color: red"), class = "hc_error_style_css")
+    expect_error(tip_on(button(), "t", style = list(bg = "red")), class = "hc_error_style")
+    expect_error(tip_on(button(), "t", style = "nope"), class = "hc_error_style")
+    expect_error(tip_on(button(), "", style = "color: red"), class = "hc_error_style_css")
   })
 
   it("leaves a tag with no tip as it was, whatever the style", {
@@ -545,12 +545,12 @@ describe("tip_on(style =)", {
 describe("options(hovercraft.style =), the style of every page with no UI call", {
   dep_names <- function(deps) vapply(deps, function(d) d$name, "")
   tag_deps <- function(tag) htmltools::htmlDependencies(tag)
-  option_dep <- function(deps) deps[[match("hovercraft-style-option", dep_names(deps))]]
+  option_dep <- function(deps) deps[[match("hc-style-option", dep_names(deps))]]
 
   it("adds nothing while it is unset", {
     withr::local_options(hovercraft.style = NULL)
-    expect_false("hovercraft-style-option" %in% dep_names(tag_deps(tip_on(button(), "t"))))
-    expect_identical(dep_names(use_hovercraft()), c("hovercraft", "hovercraft-runtime"))
+    expect_false("hc-style-option" %in% dep_names(tag_deps(tip_on(button(), "t"))))
+    expect_identical(dep_names(use_hovercraft()), c("hovercraft", "hc-runtime"))
   })
 
   it("is read when tip_on() builds a tag, in every form style = takes, written on body", {
@@ -560,30 +560,30 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
     withr::local_options(hovercraft.style = navy())
     css <- dep_css(option_dep(tag_deps(tip_on(button(), "t"))))
     expect_match(css, "\nbody \\{")
-    expect_match(css, "--hovercraft-tip-bg: #1b3a6b;", fixed = TRUE)
+    expect_match(css, "--hc-tip-bg: #1b3a6b;", fixed = TRUE)
     expect_no_match(css, ":root", fixed = TRUE)
     withr::local_options(hovercraft.style = tip_style("dense", class = "wide"))
     ops <- dep_ops(option_dep(tag_deps(tip_on(button(), "t"))))
     expect_match(ops, "\"dense\"", fixed = TRUE)
     expect_match(ops, "\"wide\"", fixed = TRUE)
-    withr::local_options(hovercraft.style = tip_style(theme = list("--hovercraft-tip-radius" = "8px")))
-    expect_match(dep_css(option_dep(tag_deps(tip_on(button(), "t")))), "--hovercraft-tip-radius: 8px;", fixed = TRUE)
+    withr::local_options(hovercraft.style = tip_style(theme = list("--hc-tip-radius" = "8px")))
+    expect_match(dep_css(option_dep(tag_deps(tip_on(button(), "t")))), "--hc-tip-radius: 8px;", fixed = TRUE)
   })
 
   it("comes before use_hovercraft()'s own style, so the page's call wins", {
     withr::local_options(hovercraft.style = "sober")
     deps <- dep_names(use_hovercraft(style = "lively"))
-    expect_identical(deps, c("hovercraft", "hovercraft-style-option", "hovercraft-style", "hovercraft-runtime"))
+    expect_identical(deps, c("hovercraft", "hc-style-option", "hc-style", "hc-runtime"))
     page <- htmltools::tagList(use_hovercraft(style = "lively"), tip_on(button(), "t"))
     resolved <- dep_names(htmltools::resolveDependencies(htmltools::findDependencies(page)))
-    expect_lt(match("hovercraft-style-option", resolved), match("hovercraft-style", resolved))
+    expect_lt(match("hc-style-option", resolved), match("hc-style", resolved))
     page <- htmltools::tagList(tip_on(button(), "t"), use_hovercraft(style = "lively"))
     resolved <- dep_names(htmltools::resolveDependencies(htmltools::findDependencies(page)))
-    expect_lt(match("hovercraft-style-option", resolved), match("hovercraft-style", resolved))
+    expect_lt(match("hc-style-option", resolved), match("hc-style", resolved))
   })
 
   it("gives way to a preset the page gives, setting by setting, as the option's join does (#404)", {
-    own <- function(deps) deps[[match("hovercraft-style", dep_names(deps))]]
+    own <- function(deps) deps[[match("hc-style", dep_names(deps))]]
     variable <- function(name) paste0("--", sub("^data-", "", tip_names()$attribute), "-", name, ": initial;")
     withr::local_options(
       hovercraft.style = tip_style(
@@ -592,7 +592,7 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
         pin_width = 500,
         motion = tip_motion(enter = "slide", speed = "slow", delay = 100),
         toolbar = tip_toolbar(offset = -4, chip = TRUE, rounded = TRUE, icons = list(pin = htmltools::tags$span("*"))),
-        theme = tip_theme(base = tip_base(radius = 12), code = tip_rect(fill = c("#eeeeee", dark = "#222222")))
+        theme = tip_theme(base = tip_base(radius = 12), code = tip_box(fill = c("#eeeeee", dark = "#222222")))
       )
     )
     page <- own(use_hovercraft(style = "sober"))
@@ -622,18 +622,18 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
   })
 
   it("gives way to a preset the page gives with the badge's own colours too (#404)", {
-    own <- function(deps) deps[[match("hovercraft-style", dep_names(deps))]]
+    own <- function(deps) deps[[match("hc-style", dep_names(deps))]]
     reset <- function(name) paste0("--", tip_names()$prefix, "-", name, ": initial;")
-    withr::local_options(hovercraft.style = tip_theme(badge = tip_rect(fill = "#eeeeee", colour = "#111111")))
+    withr::local_options(hovercraft.style = tip_theme(badge = tip_box(fill = "#eeeeee", colour = "#111111")))
     css <- dep_css(own(use_hovercraft(style = "sober")))
     expect_match(css, reset("badge-own-bg"), fixed = TRUE)
     expect_match(css, reset("badge-own-ink"), fixed = TRUE)
-    withr::local_options(hovercraft.style = tip_style(theme = list("--hovercraft-badge-own-line" = "#cccccc")))
+    withr::local_options(hovercraft.style = tip_style(theme = list("--hc-badge-own-line" = "#cccccc")))
     expect_match(dep_css(own(use_hovercraft(style = "sober"))), reset("badge-own-line"), fixed = TRUE)
   })
 
   it("gives way to a preset the page gives with the pulse's speed and look too (#404)", {
-    own <- function(deps) deps[[match("hovercraft-style", dep_names(deps))]]
+    own <- function(deps) deps[[match("hc-style", dep_names(deps))]]
     cleared <- function() {
       ops <- jsonlite::fromJSON(dep_ops(own(use_hovercraft(style = "sober"))), simplifyVector = FALSE)
       unlist(Filter(function(op) identical(op$op, "page"), ops)[[1]]$clear)
@@ -646,13 +646,13 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
 
   it("reaches the templates and tables that carry the base dependencies", {
     withr::local_options(hovercraft.style = "sober")
-    expect_true("hovercraft-style-option" %in% dep_names(tip_base_dependencies()))
+    expect_true("hc-style-option" %in% dep_names(tip_base_dependencies()))
   })
 
   it("puts the option's CSS in a cascade layer, so the page's own rules beat it whatever their selectors", {
     withr::local_options(hovercraft.style = navy())
     css <- dep_css(option_dep(tag_deps(tip_on(button(), "t"))))
-    expect_match(css, "^@layer hovercraft-style-option \\{\nbody \\{")
+    expect_match(css, "^@layer hc-style-option \\{\nbody \\{")
     expect_no_match(dep_css(use_hovercraft(style = navy())[[3]]), "@layer", fixed = TRUE)
   })
 
@@ -661,7 +661,7 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
     low <- bslib::bs_theme(version = 5, bg = "#ffffff", fg = "#dddddd")
     seen <- function() {
       n <- 0L
-      withCallingHandlers(tip_on(button(), "t"), hovercraft_contrast = function(w) {
+      withCallingHandlers(tip_on(button(), "t"), hc_warning_contrast = function(w) {
         n <<- n + 1L
         invokeRestart("muffleWarning")
       })
@@ -674,10 +674,10 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
 
   it("stops with a style error that names the option", {
     withr::local_options(hovercraft.style = 3)
-    err <- expect_error(tip_on(button(), "t"), class = "hovercraft_error_style")
+    err <- expect_error(tip_on(button(), "t"), class = "hc_error_style")
     expect_match(conditionMessage(err), "hovercraft.style", fixed = TRUE)
     withr::local_options(hovercraft.style = "not_a_preset")
-    expect_error(use_hovercraft(), "hovercraft.style", class = "hovercraft_error_style")
+    expect_error(use_hovercraft(), "hovercraft.style", class = "hc_error_style")
   })
 
   # A bslib theme is read into roles, and measured, each time it is turned into a style; the option's is turned once.
@@ -688,7 +688,7 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
     withr::local_options(hovercraft.style = bslib::bs_theme(version = 5, bg = "#ffffff", fg = "#dddddd"))
     count <- function(code) {
       n <- 0L
-      withCallingHandlers(code, hovercraft_contrast = function(w) {
+      withCallingHandlers(code, hc_warning_contrast = function(w) {
         n <<- n + 1L
         invokeRestart("muffleWarning")
       })

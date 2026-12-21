@@ -30,17 +30,17 @@ describe("tip_show() and tip_hide()", {
 
   it("stop with a classed error for an id that is not one string without spaces", {
     session <- fake_session()
-    expect_error(tip_show(NULL, session = session), class = "hovercraft_error_argument")
-    expect_error(tip_hide("two words", session = session), class = "hovercraft_error_argument")
+    expect_error(tip_show(NULL, session = session), class = "hc_error_argument")
+    expect_error(tip_hide("two words", session = session), class = "hc_error_argument")
     expect_length(session$sent(), 0L)
   })
 
   it("stop with a classed error and the fix when there is no session", {
-    expect_error(tip_show("run_tip", session = NULL), class = "hovercraft_error_session")
+    expect_error(tip_show("run_tip", session = NULL), class = "hc_error_session")
     expect_error(tip_hide("run_tip", session = NULL), "server function")
     # Outside a server function, the default session is none.
     skip_if_not_installed("shiny")
-    expect_error(tip_show("run_tip"), class = "hovercraft_error_session")
+    expect_error(tip_show("run_tip"), class = "hc_error_session")
   })
 })
 
@@ -109,7 +109,7 @@ describe("tip_update()", {
         record = list(who = "Ada", tip_id = "9"),
         session = fake_session()
       ),
-      class = "hovercraft_warning_engine_name"
+      class = "hc_warning_engine_name"
     )
     expect_no_warning(
       tip_update("run_tip", text = "Hello {{ who }}", record = list(who = "Ada"), session = fake_session())
@@ -126,7 +126,7 @@ describe("tip_update()", {
     expect_length(both$sent()[[1]]$message$set, 0L)
     expect_error(
       tip_update("run_tip", template = NA, record = list(label = "x"), session = both),
-      class = "hovercraft_error_record"
+      class = "hc_error_record"
     )
   })
 
@@ -143,7 +143,7 @@ describe("tip_update()", {
     tip_define(diff = tip_template(tip_title("{{ label }}")))
     expect_error(
       tip_update("run_tip", template = "diff", record = list(other = 1), session = fake_session()),
-      class = "hovercraft_error_field"
+      class = "hc_error_field"
     )
   })
 
@@ -151,7 +151,7 @@ describe("tip_update()", {
     session <- fake_session()
     expect_error(
       tip_update("run_tip", record = list(label = "ADAE", private = "x"), session = session),
-      class = "hovercraft_error_record"
+      class = "hc_error_record"
     )
     expect_error(tip_update("run_tip", record = list(label = "ADAE"), session = session), "template")
     expect_length(session$sent(), 0L)
@@ -183,7 +183,7 @@ describe("tip_update()", {
     expect_identical(unlist(got$remove), tip_attributes()[["text"]])
     expect_error(
       tip_update("run_tip", template = tpl, record = list(label = "ADAE"), session = fake_session()),
-      class = "hovercraft_error_field"
+      class = "hc_error_field"
     )
     # A template alone, with no record, changes the template only.
     alone <- fake_session()
@@ -201,11 +201,11 @@ describe("tip_update()", {
     expect_named(jsonlite::fromJSON(got$set[[tip_attributes()[["record"]]]]), "who")
     expect_error(
       tip_update("run_tip", text = "Hello {{ who }}", record = list(other = 1), session = fake_session()),
-      class = "hovercraft_error_field"
+      class = "hc_error_field"
     )
     expect_error(
       tip_update("run_tip", text = "Hello", record = list(who = "Ada"), session = fake_session()),
-      class = "hovercraft_error_record"
+      class = "hc_error_record"
     )
   })
 
@@ -213,7 +213,7 @@ describe("tip_update()", {
     skip_if_not_installed("shiny")
     expect_error(
       tip_update("run_tip", template = tip_template(tip_output("plot_out")), session = fake_session()),
-      class = "hovercraft_error_template"
+      class = "hc_error_template"
     )
   })
 
@@ -229,7 +229,7 @@ describe("tip_update()", {
     session <- fake_session()
     expect_warning(
       tip_update("run_tip", template = "dif_unseen", session = session),
-      class = "hovercraft_warning_template"
+      class = "hc_warning_template"
     )
     expect_length(session$sent(), 1L)
   })
@@ -249,14 +249,14 @@ describe("tip_update()", {
 
   it("stops for nothing to change, an unnamed or unknown value, and a wrong value", {
     session <- fake_session()
-    expect_error(tip_update("run_tip", session = session), class = "hovercraft_error_argument")
-    expect_error(tip_update("run_tip", NULL, session = session), class = "hovercraft_error_argument")
+    expect_error(tip_update("run_tip", session = session), class = "hc_error_argument")
+    expect_error(tip_update("run_tip", NULL, session = session), class = "hc_error_argument")
     expect_error(tip_update("run_tip", text = NULL, template = NULL, session = session), "nothing to change")
-    expect_error(tip_update("run_tip", "Words", extra = 1, session = session), class = "hovercraft_error_argument")
+    expect_error(tip_update("run_tip", "Words", extra = 1, session = session), class = "hc_error_argument")
     expect_error(tip_update("run_tip", style = "sober", session = session), "style")
-    expect_error(tip_update("run_tip", text = c("a", "b"), session = session), class = "hovercraft_error_argument")
-    expect_error(tip_update("run_tip", placement = "above", session = session), class = "hovercraft_error_argument")
-    expect_error(tip_update("run_tip", text = "a", session = NULL), class = "hovercraft_error_session")
+    expect_error(tip_update("run_tip", text = c("a", "b"), session = session), class = "hc_error_argument")
+    expect_error(tip_update("run_tip", placement = "above", session = session), class = "hc_error_argument")
+    expect_error(tip_update("run_tip", text = "a", session = NULL), class = "hc_error_session")
     expect_no_error(tip_update("run_tip", "Words", session = session))
     expect_length(session$sent(), 1L)
   })
@@ -295,7 +295,7 @@ describe("tip_update() and the template registry of a session", {
     expect_equal(jsonlite::fromJSON(set[[tip_attributes()[["record"]]]]), list(a = 1))
     expect_error(
       tip_update("x", template = "card", record = list(other = 1), session = session),
-      class = "hovercraft_error_field"
+      class = "hc_error_field"
     )
   })
 
@@ -319,7 +319,7 @@ describe("tip_on(events = )", {
   it("writes the events attribute only when asked, and the runtime dependency carries the Shiny layer", {
     got <- tip_on(button(), "Runs", id = "run_tip", events = "hint")
     expect_identical(attrs(got)[[tip_shiny_attribute()]], "hint")
-    runtime <- Filter(function(d) d$name == "hovercraft-runtime", htmltools::findDependencies(got))[[1]]
+    runtime <- Filter(function(d) d$name == "hc-runtime", htmltools::findDependencies(got))[[1]]
     expect_true("shiny.js" %in% runtime$script)
     expect_null(runtime$head)
     plain <- tip_on(button(), "Runs", id = "run_tip")
@@ -332,19 +332,19 @@ describe("tip_on(events = )", {
 
   it("replaces the events of an earlier tip_on() on the same tag", {
     first <- tip_on(button(), "Runs", events = "hint")
-    rlang::reset_warning_verbosity("hovercraft-retip")
-    expect_warning(again <- tip_on(first, "Runs again"), class = "hovercraft_warning_retip")
+    rlang::reset_warning_verbosity("hc-retip")
+    expect_warning(again <- tip_on(first, "Runs again"), class = "hc_warning_retip")
     expect_false(tip_shiny_attribute() %in% names(again$attribs))
   })
 
   it("needs an id", {
-    expect_error(tip_on(htmltools::tags$button("Run"), "Runs", events = "hint"), class = "hovercraft_error_events")
+    expect_error(tip_on(htmltools::tags$button("Run"), "Runs", events = "hint"), class = "hc_error_events")
   })
 
   it("refuses a name that is not an event, with the names it takes", {
-    expect_error(tip_on(button(), "Runs", events = "hover"), class = "hovercraft_error_argument")
-    expect_error(tip_on(button(), "Runs", events = character()), class = "hovercraft_error_argument")
-    expect_error(tip_on(button(), "Runs", events = NA_character_), class = "hovercraft_error_argument")
+    expect_error(tip_on(button(), "Runs", events = "hover"), class = "hc_error_argument")
+    expect_error(tip_on(button(), "Runs", events = character()), class = "hc_error_argument")
+    expect_error(tip_on(button(), "Runs", events = NA_character_), class = "hc_error_argument")
   })
 
   it("takes pin and copy too, in the order given and once each", {
@@ -355,7 +355,7 @@ describe("tip_on(events = )", {
 
   it("stops on pin or copy without a pin, and says what to give", {
     for (events in list("pin", "copy", c("hint", "pin"))) {
-      expect_error(tip_on(button(), "Runs", events = events), class = "hovercraft_error_events")
+      expect_error(tip_on(button(), "Runs", events = events), class = "hc_error_events")
     }
     expect_error(tip_on(button(), "Runs", events = "pin", pin = FALSE), "no pin")
     expect_error(tip_on(button(), "Runs", events = "copy"), "TRUE")
@@ -437,11 +437,11 @@ describe("server calls on the tips of a table", {
     session <- table_session()
     expect_error(
       tip_show("scores", row = 1, column = "points", session = session),
-      class = "hovercraft_error_table"
+      class = "hc_error_table"
     )
     expect_error(tip_show("scores", row = 1, column = "points", session = session), "team")
     expect_error(tip_show("scores", row = 1, column = 4, session = session), "losses")
-    expect_error(tip_hide("scores", column = 0, session = session), class = "hovercraft_error_argument")
+    expect_error(tip_hide("scores", column = 0, session = session), class = "hc_error_argument")
     expect_length(session$sent(), 0L)
   })
 
@@ -451,7 +451,7 @@ describe("server calls on the tips of a table", {
     # A session that cannot say when it flushes sends at once, so the name is read at the call and warns there.
     expect_warning(
       tip_show("scores", row = 1, column = "wins", session = session),
-      class = "hovercraft_warning_table"
+      class = "hc_warning_table"
     )
     # The table is drawn after the call: the name is read at send time, from what it kept since.
     later <- fake_session()
@@ -477,8 +477,8 @@ describe("server calls on the tips of a table", {
     session$onFlushed <- function(callback, once = TRUE) queue[[length(queue) + 1L]] <<- callback
     tip_show("scores", row = 1, column = "wins", session = session)
     tip_update("scores", text = "x", column = "wins", session = session)
-    expect_warning(queue[[1]](), class = "hovercraft_warning_table")
-    expect_warning(queue[[2]](), class = "hovercraft_warning_table")
+    expect_warning(queue[[1]](), class = "hc_warning_table")
+    expect_warning(queue[[2]](), class = "hc_warning_table")
     expect_length(session$sent(), 0L)
     # A table that is drawn but has no such column warns the same way.
     queue <- list()
@@ -499,9 +499,9 @@ describe("server calls on the tips of a table", {
     queue <- list()
     session$onFlushed <- function(callback, once = TRUE) queue[[length(queue) + 1L]] <<- callback
     shiny::isolate({
-      expect_error(tip_show("scores", row = 1, column = "points", session = session), class = "hovercraft_error_table")
-      expect_error(tip_hide("scores", row = 0, session = session), class = "hovercraft_error_argument")
-      expect_error(tip_update("scores", text = "x", column = 9, session = session), class = "hovercraft_error_table")
+      expect_error(tip_show("scores", row = 1, column = "points", session = session), class = "hc_error_table")
+      expect_error(tip_hide("scores", row = 0, session = session), class = "hc_error_argument")
+      expect_error(tip_update("scores", text = "x", column = 9, session = session), class = "hc_error_table")
     })
     expect_length(queue, 0L)
     shiny::isolate(tip_show("scores", row = 1, column = "wins", session = session))
@@ -530,12 +530,12 @@ describe("server calls on the tips of a table", {
   it("stop for a row that is not a whole number from 1", {
     session <- table_session()
     for (bad in list(0, -1, 1.5, NA, "2", c(1, 2))) {
-      expect_error(tip_show("scores", row = bad, session = session), class = "hovercraft_error_argument")
+      expect_error(tip_show("scores", row = bad, session = session), class = "hc_error_argument")
     }
   })
 
   it("refuse a misspelt argument", {
-    expect_error(tip_show("scores", rows = 1, session = table_session()), class = "hovercraft_error_argument")
+    expect_error(tip_show("scores", rows = 1, session = table_session()), class = "hc_error_argument")
     expect_error(tip_hide("scores", colum = 1, session = table_session()), "colum")
   })
 

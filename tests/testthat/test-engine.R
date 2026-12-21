@@ -184,14 +184,14 @@ describe("use_hovercraft()", {
     copied <- list.files(dir, recursive = TRUE)
     # The engine's two files, and the runtime's: the start script, the Shiny layer and the badge colours.
     expect_setequal(
-      basename(copied[grepl("hovercraft", copied)]),
+      basename(copied[grepl("(^|/)(hovercraft|hc-)", copied)]),
       c("tip.js", "tip.css", "runtime.js", "shiny.js", "shiny.css", "status.css")
     )
     expect_false(any(grepl("engine.json|placeholders.json|tip.sha256", copied)))
   })
 
   it("starts the engine from a file of the runtime dependency, under the engine's own name, with nothing inline", {
-    expect_identical(runtime$name, "hovercraft-runtime")
+    expect_identical(runtime$name, "hc-runtime")
     expect_identical(runtime$script, c("shiny.js", "runtime.js"))
     expect_identical(dep_config(runtime)$global, tip_names()$global)
     script <- paste(readLines(system.file("runtime", "runtime.js", package = "hovercraft")), collapse = "\n")
@@ -231,45 +231,45 @@ describe("tip_reset()", {
 
 describe("use_hovercraft(max_pins =, keys =)", {
   ops_of <- function(dep) {
-    meta <- dep$meta[["hovercraft-ops"]]
+    meta <- dep$meta[["hc-ops"]]
     jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(meta)), simplifyVector = FALSE)
   }
   named <- function(deps) vapply(deps, function(dep) dep$name, "")
 
   it("adds nothing for the defaults, one pin and every key on", {
-    expect_identical(named(use_hovercraft()), c("hovercraft", "hovercraft-runtime"))
+    expect_identical(named(use_hovercraft()), c("hovercraft", "hc-runtime"))
   })
 
   it("sends a value that is written, even the default one, so a later different one can be seen", {
     expect_identical(
       named(use_hovercraft(max_pins = 1)),
-      c("hovercraft", "hovercraft-max-pins-1", "hovercraft-runtime")
+      c("hovercraft", "hc-max-pins-1", "hc-runtime")
     )
     expect_identical(
       named(use_hovercraft(keys = TRUE)),
-      c("hovercraft", "hovercraft-keys-none", "hovercraft-runtime")
+      c("hovercraft", "hc-keys-none", "hc-runtime")
     )
     expect_identical(
       named(use_hovercraft(max_pins = 1, keys = c(pin = TRUE))),
-      c("hovercraft", "hovercraft-max-pins-1", "hovercraft-keys-none", "hovercraft-runtime")
+      c("hovercraft", "hc-max-pins-1", "hc-keys-none", "hc-runtime")
     )
   })
 
   it("sends a number of pins in a dependency of its own, named by the number", {
     deps <- use_hovercraft(max_pins = 3)
-    expect_true("hovercraft-max-pins-3" %in% named(deps))
+    expect_true("hc-max-pins-3" %in% named(deps))
     expect_identical(
-      ops_of(deps[[which(named(deps) == "hovercraft-max-pins-3")]])[[1]],
+      ops_of(deps[[which(named(deps) == "hc-max-pins-3")]])[[1]],
       list(op = "maxPins", value = 3L)
     )
     # Two values are two dependencies, so htmltools keeps both and the page's script can see they differ.
     both <- htmltools::resolveDependencies(c(use_hovercraft(max_pins = 3), use_hovercraft(max_pins = 5)))
-    expect_true(all(c("hovercraft-max-pins-3", "hovercraft-max-pins-5") %in% named(both)))
+    expect_true(all(c("hc-max-pins-3", "hc-max-pins-5") %in% named(both)))
   })
 
   it("takes a whole number from 1 to 10", {
     for (bad in list(0, 11, 2.5, NA, "3", c(2, 3), NULL, -1)) {
-      expect_error(use_hovercraft(max_pins = bad), class = "hovercraft_error_argument")
+      expect_error(use_hovercraft(max_pins = bad), class = "hc_error_argument")
     }
     expect_no_error(use_hovercraft(max_pins = 10))
     expect_error(use_hovercraft(max_pins = 11), "10")
@@ -278,7 +278,7 @@ describe("use_hovercraft(max_pins =, keys =)", {
   it("switches the letter keys off as a whole or one by one, and leaves a key out on", {
     off <- function(keys) {
       deps <- use_hovercraft(keys = keys)
-      dep <- deps[named(deps) == "hovercraft-keys-pin" | grepl("^hovercraft-keys", named(deps))][[1]]
+      dep <- deps[named(deps) == "hc-keys-pin" | grepl("^hc-keys", named(deps))][[1]]
       unlist(ops_of(dep)[[1]]$off)
     }
     expect_setequal(off(FALSE), c("pin", "more"))
@@ -288,11 +288,11 @@ describe("use_hovercraft(max_pins =, keys =)", {
   })
 
   it("refuses a key that is not one, a switch that is not TRUE or FALSE, and an unnamed vector", {
-    expect_error(use_hovercraft(keys = c(pin = FALSE, tab = FALSE)), class = "hovercraft_error_argument")
-    expect_error(use_hovercraft(keys = c(pin = NA)), class = "hovercraft_error_argument")
-    expect_error(use_hovercraft(keys = c(FALSE, TRUE)), class = "hovercraft_error_argument")
-    expect_error(use_hovercraft(keys = "pin"), class = "hovercraft_error_argument")
-    expect_error(use_hovercraft(keys = c(pin = FALSE, pin = TRUE)), class = "hovercraft_error_argument")
+    expect_error(use_hovercraft(keys = c(pin = FALSE, tab = FALSE)), class = "hc_error_argument")
+    expect_error(use_hovercraft(keys = c(pin = NA)), class = "hc_error_argument")
+    expect_error(use_hovercraft(keys = c(FALSE, TRUE)), class = "hc_error_argument")
+    expect_error(use_hovercraft(keys = "pin"), class = "hc_error_argument")
+    expect_error(use_hovercraft(keys = c(pin = FALSE, pin = TRUE)), class = "hc_error_argument")
     expect_error(use_hovercraft(keys = c(tab = FALSE)), "pin")
   })
 
@@ -509,7 +509,7 @@ describe("the engine's looks, from R", {
         if ("bleed" %in% unlist(info$extra)) {
           rect$bleed <- TRUE
         }
-        do.call(tip_rect, rect)
+        do.call(tip_box, rect)
       }
       css <- tip_theme_css(suppressWarnings(do.call(tip_theme, stats::setNames(list(part), block))), "body")
       for (prop in c(unlist(contract$theme$kinds[[info$kind]]), unlist(info$extra))) {
@@ -599,5 +599,105 @@ describe("the engine's looks, from R", {
       )
       expect_true(name %in% known, info = key)
     }
+  })
+})
+
+describe("the hc rename guard", {
+  # Names kept on purpose outside the hc prefix; each entry is a regex matched against the hit line.
+  keep <- c(
+    # Package help file name and pkgdown entry
+    "hovercraft-package",
+    # Firebase preview deploy package name and site id
+    "hovercraft-preview-deploy",
+    # GitHub workflow HTML comment marker for preview deploys
+    "hovercraft-preview",
+    # Firebase hosting site id for docs previews
+    "hovercraft-docs-preview",
+    # Temporary Chrome profile directory prefix in browser helper and figure script
+    "hovercraft-chrome-",
+    # Package option names
+    "hovercraft\\.(style|contrast_warnings)",
+    # Shiny output pin frequency id kept in R/output.R
+    "hovercraft_output_pin_",
+    # Package name, exported helpers that carry it, and Rproj file
+    "use_hovercraft|hovercraft_book|hovercraft\\.Rproj",
+    # Frozen JS globals (engine and helper modules)
+    "Hovercraft(Table|Pin|More|Pulse|Shiny|Runtime|Disabled)?"
+  )
+  skip_paths <- c("dev/", "docs/", "inst/engine/", "NEWS.md")
+
+  tracked_files <- function(root) {
+    skip_if(!file.exists(file.path(root, ".git")), "not running inside a git checkout")
+    skip_if(!nzchar(Sys.which("git")), "git is not installed")
+    files <- system2("git", c("-C", root, "ls-files"), stdout = TRUE)
+    files[!vapply(files, function(f) any(startsWith(f, skip_paths)), logical(1))]
+  }
+
+  read_lines_utf8 <- function(path) {
+    tryCatch(readLines(path, warn = FALSE, encoding = "UTF-8"), error = function(e) character())
+  }
+
+  it("keeps no old hovercraft condition, attribute, variable or class name in tracked files", {
+    root <- normalizePath(testthat::test_path("..", ".."), mustWork = FALSE)
+    files <- tracked_files(root)
+    old_patterns <- c(
+      cond_error = paste0("hovercraft", "_error"),
+      cond_warning = paste0("hovercraft", "_warning"),
+      cond_contrast = paste0("hovercraft", "_contrast"),
+      data_attr = paste0("data-", "hovercraft", "-"),
+      css_var = paste0("--", "hovercraft", "-"),
+      css_class = paste0(
+        "(\\.",
+        "hovercraft",
+        "-|class(Name)?\\s*=\\s*[\"'][^\"']*",
+        "hovercraft",
+        "-|classList\\.[a-z]+\\([^)]*",
+        "hovercraft",
+        "-)"
+      )
+    )
+    keep_re <- paste(keep, collapse = "|")
+    hits <- character()
+    for (rel in files) {
+      lines <- read_lines_utf8(file.path(root, rel))
+      if (!length(lines) || !all(validUTF8(lines))) {
+        next
+      }
+      # Strip kept tokens before matching so a kept name on the same line never hides an old one.
+      cleaned <- gsub(keep_re, "", lines, perl = TRUE)
+      for (name in names(old_patterns)) {
+        found <- grep(old_patterns[[name]], cleaned, perl = TRUE)
+        if (length(found)) {
+          hits <- c(hits, sprintf("%s:%d [%s] %s", rel, found, name, trimws(lines[found])))
+        }
+      }
+    }
+    expect_identical(hits, character())
+  })
+
+  it("never selects an attribute by the bare hc attribute prefix (Highcharts writes data-hc-time*)", {
+    root <- normalizePath(testthat::test_path("..", ".."), mustWork = FALSE)
+    files <- tracked_files(root)
+    code_files <- files[grepl("\\.(R|r|js|css)$", files)]
+    bare_re <- paste0(
+      "(data-",
+      "hc",
+      "-(?![a-z])|(startsWith|indexOf|grepl)\\([^)]*[\"']\\^?",
+      "data-",
+      "hc",
+      "-[\"'])"
+    )
+    hits <- character()
+    for (rel in code_files) {
+      lines <- read_lines_utf8(file.path(root, rel))
+      if (!length(lines) || !all(validUTF8(lines))) {
+        next
+      }
+      bad <- grep(bare_re, lines, perl = TRUE)
+      if (length(bad)) {
+        hits <- c(hits, sprintf("%s:%d %s", rel, bad, trimws(lines[bad])))
+      }
+    }
+    expect_identical(hits, character())
   })
 })

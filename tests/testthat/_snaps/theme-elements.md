@@ -28,9 +28,9 @@
 ---
 
     Code
-      tip_rect(padding = "50%")
+      tip_box(padding = "50%")
     Condition
-      Error in `tip_rect()`:
+      Error in `tip_box()`:
       ! `padding` is not valid: `"50%"`.
       i It takes a number of pixels from 0 up (text of whole digits is pixels too), text with a unit, "px", "em" or "rem", or a CSS variable.
 
@@ -91,18 +91,18 @@
 ---
 
     Code
-      tip_rect(bleed = "yes")
+      tip_box(bleed = "yes")
     Condition
-      Error in `tip_rect()`:
+      Error in `tip_box()`:
       ! `bleed` is not valid: `"yes"`.
       i It takes `TRUE` or `FALSE`.
 
 # the helpers' errors and printing / say ... must be empty, and colour and color are one
 
     Code
-      tip_rect(bleeds = TRUE)
+      tip_box(bleeds = TRUE)
     Condition
-      Error in `tip_rect()`:
+      Error in `tip_box()`:
       ! `...` must be empty.
       x Not an argument: "bleeds".
       i The arguments are `fill`, `colour`, `border`, `radius`, `padding`, `bleed`, `font`, and `color`.
@@ -119,19 +119,19 @@
 # the helpers' errors and printing / say what a rect's font takes
 
     Code
-      tip_rect(font = "Menlo")
+      tip_box(font = "Menlo")
     Condition
-      Error in `tip_rect()`:
+      Error in `tip_box()`:
       ! `font` takes a `tip_font()`.
       i Give `font = tip_font(family = "Menlo, monospace")`.
 
 ---
 
     Code
-      tip_rect(colour = "red", font = tip_font(colour = "blue"))
+      tip_box(colour = "red", font = tip_font(colour = "blue"))
     Condition
-      Error in `tip_rect()`:
-      ! `colour` is given twice: in `tip_rect()` and in its `font = tip_font()`.
+      Error in `tip_box()`:
+      ! `colour` is given twice: in `tip_box()` and in its `font = tip_font()`.
       i Give it once.
 
 # the helpers' errors and printing / print each helper
@@ -151,7 +151,7 @@
 ---
 
     Code
-      tip_rect(fill = "#f1f5f9", font = tip_font(family = "Menlo, monospace"))
+      tip_box(fill = "#f1f5f9", font = tip_font(family = "Menlo, monospace"))
     Output
-      tip_rect(fill = "#f1f5f9", font = tip_font(family = "Menlo, monospace"))
+      tip_box(fill = "#f1f5f9", font = tip_font(family = "Menlo, monospace"))
 

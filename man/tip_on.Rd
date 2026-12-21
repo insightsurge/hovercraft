@@ -217,7 +217,7 @@ table is marked by its own script, and only a tag that has a tip of its own can 
 \item{focusable}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} \code{TRUE} or \code{FALSE} (the default). \code{TRUE} makes a tag with
 nothing focusable in it a tab stop, with \code{tabindex = "0"}, so the keyboard reaches its tip; a tag that can already
 take focus, or holds one that can, is left as it is. A screen reader says what a tab stop is from its role and its
-name, so \code{tip_on()} warns once (class \code{hovercraft_warning_focus}) about a tag it makes a tab stop with no \code{role} or
+name, so \code{tip_on()} warns once (class \code{hc_warning_focus}) about a tag it makes a tab stop with no \code{role} or
 no name: give it a role, such as \code{role = "button"}, and words inside it, an \code{aria-label} or an \code{aria-labelledby}. A
 button role with no words takes its name from a plain-text tip, as a button does. \code{focusable} does nothing with
 \code{when_disabled}, whose wrapper is the tab stop. The \code{tabindex} stays on the tag when a later \code{tip_on()} replaces or
@@ -254,11 +254,11 @@ name that has not been defined is left to the page, which says so once in the br
 
 A second \code{tip_on()} on a tag that already has a tip replaces the old tip whole: its words, look, \code{id}, \code{events},
 \code{pin} and \code{when_disabled} all go, and the new call's arguments are the tip. When the old tip had an \code{id}, \code{events}
-or a pin and the new call gives none of them, it warns once, with the class \code{hovercraft_warning_retip}, so a wrapper
+or a pin and the new call gives none of them, it warns once, with the class \code{hc_warning_retip}, so a wrapper
 that tips a tag again on purpose can silence it with \code{suppressWarnings(classes = )}.
 
 A tag that already has a \code{title} attribute keeps it, and the browser then shows its own tooltip beside the tip.
-\code{tip_on()} warns once, with the class \code{hovercraft_warning_title}, and says to remove the \code{title}; it does not
+\code{tip_on()} warns once, with the class \code{hc_warning_title}, and says to remove the \code{title}; it does not
 remove it itself, because on an icon it may be the only name.
 }
 \section{Stable and experimental}{

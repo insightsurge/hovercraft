@@ -49,7 +49,7 @@ tip_table_data <- function(widget, kind) {
 # that holds one of those and a placement of its own. NA and "" are no tip: the function returns NULL for them. The
 # placement is the spec's, or else the table's `placement`.
 tip_table_template_part <- function(x, arg, columns, header, call) {
-  if (inherits(x, "hovercraft_template")) {
+  if (inherits(x, "hc_template")) {
     template <- x
     fields <- tip_template_fields(template)
   } else if (tip_html_empty(x)) {
@@ -69,7 +69,7 @@ tip_table_template_part <- function(x, arg, columns, header, call) {
           "{.arg {arg}} is {.val {x}}, the name of a template made with {.fn tip_define}; a table cannot use a name.",
           i = "Give the template itself: a {.fn tip_template}, such as {.code rows = tip_template(tip_text(\"...\"))}."
         ),
-        class = "hovercraft_error_template",
+        class = "hc_error_template",
         call = call
       )
     }
@@ -85,7 +85,7 @@ tip_table_template_part <- function(x, arg, columns, header, call) {
           "} to read a value of the row."
         )
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
@@ -96,7 +96,7 @@ tip_table_template_part <- function(x, arg, columns, header, call) {
         "{.arg {arg}} names {.val {reserved}}, and names that start with a dot are kept for hovercraft.",
         i = "Name a column of the table."
       ),
-      class = "hovercraft_error_field",
+      class = "hc_error_field",
       call = call
     )
   }
@@ -106,7 +106,7 @@ tip_table_template_part <- function(x, arg, columns, header, call) {
         "{.arg {arg}} reads {.val {fields}}, but a header tip has no row to read from.",
         i = "Write the words of the header tip without placeholders."
       ),
-      class = "hovercraft_error_field",
+      class = "hc_error_field",
       call = call
     )
   }
@@ -118,7 +118,7 @@ tip_table_template_part <- function(x, arg, columns, header, call) {
         x = "Missing: {.val {missing}}.",
         i = "The table's columns are {.val {columns}}."
       ),
-      class = "hovercraft_error_field",
+      class = "hc_error_field",
       call = call
     )
   }
@@ -133,7 +133,7 @@ tip_table_template_part <- function(x, arg, columns, header, call) {
           "{.fn tip_output} its id: {.code tip_output(\"detail\")}."
         )
       ),
-      class = "hovercraft_error_output",
+      class = "hc_error_output",
       call = call
     )
   }
@@ -167,7 +167,7 @@ tip_table_content <- function(
   own_pulse_look <- NULL
   own_events <- NULL
   own_to <- NULL
-  if (inherits(x, "hovercraft_spec")) {
+  if (inherits(x, "hc_spec")) {
     own_pin <- x$pin
     own_pin_off <- x$pin_off
     own_pulse <- !isFALSE(x$pulse)
@@ -217,7 +217,7 @@ tip_table_content <- function(
         "{.arg {arg}} sets {.arg more} with {.code tip_more(on = \"click\")}, but a click on a table selects a row.",
         i = "Use the default {.code on = \"button\"}: the More button and the M key open the long form."
       ),
-      class = "hovercraft_error_more",
+      class = "hc_error_more",
       call = call
     )
   }
@@ -241,7 +241,7 @@ tip_table_content <- function(
           }
         )
       ),
-      class = "hovercraft_error_pin",
+      class = "hc_error_pin",
       call = call
     )
   }
@@ -293,7 +293,7 @@ tip_table_contrast <- function(plan, table, call) {
     }
     withCallingHandlers(
       tip_theme_contrast(style$theme, call, tip_preset_assumed(style$preset, style$buttons$chip) %||% tip_assumed),
-      hovercraft_contrast = function(w) {
+      hc_warning_contrast = function(w) {
         text <- conditionMessage(w)
         if (!text %in% found$seen) {
           found$seen <- c(found$seen, text)
@@ -320,7 +320,7 @@ tip_table_marker <- function(own, table, arg, row, call) {
           "{.arg {arg}} has a marker, but a row takes none.",
           i = "Put the marker on {.arg cells} or {.arg headers}, where a reader can see it."
         ),
-        class = c("hovercraft_error_marker_table", "hovercraft_error_marker_tag"),
+        class = c("hc_error_marker_table", "hc_error_marker_tag"),
         call = call
       )
     }
@@ -336,7 +336,7 @@ tip_table_marker <- function(own, table, arg, row, call) {
         "A table draws only a {.val corner} marker for now, not {.val {marker$type}}.",
         i = "Use {.code marker = \"corner\"}, or mark the words with {.fn tip_on} outside the table."
       ),
-      class = c("hovercraft_error_marker_table", "hovercraft_error_marker_type"),
+      class = c("hc_error_marker_table", "hc_error_marker_type"),
       call = call
     )
   }
@@ -349,7 +349,7 @@ tip_table_named <- function(x, arg, columns, header, placement, call, marker = N
     return(list())
   }
   if (
-    inherits(x, c("hovercraft_template", "hovercraft_spec")) ||
+    inherits(x, c("hc_template", "hc_spec")) ||
       !is.vector(x) ||
       is.null(names(x)) ||
       anyNA(names(x)) ||
@@ -363,7 +363,7 @@ tip_table_named <- function(x, arg, columns, header, placement, call, marker = N
           "or {.code {arg} = list({columns[[1]]} = tip_spec(\"words\"))}."
         )
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
@@ -374,7 +374,7 @@ tip_table_named <- function(x, arg, columns, header, placement, call, marker = N
         "{.arg {arg}} names a column more than once: {.val {repeated}}.",
         i = "Give each column one entry. Put the words of both in one {.fn tip_spec}, or in one string."
       ),
-      class = "hovercraft_error_field",
+      class = "hc_error_field",
       call = call
     )
   }
@@ -385,7 +385,7 @@ tip_table_named <- function(x, arg, columns, header, placement, call, marker = N
         "{.arg {arg}} names columns the table does not have: {.val {unknown}}.",
         i = "The table's columns are {.val {columns}}.{tip_near(unknown[[1]], columns)}"
       ),
-      class = "hovercraft_error_field",
+      class = "hc_error_field",
       call = call
     )
   }
@@ -424,7 +424,7 @@ tip_table_check_values <- function(data, fields, call) {
         "Columns that hold a list: {.val {lists}}. A tip takes one value per column.",
         i = "Spread them into plain columns first, one column for each value."
       ),
-      class = "hovercraft_error_record",
+      class = "hc_error_record",
       call = call
     )
   }
@@ -565,7 +565,7 @@ tip_table_dependencies <- function(
   pulse = FALSE
 ) {
   table <- htmltools::htmlDependency(
-    name = "hovercraft-table",
+    name = "hc-table",
     version = tip_package_version(),
     src = "table",
     package = "hovercraft",
@@ -619,7 +619,7 @@ tip_table_dt <- function(widget, plan, call) {
         "The table already sets {.field {taken}} in its options, which {.fn tip_table} needs.",
         i = "Take it out of {.arg options} for now."
       ),
-      class = "hovercraft_error_widget",
+      class = "hc_error_widget",
       call = call
     )
   }
@@ -629,7 +629,7 @@ tip_table_dt <- function(widget, plan, call) {
         "{.code to = \"in_place\"} does not work with the {.val FixedColumns} extension: it copies the table's rows.",
         i = "Take the extension out, or leave {.arg to} out for a tip that floats."
       ),
-      class = "hovercraft_error_widget",
+      class = "hc_error_widget",
       call = call
     )
   }
@@ -749,7 +749,7 @@ tip_table_reactable <- function(widget, plan, call) {
     at <- match(column, ids) - 1L
     columns[[at + 1L]]$className <- tip_table_class(
       columns[[at + 1L]]$className,
-      sprintf("(rowInfo && !rowInfo.aggregated ? 'hovercraft-cell-%d-' + rowInfo.index : '')", at),
+      sprintf("(rowInfo && !rowInfo.aggregated ? 'hc-cell-%d-' + rowInfo.index : '')", at),
       "rowInfo, column, state"
     )
     cells[[as.character(at)]] <- tip_table_spec_for(plan, "cells", column)
@@ -767,11 +767,11 @@ tip_table_reactable <- function(widget, plan, call) {
           ),
           i = "Give {.field headerClass} as a string for now."
         ),
-        class = "hovercraft_error_widget",
+        class = "hc_error_widget",
         call = call
       )
     }
-    columns[[at + 1L]]$headerClassName <- paste(c(existing, sprintf("hovercraft-head-%d", at)), collapse = " ")
+    columns[[at + 1L]]$headerClassName <- paste(c(existing, sprintf("hc-head-%d", at)), collapse = " ")
     heads[[as.character(at)]] <- tip_table_spec_for(plan, "headers", column)
   }
   tag$attribs$columns <- columns
@@ -805,7 +805,7 @@ tip_table_reactable <- function(widget, plan, call) {
 # A spec for cells or headers cannot pin or send events: only a row can, for now (a click on a cell or a header cell
 # does not pin, and the inputs hold a row's address).
 tip_table_check_target <- function(x, arg, call) {
-  if (!inherits(x, "hovercraft_spec")) {
+  if (!inherits(x, "hc_spec")) {
     return(invisible())
   }
   if (!is.null(x$to)) {
@@ -814,7 +814,7 @@ tip_table_check_target <- function(x, arg, call) {
         "{.arg {arg}} has {.code to = \"in_place\"}: only rows open in place for now.",
         i = "Give {.arg to} to the {.fn tip_spec} of {.arg rows}, or leave it out."
       ),
-      class = "hovercraft_error_pin",
+      class = "hc_error_pin",
       call = call
     )
   }
@@ -829,7 +829,7 @@ tip_table_check_target <- function(x, arg, call) {
           },
           i = "Give {.arg {what}} to the {.fn tip_spec} of {.arg rows}, or leave it out."
         ),
-        class = if (what == "pin") "hovercraft_error_pin" else "hovercraft_error_events",
+        class = if (what == "pin") "hc_error_pin" else "hc_error_events",
         call = call
       )
     }
@@ -849,7 +849,7 @@ tip_table_check_pin <- function(rows, id, call) {
         "{.arg pin} is {.val click}, but a click on a table row selects it, so it cannot pin.",
         i = "Give {.code pin = TRUE}: a reader pins a row's tip with the pin handle in its corner or with the pin key."
       ),
-      class = "hovercraft_error_pin",
+      class = "hc_error_pin",
       call = call
     )
   }
@@ -864,7 +864,7 @@ tip_table_check_pin <- function(rows, id, call) {
             "give {.code rows = tip_spec(\"...\", pin = TRUE, to = \"in_place\")} and {.code id = \"...\"}."
           )
         ),
-        class = "hovercraft_error_pin",
+        class = "hc_error_pin",
         call = call
       )
     }
@@ -876,7 +876,7 @@ tip_table_check_pin <- function(rows, id, call) {
           "{.arg {arg}} needs an {.arg id}: the table's inputs are named after it.",
           i = "Give {.fn tip_table} an {.arg id}, such as {.code id = \"scores_tips\"}."
         ),
-        class = if (arg == "pin") "hovercraft_error_pin" else "hovercraft_error_events",
+        class = if (arg == "pin") "hc_error_pin" else "hc_error_events",
         call = call
       )
     }
@@ -893,7 +893,7 @@ tip_table_check_max_pins <- function(max_pins, rows, id, call) {
   tip_check_max_pins(max_pins, call = call)
   missing <- c(
     if (is.null(id)) "the table's {.arg id}",
-    if (!(inherits(rows, "hovercraft_spec") && !is.null(rows$pin))) "a {.arg rows} spec that pins"
+    if (!(inherits(rows, "hc_spec") && !is.null(rows$pin))) "a {.arg rows} spec that pins"
   )
   if (length(missing)) {
     tip_abort(
@@ -904,7 +904,7 @@ tip_table_check_max_pins <- function(max_pins, rows, id, call) {
           "give {.code id = \"...\"} and {.code rows = tip_spec(\"...\", pin = TRUE)}."
         )
       ),
-      class = "hovercraft_error_pin",
+      class = "hc_error_pin",
       call = call
     )
   }
@@ -1155,7 +1155,7 @@ tip_table <- function(
         "{.arg {moved}} moved: {.fn tip_table} no longer takes it.",
         i = "Give it to the {.fn tip_spec} of {.arg rows}: {.code rows = tip_spec(\"...\", {moved[[1]]} = ...)}."
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
@@ -1173,7 +1173,7 @@ tip_table <- function(
           "then pipe it into {.fn tip_table}."
         )
       ),
-      class = "hovercraft_error_widget"
+      class = "hc_error_widget"
     )
   }
   rlang::check_installed(if (kind == "dt") "DT" else "reactable")
@@ -1181,7 +1181,7 @@ tip_table <- function(
   tip_check_id(id)
   tip_table_check_max_pins(max_pins, rows, id, call)
   id <- tip_table_id(id)
-  if (inherits(rows, "hovercraft_spec")) {
+  if (inherits(rows, "hc_spec")) {
     tip_table_check_pin(rows, id, call)
   }
   style <- tip_as_style(style, call = call)
@@ -1209,20 +1209,20 @@ tip_table <- function(
     cells = tip_table_named(cells, "cells", columns, FALSE, placement, call, marker, style),
     headers = tip_table_named(headers, "headers", columns, TRUE, placement, call, marker, style)
   )
-  if (is.null(plan$rows) && inherits(rows, "hovercraft_spec") && !(is.null(rows$pin) && is.null(rows$events))) {
+  if (is.null(plan$rows) && inherits(rows, "hc_spec") && !(is.null(rows$pin) && is.null(rows$events))) {
     tip_abort(
       c(
         "{.arg rows} has no words, so there is no row tip to pin or to send events.",
         i = "Give the {.fn tip_spec} some words, or leave {.arg pin} and {.arg events} out."
       ),
-      class = if (is.null(rows$pin)) "hovercraft_error_events" else "hovercraft_error_pin",
+      class = if (is.null(rows$pin)) "hc_error_events" else "hc_error_pin",
       call = call
     )
   }
   if (is.null(plan$rows) && !length(plan$cells) && !length(plan$headers)) {
     tip_abort(
       c("There is no tip to put on the table.", i = "Give {.arg rows}, {.arg cells} or {.arg headers} some words."),
-      class = "hovercraft_error_tip",
+      class = "hc_error_tip",
       call = call
     )
   }
@@ -1273,7 +1273,7 @@ tip_table <- function(
         "{.arg marker} has no cell or header cell to mark.",
         i = "A row takes no marker. Give {.arg cells} or {.arg headers} some words too."
       ),
-      class = "hovercraft_error_marker_table",
+      class = "hc_error_marker_table",
       call = call
     )
   }

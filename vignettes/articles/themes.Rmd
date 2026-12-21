@@ -27,8 +27,8 @@ has no bslib.
 
 ## New since 0.1.0
 
-- `tip_base()`, `tip_font()` and `tip_rect()` style each block of a tip in `tip_theme()` (including `kicker`, `meta`, `more` and `buttons`), themes add with `+`, and `options(hovercraft.style = )` sets a style for every page.
-- Whole-digit strings such as `"8"` work as pixels for `radius`, `space`, `padding` and `size` across `tip_theme()`, `tip_base()`, `tip_font()` and `tip_rect()`, and `radius = "50%"` now works in `tip_base()` and `tip_rect()` (0.1.0 already took `%` in `tip_theme(light = )`).
+- `tip_base()`, `tip_font()` and `tip_box()` style each block of a tip in `tip_theme()` (including `kicker`, `meta`, `more` and `buttons`), themes add with `+`, and `options(hovercraft.style = )` sets a style for every page.
+- Whole-digit strings such as `"8"` work as pixels for `radius`, `space`, `padding` and `size` across `tip_theme()`, `tip_base()`, `tip_font()` and `tip_box()`, and `radius = "50%"` now works in `tip_base()` and `tip_box()` (0.1.0 already took `%` in `tip_theme(light = )`).
 - Badges with a `status` keep their status colours under a preset unless a theme's `badge` block changes them.
 - `tip_more(where = "top")` places More in the tip's top corner beside the pin button in a hint (beside Close in a pinned tip), styled by `buttons` and `more`; `tip_toolbar(icons = )` swaps those button icons.
 - `tip_style(join = )` sets how a tip joins its item (`"arrow"`, `"line"`, `"leader"`, `"curve"`, `"none"`), and `tip_join()` adds its size and anchor.
@@ -86,32 +86,32 @@ Needs hovercraft 0.2.0.
 
 The roles set the colours, corner and font of the whole tip. To style one part of it, give `tip_theme()` a helper for
 that part: `tip_base()` for the whole tip and the colours its parts share, `tip_font()` for a block of words and
-`tip_rect()` for a block with a box.
+`tip_box()` for a block with a box.
 
 | Block | What it is | Helper |
 |---|---|---|
 | `base` | the whole tip, and the colours its blocks share | `tip_base()` |
-| `heading` | the title lines (a band, with `bleed = TRUE`) | `tip_rect()` |
+| `heading` | the title lines (a band, with `bleed = TRUE`) | `tip_box()` |
 | `kicker` | the small line above the title | `tip_font()` |
 | `title` | the title line | `tip_font()` |
 | `meta` | the small line under the title | `tip_font()` |
 | `text` | the words of the body | `tip_font()` |
-| `badge` | a status badge | `tip_rect()` |
+| `badge` | a status badge | `tip_box()` |
 | `label`, `value` | a field's name and its value | `tip_font()` |
-| `code` | a code block | `tip_rect()` |
-| `output` | a live output | `tip_rect()` |
+| `code` | a code block | `tip_box()` |
+| `output` | a live output | `tip_box()` |
 | `foot` | the words at the foot of a template | `tip_font()` |
-| `more` | the More button | `tip_rect()` |
-| `buttons` | the pin, Close and page buttons | `tip_rect()` |
+| `more` | the More button | `tip_box()` |
+| `buttons` | the pin, Close and page buttons | `tip_box()` |
 
 `tip_base()` takes `fill`, `colour`, `border`, `family`, `size`, `radius`, `shadow` and `space`, and four colours the
 blocks share: `muted` (the kicker, the meta line, a field's label and the foot), `link`, `accent` (More and the buttons) and `focus` (the ring
 around what has the keyboard). `tip_font()` takes `family`, `size`, `weight`, `colour`, `style`, `case`, `tracking` and
-`lineheight`. `tip_rect()` takes `fill`, `colour`, `border`, `radius`, `padding`, `bleed` (for the heading only: its fill
+`lineheight`. `tip_box()` takes `fill`, `colour`, `border`, `radius`, `padding`, `bleed` (for the heading only: its fill
 runs to the tip's edges, as a band) and `font`, a `tip_font()` for the words in the box. `color` is the same argument as
 `colour` in all three.
 
-A bare number, or text of whole digits (such as `"8"`), is pixels. Other text carries its unit: `"14px"`, `"0.85em"` or `"1rem"`, and `radius` also takes `"%"`, so `radius = "50%"` works in `tip_base()` and `tip_rect()` as it does in `tip_theme(light = )` for round badges or corner buttons. A size is from 12 to 40 pixels, or from
+A bare number, or text of whole digits (such as `"8"`), is pixels. Other text carries its unit: `"14px"`, `"0.85em"` or `"1rem"`, and `radius` also takes `"%"`, so `radius = "50%"` works in `tip_base()` and `tip_box()` as it does in `tip_theme(light = )` for round badges or corner buttons. A size is from 12 to 40 pixels, or from
 0.5 to 3 `em` or `rem`, and words are drawn at 12 pixels at least. `1em` is the size of the text around the block, which
 for most blocks is the tip's own text size; in `tip_base(size = )` it is the page's. A colour may be a pair with a dark
 one, `c("#0f766e", dark = "#5eead4")`, and one with no dark colour is used in dark mode too, so a fill given as a pair
@@ -128,7 +128,7 @@ teal <- tip_theme(
     muted = c("#475569", dark = "#cbd5e1"),
     radius = 10
   ),
-  heading = tip_rect(
+  heading = tip_box(
     fill = c("#0f766e", dark = "#134e4a"),
     colour = c("#ffffff", dark = "#f0fdfa"),
     padding = 10,
@@ -136,7 +136,7 @@ teal <- tip_theme(
   ),
   title = tip_font(weight = 700, case = "upper", tracking = 0.05),
   label = tip_font(case = "upper", size = "0.8em"),
-  code = tip_rect(
+  code = tip_box(
     fill = c("#f1f5f9", dark = "#0f172a"),
     colour = c("#0f172a", dark = "#e2e8f0"),
     radius = 4,
@@ -171,13 +171,13 @@ ui <- bslib::page_fluid(
 
 The roles are a short form of the same thing: `bg` is `tip_base(fill = )`, `text` is `tip_base(colour = )`, `border` is
 `tip_base(border = )`, `font` is `tip_base(family = )`, `radius` and `shadow` are the same words in `tip_base()`, and
-`code_bg` is `code = tip_rect(fill = )`. Give each one way, not both, or `tip_theme()` stops with an error that says
+`code_bg` is `code = tip_box(fill = )`. Give each one way, not both, or `tip_theme()` stops with an error that says
 which. Note that `tip_theme(text = )` is the block of body words, not the colour of the words: that is
 `tip_base(colour = )`.
 
 ### Corner buttons, More and status badges
 
-A hint has no Close button (Close exists only in a pinned tip, and the pin button only in a hint): the hovercraft tip engine draws the pin button in a hint's top corner, and `tip_more(where = "top")` places More as an icon button beside the pin button in a hint, and beside Close in a pinned tip (it cannot be a link). The `buttons` block (`tip_rect()`) styles those corner buttons, with `more` overriding the More button's look, and `tip_base(focus = )` sets their keyboard focus ring. Needs hovercraft 0.2.0.
+A hint has no Close button (Close exists only in a pinned tip, and the pin button only in a hint): the hovercraft tip engine draws the pin button in a hint's top corner, and `tip_more(where = "top")` places More as an icon button beside the pin button in a hint, and beside Close in a pinned tip (it cannot be a link). The `buttons` block (`tip_box()`) styles those corner buttons, with `more` overriding the More button's look, and `tip_base(focus = )` sets their keyboard focus ring. Needs hovercraft 0.2.0.
 
 The bottom More button or link uses the tip's typeface and 0.85 of its text size (at least 12 pixels; `where = "top"` is sized as a corner icon button), and More leaves with the tip's exit. Under a preset, `accent` colours the More button while `muted` colours the template foot. Every tip title written as text is also wrapped in `.hc-tip-heading` so a theme's `heading` block can style it (needs hovercraft 0.2.0; an HTML `tip_title()` uses `.hc-tip-title` without `.hc-tip-heading`).
 
@@ -185,8 +185,8 @@ A `tip_badge()` with a `status` (`"success"`, `"warning"`, `"danger"` or `"info"
 
 ```{r}
 pill_buttons <- tip_theme(
-  badge = tip_rect(radius = "50%", padding = 6),
-  buttons = tip_rect(fill = c("#ffffff", dark = "#1e293b"), border = c("#0f766e", dark = "#5eead4"), radius = "50%")
+  badge = tip_box(radius = "50%", padding = 6),
+  buttons = tip_box(fill = c("#ffffff", dark = "#1e293b"), border = c("#0f766e", dark = "#5eead4"), radius = "50%")
 )
 tip_on(
   htmltools::tags$button("Details"),
@@ -382,7 +382,7 @@ any variable the page's CSS defines. Give it to `tip_style(theme = )`: a bare li
 has more parts than a theme.
 
 ```{r}
-use_hovercraft(style = tip_style(theme = list("--hovercraft-tip-radius" = "4px")))[[2]]$name
+use_hovercraft(style = tip_style(theme = list("--hc-tip-radius" = "4px")))[[2]]$name
 ```
 
 These variables reach the tips from the page only, not from one tag.
@@ -413,5 +413,5 @@ tip_theme(light = list(bg = "#ffffff", text = "#dddddd")) |>
   invisible()
 ```
 
-The warning has the class `hovercraft_contrast`. Turn the warnings off with `options(hovercraft.contrast_warnings = FALSE)`, or
-silence only them with `withCallingHandlers(..., hovercraft_contrast = function(w) invokeRestart("muffleWarning"))`.
+The warning has the class `hc_warning_contrast`. Turn the warnings off with `options(hovercraft.contrast_warnings = FALSE)`, or
+silence only them with `withCallingHandlers(..., hc_warning_contrast = function(w) invokeRestart("muffleWarning"))`.

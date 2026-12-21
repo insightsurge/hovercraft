@@ -5,7 +5,7 @@
 
 tip_block <- function(type, ...) {
   fields <- list(...)
-  structure(c(list(type = type), fields[!vapply(fields, is.null, logical(1))]), class = "hovercraft_block")
+  structure(c(list(type = type), fields[!vapply(fields, is.null, logical(1))]), class = "hc_block")
 }
 
 #' Blocks for a tip's template
@@ -92,7 +92,7 @@ tip_title <- function(text, kicker = NULL, meta = NULL) {
   if (any(blank)) {
     tip_abort(
       c("{.arg {names(which(blank))[[1]]}} is blank.", i = "Give the words, or {.code NULL} for no line."),
-      class = "hovercraft_error_argument"
+      class = "hc_error_argument"
     )
   }
   if (tip_is_html(text)) {
@@ -102,7 +102,7 @@ tip_title <- function(text, kicker = NULL, meta = NULL) {
           "A title given as HTML takes no {.arg kicker} or {.arg meta}.",
           i = "Give the title as a plain string, or put those lines in the HTML."
         ),
-        class = "hovercraft_error_argument"
+        class = "hc_error_argument"
       )
     }
     return(tip_html_block(text, as = "title", what = "The HTML of `tip_title()`"))
@@ -144,7 +144,7 @@ tip_badge <- function(text, status = NULL) {
           "A badge whose text is HTML takes a fixed {.arg status}, not one from the record.",
           i = "Give one of the four words, or give the text as a plain string."
         ),
-        class = "hovercraft_error_argument"
+        class = "hc_error_argument"
       )
     }
     return(tip_html_block(text, as = "badge", tone = status, what = "The HTML of `tip_badge()`"))
@@ -171,7 +171,7 @@ tip_fields <- function(...) {
           "The value of {.val {label}} in {.fn tip_fields} is HTML, and a field value is plain words.",
           i = "Give the words as a string, or put the HTML in a {.fn tip_text} block of the template."
         ),
-        class = "hovercraft_error_argument"
+        class = "hc_error_argument"
       )
     }
     tip_arg_string(pairs[[label]], label)
@@ -182,7 +182,7 @@ tip_fields <- function(...) {
           "The label {.val {label}} in {.fn tip_fields} holds a placeholder mark.",
           i = "Labels are plain text; only the values are filled in."
         ),
-        class = "hovercraft_warning_label"
+        class = "hc_warning_label"
       )
     }
   }
@@ -202,7 +202,7 @@ tip_code <- function(field, language = NULL, copy = FALSE) {
 }
 
 #' @export
-print.hovercraft_block <- function(x, ...) {
+print.hc_block <- function(x, ...) {
   cli::cat_line("<tip block: ", x$type, ">")
   invisible(x)
 }

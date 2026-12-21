@@ -158,7 +158,7 @@ describe("pulse on a control that is disabled", {
   it("stops when the tip that explains it opens", {
     expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
     expect_true(page$wait_until("document.getElementById('off').getAnimations().length > 0"))
-    page$hover(".hovercraft-when-disabled")
+    page$hover(".hc-when-disabled")
     expect_true(page$wait_until("document.getElementById('off').getAnimations().length === 0"))
   })
 })
@@ -247,7 +247,7 @@ describe("each look of the pulse", {
     expect_match(style_of("halo")$animation, "halo", fixed = TRUE)
     expect_match(style_of("dot", "::before")$animation, "dot", fixed = TRUE)
     expect_match(style_of("underline", "::before")$animation, "underline", fixed = TRUE)
-    expect_identical(page$evaluate("document.getElementById('dot').getAttribute('data-hovercraft-pulse-shape')"), "dot")
+    expect_identical(page$evaluate("document.getElementById('dot').getAttribute('data-hc-pulse-shape')"), "dot")
   })
 
   it("holds still under reduced motion, with the look kept", {
@@ -292,17 +292,17 @@ describe("the look from a style", {
   )
   page <- local_page(path, environment())
   shape <- function(id) {
-    page$evaluate(sprintf("document.getElementById('%s').getAttribute('data-hovercraft-pulse-shape')", id))
+    page$evaluate(sprintf("document.getElementById('%s').getAttribute('data-hc-pulse-shape')", id))
   }
 
   it("is the page's, the tag's over it, and the item's own over both; a style turns nothing on", {
     expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
     expect_true(page$wait_until(
-      "document.getElementById('page').getAttribute('data-hovercraft-pulse-shape') === 'halo'"
+      "document.getElementById('page').getAttribute('data-hc-pulse-shape') === 'halo'"
     ))
     expect_identical(shape("tag"), "dot")
     expect_identical(shape("own"), "underline")
-    expect_false(page$evaluate("document.getElementById('off').hasAttribute('data-hovercraft-pulse-shape')"))
+    expect_false(page$evaluate("document.getElementById('off').hasAttribute('data-hc-pulse-shape')"))
   })
 })
 
@@ -320,13 +320,13 @@ describe("the look a preset carries", {
   )
   page <- local_page(path, environment())
   shape <- function(id) {
-    page$evaluate(sprintf("document.getElementById('%s').getAttribute('data-hovercraft-pulse-shape')", id))
+    page$evaluate(sprintf("document.getElementById('%s').getAttribute('data-hc-pulse-shape')", id))
   }
 
   it("is the nearest element's: the page's preset, a tag's preset over it, a style over a preset", {
     expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
     expect_true(page$wait_until(
-      "document.getElementById('page').getAttribute('data-hovercraft-pulse-shape') === 'ring'"
+      "document.getElementById('page').getAttribute('data-hc-pulse-shape') === 'ring'"
     ))
     expect_identical(shape("tag"), "dot")
     expect_identical(shape("own"), "underline")
@@ -344,7 +344,7 @@ describe("the nearest look across presets and styles", {
     place(
       htmltools::tags$div(
         id = paste0(id, "_box"),
-        `data-hovercraft-tip-preset` = style,
+        `data-hc-tip-preset` = style,
         pulse_item(id, 0L, pulse = TRUE)
       ),
       sprintf("top: %dpx; left: 300px;", top)
@@ -358,13 +358,13 @@ describe("the nearest look across presets and styles", {
   )
   page <- local_page(path, environment())
   shape <- function(id) {
-    page$evaluate(sprintf("document.getElementById('%s').getAttribute('data-hovercraft-pulse-shape')", id))
+    page$evaluate(sprintf("document.getElementById('%s').getAttribute('data-hc-pulse-shape')", id))
   }
 
   it("takes a preset on an ancestor over the page's style, and the page's style where the preset carries none", {
     expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
     expect_true(page$wait_until(
-      "document.getElementById('under_lively').getAttribute('data-hovercraft-pulse-shape') === 'dot'"
+      "document.getElementById('under_lively').getAttribute('data-hc-pulse-shape') === 'dot'"
     ))
     expect_identical(shape("under_sober"), "halo")
   })
@@ -376,7 +376,7 @@ describe("the nearest look across presets and styles", {
       ", 'modern')"
     ))
     expect_true(page$wait_until(
-      "document.getElementById('own').getAttribute('data-hovercraft-pulse-shape') === 'ring'"
+      "document.getElementById('own').getAttribute('data-hc-pulse-shape') === 'ring'"
     ))
   })
 })
@@ -400,7 +400,7 @@ describe("the look a disabled control's wrapper carries", {
 
   it("is the preset's, found from the control through the wrapper", {
     expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
-    expect_true(page$wait_until("document.getElementById('off').getAttribute('data-hovercraft-pulse-shape') === 'dot'"))
+    expect_true(page$wait_until("document.getElementById('off').getAttribute('data-hc-pulse-shape') === 'dot'"))
   })
 })
 
@@ -477,7 +477,7 @@ describe("the pulse's colour without a pulse role", {
 
 describe("the pulse's colour over a theme's accent", {
   path <- page_file(
-    use_hovercraft(style = tip_style(theme = list("--hovercraft-tip-accent" = "#16a34a"))),
+    use_hovercraft(style = tip_style(theme = list("--hc-tip-accent" = "#16a34a"))),
     pulse_item("accent", 60L, pulse = "dot"),
     pulse_item("role", 140L, pulse = "dot", style = pulse_theme("#c026d3"))
   )

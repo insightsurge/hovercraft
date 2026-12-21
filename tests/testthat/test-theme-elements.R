@@ -4,7 +4,7 @@ css_in <- function(prop, value, mode = "light") {
   tip_value_css(read(prop, value), tip_part_props[[prop]]$kind, mode)
 }
 refuses <- function(prop, value) {
-  expect_error(read(prop, value), class = "hovercraft_error_theme", label = paste(prop, deparse(value)))
+  expect_error(read(prop, value), class = "hc_error_theme", label = paste(prop, deparse(value)))
 }
 
 # A theme that sets every property of the base and of every block, a rect's font included.
@@ -25,7 +25,7 @@ every_theme <- function() {
       accent = "#0f766e",
       focus = "--focus-ring"
     ),
-    heading = tip_rect(
+    heading = tip_box(
       fill = "#0f766e",
       colour = "#ffffff",
       border = "#0f766e",
@@ -47,18 +47,18 @@ every_theme <- function() {
       lineheight = 1.2
     ),
     text = tip_font(lineheight = 1.5),
-    badge = tip_rect(fill = "#ecfdf5", colour = "#065f46", border = "#065f46", radius = 99, padding = "0.1em"),
+    badge = tip_box(fill = "#ecfdf5", colour = "#065f46", border = "#065f46", radius = 99, padding = "0.1em"),
     label = tip_font(colour = "#475569", case = "upper", tracking = 0.05, size = "0.8em"),
     value = tip_font(weight = 600),
-    code = tip_rect(
+    code = tip_box(
       fill = c("#f1f5f9", dark = "#0f172a"),
       radius = 4,
       font = tip_font(family = "Menlo, monospace", colour = c("#0f172a", dark = "#e2e8f0"), tracking = -0.05)
     ),
-    output = tip_rect(padding = 8, radius = "0.25rem"),
+    output = tip_box(padding = 8, radius = "0.25rem"),
     foot = tip_font(size = "0.9em", style = "italic"),
-    more = tip_rect(colour = "#0f766e"),
-    buttons = tip_rect(colour = "#0f766e", padding = "2px")
+    more = tip_box(colour = "#0f766e"),
+    buttons = tip_box(colour = "#0f766e", padding = "2px")
   ))
 }
 
@@ -66,7 +66,7 @@ describe("the table of names", {
   it("lists each helper's arguments and tip_theme()'s blocks, so no name is typed twice", {
     expect_setequal(tip_formal_names(tip_base), c(tip_helper_props("base"), "color"))
     expect_setequal(tip_formal_names(tip_font), c(tip_helper_props("font"), "color"))
-    expect_setequal(tip_formal_names(tip_rect), c(tip_helper_props("rect"), "font", "color"))
+    expect_setequal(tip_formal_names(tip_box), c(tip_helper_props("rect"), "font", "color"))
     expect_identical(
       setdiff(tip_formal_names(tip_theme), c("light", "dark", "pulse", "mode", "base")),
       names(tip_theme_blocks())
@@ -87,19 +87,19 @@ describe("the table of names", {
 
   it("names the variables from the engine's prefix, as the spec writes them", {
     prefix <- tip_names()$prefix
-    expect_identical(prefix, "hovercraft")
+    expect_identical(prefix, "hc")
     theme <- every_theme()
     vars <- tip_theme_vars(theme, "light")
     expect_identical(
       unname(vars[c(
-        "--hovercraft-tip-bg",
-        "--hovercraft-tip-font-size",
-        "--hovercraft-tip-muted",
-        "--hovercraft-tip-title-weight",
-        "--hovercraft-tip-code-bg",
-        "--hovercraft-tip-code-font",
-        "--hovercraft-tip-heading-bleed",
-        "--hovercraft-tip-output-pad"
+        "--hc-tip-bg",
+        "--hc-tip-font-size",
+        "--hc-tip-muted",
+        "--hc-tip-title-weight",
+        "--hc-tip-code-bg",
+        "--hc-tip-code-font",
+        "--hc-tip-heading-bleed",
+        "--hc-tip-output-pad"
       )]),
       c("#ffffff", "14px", "#475569", "bold", "#f1f5f9", "Menlo, monospace", "1", "8px")
     )
@@ -196,39 +196,39 @@ describe("the values", {
 describe("the helpers", {
   it("keep what they are given in the table's order, in its R form", {
     got <- tip_font(weight = 700, case = "upper", colour = "red", tracking = 0.05)
-    expect_s3_class(got, "hovercraft_font")
+    expect_s3_class(got, "hc_font")
     expect_named(got, c("colour", "weight", "case", "tracking"))
     expect_identical(got$case, "upper")
     expect_identical(got$tracking, 0.05)
-    expect_s3_class(tip_base(), "hovercraft_base")
-    expect_length(tip_rect(), 0L)
-    expect_s3_class(tip_rect(font = tip_font(size = 12))$font, "hovercraft_font")
+    expect_s3_class(tip_base(), "hc_base")
+    expect_length(tip_box(), 0L)
+    expect_s3_class(tip_box(font = tip_font(size = 12))$font, "hc_font")
   })
 
   it("take color as colour, and stop when both are given", {
-    expect_identical(tip_rect(color = "red")$colour, c(light = "#ff0000"))
-    expect_error(tip_font(colour = "red", color = "blue"), "both given", class = "hovercraft_error_theme")
+    expect_identical(tip_box(color = "red")$colour, c(light = "#ff0000"))
+    expect_error(tip_font(colour = "red", color = "blue"), "both given", class = "hc_error_theme")
   })
 
   it("take nothing in ... and name their arguments", {
-    expect_error(tip_font(sise = 3), "sise", class = "hovercraft_error_theme")
-    expect_error(tip_base(fill = "#fff", "#000"), "unnamed", class = "hovercraft_error_theme")
-    expect_error(tip_rect(bleeds = TRUE), "bleed", class = "hovercraft_error_theme")
+    expect_error(tip_font(sise = 3), "sise", class = "hc_error_theme")
+    expect_error(tip_base(fill = "#fff", "#000"), "unnamed", class = "hc_error_theme")
+    expect_error(tip_box(bleeds = TRUE), "bleed", class = "hc_error_theme")
   })
 
   it("say what a value takes, with the range", {
-    expect_error(tip_font(size = "1.1"), "px.*em.*rem", class = "hovercraft_error_theme")
-    expect_error(tip_font(tracking = 1), "-0.05 to 0.3", class = "hovercraft_error_theme")
-    expect_error(tip_base(fill = c("#fff", "#000")), "dark = ", class = "hovercraft_error_theme")
+    expect_error(tip_font(size = "1.1"), "px.*em.*rem", class = "hc_error_theme")
+    expect_error(tip_font(tracking = 1), "-0.05 to 0.3", class = "hc_error_theme")
+    expect_error(tip_base(fill = c("#fff", "#000")), "dark = ", class = "hc_error_theme")
   })
 
   it("take only a tip_font() as a rect's font, and not the colour twice", {
-    expect_error(tip_rect(font = "Menlo"), "tip_font", class = "hovercraft_error_theme")
-    expect_error(tip_rect(font = tip_rect()), "tip_font", class = "hovercraft_error_theme")
+    expect_error(tip_box(font = "Menlo"), "tip_font", class = "hc_error_theme")
+    expect_error(tip_box(font = tip_box()), "tip_font", class = "hc_error_theme")
     expect_error(
-      tip_rect(colour = "red", font = tip_font(colour = "blue")),
+      tip_box(colour = "red", font = tip_font(colour = "blue")),
       "colour.*given twice",
-      class = "hovercraft_error_theme"
+      class = "hc_error_theme"
     )
   })
 
@@ -239,15 +239,15 @@ describe("the helpers", {
       format(tip_base(fill = c("#fff", dark = "#000"), border = c(dark = "#111"), size = 14)),
       "tip_base(fill = c(\"#ffffff\", dark = \"#000000\"), border = c(dark = \"#111111\"), size = \"14px\")"
     )
-    rect <- tip_rect(fill = "#f1f5f9", bleed = TRUE, font = tip_font(family = "Menlo, monospace"))
+    rect <- tip_box(fill = "#f1f5f9", bleed = TRUE, font = tip_font(family = "Menlo, monospace"))
     expect_identical(
       format(rect),
-      "tip_rect(fill = \"#f1f5f9\", bleed = TRUE, font = tip_font(family = \"Menlo, monospace\"))"
+      "tip_box(fill = \"#f1f5f9\", bleed = TRUE, font = tip_font(family = \"Menlo, monospace\"))"
     )
     for (part in list(rect, tip_base(fill = c("#fff", dark = "#000"), space = 4), tip_font(lineheight = 1.5))) {
       expect_identical(eval(parse(text = format(part))), part)
     }
-    expect_output(returned <- print(rect), "tip_rect(fill", fixed = TRUE)
+    expect_output(returned <- print(rect), "tip_box(fill", fixed = TRUE)
     expect_identical(returned, rect)
     expect_output(print(tip_base(size = 12)), "tip_base(size = \"12px\")", fixed = TRUE)
     expect_output(print(tip_font()), "tip_font()", fixed = TRUE)
@@ -257,7 +257,7 @@ describe("the helpers", {
 describe("a theme's parts", {
   it("write the base's and the blocks' variables in a mode, the base first and the blocks in the table's order", {
     theme <- quiet(tip_theme(
-      code = tip_rect(fill = c("#f1f5f9", dark = "#0f172a")),
+      code = tip_box(fill = c("#f1f5f9", dark = "#0f172a")),
       title = tip_font(weight = 700),
       base = tip_base(radius = 8)
     ))
@@ -276,7 +276,7 @@ describe("a theme's parts", {
     theme <- quiet(tip_theme(
       light = list(text = "#111111"),
       base = tip_base(fill = "#ffffff"),
-      code = tip_rect(radius = 2, font = tip_font(family = "Menlo, monospace"))
+      code = tip_box(radius = 2, font = tip_font(family = "Menlo, monospace"))
     ))
     entries <- tip_theme_entries(theme)
     expect_identical(
@@ -288,8 +288,8 @@ describe("a theme's parts", {
       c(
         "light = list(text = )",
         "base = tip_base(fill = )",
-        "code = tip_rect(radius = )",
-        "code = tip_rect(font = tip_font(family = ))"
+        "code = tip_box(radius = )",
+        "code = tip_box(font = tip_font(family = ))"
       )
     )
   })
@@ -304,7 +304,7 @@ describe("a theme as plain data", {
     for (unbox in c(TRUE, FALSE)) {
       json <- jsonlite::toJSON(data, auto_unbox = unbox)
       back <- quiet(tip_theme_from_data(jsonlite::fromJSON(json, simplifyVector = FALSE)))
-      expect_s3_class(back, "hovercraft_theme")
+      expect_s3_class(back, "hc_theme")
       for (mode in c("light", "dark")) {
         expect_identical(tip_theme_vars(back, mode), tip_theme_vars(theme, mode))
       }
@@ -373,9 +373,9 @@ describe("a theme as plain data", {
     expect_identical(data$base, list(shadow = "none"))
     back <- tip_theme_from_data(jsonlite::fromJSON(jsonlite::toJSON(data, auto_unbox = TRUE), simplifyVector = FALSE))
     expect_identical(tip_theme_css(back), tip_theme_css(loose))
-    expect_error(tip_theme_from_data(list(base = list(zzz = 1))), "zzz", class = "hovercraft_error_theme")
-    expect_error(tip_theme_from_data(list(title = list(size = 99))), "size", class = "hovercraft_error_theme")
-    expect_error(tip_theme_from_data(list(mode = "x")), class = "hovercraft_error_theme")
+    expect_error(tip_theme_from_data(list(base = list(zzz = 1))), "zzz", class = "hc_error_theme")
+    expect_error(tip_theme_from_data(list(title = list(size = 99))), "size", class = "hc_error_theme")
+    expect_error(tip_theme_from_data(list(mode = "x")), class = "hc_error_theme")
   })
 })
 
@@ -384,27 +384,27 @@ describe("the helpers' errors and printing", {
     expect_snapshot(tip_font(size = "110%"), error = TRUE)
     expect_snapshot(tip_base(fill = c("#fff", "#000")), error = TRUE)
     expect_snapshot(tip_font(case = "UPPER"), error = TRUE)
-    expect_snapshot(tip_rect(padding = "50%"), error = TRUE)
+    expect_snapshot(tip_box(padding = "50%"), error = TRUE)
     expect_snapshot(tip_font(weight = 750), error = TRUE)
     expect_snapshot(tip_font(style = "oblique"), error = TRUE)
     expect_snapshot(tip_font(tracking = 1), error = TRUE)
     expect_snapshot(tip_font(lineheight = 3), error = TRUE)
     expect_snapshot(tip_font(family = "a; b"), error = TRUE)
     expect_snapshot(tip_base(shadow = "url(x)"), error = TRUE)
-    expect_snapshot(tip_rect(bleed = "yes"), error = TRUE)
+    expect_snapshot(tip_box(bleed = "yes"), error = TRUE)
   })
   it("say ... must be empty, and colour and color are one", {
-    expect_snapshot(tip_rect(bleeds = TRUE), error = TRUE)
+    expect_snapshot(tip_box(bleeds = TRUE), error = TRUE)
     expect_snapshot(tip_font(colour = "red", color = "blue"), error = TRUE)
   })
   it("say what a rect's font takes", {
-    expect_snapshot(tip_rect(font = "Menlo"), error = TRUE)
-    expect_snapshot(tip_rect(colour = "red", font = tip_font(colour = "blue")), error = TRUE)
+    expect_snapshot(tip_box(font = "Menlo"), error = TRUE)
+    expect_snapshot(tip_box(colour = "red", font = tip_font(colour = "blue")), error = TRUE)
   })
   it("print each helper", {
     expect_snapshot(tip_base(fill = c("#ffffff", dark = "#1e293b"), size = 14))
     expect_snapshot(tip_font(weight = 700, case = "upper"))
-    expect_snapshot(tip_rect(fill = "#f1f5f9", font = tip_font(family = "Menlo, monospace")))
+    expect_snapshot(tip_box(fill = "#f1f5f9", font = tip_font(family = "Menlo, monospace")))
   })
 })
 
@@ -416,17 +416,17 @@ describe("the kicker and meta blocks", {
     )
     vars <- tip_theme_vars(theme, "light")
     expect_identical(
-      unname(vars[c("--hovercraft-tip-kicker-case", "--hovercraft-tip-kicker-size", "--hovercraft-tip-meta-ink")]),
+      unname(vars[c("--hc-tip-kicker-case", "--hc-tip-kicker-size", "--hc-tip-meta-ink")]),
       c("uppercase", "12px", "#334155")
     )
-    expect_error(tip_theme(kicker = tip_rect()), class = "hovercraft_error_theme")
-    expect_error(tip_theme(meta = tip_rect()), class = "hovercraft_error_theme")
+    expect_error(tip_theme(kicker = tip_box()), class = "hc_error_theme")
+    expect_error(tip_theme(meta = tip_box()), class = "hc_error_theme")
   })
 
   it("measure their words on the heading's fill", {
     warnings <- testthat::capture_warnings(tip_theme(
       mode = "light",
-      heading = tip_rect(fill = "#0f766e", colour = "#ffffff"),
+      heading = tip_box(fill = "#0f766e", colour = "#ffffff"),
       kicker = tip_font(colour = "#0d9488"),
       meta = tip_font(colour = "#ffffff")
     ))
@@ -437,7 +437,7 @@ describe("the kicker and meta blocks", {
   it("add up with +", {
     sum <- tip_theme(kicker = tip_font(case = "upper")) + tip_theme(kicker = tip_font(weight = 700))
     vars <- tip_theme_vars(sum, "light")
-    expect_true(all(c("--hovercraft-tip-kicker-case", "--hovercraft-tip-kicker-weight") %in% names(vars)))
+    expect_true(all(c("--hc-tip-kicker-case", "--hc-tip-kicker-weight") %in% names(vars)))
   })
 })
 
@@ -451,7 +451,7 @@ describe("the kicker and meta in a filled heading", {
   }
 
   it("are measured there with the muted colour, though the theme names neither", {
-    got <- themed(heading = tip_rect(fill = "#0f766e"), kicker = tip_font(case = "upper"))
+    got <- themed(heading = tip_box(fill = "#0f766e"), kicker = tip_font(case = "upper"))
     # The heading's own words, which the theme leaves to the tip's, are measured too; then the two quiet lines.
     expect_length(got, 3L)
     expect_match(
@@ -462,7 +462,7 @@ describe("the kicker and meta in a filled heading", {
   })
 
   it("take the heading's words first, as the hovercraft tip engine draws them", {
-    expect_length(themed(heading = tip_rect(fill = "#0f766e", colour = "#ffffff")), 0L)
+    expect_length(themed(heading = tip_box(fill = "#0f766e", colour = "#ffffff")), 0L)
   })
 })
 
@@ -475,7 +475,7 @@ describe("theme data with a part that is not a named list", {
       list(variables = list("8px")),
       list(variables = "8px")
     )) {
-      expect_error(tip_theme_from_data(data), class = "hovercraft_error_theme")
+      expect_error(tip_theme_from_data(data), class = "hc_error_theme")
     }
   })
 })

@@ -2,8 +2,8 @@ button <- function() htmltools::tags$button("Run", id = "run")
 
 # The text of every CSS operation the dependencies carry.
 toolbar_css <- function(deps) {
-  ops <- lapply(Filter(function(d) !is.null(d$meta[["hovercraft-ops"]]), deps), function(d) {
-    jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(d$meta[["hovercraft-ops"]])), simplifyVector = FALSE)
+  ops <- lapply(Filter(function(d) !is.null(d$meta[["hc-ops"]]), deps), function(d) {
+    jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(d$meta[["hc-ops"]])), simplifyVector = FALSE)
   })
   paste(
     vapply(unlist(ops, recursive = FALSE), function(op) if (identical(op$op, "css")) op$text else "", ""),
@@ -16,7 +16,7 @@ setting <- function(name) paste0("--", sub("^data-", "", tip_names()$attribute),
 describe("tip_toolbar()", {
   it("keeps the parts it is given and leaves the rest to be inherited", {
     got <- tip_toolbar(offset = -12, chip = TRUE, rounded = FALSE)
-    expect_s3_class(got, "hovercraft_toolbar")
+    expect_s3_class(got, "hc_toolbar")
     expect_identical(unclass(got), list(offset = -12L, chip = TRUE, rounded = FALSE))
     expect_length(tip_toolbar(), 0L)
     expect_identical(names(tip_toolbar(chip = FALSE)), "chip")
@@ -26,27 +26,27 @@ describe("tip_toolbar()", {
   it("takes the offset from the engine's range, as a whole number of pixels", {
     expect_identical(tip_toolbar(offset = -16)$offset, -16L)
     expect_identical(tip_toolbar(offset = 8)$offset, 8L)
-    expect_error(tip_toolbar(offset = -17), "-16 to 8", class = "hovercraft_error_style_range")
-    expect_error(tip_toolbar(offset = 9), "-16 to 8", class = "hovercraft_error_style_range")
-    expect_error(tip_toolbar(offset = 2.5), class = "hovercraft_error_style_range")
-    expect_error(tip_toolbar(offset = "3"), class = "hovercraft_error_argument")
-    expect_error(tip_toolbar(offset = c(1, 2)), class = "hovercraft_error_argument")
+    expect_error(tip_toolbar(offset = -17), "-16 to 8", class = "hc_error_style_range")
+    expect_error(tip_toolbar(offset = 9), "-16 to 8", class = "hc_error_style_range")
+    expect_error(tip_toolbar(offset = 2.5), class = "hc_error_style_range")
+    expect_error(tip_toolbar(offset = "3"), class = "hc_error_argument")
+    expect_error(tip_toolbar(offset = c(1, 2)), class = "hc_error_argument")
     for (bad in list(NA, NA_real_, Inf, -Inf, TRUE, NaN, list(1))) {
-      expect_error(tip_toolbar(offset = bad), "offset", class = "hovercraft_error_argument")
+      expect_error(tip_toolbar(offset = bad), "offset", class = "hc_error_argument")
     }
   })
 
   it("takes chip and rounded as TRUE or FALSE", {
     for (bad in list("yes", 1, NA, c(TRUE, FALSE))) {
-      expect_error(tip_toolbar(chip = bad), "chip", class = "hovercraft_error_argument")
-      expect_error(tip_toolbar(rounded = bad), "rounded", class = "hovercraft_error_argument")
+      expect_error(tip_toolbar(chip = bad), "chip", class = "hc_error_argument")
+      expect_error(tip_toolbar(rounded = bad), "rounded", class = "hc_error_argument")
     }
   })
 
   it("refuses an argument it does not have, naming the ones it has", {
-    expect_error(tip_toolbar(shape = "round"), "shape", class = "hovercraft_error_style")
-    expect_error(tip_toolbar(TRUE), "unnamed", class = "hovercraft_error_style")
-    expect_error(tip_toolbar(chip = TRUE, "x"), "offset", class = "hovercraft_error_style")
+    expect_error(tip_toolbar(shape = "round"), "shape", class = "hc_error_style")
+    expect_error(tip_toolbar(TRUE), "unnamed", class = "hc_error_style")
+    expect_error(tip_toolbar(chip = TRUE, "x"), "offset", class = "hc_error_style")
   })
 
   it("says what it takes and where the range comes from", {
@@ -75,9 +75,9 @@ describe("tip_style(toolbar = )", {
     style <- tip_style("modern", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = TRUE))
     expect_identical(style$buttons, list(offset = -12L, chip = TRUE, rounded = TRUE))
     expect_null(style$icons)
-    expect_error(tip_style(toolbar = TRUE), class = "hovercraft_error_style_toolbar")
-    expect_error(tip_style(toolbar = list(chip = TRUE)), "tip_toolbar", class = "hovercraft_error_style_toolbar")
-    expect_error(tip_style(chip = TRUE), "chip", class = "hovercraft_error_style")
+    expect_error(tip_style(toolbar = TRUE), class = "hc_error_style_toolbar")
+    expect_error(tip_style(toolbar = list(chip = TRUE)), "tip_toolbar", class = "hc_error_style_toolbar")
+    expect_error(tip_style(chip = TRUE), "chip", class = "hc_error_style")
   })
 
   it("is the same as the toolbar alone as a style", {

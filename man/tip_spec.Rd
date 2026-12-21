@@ -74,7 +74,7 @@ the table's \code{id}. The inputs belong to the table, one per event, not one pe
 \code{\link[=tip_table]{tip_table()}}.}
 }
 \value{
-An object of class \code{hovercraft_spec}, to give to \code{\link[=tip_table]{tip_table()}}.
+An object of class \code{hc_spec}, to give to \code{\link[=tip_table]{tip_table()}}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

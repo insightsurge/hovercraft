@@ -12,7 +12,7 @@ tip_join_anchors <- function() unlist(tip_size_field("join_anchor")$values)
 tip_join_size_rule <- function(type) tip_size_field("join_size")$by_join[[type]]
 
 new_tip_join <- function(type, size = NULL, anchor = NULL) {
-  structure(Filter(Negate(is.null), list(type = type, size = size, anchor = anchor)), class = "hovercraft_join")
+  structure(Filter(Negate(is.null), list(type = type, size = size, anchor = anchor)), class = "hc_join")
 }
 
 # `size =`: NULL, or one number in the contract's range for `type`. An arrow takes a whole number, the lines decimals; a
@@ -26,9 +26,9 @@ tip_join_size <- function(x, type, arg, call) {
     arg,
     call,
     what = "a join",
-    class = "hovercraft_error_style_join_size",
+    class = "hc_error_style_join_size",
     on = type,
-    warning_class = "hovercraft_warning_join_size"
+    warning_class = "hc_warning_join_size"
   )
 }
 
@@ -40,7 +40,7 @@ tip_join_anchor <- function(x, arg, call) {
     arg,
     call,
     what = "an anchor",
-    class = "hovercraft_error_style_join_anchor"
+    class = "hc_error_style_join_anchor"
   )
 }
 
@@ -85,7 +85,7 @@ tip_join_values <- function(style) {
 #' `size` is the side of an arrow's square, a whole number of pixels from 8 to 12 (8 when left out), or the stroke of a
 #' line, leader or curve, from 1 to 4 pixels with decimals (1.25 when left out; a leader's dot grows with it). R checks
 #' it against the ranges in the engine's page contract, so a size an arrow cannot take stops with an error that names
-#' the range. A join of `"none"` has no size: a `size` given with it warns (class `hovercraft_warning_join_size`) and is
+#' the range. A join of `"none"` has no size: a `size` given with it warns (class `hc_warning_join_size`) and is
 #' not written.
 #'
 #' `anchor` says where along the item's facing edge the join lands: `"center"` (the engine's default), `"start"` or
@@ -107,7 +107,7 @@ tip_join_values <- function(style) {
 #' @param anchor Where along the item the join lands: `"center"`, `"start"`, `"end"` or `"auto"`, or `NULL` (the
 #'   default) to inherit, which is the centre when nothing sets it.
 #'
-#' @returns A `hovercraft_join` object, to give to [tip_style()] as `join =`, or as `style =`.
+#' @returns A `hc_join` object, to give to [tip_style()] as `join =`, or as `style =`.
 #' @family tooltips
 #' @examples
 #' tip_style(join = tip_join("curve", size = 2.5))
@@ -120,14 +120,14 @@ tip_join_values <- function(style) {
 #' @export
 tip_join <- function(type = "arrow", ..., size = NULL, anchor = NULL) {
   call <- rlang::current_env()
-  tip_check_dots(..., args = c("type", "size", "anchor"), class = "hovercraft_error_style")
+  tip_check_dots(..., args = c("type", "size", "anchor"), class = "hc_error_style")
   tip_arg_string(type, "type", call = call)
   type <- tip_style_join(type, "type", call)
   new_tip_join(type, tip_join_size(size, type, "size", call), tip_join_anchor(anchor, "anchor", call))
 }
 
 #' @export
-format.hovercraft_join <- function(x, ...) {
+format.hc_join <- function(x, ...) {
   parts <- c(
     encodeString(x$type, quote = "\""),
     if (!is.null(x$size)) paste0("size = ", x$size),
@@ -137,7 +137,7 @@ format.hovercraft_join <- function(x, ...) {
 }
 
 #' @export
-print.hovercraft_join <- function(x, ...) {
+print.hc_join <- function(x, ...) {
   cli::cat_line(format(x))
   invisible(x)
 }

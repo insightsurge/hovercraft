@@ -38,7 +38,7 @@ describe("the bench's theme scenarios", {
     expect_true(visible_border(pin))
     expect_false(identical(pin$colour, pin$background))
     expect_true(visible_border(look(page, sprintf(".%s-pin .%s-close", tip_names()$css, tip_names()$css))))
-    expect_true(visible_border(look(page, ".hovercraft-more-strip-button")))
+    expect_true(visible_border(look(page, ".hc-more-strip-button")))
 
     # From the item, Tab reaches the pin's close button, then its More button: each shows a ring.
     page$evaluate("document.getElementById('theme-dark').focus(); 0")
@@ -66,7 +66,7 @@ describe("the bench's theme scenarios", {
     expect_gt(hint_size, 16)
     page$press("p", wait = 0)
     expect_true(page$wait_pinned())
-    page$click_now(".hovercraft-more-strip-button")
+    page$click_now(".hc-more-strip-button")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s-pin:not([hidden])')?.textContent.includes('A long form in large text.')",
       tip_names()$css

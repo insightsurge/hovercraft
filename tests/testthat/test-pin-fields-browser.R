@@ -247,7 +247,7 @@ describe("Tab through the form fields of a row's card", {
   })
   page <- local_page(app$url, environment())
   css <- tip_names()$css
-  card <- "[data-hovercraft-panel] .hc-tip"
+  card <- "[data-hc-panel] .hc-tip"
   focused <- paste0(
     "(() => { const e = document.activeElement; const c = e.closest('.shiny-input-container');",
     " return e.id || (c && (c.id || c.querySelector('[id]')?.id)) || [...e.classList].join(' '); })()"
@@ -274,7 +274,7 @@ describe("Tab through the form fields of a row's card", {
     expect_true(page$wait_until(sprintf("document.querySelector('%s')?.hasAttribute('tabindex') === true", row)))
     page$pin_key(row)
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", card)))
-    button <- "[data-hovercraft-panel] .hovercraft-more-strip-in button"
+    button <- "[data-hc-panel] .hc-more-strip-in button"
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", button)))
     page$evaluate(sprintf("document.querySelector('%s').click(); 0", button))
     fields <- c("g_a", "g_b-selectized", "g_c", "g_go")

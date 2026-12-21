@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* The names hovercraft writes (condition and object classes, HTML attributes, CSS classes and variables) now start with `hc`, and `tip_rect()` is now `tip_box()` (#411).
+
 * The `P` key and the `M` key now act on an item's tip while the pointer is on the open hint, not only while it is on the item. Before, a reader who moved onto the hint to read it, or whose pointer a tip with an entrance motion, as the modern preset has, slid in under, pressed the key and nothing happened (#408).
 
 * `tip_presets()` lists four more presets of the hovercraft tip engine, `"bubble"`, `"hud"`, `"swiss"` and `"terminal"`, which `style =` takes as it takes the others; an underline marker is dotted under them (#404).

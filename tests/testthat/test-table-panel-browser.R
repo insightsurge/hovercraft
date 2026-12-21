@@ -95,43 +95,43 @@ describe("a row's pinned tip drawn in place", {
   css <- tip_names()$css
   pin_sel <- sprintf(".%s.%s-pin:not([hidden])", css, css)
   count <- function(selector) page$evaluate(sprintf("document.querySelectorAll('%s').length", selector))
-  panels <- function(scope) count(sprintf("%s [data-hovercraft-panel], %s[data-hovercraft-panel]", scope, scope))
-  dt_row <- function(id, n) sprintf("#%s tbody tr[data-hovercraft-tip-id=\"%s/row/%d\"]", id, id, n)
-  rt_row <- function(n) sprintf("#rt [role=row][data-hovercraft-tip-id=\"rt/row/%d\"]", n)
+  panels <- function(scope) count(sprintf("%s [data-hc-panel], %s[data-hc-panel]", scope, scope))
+  dt_row <- function(id, n) sprintf("#%s tbody tr[data-hc-tip-id=\"%s/row/%d\"]", id, id, n)
+  rt_row <- function(n) sprintf("#rt [role=row][data-hc-tip-id=\"rt/row/%d\"]", n)
   # Pins the row by the pin key, with the focus on it, as a keyboard reader does.
   after_row <- function(selector) {
     page$evaluate(sprintf(
-      "(() => { const r = document.querySelector(%s); return r?.nextElementSibling?.hasAttribute('data-hovercraft-panel') === true; })()",
+      "(() => { const r = document.querySelector(%s); return r?.nextElementSibling?.hasAttribute('data-hc-panel') === true; })()",
       jsonlite::toJSON(selector, auto_unbox = TRUE)
     ))
   }
   open_pins <- function() {
     as.character(jsonlite::fromJSON(page$evaluate(
-      "JSON.stringify([...document.querySelectorAll('[data-hovercraft-tip-open=pin]')].map((n) => n.getAttribute('data-hovercraft-tip-id')))"
+      "JSON.stringify([...document.querySelectorAll('[data-hc-tip-open=pin]')].map((n) => n.getAttribute('data-hc-tip-id')))"
     )))
   }
   close_all <- function() {
     page$evaluate("window.Hovercraft.close(); 0")
-    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+    expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 0"))
   }
   poke <- function(id) page$evaluate(sprintf("Shiny.setInputValue('%s', Date.now(), { priority: 'event' })", id))
 
   it("starts, and draws the rows with a pin, the panel mark and no panel", {
     expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_until("document.querySelectorAll('#dtc tbody tr[data-hovercraft-tip-id]').length === 6"))
-    expect_true(page$wait_until("document.querySelectorAll('#rt [role=row][data-hovercraft-tip-id]').length === 3"))
+    expect_true(page$wait_until("document.querySelectorAll('#dtc tbody tr[data-hc-tip-id]').length === 6"))
+    expect_true(page$wait_until("document.querySelectorAll('#rt [role=row][data-hc-tip-id]').length === 3"))
     expect_identical(
-      page$evaluate("document.querySelector('#dtc tbody tr').hasAttribute('data-hovercraft-table-panel')"),
+      page$evaluate("document.querySelector('#dtc tbody tr').hasAttribute('data-hc-table-panel')"),
       TRUE
     )
-    expect_identical(count("[data-hovercraft-panel]"), 0L)
+    expect_identical(count("[data-hc-panel]"), 0L)
   })
 
   it("draws the pinned tip of a DT row as a panel row right under it, a region, with the row marked open", {
     page$pin_key(dt_row("dtc", 3))
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", pin_sel)))
     expect_true(after_row(dt_row("dtc", 3)))
-    expect_identical(page$evaluate("document.querySelector('[data-hovercraft-panel]').tagName"), "TR")
+    expect_identical(page$evaluate("document.querySelector('[data-hc-panel]').tagName"), "TR")
     expect_identical(page$evaluate(sprintf("document.querySelector('%s').getAttribute('role')", pin_sel)), "region")
     expect_identical(page$evaluate(sprintf("document.querySelector('%s').dataset.side", pin_sel)), "in")
     expect_match(page$evaluate(sprintf("document.querySelector('%s').textContent", pin_sel)), "Hares")
@@ -139,7 +139,7 @@ describe("a row's pinned tip drawn in place", {
       page$evaluate(sprintf("document.querySelector('%s').getAttribute('aria-expanded')", dt_row("dtc", 3))),
       "true"
     )
-    expect_identical(page$evaluate("document.querySelector('[data-hovercraft-panel] td').colSpan"), 2L)
+    expect_identical(page$evaluate("document.querySelector('[data-hc-panel] td').colSpan"), 2L)
     expect_true(page$wait_reported("dtc_pinned", "v.length === 1 && v[0].row === 3"))
     expect_identical(page$reported("dtc_pin")$state, "pinned")
   })
@@ -148,10 +148,10 @@ describe("a row's pinned tip drawn in place", {
     page$evaluate("$('#dtc table').DataTable().order([1, 'desc']).draw(); 0")
     expect_true(page$wait_until("document.querySelector('#dtc tbody td').textContent.startsWith('Lynx')"))
     expect_true(page$wait_until(sprintf(
-      "document.querySelector('%s')?.nextElementSibling?.hasAttribute('data-hovercraft-panel') === true",
+      "document.querySelector('%s')?.nextElementSibling?.hasAttribute('data-hc-panel') === true",
       dt_row("dtc", 3)
     )))
-    expect_identical(count("[data-hovercraft-panel]"), 1L)
+    expect_identical(count("[data-hc-panel]"), 1L)
     expect_identical(open_pins(), "dtc/row/3")
     expect_match(page$evaluate(sprintf("document.querySelector('%s').textContent", pin_sel)), "Hares")
     expect_identical(length(page$reported("dtc_pinned")), 1L)
@@ -159,22 +159,22 @@ describe("a row's pinned tip drawn in place", {
   })
 
   it("changes the panel's colspan when a column is hidden and shown, and keeps the focus in the panel through a sort", {
-    colspan <- function() page$evaluate("document.querySelector('[data-hovercraft-panel] td').colSpan")
+    colspan <- function() page$evaluate("document.querySelector('[data-hc-panel] td').colSpan")
     expect_identical(colspan(), 2L)
     page$evaluate("$('#dtc table').DataTable().column(1).visible(false); 0")
-    expect_true(page$wait_until("document.querySelector('[data-hovercraft-panel] td').colSpan === 1"))
+    expect_true(page$wait_until("document.querySelector('[data-hc-panel] td').colSpan === 1"))
     page$evaluate("$('#dtc table').DataTable().column(1).visible(true); 0")
-    expect_true(page$wait_until("document.querySelector('[data-hovercraft-panel] td').colSpan === 2"))
+    expect_true(page$wait_until("document.querySelector('[data-hc-panel] td').colSpan === 2"))
     # The reader is in the panel; the table sorts; the focus is still in the panel, not on the page.
     page$evaluate(sprintf("document.querySelector('%s').focus()", pin_sel))
     expect_identical(
-      page$evaluate("document.querySelector('[data-hovercraft-panel]').contains(document.activeElement)"),
+      page$evaluate("document.querySelector('[data-hc-panel]').contains(document.activeElement)"),
       TRUE
     )
     page$evaluate("$('#dtc table').DataTable().order([1, 'asc']).draw(); 0")
     expect_true(page$wait_until("document.querySelector('#dtc tbody td').textContent.startsWith('Voles')"))
     expect_true(page$wait_until(
-      "document.querySelector('[data-hovercraft-panel]')?.contains(document.activeElement) === true"
+      "document.querySelector('[data-hc-panel]')?.contains(document.activeElement) === true"
     ))
     page$evaluate("$('#dtc table').DataTable().order([1, 'desc']).draw(); 0")
     expect_true(page$wait_until("document.querySelector('#dtc tbody td').textContent.startsWith('Lynx')"))
@@ -183,9 +183,9 @@ describe("a row's pinned tip drawn in place", {
   it("leaves DT's own inputs alone for a click inside the panel, and does not close for a click away", {
     expect_null(page$reported("dtc_rows_selected"))
     page$evaluate(sprintf("document.querySelector('%s').click(); 0", pin_sel))
-    page$evaluate("document.querySelector('[data-hovercraft-panel] td').click(); 0")
+    page$evaluate("document.querySelector('[data-hc-panel] td').click(); 0")
     page$evaluate(
-      "document.querySelector('[data-hovercraft-panel] td').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); 0"
+      "document.querySelector('[data-hc-panel] td').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); 0"
     )
     page$settle()
     expect_null(page$reported("dtc_rows_selected"))
@@ -196,7 +196,7 @@ describe("a row's pinned tip drawn in place", {
     page$mouse(5, 5, click = TRUE)
     page$hold(0.5) # nothing must happen: the engine's own timers have run out when the panel is still there
     expect_identical(open_pins(), "dtc/row/3")
-    expect_identical(count("[data-hovercraft-panel]"), 1L)
+    expect_identical(count("[data-hc-panel]"), 1L)
     # The pin key on the open row does nothing: no toggle.
     page$pin_key(dt_row("dtc", 3))
     page$settle() # the key on a pinned row must do nothing: nothing happening has no signal
@@ -204,7 +204,7 @@ describe("a row's pinned tip drawn in place", {
   })
 
   it("opens the long form with the More button inside the panel, in flow, and Escape on the button closes its own panel", {
-    strip <- "[data-hovercraft-panel] .hovercraft-more-strip-in button"
+    strip <- "[data-hc-panel] .hc-more-strip-in button"
     expect_identical(count(strip), 1L)
     expect_identical(
       page$evaluate(sprintf("getComputedStyle(document.querySelector('%s').parentElement).position", strip)),
@@ -224,10 +224,10 @@ describe("a row's pinned tip drawn in place", {
       "true"
     )
     # The tip drew again and is still the same pin, in its panel.
-    expect_identical(count("[data-hovercraft-panel]"), 1L)
+    expect_identical(count("[data-hc-panel]"), 1L)
     page$evaluate(sprintf("document.querySelector('%s').focus()", strip))
     page$press("Escape", wait = 0)
-    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+    expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 0"))
     expect_identical(open_pins(), character())
     expect_identical(
       page$evaluate(sprintf("document.activeElement === document.querySelector('%s')", dt_row("dtc", 3))),
@@ -243,11 +243,11 @@ describe("a row's pinned tip drawn in place", {
     page$evaluate("$('#dtc table').DataTable().search('Voles').draw(); 0")
     expect_true(page$wait_reported("dtc_pin", "v.state === 'closed'"))
     expect_identical(page$reported("dtc_pin")$reason, "gone")
-    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+    expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 0"))
     page$evaluate("$('#dtc table').DataTable().search('').draw(); 0")
     page$hold(0.3) # nothing must reopen when the row comes back: nothing happening has no signal
     page$settle()
-    expect_identical(count("[data-hovercraft-panel]"), 0L)
+    expect_identical(count("[data-hc-panel]"), 0L)
     expect_identical(open_pins(), character())
     expect_identical(length(page$reported("dtc_pinned")), 0L)
   })
@@ -260,15 +260,15 @@ describe("a row's pinned tip drawn in place", {
     page$evaluate("$('#dts table').DataTable().order([1, 'asc']).draw(); 0")
     expect_true(page$wait_until("document.querySelector('#dts tbody td').textContent.startsWith('Voles')"))
     expect_true(page$wait_until(sprintf(
-      "document.querySelector('%s')?.nextElementSibling?.hasAttribute('data-hovercraft-panel') === true",
+      "document.querySelector('%s')?.nextElementSibling?.hasAttribute('data-hc-panel') === true",
       dt_row("dts", 3)
     )))
-    expect_identical(count("[data-hovercraft-panel]"), 1L)
+    expect_identical(count("[data-hc-panel]"), 1L)
     expect_identical(open_pins(), "dts/row/3")
     page$evaluate("$('#dts table').DataTable().page(1).draw(false); 0")
     expect_true(page$wait_reported("dts_pin", "v.state === 'closed'"))
     expect_identical(page$reported("dts_pin")$reason, "gone")
-    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+    expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 0"))
     page$evaluate("$('#dts table').DataTable().order([0, 'asc']).page(0).draw(false); 0")
     expect_true(page$wait_until("document.querySelector('#dts tbody td').textContent.startsWith('Foxes')"))
   })
@@ -277,16 +277,16 @@ describe("a row's pinned tip drawn in place", {
     page$pin_key("#dts tbody tr:nth-child(1)")
     expect_true(page$wait_reported("dts_pin", "v.state === 'pinned'"))
     first_id <- page$evaluate(
-      "document.querySelector('#dts tbody tr:nth-child(1)').getAttribute('data-hovercraft-tip-id')"
+      "document.querySelector('#dts tbody tr:nth-child(1)').getAttribute('data-hc-tip-id')"
     )
     expect_identical(open_pins(), first_id)
     poke("replace")
     expect_true(page$wait_until("document.querySelector('#dts').textContent.includes('Lynx')"))
     expect_true(page$wait_until(sprintf(
-      "document.querySelector('[data-hovercraft-tip-id=\"%s\"]')?.nextElementSibling?.hasAttribute('data-hovercraft-panel') === true",
+      "document.querySelector('[data-hc-tip-id=\"%s\"]')?.nextElementSibling?.hasAttribute('data-hc-panel') === true",
       first_id
     )))
-    expect_identical(count("#dts [data-hovercraft-panel]"), 1L)
+    expect_identical(count("#dts [data-hc-panel]"), 1L)
     expect_identical(open_pins(), first_id)
     close_all()
   })
@@ -295,7 +295,7 @@ describe("a row's pinned tip drawn in place", {
     page$evaluate("$('#dtc table').DataTable().order([0, 'asc']).draw(); 0")
     page$pin_key(dt_row("dtc", 2))
     expect_true(page$wait_reported("dtc_pin", "v.state === 'pinned'"))
-    page$evaluate("document.querySelector('[data-hovercraft-panel] .hovercraft-more-strip-in button').click(); 0")
+    page$evaluate("document.querySelector('[data-hc-panel] .hc-more-strip-in button').click(); 0")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('%s').textContent.includes('Live output text')",
       pin_sel
@@ -304,22 +304,22 @@ describe("a row's pinned tip drawn in place", {
     poke("rerender")
     expect_true(page$wait_until("window.oldRow.isConnected === false"))
     expect_true(page$wait_until(sprintf(
-      "document.querySelector('%s')?.nextElementSibling?.hasAttribute('data-hovercraft-panel') === true",
+      "document.querySelector('%s')?.nextElementSibling?.hasAttribute('data-hc-panel') === true",
       dt_row("dtc", 2)
     )))
-    expect_identical(count("#dtc [data-hovercraft-panel]"), 1L)
+    expect_identical(count("#dtc [data-hc-panel]"), 1L)
     expect_identical(open_pins(), "dtc/row/2")
     # The new row keeps the long form the old one had (#232): no second press of More, and the output in it is bound
     # and shows its text.
     expect_true(page$wait_until(
-      "document.querySelector('[data-hovercraft-panel] .hovercraft-more-strip-in button')?.textContent === 'Less'"
+      "document.querySelector('[data-hc-panel] .hc-more-strip-in button')?.textContent === 'Less'"
     ))
     expect_true(page$wait_until(sprintf(
       "document.querySelector('%s').textContent.includes('Live output text')",
       pin_sel
     )))
     expect_identical(
-      page$evaluate("document.querySelectorAll('[data-hovercraft-panel] .shiny-bound-output').length"),
+      page$evaluate("document.querySelectorAll('[data-hc-panel] .shiny-bound-output').length"),
       1L
     )
     close_all()
@@ -330,7 +330,7 @@ describe("a row's pinned tip drawn in place", {
     expect_true(page$wait_reported("dtm_pin", "v.state === 'pinned' && v.row === 1"))
     page$pin_key(dt_row("dtm", 2))
     expect_true(page$wait_reported("dtm_pin", "v.state === 'pinned' && v.row === 2"))
-    expect_true(page$wait_until("document.querySelectorAll('#dtm [data-hovercraft-panel]').length === 1"))
+    expect_true(page$wait_until("document.querySelectorAll('#dtm [data-hc-panel]').length === 1"))
     expect_identical(open_pins(), "dtm/row/2")
     expect_true(after_row(dt_row("dtm", 2)))
     expect_true(page$wait_reported("dtm_pinned", "v.length === 1 && v[0].row === 2"))
@@ -340,9 +340,9 @@ describe("a row's pinned tip drawn in place", {
   it("gives a Shiny output to the newest of two panels, and the older one says it is shown in another tip", {
     for (n in c(1, 2)) {
       page$pin_key(dt_row("dtc", n))
-      expect_true(page$wait_until(sprintf("document.querySelectorAll('[data-hovercraft-panel]').length === %d", n)))
+      expect_true(page$wait_until(sprintf("document.querySelectorAll('[data-hc-panel]').length === %d", n)))
       page$evaluate(sprintf(
-        "document.querySelector('%s').nextElementSibling.querySelector('.hovercraft-more-strip-in button').click(); 0",
+        "document.querySelector('%s').nextElementSibling.querySelector('.hc-more-strip-in button').click(); 0",
         dt_row("dtc", n)
       ))
       expect_true(page$wait_until(sprintf(
@@ -350,7 +350,7 @@ describe("a row's pinned tip drawn in place", {
         dt_row("dtc", n)
       )))
     }
-    expect_identical(count("[data-hovercraft-panel]"), 2L)
+    expect_identical(count("[data-hc-panel]"), 2L)
     newest <- page$evaluate(sprintf("document.querySelector('%s').nextElementSibling.textContent", dt_row("dtc", 2)))
     oldest <- page$evaluate(sprintf("document.querySelector('%s').nextElementSibling.textContent", dt_row("dtc", 1)))
     expect_match(newest, "Live output text", fixed = TRUE)
@@ -364,11 +364,11 @@ describe("a row's pinned tip drawn in place", {
     expect_match(newest, "Live output text", fixed = TRUE)
     # Each More button is its own: the older panel's button still works, and its Escape closes its own panel only.
     page$evaluate(sprintf(
-      "document.querySelector('%s').nextElementSibling.querySelector('.hovercraft-more-strip-in button').focus(); 0",
+      "document.querySelector('%s').nextElementSibling.querySelector('.hc-more-strip-in button').focus(); 0",
       dt_row("dtc", 1)
     ))
     page$press("Escape", wait = 0)
-    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 1"))
+    expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 1"))
     expect_identical(open_pins(), "dtc/row/2")
     close_all()
   })
@@ -379,13 +379,13 @@ describe("a row's pinned tip drawn in place", {
     expect_true(after_row(rt_row(2)))
     expect_identical(
       page$evaluate(
-        "document.querySelector('#rt [data-hovercraft-panel]').parentElement.className.includes('rt-tr-group')"
+        "document.querySelector('#rt [data-hc-panel]').parentElement.className.includes('rt-tr-group')"
       ),
       TRUE
     )
-    expect_identical(page$evaluate("document.querySelector('#rt [data-hovercraft-panel]').getAttribute('role')"), "row")
+    expect_identical(page$evaluate("document.querySelector('#rt [data-hc-panel]').getAttribute('role')"), "row")
     expect_identical(
-      page$evaluate("document.querySelector('#rt [data-hovercraft-panel] > div').getAttribute('role')"),
+      page$evaluate("document.querySelector('#rt [data-hc-panel] > div').getAttribute('role')"),
       "cell"
     )
     expect_identical(
@@ -396,8 +396,8 @@ describe("a row's pinned tip drawn in place", {
     # The widget's own selection is as it was: nothing is selected.
     expect_identical(page$evaluate("document.getElementById('rsel').textContent"), "selected: ")
     # The same after a click inside the panel.
-    page$evaluate("document.querySelector('#rt [data-hovercraft-panel] .hc-tip').click(); 0")
-    page$evaluate("document.querySelector('#rt [data-hovercraft-panel]').click(); 0")
+    page$evaluate("document.querySelector('#rt [data-hc-panel] .hc-tip').click(); 0")
+    page$evaluate("document.querySelector('#rt [data-hc-panel]').click(); 0")
     page$hold(0.3) # the click must select nothing: nothing happening has no signal
     page$settle()
     expect_identical(page$evaluate("document.getElementById('rsel').textContent"), "selected: ")
@@ -407,7 +407,7 @@ describe("a row's pinned tip drawn in place", {
     for (round in 1:2) {
       page$pin_key(rt_row(1))
       expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", pin_sel)))
-      page$evaluate("document.querySelector('#rt [data-hovercraft-panel] .hovercraft-more-strip-in button').click(); 0")
+      page$evaluate("document.querySelector('#rt [data-hc-panel] .hc-more-strip-in button').click(); 0")
       expect_true(page$wait_until(sprintf(
         "document.querySelector('%s').textContent.includes('Live output text')",
         pin_sel
@@ -422,7 +422,7 @@ describe("a row's pinned tip drawn in place", {
     )
     expect_true(page$wait_reported("rt_pin", "v.state === 'closed'"))
     expect_identical(page$reported("rt_pin")$reason, "host")
-    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+    expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 0"))
     expect_identical(open_pins(), character())
     page$evaluate(
       "[...document.querySelectorAll('#rt .rt-prev-button, #rt [aria-label=\"Previous page\"]')][0]?.click(); 0"
@@ -437,7 +437,7 @@ describe("a row's pinned tip drawn in place", {
     poke("fresh")
     expect_true(page$wait_until(sprintf("document.querySelector('%s')?.textContent.includes('Lynx')", pin_sel)))
     expect_true(after_row(rt_row(1)))
-    expect_identical(count("#rt [data-hovercraft-panel]"), 1L)
+    expect_identical(count("#rt [data-hc-panel]"), 1L)
     expect_identical(open_pins(), "rt/row/1")
     close_all()
   })
@@ -452,7 +452,7 @@ describe("a row's pinned tip drawn in place", {
     expect_identical(page$evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), TRUE)
     expect_identical(
       page$evaluate(sprintf(
-        "document.querySelector('%s').closest('.hovercraft-panel-box').getBoundingClientRect().width <= document.querySelector('#dtc .dataTables_wrapper').clientWidth + 1",
+        "document.querySelector('%s').closest('.hc-panel-box').getBoundingClientRect().width <= document.querySelector('#dtc .dataTables_wrapper').clientWidth + 1",
         pin_sel
       )),
       TRUE
@@ -472,12 +472,12 @@ describe("a row's pinned tip drawn in place", {
   it("keeps the panel of a DT that scrolls sideways as wide as its visible part, at the left edge, on a phone", {
     page$viewport(375, 700)
     withr::defer(page$viewport(900, 700))
-    expect_true(page$wait_until("document.querySelectorAll('#dtx tbody tr[data-hovercraft-tip-id]').length === 3"))
+    expect_true(page$wait_until("document.querySelectorAll('#dtx tbody tr[data-hc-tip-id]').length === 3"))
     page$pin_key(dt_row("dtx", 2))
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", pin_sel)))
     box <- function() {
       jsonlite::fromJSON(page$evaluate(
-        "JSON.stringify((() => { const r = document.querySelector('#dtx .hovercraft-panel-box').getBoundingClientRect(); const s = document.querySelector('#dtx .dataTables_scrollBody'); return { left: r.left, right: r.right, scroller: s.clientWidth, scrollWidth: s.scrollWidth }; })())"
+        "JSON.stringify((() => { const r = document.querySelector('#dtx .hc-panel-box').getBoundingClientRect(); const s = document.querySelector('#dtx .dataTables_scrollBody'); return { left: r.left, right: r.right, scroller: s.clientWidth, scrollWidth: s.scrollWidth }; })())"
       ))
     }
     before <- box()
@@ -497,7 +497,7 @@ describe("a row's pinned tip drawn in place", {
     page$evaluate(sprintf("document.querySelector('%s').focus()", dt_row("dtc", 5)))
     page$press("Escape", wait = 0)
     expect_true(page$wait_reported("dtc_pin", "v.state === 'closed'"))
-    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+    expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 0"))
   })
 
   it("draws no growth from the hint when a long form that shows on the pin is pinned in a panel", {
@@ -512,11 +512,11 @@ describe("a row's pinned tip drawn in place", {
     # The engine holds a hint back for a moment after a tip closes: let the page go quiet first.
     page$settle()
     page$hover(dt_row("dtp", 2))
-    expect_true(page$wait_until("document.querySelector('#dtp [data-hovercraft-tip-open=hint]') !== null"))
+    expect_true(page$wait_until("document.querySelector('#dtp [data-hc-tip-open=hint]') !== null"))
     # What the pin button does, without aiming at a button that follows the hint: the table layer makes the panel for the
     # row whose hint is open, and the engine draws the pinned tip into it.
     page$evaluate(
-      "(() => { const row = document.querySelector('#dtp [data-hovercraft-tip-open=hint]'); Hovercraft.pin(row, { by: 'reader', via: 'click', into: HovercraftTable.panelFor(row) }); })()"
+      "(() => { const row = document.querySelector('#dtp [data-hc-tip-open=hint]'); Hovercraft.pin(row, { by: 'reader', via: 'click', into: HovercraftTable.panelFor(row) }); })()"
     )
     # The hint that was pinned (whichever row the pointer rested on) shows its long form at once, in its panel.
     expect_true(page$wait_until(sprintf(
@@ -524,7 +524,7 @@ describe("a row's pinned tip drawn in place", {
       pin_sel
     )))
     page$settle()
-    expect_identical(count("#dtp [data-hovercraft-panel]"), 1L)
+    expect_identical(count("#dtp [data-hc-panel]"), 1L)
     expect_match(open_pins(), "^dtp/row/")
     expect_identical(page$evaluate("window.morphs"), 0L)
     page$mouse(5, 5)
@@ -537,25 +537,25 @@ describe("a row's pinned tip drawn in place", {
     page$pin_key(dt_row("dtc", 4))
     expect_true(page$wait_reported("dtc_pin", "v.state === 'pinned'"))
     expect_true(page$wait_until(
-      "document.querySelectorAll('[data-hovercraft-panel] .hovercraft-more-strip-in').length === 1"
+      "document.querySelectorAll('[data-hc-panel] .hc-more-strip-in').length === 1"
     ))
     # No button on the floating pin, which has no long form, and one in the panel.
-    expect_identical(count(".hovercraft-more-strip"), 1L)
-    expect_identical(count("[data-hovercraft-panel] .hovercraft-more-strip"), 1L)
+    expect_identical(count(".hc-more-strip"), 1L)
+    expect_identical(count("[data-hc-panel] .hc-more-strip"), 1L)
     close_all()
   })
 
   it("keeps the More button of a panel through a real close, a new pin and two sorts of the table", {
-    close_button <- "[data-hovercraft-panel] .hc-tip-close"
+    close_button <- "[data-hc-panel] .hc-tip-close"
     page$pin_key(dt_row("dtc", 3))
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", close_button)))
     page$click_now(close_button)
-    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+    expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 0"))
     page$pin_key(dt_row("dtc", 3))
     expect_true(page$wait_until(
-      "document.querySelectorAll('[data-hovercraft-panel] .hovercraft-more-strip-in button').length === 1"
+      "document.querySelectorAll('[data-hc-panel] .hc-more-strip-in button').length === 1"
     ))
-    page$click_now("[data-hovercraft-panel] .hovercraft-more-strip-in button")
+    page$click_now("[data-hc-panel] .hc-more-strip-in button")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('%s').textContent.includes('The long form of')",
       pin_sel
@@ -569,15 +569,15 @@ describe("a row's pinned tip drawn in place", {
       ))
       page$settle()
       page$hover(dt_row("dtc", 5))
-      expect_true(page$wait_until("document.querySelector('#dtc [data-hovercraft-tip-open=hint]') !== null"))
+      expect_true(page$wait_until("document.querySelector('#dtc [data-hc-tip-open=hint]') !== null"))
       page$evaluate(sprintf("$('#dtc table').DataTable().order([1, '%s']).draw(); 0", order))
       page$settle()
     }
     expect_identical(open_pins(), "dtc/row/3")
-    expect_identical(count("[data-hovercraft-panel]"), 1L)
-    expect_identical(count("[data-hovercraft-panel] .hovercraft-more-strip-in button"), 1L)
+    expect_identical(count("[data-hc-panel]"), 1L)
+    expect_identical(count("[data-hc-panel] .hc-more-strip-in button"), 1L)
     expect_identical(
-      page$evaluate("document.querySelector('.hovercraft-more-strip-in button').getAttribute('aria-expanded')"),
+      page$evaluate("document.querySelector('.hc-more-strip-in button').getAttribute('aria-expanded')"),
       "true"
     )
     close_all()
@@ -608,21 +608,21 @@ describe("a row's pinned tip drawn in place", {
     page$evaluate("$('#dtc table').DataTable().order([1, 'asc']).draw(); 0")
     page$settle()
     expect_identical(
-      page$evaluate("document.querySelector('[data-hovercraft-panel]').contains(document.activeElement)"),
+      page$evaluate("document.querySelector('[data-hc-panel]').contains(document.activeElement)"),
       FALSE
     )
     # The More button counts as the panel: a sort keeps focus there.
-    page$evaluate("document.querySelector('[data-hovercraft-panel] .hovercraft-more-strip-in button').focus()")
+    page$evaluate("document.querySelector('[data-hc-panel] .hc-more-strip-in button').focus()")
     page$evaluate("$('#dtc table').DataTable().order([1, 'desc']).draw(); 0")
     page$settle()
     expect_identical(
-      page$evaluate("document.querySelector('[data-hovercraft-panel]').contains(document.activeElement)"),
+      page$evaluate("document.querySelector('[data-hc-panel]').contains(document.activeElement)"),
       TRUE
     )
     # The pin closes with focus inside: focus goes to the row, not to the page.
     page$evaluate(sprintf("document.querySelector('%s').focus()", pin_sel))
     page$evaluate(sprintf("Hovercraft.close(document.querySelector('%s')); 0", dt_row("dtc", 3)))
-    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+    expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 0"))
     expect_true(page$wait_until(sprintf("document.activeElement === document.querySelector('%s')", dt_row("dtc", 3))))
   })
 
@@ -633,7 +633,7 @@ describe("a row's pinned tip drawn in place", {
     cells <- page$evaluate(sprintf("document.querySelectorAll('%s > [role=cell]').length", rt_row(1)))
     expect_gt(cells, 1L)
     expect_identical(
-      page$evaluate("document.querySelector('#rt [data-hovercraft-panel] [role=cell]').getAttribute('aria-colspan')"),
+      page$evaluate("document.querySelector('#rt [data-hc-panel] [role=cell]').getAttribute('aria-colspan')"),
       as.character(cells)
     )
     close_all()
@@ -706,19 +706,19 @@ describe("the buttons of a row's panel", {
   page <- local_page(app$url, environment())
   close_all <- function() {
     page$evaluate("window.Hovercraft.close(); 0")
-    expect_true(page$wait_until("document.querySelectorAll('[data-hovercraft-panel]').length === 0"))
+    expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 0"))
   }
   row_of <- function(id) {
     if (startsWith(id, "dt")) {
-      sprintf("#%s tbody tr[data-hovercraft-tip-id=\"%s/row/2\"]", id, id)
+      sprintf("#%s tbody tr[data-hc-tip-id=\"%s/row/2\"]", id, id)
     } else {
-      sprintf("#%s [role=row][data-hovercraft-tip-id=\"%s/row/2\"]", id, id)
+      sprintf("#%s [role=row][data-hc-tip-id=\"%s/row/2\"]", id, id)
     }
   }
   measure <- function(id) {
     jsonlite::fromJSON(page$evaluate(sprintf(
       "(() => {
-        const panel = document.querySelector('#%s [data-hovercraft-panel]');
+        const panel = document.querySelector('#%s [data-hc-panel]');
         const card = panel.querySelector('.hc-tip');
         const rect = (el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; };
         const lines = document.createRange();
@@ -731,7 +731,7 @@ describe("the buttons of a row's panel", {
         return JSON.stringify({
           card: rect(card),
           inner_right: card.getBoundingClientRect().right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth),
-          button: rect(panel.querySelector('.hovercraft-more-strip-in button')),
+          button: rect(panel.querySelector('.hc-more-strip-in button')),
           text_bottom: texts[texts.length - 1].getBoundingClientRect().bottom,
           x_centre: (x.top + x.bottom) / 2,
           x_height: x.bottom - x.top,
@@ -748,9 +748,9 @@ describe("the buttons of a row's panel", {
   it("stay inside the card under a preset that puts them over the edge", {
     withr::defer(close_all())
     page$pin_key(row_of("dt"))
-    expect_true(page$wait_until("document.querySelector('#dt [data-hovercraft-panel] .hc-tip-buttons') !== null"))
+    expect_true(page$wait_until("document.querySelector('#dt [data-hc-panel] .hc-tip-buttons') !== null"))
     past <- page$evaluate(paste0(
-      "(() => { const card = document.querySelector('#dt [data-hovercraft-panel] .hc-tip');",
+      "(() => { const card = document.querySelector('#dt [data-hc-panel] .hc-tip');",
       " card.style.setProperty('--hc-tip-slot-at', '-12px');",
       " return card.querySelector('.hc-tip-buttons').getBoundingClientRect().right -",
       " card.getBoundingClientRect().right; })()"
@@ -762,13 +762,13 @@ describe("the buttons of a row's panel", {
     it(paste("sit inside the card and on its first line:", id), {
       withr::defer(close_all())
       page$pin_key(row_of(id))
-      button <- sprintf("#%s [data-hovercraft-panel] .hovercraft-more-strip-in button", id)
+      button <- sprintf("#%s [data-hc-panel] .hc-more-strip-in button", id)
       expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", button)))
       for (state in c("closed", "open")) {
         if (state == "open") {
           page$evaluate(sprintf("document.querySelector('%s').click(); 0", button))
           expect_true(page$wait_until(sprintf(
-            "document.querySelector('#%s [data-hovercraft-panel] .hc-tip').textContent.includes('long form of Foxes')",
+            "document.querySelector('#%s [data-hc-panel] .hc-tip').textContent.includes('long form of Foxes')",
             id
           )))
         }
@@ -792,13 +792,13 @@ describe("the buttons of a row's panel", {
 
   it("draws More in the corner at Close's size", {
     withr::defer(close_all())
-    page$pin_key("#topped tbody tr[data-hovercraft-tip-id=\"topped/row/2\"]")
+    page$pin_key("#topped tbody tr[data-hc-tip-id=\"topped/row/2\"]")
     expect_true(page$wait_until(
-      "document.querySelector('#topped [data-hovercraft-panel] .hovercraft-more-slot') !== null"
+      "document.querySelector('#topped [data-hc-panel] .hc-more-slot') !== null"
     ))
     page$settle()
     sizes <- page$evaluate(
-      "[...document.querySelectorAll('#topped [data-hovercraft-panel] .hc-tip-button')].map((n) => n.getBoundingClientRect().height).join(' ')"
+      "[...document.querySelectorAll('#topped [data-hc-panel] .hc-tip-button')].map((n) => n.getBoundingClientRect().height).join(' ')"
     )
     sizes <- as.numeric(strsplit(sizes, " ")[[1]])
     expect_length(sizes, 2L)
@@ -814,7 +814,7 @@ describe("the buttons of a row's panel", {
       at <- page$centre(".hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle")
       page$mouse(at[[1]], at[[2]], click = TRUE)
       expect_true(page$wait_until(sprintf(
-        "document.querySelector('#%s [data-hovercraft-panel] .hc-tip[data-side=\"in\"]') !== null",
+        "document.querySelector('#%s [data-hc-panel] .hc-tip[data-side=\"in\"]') !== null",
         id
       )))
     })

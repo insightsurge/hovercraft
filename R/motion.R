@@ -14,11 +14,11 @@ tip_motion_css_words <- function() unlist(tip_size_field("motion")$values)
 tip_motion_word <- function(x, part, arg, call) {
   what <- if (identical(part, "enter")) "a motion" else "a choice for it"
   rule <- list(type = "enum", values = tip_motion_words(part))
-  tip_check_value(rule, x, arg, call, what = what, class = "hovercraft_error_style_motion")
+  tip_check_value(rule, x, arg, call, what = what, class = "hc_error_style_motion")
 }
 
 new_tip_motion <- function(parts) {
-  structure(Filter(Negate(is.null), parts), class = "hovercraft_motion")
+  structure(Filter(Negate(is.null), parts), class = "hc_motion")
 }
 
 # `near` over `far`, part by part. Either may be NULL.
@@ -68,7 +68,7 @@ tip_motion_data <- function(motion) {
 #' @param delay The milliseconds a pointer or focus rests on an item before its hint shows: a whole number
 #'   from 0 to 800.
 #'   A preset has a delay of its own, which this changes.
-#' @returns A `hovercraft_motion` object, to give to [tip_style()] as `motion =`, or as `style =`.
+#' @returns A `hc_motion` object, to give to [tip_style()] as `motion =`, or as `style =`.
 #' @family tooltips
 #' @examples
 #' tip_on(
@@ -80,7 +80,7 @@ tip_motion_data <- function(motion) {
 #' @export
 tip_motion <- function(..., enter = NULL, exit = NULL, speed = NULL, across = NULL, delay = NULL) {
   call <- rlang::current_env()
-  tip_check_dots(..., args = c("enter", "exit", "speed", "across", "delay"), class = "hovercraft_error_style")
+  tip_check_dots(..., args = c("enter", "exit", "speed", "across", "delay"), class = "hc_error_style")
   delay <- tip_check_value(tip_size_field("delay"), delay, "delay", call, unit = "ms")
   new_tip_motion(list(
     enter = tip_motion_word(enter, "enter", "enter", call),
@@ -92,7 +92,7 @@ tip_motion <- function(..., enter = NULL, exit = NULL, speed = NULL, across = NU
 }
 
 #' @export
-format.hovercraft_motion <- function(x, ...) {
+format.hc_motion <- function(x, ...) {
   parts <- vapply(
     names(x),
     function(name) {
@@ -105,7 +105,7 @@ format.hovercraft_motion <- function(x, ...) {
 }
 
 #' @export
-print.hovercraft_motion <- function(x, ...) {
+print.hc_motion <- function(x, ...) {
   cli::cat_line(format(x))
   invisible(x)
 }

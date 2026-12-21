@@ -124,7 +124,7 @@ colours_steps <- function() {
     ),
     step(
       paste(
-        "Choose *washed out*: the note under the figure shows the package's warning (class `hovercraft_contrast`)",
+        "Choose *washed out*: the note under the figure shows the package's warning (class `hc_warning_contrast`)",
         "for a `text` under 4.5:1 on its `bg`, once for light and once for dark, and the colours are kept."
       ),
       "no warning, or the tip is drawn in other colours.",

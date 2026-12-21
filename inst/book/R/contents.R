@@ -193,7 +193,7 @@ book_contents <- list(
           "color"
         ),
         tip_font = c("family", "size", "weight", "colour", "style", "case", "tracking", "lineheight", "color"),
-        tip_rect = c("fill", "colour", "border", "radius", "padding", "bleed", "font", "color"),
+        tip_box = c("fill", "colour", "border", "radius", "padding", "bleed", "font", "color"),
         tip_theme = c(
           "base",
           "heading",

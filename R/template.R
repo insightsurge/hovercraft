@@ -93,7 +93,7 @@ tip_item_empty <- function(x) {
 # Is a slot or `...` only items a template leaves out: one such item, or a non-empty list of them? Then it counts as
 # no blocks given.
 tip_items_empty <- function(x) {
-  if (tip_is_html(x) || inherits(x, "hovercraft_block") || !is.list(x) || !length(x)) {
+  if (tip_is_html(x) || inherits(x, "hc_block") || !is.list(x) || !length(x)) {
     return(tip_item_empty(x))
   }
   all(vapply(x, tip_item_empty, logical(1)))
@@ -110,7 +110,7 @@ tip_slot_blocks <- function(x, slot, call) {
   if (is.null(x)) {
     return(list())
   }
-  items <- if (inherits(x, "hovercraft_block") || tip_is_html(x) || (is.list(x) && !is.null(x$type))) {
+  items <- if (inherits(x, "hc_block") || tip_is_html(x) || (is.list(x) && !is.null(x$type))) {
     list(x)
   } else if (is.list(x)) {
     unname(x)
@@ -120,7 +120,7 @@ tip_slot_blocks <- function(x, slot, call) {
         "{.arg {slot}} must be a block, HTML or a list of them, not {.obj_type_friendly {x}}.",
         i = "Give a block such as {.fn tip_title}, HTML such as {.code tags$b()}, or a list of them."
       ),
-      class = "hovercraft_error_block",
+      class = "hc_error_block",
       call = call
     )
   }
@@ -156,7 +156,7 @@ tip_block_types <- function(rules) intersect(names(rules$blocks), names(tip_bloc
 # same way. `where` says which one it is, for the messages.
 tip_as_block <- function(x, where, call) {
   rules <- tip_rules()
-  if (inherits(x, "hovercraft_block")) {
+  if (inherits(x, "hc_block")) {
     return(x)
   }
   if (tip_is_html(x)) {
@@ -173,7 +173,7 @@ tip_as_block <- function(x, where, call) {
           "or give HTML such as {.code tags$b()}."
         )
       ),
-      class = "hovercraft_error_block",
+      class = "hc_error_block",
       call = call
     )
   }
@@ -185,7 +185,7 @@ tip_as_block <- function(x, where, call) {
           "{where} has fields an {.val output} block does not take: {.val {unknown}}. ",
           "It takes {.val {c('output', 'keep_alive')}}."
         ),
-        class = "hovercraft_error_block",
+        class = "hc_error_block",
         call = call
       )
     }
@@ -196,14 +196,14 @@ tip_as_block <- function(x, where, call) {
   if (x$type %in% unlist(rules$blocks_later) || (x$type %in% names(rules$blocks) && is.null(makers[[x$type]]))) {
     tip_abort(
       "{where} is a {.val {x$type}} block, which comes with a later version.",
-      class = "hovercraft_error_later",
+      class = "hc_error_later",
       call = call
     )
   }
   if (!x$type %in% names(rules$blocks)) {
     tip_abort(
       "{where} has the type {.val {x$type}}, which is not a block. The types are {.val {tip_block_types(rules)}}.",
-      class = "hovercraft_error_block",
+      class = "hc_error_block",
       call = call
     )
   }
@@ -217,7 +217,7 @@ tip_as_block <- function(x, where, call) {
   if (length(unknown)) {
     tip_abort(
       "{where} has fields a {.val {x$type}} block does not take: {.val {unknown}}. It takes {.val {takes}}.",
-      class = "hovercraft_error_block",
+      class = "hc_error_block",
       call = call
     )
   }
@@ -226,7 +226,7 @@ tip_as_block <- function(x, where, call) {
   if (length(later)) {
     tip_abort(
       "{where} has {.val {later}}, which a {.val {x$type}} block takes in the engine but comes with a later version.",
-      class = "hovercraft_error_later",
+      class = "hc_error_later",
       call = call
     )
   }
@@ -308,7 +308,7 @@ tip_template <- function(..., head = NULL, body = NULL, foot = NULL) {
         "Unknown template slot{?s}: {.val {bad}}.",
         i = paste0("The slots are {.arg head}, {.arg body} and {.arg foot}.", tip_near(bad[[1L]], known))
       ),
-      class = "hovercraft_error_template",
+      class = "hc_error_template",
       call = call
     )
   }
@@ -320,7 +320,7 @@ tip_template <- function(..., head = NULL, body = NULL, foot = NULL) {
         "Blocks were given in both {.arg ...} and {.arg body}.",
         i = "Pass blocks either positionally in {.arg ...}, or in {.arg head}, {.arg body} and {.arg foot}."
       ),
-      class = "hovercraft_error_template",
+      class = "hc_error_template",
       call = call
     )
   }
@@ -328,9 +328,9 @@ tip_template <- function(..., head = NULL, body = NULL, foot = NULL) {
   if (!use_slots) {
     blocks <- tip_items_blocks(dots, function(i) paste0("Block ", i), call)
     if (!length(blocks)) {
-      tip_abort("A template needs at least one block.", class = "hovercraft_error_template", call = call)
+      tip_abort("A template needs at least one block.", class = "hc_error_template", call = call)
     }
-    return(structure(blocks, class = "hovercraft_template"))
+    return(structure(blocks, class = "hc_template"))
   }
   head_blocks <- tip_slot_blocks(head, "head", call)
   body_blocks <- if (has_dots) {
@@ -341,7 +341,7 @@ tip_template <- function(..., head = NULL, body = NULL, foot = NULL) {
   foot_blocks <- tip_slot_blocks(foot, "foot", call)
   blocks <- c(head_blocks, body_blocks, foot_blocks)
   if (!length(blocks)) {
-    tip_abort("A template needs at least one block.", class = "hovercraft_error_template", call = call)
+    tip_abort("A template needs at least one block.", class = "hc_error_template", call = call)
   }
   n_head <- length(head_blocks)
   n_body <- length(body_blocks)
@@ -351,11 +351,11 @@ tip_template <- function(..., head = NULL, body = NULL, foot = NULL) {
     body = if (n_body) n_head + seq_len(n_body) else integer(),
     foot = if (n_foot) n_head + n_body + seq_len(n_foot) else integer()
   )
-  structure(blocks, slots = slots, class = "hovercraft_template")
+  structure(blocks, slots = slots, class = "hc_template")
 }
 
 #' @export
-print.hovercraft_template <- function(x, ...) {
+print.hc_template <- function(x, ...) {
   slots <- attr(x, "slots")
   if (is.null(slots)) {
     cli::cat_line("<tip template: ", paste(vapply(x, function(block) block$type, ""), collapse = ", "), ">")
@@ -420,11 +420,11 @@ tip_define <- function(...) {
           "The template name {.val {name}} is not allowed.",
           i = "Use lower-case letters, digits and {.code _}, starting with a letter (not an R keyword)."
         ),
-        class = "hovercraft_error_name"
+        class = "hc_error_name"
       )
     }
     template <- templates[[name]]
-    if (!inherits(template, "hovercraft_template")) {
+    if (!inherits(template, "hc_template")) {
       # Bare HTML is one block, as in a slot; a tag or tag list is a list too, so it is checked before unpacking.
       template <- if (tip_is_html(template) || (is.list(template) && !is.null(template$type))) {
         tip_template(template)
@@ -444,7 +444,7 @@ tip_define <- function(...) {
             "such as {.val {paste0(\"<id>_\", name)}}."
           )
         ),
-        class = "hovercraft_warning_template"
+        class = "hc_warning_template"
       )
     }
     tip_known_set(
@@ -465,7 +465,7 @@ tip_define <- function(...) {
         class = tip_output_park_class(),
         hidden = NA,
         `aria-hidden` = "true",
-        `data-hovercraft-keep` = "",
+        `data-hc-keep` = "",
         park_tags
       ))
     )

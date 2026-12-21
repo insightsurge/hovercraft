@@ -5,7 +5,7 @@
 // tab stop (a button's role for a button, a named group for a field), because a disabled control can take neither focus
 // nor, under Bootstrap, the pointer.
 // When the control is enabled it takes all of that away: the engine keeps saying "Not available", and blocks the
-// control's clicks, for as long as its reason attribute stays. R gives the attribute names as data in a <meta name="hovercraft-disabled-config">, which this file reads when it loads, so nothing is inline.
+// control's clicks, for as long as its reason attribute stays. R gives the attribute names as data in a <meta name="hc-disabled-config">, which this file reads when it loads, so nothing is inline.
 (() => {
   if (window.HovercraftDisabled) return;
 
@@ -105,6 +105,6 @@
       document.addEventListener('DOMContentLoaded', () => syncAround(document.documentElement));
     },
   });
-  const meta = document.querySelector('meta[name="hovercraft-disabled-config"]');
+  const meta = document.querySelector('meta[name="hc-disabled-config"]');
   if (meta) window.HovercraftDisabled.start(decode(meta.content));
 })();

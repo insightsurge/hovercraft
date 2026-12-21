@@ -46,10 +46,10 @@ tip_check_focus <- function(tag, call) {
         i = "Give {.code focusable = TRUE}, add {.code tabindex = \"0\"}, or put the tip on a button or a link.",
         i = "{.fn tip_on} adds a tab stop only when asked."
       ),
-      class = "hovercraft_warning_focus",
+      class = "hc_warning_focus",
       call = call,
       .frequency = "once",
-      .frequency_id = "hovercraft-focus"
+      .frequency_id = "hc-focus"
     )
   }
   invisible()
@@ -70,10 +70,10 @@ tip_check_focus_name <- function(tag, call) {
         i = "Give it a role, such as {.code role = \"button\"}, and a name: words inside it or an {.code aria-label}.",
         i = "Without both, a screen reader cannot say what the tab stop is."
       ),
-      class = "hovercraft_warning_focus",
+      class = "hc_warning_focus",
       call = call,
       .frequency = "once",
-      .frequency_id = "hovercraft-focus-name"
+      .frequency_id = "hc-focus-name"
     )
   }
   invisible()
@@ -85,7 +85,13 @@ tip_drop_deps <- function(tag) {
   if (!length(deps)) {
     return(tag)
   }
-  own <- vapply(deps, function(dep) inherits(dep, "html_dependency") && startsWith(dep$name, "hovercraft"), NA)
+  own <- vapply(
+    deps,
+    function(dep) {
+      inherits(dep, "html_dependency") && (startsWith(dep$name, "hc-") || identical(dep$name, "hovercraft"))
+    },
+    NA
+  )
   htmltools::attachDependencies(tag, deps[!own], append = FALSE)
 }
 
@@ -148,7 +154,7 @@ tip_check_one_tag <- function(tag, call = rlang::caller_env()) {
         "The {.arg value} is needed: without it bslib writes the tag's HTML into the tab's value."
       )
     ),
-    class = "hovercraft_error_tag",
+    class = "hc_error_tag",
     call = call
   )
 }
@@ -164,10 +170,10 @@ tip_warn_title <- function(tag, call) {
       "The tag has a {.code title} attribute, so the browser shows its own tooltip beside the tip.",
       i = "Remove the {.code title}, or move its words into {.arg text}. {.fn tip_on} keeps it."
     ),
-    class = "hovercraft_warning_title",
+    class = "hc_warning_title",
     call = call,
     .frequency = "once",
-    .frequency_id = "hovercraft-title"
+    .frequency_id = "hc-title"
   )
   invisible()
 }
@@ -222,10 +228,10 @@ tip_template_seen <- function(template, call, session = tip_session()) {
         i = if (nzchar(near)) trimws(near) else "The templates defined so far are {.val {names(known)}}.",
         i = "If it is defined later in the page, ignore this."
       ),
-      class = "hovercraft_warning_template",
+      class = "hc_warning_template",
       call = call,
       .frequency = "once",
-      .frequency_id = paste0("hovercraft-template-", template)
+      .frequency_id = paste0("hc-template-", template)
     )
     return(FALSE)
   }
@@ -252,7 +258,7 @@ tip_check_use <- function(template, held, id, call, session = tip_session()) {
           "Give the record a value of that name for now."
         )
       ),
-      class = "hovercraft_error_field",
+      class = "hc_error_field",
       call = call
     )
   }
@@ -262,7 +268,7 @@ tip_check_use <- function(template, held, id, call, session = tip_session()) {
         "The template {.val {template}} names {.code tip_id}, which is the tag's own id, and the tag has none.",
         i = "Give the tag an {.arg id}, or put a value named {.code tip_id} in the record."
       ),
-      class = "hovercraft_error_field",
+      class = "hc_error_field",
       call = call
     )
   }
@@ -275,7 +281,7 @@ tip_check_use <- function(template, held, id, call, session = tip_session()) {
         x = "Missing: {.val {missing}}.",
         i = holds
       ),
-      class = "hovercraft_error_field",
+      class = "hc_error_field",
       call = call
     )
   }
@@ -293,7 +299,7 @@ tip_warn_engine_clash <- function(fields, held, call) {
         "The record has {.val {clash}}, which the engine also fills in.",
         i = "The record's own value is shown; rename the column if you meant the engine's."
       ),
-      class = "hovercraft_warning_engine_name",
+      class = "hc_warning_engine_name",
       call = call
     )
   }
@@ -306,7 +312,7 @@ tip_parse_more <- function(more, call) {
   if (is.null(more)) {
     return(NULL)
   }
-  if (inherits(more, "hovercraft_template")) {
+  if (inherits(more, "hc_template")) {
     return(list(template = more, fields = tip_template_fields(more)))
   }
   if (tip_html_empty(more)) {
@@ -334,7 +340,7 @@ tip_parse_more <- function(more, call) {
       "{.arg more} must be a string, HTML or a {.fn tip_template}, not {.obj_type_friendly {more}}.",
       i = "Give the words of the long form (with placeholders if you like), a {.fn tip_template}, or {.code NULL}."
     ),
-    class = "hovercraft_error_argument",
+    class = "hc_error_argument",
     call = call
   )
 }
@@ -354,7 +360,7 @@ tip_more_template_dep <- function(template, prefix = "more") {
   if (length(park_tags)) {
     ops <- c(ops, list(list(op = "parkHtml", html = as.character(htmltools::tagList(park_tags)))))
   }
-  dep <- tip_gen_dependency(paste0("hovercraft-", prefix, "-", hash), ops = ops)
+  dep <- tip_gen_dependency(paste0("hc-", prefix, "-", hash), ops = ops)
   extra_deps <- if (length(park_tags)) htmltools::findDependencies(park_tags) else list()
   list(name = name, deps = c(list(dep), extra_deps))
 }
@@ -369,7 +375,7 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
         paste0(what, " names {.code tip_index}, which has nothing to count here."),
         i = "Give the record a value of that name for now."
       ),
-      class = "hovercraft_error_field",
+      class = "hc_error_field",
       call = call
     )
   }
@@ -379,7 +385,7 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
         paste0(what, " names {.code tip_id}, which is the tag's own id, and the tag has none."),
         i = "Give the tag an {.arg id}, or put a value named {.code tip_id} in the record."
       ),
-      class = "hovercraft_error_field",
+      class = "hc_error_field",
       call = call
     )
   }
@@ -392,7 +398,7 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
         x = "Missing: {.val {missing}}.",
         i = holds
       ),
-      class = "hovercraft_error_field",
+      class = "hc_error_field",
       call = call
     )
   }
@@ -427,11 +433,11 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'
 #' A second `tip_on()` on a tag that already has a tip replaces the old tip whole: its words, look, `id`, `events`,
 #' `pin` and `when_disabled` all go, and the new call's arguments are the tip. When the old tip had an `id`, `events`
-#' or a pin and the new call gives none of them, it warns once, with the class `hovercraft_warning_retip`, so a wrapper
+#' or a pin and the new call gives none of them, it warns once, with the class `hc_warning_retip`, so a wrapper
 #' that tips a tag again on purpose can silence it with `suppressWarnings(classes = )`.
 #'
 #' A tag that already has a `title` attribute keeps it, and the browser then shows its own tooltip beside the tip.
-#' `tip_on()` warns once, with the class `hovercraft_warning_title`, and says to remove the `title`; it does not
+#' `tip_on()` warns once, with the class `hc_warning_title`, and says to remove the `title`; it does not
 #' remove it itself, because on an icon it may be the only name.
 #'
 #' @section Stable and experimental:
@@ -641,7 +647,7 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #' @param focusable `r lifecycle::badge("experimental")` `TRUE` or `FALSE` (the default). `TRUE` makes a tag with
 #'   nothing focusable in it a tab stop, with `tabindex = "0"`, so the keyboard reaches its tip; a tag that can already
 #'   take focus, or holds one that can, is left as it is. A screen reader says what a tab stop is from its role and its
-#'   name, so `tip_on()` warns once (class `hovercraft_warning_focus`) about a tag it makes a tab stop with no `role` or
+#'   name, so `tip_on()` warns once (class `hc_warning_focus`) about a tag it makes a tab stop with no `role` or
 #'   no name: give it a role, such as `role = "button"`, and words inside it, an `aria-label` or an `aria-labelledby`. A
 #'   button role with no words takes its name from a plain-text tip, as a button does. `focusable` does nothing with
 #'   `when_disabled`, whose wrapper is the tab stop. The `tabindex` stays on the tag when a later `tip_on()` replaces or
@@ -781,7 +787,7 @@ tip_on <- function(
   }
   # A template is a name from tip_define(), or a tip_template() made here, which travels with the tag.
   inline <- NULL
-  if (inherits(template, "hovercraft_template")) {
+  if (inherits(template, "hc_template")) {
     inline <- list(template = template, fields = unique(tip_template_fields(template)), what = "The {.arg template}")
     template <- NULL
   } else {
@@ -833,7 +839,7 @@ tip_on <- function(
           "{.code pin = \"click\"} and {.code tip_more(on = \"click\")} both take a click on the item.",
           i = "Use {.code pin = TRUE}: the pin button and the pin key pin it, and the click opens the long form."
         ),
-        class = "hovercraft_error_more"
+        class = "hc_error_more"
       )
     }
   }
@@ -848,7 +854,7 @@ tip_on <- function(
         "{.arg events} names its inputs after an id, and the tag has none.",
         i = "Give {.fn tip_on} an {.arg id}, or the tag an {.code id} of its own."
       ),
-      class = "hovercraft_error_events"
+      class = "hc_error_events"
     )
   }
   if (!is.null(pin_value)) {
@@ -875,7 +881,7 @@ tip_on <- function(
             }
           )
         ),
-        class = "hovercraft_error_pin"
+        class = "hc_error_pin"
       )
     }
   }
@@ -899,7 +905,7 @@ tip_on <- function(
   }
   if (!has_text && is.null(template) && is.null(inline) && is.null(when_disabled)) {
     if (is.null(text)) {
-      tip_abort("Give {.arg text} or {.arg template}; there is nothing to show.", class = "hovercraft_error_tip")
+      tip_abort("Give {.arg text} or {.arg template}; there is nothing to show.", class = "hc_error_tip")
     }
     if (!is.null(labels)) {
       tip_abort(
@@ -907,7 +913,7 @@ tip_on <- function(
           "{.arg labels} goes with a tip, and this call gives none: {.arg text} is empty.",
           i = "Give {.arg text} or {.arg template}, or give the words to {.fn use_hovercraft} for the whole page."
         ),
-        class = "hovercraft_error_labels"
+        class = "hc_error_labels"
       )
     }
     return(tip_strip_tip(tag)) # a missing or empty text is no tip: the earlier one, if any, goes
@@ -919,7 +925,7 @@ tip_on <- function(
         i = "A marker says the tag has a tip, and it would show on an enabled control that shows none.",
         i = "Give {.arg text} or {.arg template} to have a marker."
       ),
-      class = "hovercraft_warning_marker"
+      class = "hc_warning_marker"
     )
     marker <- tip_as_marker("none", "marker")
   }
@@ -951,7 +957,7 @@ tip_on <- function(
   } else if (!is.null(record) && !length(more_fields)) {
     tip_warn(
       c("{.arg record} is ignored without a {.arg template}.", i = "A plain text tip has no placeholders to fill in."),
-      class = "hovercraft_warning_record"
+      class = "hc_warning_record"
     )
     record <- NULL
   }
@@ -1022,11 +1028,11 @@ tip_on <- function(
       c(
         "This tag already has a tip with an id, events or a pin, and {.fn tip_on} replaced it whole.",
         i = "Give {.arg id}, {.arg events} and {.arg pin} again if the new tip still needs them.",
-        i = "A wrapper that tips again on purpose can silence the class {.cls hovercraft_warning_retip}."
+        i = "A wrapper that tips again on purpose can silence the class {.cls hc_warning_retip}."
       ),
-      class = "hovercraft_warning_retip",
+      class = "hc_warning_retip",
       .frequency = "once",
-      .frequency_id = "hovercraft-retip"
+      .frequency_id = "hc-retip"
     )
   }
   tag <- tip_strip_tip(tag)

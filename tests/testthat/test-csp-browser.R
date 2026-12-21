@@ -76,7 +76,7 @@ describe("a page under a strict Content-Security-Policy", {
           htmltools::tags$title("csp"),
           htmltools::tags$link(rel = "stylesheet", href = "extra.css")
         ),
-        use_hovercraft(style = tip_style("dense", theme = list("--hovercraft-tip-radius" = "11px"))),
+        use_hovercraft(style = tip_style("dense", theme = list("--hc-tip-radius" = "11px"))),
         htmltools::tags$div(
           class = "page",
           tip_on(htmltools::tags$button("Plain", id = "plain", tabindex = "0"), "A plain tip"),

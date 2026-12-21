@@ -22,7 +22,7 @@ and its words the theme's text colour, with the border colour, corner and font.
 
 A tag's own \code{style} (see \code{\link[=tip_on]{tip_on()}}) beats the page's, and a value set nearer wins, value by value. A named
 list is not taken: give \code{tip_theme()} the roles, or \code{tip_style(theme = list(...))} a list of roles or of CSS
-variables such as \code{list("--hovercraft-tip-bg" = "#1b3a6b")}. A string that holds \code{:} or \verb{;} is not a style: it
+variables such as \code{list("--hc-tip-bg" = "#1b3a6b")}. A string that holds \code{:} or \verb{;} is not a style: it
 looks like CSS, and \code{style} takes no CSS.}
 
 \item{max_pins}{How many pinned tips the app keeps open, a whole number
@@ -58,11 +58,11 @@ that both give takes the later one. Useful for a page in another language.}
 }
 \value{
 A list of \code{\link[htmltools:htmlDependency]{htmltools::htmlDependency()}} objects: the engine's script and style sheet, then
-\code{hovercraft-style-option} while \code{options(hovercraft.style = )} is set, then, with a \code{style} that sets something,
-\code{hovercraft-style}, which holds the page's theme CSS and sets the page's preset, class and join as the
+\code{hc-style-option} while \code{options(hovercraft.style = )} is set, then, with a \code{style} that sets something,
+\code{hc-style}, which holds the page's theme CSS and sets the page's preset, class and join as the
 engine's attributes on the page, with its icons and motion, with a \code{max_pins}, \code{keys} or \code{labels} that
 is given one of their own, and last
-\code{hovercraft-runtime}, which starts the engine and the layers (the names of these dependencies are internal and may
+\code{hc-runtime}, which starts the engine and the layers (the names of these dependencies are internal and may
 change). Put it
 once in the page's UI, for example \code{bslib::page_fluid(use_hovercraft(style = "sober"), ...)}.
 
@@ -109,7 +109,7 @@ error that names the option, and a contrast warning comes once for each value. I
 use_hovercraft()
 use_hovercraft(style = "modern")
 use_hovercraft(style = tip_theme(light = list(bg = "#1b3a6b", text = "#ffffff")))
-use_hovercraft(style = tip_style("sober", theme = list("--hovercraft-tip-radius" = "8px")))
+use_hovercraft(style = tip_style("sober", theme = list("--hc-tip-radius" = "8px")))
 use_hovercraft(max_pins = 3, keys = c(pin = FALSE))
 use_hovercraft(
   labels = c(copy = "Copy code", close = "Dismiss", more_pinned = "Open to read more")

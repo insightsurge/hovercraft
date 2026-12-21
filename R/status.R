@@ -36,7 +36,7 @@ tip_check_status <- function(status, call = rlang::caller_env()) {
           "\"}, or leave it out for a plain badge."
         )
       ),
-      class = "hovercraft_error_status",
+      class = "hc_error_status",
       call = call
     )
   }
@@ -91,8 +91,8 @@ tip_status_css <- function() {
   # The dark set holds under the page's `data-bs-theme="dark"`, under a tip's own dark mode, and in the operating
   # system's dark mode on a page that has no `data-bs-theme` (a tip forced to light mode stays light), as theme.R does.
   tip <- paste0(".", tip_names()$css)
-  dark_scopes <- c("[data-bs-theme=\"dark\"] ", "[data-hovercraft-mode=\"dark\"] ")
-  system_scope <- paste0(":root:not([data-bs-theme]) ", tip, ":not([data-hovercraft-mode=\"light\"]) ")
+  dark_scopes <- c("[data-bs-theme=\"dark\"] ", "[data-hc-mode=\"dark\"] ")
+  system_scope <- paste0(":root:not([data-bs-theme]) ", tip, ":not([data-hc-mode=\"light\"]) ")
   rules <- c(
     vapply(tip_statuses, function(status) rule(status, light[[status]]), ""),
     vapply(tip_statuses, function(status) rule(status, dark[[status]], dark_scopes), ""),

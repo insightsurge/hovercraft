@@ -1,12 +1,12 @@
 # Argument checks. checkmate does the checking; a failed check becomes an error of this package's own class
-# (`hovercraft_error_argument`) that names the argument, says what is wrong and says the fix, instead of checkmate's
+# (`hc_error_argument`) that names the argument, says what is wrong and says the fix, instead of checkmate's
 # "Assertion on 'x' failed". `result` is what a checkmate `check_*()` gives: TRUE, or its message.
 
 tip_arg <- function(result, arg, fix, call = rlang::caller_env()) {
   if (!isTRUE(result)) {
     tip_abort(
       c(paste0("{.arg ", arg, "} is not right: ", tip_escape(result)), i = fix),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
@@ -14,7 +14,7 @@ tip_arg <- function(result, arg, fix, call = rlang::caller_env()) {
 }
 
 # Stops when `...` holds anything: it is there so a misspelt argument is an error, and `args` names the real ones.
-tip_check_dots <- function(..., args, class = "hovercraft_error_argument", call = rlang::caller_env()) {
+tip_check_dots <- function(..., args, class = "hc_error_argument", call = rlang::caller_env()) {
   if (...length()) {
     given <- ...names()
     given <- if (is.null(given)) rep("(unnamed)", ...length()) else ifelse(given == "", "(unnamed)", given)
@@ -111,7 +111,7 @@ tip_check_tag_id <- function(tag_id, call = rlang::caller_env()) {
           "or change the tag's id."
         )
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
@@ -214,7 +214,7 @@ tip_check_value_number <- function(rule, x, arg, call, unit) {
         "{.arg {arg}} is {.val {x}}, which is not a whole number from {low} to {high}.",
         i = tip_escape(sub(" Also a page and tag setting:.*$", "", rule$about %||% ""))
       ),
-      class = "hovercraft_error_style_range",
+      class = "hc_error_style_range",
       call = call
     )
   }
@@ -258,7 +258,7 @@ tip_check_value_by <- function(rule, x, arg, call, unit, on, what, class, warnin
           ")."
         )
       ),
-      class = c("hovercraft_error_style_range", class),
+      class = c("hc_error_style_range", class),
       call = call
     )
   }

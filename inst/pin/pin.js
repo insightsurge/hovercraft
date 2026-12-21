@@ -3,7 +3,7 @@
 // (inst/runtime/runtime.js turns it on). This file gives the keyboard a pin key, pins a hint that holds a Shiny output once
 // the pointer rests in it (see REST), and pins a table row that opens in place into its panel. It uses only the engine's
 // public doors: the hint event, `pin(el, { by, via })`, the part mark (an element that carries it counts as part of the
-// tip) and the box and button classes. R gives the names as data in a <meta name="hovercraft-pin-config">, so none is
+// tip) and the box and button classes. R gives the names as data in a <meta name="hc-pin-config">, so none is
 // typed here twice and nothing is inline.
 (() => {
   if (window.HovercraftPin) return;
@@ -216,6 +216,6 @@
     // The door for the More button of `tip_more(pin = TRUE)` (inst/more/more.js): pin an item as the pin button does.
     pin: (item, via) => !!names && pinItem(item, via),
   });
-  const meta = document.querySelector('meta[name="hovercraft-pin-config"]');
+  const meta = document.querySelector('meta[name="hc-pin-config"]');
   if (meta) window.HovercraftPin.start(decode(meta.content));
 })();

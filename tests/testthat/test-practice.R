@@ -69,7 +69,7 @@ describe("app frameworks and reverse-proxy dependency structure", {
     )
     deps <- c(
       use_hovercraft(),
-      use_hovercraft(style = tip_style("sober", theme = list("--hovercraft-tip-bg" = "#1b3a6b"))),
+      use_hovercraft(style = tip_style("sober", theme = list("--hc-tip-bg" = "#1b3a6b"))),
       htmltools::findDependencies(generated)
     )
     for (dep in deps) {
@@ -89,7 +89,7 @@ describe("production checks (strict CSP and multi-session R state)", {
     withr::defer(tip_reset())
     # No dependency carries markup in its head: files and data only. (test-csp-browser.R serves a page under the policy.)
     deps <- c(
-      use_hovercraft(style = tip_style("sober", theme = list("--hovercraft-tip-radius" = "9px"), gap = 3)),
+      use_hovercraft(style = tip_style("sober", theme = list("--hc-tip-radius" = "9px"), gap = 3)),
       tip_on(
         htmltools::tags$button("A"),
         "a",
@@ -124,11 +124,11 @@ describe("production checks (strict CSP and multi-session R state)", {
     # Each session is checked against its own definition, not the other's.
     shiny::withReactiveDomain(one, {
       expect_no_error(tip_on(button(), template = "shared", record = list(a = 1L)))
-      expect_error(tip_on(button(), template = "shared", record = list(b = 1L)), class = "hovercraft_error_field")
+      expect_error(tip_on(button(), template = "shared", record = list(b = 1L)), class = "hc_error_field")
     })
     shiny::withReactiveDomain(two, {
       expect_no_error(tip_on(button(), template = "shared", record = list(b = 1L)))
-      expect_error(tip_on(button(), template = "shared", record = list(a = 1L)), class = "hovercraft_error_field")
+      expect_error(tip_on(button(), template = "shared", record = list(a = 1L)), class = "hc_error_field")
     })
     # A template defined outside a session (the page's UI) is known to every session, which may replace it for itself.
     tip_define(page_wide = tip_template(tip_text("{{ x }}")))
@@ -141,7 +141,7 @@ describe("production checks (strict CSP and multi-session R state)", {
     )
     shiny::withReactiveDomain(
       one,
-      expect_error(tip_on(button(), template = "page_wide", record = list(x = 1L)), class = "hovercraft_error_field")
+      expect_error(tip_on(button(), template = "page_wide", record = list(x = 1L)), class = "hc_error_field")
     )
     shiny::withReactiveDomain(two, expect_no_error(tip_on(button(), template = "page_wide", record = list(x = 1L))))
     # The page-wide registry did not take the sessions' definitions.

@@ -70,13 +70,13 @@ describe("tip_record()", {
   })
 
   it("refuses a data frame of more than one row", {
-    expect_error(tip_record(data.frame(a = 1:2)), class = "hovercraft_error_record")
+    expect_error(tip_record(data.frame(a = 1:2)), class = "hc_error_record")
   })
 
   it("collects every bad value, with its path", {
     err <- expect_error(
       tip_record(list(a = list(1), b = 1:2, c = I("x"), ok = 1)),
-      class = "hovercraft_error_record"
+      class = "hc_error_record"
     )
     expect_match(conditionMessage(err), "record$a", fixed = TRUE)
     expect_match(conditionMessage(err), "record$b", fixed = TRUE)
@@ -99,15 +99,15 @@ describe("tip_record()", {
   it("refuses a data-frame or matrix column, and says how to spread it", {
     frame <- data.frame(a = 1)
     frame$m <- matrix(1:2, nrow = 1)
-    expect_error(tip_record(frame), class = "hovercraft_error_record")
+    expect_error(tip_record(frame), class = "hc_error_record")
     inner <- data.frame(a = 1)
     inner$d <- data.frame(x = 1, y = 2)
-    expect_error(tip_record(inner), "d", class = "hovercraft_error_record")
+    expect_error(tip_record(inner), "d", class = "hc_error_record")
   })
 
   it("warns about a whole number above 2^53: ids belong in text", {
-    expect_warning(tip_record(list(id = 2^60, ok = 2^53)), class = "hovercraft_warning_number")
-    expect_warning(tip_record(list(id = 1234567890123456789)), class = "hovercraft_warning_number")
+    expect_warning(tip_record(list(id = 2^60, ok = 2^53)), class = "hc_warning_number")
+    expect_warning(tip_record(list(id = 1234567890123456789)), class = "hc_warning_number")
     expect_no_warning(tip_record(list(id = 2^53, x = 1.5e300, y = NA_real_)))
   })
 

@@ -97,7 +97,7 @@ describe("the bench's table scenarios", {
     expect_identical(widths(page, "tbl_in_modal"), first)
     expect_identical(
       page$evaluate(
-        "document.querySelectorAll('#tbl_in_modal tr.hovercraft-panel-row, #tbl_in_modal .hovercraft-panel').length"
+        "document.querySelectorAll('#tbl_in_modal tr.hc-panel-row, #tbl_in_modal .hc-panel').length"
       ),
       0L
     )

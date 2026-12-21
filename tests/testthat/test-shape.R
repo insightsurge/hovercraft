@@ -2,8 +2,8 @@ tag_html <- function(style) as.character(tip_on(htmltools::tags$button("Run"), "
 # The CSS and the ops that dependencies carry for the page, decoded.
 ops_of <- function(deps) {
   unlist(
-    lapply(Filter(function(dep) !is.null(dep$meta[["hovercraft-ops"]]), deps), function(dep) {
-      jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hovercraft-ops"]])), simplifyVector = FALSE)
+    lapply(Filter(function(dep) !is.null(dep$meta[["hc-ops"]]), deps), function(dep) {
+      jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hc-ops"]])), simplifyVector = FALSE)
     }),
     recursive = FALSE
   )
@@ -23,12 +23,12 @@ describe("tip_style(shape =)", {
   })
 
   it("refuses a shape the engine does not draw, with the choices", {
-    expect_error(tip_style(shape = "attached"), "pill", class = "hovercraft_error_style_shape")
-    expect_error(tip_style(shape = "pil"), "Did you mean", class = "hovercraft_error_style_shape")
-    expect_error(tip_style(shape = 1), class = "hovercraft_error_argument")
-    expect_error(tip_style(shape = c("cut", "pill")), class = "hovercraft_error_argument")
-    expect_error(tip_style(shape = NA_character_), class = "hovercraft_error_argument")
-    expect_error(tip_style(shape = ""), class = "hovercraft_error_argument")
+    expect_error(tip_style(shape = "attached"), "pill", class = "hc_error_style_shape")
+    expect_error(tip_style(shape = "pil"), "Did you mean", class = "hc_error_style_shape")
+    expect_error(tip_style(shape = 1), class = "hc_error_argument")
+    expect_error(tip_style(shape = c("cut", "pill")), class = "hc_error_argument")
+    expect_error(tip_style(shape = NA_character_), class = "hc_error_argument")
+    expect_error(tip_style(shape = ""), class = "hc_error_argument")
   })
 
   it("writes the shape as the engine's variable, on the page and on a tag", {
@@ -81,7 +81,7 @@ describe("shape = wherever style = goes", {
 
   it("gives way to a preset the page gives, unless the page gives a shape too", {
     withr::local_options(hovercraft.style = tip_style(shape = "block"))
-    own <- function(deps) Filter(function(dep) identical(dep$name, "hovercraft-style"), deps)
+    own <- function(deps) Filter(function(dep) identical(dep$name, "hc-style"), deps)
     expect_match(css_of(own(use_hovercraft(style = "lively"))), paste0(variable("shape"), ": initial;"), fixed = TRUE)
     expect_match(
       css_of(own(use_hovercraft(style = tip_style("lively", shape = "pill")))),

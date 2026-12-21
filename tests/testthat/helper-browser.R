@@ -536,7 +536,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL) {
       paste0(
         "(() => { const n = document.querySelector(%s); if (!n) return false; const r = n.getBoundingClientRect();",
         " const at = document.elementsFromPoint(r.x + 10, r.y + r.height / 2)",
-        ".find((e) => !e.closest('.%s, [class*=\"hovercraft-\"][class*=\"-strip\"]'));",
+        ".find((e) => !e.closest('.%s, [class*=\"hc-\"][class*=\"-strip\"]'));",
         # An element the pointer passes through (a disabled button) leaves its parent under the spot: still in view.
         " const hit = !!at && (n.contains(at) || at.contains(n));",
         " if (!hit) n.scrollIntoView({ block: 'center', behavior: 'instant' }); return hit; })()"

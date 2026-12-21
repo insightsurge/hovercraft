@@ -111,7 +111,7 @@ describe("the preset is read from the page, and the nearest one wins", {
     dir,
     preset = "lively",
     word("page-wide"),
-    tags$div(id = "inner", `data-hovercraft-tip-preset` = "sober", word("nested")),
+    tags$div(id = "inner", `data-hc-tip-preset` = "sober", word("nested")),
     word("own", preset = "modern"),
     name = "lively.html"
   )
@@ -119,7 +119,7 @@ describe("the preset is read from the page, and the nearest one wins", {
   expect_true(page$wait_until("document.getElementById('own') !== null"))
 
   it("follows the page preset the style layer writes on the page", {
-    expect_identical(page$evaluate("document.documentElement.getAttribute('data-hovercraft-tip-preset')"), "lively")
+    expect_identical(page$evaluate("document.documentElement.getAttribute('data-hc-tip-preset')"), "lively")
     expect_identical(looks(drawn(page, "page-wide")), "wavy")
   })
 
@@ -261,7 +261,7 @@ describe("a marker moves nothing", {
 describe("the pointer", {
   dir <- withr::local_tempdir()
   pinned <- suppressWarnings(tip_on(tags$span(id = "pinned", "Pin", tabindex = "0"), "Tip", marker = "underline"))
-  pinned <- htmltools::tagAppendAttributes(pinned, `data-hovercraft-tip-pin` = "")
+  pinned <- htmltools::tagAppendAttributes(pinned, `data-hc-tip-pin` = "")
   path <- marker_page(
     dir,
     word("hint"),

@@ -71,7 +71,7 @@ with other data, row 3 is whatever is third. It is not a record's id, so do not 
 columns, without the row-names column. A name is read from the table that \code{\link[=tip_table]{tip_table()}} drew in this session, so the
 table has to have been drawn: a name that is not a column of a table already drawn stops with an error that lists the
 columns; a name given before the table's first draw is read when the call is sent, and if it is still not a column
-then, the call warns (class \code{hovercraft_warning_table}) and sends nothing. A position needs no table. A column that
+then, the call warns (class \code{hc_warning_table}) and sends nothing. A position needs no table. A column that
 the widget hides has no tip. A row that is not on the table's current page has no element yet, in any paged table
 (\code{DT} in client or server mode, \code{reactable}), so nothing happens until it is on the page.
 

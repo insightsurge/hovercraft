@@ -3,9 +3,9 @@ describe("the long form's layer files", {
   js <- paste(readLines(system.file("more", "more.js", package = "hovercraft")), collapse = "\n")
 
   it("spell the button's class and the engine's hint box, which the room for the button is reserved on", {
-    expect_true(grepl(".hovercraft-more-strip", css, fixed = TRUE))
-    expect_true(grepl(paste0(".", tip_names()$css, "[data-hovercraft-more-room]"), css, fixed = TRUE))
-    expect_true(grepl("hovercraft-more-strip", js, fixed = TRUE))
+    expect_true(grepl(".hc-more-strip", css, fixed = TRUE))
+    expect_true(grepl(paste0(".", tip_names()$css, "[data-hc-more-room]"), css, fixed = TRUE))
+    expect_true(grepl("hc-more-strip", js, fixed = TRUE))
   })
 
   it("get every name of the engine from R, and write none of the engine's own", {
@@ -13,7 +13,7 @@ describe("the long form's layer files", {
     dependency <- tip_more_dependency()
     expect_null(dependency$head)
     config <- jsonlite::fromJSON(
-      rawToChar(jsonlite::base64_dec(dependency$meta[["hovercraft-more-config"]])),
+      rawToChar(jsonlite::base64_dec(dependency$meta[["hc-more-config"]])),
       simplifyVector = TRUE
     )
     expect_identical(config$attributes$more, tip_attribute("more"))
@@ -63,7 +63,7 @@ describe("the long form's attributes", {
     expect_named(pinned, c(tip_more_attribute("held"), tip_more_attribute("pin")))
     # They are read by name from the dependency's config, not typed in the script.
     config <- jsonlite::fromJSON(
-      rawToChar(jsonlite::base64_dec(tip_more_dependency()$meta[["hovercraft-more-config"]])),
+      rawToChar(jsonlite::base64_dec(tip_more_dependency()$meta[["hc-more-config"]])),
       simplifyVector = TRUE
     )
     expect_identical(config$attributes$click, tip_more_attribute("click"))
@@ -109,7 +109,7 @@ describe("tip_more(pin = NULL), the default", {
     withr::local_options(rlib_warning_verbosity = "verbose")
     expect_warning(
       no_pin <- tip_on(item(), "Short", more = output_form()),
-      class = "hovercraft_warning_output_pin"
+      class = "hc_warning_output_pin"
     )
     expect_false(pins_too(no_pin))
     expect_false(pins_too(tip_on(
@@ -142,7 +142,7 @@ describe("tip_more(pin = NULL), the default", {
     withr::local_options(rlib_warning_verbosity = "verbose")
     expect_warning(
       no_pin <- marks(tip_spec("{{ team }}", more = output_form())),
-      class = "hovercraft_warning_output_pin"
+      class = "hc_warning_output_pin"
     )
     expect_no_match(no_pin, tip_more_attribute("pin"), fixed = TRUE)
   })
@@ -152,7 +152,7 @@ describe("tip_more(pin = NULL), the default", {
 describe("a tip that holds an output and cannot pin", {
   item <- function() htmltools::tags$button("Item", id = "item")
   live <- function() tip_template(tip_output("chart"))
-  warns <- function(x) expect_warning(x, class = "hovercraft_warning_output_pin")
+  warns <- function(x) expect_warning(x, class = "hc_warning_output_pin")
   withr::local_options(rlib_warning_verbosity = "verbose")
 
   it("warns in tip_on(), for the short form, the long form or a template defined by name", {
@@ -175,12 +175,12 @@ describe("a tip that holds an output and cannot pin", {
     scores <- data.frame(team = c("Owls", "Foxes"), wins = c(7, 5))
     rows <- expect_warning(
       tip_table(DT::datatable(scores), rows = live()),
-      class = "hovercraft_warning_output_pin"
+      class = "hc_warning_output_pin"
     )
     expect_snapshot(warning(rows))
     cells <- expect_warning(
       tip_table(DT::datatable(scores), cells = list(wins = live())),
-      class = "hovercraft_warning_output_pin"
+      class = "hc_warning_output_pin"
     )
     expect_match(conditionMessage(cells), "Only the tips of rows can pin", fixed = TRUE)
     expect_no_warning(tip_table(DT::datatable(scores), rows = tip_spec(live(), pin = FALSE)))
@@ -191,7 +191,7 @@ describe("a tip that holds an output and cannot pin", {
   it("is given once per output in an R session", {
     withr::local_options(rlib_warning_verbosity = NULL)
     once <- tip_template(tip_output(paste0("once_", substr(rlang::hash(Sys.time()), 1L, 8L))))
-    expect_warning(tip_on(item(), template = once), class = "hovercraft_warning_output_pin")
+    expect_warning(tip_on(item(), template = once), class = "hc_warning_output_pin")
     expect_no_warning(tip_on(item(), template = once))
   })
 })
@@ -199,11 +199,11 @@ describe("a tip that holds an output and cannot pin", {
 describe("tip_more(where = \"top\")", {
   it("is a place of its own, which the tag carries", {
     tag <- tip_on(htmltools::tags$button("Run"), "Runs.", more = tip_more("Long.", where = "top"))
-    expect_true(grepl("data-hovercraft-more-where=\"top\"", as.character(tag), fixed = TRUE))
+    expect_true(grepl("data-hc-more-where=\"top\"", as.character(tag), fixed = TRUE))
   })
 
   it("holds no link", {
-    expect_error(tip_more("Long.", as = "link", where = "top"), class = "hovercraft_error_argument")
+    expect_error(tip_more("Long.", as = "link", where = "top"), class = "hc_error_argument")
     expect_snapshot(error = TRUE, tip_more("Long.", as = "link", where = "top"))
   })
 })

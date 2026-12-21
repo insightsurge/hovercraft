@@ -11,7 +11,7 @@ describe("the keys of the page's words", {
   })
 
   it("give the More script the same built-in words as the list", {
-    more <- dep_config(tip_more_dependency(), "hovercraft-more-config")$labels
+    more <- dep_config(tip_more_dependency(), "hc-more-config")$labels
     expect_identical(more$more, tip_label_defaults()[["more"]])
     expect_identical(more$less, tip_label_defaults()[["less"]])
     runtime <- dep_config(tip_runtime_dependency())
@@ -89,17 +89,17 @@ describe("tip_check_labels()", {
       "a list of numbers" = list(close = 1)
     )
     for (what in names(bad)) {
-      expect_error(tip_check_labels(bad[[what]]), class = "hovercraft_error_argument", info = what)
+      expect_error(tip_check_labels(bad[[what]]), class = "hc_error_argument", info = what)
     }
   })
 
   it("prints a key with braces as it is, not as cli would read it", {
-    error <- expect_error(tip_check_labels(c("{boom" = "x")), class = "hovercraft_error_labels")
+    error <- expect_error(tip_check_labels(c("{boom" = "x")), class = "hc_error_labels")
     expect_match(conditionMessage(error), "{boom", fixed = TRUE)
   })
 
   it("stops on a key that is not a label, names the valid keys and guesses a misspelt one", {
-    error <- expect_error(tip_check_labels(c(clsoe = "x", other = "y")), class = "hovercraft_error_labels")
+    error <- expect_error(tip_check_labels(c(clsoe = "x", other = "y")), class = "hc_error_labels")
     message <- conditionMessage(error)
     expect_match(message, "clsoe", fixed = TRUE)
     expect_match(message, "other", fixed = TRUE)
@@ -108,7 +108,7 @@ describe("tip_check_labels()", {
     for (key in names(tip_label_defaults())) {
       expect_match(message, paste0("\"", key, "\""), fixed = TRUE)
     }
-    expect_s3_class(error, "hovercraft_error")
+    expect_s3_class(error, "hc_error")
   })
 })
 
@@ -132,13 +132,13 @@ describe("tip_on(labels = )", {
   it("needs no pin and keeps the runtime in the dependencies", {
     tag <- tipped(labels = c(copy = "Kopieren"))
     names <- vapply(htmltools::findDependencies(tag), function(d) d$name, "")
-    expect_true("hovercraft-runtime" %in% names)
-    expect_false("hovercraft-pin" %in% names)
+    expect_true("hc-runtime" %in% names)
+    expect_false("hc-pin" %in% names)
   })
 
   it("stops on a key that is not a label, and on words that are not words", {
-    expect_error(tipped(labels = c(nope = "x")), class = "hovercraft_error_labels")
-    expect_error(tipped(labels = "x"), class = "hovercraft_error_argument")
+    expect_error(tipped(labels = c(nope = "x")), class = "hc_error_labels")
+    expect_error(tipped(labels = "x"), class = "hc_error_argument")
   })
 
   it("is replaced with the tip when the tag is tipped again", {
@@ -162,10 +162,10 @@ describe("tip_on(labels = )", {
     for (text in list(NA_character_, "")) {
       expect_error(
         tip_on(htmltools::tags$button("a"), text, labels = c(close = "Dismiss")),
-        class = "hovercraft_error_labels"
+        class = "hc_error_labels"
       )
     }
-    expect_error(tip_on(htmltools::tags$button("a"), labels = c(close = "Dismiss")), class = "hovercraft_error_tip")
+    expect_error(tip_on(htmltools::tags$button("a"), labels = c(close = "Dismiss")), class = "hc_error_tip")
   })
 
   it("is on the wrapper of a disabled control as well, and goes when the tip is made again without it", {
@@ -189,16 +189,16 @@ describe("tip_on(labels = )", {
 
 describe("use_hovercraft(labels = )", {
   ops <- function(deps) {
-    found <- Filter(function(d) startsWith(d$name, "hovercraft-labels-"), deps)
+    found <- Filter(function(d) startsWith(d$name, "hc-labels-"), deps)
     lapply(found, function(d) jsonlite::fromJSON(dep_ops(d), simplifyVector = FALSE))
   }
 
   it("adds one dependency of data, before the runtime, and none without labels", {
     deps <- use_hovercraft(labels = c(copy = "Kopieren", close = "Schliessen"))
     names <- vapply(deps, function(d) d$name, "")
-    expect_identical(sum(startsWith(names, "hovercraft-labels-")), 1L)
-    expect_identical(names[[length(names)]], "hovercraft-runtime")
-    expect_true(which(startsWith(names, "hovercraft-labels-")) < length(names))
+    expect_identical(sum(startsWith(names, "hc-labels-")), 1L)
+    expect_identical(names[[length(names)]], "hc-runtime")
+    expect_true(which(startsWith(names, "hc-labels-")) < length(names))
     expect_identical(
       ops(deps)[[1]],
       list(list(op = "labels", labels = list(copy = "Kopieren", close = "Schliessen")))
@@ -211,20 +211,20 @@ describe("use_hovercraft(labels = )", {
     a <- use_hovercraft(labels = c(copy = "Kopieren"))
     b <- use_hovercraft(labels = c(copy = "Copier"))
     same <- use_hovercraft(labels = c(copy = "Kopieren"))
-    name <- function(deps) Filter(function(n) startsWith(n, "hovercraft-labels-"), vapply(deps, function(d) d$name, ""))
+    name <- function(deps) Filter(function(n) startsWith(n, "hc-labels-"), vapply(deps, function(d) d$name, ""))
     expect_false(identical(name(a), name(b)))
     expect_identical(name(a), name(same))
   })
 
   it("carries no inline script or style, only data in a meta", {
-    dep <- Filter(function(d) startsWith(d$name, "hovercraft-labels-"), use_hovercraft(labels = c(copy = "x")))[[1]]
+    dep <- Filter(function(d) startsWith(d$name, "hc-labels-"), use_hovercraft(labels = c(copy = "x")))[[1]]
     expect_null(dep$script)
     expect_null(dep$head)
-    expect_false(is.null(dep$meta[["hovercraft-ops"]]))
+    expect_false(is.null(dep$meta[["hc-ops"]]))
   })
 
   it("stops on a key that is not a label", {
-    expect_error(use_hovercraft(labels = c(nope = "x")), class = "hovercraft_error_labels")
-    expect_error(use_hovercraft(labels = "x"), class = "hovercraft_error_argument")
+    expect_error(use_hovercraft(labels = c(nope = "x")), class = "hc_error_labels")
+    expect_error(use_hovercraft(labels = "x"), class = "hc_error_argument")
   })
 })

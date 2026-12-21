@@ -49,7 +49,7 @@ tip_session_templates <- function(create = FALSE, session = tip_session()) {
   if (is.null(session) || !is.environment(session$userData)) {
     return(NULL)
   }
-  key <- "hovercraft_templates"
+  key <- "hc_templates"
   if (is.null(session$userData[[key]]) && create) {
     session$userData[[key]] <- new.env(parent = emptyenv())
   }
@@ -125,7 +125,7 @@ tip_reset <- function() {
 #'
 #'   A tag's own `style` (see [tip_on()]) beats the page's, and a value set nearer wins, value by value. A named
 #'   list is not taken: give `tip_theme()` the roles, or `tip_style(theme = list(...))` a list of roles or of CSS
-#'   variables such as `list("--hovercraft-tip-bg" = "#1b3a6b")`. A string that holds `:` or `;` is not a style: it
+#'   variables such as `list("--hc-tip-bg" = "#1b3a6b")`. A string that holds `:` or `;` is not a style: it
 #'   looks like CSS, and `style` takes no CSS.
 #'
 #' @section A style for every page:
@@ -169,11 +169,11 @@ tip_reset <- function() {
 #'   that both give takes the later one. Useful for a page in another language.
 #'
 #' @returns A list of [htmltools::htmlDependency()] objects: the engine's script and style sheet, then
-#'   `hovercraft-style-option` while `options(hovercraft.style = )` is set, then, with a `style` that sets something,
-#'   `hovercraft-style`, which holds the page's theme CSS and sets the page's preset, class and join as the
+#'   `hc-style-option` while `options(hovercraft.style = )` is set, then, with a `style` that sets something,
+#'   `hc-style`, which holds the page's theme CSS and sets the page's preset, class and join as the
 #'   engine's attributes on the page, with its icons and motion, with a `max_pins`, `keys` or `labels` that
 #'   is given one of their own, and last
-#'   `hovercraft-runtime`, which starts the engine and the layers (the names of these dependencies are internal and may
+#'   `hc-runtime`, which starts the engine and the layers (the names of these dependencies are internal and may
 #'   change). Put it
 #'   once in the page's UI, for example `bslib::page_fluid(use_hovercraft(style = "sober"), ...)`.
 #'
@@ -198,7 +198,7 @@ tip_reset <- function() {
 #' use_hovercraft()
 #' use_hovercraft(style = "modern")
 #' use_hovercraft(style = tip_theme(light = list(bg = "#1b3a6b", text = "#ffffff")))
-#' use_hovercraft(style = tip_style("sober", theme = list("--hovercraft-tip-radius" = "8px")))
+#' use_hovercraft(style = tip_style("sober", theme = list("--hc-tip-radius" = "8px")))
 #' use_hovercraft(max_pins = 3, keys = c(pin = FALSE))
 #' use_hovercraft(
 #'   labels = c(copy = "Copy code", close = "Dismiss", more_pinned = "Open to read more")

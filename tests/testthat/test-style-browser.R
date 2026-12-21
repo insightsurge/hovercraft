@@ -753,7 +753,7 @@ describe("tip_toolbar() edits a preset on one tag", {
       toolbar_tag("sober-round", tip_style("sober", toolbar = tip_toolbar(rounded = TRUE))),
       toolbar_tag(
         "sober-own",
-        tip_style("sober", theme = tip_theme(buttons = tip_rect(radius = 5)), toolbar = tip_toolbar(rounded = TRUE))
+        tip_style("sober", theme = tip_theme(buttons = tip_box(radius = 5)), toolbar = tip_toolbar(rounded = TRUE))
       ),
       toolbar_tag("alone", tip_toolbar(chip = TRUE, rounded = TRUE, offset = -4))
     ),

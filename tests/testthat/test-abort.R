@@ -23,13 +23,13 @@ describe("tip_escape()", {
 
 describe("tip_abort() and tip_warn()", {
   it("add the package's class to the one given", {
-    expect_error(tip_abort("x", class = "hovercraft_error_demo"), class = "hovercraft_error")
-    expect_error(tip_abort("x", class = "hovercraft_error_demo"), class = "hovercraft_error_demo")
-    expect_warning(tip_warn("x", class = "hovercraft_warning_demo"), class = "hovercraft_warning")
+    expect_error(tip_abort("x", class = "hc_error_demo"), class = "hc_error")
+    expect_error(tip_abort("x", class = "hc_error_demo"), class = "hc_error_demo")
+    expect_warning(tip_warn("x", class = "hc_warning_demo"), class = "hc_warning")
   })
   it("format a once-per-session warning only when it is shown, and show it again after a reset", {
     skip_if_not_installed("withr")
-    id <- "hovercraft-demo-once"
+    id <- "hc-demo-once"
     rlang::reset_warning_verbosity(id)
     withr::defer(rlang::reset_warning_verbosity(id))
     formatted <- 0L
@@ -42,15 +42,15 @@ describe("tip_abort() and tip_warn()", {
       .package = "cli"
     )
     warn <- function() {
-      tip_warn("Demo {.val {1}}.", class = "hovercraft_warning_demo", .frequency = "once", .frequency_id = id)
+      tip_warn("Demo {.val {1}}.", class = "hc_warning_demo", .frequency = "once", .frequency_id = id)
     }
-    expect_warning(warn(), "Demo 1", class = "hovercraft_warning_demo")
+    expect_warning(warn(), "Demo 1", class = "hc_warning_demo")
     shown <- formatted
     expect_gt(shown, 0L)
     expect_no_warning(warn())
     expect_identical(formatted, shown)
     rlang::reset_warning_verbosity(id)
-    expect_warning(warn(), "Demo 1", class = "hovercraft_warning_demo")
+    expect_warning(warn(), "Demo 1", class = "hc_warning_demo")
     expect_gt(formatted, shown)
   })
 })

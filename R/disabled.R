@@ -28,13 +28,13 @@ tip_disabled_dependency <- function() {
   )
   # The names are data in a <meta>, which inst/disabled/disabled.js reads when it loads; no inline script starts it.
   htmltools::htmlDependency(
-    name = "hovercraft-disabled",
+    name = "hc-disabled",
     version = as.character(getNamespaceVersion("hovercraft")),
     src = "disabled",
     package = "hovercraft",
     script = "disabled.js",
     stylesheet = "disabled.css",
-    meta = list("hovercraft-disabled-config" = tip_meta_value(config)),
+    meta = list("hc-disabled-config" = tip_meta_value(config)),
     all_files = FALSE
   )
 }
@@ -53,7 +53,7 @@ tip_check_when_disabled <- function(when_disabled, tag, call = rlang::caller_env
         "{.arg when_disabled} is only blanks, so the tip would have nothing to say.",
         i = "Give the reason in words, such as {.code \"Pick a dataset first\"}."
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
@@ -63,7 +63,7 @@ tip_check_when_disabled <- function(when_disabled, tag, call = rlang::caller_env
         "{.arg when_disabled} needs a control that can be disabled, and {.code <{tag$name}>} has none inside it.",
         i = "Give {.fn tip_on} a button, an input, a select or a textarea, such as {.fn shiny::actionButton}."
       ),
-      class = "hovercraft_error_when_disabled",
+      class = "hc_error_when_disabled",
       call = call
     )
   }

@@ -96,14 +96,14 @@ describe("the page scripts on a static page", {
     )
     expect_true(page$wait_until("window.HovercraftMore !== undefined && window.Hovercraft !== undefined"))
     page$hover("#lg")
-    expect_true(page$wait_until("document.querySelectorAll('.hovercraft-more-strip-button').length === 1"))
-    page$evaluate("document.querySelector('.hovercraft-more-strip-button').click(); 0")
+    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
+    page$evaluate("document.querySelector('.hc-more-strip-button').click(); 0")
     expect_true(page$wait_until(
       "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden])')?.textContent.includes('Long form words') === true"
     ))
     # The pointer leaves; as soon as the engine has closed the hint, the page shows it again (its button still fades).
     page$mouse(890, 690)
-    expect_true(page$wait_until("document.getElementById('lg').getAttribute('data-hovercraft-tip-open') === null"))
+    expect_true(page$wait_until("document.getElementById('lg').getAttribute('data-hc-tip-open') === null"))
     page$evaluate("window.Hovercraft.show(document.getElementById('lg')); 0")
     expect_true(page$wait_until(
       "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden])')?.textContent.includes('Short words') === true"
@@ -114,7 +114,7 @@ describe("the page scripts on a static page", {
       ),
       FALSE
     )
-    expect_identical(page$evaluate("document.querySelector('.hovercraft-more-strip-button').textContent"), "More")
+    expect_identical(page$evaluate("document.querySelector('.hc-more-strip-button').textContent"), "More")
   })
 
   it("closes the pin whose More button has the focus on Escape, not the newest pin", {
@@ -139,10 +139,10 @@ describe("the page scripts on a static page", {
         id
       ))
     }
-    expect_true(page$wait_until("document.querySelectorAll('.hovercraft-more-strip-button').length === 2"))
+    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 2"))
     # The button that sits on the box of the first (older) pin takes the focus.
     page$evaluate(
-      "(() => { const box = [...document.querySelectorAll('.hc-tip-pin:not([hidden])')].find((b) => b.textContent.includes('Short one')); const r = box.getBoundingClientRect(); [...document.querySelectorAll('.hovercraft-more-strip-button')].find((b) => { const q = b.getBoundingClientRect(); return q.left >= r.left && q.right <= r.right && q.top >= r.top && q.bottom <= r.bottom; }).focus(); })()"
+      "(() => { const box = [...document.querySelectorAll('.hc-tip-pin:not([hidden])')].find((b) => b.textContent.includes('Short one')); const r = box.getBoundingClientRect(); [...document.querySelectorAll('.hc-more-strip-button')].find((b) => { const q = b.getBoundingClientRect(); return q.left >= r.left && q.right <= r.right && q.top >= r.top && q.bottom <= r.bottom; }).focus(); })()"
     )
     page$press("Escape", wait = 0)
     expect_true(page$wait_until("document.querySelectorAll('.hc-tip-pin:not([hidden])').length === 1"))
@@ -152,7 +152,7 @@ describe("the page scripts on a static page", {
     # The first pin is closed: the item is not pinned. (The focus goes back to it, which may show its hint, so the item
     # can carry the hint's mark a moment later; the test used to read it before that.)
     expect_identical(
-      page$evaluate("document.getElementById('one').getAttribute('data-hovercraft-tip-open') === 'pin'"),
+      page$evaluate("document.getElementById('one').getAttribute('data-hc-tip-open') === 'pin'"),
       FALSE
     )
   })
@@ -178,10 +178,10 @@ describe("the page scripts on a static page", {
     page$resize(375, 700)
     page$evaluate("window.Hovercraft.pin(document.getElementById('sh'), { by: 'reader', via: 'key' }); 0")
     expect_true(page$wait_until("document.querySelector('.hc-tip-pin[data-side=\"sheet\"]:not([hidden])') !== null"))
-    expect_true(page$wait_until("document.querySelectorAll('.hovercraft-more-strip-button').length === 1"))
+    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
     # The button starts below the last text of the sheet.
     expect_true(page$wait_until(
-      "(() => { const box = document.querySelector('.hc-tip-pin[data-side=\"sheet\"]'); const texts = box.querySelectorAll('.hc-tip-text'); const b = document.querySelector('.hovercraft-more-strip-button').getBoundingClientRect(); return b.top >= texts[texts.length - 1].getBoundingClientRect().bottom; })()"
+      "(() => { const box = document.querySelector('.hc-tip-pin[data-side=\"sheet\"]'); const texts = box.querySelectorAll('.hc-tip-text'); const b = document.querySelector('.hc-more-strip-button').getBoundingClientRect(); return b.top >= texts[texts.length - 1].getBoundingClientRect().bottom; })()"
     ))
   })
 
@@ -205,7 +205,7 @@ describe("the page scripts on a static page", {
       )))
     }
     page$hover("#lg")
-    expect_true(page$wait_until("document.querySelectorAll('.hovercraft-more-strip-button').length === 1"))
+    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
     # Straight onto the neighbour, the pointer never leaving the page's items for long.
     to <- centre("pl")
     page$mouse(to[[1]], to[[2]])
@@ -213,7 +213,7 @@ describe("the page scripts on a static page", {
       "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden])')?.textContent.includes('Plain words') === true"
     ))
     # The button of the first hint stays no longer than the hint, not for the 600 ms it lingers when a hint fades.
-    expect_identical(page$evaluate("document.querySelectorAll('.hovercraft-more-strip-button').length"), 0L)
+    expect_identical(page$evaluate("document.querySelectorAll('.hc-more-strip-button').length"), 0L)
   })
 })
 
@@ -299,7 +299,7 @@ describe("the page scripts in a Shiny app", {
 
   it("starts", {
     expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_until("document.querySelectorAll('#dt tbody tr[data-hovercraft-tip-id]').length === 3"))
+    expect_true(page$wait_until("document.querySelectorAll('#dt tbody tr[data-hc-tip-id]').length === 3"))
   })
 
   it("does not say a template is not defined when renderUI() draws a tag with an inline template", {
@@ -327,7 +327,7 @@ describe("the page scripts in a Shiny app", {
   it("sends Shift+Tab from More to the tip's last visible control", {
     pin_tag("out")
     expect_true(page$wait_until(sprintf(
-      "%s.some((b) => b.textContent.includes('the docs')) && document.querySelectorAll('.hovercraft-more-strip-button').length === 1",
+      "%s.some((b) => b.textContent.includes('the docs')) && document.querySelectorAll('.hc-more-strip-button').length === 1",
       open_pins
     )))
     # The output's Retry button is in the box, hidden: it is no tab stop.
@@ -336,7 +336,7 @@ describe("the page scripts in a Shiny app", {
       TRUE
     )
     # Back from More to the link, not to a button nobody can see (the Retry button is the last of the tip's buttons).
-    page$evaluate("document.querySelector('.hovercraft-more-strip-button').focus(); 0")
+    page$evaluate("document.querySelector('.hc-more-strip-button').focus(); 0")
     page$evaluate(
       "document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true })); 0"
     )
@@ -347,11 +347,11 @@ describe("the page scripts in a Shiny app", {
   it("puts a table row's More button on the row's own box when its pool closes an older row", {
     # The table's pool allows one row; the app's allows two. Row 1, then the plain tag, then row 2: row 1 closes while
     # row 2 opens, and the button of row 2 must land on row 2's box, not on the plain tag's.
-    page$pin_key("#dt tbody tr[data-hovercraft-tip-id=\"dt/row/1\"]")
+    page$pin_key("#dt tbody tr[data-hc-tip-id=\"dt/row/1\"]")
     expect_true(page$wait_until(sprintf("%s.some((b) => b.textContent.includes('Owls'))", open_pins)))
     pin_tag("pl")
     expect_true(page$wait_until(sprintf("%s.some((b) => b.textContent.includes('Plain pinned'))", open_pins)))
-    page$pin_key("#dt tbody tr[data-hovercraft-tip-id=\"dt/row/2\"]")
+    page$pin_key("#dt tbody tr[data-hc-tip-id=\"dt/row/2\"]")
     expect_true(page$wait_until(sprintf(
       "%s.some((b) => b.textContent.includes('Foxes')) && !%s.some((b) => b.textContent.includes('Owls'))",
       open_pins,
@@ -361,7 +361,7 @@ describe("the page scripts in a Shiny app", {
       "(text) => { const box = ",
       open_pins,
       ".find((b) => b.textContent.includes(text)); const r = box.getBoundingClientRect();",
-      " return [...document.querySelectorAll('.hovercraft-more-strip-button')].filter((b) => { const q = b.getBoundingClientRect();",
+      " return [...document.querySelectorAll('.hc-more-strip-button')].filter((b) => { const q = b.getBoundingClientRect();",
       " const x = q.left + q.width / 2; const y = q.top + q.height / 2; return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }).length; }"
     )
     expect_true(page$wait_until(sprintf("(%s)('Foxes') === 1", on_box)))
@@ -370,14 +370,14 @@ describe("the page scripts in a Shiny app", {
   })
 
   it("gives the More button of an in-place panel the colours of the panel's box", {
-    page$pin_key("#dtp tbody tr[data-hovercraft-tip-id=\"dtp/row/1\"]")
+    page$pin_key("#dtp tbody tr[data-hc-tip-id=\"dtp/row/1\"]")
     expect_true(page$wait_until(
-      "document.querySelector('#dtp [data-hovercraft-panel] .hovercraft-more-strip-button') !== null"
+      "document.querySelector('#dtp [data-hc-panel] .hc-more-strip-button') !== null"
     ))
     colours <- "
       (() => {
-        const box = document.querySelector('#dtp [data-hovercraft-panel] .hc-tip');
-        const button = document.querySelector('#dtp [data-hovercraft-panel] .hovercraft-more-strip-button');
+        const box = document.querySelector('#dtp [data-hc-panel] .hc-tip');
+        const button = document.querySelector('#dtp [data-hc-panel] .hc-more-strip-button');
         return JSON.stringify([getComputedStyle(box).color, getComputedStyle(box).backgroundColor, getComputedStyle(button).color, getComputedStyle(button).backgroundColor]);
       })()"
     expect_true(page$wait_until(sprintf(

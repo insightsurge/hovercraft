@@ -55,7 +55,7 @@ describe("the icons of a tip's buttons", {
   }
   handle <- sprintf(".%s-handle", css)
   close <- sprintf(".%s-close", css)
-  more <- ".hovercraft-more-slot"
+  more <- ".hc-more-slot"
 
   it("draws the page's icons, with a tag's own winning, in the hint and the pinned tip", {
     file <- page_of(use_hovercraft(
@@ -92,7 +92,7 @@ describe("the icons of a tip's buttons", {
           pin = TRUE,
           style = tip_toolbar(icons = list(pin = icon("near-pin")))
         ),
-        `data-hovercraft-icons` = tip_json(list(
+        `data-hc-icons` = tip_json(list(
           pin = "<span class=\"far-pin\">*</span>",
           close = "<span class=\"far-close\">*</span>"
         ))
@@ -112,7 +112,7 @@ describe("the icons of a tip's buttons", {
     plain <- drawn(page, hint, handle)
     open(page, "b")
     expect_identical(drawn(page, hint, handle), "tag-pin|Pin|true")
-    page$evaluate("document.getElementById('b').removeAttribute('data-hovercraft-icons'); 0")
+    page$evaluate("document.getElementById('b').removeAttribute('data-hc-icons'); 0")
     open(page, "b")
     expect_identical(drawn(page, hint, handle), plain)
   })
@@ -151,7 +151,7 @@ describe("the icons of a tip's buttons", {
     edited <- tip_style(
       "modern",
       theme = tip_theme(
-        heading = tip_rect(fill = "#b91c1c"),
+        heading = tip_box(fill = "#b91c1c"),
         label = tip_font(colour = c("#065f46", dark = "#6ee7b7"))
       ),
       toolbar = tip_toolbar(icons = list(pin = icon("own-pin")))
@@ -200,7 +200,7 @@ describe("the icons of a tip's buttons", {
       shiny::shinyApp(ui, server)
     })
     page <- local_page(app$url, environment())
-    row <- "#t tbody tr[data-hovercraft-tip-id=\"t/row/1\"]"
+    row <- "#t tbody tr[data-hc-tip-id=\"t/row/1\"]"
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", row)))
     page$settle()
     page$hover(row)

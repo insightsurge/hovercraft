@@ -84,7 +84,7 @@ tip_more_places <- function() c("end", "start", "top")
 #'   stays. `FALSE` never pins. `NULL`, the default, pins when the long form holds a [tip_output()] and the tip can
 #'   pin, and never pins otherwise. `TRUE` is only for `"button"`, and only on a tip that can pin: [tip_on()] with
 #'   `pin = TRUE` and an `id`, or a row of [tip_table()] with `tip_spec(pin = TRUE)`.
-#' @returns An object of class `hovercraft_more`, to give as `more` to [tip_on()] or [tip_spec()].
+#' @returns An object of class `hc_more`, to give as `more` to [tip_on()] or [tip_spec()].
 #' @family tooltips
 #' @examples
 #' tip_on(
@@ -134,7 +134,7 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
         "{.arg content} is missing: a {.fn tip_more} needs the words of the long form.",
         i = "Give the words, a {.fn tip_template}, or {.code NA} for no long form."
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
@@ -145,7 +145,7 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
         "{.arg content} must be a string, HTML or a {.fn tip_template}, not {.obj_type_friendly {content}}.",
         i = "Give the words of the long form, a {.fn tip_template}, or {.code NA} for no long form."
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
@@ -165,7 +165,7 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
         "{.code where = \"top\"} puts More in the row of buttons in the tip's corner, which holds no link.",
         i = "Take {.arg as} out, or use {.code where = \"end\"} or {.code \"start\"}."
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
@@ -181,13 +181,13 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
         ),
         i = paste0("Give the words of the long form, or take {.arg ", first, "} out.")
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
   structure(
     list(content = content, on = on, label = label, pin = pin, as = as, where = where),
-    class = "hovercraft_more"
+    class = "hc_more"
   )
 }
 
@@ -205,7 +205,7 @@ tip_check_more_choice <- function(value, arg, choices, on, call = rlang::caller_
         "{.arg {arg}} shapes the control that opens the long form, but {.code on = \"{on}\"} has none.",
         i = "Take {.arg {arg}} out, or use {.code on = \"button\"}."
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
@@ -227,7 +227,7 @@ tip_check_more_pin <- function(pin, on, call = rlang::caller_env()) {
         "{.arg pin} makes the button pin the tip, but {.code on = \"{on}\"} has no button.",
         i = "Take {.arg pin} out, or use {.code on = \"button\"}."
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
@@ -264,7 +264,7 @@ tip_check_more_label <- function(label, on, call = rlang::caller_env()) {
         "{.arg label} names the words of the buttons, but {.code on = \"{on}\"} has no button.",
         i = "Take {.arg label} out, or use {.code on = \"button\"}."
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
@@ -274,7 +274,7 @@ tip_check_more_label <- function(label, on, call = rlang::caller_env()) {
 # What `more` holds, whatever form it was given in: list(content, on, label, pin, as, where). `on` is "button" unless
 # `tip_more()` said; `as` and `where` are NULL for the defaults.
 tip_more_unpack <- function(more) {
-  if (inherits(more, "hovercraft_more")) {
+  if (inherits(more, "hc_more")) {
     return(list(
       content = more$content,
       on = more$on %||% "button",
@@ -312,7 +312,7 @@ tip_check_more_click <- function(tag, call = rlang::caller_env()) {
         ),
         i = "Use the default {.code on = \"button\"}: the More button and the M key open it, and a click still works."
       ),
-      class = "hovercraft_error_more",
+      class = "hc_error_more",
       call = call
     )
   }
@@ -424,13 +424,13 @@ tip_more_dependency <- function() {
     look = tip_more_look()
   )
   htmltools::htmlDependency(
-    name = "hovercraft-more",
+    name = "hc-more",
     version = tip_package_version(),
     src = "more",
     package = "hovercraft",
     script = "more.js",
     stylesheet = "more.css",
-    meta = list("hovercraft-more-config" = tip_meta_value(config)),
+    meta = list("hc-more-config" = tip_meta_value(config)),
     all_files = FALSE
   )
 }

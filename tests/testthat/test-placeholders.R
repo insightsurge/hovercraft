@@ -49,6 +49,6 @@ describe("tip_check_text()", {
   })
 
   it("stops with a classed error that names every mistake", {
-    expect_error(tip_check_text("{{ a | nope }} {{", "A text"), class = "hovercraft_error_placeholder")
+    expect_error(tip_check_text("{{ a | nope }} {{", "A text"), class = "hc_error_placeholder")
   })
 })

@@ -6,11 +6,11 @@ describe("the tip_on() errors", {
   tip_reset()
 
   it("say a tag with no focus gives keyboard users no way to the tip", {
-    rlang::reset_warning_verbosity("hovercraft-focus")
+    rlang::reset_warning_verbosity("hc-focus")
     expect_snapshot(invisible(tip_on(htmltools::tags$tr("x"), "Row")))
   })
   it("say a tag given a tab stop needs a role and a name", {
-    rlang::reset_warning_verbosity("hovercraft-focus-name")
+    rlang::reset_warning_verbosity("hc-focus-name")
     expect_snapshot(invisible(tip_on(htmltools::tags$span("x"), "Cell", focusable = TRUE)))
   })
   it("say a template name is already taken", {
@@ -37,7 +37,7 @@ describe("the tip_on() errors", {
     expect_snapshot(tip_on(button(), template = "diff"), error = TRUE)
   })
   it("warn about a name not defined, and an engine name", {
-    rlang::reset_warning_verbosity("hovercraft-template-dif")
+    rlang::reset_warning_verbosity("hc-template-dif")
     expect_snapshot(invisible(tip_on(button(), template = "dif", record = list(label = "x"))))
     tip_define(withid = tip_template(tip_text("{{ tip_id }} {{ label }}")))
     expect_snapshot(invisible(tip_on(button(), template = "withid", record = list(label = "x", tip_id = "u"))))

@@ -59,7 +59,7 @@
 #'   the table's `id`. The inputs belong to the table, one per event, not one per row: see the "Shiny inputs" section of
 #'   [tip_table()].
 #'
-#' @returns An object of class `hovercraft_spec`, to give to [tip_table()].
+#' @returns An object of class `hc_spec`, to give to [tip_table()].
 #' @family tooltips
 #' @examplesIf requireNamespace("DT", quietly = TRUE)
 #' scores <- data.frame(team = c("Owls", "Foxes"), wins = c(7, 5), note = c("Top", "Late"))
@@ -105,11 +105,11 @@ tip_spec <- function(
         "{.arg content} must be a string, HTML or a {.fn tip_template}, not {.obj_type_friendly {content}}.",
         i = "Give the words of the tip, or {.code NA} for no tip."
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
-  if (!is.null(more) && !tip_content_ok(more) && !inherits(more, "hovercraft_more")) {
+  if (!is.null(more) && !tip_content_ok(more) && !inherits(more, "hc_more")) {
     tip_abort(
       c(
         paste(
@@ -118,7 +118,7 @@ tip_spec <- function(
         ),
         i = "Give the words of the long form, a {.fn tip_template}, a {.fn tip_more}, or {.code NULL}."
       ),
-      class = "hovercraft_error_argument",
+      class = "hc_error_argument",
       call = call
     )
   }
@@ -145,13 +145,13 @@ tip_spec <- function(
       pin_off = pin_off,
       events = events
     ),
-    class = "hovercraft_spec"
+    class = "hc_spec"
   )
 }
 
 # Words, a template or a missing value: what a tip's content can be before the table's columns are known.
 tip_content_ok <- function(x) {
-  inherits(x, "hovercraft_template") ||
+  inherits(x, "hc_template") ||
     tip_is_html(x) ||
     (is.character(x) && length(x) == 1L) ||
     (is.atomic(x) && length(x) == 1L && is.na(x))

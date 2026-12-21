@@ -1,6 +1,6 @@
 /* hovercraft markers: a visible cue on a tipped tag. This is hovercraft's own layer, on top of the hovercraft tip engine, and it
    never changes the engine. It reads only the engine's public attributes (the preset and the pin) and the attributes
-   R writes (data-hovercraft-marker and its parts). Every marker is drawn in the tag's own text colour, so it keeps the
+   R writes (data-hc-marker and its parts). Every marker is drawn in the tag's own text colour, so it keeps the
    text's contrast in light and dark. While a marked tag's tip is open the tag is highlighted, from the engine's open
    attribute (see "While its tip is open" below). Works from Firefox 92, Chrome 93 and Safari 15.4: no :has(), no
    color-mix(). */
@@ -19,27 +19,27 @@
   --hc-mk-glow: rgba(127, 127, 127, 0.4);
 }
 
-[data-hovercraft-tip-preset="none"],
-[data-hovercraft-tip-preset="sober"],
-[data-hovercraft-tip-preset="dense"],
-[data-hovercraft-tip-preset="bubble"],
-[data-hovercraft-tip-preset="hud"],
-[data-hovercraft-tip-preset="swiss"],
-[data-hovercraft-tip-preset="terminal"] {
+[data-hc-tip-preset="none"],
+[data-hc-tip-preset="sober"],
+[data-hc-tip-preset="dense"],
+[data-hc-tip-preset="bubble"],
+[data-hc-tip-preset="hud"],
+[data-hc-tip-preset="swiss"],
+[data-hc-tip-preset="terminal"] {
   --hc-ml-deco: underline;
   --hc-ml-style: dotted;
   --hc-ml-img: none;
 }
 
-[data-hovercraft-tip-preset="modern"],
-[data-hovercraft-tip-preset="editorial"] {
+[data-hc-tip-preset="modern"],
+[data-hc-tip-preset="editorial"] {
   --hc-ml-deco: underline;
   --hc-ml-style: dashed;
   --hc-ml-img: none;
 }
 
-[data-hovercraft-tip-preset="lively"],
-[data-hovercraft-marker-line="wavy"] {
+[data-hc-tip-preset="lively"],
+[data-hc-marker-line="wavy"] {
   --hc-ml-deco: none;
   --hc-ml-style: solid;
   --hc-ml-img:
@@ -60,13 +60,13 @@
 }
 
 /* An explicit line on the tag beats the preset, so it comes after the preset rules. */
-[data-hovercraft-marker-line="dotted"] {
+[data-hc-marker-line="dotted"] {
   --hc-ml-deco: underline;
   --hc-ml-style: dotted;
   --hc-ml-img: none;
 }
 
-[data-hovercraft-marker-line="dashed"] {
+[data-hc-marker-line="dashed"] {
   --hc-ml-deco: underline;
   --hc-ml-style: dashed;
   --hc-ml-img: none;
@@ -78,8 +78,8 @@
    line takes no room: it is a background, so nothing moves. The bottom padding lets the background reach below the
    descenders; vertical padding on an inline box changes no line, so nothing moves. */
 
-[data-hovercraft-marker="underline"]:not([data-hovercraft-marker-text]),
-[data-hovercraft-marker="underline"] .hc-marker-text {
+[data-hc-marker="underline"]:not([data-hc-marker-text]),
+[data-hc-marker="underline"] .hc-marker-text {
   text-decoration-line: var(--hc-ml-deco);
   text-decoration-style: var(--hc-ml-style);
   text-decoration-thickness: max(1.5px, 0.09em);
@@ -102,10 +102,10 @@
    The built-in icon is a mask in the text's colour on an inline pseudo-element, after the words (in a value box, after
    its title). A word joiner in its
    content keeps it on the line of the last word. A custom icon is a child R adds (class hc-marker-icon, hidden from a
-   screen reader) and marks with data-hovercraft-marker-icon, so the built-in one steps aside without :has(). */
+   screen reader) and marks with data-hc-marker-icon, so the built-in one steps aside without :has(). */
 
-[data-hovercraft-marker="icon"]:not(.bslib-value-box):not([data-hovercraft-marker-icon])::after,
-.bslib-value-box[data-hovercraft-marker="icon"]:not([data-hovercraft-marker-icon]) .value-box-title::after {
+[data-hc-marker="icon"]:not(.bslib-value-box):not([data-hc-marker-icon])::after,
+.bslib-value-box[data-hc-marker="icon"]:not([data-hc-marker-icon]) .value-box-title::after {
   content: "\2060";
   padding-inline-start: 1.23em;
   background-color: currentColor;
@@ -121,8 +121,8 @@
 }
 
 /* Right to left: the icon's room is on the other side of its box, so the gap goes between it and the words. */
-[dir="rtl"] [data-hovercraft-marker="icon"]:not(.bslib-value-box):not([data-hovercraft-marker-icon])::after,
-[dir="rtl"] .bslib-value-box[data-hovercraft-marker="icon"]:not([data-hovercraft-marker-icon]) .value-box-title::after {
+[dir="rtl"] [data-hc-marker="icon"]:not(.bslib-value-box):not([data-hc-marker-icon])::after,
+[dir="rtl"] .bslib-value-box[data-hc-marker="icon"]:not([data-hc-marker-icon]) .value-box-title::after {
   -webkit-mask-position: 0 50%;
   mask-position: 0 50%;
 }
@@ -147,11 +147,11 @@
    A small triangle in the top corner, drawn over the tag, so it takes no room. :where() keeps the specificity at
    nothing: a tag that is already positioned (absolute, fixed, sticky) keeps its position. */
 
-:where([data-hovercraft-marker="corner"]:not([data-hovercraft-marker-in])) {
+:where([data-hc-marker="corner"]:not([data-hc-marker-in])) {
   position: relative;
 }
 
-[data-hovercraft-marker="corner"]:not([data-hovercraft-marker-in])::after {
+[data-hc-marker="corner"]:not([data-hc-marker-in])::after {
   content: "";
   position: absolute;
   top: 0;
@@ -164,26 +164,26 @@
   pointer-events: none;
 }
 
-[dir="rtl"] [data-hovercraft-marker="corner"]:not([data-hovercraft-marker-in])::after {
+[dir="rtl"] [data-hc-marker="corner"]:not([data-hc-marker-in])::after {
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 
-span[data-hovercraft-marker="corner"]::after,
-label[data-hovercraft-marker="corner"]::after {
+span[data-hc-marker="corner"]::after,
+label[data-hc-marker="corner"]::after {
   top: -0.1em;
   inset-inline-end: -0.4rem;
   width: 0.4rem;
   height: 0.4rem;
 }
 
-.bslib-value-box[data-hovercraft-marker="corner"]::after {
+.bslib-value-box[data-hc-marker="corner"]::after {
   width: 0.9rem;
   height: 0.9rem;
   border-start-end-radius: var(--bs-card-inner-border-radius, var(--bs-border-radius, 0.375rem));
 }
 
 /* A value box that puts its showcase in the top right takes the corner at the top left instead. */
-.bslib-value-box.showcase-top-right[data-hovercraft-marker="corner"]::after {
+.bslib-value-box.showcase-top-right[data-hc-marker="corner"]::after {
   inset-inline-end: auto;
   inset-inline-start: 0;
   clip-path: polygon(0 0, 100% 0, 0 100%);
@@ -191,18 +191,18 @@ label[data-hovercraft-marker="corner"]::after {
   border-start-start-radius: var(--bs-card-inner-border-radius, var(--bs-border-radius, 0.375rem));
 }
 
-/* A cell or header cell of a table (tip_table() writes data-hovercraft-marker-in="table"). The triangle is a background,
+/* A cell or header cell of a table (tip_table() writes data-hc-marker-in="table"). The triangle is a background,
    not a pseudo-element: DT draws a header cell's sort arrows with ::before and ::after, and a widget may restyle its
    cells. It takes no room and follows the cell's text colour. */
 
-[data-hovercraft-marker="corner"][data-hovercraft-marker-in="table"] {
+[data-hc-marker="corner"][data-hc-marker-in="table"] {
   background-image: linear-gradient(to bottom left, currentColor calc(50% - 0.5px), transparent calc(50% + 0.5px));
   background-repeat: no-repeat;
   background-size: 0.5rem 0.5rem;
   background-position: top right;
 }
 
-[dir="rtl"] [data-hovercraft-marker="corner"][data-hovercraft-marker-in="table"] {
+[dir="rtl"] [data-hc-marker="corner"][data-hc-marker-in="table"] {
   background-image: linear-gradient(to bottom right, currentColor calc(50% - 0.5px), transparent calc(50% + 0.5px));
   background-position: top left;
 }
@@ -216,14 +216,14 @@ label[data-hovercraft-marker="corner"]::after {
    Meaning never rests on it alone: the tip is the content. A value box has a background of its own, so it gets a
    glow round its edge, not a tint. No colour-mix(): the browsers' floor has none. */
 
-[data-hovercraft-marker="underline"][data-hovercraft-tip-open]:not([data-hovercraft-marker-text]),
-[data-hovercraft-marker="underline"][data-hovercraft-tip-open] .hc-marker-text,
-[data-hovercraft-marker="icon"][data-hovercraft-tip-open]:not(.bslib-value-box),
-[data-hovercraft-marker="corner"][data-hovercraft-tip-open]:not(.bslib-value-box) {
+[data-hc-marker="underline"][data-hc-tip-open]:not([data-hc-marker-text]),
+[data-hc-marker="underline"][data-hc-tip-open] .hc-marker-text,
+[data-hc-marker="icon"][data-hc-tip-open]:not(.bslib-value-box),
+[data-hc-marker="corner"][data-hc-tip-open]:not(.bslib-value-box) {
   background-color: var(--hc-mk-open);
 }
 
-.bslib-value-box[data-hovercraft-marker][data-hovercraft-tip-open]:not([data-hovercraft-marker="none"]) {
+.bslib-value-box[data-hc-marker][data-hc-tip-open]:not([data-hc-marker="none"]) {
   box-shadow: 0 0 0 0.2rem var(--hc-mk-glow);
 }
 
@@ -232,11 +232,11 @@ label[data-hovercraft-marker="corner"]::after {
    can be pinned (the engine's pin attribute) does answer a click, and keeps the hand. A button or a link keeps the
    cursor it has. */
 
-:where([data-hovercraft-marker]:not([data-hovercraft-marker="none"]):not(a[href], button, [role="button"], summary)) {
+:where([data-hc-marker]:not([data-hc-marker="none"]):not(a[href], button, [role="button"], summary)) {
   cursor: help;
 }
 
-:where([data-hovercraft-marker][data-hovercraft-tip-pin]) {
+:where([data-hc-marker][data-hc-tip-pin]) {
   cursor: pointer;
 }
 
@@ -244,14 +244,14 @@ label[data-hovercraft-marker="corner"]::after {
    A shape drawn as a background would vanish; keep its colour as the text's. */
 
 @media (forced-colors: active) {
-  [data-hovercraft-marker][data-hovercraft-tip-open] {
+  [data-hc-marker][data-hc-tip-open] {
     outline: 1px solid CanvasText;
     outline-offset: 1px;
   }
 
-  [data-hovercraft-marker="icon"]:not(.bslib-value-box):not([data-hovercraft-marker-icon])::after,
-  .bslib-value-box[data-hovercraft-marker="icon"]:not([data-hovercraft-marker-icon]) .value-box-title::after,
-  [data-hovercraft-marker="corner"]:not([data-hovercraft-marker-in])::after {
+  [data-hc-marker="icon"]:not(.bslib-value-box):not([data-hc-marker-icon])::after,
+  .bslib-value-box[data-hc-marker="icon"]:not([data-hc-marker-icon]) .value-box-title::after,
+  [data-hc-marker="corner"]:not([data-hc-marker-in])::after {
     forced-color-adjust: none;
     background-color: CanvasText;
   }

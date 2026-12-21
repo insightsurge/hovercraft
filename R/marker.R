@@ -18,7 +18,7 @@ tip_marker_attribute <- function(key = NULL) {
 tip_marker_class <- function(key) paste0(sub("-tip$", "", tip_names()$css), "-marker-", key)
 
 tip_marker_abort <- function(message, ..., class = NULL, call, .envir = parent.frame()) {
-  tip_abort(message, class = c(class, "hovercraft_error_marker"), ..., call = call, .envir = .envir)
+  tip_abort(message, class = c(class, "hc_error_marker"), ..., call = call, .envir = .envir)
 }
 
 # Something an icon can be: a tag (`bsicons::bs_icon()`), a list of tags, or markup (`fontawesome::fa()` is an `html`
@@ -41,7 +41,7 @@ tip_marker_icon <- function(x, call) {
         ),
         i = "A name such as {.val info} is not looked up: {.pkg hovercraft} does not pick an icon library for you."
       ),
-      class = "hovercraft_error_marker_icon",
+      class = "hc_error_marker_icon",
       call = call
     )
   }
@@ -49,7 +49,7 @@ tip_marker_icon <- function(x, call) {
 }
 
 new_tip_marker <- function(type, line = NULL, icon = NULL) {
-  structure(list(type = type, line = line, icon = icon), class = "hovercraft_marker")
+  structure(list(type = type, line = line, icon = icon), class = "hc_marker")
 }
 
 #' A marker for a tipped tag
@@ -94,7 +94,7 @@ new_tip_marker <- function(type, line = NULL, icon = NULL) {
 #' @param icon Only for `type = "icon"`: an icon as a tag, such as `fontawesome::fa()` or `bsicons::bs_icon()`, or
 #'   `NULL` (the default) for the built-in one. It is added to the tag as a child that a screen reader skips.
 #'
-#' @returns A `hovercraft_marker` object, to give as `marker =` to [tip_on()], [tip_table()] or [tip_spec()]. Its
+#' @returns A `hc_marker` object, to give as `marker =` to [tip_on()], [tip_table()] or [tip_spec()]. Its
 #'   fields are internal; pass the object on.
 #' @family tooltips
 #' @examples
@@ -110,11 +110,11 @@ new_tip_marker <- function(type, line = NULL, icon = NULL) {
 #' @export
 tip_marker <- function(type, ..., line = NULL, icon = NULL) {
   call <- rlang::current_env()
-  tip_check_dots(..., args = c("type", "line", "icon"), class = "hovercraft_error_marker")
+  tip_check_dots(..., args = c("type", "line", "icon"), class = "hc_error_marker")
   if (missing(type)) {
     tip_marker_abort(
       c("{.arg type} is missing.", i = "Give one of {.val {tip_marker_types()}}."),
-      class = "hovercraft_error_marker_type",
+      class = "hc_error_marker_type",
       call = call
     )
   }
@@ -128,7 +128,7 @@ tip_marker <- function(type, ..., line = NULL, icon = NULL) {
         "{.arg icon} is only for {.code type = \"icon\"}, not {.code type = {.val {type}}}.",
         i = "Use {.code tip_marker(\"icon\", icon = ...)} to give an icon."
       ),
-      class = "hovercraft_error_marker_icon",
+      class = "hc_error_marker_icon",
       call = call
     )
   }
@@ -143,7 +143,7 @@ tip_marker_type <- function(x, arg, call) {
         i = paste0("Give one of ", paste0("{.val ", tip_marker_types(), "}", collapse = ", "), "."),
         if (is.character(x) && length(x) == 1L && !is.na(x)) trimws(tip_near(x, tip_marker_types()))
       ),
-      class = "hovercraft_error_marker_type",
+      class = "hc_error_marker_type",
       call = call
     )
   }
@@ -157,7 +157,7 @@ tip_marker_line <- function(x, type, call) {
         "{.arg line} is only for {.code type = \"underline\"}, not {.code type = {.val {type}}}.",
         i = "Use {.code tip_marker(\"underline\", line = ...)} to choose the line."
       ),
-      class = "hovercraft_error_marker_line",
+      class = "hc_error_marker_line",
       call = call
     )
   }
@@ -168,7 +168,7 @@ tip_marker_line <- function(x, type, call) {
         i = paste0("Give one of ", paste0("{.val ", tip_marker_lines(), "}", collapse = ", "), ", or {.code NULL}."),
         if (is.character(x) && length(x) == 1L && !is.na(x)) trimws(tip_near(x, tip_marker_lines()))
       ),
-      class = "hovercraft_error_marker_line",
+      class = "hc_error_marker_line",
       call = call
     )
   }
@@ -178,7 +178,7 @@ tip_marker_line <- function(x, type, call) {
 # Every accepted form of `marker =` as one object: NULL or "none" (no marker), a word, a bare tag (a custom icon) or a
 # tip_marker(). Never a list: it is ambiguous once a marker has more parts.
 tip_as_marker <- function(x, arg = "marker", call = rlang::caller_env()) {
-  if (inherits(x, "hovercraft_marker")) {
+  if (inherits(x, "hc_marker")) {
     return(x)
   }
   if (is.null(x)) {
@@ -199,13 +199,13 @@ tip_as_marker <- function(x, arg = "marker", call = rlang::caller_env()) {
         "or a tag to use as the icon."
       )
     ),
-    class = "hovercraft_error_marker_type",
+    class = "hc_error_marker_type",
     call = call
   )
 }
 
 #' @export
-format.hovercraft_marker <- function(x, ...) {
+format.hc_marker <- function(x, ...) {
   args <- c(
     encodeString(x$type, quote = "\""),
     if (!is.null(x$line)) paste0("line = ", encodeString(x$line, quote = "\"")),
@@ -215,7 +215,7 @@ format.hovercraft_marker <- function(x, ...) {
 }
 
 #' @export
-print.hovercraft_marker <- function(x, ...) {
+print.hc_marker <- function(x, ...) {
   cli::cat_line(format(x))
   invisible(x)
 }
@@ -356,7 +356,7 @@ tip_marker_clear <- function(tag) {
 
 tip_marker_dependency <- function() {
   htmltools::htmlDependency(
-    name = "hovercraft-marker",
+    name = "hc-marker",
     version = as.character(getNamespaceVersion("hovercraft")),
     src = "marker",
     package = "hovercraft",
@@ -377,7 +377,7 @@ tip_marker_apply <- function(tag, marker, call) {
         "A {.code <{tag$name}>} tag holds nothing, so a marker has nowhere to go.",
         i = "Put the tip and the marker on the tag around it, such as its label."
       ),
-      class = "hovercraft_error_marker_tag",
+      class = "hc_error_marker_tag",
       call = call
     )
   }
@@ -398,7 +398,7 @@ tip_marker_apply <- function(tag, marker, call) {
           "A {.code <{tag$name}>} tag holds no words of its own to underline: what is inside it is other tags.",
           i = "Put the marker on the tag that holds the words, such as its label, or use {.val corner} or {.val icon}."
         ),
-        class = "hovercraft_error_marker_tag",
+        class = "hc_error_marker_tag",
         call = call
       )
     }

@@ -1,14 +1,14 @@
 /* hovercraft's panel under a table row (`tip_spec(to = "in_place")`): the node the hovercraft tip engine draws a pinned tip into. It is
    hovercraft's own layer, on top of the engine; the box inside it is the engine's (its `data-side="in"` rules lay it out). The
    class names are spelt as inst/table/table.js writes them; test-table.R holds both. */
-.hovercraft-panel > .hovercraft-panel-cell,
-.hovercraft-panel-cell {
+.hc-panel > .hc-panel-cell,
+.hc-panel-cell {
   padding: 0;
   border: 0;
   background: transparent;
 }
 /* A table can scroll sideways: the box stays at the start edge and is as wide as the visible part (set by the script). */
-.hovercraft-panel-box {
+.hc-panel-box {
   position: sticky;
   inset-inline-start: 0;
   box-sizing: border-box;
@@ -20,41 +20,41 @@
    line, and the button is pulled up into that room by a negative margin (it stays a sibling, in the same tab order, and
    paints over the card because inline content paints after the block backgrounds before it). The card is a flow-root.
    The numbers are set once, here. */
-.hovercraft-panel-box {
-  --hovercraft-more-h: 24px;
-  --hovercraft-more-gap: 7px;
-  --hovercraft-more-room: calc(var(--hovercraft-more-h) + var(--hovercraft-more-gap));
+.hc-panel-box {
+  --hc-more-h: 24px;
+  --hc-more-gap: 7px;
+  --hc-more-room: calc(var(--hc-more-h) + var(--hc-more-gap));
 }
-.hovercraft-panel-box > .hc-tip {
+.hc-panel-box > .hc-tip {
   display: flow-root;
 }
-.hovercraft-panel-box > .hc-tip:has(+ .hovercraft-more-strip-in) {
-  padding-block-end: calc(var(--hovercraft-more-room) + 4px);
+.hc-panel-box > .hc-tip:has(+ .hc-more-strip-in) {
+  padding-block-end: calc(var(--hc-more-room) + 4px);
 }
-.hovercraft-more-strip.hovercraft-more-strip-in {
+.hc-more-strip.hc-more-strip-in {
   position: static;
   display: flex;
   justify-content: flex-end;
-  margin-block: calc(-1 * var(--hovercraft-more-room)) var(--hovercraft-more-gap);
-  padding: 0 calc(var(--hovercraft-space-1) * 2.5 + var(--hovercraft-line-width, 1px));
+  margin-block: calc(-1 * var(--hc-more-room)) var(--hc-more-gap);
+  padding: 0 calc(var(--hc-space-1) * 2.5 + var(--hc-line-width, 1px));
 }
-.hovercraft-more-strip-in.hovercraft-more-strip-start {
+.hc-more-strip-in.hc-more-strip-start {
   justify-content: flex-start;
 }
-.hovercraft-more-strip-in .hovercraft-more-strip-button {
-  block-size: var(--hovercraft-more-h);
+.hc-more-strip-in .hc-more-strip-button {
+  block-size: var(--hc-more-h);
 }
 /* The buttons in the card's corner (Close, and More with `where = "top"`) are larger targets in a panel, the size the
    engine gives a coarse pointer, set on the card so the room it keeps for them grows with them. */
-.hovercraft-panel-box > .hc-tip {
-  --hc-tip-button: calc(var(--hovercraft-space-1, 4px) * 8);
+.hc-panel-box > .hc-tip {
+  --hc-tip-button: calc(var(--hc-space-1, 4px) * 8);
 }
-.hovercraft-panel-box .hc-tip-button {
+.hc-panel-box .hc-tip-button {
   font-size: 1.4em;
   line-height: 1;
 }
 /* At the card's top edge, so the buttons sit on its first line. */
-.hovercraft-panel-box .hc-tip-buttons {
+.hc-panel-box .hc-tip-buttons {
   inset-block-start: 0;
   /* A preset may put them over the edge; a panel's card stays inside its table. */
   inset-inline-end: max(0px, var(--hc-tip-slot-at));

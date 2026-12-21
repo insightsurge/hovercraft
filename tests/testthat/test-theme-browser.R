@@ -69,7 +69,7 @@ describe("a page with no theme", {
 describe("a theme's more block and accent on the More button", {
   boxed <- tip_theme(
     mode = "light",
-    more = tip_rect(fill = "#fef3c7", colour = "#7c2d12", border = "#7c2d12", radius = 8)
+    more = tip_box(fill = "#fef3c7", colour = "#7c2d12", border = "#7c2d12", radius = 8)
   )
   accented <- tip_theme(mode = "light", base = tip_base(accent = "#0f766e"))
   path <- page_file(
@@ -88,7 +88,7 @@ describe("a theme's more block and accent on the More button", {
     )
   )
   page <- local_page(path, environment())
-  button <- "document.querySelector('.hovercraft-more-strip-hint:not([hidden]) .hovercraft-more-strip-button')"
+  button <- "document.querySelector('.hc-more-strip-hint:not([hidden]) .hc-more-strip-button')"
   look <- function() {
     jsonlite::fromJSON(page$evaluate(sprintf(
       "(() => { const s = getComputedStyle(%s); return JSON.stringify({ ink: s.color, bg: s.backgroundColor, edge: s.borderTopColor, radius: s.borderTopLeftRadius }); })()",
@@ -145,7 +145,7 @@ block_app <- function(themed) {
       mode = "light",
       base = tip_base(muted = "#475569"),
       foot = tip_font(colour = "#0f766e", size = 15, weight = 700, case = "upper", tracking = 0.1),
-      output = tip_rect(
+      output = tip_box(
         fill = "#f1f5f9",
         colour = "#111111",
         border = "#94a3b8",
@@ -210,7 +210,7 @@ describe("a theme's foot and output blocks", {
 
   it("holds a block's size to 12 pixels at least", {
     # tip_font() refuses a size under 12 px; a theme written by hand, or an em size, can still ask for less.
-    page$evaluate("document.body.style.setProperty('--hovercraft-tip-output-size', '8px')")
+    page$evaluate("document.body.style.setProperty('--hc-tip-output-size', '8px')")
     expect_true(block_open(page))
     expect_identical(block_look(page)$output$size, "12px")
   })
@@ -241,7 +241,7 @@ describe("the foot and the output with no theme", {
   })
 
   it("takes the foot's words from the theme's muted colour", {
-    page$evaluate("document.body.style.setProperty('--hovercraft-tip-muted', '#475569')")
+    page$evaluate("document.body.style.setProperty('--hc-tip-muted', '#475569')")
     expect_true(block_open(page))
     expect_identical(block_look(page)$foot$ink, "rgb(71, 85, 105)")
   })
@@ -290,7 +290,7 @@ describe("a theme's blocks beside the text block, a status badge and More", {
   theme <- tip_theme(
     text = tip_font(colour = "#111827", size = 16),
     foot = tip_font(colour = "#0f766e", size = 13),
-    badge = tip_rect(fill = "#f5d0fe", colour = "#3b0764")
+    badge = tip_box(fill = "#f5d0fe", colour = "#3b0764")
   )
   path <- page_file(
     use_hovercraft(style = theme),
@@ -332,7 +332,7 @@ describe("a theme's blocks beside the text block, a status badge and More", {
 
   it("holds More's button to 12 pixels at least", {
     page$hover("#plain")
-    button <- ".hovercraft-more-strip-hint:not([hidden]) .hovercraft-more-strip-button"
+    button <- ".hc-more-strip-hint:not([hidden]) .hc-more-strip-button"
     expect_true(page$wait_until(sprintf("!!document.querySelector('%s')", button)))
     expect_identical(look(button)$size, "12px")
   })

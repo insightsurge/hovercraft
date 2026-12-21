@@ -153,7 +153,7 @@ describe("author HTML in a table row tip", {
   page <- local_page(file, environment())
 
   it("shows the row's value in bold", {
-    expect_true(page$wait_until("document.querySelector('tbody tr[data-hovercraft-tip-template]') !== null"))
+    expect_true(page$wait_until("document.querySelector('tbody tr[data-hc-tip-template]') !== null"))
     expect_identical(page$hover("tbody tr:first-child td:first-child"), "Owls")
     expect_identical(
       page$evaluate(sprintf("document.querySelector('.%s:not([hidden]) b')?.textContent", tip_names()$css)),
@@ -218,7 +218,7 @@ describe("author HTML sent by tip_update()", {
   watch <- "window.hcLoadedFirst = [];
     new MutationObserver((records) => {
       for (const r of records) {
-        if (r.attributeName === 'data-hovercraft-tip-template') {
+        if (r.attributeName === 'data-hc-tip-template') {
           window.hcLoadedFirst.push([...document.styleSheets].some((s) => (s.href ?? '').includes('late.css')));
         }
       }
@@ -304,7 +304,7 @@ describe("author HTML in table cells, headers and a long form", {
   }
 
   it("draws a cell's and a header's HTML", {
-    expect_true(page$wait_until("document.querySelector('tbody td[data-hovercraft-tip-template]') !== null"))
+    expect_true(page$wait_until("document.querySelector('tbody td[data-hc-tip-template]') !== null"))
     expect_identical(page$hover("tbody tr:first-child td:nth-child(2)"), "7 wins")
     expect_identical(inside("i"), "7 wins")
     expect_identical(page$hover("thead th:nth-child(2)"), "Games won")

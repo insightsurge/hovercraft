@@ -7,15 +7,15 @@ describe("tip_template()", {
       list(type = "text", text = "x"),
       list(type = "badge", text = "b", tone = "success")
     )
-    expect_s3_class(got, "hovercraft_template")
+    expect_s3_class(got, "hc_template")
     expect_identical(vapply(got, function(block) block$type, ""), c("title", "text", "badge"))
-    expect_s3_class(got[[2]], "hovercraft_block")
+    expect_s3_class(got[[2]], "hc_block")
   })
 
   it("reads a plain badge's engine word `tone` as the status, so the same four words apply", {
     got <- tip_template(list(type = "badge", text = "b", tone = "danger"))
     expect_identical(unclass(got[[1]])$tone, "danger")
-    expect_error(tip_template(list(type = "badge", text = "b", tone = "ok")), class = "hovercraft_error_status")
+    expect_error(tip_template(list(type = "badge", text = "b", tone = "ok")), class = "hc_error_status")
   })
 
   it("rebuilds a fields block and a code block from plain lists", {
@@ -28,32 +28,32 @@ describe("tip_template()", {
   })
 
   it("needs a block", {
-    expect_error(tip_template(), class = "hovercraft_error_template")
+    expect_error(tip_template(), class = "hc_error_template")
   })
 
   it("refuses what is not a block", {
-    expect_error(tip_template("text"), class = "hovercraft_error_block")
-    expect_error(tip_template(list(text = "no type")), class = "hovercraft_error_block")
-    expect_error(tip_template(list(type = c("a", "b"))), class = "hovercraft_error_block")
-    expect_error(tip_template(list(type = "blink")), class = "hovercraft_error_block")
-    expect_error(tip_template(list(type = "text", text = "x", colour = "red")), class = "hovercraft_error_block")
+    expect_error(tip_template("text"), class = "hc_error_block")
+    expect_error(tip_template(list(text = "no type")), class = "hc_error_block")
+    expect_error(tip_template(list(type = c("a", "b"))), class = "hc_error_block")
+    expect_error(tip_template(list(type = "blink")), class = "hc_error_block")
+    expect_error(tip_template(list(type = "text", text = "x", colour = "red")), class = "hc_error_block")
   })
 
   it("refuses a block type of a later version", {
-    expect_error(tip_template(list(type = "rows")), class = "hovercraft_error_later")
-    expect_error(tip_template(list(type = "visual")), class = "hovercraft_error_later")
+    expect_error(tip_template(list(type = "rows")), class = "hc_error_later")
+    expect_error(tip_template(list(type = "visual")), class = "hc_error_later")
   })
 
   it("refuses a block type the engine has and this package has no constructor for yet", {
     expect_error(
       tip_template(list(type = "group", id = "g")),
       "comes with a later version",
-      class = "hovercraft_error_later"
+      class = "hc_error_later"
     )
     expect_error(
       tip_template(list(type = "host", id = "h")),
       "comes with a later version",
-      class = "hovercraft_error_later"
+      class = "hc_error_later"
     )
   })
 
@@ -61,17 +61,17 @@ describe("tip_template()", {
     expect_error(
       tip_template(list(type = "text", text = "x", parent = "g")),
       "later version",
-      class = "hovercraft_error_later"
+      class = "hc_error_later"
     )
     expect_error(
       tip_template(list(type = "fields", fields = list(list(label = "a", value = "b")), parent = "g")),
       "later version",
-      class = "hovercraft_error_later"
+      class = "hc_error_later"
     )
   })
 
   it("checks the plain list through its constructor", {
-    expect_error(tip_template(list(type = "text", text = "{{ a")), class = "hovercraft_error_placeholder")
+    expect_error(tip_template(list(type = "text", text = "{{ a")), class = "hc_error_placeholder")
   })
 
   it("prints the block types", {
@@ -112,10 +112,10 @@ describe("tip_define()", {
     expect_match(html, "{\"op\":\"define\",\"name\":\"diff\",\"blocks\":[", fixed = TRUE)
     expect_match(html, "{\"op\":\"define\",\"name\":\"plain\",\"blocks\":[", fixed = TRUE)
     # A JSON block, not a script: a browser does not run it, and a policy that allows no inline script does not block it.
-    expect_match(html, "^<script type=\"application/json\" data-hovercraft-ops=\"\">", perl = TRUE)
+    expect_match(html, "^<script type=\"application/json\" data-hc-ops=\"\">", perl = TRUE)
     expect_no_match(html, "Hovercraft.define", fixed = TRUE)
     expect_identical(htmltools::findDependencies(got)[[1]]$name, "hovercraft")
-    expect_identical(htmltools::findDependencies(got)[[2]]$name, "hovercraft-runtime")
+    expect_identical(htmltools::findDependencies(got)[[2]]$name, "hc-runtime")
   })
 
   it("remembers the templates, with their fields", {
@@ -137,13 +137,13 @@ describe("tip_define()", {
   it("needs names that follow the engine's rule", {
     expect_error(tip_define(tip_template(tip_text("a"))), "names")
     expect_error(tip_define(), "\\.\\.\\.")
-    expect_error(tip_define(`My Template` = tip_template(tip_text("a"))), class = "hovercraft_error_name")
-    expect_error(tip_define(`1st` = tip_template(tip_text("a"))), class = "hovercraft_error_name")
-    expect_error(tip_define(`function` = tip_template(tip_text("a"))), class = "hovercraft_error_name")
+    expect_error(tip_define(`My Template` = tip_template(tip_text("a"))), class = "hc_error_name")
+    expect_error(tip_define(`1st` = tip_template(tip_text("a"))), class = "hc_error_name")
+    expect_error(tip_define(`function` = tip_template(tip_text("a"))), class = "hc_error_name")
   })
 
   it("checks a list of blocks the same way as tip_template()", {
-    expect_error(tip_define(a = list("not a block")), class = "hovercraft_error_block")
+    expect_error(tip_define(a = list("not a block")), class = "hc_error_block")
   })
 
   it("accepts Shiny ns() module-namespaced template names so two module copies do not overwrite each other", {
@@ -165,12 +165,12 @@ describe("tip_define()", {
     expect_match(as.character(b), "\"name\":\"mod_b-card\"", fixed = TRUE)
     expect_identical(tip_known()[["mod_a-card"]]$fields, "a")
     expect_identical(tip_known()[["mod_b-card"]]$fields, "b")
-    expect_error(tip_define(`-card` = tip_template(tip_text("a"))), class = "hovercraft_error_name")
-    expect_error(tip_define(`mod-` = tip_template(tip_text("a"))), class = "hovercraft_error_name")
-    expect_error(tip_define(`mod--card` = tip_template(tip_text("a"))), class = "hovercraft_error_name")
-    expect_error(tip_define(`mod-1st` = tip_template(tip_text("a"))), class = "hovercraft_error_name")
-    expect_error(tip_define(`mod-function` = tip_template(tip_text("a"))), class = "hovercraft_error_name")
-    expect_error(tip_define(`bad name-card` = tip_template(tip_text("a"))), class = "hovercraft_error_name")
+    expect_error(tip_define(`-card` = tip_template(tip_text("a"))), class = "hc_error_name")
+    expect_error(tip_define(`mod-` = tip_template(tip_text("a"))), class = "hc_error_name")
+    expect_error(tip_define(`mod--card` = tip_template(tip_text("a"))), class = "hc_error_name")
+    expect_error(tip_define(`mod-1st` = tip_template(tip_text("a"))), class = "hc_error_name")
+    expect_error(tip_define(`mod-function` = tip_template(tip_text("a"))), class = "hc_error_name")
+    expect_error(tip_define(`bad name-card` = tip_template(tip_text("a"))), class = "hc_error_name")
   })
 })
 
@@ -184,7 +184,7 @@ describe("tip_template() with head, body and foot slots", {
       body = tip_fields(Count = "{{ n | number:0 }}"),
       foot = tip_text("Source: {{ source }}")
     )
-    expect_s3_class(tpl, "hovercraft_template")
+    expect_s3_class(tpl, "hc_template")
     expect_identical(vapply(tpl, function(b) b$type, ""), c("title", "badge", "fields", "text"))
     expect_identical(tip_template_fields(tpl), c("label", "status", "tone", "n", "source"))
     expect_output(print(tpl), "<tip template: head(title, badge), body(fields), foot(text)>", fixed = TRUE)
@@ -211,15 +211,15 @@ describe("tip_template() with head, body and foot slots", {
 
     expect_error(
       tip_template(tip_text("A"), body = tip_text("B")),
-      class = "hovercraft_error_template"
+      class = "hc_error_template"
     )
     expect_error(
       tip_template(header = tip_title("A")),
       "head",
-      class = "hovercraft_error_template"
+      class = "hc_error_template"
     )
-    expect_error(tip_template(head = list()), class = "hovercraft_error_template")
-    expect_error(tip_template(head = "not a block"), class = "hovercraft_error_block")
+    expect_error(tip_template(head = list()), class = "hc_error_template")
+    expect_error(tip_template(head = "not a block"), class = "hc_error_block")
   })
 })
 
@@ -267,13 +267,13 @@ describe("tip_template() with HTML in place of a block", {
       tip_template(body = htmltools::HTML("<b>{{ a</b>")),
       "The HTML of slot `body` has a placeholder",
       fixed = TRUE,
-      class = "hovercraft_error_placeholder"
+      class = "hc_error_placeholder"
     )
     expect_error(
       tip_template(tip_title("t"), htmltools::tags$b("{{ a | blink }}")),
       "The HTML of block 2 has a placeholder",
       fixed = TRUE,
-      class = "hovercraft_error_placeholder"
+      class = "hc_error_placeholder"
     )
   })
 
@@ -281,7 +281,7 @@ describe("tip_template() with HTML in place of a block", {
     expect_warning(
       tip_template(body = htmltools::tags$a(href = "/t/{{ team }}", "x")),
       "attribute",
-      class = "hovercraft_warning_html"
+      class = "hc_warning_html"
     )
     script <- htmltools::HTML("<b>{{ team }}</b><script>var x = '{{ hidden }}';</script>")
     expect_identical(tip_template_fields(tip_template(body = script)), "team")
@@ -292,16 +292,16 @@ describe("tip_template() with HTML in place of a block", {
       expect_identical(tip_template(tip_title("t"), empty), tip_template(tip_title("t")))
       expect_identical(tip_template(body = list(empty, tip_text("a"))), tip_template(body = tip_text("a")))
       expect_identical(tip_template(head = tip_title("t"), foot = empty), tip_template(head = tip_title("t")))
-      expect_error(tip_template(body = empty), "at least one block", class = "hovercraft_error_template")
+      expect_error(tip_template(body = empty), "at least one block", class = "hc_error_template")
     }
   })
 
   it("numbers the items after a left-out empty HTML as given", {
-    expect_error(tip_template(htmltools::HTML(""), "x"), "Block 2 is not", class = "hovercraft_error_block")
+    expect_error(tip_template(htmltools::HTML(""), "x"), "Block 2 is not", class = "hc_error_block")
     expect_error(
       tip_template(body = list(htmltools::HTML(""), "x")),
       "Slot `body`, block 2 is not",
-      class = "hovercraft_error_block"
+      class = "hc_error_block"
     )
   })
 
@@ -327,14 +327,14 @@ describe("tip_template() with HTML in place of a block", {
     expect_warning(
       tip_template(tip_title("t"), htmltools::tags$head(htmltools::tags$style("a{}"))),
       "page head",
-      class = "hovercraft_warning_html"
+      class = "hc_warning_html"
     )
   })
 
   it("still refuses what is neither a block nor HTML, with the same class", {
-    expect_error(tip_template(body = 1), "a block, HTML or a list", class = "hovercraft_error_block")
-    expect_error(tip_template(body = list(htmltools::tags$b("a"), "x")), class = "hovercraft_error_block")
-    expect_error(tip_template(htmltools::tags$b("a"), 1), "Block 2 is not a block", class = "hovercraft_error_block")
+    expect_error(tip_template(body = 1), "a block, HTML or a list", class = "hc_error_block")
+    expect_error(tip_template(body = list(htmltools::tags$b("a"), "x")), class = "hc_error_block")
+    expect_error(tip_template(htmltools::tags$b("a"), 1), "Block 2 is not a block", class = "hc_error_block")
   })
 
   it("is defined by name from bare HTML, as a template of one block", {

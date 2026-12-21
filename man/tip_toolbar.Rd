@@ -19,13 +19,13 @@ given with it measures the buttons on the chip when there is one.}
 
 \item{rounded}{\code{TRUE} for round buttons, \code{FALSE} for square ones, or \code{NULL} (the default) to inherit. Round buttons
 replace the corner a preset gives its buttons block; square buttons leave it as it is (sober and dense keep their
-small corner). A corner you give with \code{tip_theme(buttons = tip_rect(radius = ))} beats \code{rounded}.}
+small corner). A corner you give with \code{tip_theme(buttons = tip_box(radius = ))} beats \code{rounded}.}
 
 \item{icons}{The icons of the tip's buttons, a named list of icon tags keyed \code{pin}, \code{close} and \code{more}, or \code{NULL}
 (the default) to inherit. See the section on icons.}
 }
 \value{
-A \code{hovercraft_toolbar} object, to give to \code{\link[=tip_style]{tip_style()}} as \verb{toolbar =}, or as \verb{style =}.
+A \code{hc_toolbar} object, to give to \code{\link[=tip_style]{tip_style()}} as \verb{toolbar =}, or as \verb{style =}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
