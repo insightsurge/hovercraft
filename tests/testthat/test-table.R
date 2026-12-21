@@ -1553,3 +1553,42 @@ describe("tip_table() with a toolbar", {
     expect_length(with_cell, length(row_only))
   })
 })
+
+describe("tip_title(icon = ) in tip_table() and tip_spec()", {
+  title_key <- intersect("title", unlist(tip_contract()$icons$keys))
+  icons_attr <- tip_icons_attribute()
+  star <- htmltools::tags$span("*", class = "star")
+
+  it("writes the title icon on rows, cells and headers, and merges with toolbar icons", {
+    dep <- htmltools::htmlDependency("tbl-title-font", "1.0", src = c(href = "x"), stylesheet = "t.css")
+    row_tpl <- tip_template(tip_title("{{ team }}", icon = htmltools::tags$i(class = "r", dep)))
+    cell_tpl <- tip_template(tip_title("{{ wins }}", icon = star))
+    head_tpl <- tip_template(tip_title("Losses", icon = FALSE))
+    got <- tip_table(
+      dt(),
+      rows = tip_spec(row_tpl, style = tip_toolbar(icons = list(pin = htmltools::tags$span("+")))),
+      cells = list(wins = cell_tpl),
+      headers = list(losses = tip_spec(head_tpl, style = "terminal"))
+    )
+    icons_of <- function(code) {
+      spec <- sub("^.*HovercraftTable\\.mark\\([^,]+, (\\{.*\\}), HovercraftTable\\.dtRecord.*$", "\\1", code)
+      jsonlite::fromJSON(jsonlite::fromJSON(spec)$attrs[[icons_attr]])
+    }
+    row_icons <- icons_of(as.character(got$x$options$createdRow))
+    expect_identical(row_icons[[title_key]], "<i class=\"r\"></i>")
+    expect_identical(row_icons$pin, "<span>+</span>")
+    cell <- Filter(function(def) !is.null(def$createdCell), got$x$options$columnDefs)[[1]]
+    cell_icons <- icons_of(as.character(cell$createdCell))
+    expect_identical(cell_icons, stats::setNames(list("<span class=\"star\">*</span>"), title_key))
+    head_json <- sub(
+      "^.*HovercraftTable\\.headers\\(this\\.api\\(\\), (\\{.*\\})\\);.*$",
+      "\\1",
+      as.character(got$x$options$initComplete)
+    )
+    head_attrs <- jsonlite::fromJSON(head_json)[["2"]]$attrs
+    expect_identical(head_attrs[[tip_attribute("preset")]], "terminal")
+    expect_identical(jsonlite::fromJSON(head_attrs[[icons_attr]]), stats::setNames(list(""), title_key))
+    dep_names <- vapply(got$dependencies, function(d) d$name, "")
+    expect_true("tbl-title-font" %in% dep_names)
+  })
+})

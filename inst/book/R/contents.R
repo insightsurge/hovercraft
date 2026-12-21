@@ -180,7 +180,7 @@ book_contents <- list(
       "parts",
       "Style each part of a tip",
       covers = list(
-        tip_title = c("text", "kicker", "meta"),
+        tip_title = c("text", "kicker", "meta", "icon"),
         tip_base = c(
           "fill",
           "colour",

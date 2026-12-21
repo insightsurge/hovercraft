@@ -347,4 +347,18 @@ describe("tip_template() with HTML in place of a block", {
     tip_define(slot_html = list(tip_title("{{ label }}"), htmltools::HTML("<i>{{ team }}</i>")))
     expect_identical(tip_known()$slot_html$fields, c("label", "team"))
   })
+
+  it("keeps a template's title icon in the registry, strips it from JSON, and warns when it changes", {
+    withr::defer(tip_reset())
+    key <- intersect("title", unlist(tip_contract()$icons$keys))
+    star <- htmltools::tags$span("*", class = "star")
+    tip_define(with_icon = tip_template(tip_title("{{ label }}", icon = star)))
+    expect_identical(tip_known()$with_icon$title_icon$html[[key]], "<span class=\"star\">*</span>")
+    expect_no_match(tip_known()$with_icon$body, "icon", fixed = TRUE)
+    expect_warning(
+      tip_define(with_icon = tip_template(tip_title("{{ label }}", icon = FALSE))),
+      class = "hc_warning_template"
+    )
+    expect_identical(tip_known()$with_icon$title_icon$html[[key]], "")
+  })
 })

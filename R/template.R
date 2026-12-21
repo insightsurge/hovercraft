@@ -330,6 +330,7 @@ tip_template <- function(..., head = NULL, body = NULL, foot = NULL) {
     if (!length(blocks)) {
       tip_abort("A template needs at least one block.", class = "hc_error_template", call = call)
     }
+    tip_template_title_icon(blocks, call = call)
     return(structure(blocks, class = "hc_template"))
   }
   head_blocks <- tip_slot_blocks(head, "head", call)
@@ -343,6 +344,7 @@ tip_template <- function(..., head = NULL, body = NULL, foot = NULL) {
   if (!length(blocks)) {
     tip_abort("A template needs at least one block.", class = "hc_error_template", call = call)
   }
+  tip_template_title_icon(blocks, call = call)
   n_head <- length(head_blocks)
   n_body <- length(body_blocks)
   n_foot <- length(foot_blocks)
@@ -433,9 +435,10 @@ tip_define <- function(...) {
       }
     }
     built[[name]] <- template
+    title_icon <- tip_template_title_icon(template)
     body <- tip_json(tip_blocks_plain(template))
     before <- tip_known_scope()[[name]]
-    if (!is.null(before) && !identical(before$body, body)) {
+    if (!is.null(before) && (!identical(before$body, body) || !identical(before$title_icon$html, title_icon$html))) {
       tip_warn(
         c(
           "The template {.val {name}} was already defined with different blocks; this one replaces it.",
@@ -449,7 +452,12 @@ tip_define <- function(...) {
     }
     tip_known_set(
       name,
-      list(fields = tip_template_fields(template), body = body, outputs = tip_output_ids(list(template)))
+      list(
+        fields = tip_template_fields(template),
+        body = body,
+        outputs = tip_output_ids(list(template)),
+        title_icon = title_icon
+      )
     )
     ops <- c(ops, list(list(op = "define", name = name, blocks = tip_blocks_plain(template))))
   }
