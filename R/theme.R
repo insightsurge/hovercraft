@@ -36,9 +36,10 @@ tip_page <- list(light = "#ffffff", dark = "#1d1f21")
 # What a preset draws where the theme leaves something out, read from the preset's own file: for light and dark, in the
 # shape of `tip_assumed`, its `bg`, its `ink` (the role `text`), its `code_bg`, `muted`, `link`, `accent` and `focus`;
 # its `blocks`, with their words, fill and band in the shape of a theme's; and `chip`, whether it draws the corner
-# buttons on a chip of the tip's own fill. A theme beats a preset value by value, so a theme given with a preset is
-# measured against these. A `chip` the style's toolbar sets (tip_toolbar(chip = )) replaces the preset's. NULL for no
-# preset or "none", unless the toolbar sets a chip: then the tip bslib draws by default, with that chip.
+# buttons on a chip of the tip's own fill; and `title_icon`, whether it draws an icon before the title. A theme beats a
+# preset value by value, so a theme given with a preset is measured against these. A `chip` the style's toolbar sets
+# (tip_toolbar(chip = )) replaces the preset's. NULL for no preset or "none", unless the toolbar sets a chip: then the
+# tip bslib draws by default, with that chip.
 tip_preset_assumed <- function(preset, chip = NULL) {
   if (is.null(preset) || identical(preset, tip_preset_none())) {
     return(if (!is.null(chip)) c(tip_assumed, list(chip = chip)))
@@ -60,7 +61,13 @@ tip_preset_assumed <- function(preset, chip = NULL) {
     pair <- function(key) unlist(list(light = block$light[[key]], dark = block$dark[[key]]))
     list(colour = pair("ink"), fill = pair("bg"), bleed = block$bleed)
   })
-  list(light = roles("light"), dark = roles("dark"), blocks = blocks, chip = chip %||% isTRUE(file$buttons_chip))
+  list(
+    light = roles("light"),
+    dark = roles("dark"),
+    blocks = blocks,
+    chip = chip %||% isTRUE(file$buttons_chip),
+    title_icon = !is.null(file$icons$title)
+  )
 }
 
 tip_theme_abort <- function(message, ..., call, .envir = parent.frame()) {
@@ -262,10 +269,12 @@ new_tip_theme <- function(
 #' The hovercraft tip engine mixes two colours of its own from the words, and they are measured where the theme and
 #' the preset leave them out, once the words themselves pass on the fill: with no `muted` colour, labels and the other
 #' quiet words are the words mixed 78% over the fill, and with no code background, code sits on the words at 12% over
-#' the fill. Give `tip_base(muted = )` or `code = tip_box(fill = )` when one warns. The focus ring,
-#' `tip_base(focus = )`, is measured on the tip's fill at 3:1, the level for a mark that is not text; one you leave out
-#' is drawn in the tip's words. An edge, the `border` role or a block's `border`, is yours to choose and is never
-#' measured. The ratios and the shares are the ones the hovercraft tip engine's page contract gives.
+#' the fill, a code block that sets only its words included. Give `tip_base(muted = )` or `code = tip_box(fill = )`
+#' when one warns. The focus ring, `tip_base(focus = )`, is measured on the tip's fill at 3:1, the level for a mark
+#' that is not text; one you leave out is drawn in the tip's words. With a preset that draws an icon before the title
+#' (terminal), the icon is measured at 3:1 too: the `accent`, else the title's words, on the heading's fill, else the
+#' tip's. An edge, the `border` role or a block's `border`, is yours to choose and is never measured. The ratios and
+#' the shares are the ones the hovercraft tip engine's page contract gives.
 #'
 #' In [tip_style()] with a preset, the words a preset colours itself (its kicker or labels, say) are measured too where
 #' the theme changes the fill behind them. So are the `muted`, `link`, `accent` and `focus` colours of the preset
@@ -501,8 +510,8 @@ tip_contrast_rules <- function() tip_contract()$presets_fields$contrast
 
 # The pairs of the contract that R measures, by the contract's names, and the ones it leaves out. An edge, the tip's or
 # a block's, is left to the theme's author (a pale edge is a common, deliberate look), so no edge is measured. The
-# title's icon is set in a template (tip_title(icon = )), and a theme does not know whether a title has one.
-# test-theme.R fails on a pair of the contract in neither list.
+# title's icon is measured when the preset draws one; one a template sets (tip_title(icon = )) is not known to the
+# theme. test-theme.R fails on a pair of the contract in neither list.
 tip_contrast_measured <- c(
   "ink/bg",
   "quiet/bg",
@@ -510,9 +519,10 @@ tip_contrast_measured <- c(
   "block/fill",
   "shared/bg",
   "focus/bg",
-  "join_colour/bg"
+  "join_colour/bg",
+  "title-icon/fill"
 )
-tip_contrast_unmeasured <- c("line/bg", "block-line/fill", "title-icon/fill")
+tip_contrast_unmeasured <- c("line/bg", "block-line/fill")
 
 # The ratio a pair of the contract needs, named as the contract names it ("ink/bg").
 tip_contrast_needs <- function(pair) {
@@ -825,10 +835,36 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
       role <- tip_fill_role(block)
       back <- if (length(role)) roles[[role]] %||% as.list(assumed[[mode]])[[role]]
       where <- if (is.null(back)) "the tip's fill" else paste0("the tip's {.field ", role, "}")
+      # With no code background anywhere, code sits on the tip's words mixed over its fill, as the engine draws it.
+      if (is.null(back) && identical(role, "code_bg") && !is.null(fill) && !tip_is_var(words)) {
+        share <- tip_contrast_rules()$code_share
+        back <- tip_contrast_mix(words, share, fill)
+        where <- sprintf("the code background (the tip's words at %s over its fill)", tip_share_said(share))
+      }
     }
     back <- if (is.null(back)) fill else tip_fill_over(back, fill)
     said <- "In %%s mode the {.field %s} words {.code %s} on %s {.code %s} have contrast %%s:1."
     pairs[[length(pairs) + 1L]] <- pair(block, ink, back, sprintf(said, block, ink, where, back %||% ""))
+  }
+  # The title's icon, when the preset draws one: the accent, else the title's words, on the heading's fill, else the
+  # tip's (tip.css colours it with the accent, else the title's own colour).
+  if (isTRUE(assumed$title_icon)) {
+    icon <- shared("accent") %||% said_words(shown("title")) %||% said_words(heading) %||% words
+    band <- colour(heading, "fill")
+    on <- if (is.null(band)) fill else tip_fill_over(band, fill)
+    said <- sprintf(
+      "In %%s mode the title's icon {.code %s} on %s {.code %s} has contrast %%s:1.",
+      icon,
+      if (is.null(band)) "the tip's fill" else "the {.field heading} fill",
+      on %||% ""
+    )
+    pairs[[length(pairs) + 1L]] <- pair("title-icon", icon, on, said, "title-icon/fill")
+    pairs[[length(pairs)]]$hint <- paste0(
+      "A mark needs ",
+      format(tip_contrast_needs("title-icon/fill")),
+      ":1. The colours are kept; give the icon a colour in {.code tip_theme(base = tip_base(accent = ))}, or change ",
+      "the fill."
+    )
   }
   for (p in pairs) {
     if (!is.null(p$ink) && !is.null(p$back) && !tip_is_var(p$ink)) {

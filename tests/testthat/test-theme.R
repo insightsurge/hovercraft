@@ -887,9 +887,15 @@ describe("the contrast check with the helpers", {
       "buttons words `#0f766e` on the heading fill `#0f766e`",
       class = "hc_warning_contrast"
     )
-    # No buttons block: the accent, then the tip's words, are the buttons' words.
+    # No buttons block: the accent, then the tip's words, are the buttons' words. The quiet words and the code
+    # background are given, so the buttons are the one thing that fails.
     expect_warning(
-      tip_theme(heading = band, light = list(text = "#0f766e"), mode = "light"),
+      tip_theme(
+        heading = band,
+        light = list(text = "#0f766e", code_bg = "#ffffff"),
+        base = tip_base(muted = "#0f766e"),
+        mode = "light"
+      ),
       "buttons words `#0f766e` on the heading fill",
       class = "hc_warning_contrast"
     )
@@ -924,9 +930,11 @@ describe("the contrast check with the helpers", {
       "code words `#e2e8f0` on the tip's code_bg `#f1f5f9`",
       class = "hc_warning_contrast"
     )
+    # With neither, the code is drawn on the tip's words mixed 12% over its fill: #1d1f21 over #f8f8f8 is #dedede.
     expect_warning(
       tip_theme(code = tip_box(font = tip_font(colour = "#f8f8f8")), mode = "light"),
-      "code words `#f8f8f8` on the tip's fill `#f8f8f8`",
+      "code words `#f8f8f8` on the code background (the tip's words at 12% over its fill) `#dedede`",
+      fixed = TRUE,
       class = "hc_warning_contrast"
     )
   })
@@ -1219,8 +1227,10 @@ describe("the contrast check of a preset's muted, link and accent colours on the
     # In dark mode a light fill is where the preset's own pale colours fail, so only `base = own` can prevent the
     # warning: the same theme without it warns, and with dark colours of its own it does not.
     pale <- list(dark = list(bg = "#f5f5f5", text = "#111111"), mode = "dark")
+    # The theme gives the rest, so the preset's muted colour is the one that fails.
+    rest <- tip_base(link = "#1e3a8a", accent = "#1e3a8a", focus = "#1e3a8a")
     expect_warning(
-      tip_style("modern", theme = do.call(tip_theme, pale)),
+      tip_style("modern", theme = do.call(tip_theme, c(pale, list(base = rest)))),
       "In dark mode the preset's muted colour",
       class = "hc_warning_contrast"
     )
@@ -1569,6 +1579,47 @@ describe("the contrast pairs of the engine's contract (#433)", {
       tip_as_theme(bslib::bs_theme(version = 5, preset = "minty")),
       "In light mode the quiet words",
       class = "hc_warning_contrast"
+    )
+  })
+
+  it("measures a code block's own words on the code background the engine mixes when none is given", {
+    # 12% of black over white is 224.4, so #e0e0e0; #6f6f6f is 4.97:1 on white but 3.81:1 on it.
+    expect_warning(
+      tip_theme(
+        light = list(bg = "#ffffff", text = "#000000"),
+        base = tip_base(muted = "#444444"),
+        code = tip_box(colour = "#6f6f6f"),
+        mode = "light"
+      ),
+      "code words `#6f6f6f` on the code background (the tip's words at 12% over its fill) `#e0e0e0`",
+      fixed = TRUE,
+      class = "hc_warning_contrast"
+    )
+  })
+
+  it("measures the title's icon of a preset that draws one, on the heading's fill, in light and dark", {
+    # terminal draws a title icon in its accent (#6A3FC9, dark #BD93F9); a heading filled with the accent hides it.
+    got <- said(tip_style(
+      "terminal",
+      theme = tip_theme(heading = tip_box(fill = c(light = "#6A3FC9", dark = "#BD93F9")))
+    ))
+    expect_match(
+      got,
+      "In light mode the title's icon `#6A3FC9` on the heading fill `#6a3fc9`",
+      all = FALSE,
+      fixed = TRUE
+    )
+    expect_match(
+      got,
+      "In dark mode the title's icon `#BD93F9` on the heading fill `#bd93f9`",
+      all = FALSE,
+      fixed = TRUE
+    )
+    expect_match(got, "colour in `tip_theme(base = tip_base(accent = ))`", all = FALSE, fixed = TRUE)
+    # modern draws no title icon, so the same heading says nothing about one.
+    expect_no_match(
+      said(tip_style("modern", theme = tip_theme(heading = tip_box(fill = c(light = "#1D4ED8", dark = "#60A5FA"))))),
+      "title's icon"
     )
   })
 

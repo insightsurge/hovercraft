@@ -409,8 +409,10 @@ warns. The warning names the colours to give, in `tip_theme(base = tip_base(mute
 
 The hovercraft tip engine mixes two colours from the words where you give none, and they are measured too, once the words pass
 on the fill: with no `muted` colour, labels and other quiet words are the words mixed 78% over the fill, and with no code
-background, code sits on the words at 12% over the fill. The focus ring, `tip_base(focus = )`, is measured on the tip's fill
-at 3:1, the level for a mark. An edge, the `border` role or a block's `border`, is yours to choose and is not measured.
+background, code sits on the words at 12% over the fill, also when a code block sets only its words. The focus ring,
+`tip_base(focus = )`, is measured on the tip's fill at 3:1, the level for a mark, and so is the icon a preset draws before
+the title (terminal's): the `accent`, else the title's words, on the heading's fill. An edge, the `border` role or a
+block's `border`, is yours to choose and is not measured.
 
 With the helpers, `tip_base(fill = , colour = )` are measured as `bg` and `text` are. The shared colours `muted`, `link` and
 `accent` are measured on the tip's fill. A block that sets its words or its fill is measured on the fill behind it: its own

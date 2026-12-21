@@ -126,10 +126,12 @@ when the theme does not name them.
 The hovercraft tip engine mixes two colours of its own from the words, and they are measured where the theme and
 the preset leave them out, once the words themselves pass on the fill: with no \code{muted} colour, labels and the other
 quiet words are the words mixed 78\% over the fill, and with no code background, code sits on the words at 12\% over
-the fill. Give \code{tip_base(muted = )} or \code{code = tip_box(fill = )} when one warns. The focus ring,
-\code{tip_base(focus = )}, is measured on the tip's fill at 3:1, the level for a mark that is not text; one you leave out
-is drawn in the tip's words. An edge, the \code{border} role or a block's \code{border}, is yours to choose and is never
-measured. The ratios and the shares are the ones the hovercraft tip engine's page contract gives.
+the fill, a code block that sets only its words included. Give \code{tip_base(muted = )} or \code{code = tip_box(fill = )}
+when one warns. The focus ring, \code{tip_base(focus = )}, is measured on the tip's fill at 3:1, the level for a mark
+that is not text; one you leave out is drawn in the tip's words. With a preset that draws an icon before the title
+(terminal), the icon is measured at 3:1 too: the \code{accent}, else the title's words, on the heading's fill, else the
+tip's. An edge, the \code{border} role or a block's \code{border}, is yours to choose and is never measured. The ratios and
+the shares are the ones the hovercraft tip engine's page contract gives.
 
 In \code{\link[=tip_style]{tip_style()}} with a preset, the words a preset colours itself (its kicker or labels, say) are measured too where
 the theme changes the fill behind them. So are the \code{muted}, \code{link}, \code{accent} and \code{focus} colours of the preset
