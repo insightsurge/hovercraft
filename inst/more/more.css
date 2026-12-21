@@ -25,7 +25,7 @@
    valid, so its fallback is used. */
 .hc-more-strip-button {
   --hc-more-size: max(var(--hc-i-tip-floor, 12px), var(--hc-tip-more-size));
-  --hc-more-bg: var(--hc-tip-more-bg, var(--hc-more-bg, Canvas));
+  --hc-more-bg: var(--hc-tip-more-bg, var(--hc-more-strip-bg, Canvas));
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;

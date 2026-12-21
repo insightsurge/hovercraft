@@ -702,3 +702,28 @@ describe("the hc rename guard", {
     expect_identical(hits, character())
   })
 })
+
+describe("hovercraft's own style sheets", {
+  it("never define a custom property in terms of itself", {
+    # `--x: var(--x, ...)` on one element is invalid, so the value is dropped: with one prefix for the engine's page
+    # settings and hovercraft's own names, a rename can make two different names the same.
+    root <- normalizePath(testthat::test_path("..", "..", "inst"), mustWork = FALSE)
+    skip_if_not(dir.exists(root), "the package's inst/ folder is not here")
+    files <- list.files(root, pattern = "\\.css$", recursive = TRUE, full.names = TRUE)
+    files <- files[!grepl("/engine/", files, fixed = TRUE)]
+    expect_gt(length(files), 0L)
+    cycles <- character()
+    for (file in files) {
+      text <- paste(readLines(file, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+      declared <- regmatches(text, gregexpr("--[A-Za-z0-9_-]+\\s*:[^;{}]*", text, perl = TRUE))[[1]]
+      for (declaration in declared) {
+        name <- sub("\\s*:.*$", "", declaration)
+        value <- sub("^[^:]*:", "", declaration)
+        if (grepl(paste0("var\\(\\s*", name, "\\s*[,)]"), value, perl = TRUE)) {
+          cycles <- c(cycles, paste0(basename(file), ": ", trimws(declaration)))
+        }
+      }
+    }
+    expect_identical(cycles, character())
+  })
+})
