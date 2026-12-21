@@ -17,7 +17,13 @@ The general test rules are in `tests.md`.
   a moment. `page$hold()` (or `wait = 0.6`, `0.7`) is for what no signal can tell, that nothing happens or that the
   engine's own timer ran out, with a comment saying which. `test-helper-browser-support.R` fails, listing `file:line`,
   where an action is read with no wait in between; `test-helper-browser-waits-browser.R` tests that the waits fail.
-- **One wait limit,** `browser_timeout` (30 s); no wait has a shorter one of its own. `helper-browser.R`.
+- **Every wait's answer is checked:** inside `expect_true()`, an `if`, an assignment or a helper's last line (its caller
+  checks it), or as `until =`. An unchecked wait runs out its 30 s when its signal never comes and the test goes on.
+  `test-helper-browser-support.R`.
+- **Input goes through the page's helpers,** which bring the tab to the front (Chrome slows a tab behind another).
+  Raw `page$session$Input` only for input they don't cover, right after `page$front()`. `test-helper-browser-support.R`.
+- **One wait limit,** `browser_timeout` (30 s); no wait has a shorter one of its own, except `hover()`'s wait for the
+  tip it leaves (0.2 s) and `test-pin-browser.R`'s "drops the button at once", each with a comment. `helper-browser.R`.
 - **`hover()` fails when the element's own hint does not open;** pass `opens = FALSE` where none is expected, and wait
   for what a closing tip changes before reading it. `helper-browser.R`.
 - **Click what Shiny can redraw with `page$click_now()`.** Review.

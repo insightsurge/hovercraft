@@ -4,7 +4,9 @@ name: full-tests
 
 on:
   pull_request:
-    branches: [main, master]   # PRs that merge into these branches
+    # hovercraft only: also "main-*", the integration branches (main-post-cran) that collect pull requests before
+    # main; without it their pull requests ran no browser test until the branch reached main (#480).
+    branches: [main, master, "main-*"]   # PRs that merge into these branches
     # Example: branches: [main, develop, "release/**"]
   push:
     branches: [main, master]   # pushes to these branches
