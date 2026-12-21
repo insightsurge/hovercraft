@@ -265,6 +265,8 @@ tip_style_moving <- function(style) {
 #' whole page.
 #' A preset is a look to edit: give it with the theme and toolbar you want changed, as in
 #' `tip_style("modern", theme = tip_theme(heading = tip_box(fill = "#b91c1c")))`, and it keeps the rest.
+#' A preset was drawn as a whole. What you add on top of it, such as a shape, a join or a colour, is not checked against
+#' it, and can give a result its author did not plan, better or worse. Try the mix before you ship it.
 #' A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
 #' every page of an app can also be set once, with `options(hovercraft.style = )`; see [use_hovercraft()].
 #'
