@@ -62,9 +62,9 @@ describe("the page scripts on a static page", {
     expect_true(page$wait_until("document.getElementById('first').getAttribute('aria-keyshortcuts') === null"))
     page$evaluate(sprintf(
       "(() => { const b = document.createElement('button'); b.id = 'late'; b.setAttribute('%s', 'Late'); b.setAttribute('%s', ''); b.setAttribute('%s', 'late'); b.setAttribute('aria-keyshortcuts', 'P M'); document.body.append(b); })()",
-      tip_attribute("tip"),
-      tip_attribute("pin"),
-      tip_attribute("id")
+      engine_attribute("tip"),
+      engine_attribute("pin"),
+      engine_attribute("id")
     ))
     expect_true(page$wait_until("document.getElementById('late').getAttribute('aria-keyshortcuts') === null"))
   })
@@ -309,14 +309,14 @@ describe("the page scripts in a Shiny app", {
 
   it("gives the wrapper of a disabled input the tip id and events of the tagged element", {
     page$evaluate("document.getElementById('tx').disabled = true; 0")
-    wrapper <- sprintf("document.getElementById('tx').closest('.%s')", tip_disabled_class())
-    expect_true(page$wait_until(sprintf("%s.getAttribute('%s') === 'x_tip'", wrapper, tip_attribute("id"))))
+    wrapper <- sprintf("document.getElementById('tx').closest('.%s')", disabled_class())
+    expect_true(page$wait_until(sprintf("%s.getAttribute('%s') === 'x_tip'", wrapper, engine_attribute("id"))))
     expect_identical(
-      page$evaluate(sprintf("%s.getAttribute('%s')", wrapper, tip_shiny_attribute())),
+      page$evaluate(sprintf("%s.getAttribute('%s')", wrapper, shiny_attribute())),
       "hint"
     )
     # The hint input is the tip's own, by the tip id the page gave.
-    page$hover(sprintf(".%s", tip_disabled_class()))
+    page$hover(sprintf(".%s", disabled_class()))
     expect_true(page$wait_until("document.getElementById('hint_seen').textContent.includes('shown')"))
     page$evaluate("document.getElementById('tx').disabled = false; 0")
   })
@@ -403,7 +403,7 @@ describe("a layer's script", {
     page <- local_page(
       page_file(
         # The runtime script reads its names from this meta, so it has them when it loads.
-        htmltools::tags$meta(name = "hc-config", content = tip_meta_value(tip_runtime_config())),
+        htmltools::tags$meta(name = "hc-config", content = meta_value(runtime_config())),
         scripts
       ),
       environment(),

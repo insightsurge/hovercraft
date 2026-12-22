@@ -38,7 +38,7 @@ shoot <- function(page, name, mode = "light", on = "#go", width = 420, height = 
   session$Page$navigate(paste0("file://", path))
   evaluate <- function(js) session$Runtime$evaluate(js, returnByValue = TRUE)$result$value
   deadline <- Sys.time() + 10
-  while (!isTRUE(evaluate(sprintf("typeof %s === 'object'", tip_names()$global))) && Sys.time() < deadline) {
+  while (!isTRUE(evaluate(sprintf("typeof %s === 'object'", engine_names()$global))) && Sys.time() < deadline) {
     Sys.sleep(0.1)
   }
   evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s')", mode))

@@ -1,7 +1,7 @@
 quiet <- function(code) suppressWarnings(code)
-read <- function(prop, value) tip_read_prop(value, prop, rlang::current_env())
+read <- function(prop, value) read_prop(value, prop, rlang::current_env())
 css_in <- function(prop, value, mode = "light") {
-  tip_value_css(read(prop, value), tip_part_props[[prop]]$kind, mode)
+  value_css(read(prop, value), part_props[[prop]]$kind, mode)
 }
 refuses <- function(prop, value) {
   expect_error(read(prop, value), class = "hc_error_theme", label = paste(prop, deparse(value)))
@@ -64,32 +64,32 @@ every_theme <- function() {
 
 describe("the table of names", {
   it("lists each helper's arguments and tip_theme()'s blocks, so no name is typed twice", {
-    expect_setequal(tip_formal_names(tip_base), c(tip_helper_props("base"), "color"))
-    expect_setequal(tip_formal_names(tip_font), c(tip_helper_props("font"), "color"))
-    expect_setequal(tip_formal_names(tip_box), c(tip_helper_props("rect"), "font", "color"))
+    expect_setequal(formal_names(tip_base), c(helper_props("base"), "color"))
+    expect_setequal(formal_names(tip_font), c(helper_props("font"), "color"))
+    expect_setequal(formal_names(tip_box), c(helper_props("rect"), "font", "color"))
     expect_identical(
-      setdiff(tip_formal_names(tip_theme), c("light", "dark", "pulse", "mode", "base")),
-      names(tip_theme_blocks())
+      setdiff(formal_names(tip_theme), c("light", "dark", "pulse", "mode", "base")),
+      names(theme_blocks())
     )
   })
 
   it("gives every block a helper and every property a kind with a reader", {
-    helpers <- vapply(tip_theme_blocks(), function(block) block$helper, "")
+    helpers <- vapply(theme_blocks(), function(block) block$helper, "")
     expect_setequal(unique(helpers), c("font", "rect"))
     expect_identical(names(helpers)[helpers == "rect"], c("heading", "badge", "code", "output", "more", "buttons"))
-    kinds <- vapply(tip_part_props, function(prop) prop$kind, "")
-    expect_true(all(kinds %in% names(tip_kinds())))
-    for (kind in tip_kinds()) {
+    kinds <- vapply(part_props, function(prop) prop$kind, "")
+    expect_true(all(kinds %in% names(value_kinds())))
+    for (kind in value_kinds()) {
       expect_true(is.function(get(kind$read)))
       expect_true(nzchar(kind$takes))
     }
   })
 
   it("names the variables from the engine's prefix, as the spec writes them", {
-    prefix <- tip_names()$prefix
+    prefix <- engine_names()$prefix
     expect_identical(prefix, "hc")
     theme <- every_theme()
-    vars <- tip_theme_vars(theme, "light")
+    vars <- theme_vars(theme, "light")
     expect_identical(
       unname(vars[c(
         "--hc-tip-bg",
@@ -261,15 +261,15 @@ describe("a theme's parts", {
       title = tip_font(weight = 700),
       base = tip_base(radius = 8)
     ))
-    prefix <- tip_names()$prefix
+    prefix <- engine_names()$prefix
     expect_identical(
-      tip_parts_vars(theme, "dark"),
+      parts_vars(theme, "dark"),
       stats::setNames(
         c("8px", "700", "#0f172a"),
         paste0("--", prefix, "-tip-", c("radius", "title-weight", "code-bg"))
       )
     )
-    expect_identical(tip_parts_vars(tip_theme(), "light"), character())
+    expect_identical(parts_vars(tip_theme(), "light"), character())
   })
 
   it("list every value with its form and its variable", {
@@ -278,7 +278,7 @@ describe("a theme's parts", {
       base = tip_base(fill = "#ffffff"),
       code = tip_box(radius = 2, font = tip_font(family = "Menlo, monospace"))
     ))
-    entries <- tip_theme_entries(theme)
+    entries <- theme_entries(theme)
     expect_identical(
       vapply(entries, function(e) e$group, ""),
       c("roles", "base", "blocks/code", "blocks/code/font")
@@ -298,32 +298,32 @@ describe("a theme's parts", {
 describe("a theme as plain data", {
   it("survives JSON with every helper and property, and gives the same variables in both modes", {
     theme <- every_theme()
-    data <- tip_theme_data(theme)
-    expect_named(data, c("mode", "base", names(tip_theme_blocks())))
+    data <- theme_data(theme)
+    expect_named(data, c("mode", "base", names(theme_blocks())))
     expect_identical(data$base$fill, list(light = "#ffffff", dark = "#1e293b"))
     for (unbox in c(TRUE, FALSE)) {
       json <- jsonlite::toJSON(data, auto_unbox = unbox)
-      back <- quiet(tip_theme_from_data(jsonlite::fromJSON(json, simplifyVector = FALSE)))
+      back <- quiet(theme_from_data(jsonlite::fromJSON(json, simplifyVector = FALSE)))
       expect_s3_class(back, "hc_tip_theme")
       for (mode in c("light", "dark")) {
-        expect_identical(tip_theme_vars(back, mode), tip_theme_vars(theme, mode))
+        expect_identical(theme_vars(back, mode), theme_vars(theme, mode))
       }
     }
   })
 
   it("keeps the pulse role a role, since no helper sets it, and reads it back", {
     theme <- quiet(tip_theme(light = list(bg = "#ffffff", pulse = "#c026d3"), dark = list(pulse = "#f0abfc")))
-    data <- tip_theme_data(theme)
+    data <- theme_data(theme)
     expect_identical(data$light, list(pulse = "#c026d3"))
     expect_identical(data$dark, list(pulse = "#f0abfc"))
     expect_identical(data$base$fill, list(light = "#ffffff"))
-    back <- quiet(tip_theme_from_data(jsonlite::fromJSON(
+    back <- quiet(theme_from_data(jsonlite::fromJSON(
       jsonlite::toJSON(data, auto_unbox = TRUE),
       simplifyVector = FALSE
     )))
     for (mode in c("light", "dark")) {
-      vars <- tip_theme_vars(theme, mode)
-      expect_identical(tip_theme_vars(back, mode)[names(vars)], vars)
+      vars <- theme_vars(theme, mode)
+      expect_identical(theme_vars(back, mode)[names(vars)], vars)
     }
   })
 
@@ -333,7 +333,7 @@ describe("a theme as plain data", {
       dark = list(bg = "#222222", font = "Georgia, serif"),
       mode = "dark"
     ))
-    data <- tip_theme_data(theme)
+    data <- theme_data(theme)
     expect_identical(data$mode, "dark")
     expect_identical(data$base$fill, list(light = "#ffffff", dark = "#222222"))
     expect_identical(data$base$colour, list(light = "#111111"))
@@ -341,41 +341,41 @@ describe("a theme as plain data", {
     expect_identical(data$base$family, "Georgia, serif")
     expect_identical(data$code$fill, list(light = "#eeeeee"))
     expect_null(data$light)
-    back <- quiet(tip_theme_from_data(jsonlite::fromJSON(jsonlite::toJSON(data), simplifyVector = FALSE)))
-    expect_identical(tip_theme_vars(back, "dark"), tip_theme_vars(theme, "dark")[names(tip_theme_vars(back, "dark"))])
-    expect_setequal(names(tip_theme_vars(back, "dark")), names(tip_theme_vars(theme, "dark")))
+    back <- quiet(theme_from_data(jsonlite::fromJSON(jsonlite::toJSON(data), simplifyVector = FALSE)))
+    expect_identical(theme_vars(back, "dark"), theme_vars(theme, "dark")[names(theme_vars(back, "dark"))])
+    expect_setequal(names(theme_vars(back, "dark")), names(theme_vars(theme, "dark")))
   })
 
   it("keeps a role that is not a colour and differs in dark as a role", {
     theme <- tip_theme(light = list(radius = 4), dark = list(radius = 6, shadow = "none"))
-    data <- tip_theme_data(theme)
+    data <- theme_data(theme)
     expect_identical(data$light, list(radius = "4px"))
     expect_identical(data$dark, list(radius = "6px", shadow = "none"))
-    back <- tip_theme_from_data(jsonlite::fromJSON(jsonlite::toJSON(data), simplifyVector = FALSE))
+    back <- theme_from_data(jsonlite::fromJSON(jsonlite::toJSON(data), simplifyVector = FALSE))
     for (mode in c("light", "dark")) {
-      expect_identical(tip_theme_vars(back, mode), tip_theme_vars(theme, mode))
+      expect_identical(theme_vars(back, mode), theme_vars(theme, mode))
     }
   })
 
   it("keeps CSS variables set as given", {
-    theme <- tip_as_theme(list("--a" = "8px", "--b" = "--c"))
-    data <- tip_theme_data(theme)
+    theme <- as_theme(list("--a" = "8px", "--b" = "--c"))
+    data <- theme_data(theme)
     expect_identical(data$variables, list("--a" = "8px", "--b" = "var(--c)"))
-    back <- tip_theme_from_data(jsonlite::fromJSON(jsonlite::toJSON(data), simplifyVector = FALSE))
+    back <- theme_from_data(jsonlite::fromJSON(jsonlite::toJSON(data), simplifyVector = FALSE))
     expect_identical(back$tokens, theme$tokens)
   })
 
   it("checks the data as a call is checked", {
     # A role takes what tip_base() refuses (a corner in percent): it stays a role, and reads back.
     loose <- tip_theme(light = list(radius = "50%", shadow = "none"))
-    data <- tip_theme_data(loose)
+    data <- theme_data(loose)
     expect_identical(data$light, list(radius = "50%"))
     expect_identical(data$base, list(shadow = "none"))
-    back <- tip_theme_from_data(jsonlite::fromJSON(jsonlite::toJSON(data, auto_unbox = TRUE), simplifyVector = FALSE))
-    expect_identical(tip_theme_css(back), tip_theme_css(loose))
-    expect_error(tip_theme_from_data(list(base = list(zzz = 1))), "zzz", class = "hc_error_theme")
-    expect_error(tip_theme_from_data(list(title = list(size = 99))), "size", class = "hc_error_theme")
-    expect_error(tip_theme_from_data(list(mode = "x")), class = "hc_error_theme")
+    back <- theme_from_data(jsonlite::fromJSON(jsonlite::toJSON(data, auto_unbox = TRUE), simplifyVector = FALSE))
+    expect_identical(theme_css(back), theme_css(loose))
+    expect_error(theme_from_data(list(base = list(zzz = 1))), "zzz", class = "hc_error_theme")
+    expect_error(theme_from_data(list(title = list(size = 99))), "size", class = "hc_error_theme")
+    expect_error(theme_from_data(list(mode = "x")), class = "hc_error_theme")
   })
 })
 
@@ -414,7 +414,7 @@ describe("the kicker and meta blocks", {
       kicker = tip_font(case = "upper", size = 12),
       meta = tip_font(colour = c("#334155", dark = "#cbd5e1"))
     )
-    vars <- tip_theme_vars(theme, "light")
+    vars <- theme_vars(theme, "light")
     expect_identical(
       unname(vars[c("--hc-tip-kicker-case", "--hc-tip-kicker-size", "--hc-tip-meta-ink")]),
       c("uppercase", "12px", "#334155")
@@ -436,7 +436,7 @@ describe("the kicker and meta blocks", {
 
   it("add up with +", {
     sum <- tip_theme(kicker = tip_font(case = "upper")) + tip_theme(kicker = tip_font(weight = 700))
-    vars <- tip_theme_vars(sum, "light")
+    vars <- theme_vars(sum, "light")
     expect_true(all(c("--hc-tip-kicker-case", "--hc-tip-kicker-weight") %in% names(vars)))
   })
 })
@@ -475,7 +475,7 @@ describe("theme data with a part that is not a named list", {
       list(variables = list("8px")),
       list(variables = "8px")
     )) {
-      expect_error(tip_theme_from_data(data), class = "hc_error_theme")
+      expect_error(theme_from_data(data), class = "hc_error_theme")
     }
   })
 })

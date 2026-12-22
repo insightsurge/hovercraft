@@ -6,24 +6,24 @@
 # and answers the script of the "More" buttons for its own, the nearest scope winning.
 
 # hovercraft's own words, which the engine knows nothing of.
-tip_own_labels <- function() c(less = "Less")
+own_labels <- function() c(less = "Less")
 
 # Every key and its built-in word: the engine's, read from tip.json, then hovercraft's own. This is the only list.
-tip_label_defaults <- function() c(unlist(tip_rules()$labels$defaults), tip_own_labels())
+label_defaults <- function() c(unlist(engine_rules()$labels$defaults), own_labels())
 
 # The attribute that holds a scope's words as JSON, named after the engine's prefix like the other attributes of the
 # package's own scripts.
-tip_labels_attribute <- function() paste0("data-", tip_names()$prefix, "-labels")
+labels_attribute <- function() paste0("data-", engine_names()$prefix, "-labels")
 
 # What the help pages say about `labels`: every key with its built-in word, made from the list above so it cannot drift.
-tip_label_help <- function() {
-  defaults <- tip_label_defaults()
+label_help <- function() {
+  defaults <- label_defaults()
   paste0("`", names(defaults), "` (`", defaults, "`)", collapse = ", ")
 }
 
 # The words as a named list, or NULL for none. A named character vector, or a list of strings, whose names are keys of
-# `tip_label_defaults()`; a `{label}` in a word is left as written, because the engine fills it in.
-tip_check_labels <- function(labels, arg = "labels", call = rlang::caller_env()) {
+# `label_defaults()`; a `{label}` in a word is left as written, because the engine fills it in.
+check_labels <- function(labels, arg = "labels", call = rlang::caller_env()) {
   if (is.null(labels)) {
     return(NULL)
   }
@@ -34,7 +34,7 @@ tip_check_labels <- function(labels, arg = "labels", call = rlang::caller_env())
   if (isTRUE(result) && !all(nzchar(trimws(labels)))) {
     result <- "Must not hold a blank word."
   }
-  tip_arg(
+  check_argument(
     result,
     arg,
     paste0(
@@ -43,15 +43,15 @@ tip_check_labels <- function(labels, arg = "labels", call = rlang::caller_env())
     ),
     call
   )
-  keys <- names(tip_label_defaults())
+  keys <- names(label_defaults())
   unknown <- setdiff(names(labels), keys)
   if (length(unknown)) {
     # The closest key, when one is a typo away: "clsoe" is "close".
-    closest <- vapply(unknown, tip_closest_label, "", keys = keys)
-    guesses <- tip_escape(
+    closest <- vapply(unknown, closest_label, "", keys = keys)
+    guesses <- escape_braces(
       paste0("Did you mean \"", closest[nzchar(closest)], "\" for \"", unknown[nzchar(closest)], "\"?")
     )
-    tip_abort(
+    hc_abort(
       c(
         paste0(
           "{.arg ",
@@ -71,15 +71,15 @@ tip_check_labels <- function(labels, arg = "labels", call = rlang::caller_env())
 }
 
 # The key nearest to `key` when it is at most two edits away, else "".
-tip_closest_label <- function(key, keys) {
+closest_label <- function(key, keys) {
   distance <- drop(utils::adist(key, keys))
   if (min(distance) <= 2) keys[[which.min(distance)]] else ""
 }
 
 # `use_hovercraft(labels = )` as a dependency of data, named by its words so that two calls with other words are two
 # dependencies: the runtime script merges them in the order they come, a later word over an earlier one.
-tip_labels_dependency <- function(labels) {
-  tip_gen_dependency(
+labels_dependency <- function(labels) {
+  gen_dependency(
     paste0("hc-labels-", substr(rlang::hash(labels), 1L, 12L)),
     ops = list(list(op = "labels", labels = labels))
   )

@@ -94,9 +94,9 @@ describe("tip_on(when_disabled = ) in a Shiny app", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  reason <- tip_attribute("reason")
+  reason <- engine_attribute("reason")
   wrapper <- function(id) {
-    sprintf("document.getElementById('%s').closest('.%s')", id, tip_disabled_class())
+    sprintf("document.getElementById('%s').closest('.%s')", id, disabled_class())
   }
   # The wrapper's state as the page sees it: the engine's reason attribute, the tab stop and the role.
   state <- function(id) {
@@ -133,7 +133,7 @@ describe("tip_on(when_disabled = ) in a Shiny app", {
     page$hover("#built")
     lock <- jsonlite::fromJSON(page$evaluate(sprintf(
       "(() => { const line = document.querySelector('.%s-reason'); const s = getComputedStyle(line, '::before'); return JSON.stringify({ text: line.textContent, content: s.content, mask: s.maskImage || s.webkitMaskImage, width: parseFloat(s.width), colour: s.backgroundColor === getComputedStyle(line).color }); })()",
-      tip_names()$css
+      engine_names()$css
     )))
     expect_identical(lock$text, "Not available: Disabled at build")
     expect_match(lock$content, "^\"?\"?$")
@@ -247,7 +247,7 @@ describe("tip_on(when_disabled = ) in a Shiny app", {
     page$click_id("show_built")
     expect_true(page$wait_until(sprintf(
       "[...document.querySelectorAll('.%s:not([hidden])')].some((t) => t.textContent === 'Not available: Disabled at build')",
-      tip_names()$css
+      engine_names()$css
     )))
   })
 
@@ -267,7 +267,7 @@ describe("tip_on(when_disabled = ) in a Shiny app", {
     page$hover("#styled")
     box <- jsonlite::fromJSON(page$evaluate(sprintf(
       "(() => { const t = document.querySelector('.%s:not([hidden])'); const c = document.getElementById('styled').getBoundingClientRect(); const r = t.getBoundingClientRect(); return JSON.stringify({ text: t.textContent, right: r.left >= c.right - 1, radius: getComputedStyle(t).borderRadius }); })()",
-      tip_names()$css
+      engine_names()$css
     )))
     expect_identical(box$text, "Not available: Styled reason")
     expect_true(box$right)
@@ -387,8 +387,8 @@ describe("tip_update() on a control with when_disabled", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  tip_attrs <- c(tip_attribute("tip"), tip_attribute("template"), tip_attribute("record"))
-  wrapper <- function(id) sprintf("document.getElementById('%s').closest('.%s')", id, tip_disabled_class())
+  tip_attrs <- c(engine_attribute("tip"), engine_attribute("template"), engine_attribute("record"))
+  wrapper <- function(id) sprintf("document.getElementById('%s').closest('.%s')", id, disabled_class())
   # Whether the wrapper holds any attribute that would make it a tip of its own.
   ghost <- function(id) {
     page$evaluate(sprintf(
@@ -407,7 +407,7 @@ describe("tip_update() on a control with when_disabled", {
     jsonlite::fromJSON(page$evaluate(sprintf(
       "(() => { const b = document.getElementById('%s').getBoundingClientRect(); const t = [...document.querySelectorAll('.%s')].find((e) => !e.hidden).getBoundingClientRect(); return JSON.stringify({ below: t.top - b.bottom, above: b.top - t.bottom }); })()",
       id,
-      tip_names()$css
+      engine_names()$css
     )))
   }
 
@@ -436,8 +436,8 @@ describe("tip_update() on a control with when_disabled", {
     )))
     expect_true(page$wait_until(sprintf(
       "document.getElementById('pl').closest('[%s]').getAttribute('%s') === 'bottom'",
-      tip_attribute("placement"),
-      tip_attribute("placement")
+      engine_attribute("placement"),
+      engine_attribute("placement")
     )))
     for (id in c("tx", "tp", "pl")) {
       expect_false(ghost(id), info = id)

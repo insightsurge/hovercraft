@@ -1,7 +1,7 @@
 # the record errors / name every value that cannot be shown
 
     Code
-      tip_record(list(a = list(1), b = 1:2, c = I("x"), d = 0+1i, ok = 1))
+      as_record(list(a = list(1), b = 1:2, c = I("x"), d = 0+1i, ok = 1))
     Condition
       Error:
       ! `record` has values a tip cannot show.
@@ -14,7 +14,7 @@
 # the record errors / say what to give instead of a data frame of many rows
 
     Code
-      tip_record(data.frame(a = 1:2))
+      as_record(data.frame(a = 1:2))
     Condition
       Error:
       ! `record` is a data frame of 2 rows; a tip takes one.
@@ -23,7 +23,7 @@
 # the record errors / name a column with braces as it is
 
     Code
-      tip_record(list(`a{b}` = list(1)))
+      as_record(list(`a{b}` = list(1)))
     Condition
       Error:
       ! `record` has values a tip cannot show.

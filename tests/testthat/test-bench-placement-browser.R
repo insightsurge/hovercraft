@@ -7,7 +7,7 @@ skip_if_no_bench()
 describe("the bench's placement scenarios", {
   bench <- start_bench(environment())
   # The tip's class and the pinned tip's class, from the engine's names.
-  tip_css <- paste0(".", tip_names()$css)
+  tip_css <- paste0(".", engine_names()$css)
   pin_css <- paste0(tip_css, "-pin")
 
   # Is every tip drawn (or every pinned one) inside a window of this size, with no sideways page scroll? A tip whose item

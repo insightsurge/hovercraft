@@ -15,7 +15,7 @@ page_file <- function(dir, cases) {
           digits = NA
         ))
       ),
-      c(tip_attribute("template"), tip_attribute("record"))
+      c(engine_attribute("template"), engine_attribute("record"))
     )
     do.call(htmltools::tagAppendAttributes, c(list(htmltools::tags$button(id = paste0("case", i), "case")), attrs))
   })
@@ -25,7 +25,7 @@ page_file <- function(dir, cases) {
       function(i) {
         sprintf(
           "%s.define(%s, [{type: 'text', text: %s}]);",
-          tip_names()$global,
+          engine_names()$global,
           jsonlite::toJSON(paste0("case", i), auto_unbox = TRUE),
           jsonlite::toJSON(cases[[i]]$text, auto_unbox = TRUE)
         )
@@ -61,20 +61,20 @@ page_file <- function(dir, cases) {
 }
 
 describe("a bslib page", {
-  cases <- jsonlite::read_json(tip_path("placeholders.json"), simplifyVector = FALSE)$cases
+  cases <- jsonlite::read_json(engine_path("placeholders.json"), simplifyVector = FALSE)$cases
   dir <- withr::local_tempdir()
   path <- page_file(dir, cases)
   env <- environment()
   page <- local_page(path, env)
   it("loads the engine without a console error", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     expect_identical(page$problems(), character())
   })
 
   it("shows a plain text tip after the pointer rests, as markdown", {
     expect_identical(page$hover("#plain"), "Runs the check")
     expect_identical(
-      page$evaluate(sprintf("document.querySelector('.%s strong').textContent", tip_names()$css)),
+      page$evaluate(sprintf("document.querySelector('.%s strong').textContent", engine_names()$css)),
       "check"
     )
   })

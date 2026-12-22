@@ -11,13 +11,13 @@
 # names for the engine's suffixes: `only` names the blocks a property is for; `contrast` marks a shared colour measured
 # on the tip's fill. A base role no helper takes (no `helpers`) is set by its own style part, such as tip_shape(colour =
 # ) or tip_join(colour = ), and written on the base. test-engine.R holds them to the contract.
-tip_theme_blocks <- function() {
-  lapply(tip_contract()$theme$blocks, function(block) {
+theme_blocks <- function() {
+  lapply(engine_contract()$theme$blocks, function(block) {
     Filter(Negate(is.null), list(helper = block$kind, words = block$ink_falls_to, on = block$inside))
   })
 }
 
-tip_part_props <- list(
+part_props <- list(
   fill = list(helpers = c("rect", "base"), suffix = "bg", kind = "colour"),
   colour = list(helpers = c("font", "rect", "base"), suffix = "ink", kind = "colour"),
   border = list(helpers = c("rect", "base"), suffix = "line", kind = "colour"),
@@ -42,32 +42,32 @@ tip_part_props <- list(
 )
 
 # The S3 class of each helper's object.
-tip_part_class <- c(base = "hc_base", font = "hc_font", rect = "hc_box")
-tip_part_fn <- c(base = "tip_base", font = "tip_font", rect = "tip_box")
+part_class <- c(base = "hc_base", font = "hc_font", rect = "hc_box")
+part_fn <- c(base = "tip_base", font = "tip_font", rect = "tip_box")
 
 # The properties a helper takes, in the table's order.
-tip_helper_props <- function(helper) {
-  names(Filter(function(prop) helper %in% prop$helpers, tip_part_props))
+helper_props <- function(helper) {
+  names(Filter(function(prop) helper %in% prop$helpers, part_props))
 }
 
 # The variable a property writes, for the base (`block` NULL) or for a block.
-tip_part_var <- function(block, prop) {
-  info <- tip_part_props[[prop]]
+part_var <- function(block, prop) {
+  info <- part_props[[prop]]
   suffix <- if (is.null(block)) info$base_suffix %||% info$suffix else paste0(block, "-", info$suffix)
-  paste0("--", tip_names()$prefix, "-tip-", suffix)
+  paste0("--", engine_names()$prefix, "-tip-", suffix)
 }
 
-# The arguments of a function, for the message of tip_check_dots().
-tip_formal_names <- function(fn) setdiff(names(formals(fn)), "...")
+# The arguments of a function, for the message of check_dots().
+formal_names <- function(fn) setdiff(names(formals(fn)), "...")
 
 # ---- Values ----------------------------------------------------------------------------------------------------------
 
-tip_is_number <- function(x) is.numeric(x) && length(x) == 1L && is.finite(x)
+is_number <- function(x) is.numeric(x) && length(x) == 1L && is.finite(x)
 
-tip_number_css <- function(x) format(as.numeric(x), scientific = FALSE, trim = TRUE)
+number_css <- function(x) format(as.numeric(x), scientific = FALSE, trim = TRUE)
 
 # A number with a unit, as list(number, unit), or NULL.
-tip_unit <- function(x, units) {
+split_unit <- function(x, units) {
   if (!checkmate::test_string(x)) {
     return(NULL)
   }
@@ -79,17 +79,17 @@ tip_unit <- function(x, units) {
 
 # A colour, or a light and dark pair: c(light = , dark = ) with the modes that are given. Three unnamed numbers are one
 # colour, as a role takes; a pair is text.
-tip_read_colour <- function(x) {
+read_colour <- function(x) {
   if (is.null(names(x)) || !any(nzchar(names(x)))) {
     one <- length(x) == 1L || (is.numeric(x) && length(x) == 3L)
-    got <- if (one) tip_colour(x)
+    got <- if (one) css_colour(x)
     return(if (is.null(got)) NULL else c(light = got))
   }
   modes <- ifelse(names(x) == "", "light", names(x))
   if (!is.character(x) || length(x) > 2L || !all(modes %in% c("light", "dark")) || anyDuplicated(modes)) {
     return(NULL)
   }
-  got <- lapply(seq_along(x), function(i) tip_colour(x[[i]]))
+  got <- lapply(seq_along(x), function(i) css_colour(x[[i]]))
   if (any(vapply(got, is.null, NA))) {
     return(NULL)
   }
@@ -100,8 +100,8 @@ tip_read_colour <- function(x) {
 # Text of whole digits is pixels, as a number is: htmltools::validateCssUnit() says so (shiny re-exports it), and it
 # refuses what is not a CSS length. What it takes beyond hovercraft's units (a keyword, calc()) is refused by the
 # readers that follow; its error is caught here, and the reader's own classed error says what the argument takes.
-tip_bare_pixels <- function(x) {
-  if (!isTRUE(checkmate::check_string(x)) || tip_is_var(x)) {
+bare_pixels <- function(x) {
+  if (!isTRUE(checkmate::check_string(x)) || is_var(x)) {
     return(x)
   }
   # Whole digits are written here, since validateCssUnit() turns a long one into a number (1e+05px).
@@ -112,20 +112,20 @@ tip_bare_pixels <- function(x) {
 }
 
 # The engine's rule for a theme property, from its page contract (`theme$props`): its units and its range.
-tip_theme_prop <- function(name) tip_contract()$theme$props[[name]]
+theme_prop <- function(name) engine_contract()$theme$props[[name]]
 
 # A size: pixels in the rule's `px` range, or em and rem in its `relative` range.
-tip_read_size <- function(x) {
-  rule <- tip_theme_prop("size")
+read_size <- function(x) {
+  rule <- theme_prop("size")
   px <- unlist(rule$px)
-  x <- tip_bare_pixels(x)
-  if (tip_is_var(x)) {
-    return(tip_var(x))
+  x <- bare_pixels(x)
+  if (is_var(x)) {
+    return(css_var(x))
   }
-  if (tip_is_number(x)) {
-    return(if (x >= px[[1]] && x <= px[[2]]) paste0(tip_number_css(x), "px"))
+  if (is_number(x)) {
+    return(if (x >= px[[1]] && x <= px[[2]]) paste0(number_css(x), "px"))
   }
-  got <- tip_unit(x, unlist(rule$units))
+  got <- split_unit(x, unlist(rule$units))
   if (is.null(got)) {
     return(NULL)
   }
@@ -133,52 +133,52 @@ tip_read_size <- function(x) {
   if (got$number >= range[[1]] && got$number <= range[[2]]) x
 }
 
-tip_read_length <- function(x, units = unlist(tip_theme_prop("pad")$units)) {
-  x <- tip_bare_pixels(x)
-  if (tip_is_var(x)) {
-    return(tip_var(x))
+read_length <- function(x, units = unlist(theme_prop("pad")$units)) {
+  x <- bare_pixels(x)
+  if (is_var(x)) {
+    return(css_var(x))
   }
-  if (tip_is_number(x)) {
-    return(if (x >= 0) paste0(tip_number_css(x), "px"))
+  if (is_number(x)) {
+    return(if (x >= 0) paste0(number_css(x), "px"))
   }
-  if (!is.null(tip_unit(x, units))) x
+  if (!is.null(split_unit(x, units))) x
 }
 
-tip_read_weight <- function(x) {
-  rule <- tip_theme_prop("weight")
-  if (tip_is_number(x)) {
+read_weight <- function(x) {
+  rule <- theme_prop("weight")
+  if (is_number(x)) {
     return(if (x %in% seq(rule$min, rule$max, by = rule$step)) as.numeric(x))
   }
   if (checkmate::test_choice(x, unlist(rule$words))) x
 }
 
-tip_read_choice <- function(x, choices) {
+read_choice <- function(x, choices) {
   if (checkmate::test_choice(x, choices)) x
 }
 
-tip_read_range <- function(x, lower, upper) {
-  if (tip_is_number(x) && x >= lower && x <= upper) as.numeric(x)
+read_range <- function(x, lower, upper) {
+  if (is_number(x) && x >= lower && x <= upper) as.numeric(x)
 }
 
-tip_read_text <- function(x) {
-  if (tip_is_var(x)) tip_var(x) else tip_css_text(x)
+read_text <- function(x) {
+  if (is_var(x)) css_var(x) else css_text(x)
 }
 
-tip_read_flag <- function(x) {
+read_flag <- function(x) {
   if (checkmate::test_flag(x)) x
 }
 
 # The CSS words for `case`.
-tip_case_css <- c(upper = "uppercase", lower = "lowercase", title = "capitalize", none = "none")
+case_css <- c(upper = "uppercase", lower = "lowercase", title = "capitalize", none = "none")
 
-tip_safe_text <- "(letters, digits, spaces and , . ' \" ( ) # % _ + * - only)"
+safe_text <- "(letters, digits, spaces and , . ' \" ( ) # % _ + * - only)"
 
 # Each kind of value: its reader, by name, with any more arguments it takes (the reader gives the stored value, or NULL
 # when the value is not one), and what it takes, for errors. A reader is named, not held, so that the function called
 # is the namespace's own. The units, ranges and words are the engine's rules (`theme$props`); a radius also takes `%`,
 # which the engine draws.
-tip_kinds <- function() {
-  props <- tip_contract()$theme$props
+value_kinds <- function() {
+  props <- engine_contract()$theme$props
   vals <- function(x) paste0("{.val ", x, "}")
   either <- function(x) paste0(paste(vals(x[-length(x)]), collapse = ", "), " or ", vals(x[[length(x)]]))
   size <- props$size
@@ -188,14 +188,14 @@ tip_kinds <- function() {
   between <- function(rule) paste(rule$min, "to", rule$max)
   list(
     colour = list(
-      read = "tip_read_colour",
+      read = "read_colour",
       takes = paste(
         "a colour name, hex, {.code rgb()} or {.code rgba()} text, three numbers from 0 to 255, or a CSS variable;",
         "or a light and dark pair such as {.code c(light = \"#0f766e\", dark = \"#5eead4\")}"
       )
     ),
     size = list(
-      read = "tip_read_size",
+      read = "read_size",
       takes = paste0(
         "a number of pixels from ",
         size$px[[1]],
@@ -219,7 +219,7 @@ tip_kinds <- function() {
       )
     ),
     length = list(
-      read = "tip_read_length",
+      read = "read_length",
       takes = paste0(
         "a number of pixels from 0 up (text of whole digits is pixels too), text with a unit, ",
         either(lengths),
@@ -227,7 +227,7 @@ tip_kinds <- function() {
       )
     ),
     radius = list(
-      read = "tip_read_length",
+      read = "read_length",
       with = list(c(lengths, "%")),
       takes = paste0(
         "a number of pixels from 0 up (text of whole digits is pixels too), text with a unit, ",
@@ -236,7 +236,7 @@ tip_kinds <- function() {
       )
     ),
     weight = list(
-      read = "tip_read_weight",
+      read = "read_weight",
       takes = paste0(
         "a number from ",
         between(weight),
@@ -247,62 +247,62 @@ tip_kinds <- function() {
       )
     ),
     style = list(
-      read = "tip_read_choice",
+      read = "read_choice",
       with = list(unlist(props$style$words)),
       takes = either(unlist(props$style$words))
     ),
     case = list(
-      read = "tip_read_choice",
-      with = list(names(tip_case_css)),
-      takes = either(names(tip_case_css))
+      read = "read_choice",
+      with = list(names(case_css)),
+      takes = either(names(case_css))
     ),
     tracking = list(
-      read = "tip_read_range",
+      read = "read_range",
       with = list(props$tracking$min, props$tracking$max),
       takes = paste("a number of em from", between(props$tracking))
     ),
     lineheight = list(
-      read = "tip_read_range",
+      read = "read_range",
       with = list(props$lineheight$min, props$lineheight$max),
       takes = paste("a number from", between(props$lineheight))
     ),
     family = list(
-      read = "tip_read_text",
-      takes = paste("CSS {.code font-family} text", tip_safe_text, "or a CSS variable")
+      read = "read_text",
+      takes = paste("CSS {.code font-family} text", safe_text, "or a CSS variable")
     ),
     shadow = list(
-      read = "tip_read_text",
-      takes = paste("CSS {.code box-shadow} text or {.val none}", tip_safe_text, "or a CSS variable")
+      read = "read_text",
+      takes = paste("CSS {.code box-shadow} text or {.val none}", safe_text, "or a CSS variable")
     ),
-    flag = list(read = "tip_read_flag", takes = "{.code TRUE} or {.code FALSE}")
+    flag = list(read = "read_flag", takes = "{.code TRUE} or {.code FALSE}")
   )
 }
 
 # A stored colour in a mode: dark falls back to light. NULL when the mode has none.
-tip_mode_colour <- function(value, mode) {
+mode_colour <- function(value, mode) {
   pick <- if (mode == "dark" && "dark" %in% names(value)) "dark" else "light"
   if (pick %in% names(value)) unname(value[[pick]])
 }
 
 # A stored value as CSS, in a mode.
-tip_value_css <- function(value, kind, mode) {
+value_css <- function(value, kind, mode) {
   switch(
     kind,
-    colour = tip_mode_colour(value, mode),
-    weight = if (is.numeric(value)) tip_number_css(value) else value,
-    case = tip_case_css[[value]],
-    tracking = paste0(tip_number_css(value), "em"),
-    lineheight = tip_number_css(value),
+    colour = mode_colour(value, mode),
+    weight = if (is.numeric(value)) number_css(value) else value,
+    case = case_css[[value]],
+    tracking = paste0(number_css(value), "em"),
+    lineheight = number_css(value),
     flag = if (value) "1" else "0",
     value
   )
 }
 
-tip_read_prop <- function(value, prop, call) {
-  kind <- tip_kinds()[[tip_part_props[[prop]]$kind]]
+read_prop <- function(value, prop, call) {
+  kind <- value_kinds()[[part_props[[prop]]$kind]]
   got <- do.call(kind$read, c(list(value), kind$with))
   if (is.null(got)) {
-    tip_theme_abort(
+    theme_abort(
       c(
         "{.arg {prop}} is not valid: {.code {paste(deparse(value), collapse = ' ')}}.",
         i = paste0("It takes ", kind$takes, ".")
@@ -315,9 +315,9 @@ tip_read_prop <- function(value, prop, call) {
 
 # ---- The helpers -----------------------------------------------------------------------------------------------------
 
-tip_colour_alias <- function(colour, color, call) {
+colour_alias <- function(colour, color, call) {
   if (!is.null(colour) && !is.null(color)) {
-    tip_theme_abort(
+    theme_abort(
       c("{.arg colour} and {.arg color} are both given.", i = "They are the same argument: give one."),
       call = call
     )
@@ -326,26 +326,26 @@ tip_colour_alias <- function(colour, color, call) {
 }
 
 new_tip_part <- function(values, helper) {
-  structure(values, class = tip_part_class[[helper]])
+  structure(values, class = part_class[[helper]])
 }
 
 # Builds a helper's object from the arguments in its frame `env`.
-tip_part_build <- function(helper, env, ...) {
+part_build <- function(helper, env, ...) {
   call <- env
-  tip_check_dots(
+  check_dots(
     ...,
-    args = tip_formal_names(sys.function(sys.parent())),
+    args = formal_names(sys.function(sys.parent())),
     class = "hc_error_theme",
     call = call
   )
-  colour <- tip_colour_alias(env$colour, env$color, call)
-  props <- tip_helper_props(helper)
+  colour <- colour_alias(env$colour, env$color, call)
+  props <- helper_props(helper)
   given <- lapply(props, function(prop) if (prop == "colour") colour else env[[prop]])
   names(given) <- props
   given <- Filter(Negate(is.null), given)
-  values <- Map(function(value, prop) tip_read_prop(value, prop, call), given, names(given))
+  values <- Map(function(value, prop) read_prop(value, prop, call), given, names(given))
   if (helper == "rect" && !is.null(env$font)) {
-    font <- tip_box_font(env$font, values, call)
+    font <- box_font(env$font, values, call)
     # A tip_font() given nothing sets nothing.
     if (length(font)) {
       values$font <- font
@@ -355,16 +355,16 @@ tip_part_build <- function(helper, env, ...) {
 }
 
 # A rect's `font =`: only a tip_font(), and none of the properties the rect sets itself.
-tip_box_font <- function(font, values, call) {
-  if (!inherits(font, tip_part_class[["font"]])) {
-    tip_theme_abort(
+box_font <- function(font, values, call) {
+  if (!inherits(font, part_class[["font"]])) {
+    theme_abort(
       c("{.arg font} takes a {.fn tip_font}.", i = "Give {.code font = tip_font(family = \"Menlo, monospace\")}."),
       call = call
     )
   }
   both <- intersect(names(values), names(font))
   if (length(both)) {
-    tip_theme_abort(
+    theme_abort(
       c(
         "{.arg {both[[1]]}} is given twice: in {.fn tip_box} and in its {.code font = tip_font()}.",
         i = "Give it once."
@@ -468,7 +468,7 @@ tip_base <- function(
   focus = NULL,
   color = NULL
 ) {
-  tip_part_build("base", rlang::current_env(), ...)
+  part_build("base", rlang::current_env(), ...)
 }
 
 #' @rdname tip_base
@@ -485,7 +485,7 @@ tip_font <- function(
   lineheight = NULL,
   color = NULL
 ) {
-  tip_part_build("font", rlang::current_env(), ...)
+  part_build("font", rlang::current_env(), ...)
 }
 
 #' @rdname tip_base
@@ -501,14 +501,14 @@ tip_box <- function(
   font = NULL,
   color = NULL
 ) {
-  tip_part_build("rect", rlang::current_env(), ...)
+  part_build("rect", rlang::current_env(), ...)
 }
 
 # ---- Showing them ----------------------------------------------------------------------------------------------------
 
 # A stored value as the R code that gives it again: a colour pair as c(light = "#fff", dark = "#000").
-tip_value_code <- function(value, prop) {
-  if (tip_part_props[[prop]]$kind != "colour" || identical(names(value), "light")) {
+value_code <- function(value, prop) {
+  if (part_props[[prop]]$kind != "colour" || identical(names(value), "light")) {
     return(unname(value))
   }
   args <- as.list(value)
@@ -516,70 +516,70 @@ tip_value_code <- function(value, prop) {
 }
 
 # The call that makes a helper's object again.
-tip_part_call <- function(part, helper) {
-  props <- intersect(tip_helper_props(helper), names(part))
-  args <- lapply(props, function(prop) tip_value_code(part[[prop]], prop))
+part_call <- function(part, helper) {
+  props <- intersect(helper_props(helper), names(part))
+  args <- lapply(props, function(prop) value_code(part[[prop]], prop))
   names(args) <- props
   if (!is.null(part[["font"]])) {
-    args$font <- tip_part_call(part[["font"]], "font")
+    args$font <- part_call(part[["font"]], "font")
   }
-  as.call(c(list(as.name(tip_part_fn[[helper]])), args))
+  as.call(c(list(as.name(part_fn[[helper]])), args))
 }
 
-tip_deparse <- function(call) {
+deparse_call <- function(call) {
   paste(trimws(deparse(call, width.cutoff = 80L)), collapse = " ")
 }
 
-tip_part_helper <- function(x) names(tip_part_class)[tip_part_class == class(x)[[1]]]
+part_helper <- function(x) names(part_class)[part_class == class(x)[[1]]]
 
-tip_part_format <- function(x) tip_deparse(tip_part_call(x, tip_part_helper(x)))
+part_format <- function(x) deparse_call(part_call(x, part_helper(x)))
 
-tip_part_print <- function(x) {
-  cli::cat_line(tip_part_format(x))
+part_print <- function(x) {
+  cli::cat_line(part_format(x))
   invisible(x)
 }
 
 #' @export
-format.hc_base <- function(x, ...) tip_part_format(x)
+format.hc_base <- function(x, ...) part_format(x)
 
 #' @export
-format.hc_font <- function(x, ...) tip_part_format(x)
+format.hc_font <- function(x, ...) part_format(x)
 
 #' @export
-format.hc_box <- function(x, ...) tip_part_format(x)
+format.hc_box <- function(x, ...) part_format(x)
 
 #' @export
-print.hc_base <- function(x, ...) tip_part_print(x)
+print.hc_base <- function(x, ...) part_print(x)
 
 #' @export
-print.hc_font <- function(x, ...) tip_part_print(x)
+print.hc_font <- function(x, ...) part_print(x)
 
 #' @export
-print.hc_box <- function(x, ...) tip_part_print(x)
+print.hc_box <- function(x, ...) part_print(x)
 
 # ---- In a theme ------------------------------------------------------------------------------------------------------
 
 # The base and the blocks given to tip_theme(), checked: each is NULL or the helper its block takes.
-tip_theme_parts <- function(env, call) {
-  base <- tip_theme_part(env$base, "base", "base", call)
-  blocks <- lapply(names(tip_theme_blocks()), function(block) {
-    tip_theme_part(env[[block]], block, tip_theme_blocks()[[block]]$helper, call)
+theme_parts <- function(env, call) {
+  base <- theme_part(env$base, "base", "base", call)
+  blocks <- lapply(names(theme_blocks()), function(block) {
+    theme_part(env[[block]], block, theme_blocks()[[block]]$helper, call)
   })
-  names(blocks) <- names(tip_theme_blocks())
+  names(blocks) <- names(theme_blocks())
   # A helper given nothing sets nothing.
   list(base = if (length(base)) base, blocks = Filter(length, blocks))
 }
 
-tip_theme_part <- function(x, arg, helper, call) {
+theme_part <- function(x, arg, helper, call) {
   if (is.null(x)) {
     return(NULL)
   }
-  want <- tip_part_fn[[helper]]
+  want <- part_fn[[helper]]
   what <- if (arg == "base") "the whole tip" else paste("the", arg, "block")
-  if (!inherits(x, tip_part_class[[helper]])) {
-    got <- if (inherits(x, tip_part_class)) paste0("a {.fn ", tip_part_fn[[tip_part_helper(x)]], "}") else "not one"
+  if (!inherits(x, part_class[[helper]])) {
+    got <- if (inherits(x, part_class)) paste0("a {.fn ", part_fn[[part_helper(x)]], "}") else "not one"
     # A block named like a role: say where the role goes.
-    role <- if (arg %in% names(tip_roles)) {
+    role <- if (arg %in% names(role_variables)) {
       c(
         i = paste0(
           "For the colour of the words, give {.code base = tip_base(colour = )}, or the {.val ",
@@ -588,15 +588,15 @@ tip_theme_part <- function(x, arg, helper, call) {
         )
       )
     }
-    tip_theme_abort(
+    theme_abort(
       c(paste0("{.arg {arg}} styles ", what, " and takes a {.fn ", want, "}; this is ", got, "."), role),
       call = call
     )
   }
-  for (prop in intersect(names(x), names(tip_part_props))) {
-    only <- tip_part_props[[prop]]$only
+  for (prop in intersect(names(x), names(part_props))) {
+    only <- part_props[[prop]]$only
     if (!is.null(only) && !arg %in% only) {
-      tip_theme_abort(
+      theme_abort(
         c("{.arg {arg}} has {.arg {prop}}, which is for {.arg {only}} only.", i = "Leave it out here."),
         call = call
       )
@@ -607,28 +607,28 @@ tip_theme_part <- function(x, arg, helper, call) {
 
 # Every value a theme sets: where it sits in the object (`path`), the form it is written in (`group`: the roles, the
 # base, a block, a block's font, or the CSS variables), the variable it writes and how the call names it.
-tip_theme_entries <- function(theme) {
-  prefix <- tip_names()$prefix
+theme_entries <- function(theme) {
+  prefix <- engine_names()$prefix
   entry <- function(path, group, variable, label) list(path = path, group = group, variable = variable, label = label)
   out <- list()
   for (mode in c("light", "dark")) {
     for (role in names(theme[[mode]])) {
-      variable <- paste0("--", prefix, "-", tip_roles[[role]])
+      variable <- paste0("--", prefix, "-", role_variables[[role]])
       out[[length(out) + 1L]] <- entry(c(mode, role), "roles", variable, sprintf("%s = list(%s = )", mode, role))
     }
   }
   part <- function(x, helper, block, path, label) {
-    lapply(intersect(tip_helper_props(helper), names(x)), function(prop) {
-      entry(c(path, prop), paste(path, collapse = "/"), tip_part_var(block, prop), sprintf(label, prop))
+    lapply(intersect(helper_props(helper), names(x)), function(prop) {
+      entry(c(path, prop), paste(path, collapse = "/"), part_var(block, prop), sprintf(label, prop))
     })
   }
   if (!is.null(theme$base)) {
     out <- c(out, part(theme$base, "base", NULL, "base", "base = tip_base(%s = )"))
   }
   for (block in names(theme$blocks)) {
-    helper <- tip_theme_blocks()[[block]]$helper
+    helper <- theme_blocks()[[block]]$helper
     x <- theme$blocks[[block]]
-    out <- c(out, part(x, helper, block, c("blocks", block), paste0(block, " = ", tip_part_fn[[helper]], "(%s = )")))
+    out <- c(out, part(x, helper, block, c("blocks", block), paste0(block, " = ", part_fn[[helper]], "(%s = )")))
     if (!is.null(x[["font"]])) {
       font <- paste0(block, " = tip_box(font = tip_font(%s = ))")
       out <- c(out, part(x[["font"]], "font", block, c("blocks", block, "font"), font))
@@ -641,8 +641,8 @@ tip_theme_entries <- function(theme) {
 }
 
 # Stops when the short form (`light =`, `dark =`) and a helper set the same variable.
-tip_theme_check_overlap <- function(theme, call) {
-  entries <- tip_theme_entries(theme)
+theme_check_overlap <- function(theme, call) {
+  entries <- theme_entries(theme)
   roles <- Filter(function(e) e$group == "roles", entries)
   parts <- Filter(function(e) e$group != "roles", entries)
   clashes <- unlist(lapply(roles, function(role) {
@@ -650,7 +650,7 @@ tip_theme_check_overlap <- function(theme, call) {
     if (length(hit)) sprintf("{.code %s} and {.code %s} set the same thing.", role$label, hit[[1]]$label)
   }))
   if (length(clashes)) {
-    tip_theme_abort(
+    theme_abort(
       c(clashes, i = "Give each one way: with the helpers, or as a role in {.arg light} and {.arg dark}."),
       call = call
     )
@@ -659,15 +659,15 @@ tip_theme_check_overlap <- function(theme, call) {
 }
 
 # The variables of the base and the blocks in a mode, as a named character vector.
-tip_parts_vars <- function(theme, mode) {
+parts_vars <- function(theme, mode) {
   vars <- function(x, helper, block) {
-    props <- intersect(tip_helper_props(helper), names(x))
+    props <- intersect(helper_props(helper), names(x))
     if (identical(helper, "base")) {
-      extra <- names(Filter(function(prop) !length(prop$helpers), tip_part_props))
+      extra <- names(Filter(function(prop) !length(prop$helpers), part_props))
       props <- c(props, intersect(extra, names(x)))
     }
-    values <- lapply(props, function(prop) tip_value_css(x[[prop]], tip_part_props[[prop]]$kind, mode))
-    names(values) <- vapply(props, function(prop) tip_part_var(block, prop), "")
+    values <- lapply(props, function(prop) value_css(x[[prop]], part_props[[prop]]$kind, mode))
+    names(values) <- vapply(props, function(prop) part_var(block, prop), "")
     unlist(Filter(Negate(is.null), values))
   }
   out <- if (!is.null(theme$base)) vars(theme$base, "base", NULL)
@@ -675,7 +675,7 @@ tip_parts_vars <- function(theme, mode) {
     x <- theme$blocks[[block]]
     out <- c(
       out,
-      vars(x, tip_theme_blocks()[[block]]$helper, block),
+      vars(x, theme_blocks()[[block]]$helper, block),
       if (!is.null(x[["font"]])) vars(x[["font"]], "font", block)
     )
   }
@@ -684,16 +684,16 @@ tip_parts_vars <- function(theme, mode) {
 
 # ---- Adding themes ---------------------------------------------------------------------------------------------------
 
-tip_path_set <- function(x, path, value) {
+path_set <- function(x, path, value) {
   if (length(path) == 1L) {
     x[[path]] <- value
     return(x)
   }
-  x[[path[[1]]]] <- tip_path_set(x[[path[[1]]]] %||% list(), path[-1], value)
+  x[[path[[1]]]] <- path_set(x[[path[[1]]]] %||% list(), path[-1], value)
   x
 }
 
-tip_path_get <- function(x, path) {
+path_get <- function(x, path) {
   for (step in path) {
     x <- x[[step]]
   }
@@ -701,9 +701,9 @@ tip_path_get <- function(x, path) {
 }
 
 # The base and the blocks in the table's order, each with its class.
-tip_theme_tidy <- function(theme) {
+theme_tidy <- function(theme) {
   tidy <- function(x, helper) {
-    out <- unclass(x)[intersect(c(tip_helper_props(helper), "font"), names(x))]
+    out <- unclass(x)[intersect(c(helper_props(helper), "font"), names(x))]
     if (length(out[["font"]])) {
       out[["font"]] <- tidy(out[["font"]], "font")
     } else {
@@ -713,9 +713,9 @@ tip_theme_tidy <- function(theme) {
   }
   # `[<-` with list(NULL) keeps the field when the base is gone.
   theme["base"] <- list(if (!is.null(theme$base)) tidy(theme$base, "base"))
-  blocks <- intersect(names(tip_theme_blocks()), names(theme$blocks))
+  blocks <- intersect(names(theme_blocks()), names(theme$blocks))
   blocks <- lapply(stats::setNames(blocks, blocks), function(block) {
-    tidy(theme$blocks[[block]], tip_theme_blocks()[[block]]$helper)
+    tidy(theme$blocks[[block]], theme_blocks()[[block]]$helper)
   })
   theme$blocks <- Filter(Negate(is.null), blocks)
   # A list emptied by `+` keeps an empty names attribute; an empty field is list(), as tip_theme() gives it.
@@ -732,24 +732,24 @@ tip_theme_tidy <- function(theme) {
 # A theme as one plain nested list, for a file: `mode`, `base`, then one entry per block. A colour is
 # list(light = , dark = ). The roles fold into the base and the code block; a role that is not a colour and differs
 # between light and dark stays in `light` and `dark`. CSS variables are in `variables`.
-tip_theme_data <- function(theme) {
+theme_data <- function(theme) {
   as_plain <- function(x, helper) {
-    out <- lapply(intersect(tip_helper_props(helper), names(x)), function(prop) {
-      if (tip_part_props[[prop]]$kind == "colour") as.list(x[[prop]]) else x[[prop]]
+    out <- lapply(intersect(helper_props(helper), names(x)), function(prop) {
+      if (part_props[[prop]]$kind == "colour") as.list(x[[prop]]) else x[[prop]]
     })
-    names(out) <- intersect(tip_helper_props(helper), names(x))
+    names(out) <- intersect(helper_props(helper), names(x))
     if (!is.null(x[["font"]])) {
       out$font <- as_plain(x[["font"]], "font")
     }
     out
   }
-  folded <- tip_theme_fold(theme)
+  folded <- theme_fold(theme)
   out <- list(mode = theme$mode)
   if (!is.null(folded$base)) {
     out$base <- as_plain(folded$base, "base")
   }
   for (block in names(folded$blocks)) {
-    out[[block]] <- as_plain(folded$blocks[[block]], tip_theme_blocks()[[block]]$helper)
+    out[[block]] <- as_plain(folded$blocks[[block]], theme_blocks()[[block]]$helper)
   }
   for (mode in c("light", "dark")) {
     if (length(folded[[mode]])) {
@@ -764,11 +764,11 @@ tip_theme_data <- function(theme) {
 
 # The roles moved to the base and block properties that write the same variables. A colour role becomes a light and
 # dark pair; another role moves when dark leaves it out or gives the same value.
-tip_theme_fold <- function(theme) {
-  slots <- tip_theme_entries(tip_theme_every_part())
-  prefix <- tip_names()$prefix
+theme_fold <- function(theme) {
+  slots <- theme_entries(theme_every_part())
+  prefix <- engine_names()$prefix
   for (role in union(names(theme$light), names(theme$dark))) {
-    variable <- paste0("--", prefix, "-", tip_roles[[role]])
+    variable <- paste0("--", prefix, "-", role_variables[[role]])
     slot <- Filter(function(e) e$variable == variable, slots)
     # A role no helper sets (`pulse`) stays a role.
     if (!length(slot)) {
@@ -777,101 +777,101 @@ tip_theme_fold <- function(theme) {
     path <- slot[[1]]$path
     light <- theme$light[[role]]
     dark <- theme$dark[[role]]
-    if (tip_part_props[[path[[length(path)]]]]$kind == "colour") {
+    if (part_props[[path[[length(path)]]]]$kind == "colour") {
       value <- c(light = light, dark = dark)
-    } else if (!is.null(light) && (is.null(dark) || identical(dark, light)) && tip_prop_takes(light, path)) {
+    } else if (!is.null(light) && (is.null(dark) || identical(dark, light)) && prop_takes(light, path)) {
       value <- light
     } else {
       next
     }
-    theme <- tip_path_set(theme, path, value)
+    theme <- path_set(theme, path, value)
     theme$light[[role]] <- NULL
     theme$dark[[role]] <- NULL
   }
-  tip_theme_tidy(theme)
+  theme_tidy(theme)
 }
 
 # Whether a role's value folds into the helper property at `path`. A percentage stays a
 # role, so that the data keeps its shape and reads back.
-tip_prop_takes <- function(value, path) {
+prop_takes <- function(value, path) {
   if (is.character(value) && any(endsWith(value, "%"))) {
     return(FALSE)
   }
-  kind <- tip_kinds()[[tip_part_props[[path[[length(path)]]]]$kind]]
+  kind <- value_kinds()[[part_props[[path[[length(path)]]]]$kind]]
   !is.null(do.call(kind$read, c(list(value), kind$with)))
 }
 
 # A theme with every property of the base and of every block set, so that its entries name every variable.
-tip_theme_every_part <- function() {
+theme_every_part <- function() {
   every <- function(helper) {
-    props <- tip_helper_props(helper)
+    props <- helper_props(helper)
     stats::setNames(as.list(props), props)
   }
-  blocks <- lapply(tip_theme_blocks(), function(block) every(block$helper))
+  blocks <- lapply(theme_blocks(), function(block) every(block$helper))
   new_tip_theme(base = every("base"), blocks = blocks)
 }
 
 # A part of a theme given as data is a list with a name for each value: anything else would be dropped unread.
-tip_check_named_part <- function(x, where, call) {
+check_named_part <- function(x, where, call) {
   given <- names(x)
   if (length(x) && (is.null(given) || !all(nzchar(given)) || anyDuplicated(given))) {
-    tip_theme_abort("{.arg {where}} must give each value a name, each name once.", call = call)
+    theme_abort("{.arg {where}} must give each value a name, each name once.", call = call)
   }
   invisible()
 }
 
-# A theme from tip_theme_data()'s list, read back from JSON or not, through the same checks as a call.
-tip_theme_from_data <- function(x, call = rlang::caller_env()) {
-  x <- tip_data_unbox(x)
+# A theme from theme_data()'s list, read back from JSON or not, through the same checks as a call.
+theme_from_data <- function(x, call = rlang::caller_env()) {
+  x <- data_unbox(x)
   part <- function(values, helper, where) {
-    tip_check_named_part(values, where, call)
+    check_named_part(values, where, call)
     args <- lapply(names(values), function(prop) {
       value <- values[[prop]]
       if (prop == "font") {
         part(value, "font", "font")
-      } else if (identical(tip_part_props[[prop]]$kind, "colour")) {
+      } else if (identical(part_props[[prop]]$kind, "colour")) {
         unlist(value)
       } else {
         value
       }
     })
     names(args) <- names(values)
-    do.call(tip_part_fn[[helper]], args)
+    do.call(part_fn[[helper]], args)
   }
   args <- x[setdiff(names(x), "variables")]
   if (!is.null(args[["base"]])) {
     args[["base"]] <- part(args[["base"]], "base", "base")
   }
-  for (block in intersect(names(args), names(tip_theme_blocks()))) {
-    args[[block]] <- part(args[[block]], tip_theme_blocks()[[block]]$helper, block)
+  for (block in intersect(names(args), names(theme_blocks()))) {
+    args[[block]] <- part(args[[block]], theme_blocks()[[block]]$helper, block)
   }
   theme <- do.call("tip_theme", args)
   if (!is.null(x[["variables"]])) {
-    theme$tokens <- tip_theme_tokens(x[["variables"]], call)$tokens
+    theme$tokens <- theme_tokens(x[["variables"]], call)$tokens
   }
   theme
 }
 
 # A list read from JSON without `auto_unbox`: each value is a list of one. Those become the value again.
-tip_data_unbox <- function(x) {
+data_unbox <- function(x) {
   if (!is.list(x)) {
     return(x)
   }
   if (is.null(names(x)) && length(x) == 1L && is.atomic(x[[1]])) {
     return(x[[1]])
   }
-  lapply(x, tip_data_unbox)
+  lapply(x, data_unbox)
 }
 
 # The base property that writes the same variable as a role: `fill` for `bg`, `colour` for `text`.
-tip_role_prop <- function(role) {
-  variable <- paste0("--", tip_names()$prefix, "-", tip_roles[[role]])
-  props <- tip_helper_props("base")
-  props[vapply(props, function(prop) tip_part_var(NULL, prop) == variable, NA)]
+role_prop <- function(role) {
+  variable <- paste0("--", engine_names()$prefix, "-", role_variables[[role]])
+  props <- helper_props("base")
+  props[vapply(props, function(prop) part_var(NULL, prop) == variable, NA)]
 }
 
 # The role that writes a block's fill, if one does: `code_bg` for the code block.
-tip_fill_role <- function(block) {
-  variables <- paste0("--", tip_names()$prefix, "-", tip_roles)
-  names(tip_roles)[variables == tip_part_var(block, "fill")]
+fill_role <- function(block) {
+  variables <- paste0("--", engine_names()$prefix, "-", role_variables)
+  names(role_variables)[variables == part_var(block, "fill")]
 }

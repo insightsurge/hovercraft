@@ -98,7 +98,7 @@ describe("server calls and the hint input in a Shiny app", {
       }
       shiny::shinyApp(ui, server)
     },
-    pin_attribute = tip_attribute("pin")
+    pin_attribute = engine_attribute("pin")
   )
   url <- app$url
   page <- local_page(url, environment(), warnings = TRUE)
@@ -119,7 +119,7 @@ describe("server calls and the hint input in a Shiny app", {
 
   it("opens a tip from the server, and says so in the hint input as the host's command", {
     page$click_id("show")
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') !== null", tip_names()$css)))
+    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') !== null", engine_names()$css)))
     expect_identical(page$shown(), "Runs the check")
     expect_true(page$wait_text("seen", "^shown host command"))
   })
@@ -128,7 +128,7 @@ describe("server calls and the hint input in a Shiny app", {
     page$click_id("update")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s:not([hidden])')?.textContent === 'Now changed'",
-      tip_names()$css
+      engine_names()$css
     )))
   })
 
@@ -158,16 +158,16 @@ describe("server calls and the hint input in a Shiny app", {
     page$click_id("m-mod_show")
     expect_true(page$wait_until(sprintf(
       "[...document.querySelectorAll('.%s:not([hidden])')].some((t) => t.textContent === 'Module tip')",
-      tip_names()$css
+      engine_names()$css
     )))
     expect_true(page$wait_text("m-mod_seen", "^shown host command"))
   })
 
   it("keeps the hint of another tag open when tip_hide() names a tag that is pinned", {
     page$click("#pin_a", wait = 0)
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') !== null", tip_names()$css)))
+    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') !== null", engine_names()$css)))
     expect_identical(
-      page$evaluate(sprintf("document.getElementById('pin_a').getAttribute('%s')", tip_contract()$attributes$open)),
+      page$evaluate(sprintf("document.getElementById('pin_a').getAttribute('%s')", engine_contract()$attributes$open)),
       "pin"
     )
     page$hover("#hover_b")
@@ -208,7 +208,7 @@ describe("server calls and the hint input in a Shiny app", {
     side <- function() {
       page$evaluate(sprintf(
         "(() => { const t = document.querySelector('.%s:not([hidden])'); const b = document.getElementById('run').getBoundingClientRect(); const r = t.getBoundingClientRect(); return r.left >= b.right ? 'right' : 'other'; })()",
-        tip_names()$css
+        engine_names()$css
       ))
     }
     page$hover("#run")
@@ -238,13 +238,13 @@ describe("server calls and the hint input in a Shiny app", {
     page$click_id("redraw")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s:not([hidden])')?.textContent === 'Late tip 1'",
-      tip_names()$css
+      engine_names()$css
     )))
     # And once more: the new tag is drawn each time, and each call reaches the new one.
     page$click_id("redraw")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s:not([hidden])')?.textContent === 'Late tip 2'",
-      tip_names()$css
+      engine_names()$css
     )))
   })
 

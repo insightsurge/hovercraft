@@ -16,8 +16,8 @@ describe("an output that arrives after its tip opened", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
-  pinned_here <- sprintf("document.getElementById('item').getAttribute('%s') === 'pin'", tip_attribute("open"))
+  css <- engine_names()$css
+  pinned_here <- sprintf("document.getElementById('item').getAttribute('%s') === 'pin'", engine_attribute("open"))
   slot <- sprintf("document.querySelector('.%s-pin:not([hidden]) [data-hc-output=answer]')", css)
   # The region is cleared or drawn by the input, as a server would: a click on a button outside a pin would close it.
   toggle <- function(n) page$evaluate(sprintf("Shiny.setInputValue('toggle', %d, { priority: 'event' }); 0", n))

@@ -22,7 +22,7 @@ describe("a record value that holds HTML", {
     it(paste("shows as text and runs nothing:", id), {
       expect_match(page$hover(paste0("#", id)), attack, fixed = TRUE)
       expect_identical(
-        page$evaluate(sprintf("document.querySelectorAll('.%s img, .%1$s script').length", tip_names()$css)),
+        page$evaluate(sprintf("document.querySelectorAll('.%s img, .%1$s script').length", engine_names()$css)),
         0L
       )
       expect_true(page$evaluate("window.hcRan === undefined"))
@@ -68,7 +68,7 @@ describe("a placeholder inside author HTML", {
   it("is filled as text in an html title and badge, and runs nothing", {
     expect_identical(page$hover("#html-title"), paste0(attack, attack))
     expect_identical(
-      page$evaluate(sprintf("document.querySelectorAll('.%s img, .%1$s script').length", tip_names()$css)),
+      page$evaluate(sprintf("document.querySelectorAll('.%s img, .%1$s script').length", engine_names()$css)),
       0L
     )
     expect_true(page$evaluate("window.hcRan === undefined"))
@@ -81,11 +81,11 @@ describe("a placeholder inside author HTML", {
   it("is filled as text inside the author's tag, and runs nothing", {
     expect_match(page$hover("#bold-note"), paste("Note:", attack), fixed = TRUE)
     expect_identical(
-      page$evaluate(sprintf("document.querySelector('.%s b.author')?.textContent", tip_names()$css)),
+      page$evaluate(sprintf("document.querySelector('.%s b.author')?.textContent", engine_names()$css)),
       paste("Note:", attack)
     )
     expect_identical(
-      page$evaluate(sprintf("document.querySelectorAll('.%s img, .%1$s script').length", tip_names()$css)),
+      page$evaluate(sprintf("document.querySelectorAll('.%s img, .%1$s script').length", engine_names()$css)),
       0L
     )
     expect_true(page$evaluate("window.hcRan === undefined"))
@@ -115,7 +115,7 @@ describe("author HTML in a tip", {
     )
   )
   page <- local_page(file, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
 
   it("shows a tag as bold words in the hint", {
     expect_identical(page$hover("#saved"), "Saved")
@@ -156,7 +156,7 @@ describe("author HTML in a table row tip", {
     expect_true(page$wait_until(with_attrs("document.querySelector('tbody tr[<attr:template>]') !== null")))
     expect_identical(page$hover("tbody tr:first-child td:first-child"), "Owls")
     expect_identical(
-      page$evaluate(sprintf("document.querySelector('.%s:not([hidden]) b')?.textContent", tip_names()$css)),
+      page$evaluate(sprintf("document.querySelector('.%s:not([hidden]) b')?.textContent", engine_names()$css)),
       "Owls"
     )
     expect_identical(page$problems(), character())
@@ -236,7 +236,7 @@ describe("author HTML sent by tip_update()", {
     expect_identical(
       page$evaluate(sprintf(
         "getComputedStyle(document.querySelector('.%s:not([hidden]) .hc-late-dep')).color",
-        tip_names()$css
+        engine_names()$css
       )),
       "rgb(4, 5, 6)"
     )
@@ -255,7 +255,7 @@ describe("author HTML sent by tip_update()", {
     expect_identical(
       page$evaluate(sprintf(
         "getComputedStyle(document.querySelector('.%s:not([hidden]) .hc-late-dep')).color",
-        tip_names()$css
+        engine_names()$css
       )),
       "rgb(4, 5, 6)"
     )
@@ -300,7 +300,7 @@ describe("author HTML in table cells, headers and a long form", {
     libdir = "lib"
   )
   page <- local_page(file, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   inside <- function(selector) {
     page$evaluate(sprintf("document.querySelector('.%s:not([hidden]) %s')?.textContent ?? ''", css, selector))
   }

@@ -61,7 +61,7 @@ describe("template slots, module-safe names and dynamic badge status in a browse
   })
   url <- app$url
   page <- local_page(url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
 
   it("starts and connects", {
     expect_true(app$proc$is_alive())

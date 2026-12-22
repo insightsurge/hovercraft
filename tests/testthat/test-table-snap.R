@@ -50,7 +50,7 @@ describe("the tip_table() errors", {
   })
   it("say what a column list and a template name must be", {
     expect_snapshot(tip_table(dt(), cells = list(wins = "a", wins = "b")), error = TRUE)
-    withr::defer(tip_reset())
+    withr::defer(reset_templates())
     tip_define(row_tip = tip_template(tip_text("{{ team }}")))
     expect_snapshot(tip_table(dt(), rows = "row_tip"), error = TRUE)
   })
@@ -60,11 +60,11 @@ describe("the tip_table() errors", {
   })
 })
 
-describe("the tip_attribute() errors", {
+describe("the engine_attribute() errors", {
   it("name the unknown key and list the contract's keys", {
     # The list of keys is the engine contract's: the snapshot holds the message, not that list.
     expect_snapshot(
-      tip_attribute("text"),
+      engine_attribute("text"),
       error = TRUE,
       transform = function(lines) sub("(Known keys:).*", "\\1 <the contract's keys>", lines)
     )

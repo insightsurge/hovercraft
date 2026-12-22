@@ -4,20 +4,20 @@ button <- function() htmltools::tags$button("Run", id = "run")
 attrs <- function(tag) unlist(tag$attribs)
 
 describe("tip_on(pin = )", {
-  withr::defer(tip_reset())
-  tip_reset()
+  withr::defer(reset_templates())
+  reset_templates()
 
   it("writes the engine's pin value manual for TRUE, and the classic pin for \"click\"", {
     manual <- tip_on(button(), "Runs", id = "run_tip", pin = TRUE)
-    expect_identical(attrs(manual)[[tip_attribute("pin")]], "manual")
+    expect_identical(attrs(manual)[[engine_attribute("pin")]], "manual")
     classic <- tip_on(htmltools::tags$span("Runs", tabindex = "0"), "Runs", id = "run_tip", pin = "click")
-    expect_identical(attrs(classic)[[tip_attribute("pin")]], "true")
-    expect_false(tip_attribute("pin") %in% names(tip_on(button(), "Runs", id = "run_tip")$attribs))
-    expect_false(tip_attribute("pin") %in% names(tip_on(button(), "Runs", id = "run_tip", pin = FALSE)$attribs))
+    expect_identical(attrs(classic)[[engine_attribute("pin")]], "true")
+    expect_false(engine_attribute("pin") %in% names(tip_on(button(), "Runs", id = "run_tip")$attribs))
+    expect_false(engine_attribute("pin") %in% names(tip_on(button(), "Runs", id = "run_tip", pin = FALSE)$attribs))
   })
 
   it("takes the id of the tag when there is no id argument, and needs one", {
-    expect_identical(attrs(tip_on(button(), "Runs", pin = TRUE))[[tip_attribute("pin")]], "manual")
+    expect_identical(attrs(tip_on(button(), "Runs", pin = TRUE))[[engine_attribute("pin")]], "manual")
     expect_error(tip_on(htmltools::tags$div("Row"), "Runs", pin = TRUE), class = "hc_error_pin")
     expect_error(tip_on(htmltools::tags$div("Row"), "Runs", pin = TRUE), "id")
   })
@@ -41,19 +41,19 @@ describe("tip_on(pin = )", {
   it("reads the refused tags from the engine's contract, one selector at a time", {
     tag <- function(name, ...) htmltools::tag(name, list(...))
     for (name in c("input", "select", "textarea", "summary", "label")) {
-      expect_true(tip_pin_refused(tag(name)), info = name)
+      expect_true(pin_refused(tag(name)), info = name)
     }
-    expect_true(tip_pin_refused(tag("button", type = "RESET")))
-    expect_true(tip_pin_refused(tag("a", href = "#")))
+    expect_true(pin_refused(tag("button", type = "RESET")))
+    expect_true(pin_refused(tag("a", href = "#")))
     # An editable tag is refused whatever its name, as the engine refuses it.
-    expect_true(tip_pin_refused(tag("a", contenteditable = NA)))
-    expect_false(tip_pin_refused(tag("button")))
-    expect_false(tip_pin_refused(tag("span", contenteditable = "False")))
+    expect_true(pin_refused(tag("a", contenteditable = NA)))
+    expect_false(pin_refused(tag("button")))
+    expect_false(pin_refused(tag("span", contenteditable = "False")))
   })
 
   it("stops on a refused selector it cannot read, so a new form in the engine is not missed", {
-    local_mocked_bindings(tip_contract = function() list(refused = list("div > a")))
-    expect_error(tip_pin_refused(htmltools::tags$div()), class = "hc_error_pin")
+    local_mocked_bindings(engine_contract = function() list(refused = list("div > a")))
+    expect_error(pin_refused(htmltools::tags$div()), class = "hc_error_pin")
   })
 
   it("attaches the pin layer only for a tag that can pin, and replaces an earlier pin", {
@@ -66,13 +66,13 @@ describe("tip_on(pin = )", {
       id = "go",
       pin = "click"
     )
-    expect_identical(sum(names(again$attribs) == tip_attribute("pin")), 1L)
-    expect_identical(attrs(again)[[tip_attribute("pin")]], "true")
+    expect_identical(sum(names(again$attribs) == engine_attribute("pin")), 1L)
+    expect_identical(attrs(again)[[engine_attribute("pin")]], "true")
   })
 
   it("makes the tagged item announce the pin key, and takes it away with the pin", {
     got <- tip_on(button(), "Runs", id = "run_tip", pin = TRUE)
-    expect_identical(attrs(got)[["aria-keyshortcuts"]], toupper(tip_pin_key()))
+    expect_identical(attrs(got)[["aria-keyshortcuts"]], toupper(pin_key()))
     expect_identical(
       attrs(tip_on(htmltools::tags$span("Runs", tabindex = "0"), "Runs", id = "run_tip", pin = "click"))[[
         "aria-keyshortcuts"
@@ -110,9 +110,9 @@ describe("tip_on(pin = )", {
   })
 
   it("takes NULL, the default, as no pin, and FALSE as never", {
-    expect_identical(tip_check_pin(NULL), NULL)
-    expect_false(tip_attribute("pin") %in% names(tip_on(button(), "Runs", pin = NULL)$attribs))
-    expect_false(tip_attribute("pin") %in% names(tip_on(button(), "Runs", pin = FALSE)$attribs))
+    expect_identical(check_pin(NULL), NULL)
+    expect_false(engine_attribute("pin") %in% names(tip_on(button(), "Runs", pin = NULL)$attribs))
+    expect_false(engine_attribute("pin") %in% names(tip_on(button(), "Runs", pin = FALSE)$attribs))
     expect_error(tip_on(button(), "Runs", pin = NA), class = "hc_error_argument")
     expect_identical(formals(tip_on)$pin, NULL)
   })
@@ -122,11 +122,11 @@ describe("tip_on(pin = )", {
     rlang::reset_warning_verbosity("hc-retip")
     expect_warning(again <- tip_on(first, "Two"), class = "hc_warning_retip")
     expect_warning(tip_on(first, "Three"), regexp = NA)
-    expect_identical(attrs(again)[[tip_names()$attribute]], "Two")
+    expect_identical(attrs(again)[[engine_names()$attribute]], "Two")
     for (name in c("pin", "id")) {
-      expect_false(tip_attribute(name) %in% names(again$attribs))
+      expect_false(engine_attribute(name) %in% names(again$attribs))
     }
-    expect_false(tip_shiny_attribute() %in% names(again$attribs))
+    expect_false(shiny_attribute() %in% names(again$attribs))
     expect_false("aria-keyshortcuts" %in% names(again$attribs))
     # A call that names an id, events or a pin again does not warn, and neither does pin = FALSE.
     expect_no_warning(tip_on(first, "Two", id = "other_tip", pin = TRUE))
@@ -152,7 +152,7 @@ describe("the pin layer's files", {
   engine <- paste(readLines(system.file("engine", "www", "tip.js", package = "hovercraft")), collapse = "\n")
 
   it("spell the engine's hint box, which the stacking is written on, and leave the pin button to the engine", {
-    expect_true(grepl(paste0(".", tip_names()$css, ":not(.", tip_names()$css, "-pin)"), css, fixed = TRUE))
+    expect_true(grepl(paste0(".", engine_names()$css, ":not(.", engine_names()$css, "-pin)"), css, fixed = TRUE))
     expect_true(grepl("-handle`", js, fixed = TRUE))
     expect_true(grepl("${CSS}-handle`", engine, fixed = TRUE))
   })
@@ -170,20 +170,20 @@ describe("the pin layer's files", {
   })
 
   it("get every name of the engine from R, and write none of the engine's own", {
-    expect_false(grepl(tip_names()$attribute, js, fixed = TRUE))
-    expect_false(any(vapply(unlist(tip_contract()$attributes), grepl, NA, x = js, fixed = TRUE)))
-    dependency <- tip_pin_dependency()
+    expect_false(grepl(engine_names()$attribute, js, fixed = TRUE))
+    expect_false(any(vapply(unlist(engine_contract()$attributes), grepl, NA, x = js, fixed = TRUE)))
+    dependency <- pin_dependency()
     expect_null(dependency$head)
     config <- jsonlite::fromJSON(
       rawToChar(jsonlite::base64_dec(dependency$meta[["hc-pin-config"]])),
       simplifyVector = TRUE
     )
-    expect_identical(config$attributes$pin, tip_attribute("pin"))
-    expect_identical(config$attributes$open, tip_contract()$attributes$open)
-    expect_identical(config$attributes$part, tip_contract()$attributes$part)
-    expect_identical(config$events$hint, tip_contract()$events$hint$name)
-    expect_identical(config$events$tip, tip_contract()$events$tip$name)
-    expect_identical(config$css, tip_names()$css)
+    expect_identical(config$attributes$pin, engine_attribute("pin"))
+    expect_identical(config$attributes$open, engine_contract()$attributes$open)
+    expect_identical(config$attributes$part, engine_contract()$attributes$part)
+    expect_identical(config$events$hint, engine_contract()$events$hint$name)
+    expect_identical(config$events$tip, engine_contract()$events$tip$name)
+    expect_identical(config$css, engine_names()$css)
     expect_identical(config$key, "p")
   })
 

@@ -68,7 +68,7 @@ describe("tip_table() follows the data when the table is updated", {
   made <- start_bench(environment())
   page <- local_page(bench_url(made, "updates"), environment())
   hover_in_view <- page$hover_in_view
-  id_attr <- tip_attribute("id")
+  id_attr <- engine_attribute("id")
   id_of <- function(selector) {
     page$evaluate(sprintf(
       "document.querySelector(%s)?.getAttribute('%s')",
@@ -124,8 +124,8 @@ describe("tip_table() follows the data when the table is updated", {
     # Sorted by team: Extra, Hawks, Kites | Wrens (note NA), Zürich ✓.
     expect_true(page$wait_until(first_starts("updates_follow_dt_server", "Wrens")))
     template <- "document.querySelector('#updates_follow_dt_server tbody tr:nth-child(%d)').children[2].hasAttribute('%s')"
-    expect_false(page$evaluate(sprintf(template, 1L, tip_attribute("template"))))
-    expect_true(page$evaluate(sprintf(template, 2L, tip_attribute("template"))))
+    expect_false(page$evaluate(sprintf(template, 1L, engine_attribute("template"))))
+    expect_true(page$evaluate(sprintf(template, 2L, engine_attribute("template"))))
   })
 
   it("shows each row's own tip and derived id in client mode, where DT's row index is the data row", {
@@ -138,7 +138,7 @@ describe("tip_table() follows the data when the table is updated", {
     expect_true(page$wait_until(first_starts("updates_follow_dt_client", "Foxes")))
     expect_false(page$evaluate(sprintf(
       "document.querySelector('#updates_follow_dt_client tbody tr:first-child').children[2].hasAttribute('%s')",
-      tip_attribute("template")
+      engine_attribute("template")
     )))
   })
 
@@ -306,7 +306,7 @@ describe("tip_table() leaves DT's inputs as they are without it", {
     expect_identical(
       page$evaluate(sprintf(
         "document.querySelector('#updates_inputs_dtsn tbody tr:first-child').getAttribute('%s')",
-        tip_attribute("id")
+        engine_attribute("id")
       )),
       "updates_inputs_dtsn/row/3"
     )

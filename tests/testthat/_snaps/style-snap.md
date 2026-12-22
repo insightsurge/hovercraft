@@ -1,7 +1,7 @@
 # the style errors / say style is not CSS, and what it takes
 
     Code
-      tip_as_style("color: red")
+      as_style("color: red")
     Condition
       Error:
       ! `style` is not inline CSS: "color: red".
@@ -31,7 +31,7 @@
 # the style errors / say a list is not a style, and where the roles go
 
     Code
-      tip_as_style(list(bg = "red"))
+      as_style(list(bg = "red"))
     Condition
       Error:
       ! `style` is not a style: a list.
@@ -40,7 +40,7 @@
 ---
 
     Code
-      tip_as_style(3)
+      as_style(3)
     Condition
       Error:
       ! `style` is not a style: a number.

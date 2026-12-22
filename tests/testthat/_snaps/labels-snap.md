@@ -1,7 +1,7 @@
 # the error for a key that is not a label / prints the way out for one misspelt key
 
     Code
-      tip_check_labels(c(copy_faild = "x"))
+      check_labels(c(copy_faild = "x"))
     Condition
       Error:
       ! `labels` has a key that is not a label: "copy_faild".

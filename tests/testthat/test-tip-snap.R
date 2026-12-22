@@ -2,8 +2,8 @@ skip_if_not_installed("withr")
 button <- function() htmltools::tags$button("Run")
 
 describe("the tip_on() errors", {
-  withr::defer(tip_reset())
-  tip_reset()
+  withr::defer(reset_templates())
+  reset_templates()
 
   it("say a tag with no focus gives keyboard users no way to the tip", {
     rlang::reset_warning_verbosity("hc-focus")

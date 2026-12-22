@@ -100,7 +100,7 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
     scores = scores
   )
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   open_pins <- with_attrs("[...document.querySelectorAll('[<attr:open>=pin]')].map((n) => n.getAttribute('<attr:id>'))")
   pinned_box <- sprintf(".%s-pin:not([hidden])", css)
   strip <- ".hc-tip-handle"

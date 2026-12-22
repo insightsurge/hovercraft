@@ -19,7 +19,7 @@ How the tests run, the test kinds and the browser helpers: `tests/README.md`. Th
   `Suggests` package starts with `skip_if_not_installed("pkg")`. The `nosuggests` job.
 - **Snapshots** in `tests/testthat/_snaps/` are committed; accept a changed one only on purpose, and say so in the pull
   request. CI fails on a new or changed snapshot it was not given.
-- **A test that defines or reads templates** (`tip_define()`, `tip_known()`) starts with `tip_reset()` and defers one.
-  Files run in any order (CI).
+- **A test that defines or reads templates** (`tip_define()`, `known_templates()`) starts with `reset_templates()` and
+  defers one. Files run in any order (CI).
 - **The engine's shared cases** (`inst/engine/placeholders.json`) hold the R placeholder parser to the engine; a new
   rule needs a case there first, in the engine's source. `test-placeholders.R`.

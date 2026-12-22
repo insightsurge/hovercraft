@@ -92,7 +92,7 @@ describe("a row's pinned tip drawn in place", {
     scores = scores
   )
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   pin_sel <- sprintf(".%s.%s-pin:not([hidden])", css, css)
   count <- function(selector) page$evaluate(sprintf("document.querySelectorAll('%s').length", selector))
   panels <- function(scope) count(sprintf("%s [data-hc-panel], %s[data-hc-panel]", scope, scope))

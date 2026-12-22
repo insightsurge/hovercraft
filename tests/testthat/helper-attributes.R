@@ -4,7 +4,7 @@
 with_attrs <- function(text) {
   keys <- unique(unlist(regmatches(text, gregexpr("<attr:[a-z_]+>", text)), use.names = FALSE))
   for (marker in keys) {
-    text <- gsub(marker, tip_attribute(substr(marker, 7L, nchar(marker) - 1L)), text, fixed = TRUE)
+    text <- gsub(marker, engine_attribute(substr(marker, 7L, nchar(marker) - 1L)), text, fixed = TRUE)
   }
   text
 }
@@ -13,5 +13,5 @@ with_attrs <- function(text) {
 # are the contract's, so a test never types an attribute name.
 attr_args <- function(...) {
   args <- list(...)
-  stats::setNames(args, vapply(names(args), tip_attribute, ""))
+  stats::setNames(args, vapply(names(args), engine_attribute, ""))
 }

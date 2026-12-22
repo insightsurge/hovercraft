@@ -11,7 +11,7 @@
     );
     return;
   }
-  // A <meta>'s content is base64 of JSON (see tip_meta_value() in R/runtime.R).
+  // A <meta>'s content is base64 of JSON (see meta_value() in R/runtime.R).
   const decode = (content) =>
     JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0))));
   const config = (() => {

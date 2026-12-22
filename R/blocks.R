@@ -3,7 +3,7 @@
 # (tip.json), so a plain `list(type = "text", text = "...")` is accepted too (see tip_template()) and checked the
 # same way.
 
-tip_block <- function(type, ...) {
+new_block <- function(type, ...) {
   fields <- list(...)
   structure(c(list(type = type), fields[!vapply(fields, is.null, logical(1))]), class = "hc_block")
 }
@@ -97,19 +97,19 @@ NULL
 #' @rdname tip_blocks
 #' @export
 tip_title <- function(text, kicker = NULL, meta = NULL, icon = NULL) {
-  tip_arg_string(kicker, "kicker", null_ok = TRUE)
-  tip_arg_string(meta, "meta", null_ok = TRUE)
-  title_icon <- tip_check_title_icon(icon, "icon")
+  arg_string(kicker, "kicker", null_ok = TRUE)
+  arg_string(meta, "meta", null_ok = TRUE)
+  title_icon <- check_title_icon(icon, "icon")
   blank <- c(kicker = !is.null(kicker) && !nzchar(trimws(kicker)), meta = !is.null(meta) && !nzchar(trimws(meta)))
   if (any(blank)) {
-    tip_abort(
+    hc_abort(
       c("{.arg {names(which(blank))[[1]]}} is blank.", i = "Give the words, or {.code NULL} for no line."),
       class = "hc_error_argument"
     )
   }
-  if (tip_is_html(text)) {
+  if (is_html(text)) {
     if (!is.null(kicker) || !is.null(meta) || !is.null(icon)) {
-      tip_abort(
+      hc_abort(
         c(
           "A title given as HTML takes no {.arg kicker}, {.arg meta} or {.arg icon}.",
           i = "Give the title as a plain string, or put those lines and icon in the HTML."
@@ -117,17 +117,17 @@ tip_title <- function(text, kicker = NULL, meta = NULL, icon = NULL) {
         class = "hc_error_argument"
       )
     }
-    return(tip_html_block(text, as = "title", what = "The HTML of `tip_title()`"))
+    return(html_block(text, as = "title", what = "The HTML of `tip_title()`"))
   }
-  tip_arg_string(text, "text")
-  tip_check_text(text, "The text of `tip_title()`")
+  arg_string(text, "text")
+  check_text(text, "The text of `tip_title()`")
   if (!is.null(kicker)) {
-    tip_check_text(kicker, "The `kicker` of `tip_title()`")
+    check_text(kicker, "The `kicker` of `tip_title()`")
   }
   if (!is.null(meta)) {
-    tip_check_text(meta, "The `meta` of `tip_title()`")
+    check_text(meta, "The `meta` of `tip_title()`")
   }
-  block <- tip_block("title", text = text, kicker = kicker, meta = meta)
+  block <- new_block("title", text = text, kicker = kicker, meta = meta)
   if (!is.null(title_icon)) {
     attr(block, "icon") <- title_icon
   }
@@ -137,25 +137,25 @@ tip_title <- function(text, kicker = NULL, meta = NULL, icon = NULL) {
 #' @rdname tip_blocks
 #' @export
 tip_text <- function(text) {
-  if (tip_is_html(text)) {
-    return(tip_html_block(text, as = "text", what = "The HTML of `tip_text()`"))
+  if (is_html(text)) {
+    return(html_block(text, as = "text", what = "The HTML of `tip_text()`"))
   }
-  tip_arg_string(text, "text")
-  tip_check_text(text, "The text of `tip_text()`")
-  tip_block("text", text = text)
+  arg_string(text, "text")
+  check_text(text, "The text of `tip_text()`")
+  new_block("text", text = text)
 }
 
 #' @rdname tip_blocks
 #' @export
 tip_badge <- function(text, status = NULL) {
-  if (!tip_is_html(text)) {
-    tip_arg_string(text, "text")
+  if (!is_html(text)) {
+    arg_string(text, "text")
   }
-  tip_arg_string(status, "status", null_ok = TRUE)
-  tip_check_status(status)
-  if (tip_is_html(text)) {
-    if (tip_status_has_placeholder(status)) {
-      tip_abort(
+  arg_string(status, "status", null_ok = TRUE)
+  check_status(status)
+  if (is_html(text)) {
+    if (status_has_placeholder(status)) {
+      hc_abort(
         c(
           "A badge whose text is HTML takes a fixed {.arg status}, not one from the record.",
           i = "Give one of the four words, or give the text as a plain string."
@@ -163,26 +163,26 @@ tip_badge <- function(text, status = NULL) {
         class = "hc_error_argument"
       )
     }
-    return(tip_html_block(text, as = "badge", tone = status, what = "The HTML of `tip_badge()`"))
+    return(html_block(text, as = "badge", tone = status, what = "The HTML of `tip_badge()`"))
   }
-  tip_check_text(text, "The text of `tip_badge()`")
+  check_text(text, "The text of `tip_badge()`")
   # The engine's badge calls this field `tone`.
-  tip_block("badge", text = text, tone = status)
+  new_block("badge", text = text, tone = status)
 }
 
 #' @rdname tip_blocks
 #' @export
 tip_fields <- function(...) {
   pairs <- list(...)
-  tip_arg_list(
+  arg_list(
     pairs,
     "...",
     min.len = 1L,
     fix = "Give each value a label: {.code tip_fields(Label = \"{{{{ field }}}}\")}."
   )
   for (label in names(pairs)) {
-    if (tip_is_html(pairs[[label]])) {
-      tip_abort(
+    if (is_html(pairs[[label]])) {
+      hc_abort(
         c(
           "The value of {.val {label}} in {.fn tip_fields} is HTML, and a field value is plain words.",
           i = "Give the words as a string, or put the HTML in a {.fn tip_text} block of the template."
@@ -190,10 +190,10 @@ tip_fields <- function(...) {
         class = "hc_error_argument"
       )
     }
-    tip_arg_string(pairs[[label]], label)
-    tip_check_text(pairs[[label]], sprintf("The value of \"%s\" in `tip_fields()`", label))
-    if (grepl(tip_rules()$placeholder$open, label, fixed = TRUE)) {
-      tip_warn(
+    arg_string(pairs[[label]], label)
+    check_text(pairs[[label]], sprintf("The value of \"%s\" in `tip_fields()`", label))
+    if (grepl(engine_rules()$placeholder$open, label, fixed = TRUE)) {
+      hc_warn(
         c(
           "The label {.val {label}} in {.fn tip_fields} holds a placeholder mark.",
           i = "Labels are plain text; only the values are filled in."
@@ -202,7 +202,7 @@ tip_fields <- function(...) {
       )
     }
   }
-  tip_block(
+  new_block(
     "fields",
     fields = unname(Map(function(label, value) list(label = label, value = value), names(pairs), pairs))
   )
@@ -211,10 +211,10 @@ tip_fields <- function(...) {
 #' @rdname tip_blocks
 #' @export
 tip_code <- function(field, language = NULL, copy = FALSE) {
-  tip_arg_string(field, "field")
-  tip_arg_string(language, "language", null_ok = TRUE)
-  tip_arg_flag(copy, "copy")
-  tip_block("code", field = field, language = language, copy = if (copy) TRUE)
+  arg_string(field, "field")
+  arg_string(language, "language", null_ok = TRUE)
+  arg_flag(copy, "copy")
+  new_block("code", field = field, language = language, copy = if (copy) TRUE)
 }
 
 #' @export

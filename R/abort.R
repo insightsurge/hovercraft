@@ -2,7 +2,7 @@
 # class `hc_error`, every warning `hc_warning`. `call` is the user-facing function. Data that goes into
 # a message is substituted by cli (`{.val {x}}`), which keeps braces in it from being read again.
 
-tip_abort <- function(message, class = NULL, ..., call = rlang::caller_env(), .envir = parent.frame()) {
+hc_abort <- function(message, class = NULL, ..., call = rlang::caller_env(), .envir = parent.frame()) {
   cli::cli_abort(message, class = c(class, "hc_error"), ..., call = call, .envir = .envir)
 }
 
@@ -10,7 +10,7 @@ tip_abort <- function(message, class = NULL, ..., call = rlang::caller_env(), .e
 # formats it before rlang decides whether a `.frequency = "once"` warning was shown already, and that cost (about 9 ms)
 # came with every `tip_on()` on a tag that cannot take focus. rlang still keeps the record of what was shown, so
 # `rlang::reset_warning_verbosity()` still makes a warning show again.
-tip_warn <- function(message, class = NULL, ..., call = rlang::caller_env(), .envir = parent.frame()) {
+hc_warn <- function(message, class = NULL, ..., call = rlang::caller_env(), .envir = parent.frame()) {
   force(message)
   rlang::warn(
     function(cnd, ...) cli::format_warning(message, .envir = .envir),
@@ -22,7 +22,7 @@ tip_warn <- function(message, class = NULL, ..., call = rlang::caller_env(), .en
 }
 
 # The first `n` problems as bullets, and a line saying how many more there were.
-tip_bullets <- function(problems, n = 10L) {
+problem_bullets <- function(problems, n = 10L) {
   shown <- utils::head(problems, n)
   bullets <- stats::setNames(shown, rep("x", length(shown)))
   if (length(problems) > n) {
@@ -32,12 +32,12 @@ tip_bullets <- function(problems, n = 10L) {
 }
 
 # "; did you mean ..." for a name that is close to one of `known`, else "".
-tip_near <- function(name, known) {
+did_you_mean <- function(name, known) {
   near <- agrep(name, known, max.distance = 2L, value = TRUE)
   if (length(near)) paste0(" Did you mean ", paste0("\"", near, "\"", collapse = " or "), "?") else ""
 }
 
 # Braces in data doubled, so cli prints them as they are.
-tip_escape <- function(x) {
+escape_braces <- function(x) {
   gsub("}", "}}", gsub("{", "{{", x, fixed = TRUE), fixed = TRUE)
 }

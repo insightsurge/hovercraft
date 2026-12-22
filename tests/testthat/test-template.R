@@ -79,7 +79,7 @@ describe("tip_template()", {
   })
 })
 
-describe("tip_template_fields()", {
+describe("template_fields()", {
   it("lists the fields the placeholders and the code block name, once each", {
     template <- tip_template(
       tip_title("{{ label }}"),
@@ -88,25 +88,25 @@ describe("tip_template_fields()", {
       tip_fields(Records = "{{ records }}"),
       tip_code("sql")
     )
-    expect_identical(tip_template_fields(template), c("label", "a", "status", "records", "sql"))
+    expect_identical(template_fields(template), c("label", "a", "status", "records", "sql"))
   })
 
   it("reads every placeholder the engine lists, including a title's kicker and meta", {
-    rules <- tip_rules()
-    local_mocked_bindings(tip_rules = function() rules)
+    rules <- engine_rules()
+    local_mocked_bindings(engine_rules = function() rules)
     template <- tip_template(tip_title("{{ label }}"))
     # A block carrying the title's optional fields, as a later version will make them.
     template[[1]]$kicker <- "{{ kind }}"
     template[[1]]$meta <- "{{ when | number:0 }}"
-    expect_identical(tip_template_fields(template), c("label", "kind", "when"))
+    expect_identical(template_fields(template), c("label", "kind", "when"))
   })
 })
 
 describe("tip_define()", {
-  withr::defer(tip_reset())
+  withr::defer(reset_templates())
 
   it("returns a data block that defines each template, which the runtime script reads, with the dependency", {
-    tip_reset()
+    reset_templates()
     got <- tip_define(diff = tip_template(tip_title("{{ label }}")), plain = list(list(type = "text", text = "x")))
     html <- as.character(got)
     expect_match(html, "{\"op\":\"define\",\"name\":\"diff\",\"blocks\":[", fixed = TRUE)
@@ -119,13 +119,13 @@ describe("tip_define()", {
   })
 
   it("remembers the templates, with their fields", {
-    tip_reset()
+    reset_templates()
     tip_define(diff = tip_template(tip_title("{{ label }}"), tip_text("{{ n }}")))
-    expect_identical(tip_known()$diff$fields, c("label", "n"))
+    expect_identical(known_templates()$diff$fields, c("label", "n"))
   })
 
   it("accepts one bare block as a template", {
-    tip_reset()
+    reset_templates()
     expect_match(as.character(tip_define(one = list(type = "text", text = "x"))), "\"name\":\"one\"", fixed = TRUE)
   })
 
@@ -148,7 +148,7 @@ describe("tip_define()", {
 
   it("accepts Shiny ns() module-namespaced template names so two module copies do not overwrite each other", {
     skip_if_not_installed("shiny")
-    tip_reset()
+    reset_templates()
     ns_a <- shiny::NS("mod_a")
     ns_b <- shiny::NS("mod_b")
     ns_nested <- shiny::NS("outer")("inner")
@@ -163,8 +163,8 @@ describe("tip_define()", {
     )
     expect_match(as.character(a), "\"name\":\"mod_a-card\"", fixed = TRUE)
     expect_match(as.character(b), "\"name\":\"mod_b-card\"", fixed = TRUE)
-    expect_identical(tip_known()[["mod_a-card"]]$fields, "a")
-    expect_identical(tip_known()[["mod_b-card"]]$fields, "b")
+    expect_identical(known_templates()[["mod_a-card"]]$fields, "a")
+    expect_identical(known_templates()[["mod_b-card"]]$fields, "b")
     expect_error(tip_define(`-card` = tip_template(tip_text("a"))), class = "hc_error_name")
     expect_error(tip_define(`mod-` = tip_template(tip_text("a"))), class = "hc_error_name")
     expect_error(tip_define(`mod--card` = tip_template(tip_text("a"))), class = "hc_error_name")
@@ -175,8 +175,8 @@ describe("tip_define()", {
 })
 
 describe("tip_template() with head, body and foot slots", {
-  withr::defer(tip_reset())
-  tip_reset()
+  withr::defer(reset_templates())
+  reset_templates()
 
   it("orders head, body and foot blocks and records their fields including dynamic badge status", {
     tpl <- tip_template(
@@ -186,7 +186,7 @@ describe("tip_template() with head, body and foot slots", {
     )
     expect_s3_class(tpl, "hc_template")
     expect_identical(vapply(tpl, function(b) b$type, ""), c("title", "badge", "fields", "text"))
-    expect_identical(tip_template_fields(tpl), c("label", "status", "tone", "n", "source"))
+    expect_identical(template_fields(tpl), c("label", "status", "tone", "n", "source"))
     expect_output(print(tpl), "<tip template: head(title, badge), body(fields), foot(text)>", fixed = TRUE)
   })
 
@@ -196,13 +196,13 @@ describe("tip_template() with head, body and foot slots", {
       body = tip_badge("{{ status }}", status = "{{ tone }}"),
       foot = tip_text("Footnote")
     )
-    plain <- tip_blocks_plain(tpl)
+    plain <- blocks_plain(tpl)
     types <- vapply(plain, function(b) b$type, "")
     expect_identical(types, c("title", "badge_data", "slot_divider", "group", "text"))
     expect_identical(plain[[5]]$parent, "hc_foot")
 
     foot_only <- tip_template(foot = tip_text("Only foot"))
-    expect_identical(vapply(tip_blocks_plain(foot_only), function(b) b$type, ""), c("group", "text"))
+    expect_identical(vapply(blocks_plain(foot_only), function(b) b$type, ""), c("group", "text"))
   })
 
   it("allows positional body blocks alongside head or foot, and rejects ambiguous or unknown slots", {
@@ -224,8 +224,8 @@ describe("tip_template() with head, body and foot slots", {
 })
 
 describe("tip_template() with HTML in place of a block", {
-  tip_reset()
-  withr::defer(tip_reset())
+  reset_templates()
+  withr::defer(reset_templates())
 
   it("takes HTML() text, a tag and a tag list in a slot as tip_text() of it", {
     html <- htmltools::HTML("<b>{{ a }}</b>")
@@ -284,7 +284,7 @@ describe("tip_template() with HTML in place of a block", {
       class = "hc_warning_html"
     )
     script <- htmltools::HTML("<b>{{ team }}</b><script>var x = '{{ hidden }}';</script>")
-    expect_identical(tip_template_fields(tip_template(body = script)), "team")
+    expect_identical(template_fields(tip_template(body = script)), "team")
   })
 
   it("leaves out empty HTML as no words", {
@@ -340,25 +340,25 @@ describe("tip_template() with HTML in place of a block", {
   it("is defined by name from bare HTML, as a template of one block", {
     html <- htmltools::tagList(htmltools::tags$b("{{ team }}"), htmltools::tags$i("x"))
     tip_define(bare = html, long = tip_template(tip_text(html)))
-    expect_identical(tip_known()$bare$body, tip_known()$long$body)
+    expect_identical(known_templates()$bare$body, known_templates()$long$body)
   })
 
   it("is defined by name with the fields of its HTML", {
     tip_define(slot_html = list(tip_title("{{ label }}"), htmltools::HTML("<i>{{ team }}</i>")))
-    expect_identical(tip_known()$slot_html$fields, c("label", "team"))
+    expect_identical(known_templates()$slot_html$fields, c("label", "team"))
   })
 
   it("keeps a template's title icon in the registry, strips it from JSON, and warns when it changes", {
-    withr::defer(tip_reset())
-    key <- intersect("title", unlist(tip_contract()$icons$keys))
+    withr::defer(reset_templates())
+    key <- intersect("title", unlist(engine_contract()$icons$keys))
     star <- htmltools::tags$span("*", class = "star")
     tip_define(with_icon = tip_template(tip_title("{{ label }}", icon = star)))
-    expect_identical(tip_known()$with_icon$title_icon$html[[key]], "<span class=\"star\">*</span>")
-    expect_no_match(tip_known()$with_icon$body, "icon", fixed = TRUE)
+    expect_identical(known_templates()$with_icon$title_icon$html[[key]], "<span class=\"star\">*</span>")
+    expect_no_match(known_templates()$with_icon$body, "icon", fixed = TRUE)
     expect_warning(
       tip_define(with_icon = tip_template(tip_title("{{ label }}", icon = FALSE))),
       class = "hc_warning_template"
     )
-    expect_identical(tip_known()$with_icon$title_icon$html[[key]], "")
+    expect_identical(known_templates()$with_icon$title_icon$html[[key]], "")
   })
 })

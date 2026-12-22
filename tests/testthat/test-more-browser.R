@@ -101,7 +101,7 @@ describe("tip_on(more = tip_more(on = )) and tip_spec(more = tip_more(on = )) in
   )
   url <- app$url
   page <- local_page(url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
 
   it("starts and connects", {
     expect_true(app$proc$is_alive())

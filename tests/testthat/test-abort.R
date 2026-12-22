@@ -1,31 +1,31 @@
-describe("tip_bullets()", {
+describe("problem_bullets()", {
   it("marks every problem and says how many more there were", {
-    expect_named(tip_bullets(c("a", "b")), c("x", "x"))
-    many <- tip_bullets(paste("problem", 1:12))
+    expect_named(problem_bullets(c("a", "b")), c("x", "x"))
+    many <- problem_bullets(paste("problem", 1:12))
     expect_length(many, 11L)
     expect_identical(unname(many[["i"]]), "... and 2 more.")
   })
 })
 
-describe("tip_near()", {
+describe("did_you_mean()", {
   it("suggests a close name, and says nothing for a far one", {
-    expect_match(tip_near("dif", c("diff", "other")), "Did you mean \"diff\"")
-    expect_identical(tip_near("zzzzzz", c("diff", "other")), "")
+    expect_match(did_you_mean("dif", c("diff", "other")), "Did you mean \"diff\"")
+    expect_identical(did_you_mean("zzzzzz", c("diff", "other")), "")
   })
 })
 
-describe("tip_escape()", {
+describe("escape_braces()", {
   it("doubles braces so cli prints them as written", {
-    expect_identical(tip_escape("{{ a }}"), "{{{{ a }}}}")
-    expect_identical(cli::format_inline(tip_escape("{{ a }}")), "{{ a }}")
+    expect_identical(escape_braces("{{ a }}"), "{{{{ a }}}}")
+    expect_identical(cli::format_inline(escape_braces("{{ a }}")), "{{ a }}")
   })
 })
 
-describe("tip_abort() and tip_warn()", {
+describe("hc_abort() and hc_warn()", {
   it("add the package's class to the one given", {
-    expect_error(tip_abort("x", class = "hc_error_demo"), class = "hc_error")
-    expect_error(tip_abort("x", class = "hc_error_demo"), class = "hc_error_demo")
-    expect_warning(tip_warn("x", class = "hc_warning_demo"), class = "hc_warning")
+    expect_error(hc_abort("x", class = "hc_error_demo"), class = "hc_error")
+    expect_error(hc_abort("x", class = "hc_error_demo"), class = "hc_error_demo")
+    expect_warning(hc_warn("x", class = "hc_warning_demo"), class = "hc_warning")
   })
   it("format a once-per-session warning only when it is shown, and show it again after a reset", {
     skip_if_not_installed("withr")
@@ -42,7 +42,7 @@ describe("tip_abort() and tip_warn()", {
       .package = "cli"
     )
     warn <- function() {
-      tip_warn("Demo {.val {1}}.", class = "hc_warning_demo", .frequency = "once", .frequency_id = id)
+      hc_warn("Demo {.val {1}}.", class = "hc_warning_demo", .frequency = "once", .frequency_id = id)
     }
     expect_warning(warn(), "Demo 1", class = "hc_warning_demo")
     shown <- formatted

@@ -2,20 +2,20 @@ tag_html <- function(style) as.character(tip_on(htmltools::tags$button("Run"), "
 
 describe("tip_shape()", {
   it("maps every engine contract shape word to R, renaming block to offset and nothing else", {
-    contract_shapes <- unlist(tip_size_field("shape")$values)
+    contract_shapes <- unlist(size_field("shape")$values)
     # Written out on purpose, not read from the contract: the help page states it, so an engine copy that changes it must
     # fail here and bring the help page along.
-    expect_setequal(tip_shape_names(), c("card", "cut", "pill", "offset", "edge"))
-    expect_setequal(vapply(tip_shape_names(), tip_shape_engine_name, ""), contract_shapes)
-    for (shape in tip_shape_names()) {
+    expect_setequal(shape_names(), c("card", "cut", "pill", "offset", "edge"))
+    expect_setequal(vapply(shape_names(), shape_engine_name, ""), contract_shapes)
+    for (shape in shape_names()) {
       expect_identical(tip_shape(shape)$type, shape)
       expect_identical(tip_style(shape = shape)$shape, shape)
     }
     expect_error(tip_shape("block"), "offset", class = "hc_error_style_shape")
     expect_error(tip_style(shape = "block"), "offset", class = "hc_error_style_shape")
     expect_identical(
-      tip_shape_values(tip_style(shape = "offset")),
-      stats::setNames(list("block"), tip_size_field("shape")$maps_to)
+      shape_values(tip_style(shape = "offset")),
+      stats::setNames(list("block"), size_field("shape")$maps_to)
     )
   })
 
@@ -31,17 +31,17 @@ describe("tip_shape()", {
   })
 
   it("maps intensity piecewise straight onto each shape's contract range", {
-    ranges <- tip_size_field("shape_size")$by_shape
+    ranges <- size_field("shape_size")$by_shape
     for (engine_word in names(ranges)) {
       rule <- ranges[[engine_word]]
-      r_word <- tip_shape_r_name(engine_word)
-      expect_equal(tip_shape_size_px(r_word, -1), rule$min, info = r_word)
-      expect_equal(tip_shape_size_px(r_word, 0), rule$default, info = r_word)
-      expect_equal(tip_shape_size_px(r_word, 1), rule$max, info = r_word)
-      expect_equal(tip_shape_size_px(r_word, -0.5), (rule$min + rule$default) / 2, info = r_word)
-      expect_equal(tip_shape_size_px(r_word, 0.5), (rule$default + rule$max) / 2, info = r_word)
+      r_word <- shape_r_name(engine_word)
+      expect_equal(shape_size_px(r_word, -1), rule$min, info = r_word)
+      expect_equal(shape_size_px(r_word, 0), rule$default, info = r_word)
+      expect_equal(shape_size_px(r_word, 1), rule$max, info = r_word)
+      expect_equal(shape_size_px(r_word, -0.5), (rule$min + rule$default) / 2, info = r_word)
+      expect_equal(shape_size_px(r_word, 0.5), (rule$default + rule$max) / 2, info = r_word)
     }
-    expect_null(tip_shape_size_px("card", 0))
+    expect_null(shape_size_px("card", 0))
   })
 
   it("errors on intensity outside -1 to 1 instead of clamping silently", {
@@ -61,7 +61,7 @@ describe("tip_shape()", {
     expect_error(tip_style("modern", shape = tip_shape(intensity = 0.5)), "card", class = "hc_error_style_shape")
   })
 
-  it("checks colour with tip_read_colour() and raises hc_error_argument for invalid colours", {
+  it("checks colour with read_colour() and raises hc_error_argument for invalid colours", {
     expect_identical(tip_shape(colour = c(dark = "#93C5FD"))$colour, c(dark = "#93c5fd"))
     for (bad in list(1, c("red", "blue"), c(light = "notacolour"), c(mid = "#111111"), NA_character_)) {
       expect_error(tip_shape(colour = bad), class = "hc_error_argument")
@@ -89,19 +89,19 @@ describe("tip_style(shape =)", {
   })
 
   it("treats a plain word identically to tip_shape(<word>)", {
-    for (word in tip_shape_names()) {
+    for (word in shape_names()) {
       expect_identical(tip_style(shape = word), tip_style(shape = tip_shape(word)))
       expect_identical(tag_html(tip_style(shape = word)), tag_html(tip_style(shape = tip_shape(word))))
       expect_identical(
-        tip_size_css(tip_style(shape = word), "body"),
-        tip_size_css(tip_style(shape = tip_shape(word)), "body")
+        size_css(tip_style(shape = word), "body"),
+        size_css(tip_style(shape = tip_shape(word)), "body")
       )
     }
   })
 
   it("works when a tip_shape() is passed directly as style =", {
     helper <- tip_shape("cut", intensity = 0.5, colour = "#1D4ED8")
-    expect_identical(tip_as_style(helper), tip_style(shape = helper))
+    expect_identical(as_style(helper), tip_style(shape = helper))
     expect_identical(tag_html(helper), tag_html(tip_style(shape = helper)))
   })
 
@@ -115,66 +115,66 @@ describe("tip_style(shape =)", {
   })
 
   it("writes the shape and shape-size as the engine's variables, on the page and on a tag", {
-    expect_match(tip_size_css(tip_style(shape = "edge"), "body"), paste0(variable("shape"), ": edge;"), fixed = TRUE)
+    expect_match(size_css(tip_style(shape = "edge"), "body"), paste0(variable("shape"), ": edge;"), fixed = TRUE)
     expect_match(
-      tip_size_css(tip_style(shape = tip_shape("cut", intensity = 0.5)), "body"),
-      paste0(variable("shape-size"), ": ", tip_shape_size_px("cut", 0.5), "px;"),
+      size_css(tip_style(shape = tip_shape("cut", intensity = 0.5)), "body"),
+      paste0(variable("shape-size"), ": ", shape_size_px("cut", 0.5), "px;"),
       fixed = TRUE
     )
-    tag <- tip_style_tag(tip_style(shape = "pill"))
-    expect_false(is.null(tag$attribs[[tip_theme_attribute()]]))
-    expect_match(tag_html(tip_style(shape = "pill")), tip_theme_attribute(), fixed = TRUE)
+    tag <- style_tag(tip_style(shape = "pill"))
+    expect_false(is.null(tag$attribs[[theme_attribute()]]))
+    expect_match(tag_html(tip_style(shape = "pill")), theme_attribute(), fixed = TRUE)
     # Two tags with two shapes, intensities or colours get different markers.
     expect_false(identical(
-      tip_style_tag(tip_style(shape = "pill"))$attribs[[tip_theme_attribute()]],
-      tip_style_tag(tip_style(shape = "cut"))$attribs[[tip_theme_attribute()]]
+      style_tag(tip_style(shape = "pill"))$attribs[[theme_attribute()]],
+      style_tag(tip_style(shape = "cut"))$attribs[[theme_attribute()]]
     ))
     expect_false(identical(
-      tip_style_tag(tip_style(shape = tip_shape("cut", intensity = -1)))$attribs[[tip_theme_attribute()]],
-      tip_style_tag(tip_style(shape = tip_shape("cut", intensity = 1)))$attribs[[tip_theme_attribute()]]
+      style_tag(tip_style(shape = tip_shape("cut", intensity = -1)))$attribs[[theme_attribute()]],
+      style_tag(tip_style(shape = tip_shape("cut", intensity = 1)))$attribs[[theme_attribute()]]
     ))
     expect_false(identical(
-      tip_style_tag(tip_style(shape = tip_shape("edge", colour = "#1D4ED8")))$attribs[[tip_theme_attribute()]],
-      tip_style_tag(tip_style(shape = tip_shape("edge", colour = "#B45309")))$attribs[[tip_theme_attribute()]]
+      style_tag(tip_style(shape = tip_shape("edge", colour = "#1D4ED8")))$attribs[[theme_attribute()]],
+      style_tag(tip_style(shape = tip_shape("edge", colour = "#B45309")))$attribs[[theme_attribute()]]
     ))
-    expect_identical(tip_size_css(tip_style(), "body"), "")
+    expect_identical(size_css(tip_style(), "body"), "")
     # Without a type or preset, an intensity-only style writes no shape-size variable.
     rlang::reset_warning_verbosity("hc-shape-intensity-no-shape")
     expect_warning(
-      expect_identical(tip_size_css(tip_style(shape = tip_shape(intensity = 0.5)), "body"), ""),
+      expect_identical(size_css(tip_style(shape = tip_shape(intensity = 0.5)), "body"), ""),
       class = "hc_warning_style_shape"
     )
   })
 
   it("edits a preset without changing its shape when type is left out", {
-    block_rule <- tip_size_field("shape_size")$by_shape$block
+    block_rule <- size_field("shape_size")$by_shape$block
     style <- tip_style("swiss", shape = tip_shape(intensity = 1))
     expect_identical(style$preset, "swiss")
     expect_null(style$shape)
-    css <- tip_size_css(style, "body")
+    css <- size_css(style, "body")
     expect_match(css, paste0(variable("shape-size"), ": ", block_rule$max, "px;"), fixed = TRUE)
     expect_no_match(css, paste0(variable("shape"), ":"), fixed = TRUE)
-    tag <- tip_style_tag(style)
-    expect_identical(tag$attribs[[tip_attribute("set")]], "shape-size")
+    tag <- style_tag(style)
+    expect_identical(tag$attribs[[engine_attribute("set")]], "shape-size")
     # intensity = 0 explicitly writes the engine's usual size.
-    css0 <- tip_size_css(tip_style("swiss", shape = tip_shape(intensity = 0)), "body")
+    css0 <- size_css(tip_style("swiss", shape = tip_shape(intensity = 0)), "body")
     expect_match(css0, paste0(variable("shape-size"), ": ", block_rule$default, "px;"), fixed = TRUE)
   })
 
   it("writes shape colour in light and dark without a contrast warning", {
     style <- tip_style("swiss", shape = tip_shape("offset", colour = c(light = "#1D4ED8", dark = "#93C5FD")))
     expect_silent(tip_style("swiss", shape = tip_shape("offset", colour = c(light = "#1D4ED8", dark = "#93C5FD"))))
-    css <- tip_theme_css(tip_style_theme_for_css(style), "body")
+    css <- theme_css(style_theme_for_css(style), "body")
     expect_match(css, paste0(variable("shape-colour"), ": #1d4ed8;"), fixed = TRUE)
     expect_match(css, paste0(variable("shape-colour"), ": #93c5fd;"), fixed = TRUE)
     expect_match(css, "[data-bs-theme=\"dark\"] body", fixed = TRUE)
     expect_match(css, "prefers-color-scheme: dark", fixed = TRUE)
     # A single colour applies to both modes (no dark override needed).
-    one <- tip_theme_css(tip_style_theme_for_css(tip_style(shape = tip_shape("edge", colour = "#B45309"))), "body")
+    one <- theme_css(style_theme_for_css(tip_style(shape = tip_shape("edge", colour = "#B45309"))), "body")
     expect_match(one, paste0(variable("shape-colour"), ": #b45309;"), fixed = TRUE)
     expect_no_match(one, "prefers-color-scheme: dark", fixed = TRUE)
     # On a tag, the engine's `set` attribute includes shape-colour.
-    expect_match(tip_style_tag(style)$attribs[[tip_attribute("set")]], "shape-colour", fixed = TRUE)
+    expect_match(style_tag(style)$attribs[[engine_attribute("set")]], "shape-colour", fixed = TRUE)
   })
 
   it("keeps a preset beside it", {
@@ -187,29 +187,29 @@ describe("tip_style(shape =)", {
       shape = tip_shape("offset", intensity = 1, colour = c(light = "#1D4ED8", dark = "#1E3A8A")),
       gap = 8
     )
-    expect_identical(tip_style_over(tip_style(gap = 4), far)$shape, "offset")
-    expect_identical(tip_style_over(tip_style(gap = 4), far)$shape_intensity, 1)
-    expect_identical(tip_style_over(tip_style(gap = 4), far)$shape_colour, c(light = "#1d4ed8", dark = "#1e3a8a"))
-    expect_identical(tip_style_over(tip_style(shape = "cut"), far)$shape, "cut")
-    expect_identical(tip_style_over(tip_style(shape = "cut"), far)$gap, 8L)
+    expect_identical(style_over(tip_style(gap = 4), far)$shape, "offset")
+    expect_identical(style_over(tip_style(gap = 4), far)$shape_intensity, 1)
+    expect_identical(style_over(tip_style(gap = 4), far)$shape_colour, c(light = "#1d4ed8", dark = "#1e3a8a"))
+    expect_identical(style_over(tip_style(shape = "cut"), far)$shape, "cut")
+    expect_identical(style_over(tip_style(shape = "cut"), far)$gap, 8L)
     # intensity = 0 overrides a farther intensity = 1.
-    expect_identical(tip_style_over(tip_style(shape = tip_shape(intensity = 0)), far)$shape_intensity, 0)
+    expect_identical(style_over(tip_style(shape = tip_shape(intensity = 0)), far)$shape_intensity, 0)
     # Nearer card drops a farther intensity.
-    expect_null(tip_style_over(tip_style(shape = "card"), far)$shape_intensity)
+    expect_null(style_over(tip_style(shape = "card"), far)$shape_intensity)
     # Tag's shape colour beats page's; dark-only keeps page's light.
     expect_identical(
-      tip_style_over(tip_style(shape = tip_shape(colour = "#B45309")), far)$shape_colour,
+      style_over(tip_style(shape = tip_shape(colour = "#B45309")), far)$shape_colour,
       c(light = "#b45309")
     )
     expect_identical(
-      tip_style_over(tip_style(shape = tip_shape(colour = c(dark = "#93C5FD"))), far)$shape_colour,
+      style_over(tip_style(shape = tip_shape(colour = c(dark = "#93C5FD"))), far)$shape_colour,
       c(light = "#1d4ed8", dark = "#93c5fd")
     )
     # Merging an intensity-only style over a preset resolves against that preset's shape.
-    merged <- tip_style_over(tip_style(shape = tip_shape(intensity = 0.5)), tip_style("swiss"))
+    merged <- style_over(tip_style(shape = tip_shape(intensity = 0.5)), tip_style("swiss"))
     expect_match(
-      tip_size_css(merged, "body"),
-      paste0(variable("shape-size"), ": ", tip_shape_size_px("offset", 0.5), "px;"),
+      size_css(merged, "body"),
+      paste0(variable("shape-size"), ": ", shape_size_px("offset", 0.5), "px;"),
       fixed = TRUE
     )
   })
@@ -219,18 +219,18 @@ describe("tip_style(shape =)", {
     token_style <- tip_style(theme = stats::setNames(list("#ff0000"), sc_var))
     helper_style <- tip_style(shape = tip_shape("offset", colour = "#0000ff"))
     # Helper nearer than token: helper wins.
-    m1 <- tip_style_over(helper_style, token_style)
-    css1 <- tip_theme_css(tip_style_theme_for_css(m1), "body")
+    m1 <- style_over(helper_style, token_style)
+    css1 <- theme_css(style_theme_for_css(m1), "body")
     expect_match(css1, paste0(sc_var, ": #0000ff;"), fixed = TRUE)
     expect_no_match(css1, "#ff0000", fixed = TRUE)
     # Token nearer than helper: token wins.
-    m2 <- tip_style_over(token_style, helper_style)
-    css2 <- tip_theme_css(tip_style_theme_for_css(m2), "body")
+    m2 <- style_over(token_style, helper_style)
+    css2 <- theme_css(style_theme_for_css(m2), "body")
     expect_match(css2, paste0(sc_var, ": #ff0000;"), fixed = TRUE)
     expect_no_match(css2, "#0000ff", fixed = TRUE)
     # Both on the same tip_style() call: tip_shape(colour =) wins.
     both <- tip_style(theme = stats::setNames(list("#ff0000"), sc_var), shape = tip_shape("offset", colour = "#0000ff"))
-    css3 <- tip_theme_css(tip_style_theme_for_css(both), "body")
+    css3 <- theme_css(style_theme_for_css(both), "body")
     expect_match(css3, paste0(sc_var, ": #0000ff;"), fixed = TRUE)
     expect_no_match(css3, "#ff0000", fixed = TRUE)
   })
@@ -239,17 +239,17 @@ describe("tip_style(shape =)", {
     sc_var <- variable("shape-colour")
     far <- tip_style(theme = stats::setNames(list("#FF0000"), sc_var))
     dark_only <- tip_style(shape = tip_shape(colour = c(dark = "#333333")))
-    got <- tip_style_over(dark_only, far)
+    got <- style_over(dark_only, far)
     expect_identical(got$shape_colour, c(light = "#ff0000", dark = "#333333"))
     expect_null(got$theme$tokens[[sc_var]])
-    css <- tip_theme_css(tip_style_theme_for_css(got), "body")
+    css <- theme_css(style_theme_for_css(got), "body")
     expect_match(css, paste0(sc_var, ": #ff0000;"), fixed = TRUE)
     expect_match(css, paste0(sc_var, ": #333333;"), fixed = TRUE)
     # A farther colour of the same role still gives its light value, ahead of the token.
     far_both <- tip_style(shape = tip_shape(colour = "#0000FF"), theme = stats::setNames(list("#FF0000"), sc_var))
-    expect_identical(tip_style_over(dark_only, far_both)$shape_colour, c(light = "#0000ff", dark = "#333333"))
+    expect_identical(style_over(dark_only, far_both)$shape_colour, c(light = "#0000ff", dark = "#333333"))
     # A full pair replaces the token.
-    full <- tip_style_over(tip_style(shape = tip_shape(colour = c(light = "#00FF00", dark = "#333333"))), far)
+    full <- style_over(tip_style(shape = tip_shape(colour = c(light = "#00FF00", dark = "#333333"))), far)
     expect_identical(full$shape_colour, c(light = "#00ff00", dark = "#333333"))
     expect_null(full$theme$tokens[[sc_var]])
   })
@@ -259,7 +259,7 @@ describe("tip_style(shape =)", {
     far <- tip_style(theme = stats::setNames(list("4px"), sc_var))
     dark_only <- tip_style(shape = tip_shape(colour = c(dark = "#333333")))
     rlang::reset_warning_verbosity(paste0("hc-colour-token-", sc_var))
-    expect_warning(got <- tip_style_over(dark_only, far), "not a colour", class = "hc_warning_style_colour")
+    expect_warning(got <- style_over(dark_only, far), "not a colour", class = "hc_warning_style_colour")
     expect_identical(got$shape_colour, c(dark = "#333333"))
     expect_null(got$theme$tokens[[sc_var]])
   })
@@ -271,14 +271,14 @@ describe("tip_style(shape =)", {
     near_shape <- tip_style(shape = tip_shape(colour = c(dark = "#333333")))
     rlang::reset_warning_verbosity(paste0("hc-colour-token-", variable("shape-colour")))
     rlang::reset_warning_verbosity(paste0("hc-colour-token-", variable("join-colour")))
-    expect_warning(tip_style_over(near_shape, far_shape), class = "hc_warning_style_colour")
-    expect_warning(tip_style_over(near_join, far_join), class = "hc_warning_style_colour")
+    expect_warning(style_over(near_shape, far_shape), class = "hc_warning_style_colour")
+    expect_warning(style_over(near_join, far_join), class = "hc_warning_style_colour")
   })
 
   it("does not bring back a token that a farther style's own colour had already dropped", {
     sc_var <- variable("shape-colour")
     far <- tip_style(theme = stats::setNames(list("#ff0000"), sc_var), shape = tip_shape(colour = c(dark = "#111111")))
-    got <- tip_style_over(tip_style(shape = tip_shape(colour = c(dark = "#222222"))), far)
+    got <- style_over(tip_style(shape = tip_shape(colour = c(dark = "#222222"))), far)
     expect_identical(got$shape_colour, c(dark = "#222222"))
     expect_null(got$theme$tokens[[sc_var]])
   })
@@ -329,54 +329,54 @@ describe("shape = wherever style = goes", {
   })
 })
 
-describe("tip_shape_intensity()", {
-  it("is the inverse of tip_shape_size_px() for each sized shape", {
-    ranges <- tip_size_field("shape_size")$by_shape
+describe("shape_intensity()", {
+  it("is the inverse of shape_size_px() for each sized shape", {
+    ranges <- size_field("shape_size")$by_shape
     for (engine_word in names(ranges)) {
-      r_word <- tip_shape_r_name(engine_word)
+      r_word <- shape_r_name(engine_word)
       for (intensity in c(-1, -0.5, 0, 0.25, 1)) {
-        px <- tip_shape_size_px(r_word, intensity)
-        expect_equal(tip_shape_intensity(r_word, px), intensity, info = paste(r_word, intensity))
+        px <- shape_size_px(r_word, intensity)
+        expect_equal(shape_intensity(r_word, px), intensity, info = paste(r_word, intensity))
       }
     }
   })
 
-  it("gives the px of tip_shape_size_px() back at the ends of each range", {
-    ranges <- tip_size_field("shape_size")$by_shape
+  it("gives the px of shape_size_px() back at the ends of each range", {
+    ranges <- size_field("shape_size")$by_shape
     for (engine_word in names(ranges)) {
       rule <- ranges[[engine_word]]
-      r_word <- tip_shape_r_name(engine_word)
-      expect_equal(tip_shape_size_px(r_word, tip_shape_intensity(r_word, rule$min)), rule$min, info = r_word)
-      expect_equal(tip_shape_size_px(r_word, tip_shape_intensity(r_word, rule$max)), rule$max, info = r_word)
+      r_word <- shape_r_name(engine_word)
+      expect_equal(shape_size_px(r_word, shape_intensity(r_word, rule$min)), rule$min, info = r_word)
+      expect_equal(shape_size_px(r_word, shape_intensity(r_word, rule$max)), rule$max, info = r_word)
     }
   })
 
   it("is NA for card, which has no size, and 0 when no size is given", {
-    expect_identical(tip_shape_intensity("card", NULL), NA_real_)
-    expect_identical(tip_shape_intensity("card", 5), NA_real_)
-    expect_identical(tip_shape_intensity("cut"), 0)
+    expect_identical(shape_intensity("card", NULL), NA_real_)
+    expect_identical(shape_intensity("card", 5), NA_real_)
+    expect_identical(shape_intensity("cut"), 0)
   })
 
   it("is 0 for a size outside the shape's range, as the engine keeps its default size then", {
-    rule <- tip_size_field("shape_size")$by_shape$cut
-    expect_identical(tip_shape_intensity("cut", rule$max + 1), 0)
-    expect_identical(tip_shape_intensity("cut", rule$min - 1), 0)
+    rule <- size_field("shape_size")$by_shape$cut
+    expect_identical(shape_intensity("cut", rule$max + 1), 0)
+    expect_identical(shape_intensity("cut", rule$min - 1), 0)
   })
 })
 
-describe("tip_preset_shape() and tip_preset_intensity()", {
+describe("preset_shape() and preset_intensity()", {
   it("name the engine's default shape for a file with no shape, and R's word for block", {
-    expect_identical(tip_preset_shape(list()), tip_shape_r_name(tip_size_field("shape")$default))
-    expect_identical(tip_preset_shape(list(shape = "block")), "offset")
-    expect_identical(tip_preset_shape(list(shape = "cut")), "cut")
+    expect_identical(preset_shape(list()), shape_r_name(size_field("shape")$default))
+    expect_identical(preset_shape(list(shape = "block")), "offset")
+    expect_identical(preset_shape(list(shape = "cut")), "cut")
     # A file with a size and no shape is a card with a size, never the size read as the shape.
-    expect_identical(tip_preset_shape(list(shape_size = 18)), tip_shape_r_name(tip_size_field("shape")$default))
+    expect_identical(preset_shape(list(shape_size = 18)), shape_r_name(size_field("shape")$default))
   })
 
   it("read the size a file sets as an intensity, and 0 when it sets none", {
-    expect_identical(tip_preset_intensity(list(shape = "cut")), 0)
-    expect_equal(tip_preset_intensity(list(shape = "cut", shape_size = 18)), 0.5)
-    expect_equal(tip_preset_intensity(list(shape = "block", shape_size = 0)), -1)
-    expect_identical(tip_preset_intensity(list(shape = "card", shape_size = 3)), NA_real_)
+    expect_identical(preset_intensity(list(shape = "cut")), 0)
+    expect_equal(preset_intensity(list(shape = "cut", shape_size = 18)), 0.5)
+    expect_equal(preset_intensity(list(shape = "block", shape_size = 0)), -1)
+    expect_identical(preset_intensity(list(shape = "card", shape_size = 3)), NA_real_)
   })
 })

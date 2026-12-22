@@ -105,7 +105,7 @@ describe("a selectize and a delegated handler in a DT row card shown in place", 
     expect_true(page$wait_until(sprintf(
       "document.querySelector('%s')?.getAttribute('%s') === 'pin'",
       dt_row(id, 1),
-      tip_attribute("open")
+      engine_attribute("open")
     )))
     expect_true(page$wait_until(
       "document.querySelector('[data-hc-panel] .hc-more-strip-in button') !== null"

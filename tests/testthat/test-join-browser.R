@@ -12,7 +12,7 @@ join_item <- function(id, top, style, wide = FALSE, left = 300L) {
 }
 
 describe("tip_join() in a real tip", {
-  css <- tip_names()$css
+  css <- engine_names()$css
   # The page asks for a 10 px arrow, and every tag changes one part of the join.
   path <- page_file(
     use_hovercraft(style = tip_style(join = tip_join("arrow", size = 10))),
@@ -71,12 +71,12 @@ describe("tip_join() in a real tip", {
       ),
       css,
       id,
-      tip_names()$prefix
+      engine_names()$prefix
     )))
   }
 
   it("draws the page's arrow size, and a tag's own over it", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     expect_identical(drawn("page")$arrow, "10px")
     expect_identical(drawn("small")$arrow, "8px")
     expect_identical(drawn("large")$arrow, "12px")
@@ -121,7 +121,7 @@ describe("tip_join() in a real tip", {
         "(() => { const p = document.querySelector('.%s-join path'); const m = p?.getAttribute('d').match(/^M([0-9.]+)/);",
         " return !!m && Math.abs(Number(m[1]) - %f) < 6; })()"
       ),
-      tip_names()$css,
+      engine_names()$css,
       x
     )))
   })
@@ -163,12 +163,12 @@ describe("a preset the page gives over the option's join", {
   page <- local_page(path, environment())
 
   it("draws the preset's curve at its own size, not the option's arrow", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$hover("#lively")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%1$s-join')?.style.getPropertyValue('--%2$s-i-tip-join-width') === '1.25'",
-      tip_names()$css,
-      tip_names()$prefix
+      engine_names()$css,
+      engine_names()$prefix
     )))
     expect_identical(page$problems(), character())
   })

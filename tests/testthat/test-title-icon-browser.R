@@ -17,7 +17,7 @@ describe("the title icon of a tip", {
       sprintf("top: %dpx; left: 40px;", top)
     )
   }
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   title_icon_sel <- sprintf("%s .%s-title-icon", hint, css)
   open <- function(page, id) {
@@ -50,7 +50,7 @@ describe("the title icon of a tip", {
   })
 
   it("gives a shared template's title icon to two tips", {
-    withr::defer(tip_reset())
+    withr::defer(reset_templates())
     file <- page_file(
       tip_define(shared_card = tip_template(tip_title("{{ label }}", icon = svg))),
       item("first", 60L, "shared_card"),

@@ -68,7 +68,7 @@ describe("server calls on the tips of a table in a Shiny app", {
     scores = scores
   )
   page <- local_page(app$url, environment(), warnings = TRUE)
-  css <- tip_names()$css
+  css <- engine_names()$css
   open_text <- sprintf("document.querySelector('.%s:not([hidden])')?.textContent", css)
   # Asks the server for one call, as the page would by setting an input.
   call <- function(fn, table, row = NULL, column = NULL, text = NULL) {

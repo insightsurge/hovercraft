@@ -83,7 +83,7 @@ describe("the browser helpers' waits on a tip that draws its join line", {
   ))
 
   it("waits in hover() until the tip's own entrance has started", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$evaluate(paste(
       "window.__frames = []; const start = Element.prototype.animate;",
       "Element.prototype.animate = function (keyframes, options) {",

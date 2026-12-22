@@ -3,36 +3,36 @@
 # version, commit and branch, each file's sha256 and the names the engine uses on the page. The rules it follows are in
 # its page contract, tip.json, beside it. Nothing in here is typed twice: R reads the names and the rules.
 
-tip_state <- new.env(parent = emptyenv())
+package_state <- new.env(parent = emptyenv())
 
-tip_path <- function(...) {
+engine_path <- function(...) {
   system.file("engine", ..., package = "hovercraft")
 }
 
-tip_engine <- function() {
-  if (is.null(tip_state$engine)) {
-    tip_state$engine <- jsonlite::read_json(tip_path("engine.json"), simplifyVector = FALSE)
+engine_info <- function() {
+  if (is.null(package_state$engine)) {
+    package_state$engine <- jsonlite::read_json(engine_path("engine.json"), simplifyVector = FALSE)
   }
-  tip_state$engine
+  package_state$engine
 }
 
-tip_engine_version <- function() tip_engine()$engine
+engine_version <- function() engine_info()$engine
 
-tip_names <- function() tip_engine()$names
+engine_names <- function() engine_info()$names
 
 # The engine's rules: its page contract, tip.json, which holds every setting, part and word R reads.
-tip_rules <- function() tip_contract()
+engine_rules <- function() engine_contract()
 
 # The engine's page contract, tip.json: its preset names, the class pattern and the attribute names.
-tip_contract <- function() {
-  if (is.null(tip_state$contract)) {
-    tip_state$contract <- jsonlite::read_json(tip_path("tip.json"), simplifyVector = FALSE)
+engine_contract <- function() {
+  if (is.null(package_state$contract)) {
+    package_state$contract <- jsonlite::read_json(engine_path("tip.json"), simplifyVector = FALSE)
   }
-  tip_state$contract
+  package_state$contract
 }
 
 # The Shiny session that is running, or NULL outside one (and when Shiny is not installed).
-tip_session <- function() {
+current_session <- function() {
   # nocov start: Shiny is installed wherever the package is tested; without it there is no session to find
   if (!requireNamespace("shiny", quietly = TRUE)) {
     return(NULL)
@@ -45,7 +45,7 @@ tip_session <- function() {
 # session the templates are that session's own (in the session's `userData`), so two sessions of one app that define one
 # name with different fields do not change each other's checks. Outside a session, at the page's UI and in tests, they
 # are the process's, which every session also sees: the UI of an app is built once and serves all its sessions.
-tip_session_templates <- function(create = FALSE, session = tip_session()) {
+session_templates <- function(create = FALSE, session = current_session()) {
   if (is.null(session) || !is.environment(session$userData)) {
     return(NULL)
   }
@@ -57,9 +57,9 @@ tip_session_templates <- function(create = FALSE, session = tip_session()) {
 }
 
 # The templates defined so far, by name: their fields. The session's own come over the process's.
-tip_known <- function(session = tip_session()) {
-  known <- if (is.null(tip_state$templates)) list() else tip_state$templates
-  own <- tip_session_templates(session = session)
+known_templates <- function(session = current_session()) {
+  known <- if (is.null(package_state$templates)) list() else package_state$templates
+  own <- session_templates(session = session)
   if (is.null(own)) {
     return(known)
   }
@@ -71,20 +71,20 @@ tip_known <- function(session = tip_session()) {
 
 # The templates that a definition in `session` can replace: the session's own, or, outside a session, the process's. One
 # defined page-wide that a session defines again for itself is not a replacement in the session's scope.
-tip_known_scope <- function(session = tip_session()) {
-  own <- tip_session_templates(session = session)
+known_scope <- function(session = current_session()) {
+  own <- session_templates(session = session)
   if (is.null(own)) {
-    if (is.null(tip_state$templates)) list() else tip_state$templates
+    if (is.null(package_state$templates)) list() else package_state$templates
   } else {
     as.list(own, all.names = TRUE)
   }
 }
 
 # Keeps one template's fields and body in the registry of the running session, or the process's outside one.
-tip_known_set <- function(name, value, session = tip_session()) {
-  own <- tip_session_templates(create = TRUE, session = session)
+known_set <- function(name, value, session = current_session()) {
+  own <- session_templates(create = TRUE, session = session)
   if (is.null(own)) {
-    tip_state$templates[[name]] <- value
+    package_state$templates[[name]] <- value
   } else {
     own[[name]] <- value
   }
@@ -93,9 +93,9 @@ tip_known_set <- function(name, value, session = tip_session()) {
 
 # Forgets the templates: the process's, and those of the running session. For tests, and a session that starts a page
 # again.
-tip_reset <- function() {
-  tip_state$templates <- NULL
-  own <- tip_session_templates()
+reset_templates <- function() {
+  package_state$templates <- NULL
+  own <- session_templates()
   if (!is.null(own)) {
     rm(list = ls(own, all.names = TRUE), envir = own)
   }
@@ -159,7 +159,7 @@ tip_reset <- function() {
 #'
 #' @param labels `r lifecycle::badge("experimental")` The words the tips show themselves on the whole page, or `NULL`
 #'   (the default) for the built-in ones. A named character vector, such as `c(copy = "Copy code", close = "Dismiss")`;
-#'   a word left out keeps its built-in one. The keys, with their built-in words, are `r tip_label_help()`. Four keys
+#'   a word left out keeps its built-in one. The keys, with their built-in words, are `r label_help()`. Four keys
 #'   take placeholders, which the page fills in: `pinned` takes `{label}` (the name of the item), `code_line` takes
 #'   `{first}` (the first line of the code) and `code_lines` and `code_lines_empty` take `{n}` (the number of lines;
 #'   `code_lines` takes `{first}` too); other braces stay as written. An unknown key, an empty or blank word, or a value
@@ -209,27 +209,27 @@ use_hovercraft <- function(style = NULL, max_pins = 1, keys = TRUE, labels = NUL
   # What was written: a value left out sends nothing, one that is written (even the default) is seen by the page.
   pins_given <- !missing(max_pins)
   keys_given <- !missing(keys)
-  style <- tip_as_style(style, "style")
-  max_pins <- tip_check_max_pins(max_pins)
-  off <- tip_check_keys(keys)
-  labels <- tip_check_labels(labels)
-  page <- if (!is.null(style)) tip_style_page(style, under = tip_style_option_given())
+  style <- as_style(style, "style")
+  max_pins <- check_max_pins(max_pins)
+  off <- check_keys(keys)
+  labels <- check_labels(labels)
+  page <- if (!is.null(style)) style_page_dependency(style, under = style_option_given())
   c(
-    list(tip_engine_dependency()),
-    tip_style_option_dependencies(),
+    list(engine_dependency()),
+    style_option_dependencies(),
     page,
-    if (pins_given) list(tip_max_pins_dependency(max_pins)),
-    if (keys_given) list(tip_keys_dependency(off)),
-    if (!is.null(labels)) list(tip_labels_dependency(labels)),
-    list(tip_runtime_dependency())
+    if (pins_given) list(max_pins_dependency(max_pins)),
+    if (keys_given) list(keys_dependency(off)),
+    if (!is.null(labels)) list(labels_dependency(labels)),
+    list(runtime_dependency())
   )
 }
 
 # The engine's own two files; it starts and is told about templates by the runtime dependency.
-tip_engine_dependency <- function() {
+engine_dependency <- function() {
   htmltools::htmlDependency(
     name = "hovercraft",
-    version = tip_engine_version(),
+    version = engine_version(),
     src = "engine/www",
     package = "hovercraft",
     script = "tip.js",
@@ -239,6 +239,6 @@ tip_engine_dependency <- function() {
 
 # The engine and the runtime, which every tag that has a tip attaches. The runtime comes last: it starts the engine and
 # reads the data the other dependencies carry.
-tip_base_dependencies <- function(call = rlang::caller_env()) {
-  c(list(tip_engine_dependency()), tip_style_option_dependencies(call), list(tip_runtime_dependency()))
+base_dependencies <- function(call = rlang::caller_env()) {
+  c(list(engine_dependency()), style_option_dependencies(call), list(runtime_dependency()))
 }

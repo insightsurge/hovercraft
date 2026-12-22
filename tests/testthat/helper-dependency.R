@@ -25,7 +25,7 @@ dep_css <- function(deps) {
 }
 
 # The name of a CSS variable the engine reads, `--<prefix>-<name>`: `variable("gap")` is the gap's.
-variable <- function(name) paste0("--", sub("^data-", "", tip_names()$attribute), "-", name)
+variable <- function(name) paste0("--", sub("^data-", "", engine_names()$attribute), "-", name)
 
 # The runtime dependency's configuration, as a list.
 dep_config <- function(dep, name = "hc-config") {

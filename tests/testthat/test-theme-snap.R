@@ -14,8 +14,8 @@ describe("the theme errors and warnings", {
     expect_snapshot(tip_theme(mode = "x"), error = TRUE)
   })
   it("say a mix of roles and CSS variables is not a theme", {
-    expect_snapshot(tip_as_theme(list(bg = "red", "--a" = "1")), error = TRUE)
-    expect_snapshot(tip_as_theme(3), error = TRUE)
+    expect_snapshot(as_theme(list(bg = "red", "--a" = "1")), error = TRUE)
+    expect_snapshot(as_theme(3), error = TRUE)
   })
   it("warn about low contrast with the pair and the ratio", {
     expect_snapshot(invisible(tip_theme(light = list(bg = "#ffffff", text = "#dddddd"))))
