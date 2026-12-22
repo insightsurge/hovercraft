@@ -18,9 +18,9 @@ recipe_needs(id)
 A preset is nearly right, but its corners, typeface or colours are not the team's. The reader wants to keep the rest
 of it, and to know how much of this the app's own theme already does.
 
-Rest on each button, or pin the tips with their pin buttons to compare them. On this page the first tip takes this
-website's theme, as it takes the app's theme in the app, and the switch at the top of the site does the job of the
-app's own dark mode switch.
+Rest on each button. On a wide screen, pin the tips with their pin buttons to compare them side by side. On this page
+the first tip takes this website's theme, as it takes the app's theme in the app, and the switch at the top of the site
+does the job of the app's own dark mode switch.
 
 ```{r, echo = FALSE}
 recipe_show(id)
