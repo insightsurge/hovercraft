@@ -392,15 +392,17 @@ recipes <- list(
       return Math.abs(t.left - b.left) < 4 && t.top >= b.bottom;
     })()"
   ),
-  # A pulse stops once its tip has shown, so the pointer stays away from both buttons. A reader who asks for less
+  # A pulse stops once its tip has shown, so the pointer stays away from the buttons. A reader who asks for less
   # motion sees the pulse held still, which makes the same picture every time.
-  pulse = list(
+  `new-feature` = list(
     steps = function(session, evaluate, wait_for) {
       session$Emulation$setEmulatedMedia(features = list(list(name = "prefers-reduced-motion", value = "reduce")))
       session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
+      wait_for("!!document.querySelector('#compare')")
       Sys.sleep(0.5)
     },
-    done = "document.querySelectorAll('[data-hc-pulse]:not([data-hc-pulse-seen])').length === 2"
+    done = "document.querySelector('#compare[data-hc-pulse-shape=ring]:not([data-hc-pulse-seen])') !== null &&
+      !document.querySelector('[data-hc-open]')"
   ),
   `template-record` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#clinic_3"),

@@ -98,15 +98,15 @@ book: looks
 alt: A toolbar of five icon buttons. A small tip under the middle one says Choose columns.
 live: yes
 
-id: pulse
-title: Draw the eye to a tip worth seeing
+id: new-feature
+title: Announce a new feature
 category: Looks
-tags: pulse, tip_style, tip_theme, glow, ring, dot, new feature
-summary: A soft pulse around a new button says it has a tip worth reading, and stops once the reader looks.
+tags: pulse, events, hint, new feature, tip_style, ring, renderUI, seen, remember
+summary: A new button pulses until the reader has looked at its tip, and stays quiet for that reader on later visits.
 needs: 0.2.0
 book: looks
-alt: Three buttons: Save, Export to Excel and Share a link. A magenta ring surrounds Export to Excel, and a small magenta dot sits on the top right corner of Share a link.
-live: yes
+alt: Three buttons: Refresh, Export and Compare with last month. A blue ring surrounds Compare with last month.
+live: no
 
 id: template-record
 title: A template filled from a record

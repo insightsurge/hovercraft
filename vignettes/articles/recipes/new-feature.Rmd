@@ -1,0 +1,49 @@
+---
+title: "Announce a new feature"
+description: >
+  A new button pulses until the reader has looked at its tip, and stays quiet for that reader on later visits.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "new-feature"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+The app has a new button, and readers who know their way around it will not rest on a button they have never needed. A
+pulse catches the eye, but a reader who has already looked should not be told again every time the app opens.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+The pulse stops by itself once its tip has shown, but only for that visit: hovercraft stores nothing, so the next one
+starts it again. Remembering is the app's job, in three steps.
+
+`events = "hint"` sends `input$compare_hint` to the server each time the tip opens or closes, and `state` is `"shown"`
+when it opens. The server writes down who it was. On the next visit it reads that list and draws the button with
+`pulse = FALSE`. The button is drawn with `renderUI()` so that the server can decide, and the list is read once, as the
+page opens: a button drawn again when the list changes would close the tip the reader is reading.
+
+This app keeps the names in a text file in R's temporary folder. That is enough to try it, as a reload of the page shows
+the button without its pulse, and it is forgotten when R stops. A real app would write to its own users store, a
+database table with the user and the feature, say. Without a login `session$user` is empty, so everyone here is the
+same reader.
+
+Seen means the tip opened. A pointer that rests on the button for a third of a second on its way elsewhere counts too.
+
+## See also
+
+`r recipe_book(id)`
