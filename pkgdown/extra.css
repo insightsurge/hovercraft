@@ -613,6 +613,11 @@ main:has(.notfound-hex) .page-header :is(img.logo, .dont-index) {
   color: var(--bs-secondary-color);
   font-size: 0.9rem;
 }
+/* pkgdown turns every widget's colours over on a dark page (a filter on .html-widget). A live DT table in bootstrap5
+   style is already dark there, so the filter would make it light again: leave a recipe's table as it draws itself. */
+[data-bs-theme="dark"] .recipe-live .datatables {
+  filter: none;
+}
 .recipe-pictures img {
   display: block;
   max-width: 100%;

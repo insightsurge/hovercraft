@@ -211,9 +211,29 @@ live: no
 id: compare-rows
 title: Compare two pinned rows
 category: Tables
-tags: tip_table, max_pins, pin, in_place, compare, rows
-summary: Pin two rows of a table so that both stay open, each as a card under its row.
-needs: 0.1.0
+tags: tip_table, max_pins, pin, in_place, tip_badge, hidden columns, tip_theme, compare, rows, status
+summary: Pin two rows and each opens a card with what the row does not show: a status badge, the last error, the recent runs.
+needs: 0.2.0
 book: table_pins
-alt: A table of three jobs with two rows pinned: Nightly load and Backup each have a card open under their row with the job's name and its owner, minutes and failures.
+alt: A table of three jobs with two cards open under their rows, each with a blue heading band: Weekly report has a red badge Failing and the error Mail server refused the login, Backup a yellow badge Recovered and the error Disk full at 23:40 on Sunday, each with its last five runs.
+live: yes
+
+id: pin-row-chart
+title: Pin a row, and a chart beside the table follows it
+category: Tables
+tags: tip_table, tip_spec, events, pin, input, pinned, chart, plot, renderPlot, in_place, DT, server
+summary: Pin a row and the server draws that row's chart beside the table; close the pin and the chart goes.
+needs: 0.1.0
+book: table_server
+alt: A table of four clinics with the row South pinned as a card under it that gives a change of -1 on last week and a busiest week of 19 visits, and beside the table a chart headed South: visits a week that falls over eight weeks.
+live: no
+
+id: number-source
+title: How was this number made?
+category: Content and templates
+tags: tip_template, tip_fields, tip_code, copy, placeholder, number, percent, formula, source, headline, KPI
+summary: A headline figure whose tip shows the formula with its values, where the data came from and a line of code that gives the same number.
+needs: 0.1.0
+book: templates
+alt: Under the headline 10.9% of missed visits, a pinned tip titled How this figure was made reads 201 missed ÷ 1840 booked = 10.9%, gives the source and the number of clinics, and holds a line of R code with a Copy button.
 live: yes
