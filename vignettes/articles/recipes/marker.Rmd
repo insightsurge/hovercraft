@@ -1,0 +1,42 @@
+---
+title: "Mark the words that have a tip"
+description: >
+  An underline, a small icon or a corner tells the reader which words and boxes have a tip.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "marker"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A tip is out of sight until the pointer rests on it, and readers do not know which words to try.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`marker =` in `tip_on()` puts a cue on the tag, and there is none unless you ask. `"underline"` draws a line under the
+words and moves nothing. `"icon"` adds a small icon after them. `"corner"` draws a triangle in the top corner, which
+suits a box or a table cell better than a single word. `tip_marker()` chooses the line of an underline (`"dotted"`,
+`"dashed"` or `"wavy"`) or takes your own icon.
+
+A marker is drawn in the tag's own text colour. Plain words need `tabindex = "0"` so that the keyboard reaches their
+tip; a button or a link already can be reached. In a table, `tip_table(marker = "corner")` marks the cells that have a
+tip.
+
+## See also
+
+`r recipe_book(id)`

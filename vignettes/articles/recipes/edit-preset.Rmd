@@ -1,0 +1,54 @@
+---
+title: "Edit a preset to make it your own"
+description: >
+  Start from a preset, change a value or two, give your own colours for light and dark, or let a bslib theme do it.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "edit-preset"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A preset is nearly right, but its corners, typeface or colours are not the team's. The reader wants to keep the rest
+of it, and to know how much of this the app's own theme already does.
+
+Rest on each button. On a wide screen, pin the tips with their pin buttons to compare them side by side. On this page
+the first tip takes this website's theme, as it takes the app's theme in the app, and the switch at the top of the site
+does the job of the app's own dark mode switch.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+Look at the first button before writing any style. A tip with none reads the page's Bootstrap variables, so it already
+has the colours and typeface of a `bslib::bs_theme()` and turns dark with `bslib::input_dark_mode()` (bslib 0.6.0 or
+later). If that is the look you want, you are done.
+
+`tip_style("sober", theme = )` starts from a preset and lays the theme over it value by value, so name only what you
+change. Everything else stays as the preset drew it. A preset brings its own colours and typeface, so from here the
+tip no longer follows the bslib theme.
+
+Your own colours need two sets. A colour given only in `light` is used on a dark page too, which suits a corner or a
+typeface and seldom suits a fill. The preset also has quiet colours of its own, for labels and links, that now sit on
+your fill. The fills here are very pale and very dark so that those stay readable. From hovercraft 0.2.0, `tip_style()`
+checks them and warns when one is hard to read.
+
+Keep the preset and the theme in the same `tip_style()`. A theme set for the whole page loses to a preset named on a
+tag.
+
+## See also
+
+`r recipe_book(id)`

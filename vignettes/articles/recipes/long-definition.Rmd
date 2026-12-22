@@ -1,0 +1,47 @@
+---
+title: "A long definition kept short"
+description: >
+  A measure's name gives one line first, and the full rule, what it leaves out and the source behind More.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "long-definition"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Readers ask what a number on the dashboard counts. The honest answer has a rule, an exception and a source, which is
+far too much for a tip that opens every time the pointer passes the name.
+
+Rest on a measure's name, then press More.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+A hint closes once the pointer leaves it and its name, so it is no place for a paragraph someone has to read twice.
+`tip_more(pin = TRUE)` makes More open the long form and pin the tip in one press: it now stays while the reader
+compares it with the number, until Close, Escape or a click elsewhere. It works only on a tag that can pin, which takes
+`pin = TRUE` and an `id` in `tip_on()`. From the keyboard, the M key does what More does.
+
+Both forms are filled from the measure's row. `{{ short }}` and the three fields of the long form are read from
+`record`, so a new measure is a new row of the glossary and no new tip code.
+
+One tip is pinned at a time, so pinning a second definition closes the first. To compare two, set
+`use_hovercraft(max_pins = 2)`.
+
+## See also
+
+`r recipe_book(id)`

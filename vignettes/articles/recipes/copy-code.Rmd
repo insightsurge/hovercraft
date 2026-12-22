@@ -1,0 +1,47 @@
+---
+title: "A tip that copies code"
+description: >
+  Show a line of code in a tip with a Copy button, so the reader can paste it into R.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "copy-code"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Readers keep asking how to rerun the import. The answer is one line of code, and they should be able to copy it
+rather than retype it.
+
+Below, the tip and its Copy button are real. Rest on the button, press the pin button in the corner of the tip or
+the `P` key, then press Copy. The app's server also says under the button whether the copy worked; that needs a
+server, so no line appears there on this page.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_code("call", language = "r", copy = TRUE)` shows the record's `call` field as code, with a Copy button under it.
+The code is shown as text, never run, and never filled in by placeholders. The button lives in a tip that stays open, so
+the tag needs `pin = TRUE`, or the button never shows. A pin needs an id, and the button's own id counts; the `id =`
+here names the tip's inputs. The button also copies on a page that is not served over https, and says "Copied" or "Copy
+failed" beside it.
+
+`events = "copy"` makes the server hear each press as `input$<id>_copy`, a list with the field, whether the copy worked
+(`ok`) and how it was pressed. All events are off unless you ask, because each one sends a message every time.
+
+## See also
+
+`r recipe_book(id)`

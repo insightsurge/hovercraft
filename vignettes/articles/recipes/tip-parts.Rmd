@@ -1,0 +1,43 @@
+---
+title: "Style each part of a tip"
+description: >
+  Set the title band, labels, values and code block of a tip one at a time.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "tip-parts"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A tip has a title, some fields, a query and a line at the foot, and they should not all look alike. The title needs a
+band of its own and the query a box.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_theme()` takes a helper for each part. `tip_base()` is the whole tip and the colours its parts share, such as
+`muted` for the labels and the foot. `tip_font()` styles a block of words (the title, a field's label or value), and
+`tip_box()` a block with a box around it (the heading, the code, the pin and Close buttons). `bleed = TRUE` runs the
+heading's fill to the edges of the tip.
+
+A colour can be a pair, `c(light = , dark = )`. A part you leave out keeps its usual look. `tip_theme()` warns when
+words would be hard to read on their fill, which is why the buttons are given colours here: they sit on the dark band.
+`pin = TRUE` puts the pin button there in the hint, and Close once the tip is pinned.
+
+## See also
+
+`r recipe_book(id)`

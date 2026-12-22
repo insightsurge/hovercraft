@@ -1,0 +1,47 @@
+---
+title: "A different tip per column, and tips on headers"
+description: >
+  Give the cells of a column their own tip, explain a header, and mark the cells and headers that have one.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "columns-headers"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A table of study sites needs two kinds of help: a header that says what a column counts, and a note in the cells of
+the columns that have one. The other columns need nothing.
+
+Rest on a site cell, a dropped cell or the enrolled and dropped headers.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`cells` takes one entry per column, named by the column in the data frame. A column with no entry has no cell tip, and
+the cells of one column share their entry, filled in from each cell's own row with `{{ column }}`. An entry is words, a
+template or a `tip_spec()`; the spec is for a column that needs its own side, look or marker, as the Dropped column asks
+to open below. A cell's tip wins over its row's.
+
+`headers` is the same for the header cells. A header has no row to read from, so its tip is plain words, or a template
+with no placeholders. `marker = "corner"` draws a small triangle in each cell and header that has a tip, so the reader
+knows where to rest the pointer. A table draws only the corner for now.
+
+Only rows pin and send events: a cell or a header shows its tip while the pointer or the keyboard is on it. The tip points at the cell's text, not at the whole cell.
+
+## See also
+
+`r recipe_book(id)`

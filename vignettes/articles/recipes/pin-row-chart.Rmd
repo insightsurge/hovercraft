@@ -1,0 +1,53 @@
+---
+title: "Pin a row, and a chart beside the table follows it"
+description: >
+  Pin a row and the server draws that row's chart beside the table; close the pin and the chart goes.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "pin-row-chart"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A table of clinics shows this week's number. A reader wants to pick a clinic, keep it picked, and see its last weeks
+next to the table.
+
+Rest on a row and press P, or click the pin in its tip's corner. Close the card and the chart goes too.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`tip_spec(pin = TRUE, events = "pin")` as `rows` makes the table report its pins, in inputs named after the table's
+`id`. `input$clinics_pinned` is what is pinned now: a list with one address per pinned tip, oldest first, empty once
+nothing is pinned. Each address holds `row`, the row's number in the data, which stays right after a sort or a filter.
+
+Read `_pinned` rather than `input$clinics_pin` when something on the page has to match what is open. `_pin` is the last
+event (pinned, closed, updated), and you would have to work out the state from it. Here the chart needs no code for
+closing: with nothing pinned, `req()` stops the plot and the old one is cleared.
+
+`to = "in_place"` draws the pinned tip as a card under its row. A floating pin closes on a click anywhere else, so a
+click on the chart would take the chart away; a card closes by its Close button, Escape, another pin or its row
+leaving the page. The page keeps one pin at a time, so pinning another row moves the chart to it.
+
+The row number is a position, not a key. If the data changes, row 2 is whatever comes second now.
+
+The card shows what the row does not: the change on last week and the busiest week. Both are columns of the data that
+`columnDefs` hides from view, which the template reads like any other.
+
+## See also
+
+`r recipe_book(id)`

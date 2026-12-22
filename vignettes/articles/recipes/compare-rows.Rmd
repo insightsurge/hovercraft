@@ -1,0 +1,51 @@
+---
+title: "Compare two pinned rows"
+description: >
+  Pin two rows and each opens a card with what the row does not show: a status badge, the last error, the recent runs.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "compare-rows"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Two jobs in a table show failures and you want to read them side by side: what went wrong, and how the last few runs
+went. None of that has room in the table.
+
+Rest on a row and press P, or click the pin in its tip's corner. Then pin a second row.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+A row's tip can read any column of the table's data, and DT can hide a column from view. So the data frame holds
+everything about a job, `columnDefs` hides the columns that are only for the card (counted from 0 when `rownames =
+FALSE`), and the template names them like any other. The hidden values are still sent to the browser: hiding a column
+keeps nothing secret.
+
+`tip_badge("{{ status }}", status = "{{ tone }}")` takes its words and its colour from the row: `tone` holds
+`"success"`, `"warning"`, `"danger"` or `"info"`, and any other value gives a plain badge. The heading's colour belongs
+to the style, the same on every card.
+
+`tip_spec(pin = TRUE, to = "in_place")` opens a pinned row as a card under the row, as wide as the table's visible part.
+`max_pins = 2` in `tip_table()` gives the table its own count of pins: two rows stay open, a third closes the oldest,
+and no pin outside the table is touched. It needs the table's `id`.
+
+On a screen narrower than 600 pixels the hovercraft tip engine keeps one pin at a time, whatever the count says.
+
+## See also
+
+`r recipe_book(id)`

@@ -18,11 +18,27 @@ recipe_needs(id)
 A button is switched off until the reader picks a dataset, and the reader cannot tell why. A switched-off button gets no
 pointer events, so a plain tooltip never shows on it.
 
-Below, the tip and the button's reason are real. Nothing switches the button on here, as that is the app's server's
-job, so the dataset select does nothing on this page.
+Below, the tip and the button's reason are real. Rest on the button, pick a dataset and rest on it again. In the app
+the server switches the button on; this page has no server, so a few lines of script on the page do it here.
 
 ```{r, echo = FALSE}
 recipe_show(id)
+```
+
+```{r, echo = FALSE}
+# Stands in for the app's server on this page only: the button is on while a dataset is picked. "pageshow" covers a
+# browser that brings the choice back after a reload or a step back
+htmltools::tags$script(htmltools::HTML(r"{
+(function () {
+  function follow() {
+    var dataset = document.getElementById("dataset");
+    var run = document.getElementById("run");
+    if (dataset) run.disabled = !dataset.value;
+  }
+  document.addEventListener("change", follow);
+  window.addEventListener("pageshow", follow);
+})();
+}"))
 ```
 
 ## The app

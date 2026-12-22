@@ -47,3 +47,193 @@ needs: 0.2.0
 book: in_place
 alt: A table of four requests; under the row R-103 a card says R-103: Hares, 3800 and holds the choices Approve and Reject and a Save button, and the app says R-103: approved.
 live: no
+
+id: edit-preset
+title: Edit a preset to make it your own
+category: Looks
+tags: tip_style, tip_theme, preset, sober, bslib, bs_theme, brand, colours, colors, dark mode, radius, font
+summary: Start from a preset, change a value or two, give your own colours for light and dark, or let a bslib theme do it.
+needs: 0.1.0
+book: presets
+alt: Three buttons with a pinned tip each, all saying Monthly report, Built from 12 files. Theme only has a tip in the shade and serif typeface of the page, Two values changed has a rounded tip in a monospace typeface, and Team colours has a green tip.
+live: yes
+
+id: tip-parts
+title: Style each part of a tip
+category: Looks
+tags: tip_theme, tip_base, tip_font, tip_box, heading, title, label, code, badge
+summary: Set the title band, labels, values and code block of a tip one at a time.
+needs: 0.2.0
+book: parts
+alt: The tip of the button Nightly load has a purple title band reading NIGHTLY LOAD with a white pin button on it, the fields Owner and Rows, a query in its own box and Last run Monday at the foot.
+live: yes
+
+id: marker
+title: Mark the words that have a tip
+category: Looks
+tags: tip_marker, marker, underline, icon, corner, cue
+summary: An underline, a small icon or a corner tells the reader which words and boxes have a tip.
+needs: 0.1.0
+book: markers
+alt: A sentence where baseline has a dotted underline, responder a wavy one and safety set a small icon, above a box Open queries: 14 with a corner mark and its open tip.
+live: yes
+
+id: join
+title: How a tip joins its item
+category: Looks
+tags: tip_style, join, tip_join, arrow, line, leader, curve
+summary: Point a tip at its item with an arrow, a line, an elbow or a curve, and set its size, place and colour.
+needs: 0.2.0
+book: join
+alt: Five buttons in a row: arrow, line, leader, curve and tuned. A thick amber curve joins the tuned button, near its left end, to its tip, which says The same curve, thicker, near the start of the button and in amber.
+live: yes
+
+id: toolbar-glide
+title: A toolbar whose tip glides along
+category: Looks
+tags: tip_motion, glide, delay, toolbar, icon buttons, reduced motion, btn-group
+summary: A row of icon buttons shares one tip that moves with the pointer, and stays shut while the pointer only passes by.
+needs: 0.2.0
+book: looks
+alt: A toolbar of five icon buttons. A small tip under the middle one says Choose columns.
+live: yes
+
+id: new-feature
+title: Announce a new feature
+category: Looks
+tags: pulse, events, hint, new feature, tip_style, ring, renderUI, seen, remember
+summary: A new button pulses until the reader has looked at its tip, and stays quiet for that reader on later visits.
+needs: 0.2.0
+book: looks
+alt: Three buttons, one under another: Refresh, Export and Compare with last month. A blue ring surrounds Compare with last month.
+live: no
+
+id: template-record
+title: A template filled from a record
+category: Content and templates
+tags: tip_define, tip_template, tip_title, tip_text, record, placeholder, number, percent
+summary: Write a tip once as a template, then fill it from each row of a data frame.
+needs: 0.1.0
+book: templates
+alt: The tip of the button Hill clinic has the title Hill clinic and the line 252 of 2310 visits missed (10.9%).
+live: yes
+
+id: status-card
+title: A status card with a badge and fields
+category: Content and templates
+tags: tip_badge, tip_fields, tip_template, status, tone, card
+summary: A tip that reads like a small card: a title, a coloured badge and a few labelled values.
+needs: 0.1.0
+book: templates
+alt: The tip of the button Site 11 has the title Site 11, a yellow badge Behind plan, and the fields Enrolled 19 of 40 and Last visit 9 Dec.
+live: yes
+
+id: copy-code
+title: A tip that copies code
+category: Content and templates
+tags: tip_code, copy, pin, events, code, clipboard
+summary: Show a line of code in a tip with a Copy button, so the reader can paste it into R.
+needs: 0.1.0
+book: pins
+alt: A pinned tip under the button How to rerun has the title Rerun the import, the line import_visits(since = "2026-12-01") in a code box and a Copy button with Copied beside it; below it the app says Copied the code.
+live: yes
+
+id: long-definition
+title: A long definition kept short
+category: Content and templates
+tags: more, tip_more, pin, definition, glossary, record, placeholders, measure, KPI
+summary: A measure's name gives one line first, and the full rule, what it leaves out and the source behind More.
+needs: 0.1.0
+book: more
+alt: Two measures, Screen failure rate 18% and Dropout rate 6%. A pinned tip under the first gives its one line, then the rule, what it leaves out and the source, with a Less button.
+live: yes
+
+id: static-page
+title: Tips on a Quarto or R Markdown page
+category: Static pages
+tags: static, R Markdown, Quarto, knit, report, html_document, no Shiny
+summary: Tips work on a page with no Shiny at all: an R Markdown or Quarto document, knitted once and opened as a file.
+needs: 0.1.0
+book: start
+alt: A knitted report; the tip of the button North reads North clinic, Visits 1840 and Staff 12.
+live: no
+
+id: which-pinned
+title: Know which tip the reader pinned
+category: Server-side updates
+tags: events, pin, input, pinned, state, server, max_pins
+summary: Ask a tip to tell the server when it is pinned or closed, and read which tips are open.
+needs: 0.1.0
+book: inputs
+alt: Three buttons, North, South and East, with tips pinned beside North and East, and below them the lines Pinned now: North, East and Last event: East pinned (by the reader).
+live: no
+
+id: retry
+title: Retry an output that failed
+category: Server-side updates
+tags: tip_output, retry, error, output, render, failed
+summary: When an output in a tip fails, the tip shows the error and a Retry button that runs the render again.
+needs: 0.1.0
+book: output
+alt: The tip of the button Weekly report shows a red box with the words The clinic server did not answer and a Retry button.
+live: no
+
+id: module
+title: Tips in a Shiny module
+category: Server-side updates
+tags: module, moduleServer, NS, namespace, tip_update, events
+summary: Use tips inside a module: the ids carry the namespace in the UI and are the module's own in the server.
+needs: 0.1.0
+book: server
+alt: Two buttons, North and South, each with a line below it. North is pinned, its tip says Runs the check for North. Last run: 12 minutes ago, and its line reads North: pinned; South's reads South: not pinned.
+live: no
+
+id: columns-headers
+title: A different tip per column, and tips on headers
+category: Tables
+tags: tip_table, cells, headers, tip_spec, marker, corner, DT, column
+summary: Give the cells of a column their own tip, explain a header, and mark the cells and headers that have one.
+needs: 0.1.0
+book: columns
+alt: A table of four study sites with the columns site, enrolled, dropped and lead. Small triangles mark the site and dropped cells and the enrolled and dropped headers, and the tip under the Bristol dropped cell reads Bristol: 9 of 62 left before the last visit.
+live: yes
+
+id: row-from-server
+title: Open a row's tip from the server
+category: Tables
+tags: tip_show, tip_table, row, id, server, DT
+summary: Point the reader at one row of a table by opening that row's tip from the server.
+needs: 0.1.0
+book: table_server
+alt: A button Show the longest wait above a table of four clinics. After the click, the tip of the Old Mill row has opened by itself and reads Old Mill: 21 days to the next free slot.
+live: no
+
+id: compare-rows
+title: Compare two pinned rows
+category: Tables
+tags: tip_table, max_pins, pin, in_place, tip_badge, hidden columns, tip_theme, compare, rows, status
+summary: Pin two rows and each opens a card with what the row does not show: a status badge, the last error, the recent runs.
+needs: 0.2.0
+book: table_pins
+alt: A table of three jobs with two cards open under their rows, each with a blue heading band: Weekly report has a red badge Failing and the error Mail server refused the login, Backup a yellow badge Recovered and the error Disk full at 23:40 on Sunday, each with its last five runs.
+live: yes
+
+id: pin-row-chart
+title: Pin a row, and a chart beside the table follows it
+category: Tables
+tags: tip_table, tip_spec, events, pin, input, pinned, chart, plot, renderPlot, in_place, DT, server
+summary: Pin a row and the server draws that row's chart beside the table; close the pin and the chart goes.
+needs: 0.1.0
+book: table_server
+alt: A table of four clinics with the row South pinned as a card under it that gives a change of -1 on last week and a busiest week of 19 visits, and beside the table a chart headed South: visits a week that falls over eight weeks.
+live: no
+
+id: number-source
+title: How was this number made?
+category: Content and templates
+tags: tip_template, tip_fields, tip_code, copy, placeholder, number, percent, formula, source, headline, KPI
+summary: A headline figure whose tip shows the formula with its values, where the data came from and a line of code that gives the same number.
+needs: 0.1.0
+book: templates
+alt: Under the headline 10.9% of missed visits, a pinned tip titled How this figure was made reads 201 missed ÷ 1840 booked = 10.9%, gives the source and the number of clinics, and holds a line of R code with a Copy button.
+live: yes

@@ -4,6 +4,20 @@
 
 recipe_fields <- c("id", "title", "category", "tags", "summary", "needs", "book", "alt", "live")
 
+# The R code of an app file: the whole file, or the R chunks of a document to knit (.Rmd).
+app_code <- function(file) {
+  lines <- readLines(file)
+  if (!grepl("\\.Rmd$", file)) {
+    return(lines)
+  }
+  starts <- grep("^```\\{r[ ,}]", lines)
+  ends <- grep("^```\\s*$", lines)
+  unlist(lapply(starts, function(s) {
+    e <- ends[ends > s][1]
+    if (is.na(e) || e == s + 1L) character() else lines[(s + 1L):(e - 1L)]
+  }))
+}
+
 # Every way the folder `dir` can disagree with itself, as sentences; `script` is the picture script and `sections` the
 # book's section ids. No problem is character(0).
 recipe_problems <- function(dir, script, sections) {
@@ -33,11 +47,12 @@ recipe_problems <- function(dir, script, sections) {
         problems <- c(problems, sprintf("%s: no %s", id, file))
       }
     }
-    app <- file.path(dir, "apps", paste0(id, ".R"))
+    # A page with no Shiny has a document to knit, apps/_<id>.Rmd, in place of an app
+    app <- helpers$recipe_app(id, dir)
     if (!file.exists(app)) {
       problems <- c(problems, sprintf("%s: no apps/%s.R", id, id))
-    } else if (inherits(try(parse(app), silent = TRUE), "try-error")) {
-      problems <- c(problems, sprintf("%s: apps/%s.R does not parse", id, id))
+    } else if (inherits(try(parse(text = app_code(app)), silent = TRUE), "try-error")) {
+      problems <- c(problems, sprintf("%s: apps/%s does not parse", id, basename(app)))
     }
     if (!is.null(r$needs) && !is.na(r$needs) && !grepl("^[0-9]+\\.[0-9]+\\.[0-9]+$", r$needs)) {
       problems <- c(problems, sprintf("%s: needs '%s' is not a version", id, r$needs))
@@ -121,12 +136,17 @@ describe("the website's recipes", {
   it("agree: list, pages, apps, pictures, versions, book sections, live tips and the picture script", {
     skip_on_cran()
     skip_if_not(dir.exists(dir), "vignettes/articles is not here (it is left out of the built package)")
+    # A live recipe's `demo` may define a template
+    reset_templates()
+    withr::defer(reset_templates())
     expect_identical(recipe_problems(dir, script, book_section_ids()), character())
   })
 
   it("names what is wrong when a field, a file or a picture is missing", {
     skip_on_cran()
     skip_if_not(dir.exists(dir), "vignettes/articles is not here (it is left out of the built package)")
+    reset_templates()
+    withr::defer(reset_templates())
     copy <- withr::local_tempdir()
     file.copy(dir, copy, recursive = TRUE)
     broken <- file.path(copy, "recipes")
@@ -179,5 +199,34 @@ describe("the website's recipes", {
     )
     file.remove(file.path(broken, "_recipes.dcf"))
     expect_identical(recipe_problems(broken, script, book_section_ids()), "no _recipes.dcf")
+  })
+
+  it("reads the R chunks of a document to knit, the app of a page with no Shiny", {
+    skip_on_cran()
+    skip_if_not(dir.exists(dir), "vignettes/articles is not here (it is left out of the built package)")
+    reset_templates()
+    withr::defer(reset_templates())
+    copy <- withr::local_tempdir()
+    file.copy(dir, copy, recursive = TRUE)
+    broken <- file.path(copy, "recipes")
+    page <- file.path(broken, "apps", "_static-page.Rmd")
+    expect_true(file.exists(page))
+    # Words outside the chunks are not code, even when they look like it
+    writeLines(c("---", "title: x", "---", "", "Words, not code: library(", "", "```{r}", "p(\"a\")", "```"), page)
+    expect_false(any(grepl("static-page:", recipe_problems(broken, script, book_section_ids()), fixed = TRUE)))
+    writeLines(c("---", "title: x", "---", "", "Words, not code: library(", "", "```{r}", "p(\"a\"", "```"), page)
+    expect_match(
+      recipe_problems(broken, script, book_section_ids()),
+      "static-page: apps/_static-page.Rmd does not parse",
+      all = FALSE,
+      fixed = TRUE
+    )
+    file.remove(page)
+    expect_match(
+      recipe_problems(broken, script, book_section_ids()),
+      "static-page: no apps/static-page.R",
+      all = FALSE,
+      fixed = TRUE
+    )
   })
 })
