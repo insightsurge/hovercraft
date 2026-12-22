@@ -5,15 +5,15 @@
 # the engine decides which value wins. The types, ranges, anchors and contrast target are read from the engine's page
 # contract (tip.json), never typed here.
 
-tip_join_types <- function() unlist(tip_contract()$join$values)
+join_types <- function() unlist(engine_contract()$join$values)
 
-tip_join_anchors <- function() unlist(tip_size_field("join_anchor")$values)
+join_anchors <- function() unlist(size_field("join_anchor")$values)
 
 # The contract's rule for the size of one join type: its range, whether it is a whole number, and its default.
-tip_join_size_rule <- function(type) tip_size_field("join_size")$by_join[[type]]
+join_size_rule <- function(type) size_field("join_size")$by_join[[type]]
 
 # The contract's contrast target for join_colour on the tip's fill (3:1).
-tip_join_contrast_target <- function() tip_contrast_needs("join_colour/bg")
+join_contrast_target <- function() contrast_needs("join_colour/bg")
 
 new_tip_join <- function(type = NULL, size = NULL, anchor = NULL, colour = NULL) {
   out <- Filter(Negate(is.null), list(type = type, size = size, anchor = anchor, colour = colour))
@@ -26,14 +26,14 @@ new_tip_join <- function(type = NULL, size = NULL, anchor = NULL, colour = NULL)
 # `size =`: NULL, or one number in the contract's range for `type` (or any join type when `type` is NULL). An arrow
 # takes a whole number, the lines decimals; a join of none has no size, so a size with it warns and is dropped, as the
 # engine would ignore it.
-tip_join_size <- function(x, type, arg, call) {
-  rule <- tip_contract()$settings$join_size
+join_size <- function(x, type, arg, call) {
+  rule <- engine_contract()$settings$join_size
   if (!is.null(x) && is.null(type)) {
-    return(tip_join_size_any(rule, x, arg, call))
+    return(join_size_any(rule, x, arg, call))
   }
   # The settings row says what the size depends on; the preset field holds only the widest range. The classes are the
   # documented ones (see `tip_join()`): the engine's word for what the size depends on never forms them.
-  tip_check_value(
+  check_value(
     rule,
     x,
     arg,
@@ -46,8 +46,8 @@ tip_join_size <- function(x, type, arg, call) {
 }
 
 # When `type` is left out, check that `size` fits at least one join type's range in the contract.
-tip_join_size_any <- function(rule, x, arg, call) {
-  tip_arg(
+join_size_any <- function(rule, x, arg, call) {
+  check_argument(
     checkmate::check_number(x, finite = TRUE),
     arg,
     "Give one number (px), or {.code NULL} for the default size of a join.",
@@ -60,11 +60,11 @@ tip_join_size_any <- function(rule, x, arg, call) {
     NA
   )
   if (!any(fits)) {
-    say <- sub("^a number or Npx: ", "", tip_size_field("join_size")$say)
-    tip_style_abort(
+    say <- sub("^a number or Npx: ", "", size_field("join_size")$say)
+    style_abort(
       c(
         "{.arg {arg}} is {.val {x}}, which no join can take.",
-        i = paste0("Give ", tip_escape(say), " (px).")
+        i = paste0("Give ", escape_braces(say), " (px).")
       ),
       class = c("hc_error_style_range", "hc_error_style_join_size"),
       call = call
@@ -74,9 +74,9 @@ tip_join_size_any <- function(rule, x, arg, call) {
 }
 
 # `anchor =`: NULL, or one of the contract's anchors.
-tip_join_anchor <- function(x, arg, call) {
-  tip_check_value(
-    tip_size_field("join_anchor"),
+join_anchor <- function(x, arg, call) {
+  check_value(
+    size_field("join_anchor"),
     x,
     arg,
     call,
@@ -85,17 +85,17 @@ tip_join_anchor <- function(x, arg, call) {
   )
 }
 
-# `colour =`: NULL, one colour for both modes, or a light and dark pair, read with tip_read_colour().
-tip_join_colour <- function(x, arg, call) {
+# `colour =`: NULL, one colour for both modes, or a light and dark pair, read with read_colour().
+join_colour <- function(x, arg, call) {
   if (is.null(x)) {
     return(NULL)
   }
-  got <- tip_read_colour(x)
+  got <- read_colour(x)
   if (is.null(got)) {
-    tip_style_abort(
+    style_abort(
       c(
         "{.arg {arg}} is not valid: {.code {paste(deparse(x), collapse = ' ')}}.",
-        i = paste0("It takes ", tip_kinds()$colour$takes, ".")
+        i = paste0("It takes ", value_kinds()$colour$takes, ".")
       ),
       class = "hc_error_style_join_colour",
       call = call
@@ -105,23 +105,23 @@ tip_join_colour <- function(x, arg, call) {
 }
 
 # Warns when a join's colour is below the contract's contrast target (3:1) on the tip's fill, in each mode it uses.
-tip_join_contrast <- function(colour, call, type = NULL, theme = NULL, assumed = tip_assumed) {
+join_contrast <- function(colour, call, type = NULL, theme = NULL, assumed = assumed_colours) {
   if (is.null(colour) || identical(type, "none")) {
     return(invisible())
   }
-  if (!tip_contrast_warnings_on()) {
+  if (!contrast_warnings_on()) {
     return(invisible())
   }
-  target <- tip_join_contrast_target()
+  target <- join_contrast_target()
   modes <- if (!is.null(theme) && !identical(theme$mode, "auto")) theme$mode else c("light", "dark")
   found <- list()
   for (mode in modes) {
-    ink <- tip_mode_colour(colour, mode)
-    if (is.null(ink) || tip_is_var(ink)) {
+    ink <- mode_colour(colour, mode)
+    if (is.null(ink) || is_var(ink)) {
       next
     }
-    roles <- if (!is.null(theme)) tip_contrast_role_values(theme, mode) else list()
-    fill <- tip_fill_over(roles$bg %||% assumed[[mode]][["bg"]], tip_page[[mode]])
+    roles <- if (!is.null(theme)) contrast_role_values(theme, mode) else list()
+    fill <- fill_over(roles$bg %||% assumed[[mode]][["bg"]], page_colours[[mode]])
     if (is.null(fill)) {
       next
     }
@@ -134,13 +134,13 @@ tip_join_contrast <- function(colour, call, type = NULL, theme = NULL, assumed =
       "A join needs %s:1. The colours are kept; change the join colour or the fill.",
       target
     )
-    found <- tip_pair_add(found, paste(ink, fill), ink, fill, mode, said, hint, pair = "join_colour/bg")
+    found <- pair_add(found, paste(ink, fill), ink, fill, mode, said, hint, pair = "join_colour/bg")
   }
   for (pair in found) {
-    ratio <- tip_contrast(pair$ink, pair$fill)
+    ratio <- contrast_ratio(pair$ink, pair$fill)
     if (ratio < target) {
       said <- sprintf(pair$said, paste(pair$modes, collapse = " and "), format(round(ratio, 2), nsmall = 2))
-      tip_warn(c(said, i = pair$hint), class = "hc_warning_contrast", call = call)
+      hc_warn(c(said, i = pair$hint), class = "hc_warning_contrast", call = call)
     }
   }
   invisible()
@@ -148,15 +148,15 @@ tip_join_contrast <- function(colour, call, type = NULL, theme = NULL, assumed =
 
 # `near` over `far`, part by part, for the size and the anchor of a style (its `join` word is merged by the caller). A
 # size set farther out is kept only when the nearer join can take it: a 10 for an arrow means nothing to a curve.
-tip_join_size_over <- function(near_size, far_size, type) {
+join_size_over <- function(near_size, far_size, type) {
   if (is.null(near_size) && is.null(far_size) || is.null(type)) {
     return(near_size %||% far_size)
   }
-  rule <- tip_join_size_rule(type)
+  rule <- join_size_rule(type)
   if (!is.null(near_size)) {
     # A size given with no type of its own meets the type it merges with here: drop one that type cannot take.
-    if (!is.null(rule) && !tip_join_size_fits(rule, near_size)) {
-      tip_warn(
+    if (!is.null(rule) && !join_size_fits(rule, near_size)) {
+      hc_warn(
         c(
           "A join {.arg size} of {near_size} does not fit a {.val {type}} join, so it is left out.",
           i = "Give {.arg type} with {.arg size} in {.fn tip_join}."
@@ -169,22 +169,22 @@ tip_join_size_over <- function(near_size, far_size, type) {
     }
     return(near_size)
   }
-  if (!is.null(rule) && tip_join_size_fits(rule, far_size)) far_size else NULL
+  if (!is.null(rule) && join_size_fits(rule, far_size)) far_size else NULL
 }
 
-tip_join_size_fits <- function(rule, size) {
+join_size_fits <- function(rule, size) {
   size >= rule$min && size <= rule$max && (!isTRUE(rule$whole) || size == round(size))
 }
 
 # The engine's page and tag settings for a style's join size and anchor, as the values of their CSS variables, named by
 # the engine's own setting names (the preset field's `maps_to`).
-tip_join_values <- function(style) {
+join_values <- function(style) {
   values <- list()
   if (!is.null(style$join_size)) {
-    values[[tip_size_field("join_size")$maps_to]] <- paste0(style$join_size, "px")
+    values[[size_field("join_size")$maps_to]] <- paste0(style$join_size, "px")
   }
   if (!is.null(style$join_anchor)) {
-    values[[tip_size_field("join_anchor")$maps_to]] <- style$join_anchor
+    values[[size_field("join_anchor")$maps_to]] <- style$join_anchor
   }
   values
 }
@@ -250,14 +250,14 @@ tip_join_values <- function(style) {
 #' @export
 tip_join <- function(type = NULL, ..., size = NULL, anchor = NULL, colour = NULL) {
   call <- rlang::current_env()
-  tip_check_dots(..., args = c("type", "size", "anchor", "colour"), class = "hc_error_style")
+  check_dots(..., args = c("type", "size", "anchor", "colour"), class = "hc_error_style")
   if (!is.null(type)) {
-    tip_arg_string(type, "type", call = call)
-    type <- tip_style_join(type, "type", call)
+    arg_string(type, "type", call = call)
+    type <- style_join(type, "type", call)
   }
-  colour <- tip_join_colour(colour, "colour", call)
-  tip_join_contrast(colour, call, type = type)
-  new_tip_join(type, tip_join_size(size, type, "size", call), tip_join_anchor(anchor, "anchor", call), colour)
+  colour <- join_colour(colour, "colour", call)
+  join_contrast(colour, call, type = type)
+  new_tip_join(type, join_size(size, type, "size", call), join_anchor(anchor, "anchor", call), colour)
 }
 
 #' @export
@@ -266,7 +266,7 @@ format.hc_join <- function(x, ...) {
     if (!is.null(x$type)) encodeString(x$type, quote = "\""),
     if (!is.null(x$size)) paste0("size = ", x$size),
     if (!is.null(x$anchor)) paste0("anchor = ", encodeString(x$anchor, quote = "\"")),
-    if (!is.null(x$colour)) paste0("colour = ", tip_deparse(tip_value_code(x$colour, "join_colour")))
+    if (!is.null(x$colour)) paste0("colour = ", deparse_call(value_code(x$colour, "join_colour")))
   )
   paste0("tip_join(", paste(parts, collapse = ", "), ")")
 }

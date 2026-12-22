@@ -7,7 +7,7 @@ describe("hovercraft book in a browser", {
   page <- local_page(app$url)
   page$resize(1440, 900)
   js <- function(code) page$evaluate(code)
-  tip <- function(id) sprintf("[%s=\"%s\"]", tip_attribute("id"), id)
+  tip <- function(id) sprintf("[%s=\"%s\"]", engine_attribute("id"), id)
   ticked <- function(plate, i) {
     sprintf("!!document.querySelector('[data-steps=\"%s\"] > li[data-i=\"%d\"].ck-done')", plate, i)
   }
@@ -25,8 +25,7 @@ describe("hovercraft book in a browser", {
 
   it("starts with every section's code from the server and nothing in the console", {
     expect_true(page$wait_until(
-      "!!window.Shiny?.shinyapp?.isConnected() && [...document.querySelectorAll('[data-code]')].every((p) => p.dataset.raw)",
-      30
+      "!!window.Shiny?.shinyapp?.isConnected() && [...document.querySelectorAll('[data-code]')].every((p) => p.dataset.raw)"
     ))
     expect_identical(js("document.querySelectorAll('.plate').length"), length(book_section_ids()))
     # The page's colours reach the server with no click: the dark-mode steps can tick on a dark system.
@@ -51,8 +50,7 @@ describe("hovercraft book in a browser", {
   it("logs a real hint and ticks the step it proves", {
     # The figures are drawn by the server a moment after the page.
     expect_true(page$wait_until(
-      sprintf("!!document.querySelector(%s)", jsonlite::toJSON(tip("visits"), auto_unbox = TRUE)),
-      20
+      sprintf("!!document.querySelector(%s)", jsonlite::toJSON(tip("visits"), auto_unbox = TRUE))
     ))
     expect_length(page$hover(tip("visits")), 1L)
     expect_true(page$wait_until(logged("start", "input$visits_hint")))
@@ -86,7 +84,7 @@ describe("hovercraft book in a browser", {
 
   it("changes the look of every tip on the page, from the server, without a reload", {
     js("window.bookLoaded = true; document.querySelector('#looks_preset input[value=editorial]').click()")
-    attribute <- tip_attribute("preset")
+    attribute <- engine_attribute("preset")
     expect_true(page$wait_until(sprintf("document.documentElement.getAttribute('%s') === 'editorial'", attribute)))
     expect_true(js("window.bookLoaded === true"))
     # The code comes in its own server message, after the page's look: wait for it.
@@ -204,7 +202,7 @@ describe("hovercraft book in a browser", {
       sprintf(
         "(() => { const f = document.getElementById('%s_figure'); return !!f && %s.some((a) => f.innerHTML.includes(a)); })()",
         id,
-        jsonlite::toJSON(unname(unlist(tip_contract()$attributes)))
+        jsonlite::toJSON(unname(unlist(engine_contract()$attributes)))
       )
     }
     # The page's colours on Auto, so they follow the system's.
@@ -281,8 +279,8 @@ describe("hovercraft book in a browser", {
     expect_true(page$wait_until(sprintf("%s === '3'", open_parts)))
     expect_false(js("!!document.querySelector('#toc a[data-plate=\"start\"]').offsetParent"))
     js("document.querySelector('#toc .part:nth-child(6) .part-t').click()")
-    expect_true(page$wait_until(sprintf("%s === '6'", open_parts), 10))
-    expect_true(page$wait_until("Math.abs(document.getElementById('tables').getBoundingClientRect().top) < 60", 10))
+    expect_true(page$wait_until(sprintf("%s === '6'", open_parts)))
+    expect_true(page$wait_until("Math.abs(document.getElementById('tables').getBoundingClientRect().top) < 60"))
   })
 
   it("fits a phone: no sideways scroll, the margin opens as a drawer and Escape closes it", {
@@ -305,8 +303,8 @@ describe("hovercraft book in a browser", {
 
   it("opens at the section its address names, once the server has drawn the figures above it", {
     js("location.search = '?section=table_pins'")
-    expect_true(page$wait_until("location.search === '?section=table_pins'", 10))
-    expect_true(page$wait_until("!!window.Shiny?.shinyapp?.isConnected()", 30))
+    expect_true(page$wait_until("location.search === '?section=table_pins'"))
+    expect_true(page$wait_until("!!window.Shiny?.shinyapp?.isConnected()"))
     # The figures above the section land one by one; the book keeps the section aligned until the reader moves. Wait
     # for the page to land there and go quiet, not for a fixed time.
     landed <- paste(
@@ -329,8 +327,8 @@ describe("hovercraft book's newer sections in a browser", {
   page$resize(1440, 900)
   js <- function(code) page$evaluate(code)
   json <- function(x) jsonlite::toJSON(x, auto_unbox = TRUE)
-  tip <- function(id) sprintf("[%s=\"%s\"]", tip_attribute("id"), id)
-  shown <- sprintf("document.querySelector('.%s:not([hidden])')", tip_names()$css)
+  tip <- function(id) sprintf("[%s=\"%s\"]", engine_attribute("id"), id)
+  shown <- sprintf("document.querySelector('.%s:not([hidden])')", engine_names()$css)
   # The More control is drawn beside the tip's box, not in it: its words are the button's text.
   control <- "document.querySelector('.hc-more-strip:not([hidden]) .hc-more-strip-button')"
   says <- function(words) sprintf("(%s?.textContent ?? '').includes(%s)", control, json(words))
@@ -351,11 +349,11 @@ describe("hovercraft book's newer sections in a browser", {
     "!!window.Shiny?.shinyapp?.isConnected() &&",
     "[...document.querySelectorAll('[data-code]')].every((p) => p.dataset.raw)"
   )
-  expect_true(page$wait_until(ready, 30))
+  expect_true(page$wait_until(ready))
 
   it("opens a table row's tip from the server, and closes it again (Table tips from the server)", {
     scroll_to("table_server")
-    expect_true(page$wait_until("!!document.querySelector('#table_server tbody tr')", 20))
+    expect_true(page$wait_until("!!document.querySelector('#table_server tbody tr')"))
     page$click_now("#tsrv_show")
     expect_true(page$wait_until(logged("table_server", "input$branch_tips_hint")))
     expect_true(page$wait_until(ticked("table_server", 0L)))
@@ -368,7 +366,7 @@ describe("hovercraft book's newer sections in a browser", {
   it("draws a row's pinned tip as a card under the row, which a click away leaves open (A pinned tip ...)", {
     scroll_to("in_place")
     row <- "#in_place tbody tr"
-    expect_true(page$wait_until(sprintf("!!document.querySelector(%s)", json(row)), 20))
+    expect_true(page$wait_until(sprintf("!!document.querySelector(%s)", json(row))))
     focus(row)
     page$press("p", wait = 0)
     card <- sprintf(
@@ -441,10 +439,10 @@ describe("hovercraft book's newer sections in a browser", {
     expect_true(page$wait_until(
       "location.search.includes('max_pins=3') && location.search.includes('section=pin_limits')"
     ))
-    expect_true(page$wait_until(ready, 30))
+    expect_true(page$wait_until(ready))
     expect_true(js("document.querySelector('#pin_limits_pins input[value=\"3\"]').checked"))
     for (id in c("pin_limits_visit_date", "pin_limits_region")) {
-      expect_true(page$wait_until(sprintf("!!document.querySelector(%s)", json(tip(id))), 20))
+      expect_true(page$wait_until(sprintf("!!document.querySelector(%s)", json(tip(id)))))
       focus(tip(id))
       page$press("p", wait = 0)
       expect_true(page$wait_until(sprintf("%s === true", value(paste0(id, "_pinned")))))

@@ -1,8 +1,8 @@
 skip_if_not_installed("withr")
 
 describe("tip_output()", {
-  withr::defer(tip_reset())
-  tip_reset()
+  withr::defer(reset_templates())
+  reset_templates()
 
   it("builds a classed output block with keep_alive = TRUE by default and accepts module ids", {
     got <- tip_output("detail_plot")
@@ -81,7 +81,7 @@ describe("tip_output()", {
       classes = "hc_warning_output_pin"
     )
     expect_identical(as.character(btn_a), as.character(btn_b))
-    expect_identical(tip_known()$live$fields, "label")
+    expect_identical(known_templates()$live$fields, "label")
   })
 
   it("deduplicates parked output tags when two templates share one output", {

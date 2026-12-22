@@ -1,5 +1,17 @@
 skip_if_no_browser(c("DT", "reactable"))
 
+# Waits until the page has logged a console warning that holds `text` (the page must be opened with `warnings = TRUE`).
+# The warnings reach R as events while R talks to the page, so each poll asks the page for something small.
+wait_warned <- function(page, text) {
+  wait_polls(
+    function() {
+      page$evaluate("0")
+      any(grepl(text, page$warnings(), fixed = TRUE))
+    },
+    browser_wait()
+  )
+}
+
 # The Shiny inputs of a table: one input per event, not one per row, with the address of the row (`row` is the 1-based
 # data row, also in server mode and after a sort), `input$<id>_pinned`, the plain id inside a module, and the warnings
 # of the page's script for two tips or two tables with one id. Real DT (client and server mode) and reactable tables.
@@ -73,13 +85,8 @@ describe("the inputs of tip_table() in a Shiny app", {
     },
     scores = scores
   )
-  warns <- paste(
-    "window.warned = [];",
-    "const original = console.warn.bind(console);",
-    "console.warn = (...args) => { window.warned.push(args.join(' ')); original(...args); };"
-  )
-  page <- local_page(app$url, environment(), init = warns)
-  global <- tip_names()$global
+  page <- local_page(app$url, environment(), warnings = TRUE)
+  global <- engine_names()$global
   # What the server sees under `name`, as parsed JSON, or NULL when the input has not been set.
   # The row of a table whose text starts with the team, found whatever place it has on the screen.
   row_of <- function(scope, team) {
@@ -118,7 +125,7 @@ describe("the inputs of tip_table() in a Shiny app", {
     for (name in c("dtc_pin", "dtc_hint", "dtc_pinned", "rt_pin", "rt_pinned", "m-tips_pinned", "go_tip_pinned")) {
       expect_null(page$evaluate(sprintf("Shiny.shinyapp.$inputValues['%s']", name)), info = name)
     }
-    expect_identical(page$evaluate("window.warned.filter((w) => /two (tables|tagged)/.test(w)).length"), 0L)
+    expect_identical(grep("two (tables|tagged)", page$warnings(), value = TRUE), character())
   })
 
   it("sends TRUE and FALSE as the _pinned input of a tag of tip_on()", {
@@ -360,7 +367,7 @@ describe("the inputs of tip_table() in a Shiny app", {
 
   it("does not warn about a table that draws a copy of its header, or about a table drawn again", {
     expect_true(page$wait_until("document.querySelectorAll('#dtx .dataTables_scrollHead').length === 1"))
-    expect_identical(page$evaluate("window.warned.filter((w) => /two (tables|tagged)/.test(w)).length"), 0L)
+    expect_identical(grep("two (tables|tagged)", page$warnings(), value = TRUE), character())
     expect_identical(page$problems(), character())
   })
 })
@@ -386,25 +393,20 @@ describe("the page's warnings about an id used twice", {
       shiny::shinyApp(ui, server)
     }
   )
-  warns <- paste(
-    "window.warned = [];",
-    "const original = console.warn.bind(console);",
-    "console.warn = (...args) => { window.warned.push(args.join(' ')); original(...args); };"
-  )
-  page <- local_page(app$url, environment(), init = warns)
+  page <- local_page(app$url, environment(), warnings = TRUE)
 
   it("warns once on the console about two tagged items with one tip id, and not about a lone one", {
     expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_until("window.warned.some((w) => w.includes('two tagged items'))"))
-    warned <- jsonlite::fromJSON(page$evaluate("JSON.stringify(window.warned.filter((w) => w.includes('two tagged')))"))
+    expect_true(wait_warned(page, "two tagged items"))
+    warned <- grep("two tagged", page$warnings(), value = TRUE)
     expect_length(warned, 1L)
     expect_match(warned, "\"dupe\"", fixed = TRUE)
     expect_false(any(grepl("alone", warned)))
   })
 
   it("warns once about two tables with one id", {
-    expect_true(page$wait_until("window.warned.some((w) => w.includes('two tables'))"))
-    warned <- jsonlite::fromJSON(page$evaluate("JSON.stringify(window.warned.filter((w) => w.includes('two tables')))"))
+    expect_true(wait_warned(page, "two tables"))
+    warned <- grep("two tables", page$warnings(), value = TRUE)
     expect_length(warned, 1L)
     expect_match(warned, "\"same\"", fixed = TRUE)
   })

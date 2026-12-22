@@ -24,16 +24,16 @@ describe("the blocks given HTML", {
 
   it("carry the tags' dependencies beside the block, never in its JSON", {
     template <- tip_template(tip_text(htmltools::attachDependencies(htmltools::tags$b("x"), demo_dep())))
-    expect_identical(vapply(tip_html_dependencies(list(template)), function(d) d$name, ""), "demo-html")
-    expect_no_match(tip_json(tip_blocks_plain(template)), "demo")
-    expect_identical(tip_html_dependencies(list(tip_template(tip_text("plain")))), list())
+    expect_identical(vapply(html_dependencies(list(template)), function(d) d$name, ""), "demo-html")
+    expect_no_match(to_json(blocks_plain(template)), "demo")
+    expect_identical(html_dependencies(list(tip_template(tip_text("plain")))), list())
   })
 
   it("name the fields of the placeholders in the text, not in attributes or scripts", {
     template <- tip_template(tip_text(htmltools::HTML(
       "<b>{{ team }}</b><script>var x = '{{ code }}';</script><style>{{ css }}</style>"
     )))
-    expect_identical(tip_template_fields(template), "team")
+    expect_identical(template_fields(template), "team")
   })
 
   it("warn on a placeholder inside an attribute, which is not filled", {
@@ -52,17 +52,17 @@ describe("the blocks given HTML", {
       got <- tip_text(htmltools::HTML("<a title=\"a > b\" href=\"/{{ team }}\">Link</a>")),
       class = "hc_warning_html"
     )
-    expect_identical(tip_template_fields(tip_template(got)), character())
+    expect_identical(template_fields(tip_template(got)), character())
   })
 
   it("read a bare < as text, not as the start of a tag", {
     expect_no_warning(got <- tip_text(htmltools::HTML("<b>1 < 2 {{ team }}</b>")))
-    expect_identical(tip_template_fields(tip_template(got)), "team")
+    expect_identical(template_fields(tip_template(got)), "team")
   })
 
   it("read the entities of a field's name as the engine does", {
     got <- tip_template(tip_text(htmltools::tags$b("{{ R&D }}")))
-    expect_identical(tip_template_fields(got), "R&D")
+    expect_identical(template_fields(got), "R&D")
     expect_no_error(tip_on(button(), template = got, record = list(`R&D` = 4)))
   })
 
@@ -96,7 +96,7 @@ describe("the blocks given HTML", {
   it("take a plain-list html block, checked the same way", {
     got <- tip_template(list(type = "html", html = "<b>{{ team }}</b>", as = "title"))
     expect_identical(got[[1]]$as, "title")
-    expect_identical(tip_template_fields(got), "team")
+    expect_identical(template_fields(got), "team")
     expect_error(tip_template(list(type = "html", html = "<b>x</b>", as = "box")), class = "hc_error_argument")
     badge <- tip_template(list(type = "html", html = "<b>x</b>", as = "badge", tone = "info"))
     expect_identical(badge[[1]]$tone, "info")
@@ -118,8 +118,8 @@ describe("tip_on() given HTML", {
     icon <- htmltools::tags$button(id = "save", htmltools::tags$span(class = "icon"))
     tag <- tip_on(icon, htmltools::attachDependencies(htmltools::tags$b("Saved &mdash; sent"), demo_dep()))
     attrs <- tag$attribs
-    expect_null(attrs[[tip_attributes()[["text"]]]])
-    expect_match(attrs[[tip_attributes()[["template"]]]], "^inline_")
+    expect_null(attrs[[on_attribute_names()[["text"]]]])
+    expect_match(attrs[[on_attribute_names()[["template"]]]], "^inline_")
     expect_null(attrs[["aria-label"]])
     expect_null(tip_on(icon, htmltools::tags$span(htmltools::tags$b("Sa"), "ved"))$attribs[["aria-label"]])
     expect_true("demo-html" %in% dep_names(tag))
@@ -129,7 +129,7 @@ describe("tip_on() given HTML", {
     icon <- htmltools::tags$button(id = "save", htmltools::tags$span(class = "icon"))
     tag <- tip_on(icon, htmltools::tags$b("{{ team }}"), record = list(team = "Owls"))
     expect_null(tag$attribs[["aria-label"]])
-    expect_match(tag$attribs[[tip_attributes()[["record"]]]], "Owls", fixed = TRUE)
+    expect_match(tag$attribs[[on_attribute_names()[["record"]]]], "Owls", fixed = TRUE)
   })
 
   it("keeps a label of the page's own, and labels plain words again after HTML", {
@@ -140,17 +140,17 @@ describe("tip_on() given HTML", {
   })
 
   it("counts empty HTML as no words", {
-    expect_null(tip_on(button(), htmltools::HTML(""))$attribs[[tip_attributes()[["template"]]]])
-    expect_null(tip_on(button(), "Short", more = htmltools::tagList())$attribs[[tip_more_attribute("held-template")]])
+    expect_null(tip_on(button(), htmltools::HTML(""))$attribs[[on_attribute_names()[["template"]]]])
+    expect_null(tip_on(button(), "Short", more = htmltools::tagList())$attribs[[more_attribute("held-template")]])
     expect_error(tip_more(htmltools::HTML(""), label = "Details"), class = "hc_error_argument")
   })
 
   it("beats a template given beside it, without warning about that template's output", {
-    withr::defer(tip_reset())
-    tip_reset()
+    withr::defer(reset_templates())
+    reset_templates()
     invisible(tip_define(live = tip_template(tip_output("x"))))
     expect_no_warning(tag <- tip_on(button(), htmltools::tags$b("Hi"), template = "live"))
-    expect_match(tag$attribs[[tip_attributes()[["template"]]]], "^inline_")
+    expect_match(tag$attribs[[on_attribute_names()[["template"]]]], "^inline_")
   })
 
   it("refuses placeholders with no record to fill them", {
@@ -202,8 +202,8 @@ describe("tip_table() given HTML", {
 })
 
 describe("tip_define() given HTML", {
-  withr::defer(tip_reset())
-  tip_reset()
+  withr::defer(reset_templates())
+  reset_templates()
   it("puts the dependency on the page with the template", {
     ui <- tip_define(row = tip_template(tip_text(htmltools::attachDependencies(htmltools::tags$b("x"), demo_dep()))))
     expect_true("demo-html" %in% dep_names(ui))
@@ -211,8 +211,8 @@ describe("tip_define() given HTML", {
 })
 
 describe("tip_update() given HTML", {
-  withr::defer(tip_reset())
-  tip_reset()
+  withr::defer(reset_templates())
+  reset_templates()
   fake_session <- function() {
     sent <- list()
     list(
@@ -228,7 +228,7 @@ describe("tip_update() given HTML", {
     message <- session$sent()[[1]]$message
     expect_identical(message$define[[1]]$blocks[[1]]$type, "html")
     expect_identical(vapply(message$deps, function(d) d$name, ""), "demo-html")
-    expect_true(tip_attributes()[["text"]] %in% unlist(message$remove))
+    expect_true(on_attribute_names()[["text"]] %in% unlist(message$remove))
   })
 
   it("refuses placeholders with no record to fill them, as tip_on() does", {
@@ -247,7 +247,7 @@ describe("tip_update() given HTML", {
     session <- fake_session()
     tip_update("run", text = htmltools::tagList(), session = session)
     message <- session$sent()[[1]]$message
-    expect_identical(message$set[[tip_attributes()[["text"]]]], "")
+    expect_identical(message$set[[on_attribute_names()[["text"]]]], "")
     expect_length(message$define, 0L)
   })
 
@@ -256,20 +256,20 @@ describe("tip_update() given HTML", {
       session <- fake_session()
       tip_update("run", text = htmltools::tags$b("New"), template = template, session = session)
       message <- session$sent()[[1]]$message
-      expect_null(message$set[[tip_attributes()[["text"]]]])
-      expect_true(tip_attributes()[["text"]] %in% unlist(message$remove))
-      expect_identical(message$set[[tip_attributes()[["template"]]]], message$define[[1]]$name)
+      expect_null(message$set[[on_attribute_names()[["text"]]]])
+      expect_true(on_attribute_names()[["text"]] %in% unlist(message$remove))
+      expect_identical(message$set[[on_attribute_names()[["template"]]]], message$define[[1]]$name)
     }
   })
 })
 
 describe("character references in HTML", {
   it("reads named and numeric references as the engine does", {
-    expect_identical(tip_html_decode("a &lt; b &amp; c"), "a < b & c")
-    expect_identical(tip_html_decode("&#123;&#123; x &#x7D;&#x7d;"), "{{ x }}")
+    expect_identical(html_decode("a &lt; b &amp; c"), "a < b & c")
+    expect_identical(html_decode("&#123;&#123; x &#x7D;&#x7d;"), "{{ x }}")
   })
 
   it("leaves a reference to no character as written", {
-    expect_identical(tip_html_decode("&#xD800; &#x110000; &#0; &nosuch;"), "&#xD800; &#x110000; &#0; &nosuch;")
+    expect_identical(html_decode("&#xD800; &#x110000; &#0; &nosuch;"), "&#xD800; &#x110000; &#0; &nosuch;")
   })
 })

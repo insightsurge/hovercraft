@@ -10,23 +10,23 @@
 
 # The runtime dependency. It comes after the engine and the dependencies that carry data, so tip_on() and the others add
 # it last.
-tip_runtime_dependency <- function() {
+runtime_dependency <- function() {
   htmltools::htmlDependency(
     name = "hc-runtime",
-    version = tip_package_version(),
+    version = hovercraft_version(),
     src = "runtime",
     package = "hovercraft",
     script = c("shiny.js", "runtime.js"),
     stylesheet = c("shiny.css", "status.css"),
-    meta = list("hc-config" = tip_meta_value(tip_runtime_config())),
+    meta = list("hc-config" = meta_value(runtime_config())),
     all_files = FALSE
   )
 }
 
 # A JSON value for a `<meta>`'s content, as base64: htmltools writes a meta's content between double quotes without
 # escaping them, so the text itself must hold none. The scripts that read it decode it.
-tip_meta_value <- function(x) {
-  jsonlite::base64_enc(charToRaw(enc2utf8(tip_json(x))))
+meta_value <- function(x) {
+  jsonlite::base64_enc(charToRaw(enc2utf8(to_json(x))))
 }
 
 # A dependency of generated content: a stylesheet and operations for the runtime script, both as data in a `<meta>`.
@@ -35,31 +35,31 @@ tip_meta_value <- function(x) {
 # dependencies, and Shiny's `bindCache()` can replay them from a cache that outlives the process). The runtime script
 # applies the CSS as a constructed style sheet, which a policy that allows no inline style does not block.
 # `ops` is a list of objects such as `list(op = "page", attributes = list(...))`; the runtime script runs each once.
-tip_gen_dependency <- function(name, css = "", ops = list()) {
+gen_dependency <- function(name, css = "", ops = list()) {
   if (nzchar(css)) {
     ops <- c(list(list(op = "css", id = substr(rlang::hash(css), 1L, 16L), text = css)), ops)
   }
   htmltools::htmlDependency(
     name = name,
-    version = tip_package_version(),
+    version = hovercraft_version(),
     src = "runtime",
     package = "hovercraft",
-    meta = if (length(ops)) list("hc-ops" = tip_meta_value(unname(ops))),
+    meta = if (length(ops)) list("hc-ops" = meta_value(unname(ops))),
     all_files = FALSE
   )
 }
 
 # The files of inst/runtime/ are the package's own, so they are versioned with the package: a release that changes
 # shiny.js but not the engine is not served from a cached path of the engine's version.
-tip_package_version <- function() as.character(getNamespaceVersion("hovercraft"))
+hovercraft_version <- function() as.character(getNamespaceVersion("hovercraft"))
 
 # Operations as JSON for a `<meta>` or a `<script type="application/json">`: a `</` is written `<\/`, so that the text
 # cannot end the block that holds it.
-tip_ops_json <- function(ops) {
-  gsub("</", "<\\/", tip_json(unname(ops)), fixed = TRUE)
+ops_json <- function(ops) {
+  gsub("</", "<\\/", to_json(unname(ops)), fixed = TRUE)
 }
 
 # The operations as a JSON data block for a tag, such as the output of tip_define(). A browser does not run it.
-tip_ops_script <- function(ops) {
-  htmltools::tags$script(type = "application/json", `data-hc-ops` = "", htmltools::HTML(tip_ops_json(ops)))
+ops_script <- function(ops) {
+  htmltools::tags$script(type = "application/json", `data-hc-ops` = "", htmltools::HTML(ops_json(ops)))
 }

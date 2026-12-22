@@ -8,9 +8,7 @@ describe("tips on a page whose own JavaScript changes it", {
   bench <- start_bench(environment())
   page <- bench_page(bench, "js")
   exists_js <- function(id) sprintf("document.getElementById('%s') !== null", id)
-  no_tip_open <- function() {
-    page$wait_until(sprintf("document.querySelectorAll('.%s:not([hidden])').length === 0", tip_names()$css))
-  }
+  no_tip_open <- function() page$wait_until(bench_none_open())
 
   it("draws the tip of a tagged element a custom message put in the page", {
     page$click_now("#js_msg_send")
@@ -67,7 +65,7 @@ describe("tips on a page whose own JavaScript changes it", {
         const item = document.getElementById('js-mov-btn').getBoundingClientRect();
         return !!tip && Math.abs((tip.left + tip.right) / 2 - (item.left + item.right) / 2) < item.width + tip.width;
       })()",
-      tip_names()$css
+      engine_names()$css
     ))
     expect_true(tip_beside)
     page$click_now("#js-replace")
@@ -87,7 +85,7 @@ describe("tips on a page whose own JavaScript changes it", {
     expect_true(page$wait_until("document.getElementById('js_value_out')?.textContent === 'Tick 1'"))
     expect_true(page$wait_until(sprintf(
       "document.getElementById('js_value_out')?.getAttribute('%s') === 'Tagged on shiny:value: Tick 1'",
-      tip_contract()$attributes$tip
+      engine_contract()$attributes$tip
     )))
     expect_identical(page$hover_in_view("#js_value_out"), "Tagged on shiny:value: Tick 1")
     expect_true(page$wait_until("Number(document.getElementById('js-changed-count')?.textContent) > 0"))

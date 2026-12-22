@@ -13,7 +13,7 @@ sha256 <- function(path) {
 
 describe("the vendored engine", {
   it("has the files engine.json lists, with the checksums it records", {
-    engine <- tip_engine()
+    engine <- engine_info()
     presets <- file.path(
       "presets",
       c("bubble", "dense", "editorial", "hud", "lively", "modern", "sober", "swiss", "terminal")
@@ -23,7 +23,7 @@ describe("the vendored engine", {
       c("placeholders.json", "tip.json", "www/tip.css", "www/tip.js", paste0(presets, ".json"))
     )
     for (file in unlist(engine$files)) {
-      path <- tip_path(file)
+      path <- engine_path(file)
       expect_true(file.exists(path), info = file)
       # A file that was edited by hand, or copied from somewhere else, no longer matches what engine.json recorded.
       expect_identical(sha256(path), engine$sha256[[file]], info = file)
@@ -31,32 +31,32 @@ describe("the vendored engine", {
   })
 
   it("ships the engine's page contract under this package's names", {
-    contract <- jsonlite::read_json(tip_path("tip.json"))
-    names <- tip_names()
+    contract <- jsonlite::read_json(engine_path("tip.json"))
+    names <- engine_names()
     expect_identical(contract$global, names$global)
-    expect_identical(contract$attributes$tip, tip_engine()$names$attribute)
+    expect_identical(contract$attributes$tip, engine_info()$names$attribute)
     expect_identical(contract$events$tip$name, paste0(names$prefix, ":tip"))
     expect_true("auto" %in% unlist(contract$placement$values))
     # It is the data beside the engine, never served to a page.
-    expect_false(file.exists(tip_path("www", "tip.json")))
+    expect_false(file.exists(engine_path("www", "tip.json")))
   })
 
   it("records the engine's version, commit, names and rules", {
-    engine <- tip_engine()
+    engine <- engine_info()
     expect_match(engine$engine, "^[0-9]+\\.[0-9]+\\.[0-9]+$")
     expect_match(engine$commit, "^[0-9a-f]{40}$")
     expect_named(engine$names, c("attribute", "css", "global", "prefix", "product"), ignore.order = TRUE)
-    expect_true(all(c("placeholder", "filters", "blocks", "blocks_later", "engine_fields") %in% names(tip_rules())))
-    expect_identical(tip_engine_version(), engine$engine)
+    expect_true(all(c("placeholder", "filters", "blocks", "blocks_later", "engine_fields") %in% names(engine_rules())))
+    expect_identical(engine_version(), engine$engine)
   })
 
   it("keeps only the record of the copy: the rules are read from tip.json", {
     expect_named(
-      tip_engine(),
+      engine_info(),
       c("engine", "commit", "branch", "files", "sha256", "core_inputs", "names"),
       ignore.order = TRUE
     )
-    expect_identical(tip_rules(), tip_contract())
+    expect_identical(engine_rules(), engine_contract())
   })
 })
 
@@ -64,21 +64,21 @@ describe("the vendored engine", {
 # renames or drops one fails here, naming it, instead of a page quietly losing its theme or its tips. The package styles
 # one engine class, the badge, by its `data-tone` attribute (R/status.R), so both are checked too.
 describe("the vendored engine, after a copy", {
-  css <- paste(readLines(tip_path("www", "tip.css"), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
-  js <- paste(readLines(tip_path("www", "tip.js"), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
-  names <- tip_names()
+  css <- paste(readLines(engine_path("www", "tip.css"), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  js <- paste(readLines(engine_path("www", "tip.js"), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  names <- engine_names()
 
   it("still has the CSS variable of every theme role, which tip_theme() writes", {
     # Not `pulse`: the pulse layer of hovercraft draws it, the engine does not.
-    for (role in setdiff(names(tip_roles), "pulse")) {
-      variable <- paste0("--", names$prefix, "-", tip_roles[[role]])
+    for (role in setdiff(names(role_variables), "pulse")) {
+      variable <- paste0("--", names$prefix, "-", role_variables[[role]])
       expect_true(grepl(variable, css, fixed = TRUE) || grepl(variable, js, fixed = TRUE), info = variable)
     }
   })
 
   it("still has the attributes tip_on() writes", {
-    contract <- jsonlite::read_json(tip_path("tip.json"))
-    for (attribute in tip_attributes()) {
+    contract <- jsonlite::read_json(engine_path("tip.json"))
+    for (attribute in on_attribute_names()) {
       expect_true(attribute %in% unlist(contract$attributes), info = attribute)
     }
   })
@@ -97,11 +97,11 @@ describe("the vendored engine, after a copy", {
     expect_true(grepl(paste0(".", names$css, "-badge"), css, fixed = TRUE), info = paste0(names$css, "-badge"))
     expect_true(grepl("dataset.tone", js, fixed = TRUE), info = "the badge's data-tone attribute")
     # The engine's own list of what a badge takes: R's `status` is written into its `tone`.
-    expect_true("tone" %in% names(tip_rules()$blocks$badge$fields), info = "badge field tone")
+    expect_true("tone" %in% names(engine_rules()$blocks$badge$fields), info = "badge field tone")
   })
 
   it("has the names the engine added in 0.52.0 (a part mark, a pin by hand, a reason line, who pinned and how)", {
-    contract <- jsonlite::read_json(tip_path("tip.json"))
+    contract <- jsonlite::read_json(engine_path("tip.json"))
     expect_identical(contract$attributes$part, paste0(sub("-tip$", "", contract$attributes$tip), "-part"))
     expect_true(grepl(paste0("[${ATTR_PREFIX}-part]"), js, fixed = TRUE), info = "the part mark")
     expect_true(grepl("=== 'manual'", js, fixed = TRUE), info = "the pin value manual")
@@ -119,7 +119,7 @@ describe("the vendored engine, after a copy", {
   })
 
   it("has the names the engine added in 0.55.0 (several pinned tips at once, a page cap of 10)", {
-    contract <- jsonlite::read_json(tip_path("tip.json"))
+    contract <- jsonlite::read_json(engine_path("tip.json"))
     expect_identical(contract$attributes$pins, paste0(sub("-tip$", "", contract$attributes$tip), "-pins"))
     expect_true(grepl(paste0("`${ATTR_PREFIX}-pins`"), js, fixed = TRUE), info = "the page attribute that sets the cap")
     # The engine publishes its cap in tip.json (`parts$pins`) and reads it from there.
@@ -138,7 +138,7 @@ describe("the vendored engine, after a copy", {
 
   it("still has the open values the page scripts read, in their order, and the classes and variables they style", {
     # `inst/pin/pin.js` and `inst/more/more.js` read the open attribute: "hint" while a hint shows, "pin" while pinned.
-    expect_identical(unlist(tip_rules()$open$values), c("hint", "pin"))
+    expect_identical(unlist(engine_rules()$open$values), c("hint", "pin"))
     # The part classes of a tip box that the scripts' CSS and the page scripts reach by name (the engine's own class prefix).
     for (part in c("buttons", "scroll", "cue", "more", "group")) {
       class <- paste0(".", names$css, "-", part)
@@ -166,7 +166,7 @@ describe("use_hovercraft()", {
 
   it("is versioned with the engine, not the package", {
     expect_s3_class(dep, "html_dependency")
-    expect_identical(dep$version, tip_engine_version())
+    expect_identical(dep$version, engine_version())
     expect_false(identical(dep$version, as.character(utils::packageVersion("hovercraft"))))
   })
 
@@ -174,8 +174,8 @@ describe("use_hovercraft()", {
     expect_identical(dep$script, "tip.js")
     expect_identical(dep$stylesheet, "tip.css")
     expect_identical(dep$package, "hovercraft")
-    expect_true(file.exists(tip_path("www", "tip.js")))
-    expect_true(file.exists(tip_path("www", "tip.css")))
+    expect_true(file.exists(engine_path("www", "tip.js")))
+    expect_true(file.exists(engine_path("www", "tip.css")))
   })
 
   it("puts nothing else on a page: the record of where the engine came from stays in the package", {
@@ -194,47 +194,43 @@ describe("use_hovercraft()", {
   it("starts the engine from a file of the runtime dependency, under the engine's own name, with nothing inline", {
     expect_identical(runtime$name, "hc-runtime")
     expect_identical(runtime$script, c("shiny.js", "runtime.js"))
-    expect_identical(dep_config(runtime)$global, tip_names()$global)
+    expect_identical(dep_config(runtime)$global, engine_names()$global)
     script <- paste(readLines(system.file("runtime", "runtime.js", package = "hovercraft")), collapse = "\n")
     expect_match(script, ".attach(document)", fixed = TRUE)
     expect_false(any(vapply(deps, function(d) !is.null(d$head), NA)))
   })
 })
 
-describe("tip_reset()", {
+describe("reset_templates()", {
   it("forgets the templates defined in this session", {
     skip_if_not_installed("withr")
     # Templates are process state: another file run earlier in this process may have left some (#175).
-    tip_reset()
-    withr::defer(tip_reset())
+    reset_templates()
+    withr::defer(reset_templates())
     tip_define(demo = tip_template(tip_text("x")))
-    expect_named(tip_known(), "demo")
-    tip_reset()
-    expect_identical(tip_known(), list())
+    expect_named(known_templates(), "demo")
+    reset_templates()
+    expect_identical(known_templates(), list())
   })
 
   it("forgets the templates of the running Shiny session as well as the process's own", {
     skip_if_not_installed("shiny")
     skip_if_not_installed("withr")
-    withr::defer(tip_reset())
-    tip_reset()
+    withr::defer(reset_templates())
+    reset_templates()
     tip_define(page_wide = tip_template(tip_text("{{ x }}")))
     session <- shiny::MockShinySession$new()
     shiny::withReactiveDomain(session, {
       tip_define(own = tip_template(tip_text("{{ y }}")))
-      expect_setequal(names(tip_known()), c("page_wide", "own"))
-      tip_reset()
-      expect_identical(tip_known(), list())
+      expect_setequal(names(known_templates()), c("page_wide", "own"))
+      reset_templates()
+      expect_identical(known_templates(), list())
     })
-    expect_identical(tip_known(), list())
+    expect_identical(known_templates(), list())
   })
 })
 
 describe("use_hovercraft(max_pins =, keys =)", {
-  ops_of <- function(dep) {
-    meta <- dep$meta[["hc-ops"]]
-    jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(meta)), simplifyVector = FALSE)
-  }
   named <- function(deps) vapply(deps, function(dep) dep$name, "")
 
   it("adds nothing for the defaults, one pin and every key on", {
@@ -272,6 +268,8 @@ describe("use_hovercraft(max_pins =, keys =)", {
     for (bad in list(0, 11, 2.5, NA, "3", c(2, 3), NULL, -1)) {
       expect_error(use_hovercraft(max_pins = bad), class = "hc_error_argument")
     }
+    # Written out on purpose, not read from the contract: the help page states it, so an engine copy that changes it must
+    # fail here and bring the help page along.
     expect_no_error(use_hovercraft(max_pins = 10))
     expect_error(use_hovercraft(max_pins = 11), "10")
   })
@@ -298,17 +296,17 @@ describe("use_hovercraft(max_pins =, keys =)", {
   })
 
   it("tells the runtime the names it needs to set the engine's page attribute and to count pins", {
-    config <- jsonlite::fromJSON(jsonlite::toJSON(tip_runtime_config(), auto_unbox = TRUE), simplifyVector = FALSE)
-    expect_identical(config$attributes$pins, tip_contract()$attributes$pins)
-    expect_identical(config$attributes$id, tip_attribute("id"))
-    expect_identical(config$events$tip, tip_contract()$events$tip$name)
+    config <- jsonlite::fromJSON(jsonlite::toJSON(runtime_config(), auto_unbox = TRUE), simplifyVector = FALSE)
+    expect_identical(config$attributes$pins, engine_contract()$attributes$pins)
+    expect_identical(config$attributes$id, engine_attribute("id"))
+    expect_identical(config$events$tip, engine_contract()$events$tip$name)
   })
 })
 
 # The engine's page contract is the only list of its words and numbers: R reads them and types none again. A list in R
 # that holds every word of one of the contract's lists is a copy that would drift on the next engine copy.
 describe("the engine's lists", {
-  contract <- tip_contract()
+  contract <- engine_contract()
   fields <- contract$presets_fields$fields
   speeds <- as.character(unlist(contract$parts$motion$speeds))
   lists <- list(
@@ -340,7 +338,7 @@ describe("the engine's lists", {
     tracking = as.character(c(props$tracking$min, props$tracking$max))
   )
   # R's own names for contract keys, which a test holds to the contract: the map is R's, the keys the engine's.
-  own <- list(tip_motion_parts = "motion_keys", tip_part_props = "font_kind", tip_case_css = "case_words")
+  own <- list(motion_parts = "motion_keys", part_props = "font_kind", case_css = "case_words")
   # The names and words in a list, quoted as in code.
   words_of <- function(x) {
     if (!is.list(x)) {
@@ -379,13 +377,13 @@ describe("the engine's lists", {
   })
 
   it("keep R's own map of the theme's properties and case words in step with the contract", {
-    suffixes <- vapply(tip_part_props, function(prop) prop$suffix, "")
+    suffixes <- vapply(part_props, function(prop) prop$suffix, "")
     expect_true(all(unlist(contract$theme$kinds) %in% suffixes))
-    expect_setequal(unname(tip_case_css), unlist(contract$theme$props$case$words))
+    expect_setequal(unname(case_css), unlist(contract$theme$props$case$words))
   })
 
   it("keep R's own map of the motion keys in step with the contract", {
-    expect_setequal(unname(tip_motion_parts), names(contract$motion$keys))
+    expect_setequal(unname(motion_parts), names(contract$motion$keys))
   })
 })
 
@@ -393,8 +391,8 @@ describe("the engine's lists", {
 # role of the base, each block's properties in light and dark, and each icon. A key with no R route is listed below
 # with the name it waits on, so a new key in a later engine copy cannot arrive without one.
 describe("the engine's looks, from R", {
-  contract <- tip_contract()
-  prefix <- paste0("--", sub("^data-", "", tip_names()$attribute))
+  contract <- engine_contract()
+  prefix <- paste0("--", sub("^data-", "", engine_names()$attribute))
   span <- htmltools::tags$span("*")
   # The keys that wait on an R name the package creator has not chosen yet, with the name they wait on.
   waiting <- c(
@@ -415,21 +413,21 @@ describe("the engine's looks, from R", {
     light = list(tip_theme(light = list(bg = "#ffffff")), "bg"),
     dark = list(tip_theme(dark = list(bg = "#000000")), "bg"),
     # A preset's arrow switch is a join of "arrow" or none, which R sets.
-    arrow = list(tip_style(join = "none"), tip_attribute("join")),
-    join = list(tip_style(join = "line"), tip_attribute("join")),
+    arrow = list(tip_style(join = "none"), engine_attribute("join")),
+    join = list(tip_style(join = "line"), engine_attribute("join")),
     join_size = list(tip_join("line", size = 2), "join-size"),
     join_anchor = list(tip_join("line", anchor = "end"), "join-anchor"),
-    pulse = list(tip_style(pulse = "ring"), tip_pulse_look_attribute()),
+    pulse = list(tip_style(pulse = "ring"), pulse_look_attribute()),
     gap = list(tip_style(gap = 4), "gap"),
     max_width = list(tip_style(max_width = 300), "max-width"),
     pin_width = list(tip_style(pin_width = 400), "pin-width"),
-    motion = list(tip_motion(enter = "rise"), tip_motion_attribute()),
+    motion = list(tip_motion(enter = "rise"), motion_attribute_name()),
     buttons_offset = list(tip_toolbar(offset = 2), "buttons-offset"),
     buttons_chip = list(tip_toolbar(chip = TRUE), "buttons-chip"),
     buttons_shape = list(tip_toolbar(rounded = TRUE), "buttons-shape"),
     shape = list(tip_style(shape = "pill"), "shape"),
     shape_size = list(tip_shape("cut", intensity = 0.5), "shape-size"),
-    icons = list(tip_toolbar(icons = list(pin = span)), tip_icons_attribute()),
+    icons = list(tip_toolbar(icons = list(pin = span)), icons_attribute()),
     font_size = list(tip_theme(base = tip_base(size = 14)), "font-size"),
     space = list(tip_theme(base = tip_base(space = 8)), "space"),
     blocks = list(tip_theme(text = tip_font(colour = "#111111")), "text-ink")
@@ -473,7 +471,7 @@ describe("the engine's looks, from R", {
       shape = tip_shape(colour = "#0645ad"),
       join = tip_join(colour = "#0645ad")
     ))
-    css <- tip_theme_css(tip_style_theme_for_css(style), "body")
+    css <- theme_css(style_theme_for_css(style), "body")
     for (role in roles) {
       expect_match(css, paste0(prefix, "-", role, ":"), fixed = TRUE, info = role)
     }
@@ -512,7 +510,7 @@ describe("the engine's looks, from R", {
         }
         do.call(tip_box, rect)
       }
-      css <- tip_theme_css(suppressWarnings(do.call(tip_theme, stats::setNames(list(part), block))), "body")
+      css <- theme_css(suppressWarnings(do.call(tip_theme, stats::setNames(list(part), block))), "body")
       for (prop in c(unlist(contract$theme$kinds[[info$kind]]), unlist(info$extra))) {
         variable <- paste0(prefix, "-", block, "-", prop, ":")
         times <- lengths(regmatches(css, gregexpr(variable, css, fixed = TRUE)))
@@ -552,7 +550,7 @@ describe("the engine's looks, from R", {
     accent = function(light, dark) tip_theme(base = tip_base(accent = c(light, dark = dark))),
     focus = function(light, dark) tip_theme(base = tip_base(focus = c(light, dark = dark))),
     shape_colour = function(light, dark) tip_style(shape = tip_shape(colour = c(light = light, dark = dark))),
-    join_colour = function(light, dark) tip_style_theme_for_css(tip_as_style(tip_join(colour = c(light, dark = dark))))
+    join_colour = function(light, dark) style_theme_for_css(as_style(tip_join(colour = c(light, dark = dark))))
   )
   # The mode keys that no R route writes in light and dark, and that are not waiting.
   unrouted_modes <- function(keys) {
@@ -564,8 +562,8 @@ describe("the engine's looks, from R", {
           return(FALSE)
         }
         got <- suppressWarnings(route("#111111", "#eeeeee"))
-        theme <- if (inherits(got, "hc_style")) tip_style_theme_for_css(got) else got
-        css <- tip_theme_css(theme, "body")
+        theme <- if (inherits(got, "hc_style")) style_theme_for_css(got) else got
+        css <- theme_css(theme, "body")
         variable <- paste0(prefix, "-", gsub("_", "-", keys[[key]]$maps_to), ":")
         lengths(regmatches(css, gregexpr(variable, css, fixed = TRUE))) >= 2L
       },
@@ -590,7 +588,7 @@ describe("the engine's looks, from R", {
   it("finds an icon the contract gains that R has no route for", {
     grown <- contract
     grown$icons$keys <- c(contract$icons$keys, list("spark"))
-    local_mocked_bindings(tip_contract = function() grown)
+    local_mocked_bindings(engine_contract = function() grown)
     expect_identical(unrouted_icons(unlist(grown$icons$keys)), "spark")
   })
 
@@ -758,7 +756,7 @@ describe("the hc rename guard", {
   })
 
   it("types no attribute of the engine's contract in R, JavaScript or a test: names come from tip.json", {
-    names <- unique(c(unlist(tip_contract()$attributes), tip_contract()$host$attribute))
+    names <- unique(c(unlist(engine_contract()$attributes), engine_contract()$host$attribute))
     expect_gt(length(names), 20L)
     names <- names[order(-nchar(names))]
     # A name, or a name with a hyphen that the code adds a word to; a longer name of hovercraft's own is no hit.
@@ -767,6 +765,15 @@ describe("the hc rename guard", {
       retired_hits(typed, only = "^(R/.*\\.R|tools/.*\\.R|inst/(?!engine/).*\\.(R|js)|tests/.*\\.(R|js))$"),
       character()
     )
+  })
+})
+
+describe("the names inside the package", {
+  # `tip_` is what a user types, so it means "exported". `new_tip_*()` start with `new_` and are not caught.
+  it("start no internal function or constant with the exports' prefix", {
+    ns <- asNamespace("hovercraft")
+    internal <- setdiff(ls(ns, all.names = TRUE), getNamespaceExports(ns))
+    expect_identical(grep("^tip_", internal, value = TRUE), character())
   })
 })
 
@@ -785,13 +792,13 @@ describe("the README's list of what is public on the page", {
   it("names every attribute of the engine's contract, and none that is not", {
     bullet <- grep("^- the engine's attributes", readme(), value = TRUE)
     expect_length(bullet, 1L)
-    prefix <- sub("tip$", "", tip_contract()$attributes$tip)
-    short <- sub(paste0("^", prefix), "", unlist(tip_contract()$attributes))
+    prefix <- sub("tip$", "", engine_contract()$attributes$tip)
+    short <- sub(paste0("^", prefix), "", unlist(engine_contract()$attributes))
     # `tip` is the tip's own attribute and `set` is internal: the README says so by name, outside the list.
     listed <- setdiff(unname(short), c("tip", "set"))
     expect_setequal(
       words(bullet),
-      c(tip_contract()$attributes$tip, prefix, listed, paste0(prefix, "tip-themed"), paste0(prefix, "set"))
+      c(engine_contract()$attributes$tip, prefix, listed, paste0(prefix, "tip-themed"), paste0(prefix, "set"))
     )
   })
 
@@ -891,7 +898,7 @@ describe("the layers' scripts", {
     )
     for (member in names(members)) {
       text <- paste(readLines(file.path(root, members[[member]]), warn = FALSE), collapse = "\n")
-      expect_match(text, sprintf("%s.register\\(\\s*'%s'", tip_names()$global, member), info = member)
+      expect_match(text, sprintf("%s.register\\(\\s*'%s'", engine_names()$global, member), info = member)
       expect_no_match(text, "window\\.[A-Za-z]+ = ", info = member)
     }
   })

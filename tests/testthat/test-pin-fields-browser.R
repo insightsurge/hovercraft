@@ -28,7 +28,7 @@ describe("Escape in a field of a pinned tip", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   pinned_js <- sprintf("document.querySelector('.%s-pin:not([hidden])') !== null", css)
   # Pins the item with the pin key and opens its long form with the M key, then waits until the form is in the tip.
   open_form <- function() {
@@ -131,7 +131,7 @@ describe("Tab through the form fields of a pinned tip", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   pin <- sprintf(".%s-pin:not([hidden])", css)
   # The focused element's name: its id, the id of the Shiny input it belongs to (a radio, a slider's handle, a date
   # field), or the engine's class for its own buttons.
@@ -246,7 +246,7 @@ describe("Tab through the form fields of a row's card", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   card <- "[data-hc-panel] .hc-tip"
   focused <- paste0(
     "(() => { const e = document.activeElement; const c = e.closest('.shiny-input-container');",

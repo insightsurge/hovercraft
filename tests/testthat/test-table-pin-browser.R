@@ -100,7 +100,7 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
     scores = scores
   )
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   open_pins <- with_attrs("[...document.querySelectorAll('[<attr:open>=pin]')].map((n) => n.getAttribute('<attr:id>'))")
   pinned_box <- sprintf(".%s-pin:not([hidden])", css)
   strip <- ".hc-tip-handle"
@@ -213,8 +213,9 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
         expect_true(page$wait_pinned())
         page$settle()
         after <- page$rect(pinned_box)
-        expect_equal(after$left, before$left, tolerance = 1, scale = 1, label = paste(kind, by, "left"))
-        expect_equal(after$top, before$top, tolerance = 1, scale = 1, label = paste(kind, by, "top"))
+        # In pixels, one at most: a half-pixel layout rounds either way.
+        expect_lte(abs(after$left - before$left), 1, label = paste(kind, by, "left"))
+        expect_lte(abs(after$top - before$top), 1, label = paste(kind, by, "top"))
       }
     }
     reset()
@@ -223,7 +224,6 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
   it("does not pin on a click of the row, and the click still selects it", {
     reset()
     page$click(rows_dt("dtc")[[1]], wait = 0.7) # a click that must not pin: nothing happening has no signal
-    page$settle()
     expect_identical(pins(), character())
     expect_true(page$wait_until("document.querySelector('#dtc tbody tr.selected') !== null"))
   })

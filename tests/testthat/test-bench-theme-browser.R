@@ -27,17 +27,17 @@ describe("the bench's theme scenarios", {
     expect_true(page$evaluate("matchMedia('(forced-colors: active)').matches"))
     bench_scroll_to(page, "#theme-dark")
     expect_identical(page$hover("#theme-dark"), "Readable in both")
-    hint <- look(page, paste0(".", tip_names()$css))
+    hint <- look(page, paste0(".", engine_names()$css))
     expect_true(visible_border(hint))
     expect_false(identical(hint$colour, hint$background))
     expect_true(visible_border(look(page, ".hc-tip-handle")))
 
     page$press("p", wait = 0)
     expect_true(bench_wait_tips(page, "Readable in both"))
-    pin <- look(page, sprintf(".%s-pin", tip_names()$css))
+    pin <- look(page, sprintf(".%s-pin", engine_names()$css))
     expect_true(visible_border(pin))
     expect_false(identical(pin$colour, pin$background))
-    expect_true(visible_border(look(page, sprintf(".%s-pin .%s-close", tip_names()$css, tip_names()$css))))
+    expect_true(visible_border(look(page, sprintf(".%s-pin .%s-close", engine_names()$css, engine_names()$css))))
     expect_true(visible_border(look(page, ".hc-more-strip-button")))
 
     # From the item, Tab reaches the pin's close button, then its More button: each shows a ring.
@@ -61,7 +61,7 @@ describe("the bench's theme scenarios", {
     page$hover("#theme-font")
     hint_size <- page$evaluate(sprintf(
       "parseFloat(getComputedStyle(document.querySelector('.%s:not([hidden])')).fontSize)",
-      tip_names()$css
+      engine_names()$css
     ))
     expect_gt(hint_size, 16)
     page$press("p", wait = 0)
@@ -69,7 +69,7 @@ describe("the bench's theme scenarios", {
     page$click_now(".hc-more-strip-button")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s-pin:not([hidden])')?.textContent.includes('A long form in large text.')",
-      tip_names()$css
+      engine_names()$css
     )))
     page$settle()
     # The close button sits clear of every line of words.
@@ -78,7 +78,7 @@ describe("the bench's theme scenarios", {
         const c = t.querySelector('.%1$s-close').getBoundingClientRect();
         return [...t.querySelectorAll('p')].every((p) => { const r = document.createRange(); r.selectNodeContents(p);
           return [...r.getClientRects()].every((q) => q.right <= c.left || c.right <= q.left || q.bottom <= c.top || c.bottom <= q.top); }); })()",
-      tip_names()$css
+      engine_names()$css
     ))
     expect_true(clear)
 
@@ -86,7 +86,7 @@ describe("the bench's theme scenarios", {
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('.%s-pin:not([hidden])').length === 2",
-      tip_names()$css
+      engine_names()$css
     )))
     page$settle()
     tips <- bench_tips(page)

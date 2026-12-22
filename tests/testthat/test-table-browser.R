@@ -193,8 +193,8 @@ text_and_tip <- function(page, selector) {
       " tip: (tip.left + tip.right) / 2, open: n.getAttribute('%s') }); })()"
     ),
     jsonlite::toJSON(selector, auto_unbox = TRUE),
-    tip_names()$css,
-    tip_attribute("open")
+    engine_names()$css,
+    engine_attribute("open")
   )))
 }
 
@@ -219,6 +219,9 @@ describe("tip_table() anchors a cell's and a header cell's tip on its text, in a
   closer_to_text <- function(got) abs(got$tip - got$text) < abs(got$tip - got$cell)
 
   it("points at the number in a right-aligned DT cell and at the text of its header", {
+    # The DT page opened first and sits behind the reactable one: Chrome draws no frame there, and the table layer marks
+    # its cells on a frame (a macOS run never saw the marks). Bring it to the front before waiting for them.
+    dt_page$front()
     expect_true(dt_page$wait_until(with_attrs("document.querySelectorAll('tbody td[<attr:anchor>]').length === 2")))
     dt_page$hover("tbody tr:first-child td:nth-child(2)")
     expect_true(closer_to_text(text_and_tip(dt_page, "tbody tr:first-child td:nth-child(2)")))
@@ -227,6 +230,7 @@ describe("tip_table() anchors a cell's and a header cell's tip on its text, in a
   })
 
   it("does the same on a reactable table", {
+    rt_page$front()
     expect_true(rt_page$wait_until(with_attrs("document.querySelectorAll('.rt-td[<attr:anchor>]').length >= 2")))
     rt_page$hover(".rt-tbody [role=cell]:nth-child(2)")
     expect_true(closer_to_text(text_and_tip(rt_page, ".rt-tbody [role=cell]:nth-child(2)")))
@@ -254,7 +258,7 @@ describe("tip_table(marker =) highlights a cell while its tip is open, in a brow
     expect_false(grepl("127", fill(cell), fixed = TRUE))
     expect_identical(page$hover(cell), "7 wins")
     expect_identical(
-      page$evaluate(sprintf("document.querySelector('%s').getAttribute('%s')", cell, tip_attribute("open"))),
+      page$evaluate(sprintf("document.querySelector('%s').getAttribute('%s')", cell, engine_attribute("open"))),
       "hint"
     )
     expect_match(fill(cell), "rgba(127, 127, 127", fixed = TRUE)
@@ -697,6 +701,8 @@ describe("tip_table(marker =) in a browser", {
   rt_page <- local_page(rt_file, environment())
 
   it("draws a triangle on a DT cell and header cell, and leaves the sort arrows", {
+    # Opened before the reactable page, so behind it: the layer marks cells on a frame, and Chrome draws none there.
+    dt_page$front()
     expect_true(dt_page$wait_until("document.querySelectorAll('tbody td[data-hc-marker]').length === 2"))
     for (selector in c("tbody tr:first-child td:nth-child(2)", "thead th:nth-child(2)")) {
       got <- corner(dt_page, selector)
@@ -718,6 +724,7 @@ describe("tip_table(marker =) in a browser", {
   })
 
   it("draws a triangle on a reactable cell and header cell, and keeps it after a change of page", {
+    rt_page$front()
     expect_true(rt_page$wait_until("document.querySelectorAll('.rt-td[data-hc-marker]').length >= 2"))
     expect_match(corner(rt_page, ".rt-tbody [role=cell]:nth-child(2)")$image, "linear-gradient", fixed = TRUE)
     expect_match(corner(rt_page, "[role=columnheader][data-hc-marker]")$image, "linear-gradient", fixed = TRUE)
@@ -735,7 +742,7 @@ shown_look <- function(page) {
       "(() => { const t = [...document.querySelectorAll('.%s')].find((n) => !n.hidden);",
       " return JSON.stringify({ classes: [...t.classList], preset: t.dataset.preset ?? null }); })()"
     ),
-    tip_names()$css
+    engine_names()$css
   )))
 }
 
@@ -764,7 +771,7 @@ describe("tip_table(style =) in a browser", {
 side_of <- function(page) {
   page$evaluate(sprintf(
     "[...document.querySelectorAll('.%s')].find((n) => !n.hidden).dataset.side",
-    tip_names()$css
+    engine_names()$css
   ))
 }
 
@@ -781,7 +788,7 @@ describe("tip_on(placement =) in a browser", {
   page <- local_page(path, environment())
 
   it("opens on the side that was asked for", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     expect_identical(page$hover("#right"), "Tip right")
     expect_identical(side_of(page), "right")
     expect_identical(page$hover("#below"), "Tip below")

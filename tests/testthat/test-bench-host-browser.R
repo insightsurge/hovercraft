@@ -37,7 +37,7 @@ describe("the bench's Shiny host scenarios", {
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
       "[...document.querySelectorAll('.%s-pin:not([hidden])')].some((t) => t.textContent.includes('Pinned with its own words'))",
-      tip_names()$css
+      engine_names()$css
     )))
     expect_bench_clean(page)
     expect_length(Filter(function(row) identical(row$kind, "warn"), page$log(0)), 0L)

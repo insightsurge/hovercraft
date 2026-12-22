@@ -4,10 +4,10 @@
 # shows a placeholder it cannot use as written; here it is an error, so it is found before the page is. The shared
 # cases (inst/engine/placeholders.json) hold this parser, the engine's own tests and its build check together.
 
-tip_trim <- function(x) trimws(x, whitespace = "[\\h\\v]")
+trim_space <- function(x) trimws(x, whitespace = "[\\h\\v]")
 
 # The character position of `what` in `text` at or after `from`, or NA.
-tip_find <- function(text, what, from) {
+find_position <- function(text, what, from) {
   if (from > nchar(text)) {
     return(NA_integer_)
   }
@@ -16,16 +16,16 @@ tip_find <- function(text, what, from) {
 }
 
 # NULL when the words after the filter mark are a filter the engine takes, else list(kind, text).
-tip_filter_problem <- function(word) {
-  rules <- tip_rules()
+filter_problem <- function(word) {
+  rules <- engine_rules()
   ph <- rules$placeholder
   problem <- function(kind, text) list(kind = kind, text = text)
   if (grepl(ph$filter, word, fixed = TRUE)) {
     return(problem("chained", "one filter only; a placeholder takes no chain of filters"))
   }
-  at <- tip_find(word, ph$arg, 1L)
-  name <- tip_trim(if (is.na(at)) word else substr(word, 1L, at - 1L))
-  arg <- tip_trim(if (is.na(at)) "" else substr(word, at + nchar(ph$arg), nchar(word)))
+  at <- find_position(word, ph$arg, 1L)
+  name <- trim_space(if (is.na(at)) word else substr(word, 1L, at - 1L))
+  arg <- trim_space(if (is.na(at)) "" else substr(word, at + nchar(ph$arg), nchar(word)))
   if (name %in% unlist(rules$filters_later)) {
     return(problem("later", sprintf("the filter \"%s\" comes with a later version", name)))
   }
@@ -52,17 +52,17 @@ tip_filter_problem <- function(word) {
 # the placeholders name, in order (a placeholder with a bad filter still names its field; an empty or nested one names
 # none); `kinds` the kinds of mistake in order (unclosed, empty, nested, chained, later, unknown, arg); `sentences`
 # say each in words.
-tip_parse <- function(text) {
-  ph <- tip_rules()$placeholder
+parse_placeholders <- function(text) {
+  ph <- engine_rules()$placeholder
   fields <- character()
   problems <- list()
   pos <- 1L
   repeat {
-    start <- tip_find(text, ph$open, pos)
+    start <- find_position(text, ph$open, pos)
     if (is.na(start)) {
       break
     }
-    end <- tip_find(text, ph$close, start + nchar(ph$open))
+    end <- find_position(text, ph$close, start + nchar(ph$open))
     if (is.na(end)) {
       problems[[length(problems) + 1L]] <- list(
         kind = "unclosed",
@@ -77,8 +77,8 @@ tip_parse <- function(text) {
     }
     inner <- substr(text, start + nchar(ph$open), end - 1L)
     shown <- paste0(ph$open, inner, ph$close)
-    mark <- tip_find(inner, ph$filter, 1L)
-    name <- tip_trim(if (is.na(mark)) inner else substr(inner, 1L, mark - 1L))
+    mark <- find_position(inner, ph$filter, 1L)
+    name <- trim_space(if (is.na(mark)) inner else substr(inner, 1L, mark - 1L))
     problem <- NULL
     if (!nzchar(name)) {
       problem <- list(
@@ -102,7 +102,7 @@ tip_parse <- function(text) {
     } else {
       fields <- c(fields, name)
       if (!is.na(mark)) {
-        filter <- tip_filter_problem(tip_trim(substr(inner, mark + nchar(ph$filter), nchar(inner))))
+        filter <- filter_problem(trim_space(substr(inner, mark + nchar(ph$filter), nchar(inner))))
         if (!is.null(filter)) {
           problem <- list(kind = filter$kind, text = paste0(shown, ": ", filter$text))
         }
@@ -121,18 +121,18 @@ tip_parse <- function(text) {
 }
 
 # Stops with every mistake in the placeholders of `text`. `what` says where the text is ("the text of tip_text()").
-tip_check_text <- function(text, what, call = rlang::caller_env()) {
-  parsed <- tip_parse(text)
+check_text <- function(text, what, call = rlang::caller_env()) {
+  parsed <- parse_placeholders(text)
   if (length(parsed$sentences)) {
-    tip_abort(
+    hc_abort(
       c(
         "{what} has a placeholder the engine cannot use.",
-        tip_bullets(tip_escape(parsed$sentences)),
+        problem_bullets(escape_braces(parsed$sentences)),
         i = paste0(
           "A placeholder is {.code ",
-          tip_escape("{{ field }}"),
+          escape_braces("{{ field }}"),
           "} or {.code ",
-          tip_escape("{{ field | number:2 }}"),
+          escape_braces("{{ field | number:2 }}"),
           "}, with one filter at most."
         )
       ),

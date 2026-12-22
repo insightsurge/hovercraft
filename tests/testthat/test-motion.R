@@ -3,8 +3,8 @@ css_of <- function(deps) paste(vapply(deps, function(dep) paste(dep$head %||% ""
 # The attributes a tag with this style carries, as one string.
 tag_html <- function(style) as.character(tip_on(htmltools::tags$button("Run"), "Words", style = style))
 
-motion_attribute <- function() tip_motion_attribute()
-join_attribute <- function() tip_attribute("join")
+motion_attribute <- function() motion_attribute_name()
+join_attribute <- function() engine_attribute("join")
 
 describe("tip_motion()", {
   it("takes each part from the engine's words, and leaves the rest to be inherited", {
@@ -23,6 +23,8 @@ describe("tip_motion()", {
     expect_error(tip_motion(exit = "slide"), "mirror", class = "hc_error_style_motion")
     expect_error(tip_motion(speed = "quick"), "normal", class = "hc_error_style_motion")
     expect_error(tip_motion(across = "move"), "glide", class = "hc_error_style_motion")
+    # Written out on purpose, not read from the contract: the help page states it, so an engine copy that changes it must
+    # fail here and bring the help page along.
     expect_error(tip_motion(delay = 801), "800", class = "hc_error_style_range")
     expect_error(tip_motion(delay = 0.5), class = "hc_error_style_range")
     expect_error(tip_motion(enter = 1), class = "hc_error_argument")
@@ -39,7 +41,7 @@ describe("tip_motion()", {
 describe("tip_style(join =, motion =)", {
   it("reads a word for motion as tip_motion(enter =), and tip_motion() alone as a style", {
     expect_identical(tip_style(motion = "rise"), tip_style(motion = tip_motion(enter = "rise")))
-    expect_identical(tip_as_style(tip_motion(enter = "rise")), tip_style(motion = "rise"))
+    expect_identical(as_style(tip_motion(enter = "rise")), tip_style(motion = "rise"))
     expect_identical(tag_html(tip_motion(speed = "fast")), tag_html(tip_style(motion = tip_motion(speed = "fast"))))
   })
 
@@ -51,7 +53,7 @@ describe("tip_style(join =, motion =)", {
   it("writes fade, slide and none as the same CSS as before, and nothing else", {
     html <- tag_html(tip_style(motion = "slide"))
     expect_no_match(html, motion_attribute(), fixed = TRUE)
-    css <- tip_size_css(tip_style(motion = "slide"), "body")
+    css <- size_css(tip_style(motion = "slide"), "body")
     expect_match(css, "tip-motion: slide;", fixed = TRUE)
   })
 
@@ -60,16 +62,16 @@ describe("tip_style(join =, motion =)", {
     html <- tag_html(style)
     expect_match(html, motion_attribute(), fixed = TRUE)
     expect_identical(
-      tip_motion_data(tip_style_moving(style)),
+      motion_data(style_moving(style)),
       list(enter = "rise", exit = "fade", speed = "slow", move = "glide")
     )
     # A word CSS does not know still overrides a motion set farther out in CSS.
-    expect_match(tip_size_css(style, "body"), "tip-motion: initial;", fixed = TRUE)
+    expect_match(size_css(style, "body"), "tip-motion: initial;", fixed = TRUE)
   })
 
   it("writes a join as the engine's attribute, on a tag and on the page", {
     expect_match(tag_html(tip_style(join = "leader")), paste0(join_attribute(), "=\"leader\""), fixed = TRUE)
-    page <- tip_style_page(tip_style(join = "curve", motion = tip_motion(across = "glide")))
+    page <- style_page_dependency(tip_style(join = "curve", motion = tip_motion(across = "glide")))
     ops <- unlist(
       lapply(Filter(function(dep) !is.null(dep$meta[["hc-ops"]]), page), function(dep) {
         jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hc-ops"]])), simplifyVector = FALSE)
@@ -81,13 +83,13 @@ describe("tip_style(join =, motion =)", {
   })
 
   it("writes the delay as the engine's variable", {
-    expect_match(tip_size_css(tip_style(motion = tip_motion(delay = 650)), "body"), "tip-delay: 650ms;", fixed = TRUE)
+    expect_match(size_css(tip_style(motion = tip_motion(delay = 650)), "body"), "tip-delay: 650ms;", fixed = TRUE)
   })
 
   it("merges motion part by part, the nearer style winning", {
     far <- tip_style(join = "line", motion = tip_motion(enter = "pop", speed = "slow"))
     near <- tip_style(motion = tip_motion(speed = "fast", across = "glide"))
-    got <- tip_style_over(near, far)
+    got <- style_over(near, far)
     expect_identical(got$join, "line")
     expect_identical(got$motion, "pop")
     expect_identical(got$moves, list(speed = "fast", across = "glide"))

@@ -130,7 +130,7 @@ describe("the More button on a tag", {
     long_words = long_words
   )
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint_sel <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   pin_sel <- sprintf(".%s.%s-pin:not([hidden])", css, css)
   strip_button <- ".hc-more-strip-button"
@@ -203,7 +203,10 @@ describe("the More button on a tag", {
     expect_identical(expanded(), "false")
     expect_identical(short$side, "below")
     # From here on, count the hint events the page hears: a tip that grows or shrinks sends none.
-    page$evaluate("window.hints = 0; document.addEventListener('hc:hint', () => { window.hints += 1; }); 0")
+    page$evaluate(sprintf(
+      "window.hints = 0; document.addEventListener('%s', () => { window.hints += 1; }); 0",
+      engine_contract()$events$hint$name
+    ))
     press_button(until = has_words("business hours"))
     long <- box_of()
     expect_match(long$text, "business hours")
@@ -215,9 +218,11 @@ describe("the More button on a tag", {
     after <- box_of()
     expect_false(is.null(after))
     expect_identical(after$side, "below")
-    expect_equal(after$top, short$top, tolerance = 1)
+    # Positions are pixels, kept to within 1 px (`expect_equal(tolerance = 1)` compares by relative difference, so it
+    # would pass for almost any pair).
+    expect_lte(abs(after$top - short$top), 1)
     expect_gt(after$bottom, short$bottom + 20)
-    expect_equal(after$left, short$left, tolerance = 1)
+    expect_lte(abs(after$left - short$left), 1)
     # The hint's own input said it was shown once, and the growth sent nothing.
     expect_identical(page$reported("go_tip_hint")$state, "shown")
     expect_identical(page$evaluate("window.hints"), 0L)
@@ -235,7 +240,7 @@ describe("the More button on a tag", {
     expect_no_match(after$text, "business hours")
     expect_lt(after$height, before$height - 20)
     expect_identical(after$side, "below")
-    expect_equal(after$top, before$top, tolerance = 1)
+    expect_lte(abs(after$top - before$top), 1)
     expect_identical(page$reported("go_tip_hint")$state, "shown")
     expect_identical(page$evaluate("window.hints"), 0L)
   })
@@ -262,7 +267,7 @@ describe("the More button on a tag", {
     expect_false(is.null(long))
     expect_match(long$text, "business hours")
     expect_identical(long$side, "below")
-    expect_equal(long$top, short$top, tolerance = 1)
+    expect_lte(abs(long$top - short$top), 1)
     expect_lte(long$bottom, 700 + 1)
     # It is capped to the room it has, and scrolls, instead of flipping to the other side.
     expect_identical(
@@ -286,7 +291,7 @@ describe("the More button on a tag", {
     grown <- box_of()
     expect_identical(grown$side, "above")
     # Grown away from the item: the edge that faces it did not move.
-    expect_equal(grown$bottom, fresh$bottom, tolerance = 1)
+    expect_lte(abs(grown$bottom - fresh$bottom), 1)
     expect_lt(grown$top, fresh$top)
     rest()
   })
@@ -599,7 +604,7 @@ describe("the More button in a DT and a reactable table", {
     scores = scores
   )
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint_sel <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   strip_button <- ".hc-more-strip-button"
   text <- function() page$evaluate(sprintf("document.querySelector('%s')?.textContent ?? ''", hint_sel))
@@ -694,13 +699,13 @@ describe("the More button on a page whose only long form comes from renderUI()",
   strip_button <- ".hc-more-strip:not([hidden]) .hc-more-strip-button"
 
   it("draws the More button, and the button opens the long form", {
-    expect_true(page$wait_until("!!document.getElementById('dy')", 20))
+    expect_true(page$wait_until("!!document.getElementById('dy')"))
     page$hover("#dy")
     expect_true(page$wait_until(sprintf("document.querySelector('%s')?.textContent === 'More'", strip_button)))
     page$click_now(strip_button)
     expect_true(page$wait_until(sprintf(
       "(document.querySelector('.%s:not([hidden])')?.textContent ?? '').includes('Long dynamic words.')",
-      tip_names()$css
+      engine_names()$css
     )))
     expect_true(page$wait_until(sprintf("document.querySelector('%s')?.textContent === 'Less'", strip_button)))
     expect_identical(page$problems(), character())
@@ -715,7 +720,7 @@ describe("the More button as its tip closes", {
   page <- local_page(path, environment())
 
   it("leaves with the tip's exit, not before it", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$hover("#go")
     expect_true(page$wait_until("!!document.querySelector('.hc-more-strip-button')"))
     page$evaluate(sprintf(
@@ -725,7 +730,7 @@ describe("the More button as its tip closes", {
         " if (window.__gone === null && (!b || !b.checkVisibility())) window.__gone = box.hasAttribute('data-leaving'); })",
         ".observe(document.body, { subtree: true, childList: true, attributes: true }); 0"
       ),
-      tip_names()$css
+      engine_names()$css
     ))
     page$press("Escape", wait = 0)
     expect_true(page$wait_until("window.__gone !== null"))

@@ -11,7 +11,7 @@ toolbar_css <- function(deps) {
   )
 }
 
-setting <- function(name) paste0("--", sub("^data-", "", tip_names()$attribute), "-buttons-", name)
+setting <- function(name) paste0("--", sub("^data-", "", engine_names()$attribute), "-buttons-", name)
 
 describe("tip_toolbar()", {
   it("keeps the parts it is given and leaves the rest to be inherited", {
@@ -24,6 +24,8 @@ describe("tip_toolbar()", {
   })
 
   it("takes the offset from the engine's range, as a whole number of pixels", {
+    # Written out on purpose, not read from the contract: the help page states it, so an engine copy that changes it must
+    # fail here and bring the help page along.
     expect_identical(tip_toolbar(offset = -16)$offset, -16L)
     expect_identical(tip_toolbar(offset = 8)$offset, 8L)
     expect_error(tip_toolbar(offset = -17), "-16 to 8", class = "hc_error_style_range")
@@ -82,7 +84,7 @@ describe("tip_style(toolbar = )", {
 
   it("is the same as the toolbar alone as a style", {
     toolbar <- tip_toolbar(offset = 0, rounded = TRUE)
-    expect_identical(tip_as_style(toolbar), tip_style(toolbar = toolbar))
+    expect_identical(as_style(toolbar), tip_style(toolbar = toolbar))
     tag <- function(style) as.character(tip_on(button(), "Words", style = style))
     expect_identical(tag(toolbar), tag(tip_style(toolbar = toolbar)))
     expect_identical(
@@ -101,23 +103,23 @@ describe("tip_style(toolbar = )", {
     star <- htmltools::tags$span("*", class = "star")
     far <- tip_style(toolbar = tip_toolbar(offset = 6, chip = TRUE, icons = list(pin = star, close = star)))
     near <- tip_style(toolbar = tip_toolbar(chip = FALSE, rounded = TRUE, icons = list(pin = htmltools::tags$i("+"))))
-    over <- tip_style_over(near, far)
+    over <- style_over(near, far)
     expect_identical(over$buttons, list(offset = 6L, chip = FALSE, rounded = TRUE))
     expect_identical(over$icons$html$pin, "<i>+</i>")
     expect_identical(over$icons$html$close, "<span class=\"star\">*</span>")
-    expect_identical(tip_style_over(near, tip_style("sober"))$buttons, near$buttons)
-    expect_identical(tip_style_over(tip_style("sober"), far)$buttons, far$buttons)
-    expect_null(tip_style_over(tip_style("sober"), tip_style("dense"))$buttons)
+    expect_identical(style_over(near, tip_style("sober"))$buttons, near$buttons)
+    expect_identical(style_over(tip_style("sober"), far)$buttons, far$buttons)
+    expect_null(style_over(tip_style("sober"), tip_style("dense"))$buttons)
   })
 })
 
 describe("the toolbar as the engine's page and tag settings", {
   it("writes each part as the engine's own variable, in pixels, 1 or 0, and square or round", {
-    css <- tip_size_css(tip_style(toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = TRUE)), "body")
+    css <- size_css(tip_style(toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = TRUE)), "body")
     expect_match(css, paste0(setting("offset"), ": -12px;"), fixed = TRUE)
     expect_match(css, paste0(setting("chip"), ": 1;"), fixed = TRUE)
     expect_match(css, paste0(setting("shape"), ": round;"), fixed = TRUE)
-    off <- tip_size_css(tip_style(toolbar = tip_toolbar(chip = FALSE, rounded = FALSE)), "body")
+    off <- size_css(tip_style(toolbar = tip_toolbar(chip = FALSE, rounded = FALSE)), "body")
     expect_match(off, paste0(setting("chip"), ": 0;"), fixed = TRUE)
     expect_match(off, paste0(setting("shape"), ": square;"), fixed = TRUE)
     expect_no_match(off, setting("offset"), fixed = TRUE)
@@ -125,10 +127,10 @@ describe("the toolbar as the engine's page and tag settings", {
 
   it("writes nothing for a toolbar that only has icons, or none", {
     expect_identical(
-      tip_size_css(tip_style(toolbar = tip_toolbar(icons = list(pin = htmltools::tags$b("*")))), "body"),
+      size_css(tip_style(toolbar = tip_toolbar(icons = list(pin = htmltools::tags$b("*")))), "body"),
       ""
     )
-    expect_identical(tip_size_css(tip_style(), "body"), "")
+    expect_identical(size_css(tip_style(), "body"), "")
   })
 
   it("goes on the page and on a tag, beside the other settings", {
@@ -141,18 +143,18 @@ describe("the toolbar as the engine's page and tag settings", {
     on_tag <- toolbar_css(htmltools::findDependencies(tag))
     expect_match(on_tag, paste0(setting("offset"), ": 1px;"), fixed = TRUE)
     expect_match(on_tag, "gap: 9px;", fixed = TRUE)
-    expect_match(as.character(tag), tip_theme_attribute(), fixed = TRUE)
+    expect_match(as.character(tag), theme_attribute(), fixed = TRUE)
   })
 
   it("gives a tag with only a toolbar its own marker, shared by two tags with the same one", {
     marker <- function(toolbar) {
-      htmltools::tagGetAttribute(tip_on(button(), "Words", style = toolbar), tip_theme_attribute())
+      htmltools::tagGetAttribute(tip_on(button(), "Words", style = toolbar), theme_attribute())
     }
     expect_identical(marker(tip_toolbar(chip = TRUE)), marker(tip_toolbar(chip = TRUE)))
     expect_false(identical(marker(tip_toolbar(chip = TRUE)), marker(tip_toolbar(chip = FALSE))))
     expect_null(htmltools::tagGetAttribute(
       tip_on(button(), "Words", style = tip_toolbar(icons = NULL)),
-      tip_theme_attribute()
+      theme_attribute()
     ))
   })
 
@@ -166,11 +168,11 @@ describe("the toolbar as the engine's page and tag settings", {
   })
 
   it("reaches a table's rows and cells through the style they merge", {
-    over <- tip_style_over(
+    over <- style_over(
       tip_style(toolbar = tip_toolbar(chip = FALSE)),
       tip_style("modern", toolbar = tip_toolbar(offset = 4))
     )
-    css <- tip_size_css(over, "body")
+    css <- size_css(over, "body")
     expect_match(css, paste0(setting("chip"), ": 0;"), fixed = TRUE)
     expect_match(css, paste0(setting("offset"), ": 4px;"), fixed = TRUE)
     expect_identical(over$preset, "modern")

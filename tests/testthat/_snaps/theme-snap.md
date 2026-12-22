@@ -57,7 +57,7 @@
 # the theme errors and warnings / say a mix of roles and CSS variables is not a theme
 
     Code
-      tip_as_theme(list(bg = "red", `--a` = "1"))
+      as_theme(list(bg = "red", `--a` = "1"))
     Condition
       Error:
       ! `theme` mixes roles and CSS variables: "bg" and "--a".
@@ -66,7 +66,7 @@
 ---
 
     Code
-      tip_as_theme(3)
+      as_theme(3)
     Condition
       Error:
       ! `theme` is not a theme.

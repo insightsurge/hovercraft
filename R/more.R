@@ -3,9 +3,9 @@
 # in the tip, the M key (or, with "click", a click on the item) copies it onto the tag's engine attributes, which the
 # engine draws again at once. Keeping the tip where it is when it grows or shrinks is the engine's job (0.58.0).
 
-tip_more_ons <- function() c("button", "hover", "pin", "click")
-tip_more_looks <- function() c("button", "link")
-tip_more_places <- function() c("end", "start", "top")
+more_ons <- function() c("button", "hover", "pin", "click")
+more_looks <- function() c("button", "link")
+more_places <- function() c("end", "start", "top")
 
 #' The long form of a tip, and when it shows
 #'
@@ -129,7 +129,7 @@ tip_more_places <- function() c("end", "start", "top")
 tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NULL, where = NULL) {
   call <- rlang::current_env()
   if (missing(content)) {
-    tip_abort(
+    hc_abort(
       c(
         "{.arg content} is missing: a {.fn tip_more} needs the words of the long form.",
         i = "Give the words, a {.fn tip_template}, or {.code NA} for no long form."
@@ -138,9 +138,9 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
       call = call
     )
   }
-  tip_check_dots(..., args = c("content", "on", "label", "pin", "as", "where"))
-  if (!tip_content_ok(content)) {
-    tip_abort(
+  check_dots(..., args = c("content", "on", "label", "pin", "as", "where"))
+  if (!content_ok(content)) {
+    hc_abort(
       c(
         "{.arg content} must be a string, HTML or a {.fn tip_template}, not {.obj_type_friendly {content}}.",
         i = "Give the words of the long form, a {.fn tip_template}, or {.code NA} for no long form."
@@ -149,18 +149,18 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
       call = call
     )
   }
-  tip_arg(
-    checkmate::check_choice(on, tip_more_ons(), null.ok = TRUE),
+  check_argument(
+    checkmate::check_choice(on, more_ons(), null.ok = TRUE),
     "on",
-    paste0("Give one of ", paste0("\"", tip_more_ons(), "\"", collapse = ", "), ", or {.code NULL} for \"button\"."),
+    paste0("Give one of ", paste0("\"", more_ons(), "\"", collapse = ", "), ", or {.code NULL} for \"button\"."),
     call
   )
-  label <- tip_check_more_label(label, on, call)
-  pin <- tip_check_more_pin(pin, on, call)
-  as <- tip_check_more_choice(as, "as", tip_more_looks(), on, call)
-  where <- tip_check_more_choice(where, "where", tip_more_places(), on, call)
+  label <- check_more_label(label, on, call)
+  pin <- check_more_pin(pin, on, call)
+  as <- check_more_choice(as, "as", more_looks(), on, call)
+  where <- check_more_choice(where, "where", more_places(), on, call)
   if (identical(where, "top") && identical(as, "link")) {
-    tip_abort(
+    hc_abort(
       c(
         "{.code where = \"top\"} puts More in the row of buttons in the tip's corner, which holds no link.",
         i = "Take {.arg as} out, or use {.code where = \"end\"} or {.code \"start\"}."
@@ -170,9 +170,9 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
     )
   }
   given <- c(label = !is.null(label), pin = !is.null(pin), as = !is.null(as), where = !is.null(where))
-  if (any(given) && tip_more_empty(content)) {
+  if (any(given) && more_empty(content)) {
     first <- names(given)[given][[1]]
-    tip_abort(
+    hc_abort(
       c(
         paste0(
           "{.arg ",
@@ -192,15 +192,15 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
 }
 
 # `as` and `where` shape the control, so only the button moment has them; NULL is the default.
-tip_check_more_choice <- function(value, arg, choices, on, call = rlang::caller_env()) {
-  tip_arg(
+check_more_choice <- function(value, arg, choices, on, call = rlang::caller_env()) {
+  check_argument(
     checkmate::check_choice(value, choices, null.ok = TRUE),
     arg,
     paste0("Give one of ", paste0("\"", choices, "\"", collapse = ", "), ", or {.code NULL} for the default."),
     call
   )
   if (!is.null(value) && !is.null(on) && !identical(on, "button")) {
-    tip_abort(
+    hc_abort(
       c(
         "{.arg {arg}} shapes the control that opens the long form, but {.code on = \"{on}\"} has none.",
         i = "Take {.arg {arg}} out, or use {.code on = \"button\"}."
@@ -213,16 +213,16 @@ tip_check_more_choice <- function(value, arg, choices, on, call = rlang::caller_
 }
 
 # `pin = TRUE` is for the button (or the M key) that opens the long form: with another moment there is none, or the tip
-# is pinned already. `NULL` is decided per tip (`tip_more_pin_auto()`).
-tip_check_more_pin <- function(pin, on, call = rlang::caller_env()) {
-  tip_arg(
+# is pinned already. `NULL` is decided per tip (`more_pin_auto()`).
+check_more_pin <- function(pin, on, call = rlang::caller_env()) {
+  check_argument(
     checkmate::check_flag(pin, null.ok = TRUE),
     "pin",
     "Give {.code TRUE} to make the button pin the tip, {.code FALSE}, or {.code NULL} to pin when it holds an output.",
     call
   )
   if (isTRUE(pin) && !is.null(on) && !identical(on, "button")) {
-    tip_abort(
+    hc_abort(
       c(
         "{.arg pin} makes the button pin the tip, but {.code on = \"{on}\"} has no button.",
         i = "Take {.arg pin} out, or use {.code on = \"button\"}."
@@ -235,12 +235,12 @@ tip_check_more_pin <- function(pin, on, call = rlang::caller_env()) {
 }
 
 # Words that are NA or "" are no long form.
-tip_more_empty <- function(content) {
-  tip_html_empty(content) || (is.atomic(content) && length(content) == 1L && (is.na(content) || identical(content, "")))
+more_empty <- function(content) {
+  html_empty(content) || (is.atomic(content) && length(content) == 1L && (is.na(content) || identical(content, "")))
 }
 
 # The words of the buttons as a named character vector (`more`, `less`), or NULL. One unnamed string is the "More" word.
-tip_check_more_label <- function(label, on, call = rlang::caller_env()) {
+check_more_label <- function(label, on, call = rlang::caller_env()) {
   if (is.null(label)) {
     return(NULL)
   }
@@ -252,14 +252,14 @@ tip_check_more_label <- function(label, on, call = rlang::caller_env()) {
     !is.null(names(label)) &&
     all(names(label) %in% c("more", "less")) &&
     !anyDuplicated(names(label))
-  tip_arg(
+  check_argument(
     if (ok) TRUE else "Must be a string, or a named character vector with the names \"more\" and \"less\".",
     "label",
     fix,
     call
   )
   if (!is.null(on) && !identical(on, "button")) {
-    tip_abort(
+    hc_abort(
       c(
         "{.arg label} names the words of the buttons, but {.code on = \"{on}\"} has no button.",
         i = "Take {.arg label} out, or use {.code on = \"button\"}."
@@ -273,7 +273,7 @@ tip_check_more_label <- function(label, on, call = rlang::caller_env()) {
 
 # What `more` holds, whatever form it was given in: list(content, on, label, pin, as, where). `on` is "button" unless
 # `tip_more()` said; `as` and `where` are NULL for the defaults.
-tip_more_unpack <- function(more) {
+more_unpack <- function(more) {
   if (inherits(more, "hc_more")) {
     return(list(
       content = more$content,
@@ -290,7 +290,7 @@ tip_more_unpack <- function(more) {
 # What `tip_more(pin = NULL)`, the default, means for one tip: the "More" button pins the tip when its long form holds a
 # Shiny output and the tip can pin, since a hint closes on a click in it (a chart's legend, a tab, a field). A `pin` the
 # user gave stays as given.
-tip_more_pin_auto <- function(pin, on, has_output, can_pin) {
+more_pin_auto <- function(pin, on, has_output, can_pin) {
   if (!is.null(pin)) {
     return(pin)
   }
@@ -299,11 +299,11 @@ tip_more_pin_auto <- function(pin, on, has_output, can_pin) {
 
 # A click on the item opens the long form: refused where the click has its own job, with the same test as
 # `pin = "click"`: a control, or a tag that holds one.
-tip_check_more_click <- function(tag, call = rlang::caller_env()) {
-  found <- Filter(tip_is_control, c(list(tag), tip_tags_in(tag)))
+check_more_click <- function(tag, call = rlang::caller_env()) {
+  found <- Filter(is_control, c(list(tag), tags_in(tag)))
   if (length(found)) {
-    where <- if (tip_is_control(tag)) "is a control" else paste0("holds a control, a {.code <", found[[1]]$name, ">}")
-    tip_abort(
+    where <- if (is_control(tag)) "is a control" else paste0("holds a control, a {.code <", found[[1]]$name, ">}")
+    hc_abort(
       c(
         paste0(
           "{.code tip_more(on = \"click\")} cannot go on a tag that ",
@@ -320,59 +320,59 @@ tip_check_more_click <- function(tag, call = rlang::caller_env()) {
 }
 
 # The attributes that hold the long form for the button, its words and its state, named after the engine's prefix.
-tip_more_attribute <- function(key) paste0("data-", tip_names()$prefix, "-more-", key)
+more_attribute <- function(key) paste0("data-", engine_names()$prefix, "-more-", key)
 
 # The M key: used while the focus is on the tagged item or the pointer rests on it, never in a text field. A page can
 # switch it off with `use_hovercraft(keys = )`; a reader has no switch.
-tip_more_key <- function() "m"
+more_key <- function() "m"
 
 # The attributes a tip carries for its long form. The engine's own (`more`, `more_template`, `more_on`) for "hover" and
 # "pin"; for "button" the long form waits in attributes the script reads, and the script puts it on the engine's when
 # the reader asks (and for "click", where a click on the item asks). `template` is the name of the long form's
 # template, `text` its plain words; `pin` makes the button pin the tip too; `as` and `where` are its look and side.
-tip_more_values <- function(on, template = NULL, text = NULL, label = NULL, pin = FALSE, as = NULL, where = NULL) {
+more_values <- function(on, template = NULL, text = NULL, label = NULL, pin = FALSE, as = NULL, where = NULL) {
   values <- list()
   if (on %in% c("button", "click")) {
     if (!is.null(template)) {
-      values[[tip_more_attribute("held-template")]] <- template
+      values[[more_attribute("held-template")]] <- template
     } else {
-      values[[tip_more_attribute("held")]] <- text
+      values[[more_attribute("held")]] <- text
     }
     if (!is.null(label)) {
-      values[[tip_more_attribute("label")]] <- tip_json(as.list(label))
+      values[[more_attribute("label")]] <- to_json(as.list(label))
     }
     if (pin) {
-      values[[tip_more_attribute("pin")]] <- "true"
+      values[[more_attribute("pin")]] <- "true"
     }
     if (!is.null(as)) {
-      values[[tip_more_attribute("as")]] <- as
+      values[[more_attribute("as")]] <- as
     }
     if (!is.null(where)) {
-      values[[tip_more_attribute("where")]] <- where
+      values[[more_attribute("where")]] <- where
     }
     if (identical(on, "click")) {
-      values[[tip_more_attribute("click")]] <- "true"
+      values[[more_attribute("click")]] <- "true"
     }
     return(values)
   }
   if (!is.null(template)) {
-    values[[tip_attribute("more_template")]] <- template
+    values[[engine_attribute("more_template")]] <- template
   } else {
-    values[[tip_attribute("more")]] <- text
+    values[[engine_attribute("more")]] <- text
   }
-  values[[tip_attribute("more_on")]] <- on
+  values[[engine_attribute("more_on")]] <- on
   values
 }
 
 # `aria-keyshortcuts` for a tip: P to pin and M for the long form's button, as the item announces them.
-tip_keyshortcuts <- function(pin, more_button) {
-  keys <- c(if (pin) toupper(tip_pin_key()), if (more_button) toupper(tip_more_key()))
+aria_keyshortcuts <- function(pin, more_button) {
+  keys <- c(if (pin) toupper(pin_key()), if (more_button) toupper(more_key()))
   if (length(keys)) paste(keys, collapse = " ")
 }
 
 # The attribute is a list of space-separated tokens, and the page may have written some of them. The tokens of a value,
 # or none.
-tip_key_tokens <- function(value) {
+key_tokens <- function(value) {
   if (is.null(value) || is.na(value)) {
     return(character(0))
   }
@@ -381,22 +381,22 @@ tip_key_tokens <- function(value) {
 }
 
 # The tokens of `keys` that the tag does not announce yet, as one value, or NULL: only hovercraft's own are added, once.
-tip_keys_to_add <- function(keys, tag) {
-  new <- setdiff(tip_key_tokens(keys), tip_key_tokens(htmltools::tagGetAttribute(tag, "aria-keyshortcuts")))
+keys_to_add <- function(keys, tag) {
+  new <- setdiff(key_tokens(keys), key_tokens(htmltools::tagGetAttribute(tag, "aria-keyshortcuts")))
   if (length(new)) paste(new, collapse = " ")
 }
 
 # The theme's variables the More button reads: the `more` block's and the shared accent. The button sits beside the tip
 # box, not in it, so more.js copies them from the box, where a theme given to one tag sets them.
-tip_more_look <- function() {
-  props <- union(tip_helper_props("rect"), tip_helper_props("font"))
-  props <- Filter(function(prop) is.null(tip_part_props[[prop]]$only), props)
-  shared <- vapply(c("accent", "focus"), function(prop) tip_part_var(NULL, prop), "")
-  unname(c(vapply(props, tip_part_var, character(1), block = "more"), shared))
+more_look <- function() {
+  props <- union(helper_props("rect"), helper_props("font"))
+  props <- Filter(function(prop) is.null(part_props[[prop]]$only), props)
+  shared <- vapply(c("accent", "focus"), function(prop) part_var(NULL, prop), "")
+  unname(c(vapply(props, part_var, character(1), block = "more"), shared))
 }
 
-tip_more_dependency <- function() {
-  attrs <- tip_contract()$attributes
+more_dependency <- function() {
+  attrs <- engine_contract()$attributes
   config <- list(
     attributes = list(
       more = attrs$more,
@@ -404,33 +404,33 @@ tip_more_dependency <- function() {
       more_on = attrs$more_on,
       open = attrs$open,
       part = attrs$part,
-      held = tip_more_attribute("held"),
-      held_template = tip_more_attribute("held-template"),
-      label = tip_more_attribute("label"),
-      pin_too = tip_more_attribute("pin"),
-      click = tip_more_attribute("click"),
-      as = tip_more_attribute("as"),
-      where = tip_more_attribute("where"),
-      state = tip_more_attribute("state"),
-      room = tip_more_attribute("room"),
-      id = tip_attribute("id"),
-      keysOff = tip_keys_off_attribute()
+      held = more_attribute("held"),
+      held_template = more_attribute("held-template"),
+      label = more_attribute("label"),
+      pin_too = more_attribute("pin"),
+      click = more_attribute("click"),
+      as = more_attribute("as"),
+      where = more_attribute("where"),
+      state = more_attribute("state"),
+      room = more_attribute("room"),
+      id = engine_attribute("id"),
+      keysOff = keys_off_attribute()
     ),
-    events = list(hint = tip_contract()$events$hint$name, tip = tip_contract()$events$tip$name),
-    css = tip_names()$css,
-    global = tip_names()$global,
-    key = tip_more_key(),
-    labels = as.list(tip_label_defaults()[c("more", "less")]),
-    look = tip_more_look()
+    events = list(hint = engine_contract()$events$hint$name, tip = engine_contract()$events$tip$name),
+    css = engine_names()$css,
+    global = engine_names()$global,
+    key = more_key(),
+    labels = as.list(label_defaults()[c("more", "less")]),
+    look = more_look()
   )
   htmltools::htmlDependency(
     name = "hc-more",
-    version = tip_package_version(),
+    version = hovercraft_version(),
     src = "more",
     package = "hovercraft",
     script = "more.js",
     stylesheet = "more.css",
-    meta = list("hc-more-config" = tip_meta_value(config)),
+    meta = list("hc-more-config" = meta_value(config)),
     all_files = FALSE
   )
 }

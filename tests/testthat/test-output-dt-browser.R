@@ -25,7 +25,7 @@ describe("a DT table in a floating tip", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   pin <- sprintf(".%s-pin:not([hidden])", css)
   # Pins the item's tip with its pin button and waits until DT has drawn its rows in it.
   pin_with_table <- function(id) {

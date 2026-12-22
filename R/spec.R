@@ -97,10 +97,10 @@ tip_spec <- function(
   events = NULL
 ) {
   call <- rlang::current_env()
-  tip_check_dots(..., args = c("content", "style", "placement", "to", "marker", "more", "pin", "pulse", "events"))
-  tip_check_pulse(pulse, "pulse", call)
-  if (!tip_content_ok(content)) {
-    tip_abort(
+  check_dots(..., args = c("content", "style", "placement", "to", "marker", "more", "pin", "pulse", "events"))
+  check_pulse(pulse, "pulse", call)
+  if (!content_ok(content)) {
+    hc_abort(
       c(
         "{.arg content} must be a string, HTML or a {.fn tip_template}, not {.obj_type_friendly {content}}.",
         i = "Give the words of the tip, or {.code NA} for no tip."
@@ -109,8 +109,8 @@ tip_spec <- function(
       call = call
     )
   }
-  if (!is.null(more) && !tip_content_ok(more) && !inherits(more, "hc_more")) {
-    tip_abort(
+  if (!is.null(more) && !content_ok(more) && !inherits(more, "hc_more")) {
+    hc_abort(
       c(
         paste(
           "{.arg more} must be a string, HTML, a {.fn tip_template} or a {.fn tip_more},",
@@ -122,16 +122,16 @@ tip_spec <- function(
       call = call
     )
   }
-  tip_check_placement(placement, call = call)
-  to <- tip_check_to(to, call = call)
+  check_placement(placement, call = call)
+  to <- check_to(to, call = call)
   # `FALSE` and `NULL` both mean no pin; `FALSE` also says an output in the tip is only to look at (no warning).
   pin_off <- isFALSE(pin)
-  pin <- tip_check_pin(pin, call = call)
-  events <- tip_check_events(events, call = call)
-  tip_check_events_pin(events, pin, call = call)
-  style <- tip_as_style(style, call = call)
-  tip_check_style_tokens(style, call)
-  marker <- if (!is.null(marker)) tip_as_marker(marker, call = call)
+  pin <- check_pin(pin, call = call)
+  events <- check_events(events, call = call)
+  check_events_pin(events, pin, call = call)
+  style <- as_style(style, call = call)
+  check_style_tokens(style, call)
+  marker <- if (!is.null(marker)) as_marker(marker, call = call)
   structure(
     list(
       content = content,
@@ -150,9 +150,9 @@ tip_spec <- function(
 }
 
 # Words, a template or a missing value: what a tip's content can be before the table's columns are known.
-tip_content_ok <- function(x) {
+content_ok <- function(x) {
   inherits(x, "hc_template") ||
-    tip_is_html(x) ||
+    is_html(x) ||
     (is.character(x) && length(x) == 1L) ||
     (is.atomic(x) && length(x) == 1L && is.na(x))
 }

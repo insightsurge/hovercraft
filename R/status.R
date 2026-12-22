@@ -2,15 +2,15 @@
 # called `tone` and takes any word; R is the one that limits it to these four, so a misspelt word is an error here and
 # not a plain badge in the browser. The engine's page contract has no tone words yet; once it lists them, they are read
 # from there (#404).
-tip_statuses <- c("success", "warning", "danger", "info")
+badge_statuses <- c("success", "warning", "danger", "info")
 
 # A status read from the record is one placeholder and nothing else; "pre {{ tone }}" would never be one of the four
 # words, so it is not taken for a placeholder and stops with the error that names them.
-tip_status_has_placeholder <- function(status) {
+status_has_placeholder <- function(status) {
   if (!is.character(status) || length(status) != 1L || is.na(status)) {
     return(FALSE)
   }
-  ph <- tip_rules()$placeholder
+  ph <- engine_rules()$placeholder
   word <- trimws(status)
   # A placeholder that is not closed is still taken for one, so the placeholder check names what is wrong with it.
   startsWith(word, ph$open) &&
@@ -18,21 +18,21 @@ tip_status_has_placeholder <- function(status) {
     (endsWith(word, ph$close) || !grepl(ph$close, word, fixed = TRUE))
 }
 
-tip_check_status <- function(status, call = rlang::caller_env()) {
+check_status <- function(status, call = rlang::caller_env()) {
   if (is.null(status)) {
     return(invisible(status))
   }
-  if (tip_status_has_placeholder(status)) {
-    tip_check_text(status, "The status of `tip_badge()`", call = call)
+  if (status_has_placeholder(status)) {
+    check_text(status, "The status of `tip_badge()`", call = call)
     return(invisible(status))
   }
-  if (!status %in% tip_statuses) {
-    tip_abort(
+  if (!status %in% badge_statuses) {
+    hc_abort(
       c(
         "{.arg status} is {.val {status}}, which is not a status.",
         i = paste0(
-          "Give one of {.val {tip_statuses}}, a placeholder such as {.code \"",
-          tip_escape("{{ status }}"),
+          "Give one of {.val {badge_statuses}}, a placeholder such as {.code \"",
+          escape_braces("{{ status }}"),
           "\"}, or leave it out for a plain badge."
         )
       ),
@@ -51,8 +51,8 @@ tip_check_status <- function(status, call = rlang::caller_env()) {
 # engine's own public door, the badge's class and its `data-tone` attribute, and the class prefix comes from the
 # engine's names. A theme's `badge` block is read first. The after-copy check in test-engine.R fails when a
 # copy of the engine lacks either.
-tip_status_css <- function() {
-  badge <- paste0(".", tip_names()$css, "-badge")
+status_css <- function() {
+  badge <- paste0(".", engine_names()$css, "-badge")
   light <- list(
     success = c("#d1e7dd", "#0a3622", "#a3cfbb"),
     warning = c("#fff3cd", "#664d03", "#ffe69c"),
@@ -66,8 +66,8 @@ tip_status_css <- function() {
     info = c("#032830", "#6edff6", "#087990")
   )
   # A theme's `badge` block wins over the tone; a preset's does not. A preset sets the block's public variables, so a
-  # theme's are read from private ones that tip_theme_css() writes beside them.
-  themed <- paste0("--", tip_names()$prefix, "-badge-own")
+  # theme's are read from private ones that theme_css() writes beside them.
+  themed <- paste0("--", engine_names()$prefix, "-badge-own")
   # `scopes` are the selector prefixes of one rule: its selectors share the declarations.
   rule <- function(status, fallback, scopes = "") {
     sprintf(
@@ -90,15 +90,15 @@ tip_status_css <- function() {
   }
   # The dark set holds under the page's `data-bs-theme="dark"`, under a tip's own dark mode, and in the operating
   # system's dark mode on a page that has no `data-bs-theme` (a tip forced to light mode stays light), as theme.R does.
-  tip <- paste0(".", tip_names()$css)
+  tip <- paste0(".", engine_names()$css)
   dark_scopes <- c("[data-bs-theme=\"dark\"] ", "[data-hc-mode=\"dark\"] ")
   system_scope <- paste0(":root:not([data-bs-theme]) ", tip, ":not([data-hc-mode=\"light\"]) ")
   rules <- c(
-    vapply(tip_statuses, function(status) rule(status, light[[status]]), ""),
-    vapply(tip_statuses, function(status) rule(status, dark[[status]], dark_scopes), ""),
+    vapply(badge_statuses, function(status) rule(status, light[[status]]), ""),
+    vapply(badge_statuses, function(status) rule(status, dark[[status]], dark_scopes), ""),
     paste0(
       "@media (prefers-color-scheme:dark){",
-      paste(vapply(tip_statuses, function(status) rule(status, dark[[status]], system_scope), ""), collapse = ""),
+      paste(vapply(badge_statuses, function(status) rule(status, dark[[status]], system_scope), ""), collapse = ""),
       "}"
     )
   )

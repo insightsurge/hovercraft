@@ -1,11 +1,11 @@
 describe("with_attrs()", {
   it("fills in the engine's name for each key", {
-    expect_identical(with_attrs("tr[<attr:id>]"), paste0("tr[", tip_attribute("id"), "]"))
+    expect_identical(with_attrs("tr[<attr:id>]"), paste0("tr[", engine_attribute("id"), "]"))
     expect_identical(
       with_attrs(c("<attr:open>=1", "<attr:more_template>, <attr:open>")),
       c(
-        paste0(tip_attribute("open"), "=1"),
-        paste0(tip_attribute("more_template"), ", ", tip_attribute("open"))
+        paste0(engine_attribute("open"), "=1"),
+        paste0(engine_attribute("more_template"), ", ", engine_attribute("open"))
       )
     )
   })
@@ -23,7 +23,7 @@ describe("attr_args()", {
   it("names each tag attribute by the contract's key", {
     expect_identical(
       attr_args(preset = "sober", pin = ""),
-      stats::setNames(list("sober", ""), c(tip_attribute("preset"), tip_attribute("pin")))
+      stats::setNames(list("sober", ""), c(engine_attribute("preset"), engine_attribute("pin")))
     )
   })
 })

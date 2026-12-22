@@ -6,12 +6,14 @@ skip_if_no_bench()
 # parked outputs), duplicate ids and the table script's panels. (Animation frames and timers are not counted: at rest
 # they are zero in every run, so a count of them proves nothing; a leaked one would still show as a growing observer or
 # listener.) Each scenario draws the same thing once, counts what is
-# alive, draws it 30 more times and counts again: a count that grew is a leak.
+# alive, draws it `leak_draws` more times and counts again: a count that grew is a leak.
 #
 # The counts come from a shim that the page loads before its own scripts (`leak_shim`): it wraps the browser's
 # observers and `addEventListener`, and counts only what still matters: an observer
 # or a listener on an element that is no longer in the page is garbage, not a leak.
-leak_draws <- 30L
+# Ten draws: a leak of one observer, listener or node per draw already shows after two, and ten leaves room for one that
+# shows only every few draws.
+leak_draws <- 10L
 
 leak_shim <- "
 (() => {
@@ -129,7 +131,7 @@ describe("a host that Shiny draws again or removes", {
     expect_true(page$wait_until(sprintf(
       "document.getElementById('%s').getAttribute('%s') === 'pin'",
       id,
-      tip_attribute("open")
+      engine_attribute("open")
     )))
   }
   close_tips <- function() {
@@ -142,7 +144,7 @@ describe("a host that Shiny draws again or removes", {
   row_template <- function(p) {
     p$evaluate(sprintf(
       "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.getAttribute('%s')",
-      tip_attribute("template")
+      engine_attribute("template")
     ))
   }
 
@@ -154,12 +156,12 @@ describe("a host that Shiny draws again or removes", {
     expect_true(page$wait_until("document.querySelector('#leaks_rt .rt-td') !== null"))
     expect_true(page$wait_until(sprintf(
       "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.hasAttribute('%s') === true",
-      tip_attribute("template")
+      engine_attribute("template")
     )))
     first_template <<- row_template(page)
   })
 
-  it("keeps the counts of a tagged item that renderUI() draws 30 times", {
+  it("keeps the counts of a tagged item that renderUI() draws 10 times", {
     page$hover("#leaks_ru_btn")
     before <- snapshot()
     redraw(
@@ -170,7 +172,7 @@ describe("a host that Shiny draws again or removes", {
     expect_no_growth(before, snapshot())
   })
 
-  it("keeps the counts of a tagged item that insertUI() adds and removeUI() takes away 30 times", {
+  it("keeps the counts of a tagged item that insertUI() adds and removeUI() takes away 10 times", {
     cycle <- function(i) {
       set_input("leaks_ins_go", i)
       expect_true(page$wait_until("document.getElementById('leaks_ins_btn') !== null"))
@@ -185,7 +187,7 @@ describe("a host that Shiny draws again or removes", {
     expect_no_growth(before, snapshot())
   })
 
-  it("keeps the counts of a module that is added and removed 30 times", {
+  it("keeps the counts of a module that is added and removed 10 times", {
     cycle <- function(i) {
       set_input("leaks_mod_go", i)
       expect_true(page$wait_until(sprintf("document.getElementById('leaks_m%d-btn') !== null", i)))
@@ -200,13 +202,13 @@ describe("a host that Shiny draws again or removes", {
     expect_no_growth(before, snapshot())
   })
 
-  it("keeps the counts of a DT table that renderDT() draws 30 times", {
+  it("keeps the counts of a DT table that renderDT() draws 10 times", {
     before <- snapshot()
     redraw("leaks_dt_go", "document.querySelector('#leaks_dt tbody tr td:nth-child(2)')?.textContent === '%d'")
     expect_no_growth(before, snapshot())
   })
 
-  it("keeps the counts of a reactable table that renderReactable() draws 30 times", {
+  it("keeps the counts of a reactable table that renderReactable() draws 10 times", {
     before <- snapshot()
     redraw("leaks_rt_go", "document.querySelector('#leaks_rt .rt-tbody .rt-td:nth-child(2)')?.textContent === '%d'")
     expect_no_growth(before, snapshot())
@@ -222,19 +224,20 @@ describe("a host that Shiny draws again or removes", {
       "); 0"
     ))
     set_input("leaks_rt_go", leak_draws + 1L)
-    expect_true(page$wait_until(
-      "document.querySelector('#leaks_rt .rt-tbody .rt-td:nth-child(2)')?.textContent === '31'"
-    ))
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('#leaks_rt .rt-tbody .rt-td:nth-child(2)')?.textContent === '%d'",
+      leak_draws + 1L
+    )))
     page$settle(1)
     page$evaluate("window.writes = 0; 0")
     page$hold(0.4)
     expect_lt(page$evaluate("window.writes"), 5L)
     # The words are the last draw's, not the first's and not an earlier one's: the same as a table drawn once with them.
-    fresh <- local_page(bench_url(app, "leaks", list(max_pins = 2, rt = 31)), environment())
+    fresh <- local_page(bench_url(app, "leaks", list(max_pins = 2, rt = leak_draws + 1L)), environment())
     expect_true(fresh$wait_until("document.querySelector('#leaks_rt [class*=\"hc-row-\"]') !== null"))
     expect_true(fresh$wait_until(sprintf(
       "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.hasAttribute('%s') === true",
-      tip_attribute("template")
+      engine_attribute("template")
     )))
     expect_identical(row_template(page), row_template(fresh))
     expect_false(identical(row_template(page), first_template))
@@ -377,7 +380,7 @@ describe("a host that Shiny draws again or removes", {
     expect_identical(unname(after[["marks"]]), unname(before[["marks"]]))
   })
 
-  it("takes a panel and the watcher of its table back at each close, over 30 pins and redraws", {
+  it("takes a panel and the watcher of its table back at each close, over 10 pins and redraws", {
     expect_true(page$wait_until(with_attrs("document.querySelector('#leaks_dtp tbody tr[<attr:id>]') !== null")))
     cycle <- function(i) {
       # As a keyboard reader does: the row takes focus (the table gives it a tab stop a frame after it is drawn), then P.

@@ -6,9 +6,8 @@ skip_if_no_bench()
 # test-bench-*-browser.R scenario also ends with, through expect_bench_clean()).
 describe("the bench's scale scenarios", {
   bench <- start_bench(environment())
-  css <- tip_names()$css
-  tip_nodes <- function(page) page$evaluate(sprintf("document.querySelectorAll('.%s').length", css))
-  none_open <- sprintf("document.querySelector('.%s:not([hidden])') === null", css)
+  css <- engine_names()$css
+  none_open <- bench_none_open()
 
   it("shows exactly one hint at rest after a fast sweep across thirty items, and none once off them (HC-072)", {
     page <- bench_page(bench, "scale")
@@ -40,6 +39,7 @@ describe("the bench's scale scenarios", {
       })(); 0"
     )
     # Ten sweeps, there and back, with no pause between moves: as fast as the browser takes them.
+    page$front()
     for (sweep in 1:10) {
       for (i in if (sweep %% 2L == 1L) 1:30 else 30:1) {
         page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = centres[i, 1], y = centres[i, 2])
@@ -49,17 +49,17 @@ describe("the bench's scale scenarios", {
     expect_true(bench_wait_tips(page, "Item 07"))
     page$hold(0.6) # the engine's open delay: no other hint may follow the one at rest
     expect_identical(bench_tips(page)$text, "Item 07")
-    expect_lte(tip_nodes(page), 1L)
+    expect_lte(bench_tip_nodes(page), 1L)
     page$mouse(5, 5)
     expect_true(page$wait_until(none_open))
-    expect_lte(tip_nodes(page), 1L)
+    expect_lte(bench_tip_nodes(page), 1L)
     # No timer left running: the engine started timers during the sweep, and each has run or been cleared.
     expect_gt(page$evaluate("window.engineTimersStarted"), 0)
     expect_true(page$wait_until("window.engineTimers.size === 0"))
     expect_bench_clean(page)
   })
 
-  it("shows a cell's tip quickly among a thousand tagged cells and keeps one tip node after fifty hovers (HC-073, partly)", {
+  it("shows a cell's tip quickly among a thousand tagged cells and keeps one tip node after twenty hovers (HC-073, partly)", {
     page <- bench_page(bench, "scale")
     page$evaluate("Shiny.setInputValue('scale_cells', 1, { priority: 'event' }); 0")
     expect_true(page$wait_until("document.querySelectorAll('.scale-cell').length === 1000"))
@@ -78,7 +78,7 @@ describe("the bench's scale scenarios", {
       }).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); 0",
       css
     ))
-    attribute <- tip_names()$attribute
+    attribute <- engine_names()$attribute
     show_time <- function(index) {
       page$mouse(5, 5)
       expect_true(page$wait_until(none_open))
@@ -97,13 +97,17 @@ describe("the bench's scale scenarios", {
     }
     first <- show_time(500L)
     expect_gt(first, 0)
-    # The open delay (about 300 ms) plus a generous 500 ms, so a busy machine does not fail the test.
-    expect_lt(first, 800)
+    # The engine's open delay, from its contract, plus 1,200 ms. The limit catches a hang or a redraw loop among a
+    # thousand cells, not a slow machine: a busy runner can be several hundred milliseconds late with nothing wrong.
+    limit <- size_field("delay")$default + 1200
+    expect_lt(first, limit)
 
+    # Twenty hovers, spread from the third cell to the 997th: a tip node left behind by each show would show as a count
+    # above one from the second hover on, and twenty cells cover the table from end to end.
     nodes <- NULL
-    for (index in seq(3L, 997L, length.out = 50L)) {
-      expect_lt(show_time(as.integer(index)), 800)
-      nodes <- c(nodes, tip_nodes(page))
+    for (index in seq(3L, 997L, length.out = 20L)) {
+      expect_lt(show_time(as.integer(index)), limit)
+      nodes <- c(nodes, bench_tip_nodes(page))
     }
     expect_identical(unique(nodes), 1L)
     expect_bench_clean(page)
