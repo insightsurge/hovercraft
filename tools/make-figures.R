@@ -373,9 +373,24 @@ recipes <- list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#tuned"),
     done = "document.body.innerText.includes('The same curve')"
   ),
-  motion = list(
-    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#copy"),
-    done = "document.body.innerText.includes('Copies the selected rows')"
+  # The pointer goes from one button to the next without leaving the toolbar, so the tip glides to the second
+  `toolbar-glide` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#sort")
+      wait_for("document.body.innerText.includes('Sort by visit date')")
+      at <- jsonlite::fromJSON(evaluate(
+        "(() => { const r = document.querySelector('#columns').getBoundingClientRect();
+          return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()"
+      ))
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = at[[1]], y = at[[2]])
+    },
+    # The tip says the second button's words, has stopped moving and lies under that button
+    done = "(() => {
+      const tip = document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden])');
+      if (!tip || !tip.innerText.includes('Choose columns') || document.getAnimations().length) return false;
+      const t = tip.getBoundingClientRect(), b = document.querySelector('#columns').getBoundingClientRect();
+      return Math.abs(t.left - b.left) < 4 && t.top >= b.bottom;
+    })()"
   ),
   # A pulse stops once its tip has shown, so the pointer stays away from both buttons. A reader who asks for less
   # motion sees the pulse held still, which makes the same picture every time.

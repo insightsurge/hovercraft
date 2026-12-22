@@ -88,14 +88,14 @@ book: join
 alt: Five buttons in a row: arrow, line, leader, curve and tuned. A thick amber curve joins the tuned button, near its left end, to its tip, which says The same curve, thicker, near the start of the button and in amber.
 live: yes
 
-id: motion
-title: How a tip enters and leaves
+id: toolbar-glide
+title: A toolbar whose tip glides along
 category: Looks
-tags: tip_motion, tip_style, motion, enter, exit, glide, delay, speed
-summary: Choose how a tip comes in and goes out, whether it glides from one item to the next, and how long the pointer rests first.
+tags: tip_motion, glide, delay, toolbar, icon buttons, reduced motion, btn-group
+summary: A row of icon buttons shares one tip that moves with the pointer, and stays shut while the pointer only passes by.
 needs: 0.2.0
 book: looks
-alt: Three buttons, Cut, Copy and Paste. Under Copy a small tip says Copies the selected rows.
+alt: A toolbar of five icon buttons. A small tip under the middle one says Choose columns.
 live: yes
 
 id: pulse
