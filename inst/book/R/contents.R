@@ -158,7 +158,7 @@ book_contents <- list(
       "How a tip joins its item: type, size, anchor and colour",
       covers = list(
         tip_style = "join",
-        tip_join = c("type", "size", "anchor", "colour"),
+        tip_join = c("type", "size", "anchor", "colour", "color"),
         tip_on = c("style", "id", "events")
       )
     ),
@@ -167,7 +167,7 @@ book_contents <- list(
       "The shape of the tip box",
       covers = list(
         tip_style = c("preset", "shape"),
-        tip_shape = c("type", "intensity", "colour"),
+        tip_shape = c("type", "intensity", "colour", "color"),
         tip_on = c("style", "pin", "id", "events")
       )
     ),

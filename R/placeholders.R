@@ -4,6 +4,7 @@
 # shows a placeholder it cannot use as written; here it is an error, so it is found before the page is. The shared
 # cases (inst/engine/placeholders.json) hold this parser, the engine's own tests and its build check together.
 
+# Trims all horizontal and vertical space, as the engine's JavaScript does.
 trim_space <- function(x) trimws(x, whitespace = "[\\h\\v]")
 
 # The character position of `what` in `text` at or after `from`, or NA.

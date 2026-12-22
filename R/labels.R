@@ -13,7 +13,7 @@ label_defaults <- function() c(unlist(engine_rules()$labels$defaults), own_label
 
 # The attribute that holds a scope's words as JSON, named after the engine's prefix like the other attributes of the
 # package's own scripts.
-labels_attribute <- function() paste0("data-", engine_names()$prefix, "-labels")
+labels_attribute <- function() layer_name("runtime", "labels")
 
 # What the help pages say about `labels`: every key with its built-in word, made from the list above so it cannot drift.
 label_help <- function() {
@@ -80,7 +80,7 @@ closest_label <- function(key, keys) {
 # dependencies: the runtime script merges them in the order they come, a later word over an earlier one.
 labels_dependency <- function(labels) {
   gen_dependency(
-    paste0("hc-labels-", substr(rlang::hash(labels), 1L, 12L)),
+    paste0("hc-labels-", short_hash(labels)),
     ops = list(list(op = "labels", labels = labels))
   )
 }

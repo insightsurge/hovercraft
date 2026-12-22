@@ -97,7 +97,7 @@ tip_spec <- function(
   events = NULL
 ) {
   call <- rlang::current_env()
-  check_dots(..., args = c("content", "style", "placement", "to", "marker", "more", "pin", "pulse", "events"))
+  check_dots(...)
   check_pulse(pulse, "pulse", call)
   if (!content_ok(content)) {
     hc_abort(

@@ -211,7 +211,7 @@ as_block <- function(x, where, call) {
   known <- names(rules$blocks[[x$type]]$fields)
   # What the constructor takes now; a `fields` block's list of pairs is one engine field, `fields`.
   # A badge's `status` is the engine's `tone`.
-  args <- sub("^status$", "tone", names(formals(maker)))
+  args <- sub("^status$", "tone", setdiff(names(formals(maker)), "call"))
   takes <- intersect(known, c(args, if (x$type == "fields") "fields"))
   unknown <- setdiff(names(x), c("type", known))
   if (length(unknown)) {
@@ -239,6 +239,10 @@ as_block <- function(x, where, call) {
   }
   if (x$type == "badge") {
     names(rest)[names(rest) == "tone"] <- "status" # the engine's word for what R calls `status`
+  }
+  # An html block's constructor is internal: its errors name the function the user called.
+  if (x$type == "html") {
+    rest$call <- call
   }
   do.call(maker, rest)
 }
@@ -428,6 +432,15 @@ tip_define <- function(...) {
     template <- templates[[name]]
     if (!inherits(template, "hc_template")) {
       # Bare HTML is one block, as in a slot; a tag or tag list is a list too, so it is checked before unpacking.
+      if (!is.list(template) && !is_html(template)) {
+        hc_abort(
+          c(
+            "{.val {name}} is not a template.",
+            i = "Give {.fn tip_template}, or one block or a list of them, such as {.code tip_title()}."
+          ),
+          class = "hc_error_template"
+        )
+      }
       template <- if (is_html(template) || (is.list(template) && !is.null(template$type))) {
         tip_template(template)
       } else {
@@ -483,4 +496,56 @@ tip_define <- function(...) {
     c(base_dependencies(), html_dependencies(built)),
     append = TRUE
   )
+}
+
+# Where tip_define() keeps what it has seen, so that tip_on() can check a record against a template. Inside a Shiny
+# session the templates are that session's own (in the session's `userData`), so two sessions of one app that define one
+# name with different fields do not change each other's checks. Outside a session, at the page's UI and in tests, they
+# are the process's, which every session also sees: the UI of an app is built once and serves all its sessions.
+session_templates <- function(create = FALSE, session = current_session()) session_env("hc_templates", create, session)
+
+# The templates defined so far, by name: their fields. The session's own come over the process's.
+known_templates <- function(session = current_session()) {
+  known <- if (is.null(package_state$templates)) list() else package_state$templates
+  own <- session_templates(session = session)
+  if (is.null(own)) {
+    return(known)
+  }
+  for (name in ls(own, all.names = TRUE)) {
+    known[[name]] <- own[[name]]
+  }
+  known
+}
+
+# The templates that a definition in `session` can replace: the session's own, or, outside a session, the process's. One
+# defined page-wide that a session defines again for itself is not a replacement in the session's scope.
+known_scope <- function(session = current_session()) {
+  own <- session_templates(session = session)
+  if (is.null(own)) {
+    if (is.null(package_state$templates)) list() else package_state$templates
+  } else {
+    as.list(own, all.names = TRUE)
+  }
+}
+
+# Keeps one template's fields and body in the registry of the running session, or the process's outside one.
+known_set <- function(name, value, session = current_session()) {
+  own <- session_templates(create = TRUE, session = session)
+  if (is.null(own)) {
+    package_state$templates[[name]] <- value
+  } else {
+    own[[name]] <- value
+  }
+  invisible()
+}
+
+# Forgets the templates: the process's, and those of the running session. For tests, and a session that starts a page
+# again.
+reset_templates <- function() {
+  package_state$templates <- NULL
+  own <- session_templates()
+  if (!is.null(own)) {
+    rm(list = ls(own, all.names = TRUE), envir = own)
+  }
+  invisible()
 }

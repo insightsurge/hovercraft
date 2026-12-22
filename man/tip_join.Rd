@@ -4,7 +4,14 @@
 \alias{tip_join}
 \title{How a tip joins its item}
 \usage{
-tip_join(type = NULL, ..., size = NULL, anchor = NULL, colour = NULL)
+tip_join(
+  type = NULL,
+  ...,
+  size = NULL,
+  anchor = NULL,
+  colour = NULL,
+  color = NULL
+)
 }
 \arguments{
 \item{type}{How the tip joins its item: \code{"arrow"}, \code{"line"}, \code{"leader"}, \code{"curve"} or \code{"none"}, or \code{NULL} (the
@@ -18,8 +25,9 @@ from 8 to 12 for an arrow, from 1 to 4 (decimals allowed) for a line, leader or 
 \item{anchor}{Where along the item the join lands: \code{"center"}, \code{"start"}, \code{"end"} or \code{"auto"}, or \code{NULL} (the
 default) to inherit, which is the centre when nothing sets it.}
 
-\item{colour}{The colour of the join: one colour for both modes, a light and dark pair such as
-\code{c(light = "#1D4ED8", dark = "#93C5FD")}, a CSS variable, or \code{NULL} (the default) to inherit the tip's edge colour.}
+\item{colour, color}{The colour of the join: one colour for both modes, a light and dark pair such as
+\code{c(light = "#1D4ED8", dark = "#93C5FD")}, a CSS variable, or \code{NULL} (the default) to inherit the tip's edge colour.
+\code{color} is the same argument as \code{colour}: give one of the two.}
 }
 \value{
 A \code{hc_join} object, to give to \code{\link[=tip_style]{tip_style()}} as \verb{join =}, or as \verb{style =}.

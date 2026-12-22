@@ -15,29 +15,10 @@ table_on_render <- function(widget, code, data) {
   widget
 }
 
-# The engine's attribute name for one of its keys (tip.json's `attributes`), such as "template", "record", "placement"
-# or "kind". Stops on a key the contract does not list.
-engine_attribute <- function(key) {
-  attributes <- engine_contract()$attributes
-  value <- if (is.character(key) && length(key) == 1L && !is.na(key)) attributes[[key]]
-  if (is.null(value)) {
-    hc_abort(
-      c(
-        paste0(
-          "{.arg key} must be one of the engine's attribute keys, not ",
-          "{.val {if (is.character(key) && length(key) == 1L) key else paste(deparse(key), collapse = ' ')}}."
-        ),
-        i = paste0("Known keys: ", paste0("{.val ", names(attributes), "}", collapse = ", "), ".")
-      ),
-      class = "hc_error_argument"
-    )
-  }
-  value
-}
-
 # The engine's class for the hidden description it adds inside a tagged element.
 description_class <- function() paste0(engine_names()$css, "-desc")
 
+# Which widget a table is: "dt", "reactable" or NA.
 table_kind <- function(widget) {
   if (inherits(widget, "datatables")) {
     "dt"
@@ -155,7 +136,7 @@ table_template_part <- function(x, arg, columns, header, call) {
   }
   body <- to_json(blocks_plain(template))
   list(
-    name = paste0("table_", substr(rlang::hash(body), 1L, 12L)),
+    name = paste0("table_", short_hash(body)),
     body = body,
     fields = unique(fields),
     outputs = output_ids(list(template)),
@@ -164,6 +145,7 @@ table_template_part <- function(x, arg, columns, header, call) {
   )
 }
 
+# One row, cell or header spec of `tip_table()`, checked and built.
 table_content <- function(
   x,
   arg,
@@ -240,11 +222,7 @@ table_content <- function(
   }
   # Only a row can pin (`pin = TRUE`), so the long form of a table tip waits behind a button unless `tip_more(on = )`
   # says otherwise, and `on = "pin"`, like `pin = TRUE` of `tip_more()`, needs a row with a pin.
-  if (
-    !is.null(more_part) &&
-      (identical(more_given$on, "pin") || more_given$pin) &&
-      !(row && !is.null(own_pin))
-  ) {
+  if (more_needs_pin(more_part, more_given$on, more_given$pin) && !(row && !is.null(own_pin))) {
     what <- if (more_given$pin) "{.code tip_more(pin = TRUE)}" else "{.code tip_more(on = \"pin\")}"
     hc_abort(
       c(
@@ -276,7 +254,7 @@ table_content <- function(
     html_deps = c(part$html_deps, more_part$html_deps),
     title_icon = part$title_icon,
     placement = placement,
-    style = style_over(own_style, style),
+    style = style_over(own_style, style, call),
     marker = table_marker(own, marker, arg, row, call),
     pin = own_pin,
     pulse = own_pulse,
@@ -298,7 +276,7 @@ table_contrast <- function(plan, table, call) {
   }
   row_style <- plan$rows$style
   cell_style <- function(content) {
-    if (is.null(content$style$preset)) style_over(content$style, row_style) else content$style
+    if (is.null(content$style$preset)) style_over(content$style, row_style, call) else content$style
   }
   # A row's tip opens at the pointer and draws no join, so the rows' fill is not measured against a join colour.
   row_no_join <- row_style
@@ -506,7 +484,7 @@ table_spec <- function(content, target, column = NULL, id = NULL, column_name = 
   # `tip_update(row =, text =)` and `placement =` write the engine's text attribute and placement attribute on the node,
   # which the widget may give to another row (reactable reuses nodes): both go with the row. A spec with a placement of
   # its own writes it again.
-  reset <- c(reset, on_attribute_names()[["text"]], if (is.null(content$placement)) engine_attribute("placement"))
+  reset <- c(reset, written_attributes()[["text"]], if (is.null(content$placement)) engine_attribute("placement"))
   if (!identical(target, "row")) {
     attrs[[engine_attribute("anchor")]] <- "content"
   }
@@ -566,7 +544,7 @@ table_spec <- function(content, target, column = NULL, id = NULL, column_name = 
 }
 
 # The attribute that marks a row whose pinned tip is drawn in place, named after the engine's prefix.
-table_panel_attribute <- function() paste0("data-", engine_names()$prefix, "-table-panel")
+table_panel_attribute <- function() layer_name("table", "panel")
 
 # What the table script needs to make panels: the mark's name, the engine's tip event, and the table's id.
 table_panel_config <- function(plan) {
@@ -584,8 +562,9 @@ table_panel_config <- function(plan) {
 }
 
 # The attribute that holds a table tip's address, named after the engine's prefix as the events attribute is.
-table_address_attribute <- function() paste0("data-", engine_names()$prefix, "-table-address")
+table_address_attribute <- function() layer_name("table", "address")
 
+# What a table with tips needs on the page.
 table_dependencies <- function(
   widget,
   marker = FALSE,
@@ -618,6 +597,7 @@ table_dependencies <- function(
   widget
 }
 
+# The templates a table's tips use, each name once.
 table_defines <- function(contents) {
   contents <- Filter(Negate(is.null), contents)
   parts <- unlist(
@@ -642,6 +622,36 @@ table_dt_escaped <- function(x) {
   as.list(as.integer(strsplit(gsub("\"", "", idx, fixed = TRUE), ",", fixed = TRUE)[[1]]) - 1L)
 }
 
+# What the script of either widget is told beside its own row and cell specs.
+table_config <- function(plan) {
+  c(
+    list(
+      defines = plan$defines,
+      kind = engine_attribute("kind"),
+      desc = description_class(),
+      park = as.list(plan$outputs),
+      open = table_open()
+    ),
+    plan$table_id,
+    table_panel_config(plan)
+  )
+}
+
+# Adds the render hook that starts the table's layer on the drawn widget; `own` is the widget kind's line of it.
+table_hook <- function(widget, cfg, own = NULL) {
+  code <- c(
+    "function(el, x, cfg) {",
+    "Hovercraft.table.define(cfg.defines, cfg.desc, cfg.park, cfg.open);",
+    "Hovercraft.table.claim(el, cfg.id);",
+    "Hovercraft.table.panels(el, cfg);",
+    own,
+    "Hovercraft.table.keyboard(el, cfg.kind);",
+    "}"
+  )
+  table_on_render(widget, paste(code, collapse = " "), cfg)
+}
+
+# Wires the tips into a DT table's own render hooks.
 table_dt <- function(widget, plan, call) {
   x <- widget$x
   taken <- intersect(c("createdRow", "initComplete"), names(x$options))
@@ -665,7 +675,7 @@ table_dt <- function(widget, plan, call) {
       call = call
     )
   }
-  data <- table_data(widget, "dt")
+  data <- plan$data
   position <- function(column) match(column, names(x$data)) - 1L
   fields <- unique(c(plan$rows$fields, unlist(lapply(plan$cells, function(c) c$fields))))
   table_check_values(data, fields, call)
@@ -714,28 +724,7 @@ table_dt <- function(widget, plan, call) {
     )
   )
   widget$x <- x
-  table_on_render(
-    widget,
-    paste(
-      "function(el, x, cfg) {",
-      "Hovercraft.table.define(cfg.defines, cfg.desc, cfg.park, cfg.open);",
-      "Hovercraft.table.claim(el, cfg.id);",
-      "Hovercraft.table.panels(el, cfg);",
-      "Hovercraft.table.keyboard(el, cfg.kind);",
-      "}"
-    ),
-    c(
-      list(
-        defines = plan$defines,
-        kind = engine_attribute("kind"),
-        desc = description_class(),
-        park = as.list(plan$outputs),
-        open = table_open()
-      ),
-      plan$table_id,
-      table_panel_config(plan)
-    )
-  )
+  table_hook(widget, table_config(plan))
 }
 
 # A DT callback option with `code` run first, then the table's own callback when it has one (its answer is the answer).
@@ -760,11 +749,12 @@ table_class <- function(existing, own, args) {
   as_js_code(sprintf("function(%s) { var user = %s; return (user ? user + ' ' : '') + %s; }", args, user, own))
 }
 
+# Wires the tips into a reactable's row classes and columns.
 table_reactable <- function(widget, plan, call) {
   tag <- widget$x$tag
   columns <- tag$attribs$columns
   ids <- vapply(columns, function(column) column$id, "")
-  data <- table_data(widget, "reactable")
+  data <- plan$data
   fields <- unique(c(plan$rows$fields, unlist(lapply(plan$cells, function(c) c$fields))))
   table_check_values(data, fields, call)
   # A row's class says its data row and holds its record, read from reactable's own row values each time the row is
@@ -781,7 +771,7 @@ table_reactable <- function(widget, plan, call) {
     at <- match(column, ids) - 1L
     columns[[at + 1L]]$className <- table_class(
       columns[[at + 1L]]$className,
-      sprintf("(rowInfo && !rowInfo.aggregated ? 'hc-cell-%d-' + rowInfo.index : '')", at),
+      sprintf("(rowInfo && !rowInfo.aggregated ? '%s%d-' + rowInfo.index : '')", layer_name("table", "cell"), at),
       "rowInfo, column, state"
     )
     cells[[as.character(at)]] <- table_spec_for(plan, "cells", column)
@@ -803,7 +793,7 @@ table_reactable <- function(widget, plan, call) {
         call = call
       )
     }
-    columns[[at + 1L]]$headerClassName <- paste(c(existing, sprintf("hc-head-%d", at)), collapse = " ")
+    columns[[at + 1L]]$headerClassName <- paste(c(existing, paste0(layer_name("table", "head"), at)), collapse = " ")
     heads[[as.character(at)]] <- table_spec_for(plan, "headers", column)
   }
   tag$attribs$columns <- columns
@@ -812,26 +802,9 @@ table_reactable <- function(widget, plan, call) {
     rows = plan$specs$rows,
     cells = cells,
     headers = heads,
-    defines = plan$defines,
-    kind = engine_attribute("kind"),
-    desc = description_class(),
-    park = as.list(plan$outputs),
-    open = table_open()
+    classes = list(cell = layer_name("table", "cell"), head = layer_name("table", "head"))
   )
-  cfg <- c(cfg, plan$table_id, table_panel_config(plan))
-  table_on_render(
-    widget,
-    paste(
-      "function(el, x, cfg) {",
-      "Hovercraft.table.define(cfg.defines, cfg.desc, cfg.park, cfg.open);",
-      "Hovercraft.table.claim(el, cfg.id);",
-      "Hovercraft.table.panels(el, cfg);",
-      "Hovercraft.table.reactable(el, cfg);",
-      "Hovercraft.table.keyboard(el, cfg.kind);",
-      "}"
-    ),
-    cfg
-  )
+  table_hook(widget, c(cfg, table_config(plan)), "Hovercraft.table.reactable(el, cfg);")
 }
 
 # A spec for cells or headers cannot pin or send events: only a row can, for now (a click on a cell or a header cell
@@ -963,6 +936,7 @@ table_open <- function() {
   list(attribute = engine_contract()$attributes$open, pinned = engine_rules()$open$values[[2]])
 }
 
+# The spec of one column's cell or header tip.
 table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 
 #' Put tips on the rows, cells and headers of a table
@@ -1191,10 +1165,7 @@ tip_table <- function(
       call = call
     )
   }
-  check_dots(
-    ...,
-    args = c("widget", "rows", "cells", "headers", "style", "placement", "marker", "id", "max_pins")
-  )
+  check_dots(...)
   kind <- table_kind(widget)
   if (is.na(kind)) {
     hc_abort(
@@ -1227,6 +1198,7 @@ tip_table <- function(
     table_register(id, shown)
   }
   plan <- list(
+    data = data,
     rows = if (!is.null(rows)) {
       table_content(
         rows,
@@ -1291,11 +1263,12 @@ tip_table <- function(
     )
   )
   plan$table_id <- if (!is.null(id)) list(id = id)
-  plan$defines <- table_defines(c(list(plan$rows), plan$cells, plan$headers))
+  contents <- c(list(plan$rows), plan$cells, plan$headers)
+  plan$defines <- table_defines(contents)
   if (any(vapply(plan$cells, function(content) isTRUE(content$no_more), NA))) {
     plan$defines[[table_no_more]] <- "[]"
   }
-  plan$outputs <- unique(unlist(lapply(c(list(plan$rows), plan$cells, plan$headers), function(content) {
+  plan$outputs <- unique(unlist(lapply(contents, function(content) {
     content$outputs
   })))
   marked <- any(vapply(c(plan$cells, plan$headers), function(content) !is.null(content$marker), NA))
@@ -1312,7 +1285,7 @@ tip_table <- function(
   widget <- if (kind == "dt") table_dt(widget, plan, call) else table_reactable(widget, plan, call)
   looks <- unlist(
     lapply(
-      c(list(plan$rows), plan$cells, plan$headers),
+      contents,
       function(content) c(style_with_title_icon(content$style, content$title_icon)$deps, content$html_deps)
     ),
     recursive = FALSE
@@ -1322,13 +1295,26 @@ tip_table <- function(
     marked,
     htmltools::resolveDependencies(looks),
     pin = !is.null(plan$rows$pin),
-    pulse = any(vapply(c(list(plan$rows), plan$cells, plan$headers), function(content) isTRUE(content$pulse), NA)),
+    pulse = any(vapply(contents, function(content) isTRUE(content$pulse), NA)),
     panel = identical(plan$rows$to, "in_place"),
     more = any(vapply(
-      c(list(plan$rows), plan$cells, plan$headers),
+      contents,
       function(content) identical(content$more_on, "button"),
       NA
     )),
     max_pins = if (!is.null(max_pins)) list(id = id, max = as.integer(max_pins))
   )
+}
+
+# The columns of the tables this session has drawn with `tip_table(id = )`, by the table's id, so a server call can
+# turn a column name into the position the tip's id holds. They are the session's own, as the templates are.
+session_tables <- function(create = FALSE, session = current_session()) session_env("hc_tables", create, session)
+
+# Keeps the data columns of a table, under its id as the Shiny inputs know it. Outside a session nothing is kept.
+table_register <- function(id, columns, session = current_session()) {
+  own <- session_tables(create = TRUE, session = session)
+  if (!is.null(own)) {
+    own[[id]] <- columns
+  }
+  invisible()
 }

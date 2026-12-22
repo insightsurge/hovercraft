@@ -2,14 +2,17 @@
 # `auto_unbox` is safe; lists stay arrays. `NA`, `NaN` and infinite numbers are `null` (the engine shows a dash for
 # them), numbers keep 15 significant digits (jsonlite's most), and "<" is escaped so a value can never close a script.
 
+#' What goes to the page as JSON.
+#' @noRd
 to_json <- function(x) {
   json <- jsonlite::toJSON(x, auto_unbox = TRUE, null = "null", na = "null", digits = NA)
   gsub("<", "\\u003c", as.character(json), fixed = TRUE)
 }
 
-# One value of a record: list(value) for a value the engine can show (NULL is written as missing, which the engine
-# shows as a dash, as it does NA), list(problem) for one it cannot.
-record_value <- function(x) {
+#' One value of a record: list(value) for a value the engine can show (NULL is written as missing, which the engine
+#' shows as a dash, as it does NA), list(problem) for one it cannot.
+#' @noRd
+read_record_value <- function(x) {
   if (is.null(x)) {
     return(list(value = NA))
   }
@@ -42,7 +45,8 @@ record_value <- function(x) {
   list(value = x)
 }
 
-# Stops when a data frame has a column that is itself a data frame or a matrix: a tip takes one value per column.
+#' Stops when a data frame has a column that is itself a data frame or a matrix: a tip takes one value per column.
+#' @noRd
 check_columns <- function(data, call = rlang::caller_env()) {
   bad <- names(data)[vapply(data, function(column) is.data.frame(column) || is.matrix(column), NA)]
   if (length(bad)) {
@@ -58,8 +62,10 @@ check_columns <- function(data, call = rlang::caller_env()) {
   invisible(data)
 }
 
-# A record (a named list, or a data frame of one row) as a named list of single values, ready for JSON. `keep` names the
-# columns to keep (the ones a template names), or NULL for all of them; the others are dropped before any value is read.
+#' A record (a named list, or a data frame of one row) as a named list of single values, ready for JSON. `keep` names
+#' the columns to keep (the ones a template names), or NULL for all of them; the others are dropped before any value is
+#' read.
+#' @noRd
 as_record <- function(record, keep = NULL, call = rlang::caller_env()) {
   if (is.data.frame(record)) {
     if (nrow(record) != 1L) {
@@ -85,7 +91,7 @@ as_record <- function(record, keep = NULL, call = rlang::caller_env()) {
   out <- list()
   problems <- character()
   for (name in names(record)) {
-    got <- record_value(record[[name]])
+    got <- read_record_value(record[[name]])
     if (!is.null(got$problem)) {
       problems <- c(problems, paste0("{.code record$", escape_braces(name), "} ", got$problem, "."))
     } else {

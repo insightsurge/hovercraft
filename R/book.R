@@ -41,13 +41,9 @@ book_interactive <- function() interactive()
 #' app <- hovercraft_book(section = "pins", run = FALSE)
 #' inherits(app, "shiny.appobj")
 hovercraft_book <- function(section = NULL, ..., checklist = FALSE, run = TRUE) {
-  check_dots(..., args = c("section", "checklist", "run"))
+  check_dots(...)
   ids <- book_section_ids()
-  check_argument(
-    checkmate::check_choice(section, ids, null.ok = TRUE),
-    "section",
-    paste0("Give one of ", paste0("\"", ids, "\"", collapse = ", "), ", or {.code NULL}.")
-  )
+  check_one_of(section, ids, "section", rlang::current_env())
   arg_flag(checklist, "checklist")
   arg_flag(run, "run")
   rlang::check_installed(c("shiny", "bslib"), reason = "to open hovercraft book.")

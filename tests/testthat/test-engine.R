@@ -78,7 +78,7 @@ describe("the vendored engine, after a copy", {
 
   it("still has the attributes tip_on() writes", {
     contract <- jsonlite::read_json(engine_path("tip.json"))
-    for (attribute in on_attribute_names()) {
+    for (attribute in written_attributes()) {
       expect_true(attribute %in% unlist(contract$attributes), info = attribute)
     }
   })

@@ -102,6 +102,14 @@ describe("template_fields()", {
   })
 })
 
+describe("tip_define() given what is no template", {
+  it("says so in plain words, with a class of its own", {
+    for (given in list(NULL, "Hi", 1, NA, print)) {
+      expect_error(tip_define(a = given), "is not a template", class = "hc_error_template")
+    }
+  })
+})
+
 describe("tip_define()", {
   withr::defer(reset_templates())
 

@@ -1,106 +1,5 @@
-# The hovercraft tip engine is a JavaScript file and a stylesheet copied into inst/engine/www/ by tools/copy-engine.R,
-# with engine.json beside it (not inside www/, so no page ever holds it), which records what was copied: the engine's
-# version, commit and branch, each file's sha256 and the names the engine uses on the page. The rules it follows are in
-# its page contract, tip.json, beside it. Nothing in here is typed twice: R reads the names and the rules.
-
-package_state <- new.env(parent = emptyenv())
-
-engine_path <- function(...) {
-  system.file("engine", ..., package = "hovercraft")
-}
-
-engine_info <- function() {
-  if (is.null(package_state$engine)) {
-    package_state$engine <- jsonlite::read_json(engine_path("engine.json"), simplifyVector = FALSE)
-  }
-  package_state$engine
-}
-
-engine_version <- function() engine_info()$engine
-
-engine_names <- function() engine_info()$names
-
-# The engine's rules: its page contract, tip.json, which holds every setting, part and word R reads.
-engine_rules <- function() engine_contract()
-
-# The engine's page contract, tip.json: its preset names, the class pattern and the attribute names.
-engine_contract <- function() {
-  if (is.null(package_state$contract)) {
-    package_state$contract <- jsonlite::read_json(engine_path("tip.json"), simplifyVector = FALSE)
-  }
-  package_state$contract
-}
-
-# The Shiny session that is running, or NULL outside one (and when Shiny is not installed).
-current_session <- function() {
-  # nocov start: Shiny is installed wherever the package is tested; without it there is no session to find
-  if (!requireNamespace("shiny", quietly = TRUE)) {
-    return(NULL)
-  }
-  # nocov end
-  shiny::getDefaultReactiveDomain()
-}
-
-# Where tip_define() keeps what it has seen, so that tip_on() can check a record against a template. Inside a Shiny
-# session the templates are that session's own (in the session's `userData`), so two sessions of one app that define one
-# name with different fields do not change each other's checks. Outside a session, at the page's UI and in tests, they
-# are the process's, which every session also sees: the UI of an app is built once and serves all its sessions.
-session_templates <- function(create = FALSE, session = current_session()) {
-  if (is.null(session) || !is.environment(session$userData)) {
-    return(NULL)
-  }
-  key <- "hc_templates"
-  if (is.null(session$userData[[key]]) && create) {
-    session$userData[[key]] <- new.env(parent = emptyenv())
-  }
-  session$userData[[key]]
-}
-
-# The templates defined so far, by name: their fields. The session's own come over the process's.
-known_templates <- function(session = current_session()) {
-  known <- if (is.null(package_state$templates)) list() else package_state$templates
-  own <- session_templates(session = session)
-  if (is.null(own)) {
-    return(known)
-  }
-  for (name in ls(own, all.names = TRUE)) {
-    known[[name]] <- own[[name]]
-  }
-  known
-}
-
-# The templates that a definition in `session` can replace: the session's own, or, outside a session, the process's. One
-# defined page-wide that a session defines again for itself is not a replacement in the session's scope.
-known_scope <- function(session = current_session()) {
-  own <- session_templates(session = session)
-  if (is.null(own)) {
-    if (is.null(package_state$templates)) list() else package_state$templates
-  } else {
-    as.list(own, all.names = TRUE)
-  }
-}
-
-# Keeps one template's fields and body in the registry of the running session, or the process's outside one.
-known_set <- function(name, value, session = current_session()) {
-  own <- session_templates(create = TRUE, session = session)
-  if (is.null(own)) {
-    package_state$templates[[name]] <- value
-  } else {
-    own[[name]] <- value
-  }
-  invisible()
-}
-
-# Forgets the templates: the process's, and those of the running session. For tests, and a session that starts a page
-# again.
-reset_templates <- function() {
-  package_state$templates <- NULL
-  own <- session_templates()
-  if (!is.null(own)) {
-    rm(list = ls(own, all.names = TRUE), envir = own)
-  }
-  invisible()
-}
+# What a page is given to draw tips: use_hovercraft(), the dependencies every tag with a tip attaches, and the config
+# the runtime dependency carries to the page's scripts. It reads every layer, so it sits above the core.
 
 #' The hovercraft tip engine as an HTML dependency
 #'
@@ -244,4 +143,53 @@ engine_dependency <- function() {
 # reads the data the other dependencies carry.
 base_dependencies <- function(call = rlang::caller_env()) {
   c(list(engine_dependency()), style_option_dependencies(call), list(runtime_dependency()))
+}
+
+# What the runtime script (inst/runtime/runtime.js) and the Shiny layer (inst/runtime/shiny.js) are told, as one JSON
+# object in a `<meta>` of the runtime dependency: the names they use. It is data, so a page whose policy allows no
+# inline script runs the same files.
+runtime_config <- function() {
+  list(
+    attributes = list(
+      id = engine_attribute("id"),
+      pins = engine_contract()$attributes$pins,
+      pin = engine_attribute("pin"),
+      keysOff = keys_off_attribute(),
+      labels = labels_attribute(),
+      icons = icons_attribute(),
+      motion = motion_attribute_name(),
+      placement = engine_attribute("placement"),
+      disabled = disabled_attribute(),
+      open = engine_contract()$attributes$open,
+      events = shiny_attribute(),
+      address = table_address_attribute(),
+      kind = engine_attribute("kind"),
+      more = engine_attribute("more"),
+      moreTemplate = engine_attribute("more_template"),
+      held = more_attribute("held"),
+      heldTemplate = more_attribute("held-template")
+    ),
+    global = engine_names()$global,
+    css = engine_names()$css,
+    labels = as.list(label_defaults()),
+    pinnedType = pinned_input_type(),
+    parkClass = output_park_class(),
+    statuses = as.list(badge_statuses),
+    # The engine's `open` attribute holds the kind of tip that is open; tip.json lists "hint" first, then "pin".
+    states = list(hint = engine_rules()$open$values[[1]], pin = engine_rules()$open$values[[2]]),
+    events = event_config(c("hint", "tip", "copy")),
+    messages = list(show = message_name("show"), hide = message_name("hide"), update = message_name("update"))
+  )
+}
+
+# The runtime dependency. It comes after the engine and the dependencies that carry data, so tip_on() and the others add
+# it last.
+runtime_dependency <- function() {
+  asset_dependency(
+    "hc-runtime",
+    "runtime",
+    script = c("shiny.js", "runtime.js"),
+    stylesheet = c("shiny.css", "status.css"),
+    meta = config_meta("runtime", runtime_config())
+  )
 }

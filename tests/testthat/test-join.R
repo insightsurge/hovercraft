@@ -398,3 +398,17 @@ describe("tip_join() wherever style = goes", {
     expect_no_match(dep_css(use_hovercraft(style = "lively")), "initial", fixed = TRUE)
   })
 })
+
+describe("tip_join(color = )", {
+  it("does what colour does, with one colour or a light and dark pair", {
+    withr::local_options(hovercraft.contrast_warnings = FALSE)
+    one <- "#1D4ED8"
+    pair <- c(light = "#1D4ED8", dark = "#93C5FD")
+    expect_identical(tip_join("line", color = one), tip_join("line", colour = one))
+    expect_identical(tip_join("line", color = pair), tip_join("line", colour = pair))
+  })
+
+  it("is refused beside colour", {
+    expect_error(tip_join("line", colour = "red", color = "blue"), "both given", class = "hc_error_style")
+  })
+})

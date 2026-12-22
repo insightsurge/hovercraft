@@ -3,18 +3,6 @@
 # every accepted form into the one object. R writes what the engine already reads: its preset and class attributes,
 # and CSS variables for a theme. Nothing here edits the engine.
 
-style_abort <- function(message, ..., class = NULL, call, .envir = parent.frame()) {
-  hc_abort(message, class = c(class, "hc_error_style"), ..., call = call, .envir = .envir)
-}
-
-# The preset names the engine ships, from its page contract, and the word that turns an inherited preset off.
-preset_names <- function() unlist(engine_contract()$presets)
-
-preset_none <- function() engine_contract()$presets_none
-
-# A preset's own file, as the engine ships it: its label, its sentence and its roles for light and dark.
-preset_file <- function(name) jsonlite::read_json(engine_path("presets", paste0(name, ".json")))
-
 # A preset: NULL, or one name from tip_presets() or "none". A string that holds `:` or `;` is CSS, which `style` never
 # takes (a user comes from `tags$span(style = )` or reactable's `colDef(style = )`), and says so.
 style_preset <- function(x, arg, call) {
@@ -94,12 +82,6 @@ style_class <- function(x, arg, call) {
   paste(tokens, collapse = " ")
 }
 
-# The size and motion settings of a tip: the engine's preset fields that a page or a tag may also set. Their names are
-# the arguments of tip_style(); the range or the choices come from the engine's page contract, tip.json.
-size_fields <- c("motion", "gap", "max_width", "pin_width")
-
-size_field <- function(name) engine_contract()$presets_fields$fields[[name]]
-
 # A whole number in the engine's range for `arg` (px), whose preset field is `field`: NULL, or the number as an
 # integer. A number outside the range, or with a fraction, is a classed error that names the range.
 style_number <- function(x, arg, call, field = arg) {
@@ -160,6 +142,7 @@ style_join_part <- function(x, arg, call) {
   new_tip_join(style_join(x, arg, call))
 }
 
+# The object `tip_style()` returns.
 new_tip_style <- function(
   preset = NULL,
   theme = NULL,
@@ -228,7 +211,7 @@ mode_colour_over <- function(near_colour, far_colour) {
 # A dark-only `colour` that replaces a farther raw token for its role: the token had been the light colour, so its value
 # becomes the light colour of the pair. A token that is no colour (a length, CSS text) cannot be one, so the dark colour
 # stands alone and a warning says the token's value is left out.
-colour_over_token <- function(colour, token, var) {
+colour_over_token <- function(colour, token, var, call = NULL) {
   if (!identical(names(colour), "dark")) {
     return(colour)
   }
@@ -240,6 +223,7 @@ colour_over_token <- function(colour, token, var) {
         i = "The dark colour is used and the variable's value is left out. Give both {.field light} and {.field dark}."
       ),
       class = "hc_warning_style_colour",
+      call = call,
       .frequency = "once",
       .frequency_id = paste0("hc-colour-token-", var)
     )
@@ -250,7 +234,7 @@ colour_over_token <- function(colour, token, var) {
 
 # `near` over `far`, part by part: a spec's style and the table's, where a part set nearer wins and the rest comes from
 # the table. Either may be NULL.
-style_over <- function(near, far) {
+style_over <- function(near, far, call = NULL) {
   if (is.null(near) || is.null(far)) {
     return(near %||% far)
   }
@@ -280,7 +264,7 @@ style_over <- function(near, far) {
     if (!is.null(near[[field]]) && !near_token && var %in% names(theme$tokens)) {
       # A far style that has a colour of its own for the role already dropped its token (style_theme_for_css()).
       if (is.null(far[[field]])) {
-        colours[[field]] <- colour_over_token(colours[[field]], theme$tokens[[var]], var)
+        colours[[field]] <- colour_over_token(colours[[field]], theme$tokens[[var]], var, call)
       }
       theme$tokens[[var]] <- NULL
       if (!length(theme$tokens)) {
@@ -299,7 +283,7 @@ style_over <- function(near, far) {
     toolbar_over(style_toolbar(near), style_toolbar(far)),
     near$join %||% far$join,
     pulse %||% far$pulse,
-    join_size_over(near$join_size, far$join_size, near$join %||% far$join),
+    join_size_over(near$join_size, far$join_size, near$join %||% far$join, call),
     near$join_anchor %||% far$join_anchor,
     near$shape %||% far$shape,
     shape_intensity_over(near, far),
@@ -485,23 +469,7 @@ tip_style <- function(
   toolbar = NULL
 ) {
   call <- rlang::current_env()
-  check_dots(
-    ...,
-    args = c(
-      "preset",
-      "theme",
-      "class",
-      "shape",
-      "join",
-      "pulse",
-      "motion",
-      "gap",
-      "max_width",
-      "pin_width",
-      "toolbar"
-    ),
-    class = "hc_error_style"
-  )
+  check_dots(..., class = "hc_error_style")
   preset <- style_preset(preset, "preset", call)
   toolbar <- style_toolbar_arg(toolbar, "toolbar", call)
   shape <- style_shape_part(shape, "shape", call)
@@ -605,7 +573,7 @@ as_style <- function(x, arg = "style", call = rlang::caller_env()) {
 }
 
 # The tag marker a tag's theme is scoped to, and the hash of the theme that names it.
-theme_attribute <- function() paste0("data-", engine_names()$prefix, "-theme")
+theme_attribute <- function() layer_name("runtime", "theme")
 
 # The size and motion settings as CSS variables on `scope`, which the engine reads from the page or from the tag, as it
 # reads a theme: the variable is `--<prefix>-tip-<name>`, with the name the engine's preset field maps to. A number is
@@ -772,6 +740,7 @@ reset_css <- function(variables, scope) {
 # and not for every tag; an option set back to NULL forgets it.
 style_cache <- new.env(parent = emptyenv())
 
+# `options(hovercraft.style)` as a style, read once for each value.
 style_option <- function(call = rlang::caller_env()) {
   x <- getOption("hovercraft.style")
   if (is.null(x)) {
@@ -859,7 +828,7 @@ style_tag <- function(style, call = rlang::caller_env()) {
     set$size$join <- joined
   }
   if (!is.null(theme) || any(lengths(set$size))) {
-    hash <- substr(rlang::hash(set), 1L, 12L)
+    hash <- short_hash(set)
     marker <- theme_attribute()
     scope <- sprintf("[%s=\"%s\"]", marker, hash)
     css <- paste0(if (is.null(theme)) "" else theme_css(theme, scope), size_css(style, scope))
@@ -927,7 +896,4 @@ format.hc_style <- function(x, ...) {
 }
 
 #' @export
-print.hc_style <- function(x, ...) {
-  cli::cat_line(format(x))
-  invisible(x)
-}
+print.hc_style <- print_format

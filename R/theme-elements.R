@@ -57,13 +57,12 @@ part_var <- function(block, prop) {
   paste0("--", engine_names()$prefix, "-tip-", suffix)
 }
 
-# The arguments of a function, for the message of check_dots().
-formal_names <- function(fn) setdiff(names(formals(fn)), "...")
-
 # ---- Values ----------------------------------------------------------------------------------------------------------
 
+# Whether a value is one finite number.
 is_number <- function(x) is.numeric(x) && length(x) == 1L && is.finite(x)
 
+# A number as CSS writes it, never in scientific notation.
 number_css <- function(x) format(as.numeric(x), scientific = FALSE, trim = TRUE)
 
 # A number with a unit, as list(number, unit), or NULL.
@@ -133,6 +132,7 @@ read_size <- function(x) {
   if (got$number >= range[[1]] && got$number <= range[[2]]) x
 }
 
+# A length: pixels from 0 up, or text with a unit.
 read_length <- function(x, units = unlist(theme_prop("pad")$units)) {
   x <- bare_pixels(x)
   if (is_var(x)) {
@@ -144,6 +144,7 @@ read_length <- function(x, units = unlist(theme_prop("pad")$units)) {
   if (!is.null(split_unit(x, units))) x
 }
 
+# A font weight the contract takes.
 read_weight <- function(x) {
   rule <- theme_prop("weight")
   if (is_number(x)) {
@@ -152,18 +153,22 @@ read_weight <- function(x) {
   if (checkmate::test_choice(x, unlist(rule$words))) x
 }
 
+# One of the given words.
 read_choice <- function(x, choices) {
   if (checkmate::test_choice(x, choices)) x
 }
 
+# A number inside a range.
 read_range <- function(x, lower, upper) {
   if (is_number(x) && x >= lower && x <= upper) as.numeric(x)
 }
 
+# A CSS `var()`, or plain CSS text.
 read_text <- function(x) {
   if (is_var(x)) css_var(x) else css_text(x)
 }
 
+# TRUE or FALSE.
 read_flag <- function(x) {
   if (checkmate::test_flag(x)) x
 }
@@ -298,6 +303,7 @@ value_css <- function(value, kind, mode) {
   )
 }
 
+# One property of a theme part, read by its kind.
 read_prop <- function(value, prop, call) {
   kind <- value_kinds()[[part_props[[prop]]$kind]]
   got <- do.call(kind$read, c(list(value), kind$with))
@@ -315,9 +321,10 @@ read_prop <- function(value, prop, call) {
 
 # ---- The helpers -----------------------------------------------------------------------------------------------------
 
-colour_alias <- function(colour, color, call) {
+# `colour` or `color`, refused when both are given.
+colour_alias <- function(colour, color, call, abort = theme_abort) {
   if (!is.null(colour) && !is.null(color)) {
-    theme_abort(
+    abort(
       c("{.arg colour} and {.arg color} are both given.", i = "They are the same argument: give one."),
       call = call
     )
@@ -325,6 +332,7 @@ colour_alias <- function(colour, color, call) {
   colour %||% color
 }
 
+# The object `tip_base()`, `tip_box()` and `tip_font()` return.
 new_tip_part <- function(values, helper) {
   structure(values, class = part_class[[helper]])
 }
@@ -526,18 +534,16 @@ part_call <- function(part, helper) {
   as.call(c(list(as.name(part_fn[[helper]])), args))
 }
 
+# A call as one line.
 deparse_call <- function(call) {
   paste(trimws(deparse(call, width.cutoff = 80L)), collapse = " ")
 }
 
+# Which helper made a theme part.
 part_helper <- function(x) names(part_class)[part_class == class(x)[[1]]]
 
+# A theme part as the call that makes it.
 part_format <- function(x) deparse_call(part_call(x, part_helper(x)))
-
-part_print <- function(x) {
-  cli::cat_line(part_format(x))
-  invisible(x)
-}
 
 #' @export
 format.hc_base <- function(x, ...) part_format(x)
@@ -549,13 +555,13 @@ format.hc_font <- function(x, ...) part_format(x)
 format.hc_box <- function(x, ...) part_format(x)
 
 #' @export
-print.hc_base <- function(x, ...) part_print(x)
+print.hc_base <- print_format
 
 #' @export
-print.hc_font <- function(x, ...) part_print(x)
+print.hc_font <- print_format
 
 #' @export
-print.hc_box <- function(x, ...) part_print(x)
+print.hc_box <- print_format
 
 # ---- In a theme ------------------------------------------------------------------------------------------------------
 
@@ -570,6 +576,7 @@ theme_parts <- function(env, call) {
   list(base = if (length(base)) base, blocks = Filter(length, blocks))
 }
 
+# A part given to tip_theme() for one place, refused when another helper made it.
 theme_part <- function(x, arg, helper, call) {
   if (is.null(x)) {
     return(NULL)
@@ -684,6 +691,7 @@ parts_vars <- function(theme, mode) {
 
 # ---- Adding themes ---------------------------------------------------------------------------------------------------
 
+# Sets a value deep in a list.
 path_set <- function(x, path, value) {
   if (length(path) == 1L) {
     x[[path]] <- value
@@ -693,6 +701,7 @@ path_set <- function(x, path, value) {
   x
 }
 
+# Reads a value deep in a list.
 path_get <- function(x, path) {
   for (step in path) {
     x <- x[[step]]
@@ -725,142 +734,6 @@ theme_tidy <- function(theme) {
     }
   }
   theme
-}
-
-# ---- A theme as plain data -------------------------------------------------------------------------------------------
-
-# A theme as one plain nested list, for a file: `mode`, `base`, then one entry per block. A colour is
-# list(light = , dark = ). The roles fold into the base and the code block; a role that is not a colour and differs
-# between light and dark stays in `light` and `dark`. CSS variables are in `variables`.
-theme_data <- function(theme) {
-  as_plain <- function(x, helper) {
-    out <- lapply(intersect(helper_props(helper), names(x)), function(prop) {
-      if (part_props[[prop]]$kind == "colour") as.list(x[[prop]]) else x[[prop]]
-    })
-    names(out) <- intersect(helper_props(helper), names(x))
-    if (!is.null(x[["font"]])) {
-      out$font <- as_plain(x[["font"]], "font")
-    }
-    out
-  }
-  folded <- theme_fold(theme)
-  out <- list(mode = theme$mode)
-  if (!is.null(folded$base)) {
-    out$base <- as_plain(folded$base, "base")
-  }
-  for (block in names(folded$blocks)) {
-    out[[block]] <- as_plain(folded$blocks[[block]], theme_blocks()[[block]]$helper)
-  }
-  for (mode in c("light", "dark")) {
-    if (length(folded[[mode]])) {
-      out[[mode]] <- folded[[mode]]
-    }
-  }
-  if (length(theme$tokens)) {
-    out$variables <- theme$tokens
-  }
-  out
-}
-
-# The roles moved to the base and block properties that write the same variables. A colour role becomes a light and
-# dark pair; another role moves when dark leaves it out or gives the same value.
-theme_fold <- function(theme) {
-  slots <- theme_entries(theme_every_part())
-  prefix <- engine_names()$prefix
-  for (role in union(names(theme$light), names(theme$dark))) {
-    variable <- paste0("--", prefix, "-", role_variables[[role]])
-    slot <- Filter(function(e) e$variable == variable, slots)
-    # A role no helper sets (`pulse`) stays a role.
-    if (!length(slot)) {
-      next
-    }
-    path <- slot[[1]]$path
-    light <- theme$light[[role]]
-    dark <- theme$dark[[role]]
-    if (part_props[[path[[length(path)]]]]$kind == "colour") {
-      value <- c(light = light, dark = dark)
-    } else if (!is.null(light) && (is.null(dark) || identical(dark, light)) && prop_takes(light, path)) {
-      value <- light
-    } else {
-      next
-    }
-    theme <- path_set(theme, path, value)
-    theme$light[[role]] <- NULL
-    theme$dark[[role]] <- NULL
-  }
-  theme_tidy(theme)
-}
-
-# Whether a role's value folds into the helper property at `path`. A percentage stays a
-# role, so that the data keeps its shape and reads back.
-prop_takes <- function(value, path) {
-  if (is.character(value) && any(endsWith(value, "%"))) {
-    return(FALSE)
-  }
-  kind <- value_kinds()[[part_props[[path[[length(path)]]]]$kind]]
-  !is.null(do.call(kind$read, c(list(value), kind$with)))
-}
-
-# A theme with every property of the base and of every block set, so that its entries name every variable.
-theme_every_part <- function() {
-  every <- function(helper) {
-    props <- helper_props(helper)
-    stats::setNames(as.list(props), props)
-  }
-  blocks <- lapply(theme_blocks(), function(block) every(block$helper))
-  new_tip_theme(base = every("base"), blocks = blocks)
-}
-
-# A part of a theme given as data is a list with a name for each value: anything else would be dropped unread.
-check_named_part <- function(x, where, call) {
-  given <- names(x)
-  if (length(x) && (is.null(given) || !all(nzchar(given)) || anyDuplicated(given))) {
-    theme_abort("{.arg {where}} must give each value a name, each name once.", call = call)
-  }
-  invisible()
-}
-
-# A theme from theme_data()'s list, read back from JSON or not, through the same checks as a call.
-theme_from_data <- function(x, call = rlang::caller_env()) {
-  x <- data_unbox(x)
-  part <- function(values, helper, where) {
-    check_named_part(values, where, call)
-    args <- lapply(names(values), function(prop) {
-      value <- values[[prop]]
-      if (prop == "font") {
-        part(value, "font", "font")
-      } else if (identical(part_props[[prop]]$kind, "colour")) {
-        unlist(value)
-      } else {
-        value
-      }
-    })
-    names(args) <- names(values)
-    do.call(part_fn[[helper]], args)
-  }
-  args <- x[setdiff(names(x), "variables")]
-  if (!is.null(args[["base"]])) {
-    args[["base"]] <- part(args[["base"]], "base", "base")
-  }
-  for (block in intersect(names(args), names(theme_blocks()))) {
-    args[[block]] <- part(args[[block]], theme_blocks()[[block]]$helper, block)
-  }
-  theme <- do.call("tip_theme", args)
-  if (!is.null(x[["variables"]])) {
-    theme$tokens <- theme_tokens(x[["variables"]], call)$tokens
-  }
-  theme
-}
-
-# A list read from JSON without `auto_unbox`: each value is a list of one. Those become the value again.
-data_unbox <- function(x) {
-  if (!is.list(x)) {
-    return(x)
-  }
-  if (is.null(names(x)) && length(x) == 1L && is.atomic(x[[1]])) {
-    return(x[[1]])
-  }
-  lapply(x, data_unbox)
 }
 
 # The base property that writes the same variable as a role: `fill` for `bg`, `colour` for `text`.

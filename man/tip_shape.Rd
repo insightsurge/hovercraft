@@ -4,7 +4,7 @@
 \alias{tip_shape}
 \title{The shape of the tip box}
 \usage{
-tip_shape(type = NULL, ..., intensity = NULL, colour = NULL)
+tip_shape(type = NULL, ..., intensity = NULL, colour = NULL, color = NULL)
 }
 \arguments{
 \item{type}{How the tip box is drawn: \code{"card"}, \code{"cut"}, \code{"pill"}, \code{"offset"} or \code{"edge"}, or \code{NULL} (the default)
@@ -15,9 +15,9 @@ to keep the shape of the preset or page.}
 \item{intensity}{Strength of the shape from \code{-1} (subtlest) through \code{0} (the engine's usual size) to \code{1} (boldest),
 or \code{NULL} (the default) to keep the current size. Each shape has its own range. \code{"card"} has no intensity.}
 
-\item{colour}{The shape's own colour: one colour for both modes, a light and dark pair such as
+\item{colour, color}{The shape's own colour: one colour for both modes, a light and dark pair such as
 \code{c(light = "#1D4ED8", dark = "#93C5FD")}, or \code{NULL} (the default) to keep the colour of the preset or theme. Not
-contrast checked.}
+contrast checked. \code{color} is the same argument as \code{colour}: give one of the two.}
 }
 \value{
 A \code{hc_shape} object, to give to \code{\link[=tip_style]{tip_style()}} as \verb{shape =}, or as \verb{style =}.

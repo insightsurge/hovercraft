@@ -9,15 +9,16 @@
 
 # The wrapper's class and the attribute that holds the reason, named after the engine's own prefix like the marker's.
 # inst/disabled/disabled.css spells the same class; test-disabled.R holds the two to each other.
-disabled_class <- function() paste0(engine_names()$prefix, "-when-disabled")
+disabled_class <- function() layer_name("disabled", "class")
 
 # The attribute that holds the reason, and with a `part`, the ones beside it: `style` (the wrapper's layout) and `fill`.
-disabled_attribute <- function(part = NULL) paste(c(paste0("data-", disabled_class()), part), collapse = "-")
+disabled_attribute <- function(part = NULL) layer_name("disabled", part %||% "attribute")
 
 # The tags that can be switched off by `disabled`, which is what Shiny's `update*(disabled = )` and the other packages
 # that toggle a control use.
-disabled_tags <- function() c("button", "input", "select", "textarea", "fieldset")
+disabled_tags <- c("button", "input", "select", "textarea", "fieldset")
 
+# The script of `when_disabled`, with the names it reads.
 disabled_dependency <- function() {
   config <- list(
     reason = engine_attribute("reason"),
@@ -27,15 +28,12 @@ disabled_dependency <- function() {
     events = shiny_attribute()
   )
   # The names are data in a <meta>, which inst/disabled/disabled.js reads when it loads; no inline script starts it.
-  htmltools::htmlDependency(
-    name = "hc-disabled",
-    version = as.character(getNamespaceVersion("hovercraft")),
-    src = "disabled",
-    package = "hovercraft",
+  asset_dependency(
+    "hc-disabled",
+    "disabled",
     script = "disabled.js",
     stylesheet = "disabled.css",
-    meta = list("hc-disabled-config" = meta_value(config)),
-    all_files = FALSE
+    meta = config_meta("disabled", config)
   )
 }
 
@@ -57,7 +55,7 @@ check_when_disabled <- function(when_disabled, tag, call = rlang::caller_env()) 
       call = call
     )
   }
-  if (!any(vapply(tags_in(tag), function(x) x$name %in% disabled_tags(), NA))) {
+  if (!any(vapply(tags_in(tag), function(x) x$name %in% disabled_tags, NA))) {
     hc_abort(
       c(
         "{.arg when_disabled} needs a control that can be disabled, and {.code <{tag$name}>} has none inside it.",
@@ -110,36 +108,34 @@ disabled_unwrap <- function(wrapper, control) {
 # share of a flex row, its side. They belong to the wrapper, which is what the layout now sees, and the control fills
 # the wrapper. `d-block` stays on both, since the control must be a block as well. A width the control had becomes
 # `100%`.
-disabled_move_style <- function() {
-  c(
-    "width",
-    "min-width",
-    "max-width",
-    "flex",
-    "flex-grow",
-    "flex-shrink",
-    "flex-basis",
-    "align-self",
-    "order",
-    "float"
-  )
-}
+disabled_move_style <- c(
+  "width",
+  "min-width",
+  "max-width",
+  "flex",
+  "flex-grow",
+  "flex-shrink",
+  "flex-basis",
+  "align-self",
+  "order",
+  "float"
+)
 
-disabled_move_class <- function() {
-  paste0(
-    "^(w-(25|50|75|100|auto)|flex-(fill|grow-[01]|shrink-[01])|(ms|me|mx)-auto|float-(start|end|none)|",
-    "(order|align-self|col)(-[a-z0-9]+)*|(flex-(sm|md|lg|xl|xxl)-(fill|grow-[01]|shrink-[01])))$"
-  )
-}
+# Classes that place a control in its parent, so they move to the wrapper.
+disabled_move_class <- paste0(
+  "^(w-(25|50|75|100|auto)|flex-(fill|grow-[01]|shrink-[01])|(ms|me|mx)-auto|float-(start|end|none)|",
+  "(order|align-self|col)(-[a-z0-9]+)*|(flex-(sm|md|lg|xl|xxl)-(fill|grow-[01]|shrink-[01])))$"
+)
 
+# Splits a control's style and classes into what moves to the wrapper and what stays.
 disabled_split <- function(tag) {
   style <- trimws(strsplit(paste(htmltools::tagGetAttribute(tag, "style"), collapse = ";"), ";", fixed = TRUE)[[1L]])
   style <- style[nzchar(style)]
   property <- tolower(trimws(sub(":.*$", "", style)))
-  moved <- property %in% disabled_move_style()
+  moved <- property %in% disabled_move_style
   classes <- strsplit(paste(htmltools::tagGetAttribute(tag, "class"), collapse = " "), "[[:space:]]+")[[1L]]
   classes <- classes[nzchar(classes)]
-  to_wrapper <- grepl(disabled_move_class(), classes)
+  to_wrapper <- grepl(disabled_move_class, classes)
   # What makes the wrapper wider than its content makes the control fill the wrapper.
   stretches <- any(property %in% c("width", "min-width", "flex", "flex-grow", "flex-basis"))
   stretch_class <- any(grepl("^(w-|col|flex-(fill|grow|(sm|md|lg|xl|xxl)-(fill|grow)))", classes[to_wrapper]))

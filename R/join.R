@@ -5,8 +5,10 @@
 # the engine decides which value wins. The types, ranges, anchors and contrast target are read from the engine's page
 # contract (tip.json), never typed here.
 
+# The kinds of join the engine draws.
 join_types <- function() unlist(engine_contract()$join$values)
 
+# Where a join can meet the item.
 join_anchors <- function() unlist(size_field("join_anchor")$values)
 
 # The contract's rule for the size of one join type: its range, whether it is a whole number, and its default.
@@ -15,6 +17,7 @@ join_size_rule <- function(type) size_field("join_size")$by_join[[type]]
 # The contract's contrast target for join_colour on the tip's fill (3:1).
 join_contrast_target <- function() contrast_needs("join_colour/bg")
 
+# The object `tip_join()` returns: only what was given.
 new_tip_join <- function(type = NULL, size = NULL, anchor = NULL, colour = NULL) {
   out <- Filter(Negate(is.null), list(type = type, size = size, anchor = anchor, colour = colour))
   if (!length(out)) {
@@ -54,11 +57,7 @@ join_size_any <- function(rule, x, arg, call) {
     call
   )
   ranges <- rule[[paste0("by_", rule$depends_on)]]
-  fits <- vapply(
-    ranges,
-    function(part) x >= part$min && x <= part$max && (!isTRUE(part$whole) || x == round(x)),
-    NA
-  )
+  fits <- vapply(ranges, function(part) in_range(x, part), NA)
   if (!any(fits)) {
     say <- sub("^a number or Npx: ", "", size_field("join_size")$say)
     style_abort(
@@ -109,7 +108,7 @@ join_contrast <- function(colour, call, type = NULL, theme = NULL, assumed = ass
   if (is.null(colour) || identical(type, "none")) {
     return(invisible())
   }
-  if (!contrast_warnings_on()) {
+  if (!contrast_warnings_on(call)) {
     return(invisible())
   }
   target <- join_contrast_target()
@@ -148,20 +147,21 @@ join_contrast <- function(colour, call, type = NULL, theme = NULL, assumed = ass
 
 # `near` over `far`, part by part, for the size and the anchor of a style (its `join` word is merged by the caller). A
 # size set farther out is kept only when the nearer join can take it: a 10 for an arrow means nothing to a curve.
-join_size_over <- function(near_size, far_size, type) {
+join_size_over <- function(near_size, far_size, type, call = NULL) {
   if (is.null(near_size) && is.null(far_size) || is.null(type)) {
     return(near_size %||% far_size)
   }
   rule <- join_size_rule(type)
   if (!is.null(near_size)) {
     # A size given with no type of its own meets the type it merges with here: drop one that type cannot take.
-    if (!is.null(rule) && !join_size_fits(rule, near_size)) {
+    if (!is.null(rule) && !in_range(near_size, rule)) {
       hc_warn(
         c(
           "A join {.arg size} of {near_size} does not fit a {.val {type}} join, so it is left out.",
           i = "Give {.arg type} with {.arg size} in {.fn tip_join}."
         ),
         class = "hc_warning_style_join",
+        call = call,
         .frequency = "once",
         .frequency_id = "hc-join-size-type"
       )
@@ -169,11 +169,7 @@ join_size_over <- function(near_size, far_size, type) {
     }
     return(near_size)
   }
-  if (!is.null(rule) && join_size_fits(rule, far_size)) far_size else NULL
-}
-
-join_size_fits <- function(rule, size) {
-  size >= rule$min && size <= rule$max && (!isTRUE(rule$whole) || size == round(size))
+  if (!is.null(rule) && in_range(far_size, rule)) far_size else NULL
 }
 
 # The engine's page and tag settings for a style's join size and anchor, as the values of their CSS variables, named by
@@ -233,8 +229,9 @@ join_values <- function(style) {
 #'   from 8 to 12 for an arrow, from 1 to 4 (decimals allowed) for a line, leader or curve. A size with `"none"` warns.
 #' @param anchor Where along the item the join lands: `"center"`, `"start"`, `"end"` or `"auto"`, or `NULL` (the
 #'   default) to inherit, which is the centre when nothing sets it.
-#' @param colour The colour of the join: one colour for both modes, a light and dark pair such as
+#' @param colour,color The colour of the join: one colour for both modes, a light and dark pair such as
 #'   `c(light = "#1D4ED8", dark = "#93C5FD")`, a CSS variable, or `NULL` (the default) to inherit the tip's edge colour.
+#'   `color` is the same argument as `colour`: give one of the two.
 #'
 #' @returns A `hc_join` object, to give to [tip_style()] as `join =`, or as `style =`.
 #' @family tooltips
@@ -248,14 +245,14 @@ join_values <- function(style) {
 #'   style = tip_join("leader", anchor = "auto")
 #' )
 #' @export
-tip_join <- function(type = NULL, ..., size = NULL, anchor = NULL, colour = NULL) {
+tip_join <- function(type = NULL, ..., size = NULL, anchor = NULL, colour = NULL, color = NULL) {
   call <- rlang::current_env()
-  check_dots(..., args = c("type", "size", "anchor", "colour"), class = "hc_error_style")
+  check_dots(..., class = "hc_error_style")
   if (!is.null(type)) {
     arg_string(type, "type", call = call)
     type <- style_join(type, "type", call)
   }
-  colour <- join_colour(colour, "colour", call)
+  colour <- join_colour(colour_alias(colour, color, call, style_abort), "colour", call)
   join_contrast(colour, call, type = type)
   new_tip_join(type, join_size(size, type, "size", call), join_anchor(anchor, "anchor", call), colour)
 }
@@ -272,7 +269,4 @@ format.hc_join <- function(x, ...) {
 }
 
 #' @export
-print.hc_join <- function(x, ...) {
-  cli::cat_line(format(x))
-  invisible(x)
-}
+print.hc_join <- print_format

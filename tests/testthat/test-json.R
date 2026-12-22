@@ -18,41 +18,41 @@ describe("to_json()", {
   })
 })
 
-describe("record_value()", {
+describe("read_record_value()", {
   it("keeps text, numbers and logicals, and writes NULL as missing", {
-    expect_identical(record_value("a")$value, "a")
-    expect_identical(record_value(2L)$value, 2)
-    expect_identical(record_value(TRUE)$value, TRUE)
-    expect_identical(record_value(NULL)$value, NA)
+    expect_identical(read_record_value("a")$value, "a")
+    expect_identical(read_record_value(2L)$value, 2)
+    expect_identical(read_record_value(TRUE)$value, TRUE)
+    expect_identical(read_record_value(NULL)$value, NA)
   })
 
   it("turns missing and non-finite numbers into NA", {
-    expect_identical(record_value(NA_character_)$value, NA_character_)
-    expect_identical(record_value(NaN)$value, NA_real_)
-    expect_identical(record_value(-Inf)$value, NA_real_)
+    expect_identical(read_record_value(NA_character_)$value, NA_character_)
+    expect_identical(read_record_value(NaN)$value, NA_real_)
+    expect_identical(read_record_value(-Inf)$value, NA_real_)
   })
 
   it("writes factors, dates and times as text", {
-    expect_identical(record_value(factor("b"))$value, "b")
-    expect_identical(record_value(as.Date("2026-11-21"))$value, "2026-11-21")
-    expect_identical(record_value(as.POSIXct("2026-11-21 10:30:00", tz = "UTC"))$value, "2026-11-21T10:30:00Z")
-    expect_identical(record_value(as.Date(NA))$value, NA_character_)
+    expect_identical(read_record_value(factor("b"))$value, "b")
+    expect_identical(read_record_value(as.Date("2026-11-21"))$value, "2026-11-21")
+    expect_identical(read_record_value(as.POSIXct("2026-11-21 10:30:00", tz = "UTC"))$value, "2026-11-21T10:30:00Z")
+    expect_identical(read_record_value(as.Date(NA))$value, NA_character_)
   })
 
   it("writes a POSIXlt time like a POSIXct one, in UTC", {
-    expect_identical(record_value(as.POSIXlt("2026-11-21 10:30:00", tz = "UTC"))$value, "2026-11-21T10:30:00Z")
+    expect_identical(read_record_value(as.POSIXlt("2026-11-21 10:30:00", tz = "UTC"))$value, "2026-11-21T10:30:00Z")
     expect_identical(
-      record_value(as.POSIXlt("2026-11-21 12:30:00", tz = "Europe/Berlin"))$value,
+      read_record_value(as.POSIXlt("2026-11-21 12:30:00", tz = "Europe/Berlin"))$value,
       "2026-11-21T11:30:00Z"
     )
   })
 
   it("refuses a list, a vector, an I() value and a class it cannot show", {
-    expect_match(record_value(list(1))$problem, "is a list")
-    expect_match(record_value(1:3)$problem, "has 3 values")
-    expect_match(record_value(character())$problem, "has 0 values")
-    expect_match(record_value(I("a"))$problem, "I\\(\\)")
-    expect_match(record_value(1i)$problem, "is complex")
+    expect_match(read_record_value(list(1))$problem, "is a list")
+    expect_match(read_record_value(1:3)$problem, "has 3 values")
+    expect_match(read_record_value(character())$problem, "has 0 values")
+    expect_match(read_record_value(I("a"))$problem, "I\\(\\)")
+    expect_match(read_record_value(1i)$problem, "is complex")
   })
 })
 

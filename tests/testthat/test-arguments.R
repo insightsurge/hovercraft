@@ -5,9 +5,6 @@ describe("the argument checks", {
     expect_no_error(arg_string(NA_character_, "x", na_ok = TRUE, min_chars = 0L))
     expect_no_error(arg_flag(TRUE, "x"))
     expect_no_error(arg_list(list(a = 1), "x"))
-    expect_no_error(arg_chars("a", "x", null_ok = TRUE))
-    expect_no_error(arg_chars(NULL, "x", null_ok = TRUE))
-    expect_no_error(arg_data(data.frame(a = 1), "x"))
   })
 
   it("stop with a classed error that names the argument, what is wrong and the fix", {
@@ -18,9 +15,6 @@ describe("the argument checks", {
     expect_match(conditionMessage(expect_error(arg_string(1, "x", null_ok = TRUE))), "NULL")
     expect_error(arg_flag("yes", "x"), class = "hc_error_argument")
     expect_error(arg_list(list(1), "x"), class = "hc_error_argument")
-    expect_error(arg_chars(1, "x"), class = "hc_error_argument")
-    expect_error(arg_chars(character(), "x"), class = "hc_error_argument")
-    expect_error(arg_data(list(), "x"), class = "hc_error_argument")
   })
 
   it("take the words of a tip as markdown or as HTML the author marks (#192)", {
@@ -104,5 +98,85 @@ describe("check_value()", {
     expect_identical(check(rule, 2.5, on = "curve"), 2.5)
     expect_warning(expect_null(check(rule, 3, on = "none")), class = "hc_warning_join_size")
     expect_error(check(rule, "3", on = "line"), class = "hc_error_argument")
+  })
+})
+
+# Valid values for what each export must be given, so that one wrong argument at a time is what it meets.
+export_calls <- function() {
+  session <- list(sendCustomMessage = function(...) NULL, ns = identity, onFlushed = function(...) NULL)
+  tag <- htmltools::div(id = "plot", tabindex = "0")
+  calls <- list(
+    hovercraft_book = list(run = FALSE),
+    tip_badge = list(text = "x"),
+    tip_code = list(field = "a"),
+    tip_hide = list(id = "a", session = session),
+    tip_marker = list(type = "underline"),
+    tip_more = list(content = "x"),
+    tip_on = list(tag = tag, text = "x"),
+    tip_output = list(output = tag),
+    tip_show = list(id = "a", session = session),
+    tip_spec = list(content = "x"),
+    tip_text = list(text = "x"),
+    tip_title = list(text = "x"),
+    tip_update = list(id = "a", text = "x", session = session)
+  )
+  if (requireNamespace("reactable", quietly = TRUE)) {
+    calls$tip_table <- list(widget = reactable::reactable(data.frame(a = 1)), cells = list(a = "x"))
+  }
+  calls
+}
+
+# The error of a call that is not one of the package's own, as "function(argument = value): message", or NULL.
+foreign_error <- function(fn, args, arg, shown) {
+  err <- tryCatch(
+    {
+      suppressWarnings(do.call(fn, args))
+      NULL
+    },
+    error = function(e) e
+  )
+  if (!is.null(err) && !inherits(err, "hc_error")) {
+    paste0(fn, "(", arg, " = ", shown, "): ", conditionMessage(err))
+  }
+}
+
+describe("every argument of every export", {
+  it("is refused with an hc_error when it is wrong, never with an error of base R (#498)", {
+    wrong <- list(
+      "a function" = function() NULL,
+      "an environment" = new.env(),
+      "a number" = -1.5,
+      "NA" = NA,
+      "a word" = "a",
+      "an empty string" = "",
+      "two words" = c("a", "b"),
+      "a list" = list(1),
+      "no words" = character()
+    )
+    calls <- export_calls()
+    found <- character()
+    for (fn in getNamespaceExports("hovercraft")) {
+      if (fn == "tip_table" && is.null(calls$tip_table)) {
+        next
+      }
+      for (arg in setdiff(names(formals(get(fn, asNamespace("hovercraft")))), "...")) {
+        for (shown in names(wrong)) {
+          args <- if (is.null(calls[[fn]])) list() else calls[[fn]]
+          args[arg] <- wrong[shown]
+          found <- c(found, foreign_error(fn, args, arg, shown))
+        }
+      }
+    }
+    expect_identical(found, character())
+  })
+
+  it("names no internal function in the message of a shared check (#498)", {
+    err <- expect_error(tip_template(list(type = "html", html = "x", tone = "info")), class = "hc_error_argument")
+    expect_identical(as.character(conditionCall(err)[[1]]), "tip_template")
+    skip_if_not_installed("withr")
+    withr::local_options(hovercraft.contrast_warnings = "no")
+    rlang::reset_warning_verbosity("hc-contrast-option")
+    warning <- expect_warning(tip_join("line", colour = "#000000"), class = "hc_warning_option")
+    expect_identical(as.character(conditionCall(warning)[[1]]), "tip_join")
   })
 })

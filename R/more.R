@@ -3,9 +3,12 @@
 # in the tip, the M key (or, with "click", a click on the item) copies it onto the tag's engine attributes, which the
 # engine draws again at once. Keeping the tip where it is when it grows or shrinks is the engine's job (0.58.0).
 
-more_ons <- function() c("button", "hover", "pin", "click")
-more_looks <- function() c("button", "link")
-more_places <- function() c("end", "start", "top")
+# What opens a tip's long form.
+more_ons <- c("button", "hover", "pin", "click")
+# How the More control looks.
+more_looks <- c("button", "link")
+# Where the More control goes.
+more_places <- c("end", "start", "top")
 
 #' The long form of a tip, and when it shows
 #'
@@ -138,7 +141,7 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
       call = call
     )
   }
-  check_dots(..., args = c("content", "on", "label", "pin", "as", "where"))
+  check_dots(...)
   if (!content_ok(content)) {
     hc_abort(
       c(
@@ -149,16 +152,11 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
       call = call
     )
   }
-  check_argument(
-    checkmate::check_choice(on, more_ons(), null.ok = TRUE),
-    "on",
-    paste0("Give one of ", paste0("\"", more_ons(), "\"", collapse = ", "), ", or {.code NULL} for \"button\"."),
-    call
-  )
+  check_one_of(on, more_ons, "on", call, ", or {.code NULL} for \"button\".")
   label <- check_more_label(label, on, call)
   pin <- check_more_pin(pin, on, call)
-  as <- check_more_choice(as, "as", more_looks(), on, call)
-  where <- check_more_choice(where, "where", more_places(), on, call)
+  as <- check_more_choice(as, "as", more_looks, on, call)
+  where <- check_more_choice(where, "where", more_places, on, call)
   if (identical(where, "top") && identical(as, "link")) {
     hc_abort(
       c(
@@ -193,12 +191,7 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
 
 # `as` and `where` shape the control, so only the button moment has them; NULL is the default.
 check_more_choice <- function(value, arg, choices, on, call = rlang::caller_env()) {
-  check_argument(
-    checkmate::check_choice(value, choices, null.ok = TRUE),
-    arg,
-    paste0("Give one of ", paste0("\"", choices, "\"", collapse = ", "), ", or {.code NULL} for the default."),
-    call
-  )
+  check_one_of(value, choices, arg, call, ", or {.code NULL} for the default.")
   if (!is.null(value) && !is.null(on) && !identical(on, "button")) {
     hc_abort(
       c(
@@ -245,7 +238,7 @@ check_more_label <- function(label, on, call = rlang::caller_env()) {
     return(NULL)
   }
   fix <- "Give one string, or {.code c(more = \"...\", less = \"...\")}, or {.code NULL} for the built-in words."
-  if (length(label) == 1L && is.null(names(label))) {
+  if (is.character(label) && length(label) == 1L && is.null(names(label))) {
     names(label) <- "more"
   }
   ok <- checkmate::test_character(label, any.missing = FALSE, min.chars = 1L, min.len = 1L, max.len = 2L) &&
@@ -287,6 +280,12 @@ more_unpack <- function(more) {
   list(content = more, on = "button", label = NULL, pin = NULL, as = NULL, where = NULL)
 }
 
+# Whether a long form needs a tip that can pin: `tip_more(on = "pin")` or `tip_more(pin = TRUE)`.
+more_needs_pin <- function(more, on, pin) {
+  !is.null(more) && (identical(on, "pin") || pin)
+}
+
+
 # What `tip_more(pin = NULL)`, the default, means for one tip: the "More" button pins the tip when its long form holds a
 # Shiny output and the tip can pin, since a hint closes on a click in it (a chart's legend, a tab, a field). A `pin` the
 # user gave stays as given.
@@ -302,7 +301,7 @@ more_pin_auto <- function(pin, on, has_output, can_pin) {
 check_more_click <- function(tag, call = rlang::caller_env()) {
   found <- Filter(is_control, c(list(tag), tags_in(tag)))
   if (length(found)) {
-    where <- if (is_control(tag)) "is a control" else paste0("holds a control, a {.code <", found[[1]]$name, ">}")
+    where <- control_where(tag, found)
     hc_abort(
       c(
         paste0(
@@ -320,7 +319,7 @@ check_more_click <- function(tag, call = rlang::caller_env()) {
 }
 
 # The attributes that hold the long form for the button, its words and its state, named after the engine's prefix.
-more_attribute <- function(key) paste0("data-", engine_names()$prefix, "-more-", key)
+more_attribute <- function(key) layer_name("more", key)
 
 # The M key: used while the focus is on the tagged item or the pointer rests on it, never in a text field. A page can
 # switch it off with `use_hovercraft(keys = )`; a reader has no switch.
@@ -395,6 +394,7 @@ more_look <- function() {
   unname(c(vapply(props, part_var, character(1), block = "more"), shared))
 }
 
+# The More layer's script and style sheet, with the names they read.
 more_dependency <- function() {
   attrs <- engine_contract()$attributes
   config <- list(
@@ -416,21 +416,18 @@ more_dependency <- function() {
       id = engine_attribute("id"),
       keysOff = keys_off_attribute()
     ),
-    events = list(hint = engine_contract()$events$hint$name, tip = engine_contract()$events$tip$name),
+    events = event_config(),
     css = engine_names()$css,
     global = engine_names()$global,
     key = more_key(),
     labels = as.list(label_defaults()[c("more", "less")]),
     look = more_look()
   )
-  htmltools::htmlDependency(
-    name = "hc-more",
-    version = hovercraft_version(),
-    src = "more",
-    package = "hovercraft",
+  asset_dependency(
+    "hc-more",
+    "more",
     script = "more.js",
     stylesheet = "more.css",
-    meta = list("hc-more-config" = meta_value(config)),
-    all_files = FALSE
+    meta = config_meta("more", config)
   )
 }

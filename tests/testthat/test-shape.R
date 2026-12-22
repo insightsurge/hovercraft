@@ -380,3 +380,16 @@ describe("preset_shape() and preset_intensity()", {
     expect_identical(preset_intensity(list(shape = "card", shape_size = 3)), NA_real_)
   })
 })
+
+describe("tip_shape(color = )", {
+  it("does what colour does, with one colour or a light and dark pair", {
+    one <- "#1D4ED8"
+    pair <- c(light = "#1D4ED8", dark = "#93C5FD")
+    expect_identical(tip_shape("edge", color = one), tip_shape("edge", colour = one))
+    expect_identical(tip_shape("edge", color = pair), tip_shape("edge", colour = pair))
+  })
+
+  it("is refused beside colour", {
+    expect_error(tip_shape("edge", colour = "red", color = "blue"), "both given", class = "hc_error_style")
+  })
+})

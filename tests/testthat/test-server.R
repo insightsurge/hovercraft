@@ -71,7 +71,7 @@ describe("tip_update()", {
     session <- fake_session()
     tip_update("run_tip", template = NA, placement = NA, session = session)
     got <- session$sent()[[1]]
-    expect_identical(unlist(got$message$remove), c(on_attribute_names()[["template"]], engine_attribute("placement")))
+    expect_identical(unlist(got$message$remove), c(written_attributes()[["template"]], engine_attribute("placement")))
     expect_length(got$message$set, 0L)
     # The values left at NULL are in neither list.
     only <- fake_session()
@@ -83,12 +83,12 @@ describe("tip_update()", {
 
   it("takes the plain text off when a template comes without words, since the text would beat it", {
     tip_define(plain_swap = tip_template(tip_title("{{ label }}")))
-    text <- on_attribute_names()[["text"]]
+    text <- written_attributes()[["text"]]
     named <- fake_session()
     tip_update("run_tip", template = "plain_swap", session = named)
     got <- named$sent()[[1]]$message
     expect_identical(unlist(got$remove), text)
-    expect_named(got$set, on_attribute_names()[["template"]])
+    expect_named(got$set, written_attributes()[["template"]])
     inline <- fake_session()
     tip_update("run_tip", template = tip_template(tip_text("Words")), session = inline)
     expect_identical(unlist(inline$sent()[[1]]$message$remove), text)
@@ -98,7 +98,7 @@ describe("tip_update()", {
     expect_identical(both$sent()[[1]]$message$remove, list())
     gone <- fake_session()
     tip_update("run_tip", template = NA, session = gone)
-    expect_identical(unlist(gone$sent()[[1]]$message$remove), on_attribute_names()[["template"]])
+    expect_identical(unlist(gone$sent()[[1]]$message$remove), written_attributes()[["template"]])
   })
 
   it("warns when the record holds an engine name that the new words name", {
@@ -119,7 +119,7 @@ describe("tip_update()", {
   it("takes the record away with NA, and needs a template to set one", {
     session <- fake_session()
     tip_update("run_tip", record = NA, session = session)
-    expect_identical(unlist(session$sent()[[1]]$message$remove), on_attribute_names()[["record"]])
+    expect_identical(unlist(session$sent()[[1]]$message$remove), written_attributes()[["record"]])
     tip_define(diff = tip_template(tip_title("{{ label }}")))
     both <- fake_session()
     tip_update("run_tip", template = NA, record = NA, session = both)
@@ -135,8 +135,8 @@ describe("tip_update()", {
     session <- fake_session()
     tip_update("run_tip", template = "diff", record = list(label = "ADAE", private = "x"), session = session)
     set <- session$sent()[[1]]$message$set
-    expect_identical(set[[on_attribute_names()[["template"]]]], "diff")
-    expect_identical(jsonlite::fromJSON(set[[on_attribute_names()[["record"]]]]), list(label = "ADAE"))
+    expect_identical(set[[written_attributes()[["template"]]]], "diff")
+    expect_identical(jsonlite::fromJSON(set[[written_attributes()[["record"]]]]), list(label = "ADAE"))
   })
 
   it("checks the template's fields against the record, as tip_on() does", {
@@ -168,7 +168,7 @@ describe("tip_update()", {
       session = session
     )
     got <- session$sent()[[1]]$message
-    name <- got$set[[on_attribute_names()[["template"]]]]
+    name <- got$set[[written_attributes()[["template"]]]]
     expect_match(name, "^inline_[a-f0-9]{12}$")
     expect_identical(
       name,
@@ -179,8 +179,8 @@ describe("tip_update()", {
     )
     expect_identical(got$define[[1]]$name, name)
     expect_identical(got$define[[1]]$blocks[[1]]$type, "title")
-    expect_named(jsonlite::fromJSON(got$set[[on_attribute_names()[["record"]]]]), c("label", "n"))
-    expect_identical(unlist(got$remove), on_attribute_names()[["text"]])
+    expect_named(jsonlite::fromJSON(got$set[[written_attributes()[["record"]]]]), c("label", "n"))
+    expect_identical(unlist(got$remove), written_attributes()[["text"]])
     expect_error(
       tip_update("run_tip", template = tpl, record = list(label = "ADAE"), session = fake_session()),
       class = "hc_error_field"
@@ -188,17 +188,17 @@ describe("tip_update()", {
     # A template alone, with no record, changes the template only.
     alone <- fake_session()
     tip_update("run_tip", template = tpl, session = alone)
-    expect_named(alone$sent()[[1]]$message$set, on_attribute_names()[["template"]])
+    expect_named(alone$sent()[[1]]$message$set, written_attributes()[["template"]])
   })
 
   it("fills {{ field }} in new words when a record comes with them, and keeps plain words as words", {
     session <- fake_session()
     tip_update("run_tip", text = "Hello {{ who }}", record = list(who = "Ada", extra = 1), session = session)
     got <- session$sent()[[1]]$message
-    expect_match(got$set[[on_attribute_names()[["template"]]]], "^inline_")
-    expect_false(on_attribute_names()[["text"]] %in% names(got$set))
-    expect_identical(unlist(got$remove), on_attribute_names()[["text"]])
-    expect_named(jsonlite::fromJSON(got$set[[on_attribute_names()[["record"]]]]), "who")
+    expect_match(got$set[[written_attributes()[["template"]]]], "^inline_")
+    expect_false(written_attributes()[["text"]] %in% names(got$set))
+    expect_identical(unlist(got$remove), written_attributes()[["text"]])
+    expect_named(jsonlite::fromJSON(got$set[[written_attributes()[["record"]]]]), "who")
     expect_error(
       tip_update("run_tip", text = "Hello {{ who }}", record = list(other = 1), session = fake_session()),
       class = "hc_error_field"
@@ -221,7 +221,7 @@ describe("tip_update()", {
     tip_define(diff = tip_template(tip_title("{{ label }}")))
     session <- fake_session()
     expect_no_error(tip_update("run_tip", template = "diff", session = session))
-    expect_identical(session$sent()[[1]]$message$set, stats::setNames(list("diff"), on_attribute_names()[["template"]]))
+    expect_identical(session$sent()[[1]]$message$set, stats::setNames(list("diff"), written_attributes()[["template"]]))
   })
 
   it("warns about a template name that was not defined, and still sends it", {
@@ -238,12 +238,12 @@ describe("tip_update()", {
     session <- fake_session()
     tip_update("run_tip", text = NA_character_, session = session)
     got <- session$sent()[[1]]$message
-    expect_identical(unlist(got$remove), on_attribute_names()[["text"]])
+    expect_identical(unlist(got$remove), written_attributes()[["text"]])
     expect_length(got$set, 0L)
     cleared <- fake_session()
     tip_update("run_tip", text = "", session = cleared)
     got <- cleared$sent()[[1]]$message
-    expect_identical(got$set, stats::setNames(list(""), on_attribute_names()[["text"]]))
+    expect_identical(got$set, stats::setNames(list(""), written_attributes()[["text"]]))
     expect_identical(got$remove, list())
   })
 
@@ -292,7 +292,7 @@ describe("tip_update() and the template registry of a session", {
     session <- proxy_of(mock)
     tip_update("x", template = "card", record = list(a = 1, secret = "S"), session = session)
     set <- session$sent()[[1]]$set
-    expect_equal(jsonlite::fromJSON(set[[on_attribute_names()[["record"]]]]), list(a = 1))
+    expect_equal(jsonlite::fromJSON(set[[written_attributes()[["record"]]]]), list(a = 1))
     expect_error(
       tip_update("x", template = "card", record = list(other = 1), session = session),
       class = "hc_error_field"
@@ -309,7 +309,7 @@ describe("tip_update() and the template registry of a session", {
       suppressWarnings(tip_update("x", template = "only_one", record = list(a = 1, extra = "e"), session = session))
     )
     # Session two does not know the template of session one, so it cannot trim the record to the template's fields.
-    expect_named(jsonlite::fromJSON(session$sent()[[1]]$set[[on_attribute_names()[["record"]]]]), c("a", "extra"))
+    expect_named(jsonlite::fromJSON(session$sent()[[1]]$set[[written_attributes()[["record"]]]]), c("a", "extra"))
   })
 })
 
@@ -335,6 +335,14 @@ describe("tip_on(events = )", {
     rlang::reset_warning_verbosity("hc-retip")
     expect_warning(again <- tip_on(first, "Runs again"), class = "hc_warning_retip")
     expect_false(shiny_attribute() %in% names(again$attribs))
+  })
+
+  it("takes a vector that carries attributes, such as I(), a glue string or a one-column matrix", {
+    glued <- structure("pin", class = c("glue", "character"))
+    for (events in list(I("pin"), glued, matrix("pin"))) {
+      got <- tip_on(button(), "Runs", pin = TRUE, id = "run_tip", events = events)
+      expect_identical(attrs(got)[[shiny_attribute()]], "pin")
+    }
   })
 
   it("needs an id", {
@@ -468,6 +476,22 @@ describe("server calls on the tips of a table", {
     # A position needs no names, and a row needs no column.
     expect_no_error(tip_show("scores", row = 1, column = 2, session = session))
     expect_no_error(tip_show("scores", row = 1, session = session))
+  })
+
+  it("name the function the user called in the warning that comes with the flush", {
+    session <- fake_session()
+    session$userData <- new.env()
+    queue <- list()
+    session$onFlushed <- function(callback, once = TRUE) queue[[length(queue) + 1L]] <<- callback
+    tip_show("scores", row = 1, column = "wins", session = session)
+    tip_hide("scores", row = 1, column = "wins", session = session)
+    tip_update("scores", text = "x", column = "wins", session = session)
+    called <- vapply(
+      queue,
+      function(callback) deparse(conditionCall(expect_warning(callback(), class = "hc_warning_table"))),
+      ""
+    )
+    expect_identical(called, c("tip_show()", "tip_hide()", "tip_update()"))
   })
 
   it("warn, send nothing and never error in the flush for a name that is still not a column", {

@@ -2,6 +2,10 @@
 
 * `use_hovercraft()` in an R Markdown or Quarto chunk of its own now loads its settings. It printed its list as text in the page and the page never got them; it now returns a `htmltools::tagList()` (#504).
 
+* `tip_join()` and `tip_shape()` take `color` as well as `colour`, as `tip_font()`, `tip_box()` and `tip_base()` do. Giving both is an error (#495).
+
+* A wrong value for `session` in `tip_show()`, `tip_hide()` and `tip_update()`, for `type` or `line` in `tip_marker()`, an empty `marker`, a function as `events` or as `tip_more(label = )`, or something that is no template in `tip_define()` now stops with an error of hovercraft's own classes (`hc_error`), not one of base R. A few errors and warnings that named an internal function now name the one you called (#498).
+
 * **Breaking:** the attributes the hovercraft tip engine writes lose `tip-`: `data-hc-tip-preset` is now `data-hc-preset`, `data-hc-tip-open` is `data-hc-open`, `data-hc-tip-pin` is `data-hc-pin`, and the same for the rest (`template`, `record`, `reason`, `id`, `kind`, `placement`, `arrow`, `join`, `class`, `anchor`, `part`, `pins`, `more`, `more-template`, `more-on`, `more-cue`, `pin-handle` and `set`). `data-hc-tip` itself and `data-hc-tip-themed` stay. R reads the names from the engine; your own CSS or JavaScript that selects a `data-hc-tip-*` attribute must use the new name (#451).
 
 * **Breaking:** the package's page scripts no longer define a global each. `HovercraftTable`, `HovercraftPin`, `HovercraftMore`, `HovercraftPulse`, `HovercraftShiny`, `HovercraftRuntime` and `HovercraftDisabled` are now `Hovercraft.table`, `Hovercraft.pins`, `Hovercraft.more`, `Hovercraft.pulse`, `Hovercraft.shiny`, `Hovercraft.runtime` and `Hovercraft.disabled`, added to the one `Hovercraft` global of the hovercraft tip engine with `Hovercraft.register()`. The pin layer is `pins` because `Hovercraft.pin()` is the engine's own door. They are internal, so a page that only uses hovercraft's R functions is not affected (#451).

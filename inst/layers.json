@@ -1,0 +1,184 @@
+{
+  "about": "The names hovercraft's own layers share between R, their scripts and their style sheets, one folder of inst/ each. {p} is the engine's prefix. `names` are the ones R reads, by key; `also` are written only in the layer's scripts and style sheets. The engine's own names are in engine/tip.json and are not repeated here.",
+  "disabled": {
+    "names": {
+      "class": "{p}-when-disabled",
+      "attribute": "data-{p}-when-disabled",
+      "style": "data-{p}-when-disabled-style",
+      "fill": "data-{p}-when-disabled-fill",
+      "config": "{p}-disabled-config"
+    },
+    "also": [
+      "{p}-when-disabled-block",
+      "{p}-tip-reason",
+      "--{p}-lock"
+    ]
+  },
+  "marker": {
+    "names": {
+      "attribute": "data-{p}-marker",
+      "class": "{p}-marker-"
+    },
+    "also": [
+      "data-{p}-marker-icon",
+      "data-{p}-marker-in",
+      "data-{p}-marker-line",
+      "data-{p}-marker-text",
+      "{p}-marker-icon",
+      "{p}-marker-text",
+      "--{p}-mk-glow",
+      "--{p}-mk-open",
+      "--{p}-ml-deco",
+      "--{p}-ml-img",
+      "--{p}-ml-style"
+    ]
+  },
+  "more": {
+    "names": {
+      "held": "data-{p}-more-held",
+      "held-template": "data-{p}-more-held-template",
+      "label": "data-{p}-more-label",
+      "pin": "data-{p}-more-pin",
+      "click": "data-{p}-more-click",
+      "as": "data-{p}-more-as",
+      "where": "data-{p}-more-where",
+      "state": "data-{p}-more-state",
+      "room": "data-{p}-more-room",
+      "config": "{p}-more-config"
+    },
+    "also": [
+      "{p}-more-strip",
+      "{p}-more-strip-button",
+      "{p}-more-strip-hint",
+      "{p}-more-strip-link",
+      "{p}-more-strip-live",
+      "{p}-more-slot",
+      "{p}-long-first",
+      "--{p}-more-bg",
+      "--{p}-more-size",
+      "--{p}-more-slot-bg",
+      "--{p}-more-strip-bg",
+      "--{p}-tip-more-bg",
+      "--{p}-tip-more-line",
+      "--{p}-tip-more-pad",
+      "--{p}-tip-more-radius",
+      "--{p}-tip-more-case",
+      "--{p}-tip-more-font",
+      "--{p}-tip-more-ink",
+      "--{p}-tip-more-lineheight",
+      "--{p}-tip-more-size",
+      "--{p}-tip-more-style",
+      "--{p}-tip-more-tracking",
+      "--{p}-tip-more-weight"
+    ]
+  },
+  "pin": {
+    "names": {
+      "keys_off": "data-{p}-keys-off",
+      "config": "{p}-pin-config"
+    },
+    "also": []
+  },
+  "pulse": {
+    "names": {
+      "attribute": "data-{p}-pulse",
+      "look": "data-{p}-pulse-look",
+      "speed": "data-{p}-pulse-speed",
+      "seen": "data-{p}-pulse-seen",
+      "light": "--{p}-pulse-light",
+      "dark": "--{p}-pulse-dark",
+      "config": "{p}-pulse-config"
+    },
+    "also": [
+      "data-{p}-pulse-shape",
+      "{p}-pulse-dot",
+      "{p}-pulse-glow",
+      "{p}-pulse-halo",
+      "{p}-pulse-ring",
+      "{p}-pulse-underline",
+      "--{p}-pulse-delay",
+      "--{p}-pulse-speed",
+      "--{p}-pulse-ink",
+      "--{p}-tip-pulse"
+    ]
+  },
+  "runtime": {
+    "names": {
+      "output": "{p}-output",
+      "output_park": "{p}-output-park",
+      "shiny_events": "data-{p}-shiny-events",
+      "labels": "data-{p}-labels",
+      "icons": "data-{p}-icons",
+      "motion": "data-{p}-motion",
+      "theme": "data-{p}-theme",
+      "badge_own": "--{p}-badge-own",
+      "config": "{p}-config",
+      "ops": "{p}-ops",
+      "ops_attribute": "data-{p}-ops"
+    },
+    "also": [
+      "{p}-output-empty",
+      "{p}-output-error",
+      "{p}-output-error-msg",
+      "{p}-output-host",
+      "{p}-output-loading",
+      "{p}-output-moved",
+      "{p}-output-pulse",
+      "{p}-output-retry",
+      "{p}-output-spin",
+      "{p}-slot-divider",
+      "{p}-long-first",
+      "{p}:retry",
+      "--{p}-badge-own-bg",
+      "--{p}-badge-own-ink",
+      "--{p}-badge-own-line",
+      "--{p}-foot-size",
+      "--{p}-output-edge",
+      "--{p}-output-size",
+      "--{p}-space-3",
+      "--{p}-tip-foot-case",
+      "--{p}-tip-foot-font",
+      "--{p}-tip-foot-ink",
+      "--{p}-tip-foot-lineheight",
+      "--{p}-tip-foot-size",
+      "--{p}-tip-foot-style",
+      "--{p}-tip-foot-tracking",
+      "--{p}-tip-foot-weight",
+      "--{p}-tip-output-bg",
+      "--{p}-tip-output-line",
+      "--{p}-tip-output-pad",
+      "--{p}-tip-output-radius",
+      "--{p}-tip-output-case",
+      "--{p}-tip-output-font",
+      "--{p}-tip-output-ink",
+      "--{p}-tip-output-lineheight",
+      "--{p}-tip-output-size",
+      "--{p}-tip-output-style",
+      "--{p}-tip-output-tracking",
+      "--{p}-tip-output-weight"
+    ]
+  },
+  "table": {
+    "names": {
+      "panel": "data-{p}-table-panel",
+      "address": "data-{p}-table-address",
+      "cell": "{p}-cell-",
+      "head": "{p}-head-"
+    },
+    "also": [
+      "{p}-row-",
+      "{p}-rec-",
+      "data-{p}-panel",
+      "{p}-panel",
+      "{p}-panel-box",
+      "{p}-panel-cell",
+      "{p}-more-strip",
+      "{p}-more-strip-button",
+      "{p}-more-strip-in",
+      "{p}-more-strip-start",
+      "--{p}-more-gap",
+      "--{p}-more-h",
+      "--{p}-more-room"
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 # Which attributes tip_on() writes: the engine's attribute name for the text, the template and the record.
-on_attribute_names <- function() {
+written_attributes <- function() {
   c(text = engine_names()$attribute, template = engine_attribute("template"), record = engine_attribute("record"))
 }
 
@@ -35,8 +35,10 @@ tags_in <- function(x) {
   list()
 }
 
+# Whether a tag or one inside it takes keyboard focus.
 any_focus <- function(tag) any(vapply(tags_in(tag), can_focus, NA))
 
+# Warns when a keyboard user cannot reach the tip.
 check_focus <- function(tag, call) {
   if (!any_focus(tag)) {
     hc_warn(
@@ -97,7 +99,7 @@ drop_deps <- function(tag) {
 # Takes an earlier tip off a tag, whole: its attributes, the label and the key shortcut that were made for it, its
 # marker and its dependencies. What the page wrote itself (an `aria-label` or `aria-keyshortcuts` of its own) stays.
 strip_tip <- function(tag) {
-  attrs <- on_attribute_names()
+  attrs <- written_attributes()
   earlier <- htmltools::tagGetAttribute(tag, attrs[["text"]])
   if (!is.null(earlier) && identical(htmltools::tagGetAttribute(tag, "aria-label"), plain_text(earlier))) {
     tag$attribs[names(tag$attribs) == "aria-label"] <- NULL
@@ -246,47 +248,20 @@ check_use <- function(template, held, id, call, session = current_session()) {
     return(invisible())
   }
   known <- known_templates(session)
-  fields <- known[[template]]$fields
-  engine <- unlist(engine_rules()$engine_fields)
-  if ("tip_index" %in% fields && !"tip_index" %in% held) {
-    hc_abort(
-      c(
-        "The template {.val {template}} names {.code tip_index}, which has nothing to count here.",
-        i = paste0(
-          "It comes with a later version, with tips that belong to a list. ",
-          "Give the record a value of that name for now."
-        )
-      ),
-      class = "hc_error_field",
-      call = call
+  check_more_fields(
+    known[[template]]$fields,
+    held,
+    id,
+    call,
+    what = "The template {.val {template}}",
+    template = template,
+    index_hint = paste0(
+      "It comes with a later version, with tips that belong to a list. ",
+      "Give the record a value of that name for now."
     )
-  }
-  if ("tip_id" %in% fields && !"tip_id" %in% held && is.null(id)) {
-    hc_abort(
-      c(
-        "The template {.val {template}} names {.code tip_id}, which is the tag's own id, and the tag has none.",
-        i = "Give the tag an {.arg id}, or put a value named {.code tip_id} in the record."
-      ),
-      class = "hc_error_field",
-      call = call
-    )
-  }
-  missing <- setdiff(fields, c(held, engine))
-  if (length(missing)) {
-    holds <- if (length(held)) "The record holds {.val {held}}." else "No record was given."
-    hc_abort(
-      c(
-        "The template {.val {template}} names fields the record does not hold.",
-        x = "Missing: {.val {missing}}.",
-        i = holds
-      ),
-      class = "hc_error_field",
-      call = call
-    )
-  }
-  warn_engine_clash(fields, held, call)
-  invisible()
+  )
 }
+
 
 # A record column named like a field the engine also fills in (`tip_id`, `tip_index`): the record wins, and the page's
 # author is told. One rule for every route that checks fields against a record.
@@ -347,7 +322,7 @@ parse_more <- function(more, call) {
 # Deterministic HTML dependency defining an inline `more` template (no random or per-session ids, safe for bindCache()).
 more_template_dep <- function(template, prefix = "more") {
   body <- blocks_plain(template)
-  hash <- substr(rlang::hash(to_json(body)), 1L, 12L)
+  hash <- short_hash(to_json(body))
   name <- paste0(prefix, "_", hash)
   ops <- list(list(op = "define", name = name, blocks = body))
   for (out_id in output_ids(list(template))) {
@@ -364,15 +339,35 @@ more_template_dep <- function(template, prefix = "more") {
   list(name = name, deps = c(list(dep), extra_deps))
 }
 
-# Checks fields named by an inline template (`more`, a `tip_template()` given as `template`, or `text` with a record)
-# against `record`, matching check_use(). `what` names the argument in the messages.
-check_more_fields <- function(fields, held, id, call, what = "{.arg more}") {
+# The words of `text` as a template of their own: HTML words, or words whose {{ field }} placeholders a record fills.
+# Plain words with no placeholder stay words: NULL. Shared by tip_on() and tip_update().
+text_template <- function(text, html = FALSE, call = rlang::caller_env()) {
+  if (!html && !length(check_text(text, "The words of `text`", call))) {
+    return(NULL)
+  }
+  template <- tip_template(tip_text(text))
+  list(template = template, fields = unique(template_fields(template)), what = "{.arg text}")
+}
+
+
+# Checks the fields a template names against `record`: a template given by name (check_use()) or an inline one (`more`,
+# a `tip_template()` given as `template`, or `text` with a record). `what` names it in the messages, and `template` is
+# the name that `what` prints.
+check_more_fields <- function(
+  fields,
+  held,
+  id,
+  call,
+  what = "{.arg more}",
+  template = NULL,
+  index_hint = "Give the record a value of that name for now."
+) {
   engine <- unlist(engine_rules()$engine_fields)
   if ("tip_index" %in% fields && !"tip_index" %in% held) {
     hc_abort(
       c(
         paste0(what, " names {.code tip_index}, which has nothing to count here."),
-        i = "Give the record a value of that name for now."
+        i = index_hint
       ),
       class = "hc_error_field",
       call = call
@@ -749,26 +744,7 @@ tip_on <- function(
   check_one_tag(tag)
   pulse_look <- check_pulse(pulse, "pulse")
   pulse <- !isFALSE(pulse)
-  check_dots(
-    ...,
-    args = c(
-      "tag",
-      "text",
-      "template",
-      "record",
-      "style",
-      "placement",
-      "marker",
-      "id",
-      "events",
-      "when_disabled",
-      "more",
-      "pin",
-      "pulse",
-      "labels",
-      "focusable"
-    )
-  )
+  check_dots(...)
   # A tag that an earlier call put in a wrapper: the control inside is tipped again, and the earlier tip goes with the
   # wrapper, the reason included (a second call replaces the tip whole).
   wrapper <- NULL
@@ -859,7 +835,7 @@ tip_on <- function(
   if (!is.null(pin_value)) {
     check_pin_id(effective_id)
   }
-  if (!is.null(more_info) && (identical(more_on, "pin") || more_given$pin)) {
+  if (more_needs_pin(more_info, more_on, more_given$pin)) {
     # A pin already needs an id (checked above), so only a tip with no pin gets here.
     if (is.null(pin_value)) {
       why <- if (is.null(effective_id)) "the tag cannot pin and has no {.arg id}." else "the tag cannot pin."
@@ -888,16 +864,14 @@ tip_on <- function(
   has_text <- if (is_html(text)) html_text else !is.null(text) && !is.na(text) && nzchar(text)
   text_inline <- FALSE
   if (html_text) {
-    words <- tip_template(tip_text(text))
-    inline <- list(template = words, fields = unique(template_fields(words)), what = "{.arg text}")
+    inline <- text_template(text, html = TRUE)
     text_inline <- TRUE
   }
   # `text` with a record fills its {{ field }} placeholders: the words are made into a template of their own. Without a
   # record, braces stay as written.
   if (has_text && !html_text && !is.null(record) && is.null(inline)) {
-    fields <- check_text(text, "The words of `text`")
-    if (length(fields)) {
-      inline <- list(template = tip_template(tip_text(text)), fields = unique(fields), what = "{.arg text}")
+    inline <- text_template(text)
+    if (!is.null(inline)) {
       text_inline <- TRUE
       template <- NULL # the text is the tip, as it is when both are given; the named template is not used
     }
@@ -963,7 +937,7 @@ tip_on <- function(
   if (length(more_fields)) {
     check_more_fields(more_fields, held, effective_id, rlang::current_env())
   }
-  attrs <- on_attribute_names()
+  attrs <- written_attributes()
   values <- list()
   inline_deps <- list()
   if (!is.null(inline)) {

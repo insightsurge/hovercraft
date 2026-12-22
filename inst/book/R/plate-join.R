@@ -35,14 +35,24 @@ join_code <- function(settings) {
   type <- choice(settings$type, join_types, "arrow")
   size <- join_size_number(choice(settings$size, join_sizes, ""), type)
   anchor <- choice(settings$anchor, join_anchors, "center")
-  colour <- join_colour_code(choice(settings$colour, join_colours, ""))
+  picked <- choice(settings$colour, join_colours, "")
+  colour <- join_colour_code(picked)
+  # One choice writes `color`, the other spelling of the same argument.
+  spelt <- identical(picked, "amber")
   code_call(
     "tip_on",
     code_word("Median wait for the whole queue of waiting jobs", class = "target"),
     code_str(size_hint),
     style = code_call(
       "tip_style",
-      join = code_call("tip_join", code_str(type), size = size, anchor = code_str(anchor), colour = colour)
+      join = code_call(
+        "tip_join",
+        code_str(type),
+        size = size,
+        anchor = code_str(anchor),
+        colour = if (spelt) "" else colour,
+        color = if (spelt) colour else ""
+      )
     ),
     id = code_str("join_wait"),
     events = code_str("hint")
@@ -97,7 +107,9 @@ plate_join_ui <- function() {
       "curve, leader dot or arrow edge in light and dark, checked at 3:1 against the tip's fill. Leave the type out",
       "to keep the preset's join, as in",
       htmltools::tags$code("tip_join(colour = c(light = \"#1D4ED8\", dark = \"#93C5FD\"))"),
-      ". A plain word as in",
+      "or with",
+      htmltools::tags$code("color ="),
+      "in its place. A plain word as in",
       htmltools::tags$code("tip_style(join = \"curve\")"),
       "is the join with its own size, the centre and the tip's edge colour."
     ),

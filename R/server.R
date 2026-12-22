@@ -8,51 +8,10 @@
 event_names <- function() c("hint", "pin", "copy")
 
 # The attribute that lists the inputs a tag sends, named after the engine's own prefix like the marker's.
-shiny_attribute <- function() paste0("data-", engine_names()$prefix, "-shiny-events")
+shiny_attribute <- function() layer_name("runtime", "shiny_events")
 
 # The name of the custom message a server call sends; inst/runtime/shiny.js listens on the same names.
 message_name <- function(what) paste0(engine_names()$prefix, "-tip-", what)
-
-# What the runtime script (inst/runtime/runtime.js) and the Shiny layer (inst/runtime/shiny.js) are told, as one JSON
-# object in a `<meta>` of the runtime dependency: the names they use. It is data, so a page whose policy allows no
-# inline script runs the same files.
-runtime_config <- function() {
-  list(
-    attributes = list(
-      id = engine_attribute("id"),
-      pins = engine_contract()$attributes$pins,
-      pin = engine_attribute("pin"),
-      keysOff = keys_off_attribute(),
-      labels = labels_attribute(),
-      icons = icons_attribute(),
-      motion = motion_attribute_name(),
-      placement = engine_attribute("placement"),
-      disabled = disabled_attribute(),
-      open = engine_contract()$attributes$open,
-      events = shiny_attribute(),
-      address = table_address_attribute(),
-      kind = engine_attribute("kind"),
-      more = engine_attribute("more"),
-      moreTemplate = engine_attribute("more_template"),
-      held = more_attribute("held"),
-      heldTemplate = more_attribute("held-template")
-    ),
-    global = engine_names()$global,
-    css = engine_names()$css,
-    labels = as.list(label_defaults()),
-    pinnedType = pinned_input_type(),
-    parkClass = output_park_class(),
-    statuses = as.list(badge_statuses),
-    # The engine's `open` attribute holds the kind of tip that is open; tip.json lists "hint" first, then "pin".
-    states = list(hint = engine_rules()$open$values[[1]], pin = engine_rules()$open$values[[2]]),
-    events = list(
-      hint = engine_contract()$events$hint$name,
-      tip = engine_contract()$events$tip$name,
-      copy = engine_contract()$events$copy$name
-    ),
-    messages = list(show = message_name("show"), hide = message_name("hide"), update = message_name("update"))
-  )
-}
 
 # The type of the input `_pinned` of a table: Shiny turns an unnamed JSON array into one flat vector (a list of
 # addresses would lose its fields, an empty one would be NULL), so the page names a type and this handler gives the
@@ -77,7 +36,12 @@ check_events <- function(events, call = rlang::caller_env()) {
   }
   all <- event_names()
   check_argument(
-    checkmate::check_subset(events, all, empty.ok = FALSE),
+    # check_subset() has an error of its own for what is no vector, such as a function.
+    if (is.atomic(events) || is.list(events)) {
+      checkmate::check_subset(events, all, empty.ok = FALSE)
+    } else {
+      "Must be a character vector."
+    },
     "events",
     paste0("Give one or more of ", paste0("\"", all, "\"", collapse = ", "), ", or {.code NULL}."),
     call
@@ -107,7 +71,12 @@ check_events_pin <- function(events, pin_value, call = rlang::caller_env()) {
 # A server call needs a Shiny session: the one given, or the one the call runs in. Outside a server function there is
 # none, and the message says so instead of failing deep inside Shiny.
 check_session <- function(session, fn, call = rlang::caller_env()) {
-  if (is.null(session) || !is.function(session$sendCustomMessage) || !is.function(session$ns)) {
+  # A Shiny session is an environment or a list; `$` on anything else is an error of base R.
+  if (
+    !(is.list(session) || is.environment(session)) ||
+      !is.function(session$sendCustomMessage) ||
+      !is.function(session$ns)
+  ) {
     hc_abort(
       c(
         "{.fn {fn}} needs a Shiny session, and there is none.",
@@ -118,28 +87,6 @@ check_session <- function(session, fn, call = rlang::caller_env()) {
     )
   }
   session
-}
-
-# The columns of the tables this session has drawn with `tip_table(id = )`, by the table's id, so a server call can
-# turn a column name into the position the tip's id holds. They are the session's own, as the templates are.
-session_tables <- function(create = FALSE, session = current_session()) {
-  if (is.null(session) || !is.environment(session$userData)) {
-    return(NULL)
-  }
-  key <- "hc_tables"
-  if (is.null(session$userData[[key]]) && create) {
-    session$userData[[key]] <- new.env(parent = emptyenv())
-  }
-  session$userData[[key]]
-}
-
-# Keeps the data columns of a table, under its id as the Shiny inputs know it. Outside a session nothing is kept.
-table_register <- function(id, columns, session = current_session()) {
-  own <- session_tables(create = TRUE, session = session)
-  if (!is.null(own)) {
-    own[[id]] <- columns
-  }
-  invisible()
 }
 
 # The tip id of a table's tip, as inst/table/table.js writes it: `<table>/row/<n>`, `<table>/cell/<n>/<column>` and
@@ -153,10 +100,6 @@ table_tip_id <- function(table, row, position) {
   } else {
     paste0(table, "/cell/", row, "/", position)
   }
-}
-
-check_table_error <- function(message, ..., call, .envir = parent.frame()) {
-  hc_abort(message, class = "hc_error_table", ..., call = call, .envir = .envir)
 }
 
 # What a server call addresses, checked at the call: a tag by its id, or a table's tip by the table, `row` and `column`.
@@ -211,7 +154,7 @@ server_target <- function(id, row, column, session, call) {
 # The tip id of a target, when the message is sent. A tag, or a position, is known; a column name that waited for its
 # table is read now, from the columns the table has kept since. A name that is still not a column of a table is a
 # warning and no message: this runs in a callback of the flush, where an error would end the R process.
-server_id <- function(target, session) {
+server_id <- function(target, session, call = NULL) {
   if (!is.null(target$tag)) {
     return(target$tag)
   }
@@ -226,7 +169,8 @@ server_id <- function(target, session) {
           i = "The call was not sent. A column's name is read from the table that {.fn tip_table} drew.",
           i = "Call this after the table is drawn, or give the column's position."
         ),
-        class = "hc_warning_table"
+        class = "hc_warning_table",
+        call = call
       )
       return(NULL)
     }
@@ -257,6 +201,19 @@ send_after_flush <- function(session, what, build) {
     send()
   }
   invisible()
+}
+
+# tip_show() and tip_hide(): the two messages that carry only the tip's id.
+send_target <- function(op, id, row, column, session, call) {
+  check_id(id, null_ok = FALSE, call = call)
+  session <- check_session(session, paste0("tip_", op), call)
+  target <- server_target(id, row, column, session, call)
+  # The flush comes after the function has returned, so its frame cannot name it: the warning is given the call.
+  send_after_flush(session, op, function() {
+    id <- server_id(target, session, rlang::call2(paste0("tip_", op)))
+    if (!is.null(id)) list(id = id)
+  })
+  invisible(NULL)
 }
 
 #' Show, hide and change a tip from the server
@@ -347,30 +304,16 @@ NULL
 #' @export
 tip_show <- function(id, ..., row = NULL, column = NULL, session = shiny::getDefaultReactiveDomain()) {
   call <- rlang::current_env()
-  check_dots(..., args = c("id", "row", "column", "session"))
-  check_id(id, null_ok = FALSE)
-  session <- check_session(session, "tip_show")
-  target <- server_target(id, row, column, session, call)
-  send_after_flush(session, "show", function() {
-    id <- server_id(target, session)
-    if (!is.null(id)) list(id = id)
-  })
-  invisible(NULL)
+  check_dots(...)
+  send_target("show", id, row, column, session, call)
 }
 
 #' @rdname tip_server
 #' @export
 tip_hide <- function(id, ..., row = NULL, column = NULL, session = shiny::getDefaultReactiveDomain()) {
   call <- rlang::current_env()
-  check_dots(..., args = c("id", "row", "column", "session"))
-  check_id(id, null_ok = FALSE)
-  session <- check_session(session, "tip_hide")
-  target <- server_target(id, row, column, session, call)
-  send_after_flush(session, "hide", function() {
-    id <- server_id(target, session)
-    if (!is.null(id)) list(id = id)
-  })
-  invisible(NULL)
+  check_dots(...)
+  send_target("hide", id, row, column, session, call)
 }
 
 #' @rdname tip_server
@@ -387,10 +330,7 @@ tip_update <- function(
   session = shiny::getDefaultReactiveDomain()
 ) {
   call <- rlang::current_env()
-  check_dots(
-    ...,
-    args = c("id", "text", "template", "record", "placement", "row", "column", "session")
-  )
+  check_dots(...)
   check_id(id, null_ok = FALSE)
   # Empty HTML (`tagList()`, `HTML("")`) is no words, as `""` is.
   if (html_empty(text)) {
@@ -417,7 +357,7 @@ tip_update <- function(
   if (is_html(text) && !html_empty(text)) {
     # HTML words are an html block of their own, as in tip_on(); they beat a template given beside them, and the text
     # attribute goes, since the words are in the template.
-    inline <- list(template = tip_template(tip_text(text)), what = "{.arg text}", html = TRUE)
+    inline <- c(text_template(text, html = TRUE), html = TRUE)
     template <- NULL
     given <- setdiff(given, "template")
     removed <- union(setdiff(removed, "template"), "text")
@@ -427,8 +367,9 @@ tip_update <- function(
     arg_string(template, "template", null_ok = TRUE, na_ok = TRUE)
     holds_record <- "record" %in% given && !"record" %in% removed
     has_words <- is.character(text) && length(text) == 1L && !is.na(text) && nzchar(text)
-    if (holds_record && is.null(template) && has_words && length(check_text(text, "The words of `text`"))) {
-      inline <- list(template = tip_template(tip_text(text)), what = "{.arg text}")
+    # Unlike tip_on(), a template's name given here keeps the words as written: see "`text` and `template`" in the help.
+    if (holds_record && is.null(template) && has_words) {
+      inline <- text_template(text)
     }
   }
   if (!is.null(inline) && length(output_ids(list(inline$template)))) {
@@ -460,7 +401,7 @@ tip_update <- function(
   }
   session <- check_session(session, "tip_update")
   target <- server_target(id, row, column, session, call)
-  attrs <- on_attribute_names()
+  attrs <- written_attributes()
   ask <- c(
     text = attrs[["text"]],
     template = attrs[["template"]],
@@ -472,7 +413,7 @@ tip_update <- function(
   fields <- NULL
   if (!is.null(inline)) {
     body <- blocks_plain(inline$template)
-    name <- paste0("inline_", substr(rlang::hash(to_json(body)), 1L, 12L))
+    name <- paste0("inline_", short_hash(to_json(body)))
     define <- list(list(name = name, blocks = body))
     fields <- unique(template_fields(inline$template))
     values$template <- name
@@ -506,7 +447,7 @@ tip_update <- function(
     }
   }
   send_after_flush(session, "update", function() {
-    id <- server_id(target, session)
+    id <- server_id(target, session, rlang::call2("tip_update"))
     if (!is.null(id)) {
       # The dependencies of HTML words, for the page to load before it changes the tip.
       deps <- if (!is.null(inline)) html_web_dependencies(html_dependencies(list(inline$template)))

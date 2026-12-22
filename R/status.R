@@ -18,6 +18,7 @@ status_has_placeholder <- function(status) {
     (endsWith(word, ph$close) || !grepl(ph$close, word, fixed = TRUE))
 }
 
+# Refuses a status that is neither one of the badge's nor a placeholder.
 check_status <- function(status, call = rlang::caller_env()) {
   if (is.null(status)) {
     return(invisible(status))
@@ -67,7 +68,7 @@ status_css <- function() {
   )
   # A theme's `badge` block wins over the tone; a preset's does not. A preset sets the block's public variables, so a
   # theme's are read from private ones that theme_css() writes beside them.
-  themed <- paste0("--", engine_names()$prefix, "-badge-own")
+  themed <- layer_name("runtime", "badge_own")
   # `scopes` are the selector prefixes of one rule: its selectors share the declarations.
   rule <- function(status, fallback, scopes = "") {
     sprintf(

@@ -11,16 +11,18 @@
 # key of the contract with no route in either place.
 icon_buttons <- c("pin", "close", "more")
 
+# The tip's buttons whose icon can be set, as the engine names them.
 icon_keys <- function() intersect(icon_buttons, unlist(engine_contract()$icons$keys))
 
 icon_title <- "title"
 
+# The title's icon, if the engine takes one.
 title_icon_key <- function() intersect(icon_title, unlist(engine_contract()$icons$keys))
 
 # Renders one icon tag (or HTML/SVG) to HTML and dependencies, calling `on_bad(reason, icon)` for a wrong type or
 # blank output.
 render_icon <- function(icon, on_bad) {
-  if (!marker_is_icon(icon)) {
+  if (!is_html(icon)) {
     on_bad("type", icon)
   }
   rendered <- htmltools::renderTags(icon)
@@ -32,7 +34,7 @@ render_icon <- function(icon, on_bad) {
 }
 
 # The attribute that holds a scope's icons as JSON, named as the one for the words is.
-icons_attribute <- function() paste0("data-", engine_names()$prefix, "-icons")
+icons_attribute <- function() layer_name("runtime", "icons")
 
 # The icons as list(html = named list of HTML strings, dependencies = list), or NULL for none. A named list whose names
 # are buttons and whose values are tags, as `tip_marker(icon = )` takes them.
@@ -56,7 +58,7 @@ check_icons <- function(icons, arg = "icons", call = rlang::caller_env()) {
     )
   }
   # A single tag is a list itself, so it is told apart first.
-  if (marker_is_icon(icons) || !is.list(icons) || !length(icons)) {
+  if (is_html(icons) || !is.list(icons) || !length(icons)) {
     abort("{.arg {arg}} must be a named list of icon tags, not {.obj_type_friendly {icons}}.")
   }
   given <- names(icons)

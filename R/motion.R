@@ -1,32 +1,39 @@
 # tip_motion(): how a tip moves, as a part of a style. The words and the delay's range come from the engine's page
 # contract, tip.json; its `move` key is `across` in R.
 
-motion_attribute_name <- function() paste0("data-", engine_names()$prefix, "-motion")
+# The attribute that holds a tip's entrance motion.
+motion_attribute_name <- function() layer_name("runtime", "motion")
 
 # The parts of a motion, by their R names, and the engine's key where it differs.
 motion_parts <- c(enter = "enter", exit = "exit", speed = "speed", across = "move")
 
+# The words a part of a motion takes.
 motion_words <- function(part) unlist(size_field("motion")$keys[[motion_parts[[part]]]]$values)
 
 # The entrances that --<prefix>-tip-motion, the engine's CSS variable, can carry.
 motion_css_words <- function() unlist(size_field("motion")$values)
 
+# One word of a motion, checked against the contract.
 motion_word <- function(x, part, arg, call) {
   what <- if (identical(part, "enter")) "a motion" else "a choice for it"
   rule <- list(type = "enum", values = motion_words(part))
   check_value(rule, x, arg, call, what = what, class = "hc_error_style_motion")
 }
 
+# The object `tip_motion()` returns: only what was given.
 new_tip_motion <- function(parts) {
   structure(Filter(Negate(is.null), parts), class = "hc_motion")
 }
+
+# Two objects of parts as one list: the nearer one's parts, then the farther one's that it does not name.
+parts_over <- function(near, far) c(unclass(far)[setdiff(names(far), names(near))], unclass(near))
 
 # `near` over `far`, part by part. Either may be NULL.
 motion_over <- function(near, far) {
   if (is.null(near) || is.null(far)) {
     return(near %||% far)
   }
-  parts <- c(unclass(far)[setdiff(names(far), names(near))], unclass(near))
+  parts <- parts_over(near, far)
   new_tip_motion(parts[intersect(c(names(motion_parts), "delay"), names(parts))])
 }
 
@@ -80,7 +87,7 @@ motion_data <- function(motion) {
 #' @export
 tip_motion <- function(..., enter = NULL, exit = NULL, speed = NULL, across = NULL, delay = NULL) {
   call <- rlang::current_env()
-  check_dots(..., args = c("enter", "exit", "speed", "across", "delay"), class = "hc_error_style")
+  check_dots(..., class = "hc_error_style")
   delay <- check_value(size_field("delay"), delay, "delay", call, unit = "ms")
   new_tip_motion(list(
     enter = motion_word(enter, "enter", "enter", call),
@@ -105,7 +112,4 @@ format.hc_motion <- function(x, ...) {
 }
 
 #' @export
-print.hc_motion <- function(x, ...) {
-  cli::cat_line(format(x))
-  invisible(x)
-}
+print.hc_motion <- print_format

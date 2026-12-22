@@ -70,10 +70,6 @@ preset_assumed <- function(preset, chip = NULL) {
   )
 }
 
-theme_abort <- function(message, ..., call, .envir = parent.frame()) {
-  hc_abort(message, class = "hc_error_theme", ..., call = call, .envir = .envir)
-}
-
 # `pulse =` of tip_theme(): the colour of the pulse, one colour for both modes or a light and dark pair, as the helpers
 # take a colour. It is the `pulse` role of `light` and `dark`, given another way, and not both ways at once. Returns
 # `light` and `dark` with the role in them.
@@ -371,7 +367,7 @@ tip_theme <- function(
 ) {
   call <- rlang::current_env()
   check_role_arguments(..., args = formal_names(sys.function()), call = call)
-  check_dots(..., args = formal_names(sys.function()), class = "hc_error_theme")
+  check_dots(..., class = "hc_error_theme")
   arg_list(light, "light", null_ok = TRUE, fix = "Give a named list of roles, or {.code NULL}.")
   arg_list(dark, "dark", null_ok = TRUE, fix = "Give a named list of roles, or {.code NULL}.")
   given <- pulse_colour(pulse, light, dark, call)
@@ -489,12 +485,13 @@ theme_roles <- function(theme, mode) {
 
 # Whether the contrast checks run: `options(hovercraft.contrast_warnings = FALSE)` turns them off. A value that is not
 # TRUE or FALSE warns once and counts as TRUE, so a typo never switches the checks off. Every contrast check asks here.
-contrast_warnings_on <- function() {
+contrast_warnings_on <- function(call = NULL) {
   option <- getOption("hovercraft.contrast_warnings", TRUE)
   if (!isTRUE(option) && !isFALSE(option)) {
     hc_warn(
       "{.code options(hovercraft.contrast_warnings)} must be {.code TRUE} or {.code FALSE}; using {.code TRUE}.",
       class = "hc_warning_option",
+      call = call,
       .frequency = "once",
       .frequency_id = "hc-contrast-option"
     )
@@ -546,7 +543,7 @@ share_said <- function(share) paste0(format(share * 100), "%%")
 # preset's (preset_assumed()). The pairs are the tip's own words on its fill and code background, then each block's
 # words and each shared colour (contrast_parts()), then the focus ring (contrast_focus()).
 theme_contrast <- function(theme, call, assumed = assumed_colours) {
-  if (!contrast_warnings_on()) {
+  if (!contrast_warnings_on(call)) {
     return(invisible())
   }
   found <- list()
@@ -1097,7 +1094,6 @@ as_theme <- function(x, call = rlang::caller_env()) {
 
 # CSS variables set as given, for both modes.
 theme_tokens <- function(x, call) {
-  check_named_part(x, "variables", call)
   bad <- names(x)[!grepl("^--[A-Za-z][A-Za-z0-9_-]*$", names(x))]
   if (length(bad)) {
     theme_abort("{.val {bad}} {?is/are} not a CSS variable name.", call = call)
@@ -1149,7 +1145,4 @@ format.hc_tip_theme <- function(x, ...) {
 }
 
 #' @export
-print.hc_tip_theme <- function(x, ...) {
-  cli::cat_line(format(x))
-  invisible(x)
-}
+print.hc_tip_theme <- print_format

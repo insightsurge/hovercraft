@@ -108,7 +108,7 @@ describe("tip_on(marker =)", {
   it("keeps the tag's own attributes and the tip", {
     tag <- marked(span(id = "w"), "corner")
     expect_identical(attr_of(tag, "id"), "w")
-    expect_identical(attr_of(tag, on_attribute_names()[["text"]]), "A tip")
+    expect_identical(attr_of(tag, written_attributes()[["text"]]), "A tip")
   })
 
   it("writes the line only when one is chosen, so the preset decides otherwise", {

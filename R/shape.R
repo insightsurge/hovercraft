@@ -7,19 +7,23 @@
 # The R word for each engine shape word that R renames.
 shape_aliases <- c(offset = "block")
 
+# A shape's name in the engine, from the word R takes.
 shape_engine_name <- function(word) {
   if (word %in% names(shape_aliases)) shape_aliases[[word]] else word
 }
 
+# A shape's word in R, from the engine's name.
 shape_r_name <- function(word) {
   hit <- names(shape_aliases)[shape_aliases == word]
   if (length(hit)) hit[[1]] else word
 }
 
+# The shapes R takes.
 shape_names <- function() {
   vapply(unlist(size_field("shape")$values), shape_r_name, "", USE.NAMES = FALSE)
 }
 
+# The shapes that have a size.
 shape_sized_names <- function() {
   vapply(names(size_field("shape_size")$by_shape), shape_r_name, "", USE.NAMES = FALSE)
 }
@@ -81,6 +85,7 @@ shape_effective <- function(style) {
   NULL
 }
 
+# The object `tip_shape()` returns: only what was given.
 new_tip_shape <- function(type = NULL, intensity = NULL, colour = NULL) {
   parts <- Filter(Negate(is.null), list(type = type, intensity = intensity, colour = colour))
   if (!length(parts)) {
@@ -186,7 +191,7 @@ shape_intensity_over <- function(near, far) {
 }
 
 # The engine's page and tag settings for a style's shape and its size, named by the engine's own setting names.
-shape_values <- function(style) {
+shape_values <- function(style, call = NULL) {
   values <- list()
   if (!is.null(style$shape)) {
     values[[size_field("shape")$maps_to]] <- shape_engine_name(style$shape)
@@ -200,6 +205,7 @@ shape_values <- function(style) {
           i = "Give {.arg type} in {.fn tip_shape}, or a preset in the same {.fn tip_style}."
         ),
         class = "hc_warning_style_shape",
+        call = call,
         .frequency = "once",
         .frequency_id = "hc-shape-intensity-no-shape"
       )
@@ -243,9 +249,9 @@ shape_values <- function(style) {
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param intensity Strength of the shape from `-1` (subtlest) through `0` (the engine's usual size) to `1` (boldest),
 #'   or `NULL` (the default) to keep the current size. Each shape has its own range. `"card"` has no intensity.
-#' @param colour The shape's own colour: one colour for both modes, a light and dark pair such as
+#' @param colour,color The shape's own colour: one colour for both modes, a light and dark pair such as
 #'   `c(light = "#1D4ED8", dark = "#93C5FD")`, or `NULL` (the default) to keep the colour of the preset or theme. Not
-#'   contrast checked.
+#'   contrast checked. `color` is the same argument as `colour`: give one of the two.
 #'
 #' @returns A `hc_shape` object, to give to [tip_style()] as `shape =`, or as `style =`.
 #' @family tooltips
@@ -259,12 +265,12 @@ shape_values <- function(style) {
 #'   style = tip_shape("edge", intensity = -0.5, colour = "#B45309")
 #' )
 #' @export
-tip_shape <- function(type = NULL, ..., intensity = NULL, colour = NULL) {
+tip_shape <- function(type = NULL, ..., intensity = NULL, colour = NULL, color = NULL) {
   call <- rlang::current_env()
-  check_dots(..., args = c("type", "intensity", "colour"), class = "hc_error_style")
+  check_dots(..., class = "hc_error_style")
   type <- style_shape(type, "type", call)
   intensity <- shape_check_intensity(type, intensity, "intensity", call)
-  colour <- shape_colour(colour, "colour", call)
+  colour <- shape_colour(colour_alias(colour, color, call, style_abort), "colour", call)
   new_tip_shape(type = type, intensity = intensity, colour = colour)
 }
 
@@ -281,7 +287,4 @@ format.hc_shape <- function(x, ...) {
 }
 
 #' @export
-print.hc_shape <- function(x, ...) {
-  cli::cat_line(format(x))
-  invisible(x)
-}
+print.hc_shape <- print_format
