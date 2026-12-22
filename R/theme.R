@@ -419,6 +419,11 @@ tip_theme <- function(
       e1 <- path_set(e1, entry$path, NULL)
     }
   }
+  if (padding_all(e2$base)) {
+    for (entry in Filter(function(e) e$variable == part_var(NULL, "padding_x"), left)) {
+      e1 <- path_set(e1, entry$path, NULL)
+    }
+  }
   for (entry in right) {
     e1 <- path_set(e1, entry$path, path_get(e2, entry$path))
   }

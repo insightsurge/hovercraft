@@ -977,6 +977,10 @@ describe("tip_shape() edits a preset without replacing it", {
 
 describe("tip_base(border_width =, padding =, padding_x =) edits a preset, one value at a time (#430)", {
   dir <- withr::local_tempdir()
+  own_sides <- Filter(
+    function(name) !is.null(jsonlite::read_json(engine_path("presets", paste0(name, ".json")))$space_x),
+    preset_names()
+  )
   base_style <- function(...) tip_style("bubble", theme = tip_theme(base = tip_base(...)))
   page <- local_page(
     style_page(
@@ -985,17 +989,26 @@ describe("tip_base(border_width =, padding =, padding_x =) edits a preset, one v
       tag("bubble", "bubble"),
       tag("edge", base_style(border_width = 4)),
       tag("sides", base_style(padding_x = 40)),
-      tag("rows", base_style(padding = 5))
+      tag("all", base_style(padding = 5)),
+      tag("both", base_style(padding = 5, padding_x = 9)),
+      lapply(own_sides, function(name) {
+        htmltools::tagList(
+          tag(paste0("plain_", name), name),
+          tag(paste0("padded_", name), tip_style(name, theme = tip_theme(base = tip_base(padding = 5))))
+        )
+      })
     ),
     environment()
   )
+  # The padding is on the box, or on the frame inside it where the preset puts its buttons over the edge.
   measures <- function(id) {
     page$hover(paste0("#", id))
     jsonlite::fromJSON(page$evaluate(sprintf(
       paste0(
-        "(() => { const s = getComputedStyle(document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])'));",
+        "(() => { const box = document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])');",
+        " const s = getComputedStyle(box); const p = getComputedStyle(box.querySelector(':scope > .%1$s-scroll') ?? box);",
         " const px = (v) => Number.parseFloat(v);",
-        " return JSON.stringify({ edge: px(s.borderLeftWidth), rows: px(s.paddingTop), sides: px(s.paddingLeft),",
+        " return JSON.stringify({ edge: px(s.borderLeftWidth), rows: px(p.paddingTop), sides: px(p.paddingLeft),",
         " radius: s.borderTopLeftRadius, bg: s.backgroundColor }); })()"
       ),
       engine_names()$css
@@ -1009,9 +1022,53 @@ describe("tip_base(border_width =, padding =, padding_x =) edits a preset, one v
     expect_equal(plain$rows, preset$space)
     expect_equal(measures("edge"), utils::modifyList(plain, list(edge = 4)))
     expect_equal(measures("sides"), utils::modifyList(plain, list(sides = plain$sides + 40 - preset$space_x)))
-    # The preset has sides of its own, so `padding` alone changes the top and the bottom.
-    expect_equal(measures("rows"), utils::modifyList(plain, list(rows = 5)))
+    # `padding` alone is all four sides, over the sides of the preset too, as in CSS.
+    expect_equal(measures("all"), utils::modifyList(plain, list(rows = 5, sides = plain$sides + 5 - preset$space_x)))
+    expect_equal(measures("both"), utils::modifyList(plain, list(rows = 5, sides = plain$sides + 9 - preset$space_x)))
     expect_identical(page$problems(), character())
+  })
+
+  it("sets all four sides with padding alone, in every preset that has sides of its own", {
+    for (name in own_sides) {
+      preset <- jsonlite::read_json(engine_path("presets", paste0(name, ".json")))
+      plain <- measures(paste0("plain_", name))
+      expect_equal(plain$rows, preset$space, info = name)
+      # What a shape adds to the sides (the pill's round ends) stays, in the preset and over it.
+      added <- plain$sides - preset$space_x
+      expect_equal(
+        measures(paste0("padded_", name)),
+        utils::modifyList(plain, list(rows = 5, sides = 5 + added)),
+        info = name
+      )
+    }
+  })
+})
+
+describe("a tag's padding over the page's padding_x (#430)", {
+  dir <- withr::local_tempdir()
+  page_base <- tip_theme(base = tip_base(padding = 4, padding_x = 30))
+  page <- local_page(
+    style_page(
+      dir,
+      page_base,
+      tag("padded", tip_theme(base = tip_base(padding = 5))),
+      tag("sided", tip_theme(base = tip_base(padding_x = 12)))
+    ),
+    environment()
+  )
+
+  it("is all four sides, and a tag's padding_x keeps the page's space above and below", {
+    expect_true(wait_for_engine(page))
+    padding <- function(id) {
+      page$hover(paste0("#", id))
+      page$evaluate(sprintf(
+        "getComputedStyle(document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])')).padding",
+        engine_names()$css
+      ))
+    }
+    expect_identical(padding("plain"), "4px 30px")
+    expect_identical(padding("padded"), "5px")
+    expect_identical(padding("sided"), "4px 12px")
   })
 })
 

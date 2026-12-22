@@ -224,6 +224,43 @@ describe("the helpers", {
     }
   })
 
+  it("take padding alone as all four sides, as CSS does, over a preset's or a farther value's own sides (#430)", {
+    sides <- function(...) parts_vars(tip_theme(base = tip_base(...)), "light")
+    expect_identical(sides(padding = 5), c("--hc-tip-space" = "5px", "--hc-tip-space-x" = "5px"))
+    expect_identical(sides(padding = 5, padding_x = 9), c("--hc-tip-space" = "5px", "--hc-tip-space-x" = "9px"))
+    expect_identical(sides(padding_x = 9), c("--hc-tip-space-x" = "9px"))
+    # Left out, nothing about the padding is written, so a preset keeps its own.
+    expect_identical(sides(radius = 4), c("--hc-tip-radius" = "4px"))
+    # The tag's attribute names both, so they beat a preset given on the same tag.
+    look <- style_tag(tip_style("bubble", theme = tip_theme(base = tip_base(padding = 5))))
+    expect_setequal(strsplit(look$attribs[[engine_attribute("set")]], " ")[[1]], c("space", "space-x"))
+    # It prints as it was given.
+    expect_identical(format(tip_base(padding = 5)), "tip_base(padding = \"5px\")")
+  })
+
+  it("let the right theme's padding take the left one's sides when two are added (#430)", {
+    base <- function(...) tip_theme(base = tip_base(...))
+    both <- function(x, y) parts_vars(x + y, "light")
+    expect_identical(both(base(padding = 2, padding_x = 20), base(padding = 5)), parts_vars(base(padding = 5), "light"))
+    expect_identical(format((base(padding_x = 20) + base(padding = 5))$base), "tip_base(padding = \"5px\")")
+    expect_identical(
+      both(base(padding = 5), base(padding_x = 20)),
+      c("--hc-tip-space" = "5px", "--hc-tip-space-x" = "20px")
+    )
+    expect_identical(
+      both(base(padding_x = 20), base(padding = 5, padding_x = 9)),
+      c("--hc-tip-space" = "5px", "--hc-tip-space-x" = "9px")
+    )
+    # What the right side leaves alone stays the left side's.
+    expect_identical(
+      both(base(padding_x = 20), base(radius = 4)),
+      c("--hc-tip-radius" = "4px", "--hc-tip-space-x" = "20px")
+    )
+    # Also a side given as a CSS variable of the page.
+    listed <- tip_style(theme = list("--hc-tip-space-x" = "20px"))$theme
+    expect_identical(theme_vars(listed + base(padding = 5), "light"), parts_vars(base(padding = 5), "light"))
+  })
+
   it("read every length by one rule, as the contract gives each length the same units and least value", {
     props <- engine_contract()$theme$props
     lengths <- Filter(function(prop) prop$kind == "length", part_props)

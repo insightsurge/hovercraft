@@ -4,7 +4,7 @@
 
 * `tip_more()` gains `cue`: `FALSE` leaves out the line in a hint that says there is more to show, such as "More when pinned", for one tag or the rows of a table. Tips inside that tag have no such line either, unless they set `cue = TRUE`. The default shows it, as before (#432).
 
-* `tip_base()` gains `border_width`, the width of the tip's edge, and `padding_x`, the space at the tip's two sides apart from the space above and below. Each is a number of pixels, a length or a CSS variable, for a page, a table or one tag, and changes one value of a preset such as `"bubble"`. `tip_base(space = )`, which was in no release, is now `tip_base(padding = )`, the name `tip_box()` uses (#430).
+* `tip_base()` gains `border_width`, the width of the tip's edge, and `padding_x`, the space at the tip's two sides where it differs from the space above and below. Each is a number of pixels, a length or a CSS variable, for a page, a table or one tag, and changes one value of a preset such as `"bubble"`. `tip_base(space = )`, which was in no release, is now `tip_base(padding = )`, the name `tip_box()` uses; alone it sets all four sides, as in CSS, also over the sides that a preset, a page or an added theme gives (#430).
 
 * `tip_update()` fills the `{{ field }}` placeholders of `text` from `record` when a template's name is given too, as `tip_on()` does. Before, the tip showed the braces. So such a call now stops with an error, as `tip_on()` does, when its braces name no field of `record` (`{{ zz }}`) or cannot be read (an unclosed `{{ n`); before, those showed as written too. Beside a `tip_template()` object, or without a record, the braces still stay as written (#512).
 

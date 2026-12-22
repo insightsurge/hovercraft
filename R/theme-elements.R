@@ -438,10 +438,10 @@ box_font <- function(font, values, call) {
 #' @param lineheight The height of a line, as a multiple of the text size: a number from 1 to 2.
 #' @param padding The space between the edge and what is inside, of the tip in `tip_base()` and of the block's box in
 #'   `tip_box()`: a number of pixels (as a number or as text of whole digits), text with `px`, `em` or `rem`, or a CSS
-#'   variable. It is one value for all four sides, except where `padding_x` is set.
-#' @param padding_x The space at the tip's two sides, apart from `padding`, which then is the space above and below. It
-#'   takes what `padding` takes. The `"bubble"`, `"hud"`, `"swiss"` and `"terminal"` presets set their own, so
-#'   `padding` alone leaves the sides of those as they are.
+#'   variable. It is one value for all four sides, in every preset; the `"pill"` shape of [tip_shape()] adds room for
+#'   its round ends.
+#' @param padding_x The space at the tip's two sides, where it differs from the space above and below. It takes what
+#'   `padding` takes. A `padding` set nearer the tip, with no `padding_x` beside it, is all four sides there too.
 #' @param bleed For the `heading` block only: `TRUE` takes its fill to the tip's edges, as a band. The corner buttons
 #'   then sit on the band, and their words are measured on its fill unless `buttons` sets a fill of its own.
 #' @param font The words in the box: a `tip_font()`. When the box sets `colour`, the font cannot set it again.
@@ -680,9 +680,16 @@ theme_check_overlap <- function(theme, call) {
   invisible()
 }
 
+# Whether a base's `padding` is all four sides, as in CSS: it is given and `padding_x` is not. The engine keeps the two
+# apart, so the sides are written with it (parts_vars()), and it takes a farther theme's `padding_x` away (`+`).
+padding_all <- function(base) !is.null(base$padding) && is.null(base$padding_x)
+
 # The variables of the base and the blocks in a mode, as a named character vector.
 parts_vars <- function(theme, mode) {
   vars <- function(x, helper, block) {
+    if (is.null(block) && padding_all(x)) {
+      x$padding_x <- x$padding
+    }
     props <- intersect(helper_props(helper), names(x))
     if (identical(helper, "base")) {
       extra <- names(Filter(function(prop) !length(prop$helpers), part_props))

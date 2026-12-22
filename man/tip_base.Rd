@@ -78,11 +78,11 @@ or 1 pixel (2 for the \code{"offset"} shape of \code{\link[=tip_shape]{tip_shape
 
 \item{padding}{The space between the edge and what is inside, of the tip in \code{tip_base()} and of the block's box in
 \code{tip_box()}: a number of pixels (as a number or as text of whole digits), text with \code{px}, \code{em} or \code{rem}, or a CSS
-variable. It is one value for all four sides, except where \code{padding_x} is set.}
+variable. It is one value for all four sides, in every preset; the \code{"pill"} shape of \code{\link[=tip_shape]{tip_shape()}} adds room for
+its round ends.}
 
-\item{padding_x}{The space at the tip's two sides, apart from \code{padding}, which then is the space above and below. It
-takes what \code{padding} takes. The \code{"bubble"}, \code{"hud"}, \code{"swiss"} and \code{"terminal"} presets set their own, so
-\code{padding} alone leaves the sides of those as they are.}
+\item{padding_x}{The space at the tip's two sides, where it differs from the space above and below. It takes what
+\code{padding} takes. A \code{padding} set nearer the tip, with no \code{padding_x} beside it, is all four sides there too.}
 
 \item{muted, link, accent, focus}{Colours the blocks share: \code{muted} for quiet words (the kicker, the meta line, a
 field's label, the foot),

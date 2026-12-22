@@ -27,7 +27,7 @@ has no bslib.
 
 ## New since 0.1.0
 
-- `tip_base(border_width = )` sets the width of the tip's edge, and `tip_base(padding = , padding_x = )` the space inside the tip and at its two sides. A preset such as `"bubble"`, which has sides of its own, keeps them until `padding_x` is given: `tip_style("bubble", theme = tip_theme(base = tip_base(padding_x = 14)))`.
+- `tip_base(border_width = )` sets the width of the tip's edge, and `tip_base(padding = , padding_x = )` the space inside the tip and at its two sides. `padding` alone is all four sides, as in CSS, in every preset; `padding_x` alone changes only the sides: `tip_style("bubble", theme = tip_theme(base = tip_base(padding_x = 14)))`.
 - `tip_base()`, `tip_font()` and `tip_box()` style each block of a tip in `tip_theme()` (including `kicker`, `meta`, `more` and `buttons`), themes add with `+`, and `options(hovercraft.style = )` sets a style for every page.
 - Whole-digit strings such as `"8"` work as pixels for `radius`, `border_width`, `padding`, `padding_x` and `size` across `tip_theme()`, `tip_base()`, `tip_font()` and `tip_box()`, and `radius = "50%"` now works in `tip_base()` and `tip_box()` (0.1.0 already took `%` in `tip_theme(light = )`).
 - Badges with a `status` keep their status colours under a preset unless a theme's `badge` block changes them.
@@ -106,7 +106,7 @@ that part: `tip_base()` for the whole tip and the colours its parts share, `tip_
 | `buttons` | the pin, Close and page buttons | `tip_box()` |
 
 `tip_base()` takes `fill`, `colour`, `border`, `border_width` (how wide the edge is), `family`, `size`, `radius`,
-`shadow`, `padding` and `padding_x` (the two sides alone, `padding` then being the space above and below), and four
+`shadow`, `padding` (all four sides) and `padding_x` (the two sides, where they differ), and four
 colours the blocks share: `muted` (the kicker, the meta line, a field's label and the foot), `link`, `accent` (More and the buttons) and `focus` (the ring
 around what has the keyboard). `tip_font()` takes `family`, `size`, `weight`, `colour`, `style`, `case`, `tracking` and
 `lineheight`. `tip_box()` takes `fill`, `colour`, `border`, `radius`, `padding`, `bleed` (for the heading only: its fill

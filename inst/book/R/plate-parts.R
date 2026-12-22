@@ -265,7 +265,7 @@ plate_parts_ui <- function() {
     lede = inline_code(paste(
       "`tip_theme()` styles each part of a tip, not only its colours. `base = tip_base()` is the whole tip: its fill,",
       "words, edge and the edge's width (`border_width`), corner, shadow, typeface and size, the space inside it",
-      "(`padding`, and `padding_x` for the two sides alone), and the colours its parts share (`muted` for a field's label",
+      "(`padding` for all four sides, and `padding_x` where the two sides differ), and the colours its parts share (`muted` for a field's label",
       "and the foot, `link`, `accent` for More and the buttons, and `focus`). A block of words takes a `tip_font()`:",
       "`kicker`, `title`, `meta`, `text`, `label`, `value` and `foot`; `tip_title(kicker =, meta =, icon =)` writes the lines",
       "above and below the title and an icon before it (`FALSE` turns off a preset's icon). A block with a box takes a `tip_box()`: `heading`, `badge`,",
