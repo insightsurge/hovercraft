@@ -265,7 +265,8 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
     invisible()
   }
   # Waits until the page has gone quiet: nothing in the DOM changed for `quiet` seconds, Shiny is not busy and no
-  # transition or animation that has an end is running, and no DT table is loading and the window has stopped scrolling.
+  # transition or animation that has an end is running, no tip is still drawing its join line (its entrance comes after
+  # the line), and no DT table is loading and the window has stopped scrolling.
   # Use it where a test acted on the page (a redraw, a scroll, a re-sort) and must not read it before the change has
   # landed. A page that never goes quiet within the shared limit fails the test, saying what kept it busy.
   settle <- function(quiet = 0.25) {
@@ -282,6 +283,8 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
           if ([...document.querySelectorAll('.dataTables_processing, .dt-processing')].some((n) => getComputedStyle(n).display !== 'none')) {
             return 'a DT table was loading';
           }
+          // A tip's entrance starts only after its join line has drawn, on a later frame (see hover()).
+          if (document.querySelector('[data-join-drawing]')) return 'a tip was drawing its join line';
           const running = document.getAnimations().find((a) => a.playState === 'running' &&
             a.effect?.getComputedTiming().iterations !== Infinity);
           return running ? 'an animation ran on ' + name(running.effect?.target) : null;
@@ -447,8 +450,13 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
         box[[2]],
         hint_js
       )
-      # And it has stopped moving: a test that measures the tip after `hover()` reads where it rests.
+      # And it has stopped moving: a test that measures the tip after `hover()` reads where it rests. A tip with a join
+      # line draws the line first and starts its own entrance only when the line's animation reports it has finished,
+      # which happens on the next frame the page draws. Between the two nothing is running, and on a slow runner that
+      # gap outlasted the polls below, so the tip was read before its entrance started. The engine marks the tip while
+      # its line draws, up to the moment its entrance starts: wait for that mark to go too.
       still_js <- paste(
+        "document.querySelector('[data-join-drawing]') === null &&",
         "document.getAnimations().every((a) =>",
         "a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity)"
       )
