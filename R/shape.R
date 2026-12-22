@@ -249,9 +249,9 @@ shape_values <- function(style, call = NULL) {
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param intensity Strength of the shape from `-1` (subtlest) through `0` (the engine's usual size) to `1` (boldest),
 #'   or `NULL` (the default) to keep the current size. Each shape has its own range. `"card"` has no intensity.
-#' @param colour The shape's own colour: one colour for both modes, a light and dark pair such as
+#' @param colour,color The shape's own colour: one colour for both modes, a light and dark pair such as
 #'   `c(light = "#1D4ED8", dark = "#93C5FD")`, or `NULL` (the default) to keep the colour of the preset or theme. Not
-#'   contrast checked.
+#'   contrast checked. `color` is the same argument as `colour`: give one of the two.
 #'
 #' @returns A `hc_shape` object, to give to [tip_style()] as `shape =`, or as `style =`.
 #' @family tooltips
@@ -265,12 +265,12 @@ shape_values <- function(style, call = NULL) {
 #'   style = tip_shape("edge", intensity = -0.5, colour = "#B45309")
 #' )
 #' @export
-tip_shape <- function(type = NULL, ..., intensity = NULL, colour = NULL) {
+tip_shape <- function(type = NULL, ..., intensity = NULL, colour = NULL, color = NULL) {
   call <- rlang::current_env()
   check_dots(..., class = "hc_error_style")
   type <- style_shape(type, "type", call)
   intensity <- shape_check_intensity(type, intensity, "intensity", call)
-  colour <- shape_colour(colour, "colour", call)
+  colour <- shape_colour(colour_alias(colour, color, call, style_abort), "colour", call)
   new_tip_shape(type = type, intensity = intensity, colour = colour)
 }
 

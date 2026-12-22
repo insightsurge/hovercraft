@@ -229,8 +229,9 @@ join_values <- function(style) {
 #'   from 8 to 12 for an arrow, from 1 to 4 (decimals allowed) for a line, leader or curve. A size with `"none"` warns.
 #' @param anchor Where along the item the join lands: `"center"`, `"start"`, `"end"` or `"auto"`, or `NULL` (the
 #'   default) to inherit, which is the centre when nothing sets it.
-#' @param colour The colour of the join: one colour for both modes, a light and dark pair such as
+#' @param colour,color The colour of the join: one colour for both modes, a light and dark pair such as
 #'   `c(light = "#1D4ED8", dark = "#93C5FD")`, a CSS variable, or `NULL` (the default) to inherit the tip's edge colour.
+#'   `color` is the same argument as `colour`: give one of the two.
 #'
 #' @returns A `hc_join` object, to give to [tip_style()] as `join =`, or as `style =`.
 #' @family tooltips
@@ -244,14 +245,14 @@ join_values <- function(style) {
 #'   style = tip_join("leader", anchor = "auto")
 #' )
 #' @export
-tip_join <- function(type = NULL, ..., size = NULL, anchor = NULL, colour = NULL) {
+tip_join <- function(type = NULL, ..., size = NULL, anchor = NULL, colour = NULL, color = NULL) {
   call <- rlang::current_env()
   check_dots(..., class = "hc_error_style")
   if (!is.null(type)) {
     arg_string(type, "type", call = call)
     type <- style_join(type, "type", call)
   }
-  colour <- join_colour(colour, "colour", call)
+  colour <- join_colour(colour_alias(colour, color, call, style_abort), "colour", call)
   join_contrast(colour, call, type = type)
   new_tip_join(type, join_size(size, type, "size", call), join_anchor(anchor, "anchor", call), colour)
 }

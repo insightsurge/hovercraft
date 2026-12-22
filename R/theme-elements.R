@@ -322,9 +322,9 @@ read_prop <- function(value, prop, call) {
 # ---- The helpers -----------------------------------------------------------------------------------------------------
 
 # `colour` or `color`, refused when both are given.
-colour_alias <- function(colour, color, call) {
+colour_alias <- function(colour, color, call, abort = theme_abort) {
   if (!is.null(colour) && !is.null(color)) {
-    theme_abort(
+    abort(
       c("{.arg colour} and {.arg color} are both given.", i = "They are the same argument: give one."),
       call = call
     )
