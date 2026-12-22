@@ -27,6 +27,9 @@ has no bslib.
 
 ## New since 0.1.0
 
+- `"contrast"` is a preset for readers with low vision and for projectors (see "Presets and styles").
+- `tip_text(size = )` makes one block of text `"large"` or `"small"`, at sizes that follow the preset or theme.
+- `tip_style(more_height = )` sets how tall the long form of a hint grows before it scrolls, and `tip_base(inset_shadow = )` draws shadows inside the tip's edge.
 - `tip_base(border_width = )` sets the width of the tip's edge, and `tip_base(padding = , padding_x = )` the space inside the tip and at its two sides. `padding` alone is all four sides, as in CSS, in every preset; `padding_x` alone changes only the sides: `tip_style("bubble", theme = tip_theme(base = tip_base(padding_x = 14)))`.
 - `tip_base()`, `tip_font()` and `tip_box()` style each block of a tip in `tip_theme()` (including `kicker`, `meta`, `more` and `buttons`), themes add with `+`, and `options(hovercraft.style = )` sets a style for every page.
 - Whole-digit strings such as `"8"` work as pixels for `radius`, `border_width`, `padding`, `padding_x` and `size` across `tip_theme()`, `tip_base()`, `tip_font()` and `tip_box()`, and `radius = "50%"` now works in `tip_base()` and `tip_box()` (0.1.0 already took `%` in `tip_theme(light = )`).
@@ -99,14 +102,14 @@ that part: `tip_base()` for the whole tip and the colours its parts share, `tip_
 | `text` | the words of the body | `tip_font()` |
 | `badge` | a status badge | `tip_box()` |
 | `label`, `value` | a field's name and its value | `tip_font()` |
-| `code` | a code block | `tip_box()` |
+| `code` | a code block; its colours, typeface and corner also go to words in backticks in a `tip_text()` | `tip_box()` |
 | `output` | a live output | `tip_box()` |
 | `foot` | the words at the foot of a template | `tip_font()` |
 | `more` | the More button | `tip_box()` |
 | `buttons` | the pin, Close and page buttons | `tip_box()` |
 
 `tip_base()` takes `fill`, `colour`, `border`, `border_width` (how wide the edge is), `family`, `size`, `radius`,
-`shadow`, `padding` (all four sides) and `padding_x` (the two sides, where they differ), and four
+`shadow`, `inset_shadow` (shadows inside the edge, each with the word `inset`), `padding` (all four sides) and `padding_x` (the two sides, where they differ), and four
 colours the blocks share: `muted` (the kicker, the meta line, a field's label and the foot), `link`, `accent` (More and the buttons) and `focus` (the ring
 around what has the keyboard). `tip_font()` takes `family`, `size`, `weight`, `colour`, `style`, `case`, `tracking` and
 `lineheight`. `tip_box()` takes `fill`, `colour`, `border`, `radius`, `padding`, `bleed` (for the heading only: its fill
@@ -181,7 +184,7 @@ which. Note that `tip_theme(text = )` is the block of body words, not the colour
 
 A hint has no Close button (Close exists only in a pinned tip, and the pin button only in a hint): the hovercraft tip engine draws the pin button in a hint's top corner, and `tip_more(where = "top")` places More as an icon button beside the pin button in a hint, and beside Close in a pinned tip (it cannot be a link). The `buttons` block (`tip_box()`) styles those corner buttons, with `more` overriding the More button's look, and `tip_base(focus = )` sets their keyboard focus ring. Needs hovercraft 0.2.0.
 
-The bottom More button or link uses the tip's typeface and 0.85 of its text size (at least 12 pixels; `where = "top"` is sized as a corner icon button), and More leaves with the tip's exit. Under a preset, `accent` colours the More button while `muted` colours the template foot. Every tip title written as text is also wrapped in `.hc-tip-heading` so a theme's `heading` block can style it (needs hovercraft 0.2.0; an HTML `tip_title()` uses `.hc-tip-title` without `.hc-tip-heading`).
+The bottom More button or link uses the tip's typeface and 0.85 of its text size (at least 12 pixels; `where = "top"` is sized as a corner icon button), and More leaves with the tip's exit. Under a preset, `accent` colours the More button while `muted` colours the template foot. Every tip title, written as text or as HTML, is also wrapped in `.hc-tip-heading` so a theme's `heading` block can style it (needs hovercraft 0.2.0).
 
 A `tip_badge()` with a `status` (`"success"`, `"warning"`, `"danger"` or `"info"`) keeps its Bootstrap or fallback status colours under a preset; a theme's `badge` block still overrides them. Needs hovercraft 0.2.0.
 
@@ -227,6 +230,15 @@ them, and a name is all `style` needs:
 ```{r}
 tip_presets()[c("name", "label")]
 use_hovercraft(style = "sober")[[2]]$name
+```
+
+`"contrast"` is the one for readers with low vision and for a projector: black on white, or white on black in dark mode,
+with a 2 pixel edge, bold labels, a 3 pixel focus ring and no shadow. Its own words are at 7:1 or more on its fill, in
+light and dark. The colours of a badge with a `status` stay the page's, and when a reader's system forces its own colours,
+those win. Needs hovercraft 0.2.0.
+
+```{r, eval = FALSE}
+use_hovercraft(style = "contrast")
 ```
 
 `style` takes a preset name, `"none"` (clears a preset set further out), a `tip_style()`, or one part of a style, such as a
@@ -282,12 +294,12 @@ or curve is 1 to 4 pixels, decimals allowed) and where along the item's edge it 
 cell and header tips draw one.
 
 The presets ship their own motion and join: `"modern"` enters with `"rise"` and an `"arrow"` join, `"lively"` uses `"pop"`
-and `"curve"`, `"editorial"` fades `"slow"` with `"line"`, `"dense"` fades `"fast"` with `"none"`, and `"sober"` fades at
-`"normal"` speed with `"arrow"`. With nothing set, a tip now fades in and out instead of appearing at once, `motion = "none"`
+and `"curve"`, `"editorial"` fades `"slow"` with `"line"`, `"dense"` fades `"fast"` with `"none"`, and `"sober"` and
+`"contrast"` fade at `"normal"` speed with `"arrow"`. With nothing set, a tip now fades in and out instead of appearing at once, `motion = "none"`
 turns the fade off, and a reader's reduced-motion setting always wins, leaving only an 80 ms fade.
 
-`gap` is the space between a tag and its tip, `max_width` the widest a hint grows and `pin_width` the widest a
-pinned tip grows, in pixels. They are set on the page or on one tag, and the nearest value wins, value by value: a tag
+`gap` is the space between a tag and its tip, `max_width` the widest a hint grows, `pin_width` the widest a
+pinned tip grows and `more_height` how tall the long form of a hint grows before it scrolls, in pixels. They are set on the page or on one tag, and the nearest value wins, value by value: a tag
 that sets only `gap` keeps the page's `motion`.
 
 ```{r}
@@ -341,8 +353,8 @@ draws a small triangle in the top corner, as a spreadsheet does for a note. It s
 word it can look like a stray mark. Markers are drawn in the tag's own text colour, so they keep its contrast in light
 and dark, and the pointer over a marked tag is the help cursor.
 
-The line of an underline follows the preset: dotted for `"none"`, `"sober"` and `"dense"`, dashed for `"modern"` and
-`"editorial"`, and a long gentle wave for `"lively"`. `tip_marker()` chooses one yourself, or gives your own icon, as a
+The line of an underline follows the preset: dashed for `"modern"` and `"editorial"`, a long gentle wave for `"lively"`,
+and dotted for `"none"` and every other preset. `tip_marker()` chooses one yourself, or gives your own icon, as a
 tag:
 
 ```{r}

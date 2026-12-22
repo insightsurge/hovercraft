@@ -34,6 +34,7 @@ part_props <- list(
   padding = list(helpers = c("rect", "base"), suffix = "pad", base_suffix = "space", kind = "length"),
   padding_x = list(helpers = "base", suffix = "space-x", kind = "length"),
   shadow = list(helpers = "base", suffix = "shadow", kind = "shadow"),
+  inset_shadow = list(helpers = "base", suffix = "inset-shadow", kind = "inset_shadow"),
   bleed = list(helpers = "rect", suffix = "bleed", kind = "flag", only = "heading"),
   muted = list(helpers = "base", suffix = "muted", kind = "colour", contrast = TRUE),
   link = list(helpers = "base", suffix = "link", kind = "colour", contrast = TRUE),
@@ -170,6 +171,56 @@ read_text <- function(x) {
   if (is_var(x)) css_var(x) else css_text(x)
 }
 
+# The shadows of CSS `box-shadow` text, each as its words, or NULL where a browser would drop the text: a shadow with
+# fewer than two lengths or more than four, a length with no unit, or more than a colour and `inset` beside them. A
+# `var()` or a sum such as `calc()` may stand for any of it.
+shadow_layers <- function(x) {
+  # The brackets go first, the innermost ones at a time, so that every comma left parts two shadows.
+  while (grepl("\\([^()]*\\)", x)) {
+    x <- gsub("\\b(var|calc|min|max|clamp)\\([^()]*\\)", "*", x, ignore.case = TRUE)
+    x <- gsub("\\([^()]*\\)", "", x)
+  }
+  # The space keeps a last shadow that is empty.
+  layers <- strsplit(trimws(strsplit(paste0(x, " "), ",", fixed = TRUE)[[1]]), "[[:space:]]+")
+  drawn <- vapply(
+    layers,
+    function(words) {
+      any <- words == "*"
+      number <- grepl("^[+-]?([0-9]+(\\.[0-9]+)?|\\.[0-9]+)([a-z]+)?$", words, ignore.case = TRUE)
+      length <- number & grepl("[a-z]$|^[+-]?0*(\\.0+)?$", words, ignore.case = TRUE)
+      rest <- words[!number & !any]
+      all(length == number) &&
+        sum(number) <= 4L &&
+        (sum(number) >= 2L || any(any)) &&
+        sum(tolower(rest) != "inset") <= 1L &&
+        sum(tolower(rest) == "inset") <= 1L
+    },
+    NA
+  )
+  if (length(layers) && all(drawn)) layers
+}
+
+# A shadow: CSS `box-shadow` text a browser draws, "none", a word every CSS property takes, or a CSS variable.
+read_shadow <- function(x) {
+  got <- read_text(x)
+  plain <- c("none", "initial", "inherit", "unset", "revert")
+  if (is.null(got) || is_var(got) || tolower(got) %in% plain || !is.null(shadow_layers(got))) got
+}
+
+# Inner shadows: a shadow whose every layer has the word `word`, `most` layers at most, "none", or a CSS variable.
+read_inset <- function(x, word, most) {
+  got <- read_text(x)
+  if (is.null(got) || is_var(got) || identical(tolower(got), "none")) {
+    return(got)
+  }
+  layers <- shadow_layers(got)
+  each <- vapply(layers, function(words) word %in% tolower(words), NA)
+  if (length(layers) && length(layers) <= most && all(each)) got
+}
+
+# The engine's rule for the inner shadows (`presets_fields$mode_keys`): the word every layer has, and how many it takes.
+inset_rule <- function() engine_contract()$presets_fields$mode_keys$inset_shadow
+
 # TRUE or FALSE.
 read_flag <- function(x) {
   if (checkmate::test_flag(x)) x
@@ -278,8 +329,21 @@ value_kinds <- function() {
       takes = paste("CSS {.code font-family} text", safe_text, "or a CSS variable")
     ),
     shadow = list(
-      read = "read_text",
+      read = "read_shadow",
       takes = paste("CSS {.code box-shadow} text or {.val none}", safe_text, "or a CSS variable")
+    ),
+    inset_shadow = list(
+      read = "read_inset",
+      with = list(inset_rule()$each_layer, inset_rule()$max_layers),
+      takes = paste0(
+        "CSS {.code box-shadow} text with the word ",
+        vals(inset_rule()$each_layer),
+        " in every shadow, ",
+        inset_rule()$max_layers,
+        " shadows at most, such as {.val inset 0 0 0 1px #0f766e}, or {.val none} ",
+        safe_text,
+        ", or a CSS variable"
+      )
     ),
     flag = list(read = "read_flag", takes = "{.code TRUE} or {.code FALSE}")
   )
@@ -291,6 +355,10 @@ mode_colour <- function(value, mode) {
   if (pick %in% names(value)) unname(value[[pick]])
 }
 
+# A shadow that draws nothing, for a list of shadows: the engine draws the inner shadows and the tip's shadow as one CSS
+# list, and the word `none` in a list makes a browser drop all of it.
+no_shadow <- "0 0 transparent"
+
 # A stored value as CSS, in a mode.
 value_css <- function(value, kind, mode) {
   switch(
@@ -300,6 +368,7 @@ value_css <- function(value, kind, mode) {
     case = case_css[[value]],
     tracking = paste0(number_css(value), "em"),
     lineheight = number_css(value),
+    inset_shadow = if (identical(tolower(value), "none")) paste(inset_rule()$each_layer, no_shadow) else value,
     flag = if (value) "1" else "0",
     value
   )
@@ -424,6 +493,11 @@ box_font <- function(font, values, call) {
 #' @param radius The corner: a number of pixels (as a number or as text of whole digits), text with `px`, `em`, `rem` or
 #'   `%`, or a CSS variable.
 #' @param shadow The tip's shadow: CSS `box-shadow` text, `"none"`, or a CSS variable.
+#' @param inset_shadow Shadows drawn inside the tip's edge, beside its `shadow`: CSS `box-shadow` text with the word
+#'   `inset` in each shadow, three at most, such as `"inset 0 0 0 1px #0f766e"`; `"none"`; or a CSS variable. It is one
+#'   value for light and dark, where `shadow` can also differ by mode as a role of [tip_theme()]; for a colour that
+#'   turns with the page, use a CSS variable that does. A heading whose fill reaches the edges (`bleed = TRUE`) covers
+#'   it there.
 #' @param border_width The width of the tip's edge: a number of pixels (as a number or as text of whole digits), text
 #'   with `px`, `em` or `rem`, or a CSS variable. `0` draws no edge. Left out, the edge is as wide as the preset says,
 #'   or 1 pixel (2 for the `"offset"` shape of [tip_shape()]).
@@ -483,6 +557,7 @@ tip_base <- function(
   border_width = NULL,
   radius = NULL,
   shadow = NULL,
+  inset_shadow = NULL,
   padding = NULL,
   padding_x = NULL,
   muted = NULL,

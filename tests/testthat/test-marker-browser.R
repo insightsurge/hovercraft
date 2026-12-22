@@ -74,6 +74,7 @@ describe("an underline's line follows the tip preset", {
       editorial = "dashed",
       lively = "wavy",
       bubble = "dotted",
+      contrast = "dotted",
       hud = "dotted",
       swiss = "dotted",
       terminal = "dotted"

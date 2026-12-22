@@ -18,8 +18,8 @@ the edge read against the page; \code{FALSE} for none; or \code{NULL} (the defau
 given with it measures the buttons on the chip when there is one.}
 
 \item{rounded}{\code{TRUE} for round buttons, \code{FALSE} for square ones, or \code{NULL} (the default) to inherit. Round buttons
-replace the corner a preset gives its buttons block; square buttons leave it as it is (sober and dense keep their
-small corner). A corner you give with \code{tip_theme(buttons = tip_box(radius = ))} beats \code{rounded}.}
+replace the corner a preset gives its buttons block; square buttons leave it as it is (sober, dense and contrast
+keep their small corner). A corner you give with \code{tip_theme(buttons = tip_box(radius = ))} beats \code{rounded}.}
 
 \item{icons}{The icons of the tip's buttons, a named list of icon tags keyed \code{pin}, \code{close} and \code{more}, or \code{NULL}
 (the default) to inherit. See the section on icons.}

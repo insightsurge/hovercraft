@@ -52,7 +52,8 @@ reach it.}
 
 \item{heading, badge, code, output, more, buttons}{Blocks with a box: each a \code{\link[=tip_box]{tip_box()}}, or \code{NULL}. \code{heading} holds the
 title lines (\code{bleed = TRUE} takes its fill to the tip's edges, as a band), \code{badge} a \code{\link[=tip_badge]{tip_badge()}}, \code{code} a code
-block, \code{output} a \code{\link[=tip_output]{tip_output()}}, \code{more} the More button, and \code{buttons} the pin, Close and page buttons.}
+block (words in backticks in a \code{\link[=tip_text]{tip_text()}} take its colours, typeface and corner too), \code{output} a
+\code{\link[=tip_output]{tip_output()}}, \code{more} the More button, and \code{buttons} the pin, Close and page buttons.}
 
 \item{kicker, title, meta, text, label, value, foot}{Blocks of words: each a \code{\link[=tip_font]{tip_font()}}, or \code{NULL}. \code{title} is the title
 line, \code{kicker} the line above it and \code{meta} the line under it (see \code{\link[=tip_title]{tip_title()}}; both take \code{muted} with no colour

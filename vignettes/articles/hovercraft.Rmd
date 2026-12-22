@@ -55,7 +55,7 @@ tip_define(
 | Block | Shows |
 |---|---|
 | `tip_title()` | the first line |
-| `tip_text()` | a paragraph of markdown |
+| `tip_text()` | a paragraph of markdown; `size = "large"` or `"small"` sets one apart |
 | `tip_badge()` | a short label, coloured by `status =` |
 | `tip_fields()` | label and value pairs |
 | `tip_code()` | code, as text |

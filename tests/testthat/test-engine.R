@@ -16,7 +16,7 @@ describe("the vendored engine", {
     engine <- engine_info()
     presets <- file.path(
       "presets",
-      c("bubble", "dense", "editorial", "hud", "lively", "modern", "sober", "swiss", "terminal")
+      c("bubble", "contrast", "dense", "editorial", "hud", "lively", "modern", "sober", "swiss", "terminal")
     )
     expect_setequal(
       unlist(engine$files),
@@ -341,7 +341,8 @@ describe("the engine's lists", {
     style_words = unlist(contract$theme$props$style$words),
     weight_words = unlist(contract$theme$props$weight$words),
     size_units = unlist(contract$theme$props$size$units),
-    case_words = unlist(contract$theme$props$case$words)
+    case_words = unlist(contract$theme$props$case$words),
+    text_sizes = unlist(contract$blocks$text$fields$size$values)
   )
   # The ranges of the theme's values, each a set of numbers that one object holding all of them retypes.
   props <- contract$theme$props
@@ -407,9 +408,15 @@ describe("the engine's looks, from R", {
   contract <- engine_contract()
   prefix <- paste0("--", sub("^data-", "", engine_names()$attribute))
   span <- htmltools::tags$span("*")
-  # The keys that wait on an R name the package creator has not chosen yet, with the name they wait on.
-  # Each is named by its kind: `preset_`, `base_`, `icon_` or `mode_`, then the contract's key. None waits now.
-  waiting <- character()
+  # The keys with no R argument, each with why it waits.
+  # Each is named by its kind: `preset_`, `base_`, `icon_` or `mode_`, then the contract's key.
+  ring <- "only the contrast preset needs a wider focus ring; an argument can come when someone asks"
+  waiting <- c(
+    preset_focus_width = ring,
+    "base_focus-width" = ring,
+    # `shadow` has a role in tip_theme(light = , dark = ); the inner shadow has only tip_base(), one value.
+    mode_inset_shadow = "no value of its own for each mode yet: only through a CSS variable that turns with the page"
+  )
   # Looks hovercraft's own stylesheets draw with no key in the contract also wait on one: the status colours
   # (inst/runtime/status.css) and the foot of a Shiny tip (inst/runtime/shiny.css).
   # Each preset key's R route, and what that route writes: an attribute, or a variable of the engine.
@@ -430,6 +437,7 @@ describe("the engine's looks, from R", {
     gap = list(tip_style(gap = 4), "gap"),
     max_width = list(tip_style(max_width = 300), "max-width"),
     pin_width = list(tip_style(pin_width = 400), "pin-width"),
+    more_height = list(tip_style(more_height = 400), "more-max-height"),
     motion = list(tip_motion(enter = "rise"), motion_attribute_name()),
     buttons_offset = list(tip_toolbar(offset = 2), "buttons-offset"),
     buttons_chip = list(tip_toolbar(chip = TRUE), "buttons-chip"),
@@ -471,6 +479,7 @@ describe("the engine's looks, from R", {
       size = 14,
       radius = 4,
       shadow = "none",
+      inset_shadow = "inset 0 0 0 1px #0f766e",
       border_width = 2,
       padding = 8,
       padding_x = 12,

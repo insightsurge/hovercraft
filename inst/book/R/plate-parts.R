@@ -75,6 +75,7 @@ parts_look <- function(look) {
         size = code_str("15px"),
         radius = "12",
         shadow = code_str("none"),
+        inset_shadow = code_str("inset 0 0 0 3px rgba(180, 140, 60, 0.35)"),
         padding = "14",
         padding_x = "22",
         link = parts_pair("#8a3b12", "#f0b58a"),
@@ -226,7 +227,7 @@ parts_steps <- function() {
     step(
       paste(
         "Choose *a serif note*, then rest on the tag: the tip is cream in Georgia at 15 pixels, with roomier lines,",
-        "a round badge and more room at its two sides than above and below."
+        "a round badge, more room at its two sides than above and below, and a soft gold line inside its edge."
       ),
       "the tip keeps the teal band's look.",
       "#parts_look",
@@ -264,7 +265,7 @@ plate_parts_ui <- function() {
     "parts",
     lede = inline_code(paste(
       "`tip_theme()` styles each part of a tip, not only its colours. `base = tip_base()` is the whole tip: its fill,",
-      "words, edge and the edge's width (`border_width`), corner, shadow, typeface and size, the space inside it",
+      "words, edge and the edge's width (`border_width`), corner, shadow and a shadow inside the edge (`inset_shadow`), typeface and size, the space inside it",
       "(`padding` for all four sides, and `padding_x` where the two sides differ), and the colours its parts share (`muted` for a field's label",
       "and the foot, `link`, `accent` for More and the buttons, and `focus`). A block of words takes a `tip_font()`:",
       "`kicker`, `title`, `meta`, `text`, `label`, `value` and `foot`; `tip_title(kicker =, meta =, icon =)` writes the lines",

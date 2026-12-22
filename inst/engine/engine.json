@@ -1,6 +1,6 @@
 {
-  "engine": "0.65.0",
-  "commit": "8353faed2eb75774281183d2a4c1e7f7973df2ea",
+  "engine": "0.67.1",
+  "commit": "c6ac94dfee1d3148b6e04978bbeb86f2b649a8d2",
   "branch": "main",
   "files": [
     "placeholders.json",
@@ -8,6 +8,7 @@
     "www/tip.css",
     "www/tip.js",
     "presets/bubble.json",
+    "presets/contrast.json",
     "presets/dense.json",
     "presets/editorial.json",
     "presets/hud.json",
@@ -19,10 +20,11 @@
   ],
   "sha256": {
     "placeholders.json": "6002ee36c85b8bd827b4902d5b6e40f040bdd992b20b2f73a629cdb701ec15bc",
-    "tip.json": "81917103f5077e631f46e4fde56597ee82f07922851c9746e340bda463db0abf",
-    "www/tip.css": "851385d2a8a64b52de2b8b19bb48fd465142d803e8d51c001583ffadc35ca9b8",
-    "www/tip.js": "11d1af2b2ea2cc2c686b9665c68bdf49b219b7ac4071aefccb0c7499c7fa6a4f",
+    "tip.json": "9d25cc594bbbf8ea27a106c10daa6596e6269f3cf41bd57f4cef5ad23e42d743",
+    "www/tip.css": "fa565f5850f36b935da121d9286387e88e18d5077b17b53ec0a8e1d50cfca40f",
+    "www/tip.js": "0afea36195ae49f34b99fb4c51917a9170e1c3b0011e010db4dab25775961efb",
     "presets/bubble.json": "db6bb8d6467074e25c7160cb424e56f54a549f6fb1ce6d0e43cec5e840c88702",
+    "presets/contrast.json": "f6eca98b37724231eefcb1aca76c8ec2aaeeb1253f1569df6007cd6f0853a38a",
     "presets/dense.json": "40b5370c5679d417238aac4d24841b41c69c9f44079715c2b5904a0166c048d5",
     "presets/editorial.json": "96f368a0d0f06133162c05bc37c95139e672cca06614848735892e1200f7ddfd",
     "presets/hud.json": "e0f70a0bf7fbc349c2d9d1d6ccbcaa5368492bc904dae20b44f4859cbc56bb2f",
@@ -35,7 +37,7 @@
   "core_inputs": {
     "number_format": "64fbf8ae79a78f3f6fccac838402df5ff106e9fb87241ea90c3aa9eaa5095aa9",
     "markdown": "48ca7b3435ce08077f581cd9670fabfeb7da17ea7ab229cb74907ae26868ce8c",
-    "preset_rules": "d06607866ecc1440c0aaa47fc398384ef3f89656ce6b10ed2e4859bee894427a"
+    "preset_rules": "4c78d00314a0ee4693d1ba612a01243a1c116841d6324f6a6ebeca3e3501ce0e"
   },
   "names": {
     "attribute": "data-hc-tip",

@@ -159,7 +159,8 @@ new_tip_style <- function(
   shape = NULL,
   shape_intensity = NULL,
   shape_colour = NULL,
-  join_colour = NULL
+  join_colour = NULL,
+  more_height = NULL
 ) {
   # A style keeps how a tip enters in `motion`, as a word, and the other parts of a tip_motion() in `moves`.
   moves <- NULL
@@ -183,6 +184,7 @@ new_tip_style <- function(
       gap = gap,
       max_width = max_width,
       pin_width = pin_width,
+      more_height = more_height,
       buttons = if (length(buttons)) buttons,
       icons = icons,
       join = join,
@@ -288,7 +290,8 @@ style_over <- function(near, far, call = NULL) {
     near$shape %||% far$shape,
     shape_intensity_over(near, far),
     colours$shape_colour,
-    colours$join_colour
+    colours$join_colour,
+    near$more_height %||% far$more_height
   )
 }
 
@@ -332,6 +335,14 @@ style_moving <- function(style) {
 #' A preset set for the whole page in [use_hovercraft()] is not known to a tag's theme, which is checked against the
 #' default of bslib.
 #'
+#' @section High contrast:
+#' The preset `"contrast"` is for readers with low vision and for a projector: black on white, or white on black in
+#' dark mode, with a 2 pixel edge, bold labels, a 3 pixel focus ring and no shadow. Its own words are at 7:1 or more on
+#' its fill, light and dark, the enhanced level of the web's accessibility guidelines. A theme given with it is checked
+#' at 4.5:1, as with any preset, and the colours of a [tip_badge()] with a `status` are the page's. When a reader's
+#' system forces its own colours, those win over every preset. Give it to the whole page, `use_hovercraft(style =
+#' "contrast")`, or to one tag.
+#'
 #' @section The class:
 #' `class` puts class names on the tip box, so your own CSS can restyle it. Give class names as a vector
 #' (`c("wide", "audit-tip")`) or as text with spaces (`"wide audit-tip"`), `""` to clear a class the page or a parent
@@ -347,10 +358,10 @@ style_moving <- function(style) {
 #' `"leader"` (an elbow with a dot on the item), `"curve"` or `"none"`; a [tip_join()] adds its size, where along
 #' the item it lands, and its colour. A table row's tip opens at the pointer and draws no join; the tips of cells and
 #' headers draw one.
-#' `gap` is the space between the tag and the tip, `max_width` the widest a hint grows, and `pin_width` the widest a
-#' pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
-#' engine's page contract, so a value outside one stops with an error that names it. A tip is also kept inside the
-#' window.
+#' `gap` is the space between the tag and the tip, `max_width` the widest a hint grows, `pin_width` the widest a
+#' pinned tip grows, and `more_height` how tall the long form of a hint grows, all in pixels and all whole numbers. R
+#' checks them against the ranges in the hovercraft tip engine's page contract, so a value outside one stops with an
+#' error that names it. A tip is also kept inside the window.
 #'
 #' They are written the way a theme is, on the page or on one tag, and a value set nearer the tip wins, one value at a
 #' time: a tag that sets only `gap` keeps the page's `motion`, and `motion` merges part by part. They apply with a
@@ -432,6 +443,10 @@ style_moving <- function(style) {
 #'   inherit. It is also kept inside the window.
 #' @param pin_width The widest a pinned tip grows, in pixels: a whole number from 240 to 720, or `NULL` (the default) to
 #'   inherit.
+#' @param more_height How tall the long form of a hint ([tip_more()]) grows before it scrolls, in pixels: a whole number
+#'   from 120 to 960, or `NULL` (the default) to inherit. With nothing set it is 20 rem (320 pixels at the browser's
+#'   usual text size) or half the window, whichever is less. A hint is also kept inside the window, and a pinned tip
+#'   scrolls as a whole, so this does not change it.
 #' @param toolbar The look of the buttons area, a [tip_toolbar()] (its offset, chip, rounded corners and icons), or
 #'   `NULL` (the default) to inherit. See the section on the buttons area.
 #'
@@ -440,10 +455,12 @@ style_moving <- function(style) {
 #' @family tooltips
 #' @examples
 #' tip_style("sober")
+#' tip_style("contrast") # for low vision and projectors
 #' tip_style("sober", theme = tip_theme(light = list(bg = "#1b3a6b", text = "#ffffff")))
 #' tip_style(class = "wide")
 #' tip_style(class = "") # clears a class set above
 #' tip_style("sober", motion = "slide", max_width = 280)
+#' tip_style(more_height = 480) # room for a long form
 #' tip_style("modern", shape = "pill")
 #' tip_style("modern", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = TRUE))
 #' tip_style(join = tip_join("curve", size = 2.5, anchor = "start"))
@@ -466,6 +483,7 @@ tip_style <- function(
   gap = NULL,
   max_width = NULL,
   pin_width = NULL,
+  more_height = NULL,
   toolbar = NULL
 ) {
   call <- rlang::current_env()
@@ -509,7 +527,8 @@ tip_style <- function(
     shape$type,
     shape$intensity,
     shape$colour,
-    join$colour
+    join$colour,
+    style_number(more_height, "more_height", call)
   )
 }
 
@@ -592,7 +611,7 @@ size_css <- function(style, scope) {
 size_values <- function(style) {
   set <- Filter(Negate(is.null), style[size_fields])
   set$motion <- NULL
-  # What is left are the whole-number settings (`gap`, `max_width`, `pin_width`), in pixels.
+  # What is left are the whole-number settings (`gap`, `max_width`, `pin_width`, `more_height`), in pixels.
   values <- lapply(set, function(value) paste0(value, "px"))
   names(values) <- vapply(names(set), function(name) size_field(name)$maps_to, "")
   # A motion has two variables: how a tip enters (`initial` for a word CSS does not carry, so that a motion set farther
@@ -814,6 +833,8 @@ style_tag <- function(style, call = rlang::caller_env()) {
   # A tag's theme and its size and motion settings share one marker, named by a hash of them all.
   theme <- style_theme_for_css(style)
   set <- list(theme = theme, size = style[size_fields])
+  # A setting left out is not in the hash's list here, so a style without it keeps the marker it had.
+  set$size$more_height <- style$more_height
   set$size$moves <- style$moves
   set$size$buttons <- style$buttons
   set$size$shape <- style$shape
@@ -890,6 +911,7 @@ format.hc_style <- function(x, ...) {
     if (!is.null(x$gap)) paste0("gap = ", x$gap),
     if (!is.null(x$max_width)) paste0("max_width = ", x$max_width),
     if (!is.null(x$pin_width)) paste0("pin_width = ", x$pin_width),
+    if (!is.null(x$more_height)) paste0("more_height = ", x$more_height),
     if (!is.null(style_toolbar(x))) paste0("toolbar = ", format(style_toolbar(x)))
   )
   paste0("tip_style(", paste(args, collapse = ", "), ")")

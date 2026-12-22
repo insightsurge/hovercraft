@@ -64,7 +64,7 @@ preset_file <- function(name) jsonlite::read_json(engine_path("presets", paste0(
 
 # The size and motion settings of a tip: the engine's preset fields that a page or a tag may also set. Their names are
 # the arguments of tip_style(); the range or the choices come from the engine's page contract, tip.json.
-size_fields <- c("motion", "gap", "max_width", "pin_width")
+size_fields <- c("motion", "gap", "max_width", "pin_width", "more_height")
 
 #' The contract's rule for one setting a page or a tag may set.
 #' @noRd

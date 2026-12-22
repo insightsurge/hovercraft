@@ -319,3 +319,57 @@ describe("author HTML in table cells, headers and a long form", {
     expect_identical(page$problems(), character())
   })
 })
+
+# A preset that draws its title in white on a coloured band drew the HTML title in white with no band (#517).
+describe("a title given as HTML (#517)", {
+  presets <- preset_names()
+  item <- function(id, preset, title, left, top) {
+    place(
+      tip_on(
+        htmltools::tags$button(id = id, type = "button", id),
+        template = tip_template(tip_title(title), tip_text("Some words under it")),
+        style = preset
+      ),
+      sprintf("left: %dpx; top: %dpx;", left, top)
+    )
+  }
+  file <- page_file(
+    use_hovercraft(),
+    Map(
+      function(preset, top) {
+        list(
+          item(paste0(preset, "-html"), preset, htmltools::HTML("An <i>HTML</i> title"), 40L, top),
+          item(paste0(preset, "-text"), preset, "A text title", 440L, top)
+        )
+      },
+      presets,
+      # The presets share the window's 700 px, however many there are.
+      seq(20L, by = 600L %/% length(presets), length.out = length(presets))
+    )
+  )
+  page <- local_page(file, environment())
+  # The colour of the open hint's title, and the fill drawn behind it: that of the nearest element that has one.
+  title_look <- function(id) {
+    page$hover(paste0("#", id))
+    jsonlite::fromJSON(page$evaluate(sprintf(
+      paste0(
+        "(() => { const title = document.querySelector('.%1$s:not([hidden]) .%1$s-title'); let at = title;",
+        " while (getComputedStyle(at).backgroundColor === 'rgba(0, 0, 0, 0)') at = at.parentElement;",
+        " return JSON.stringify([getComputedStyle(title).color, getComputedStyle(at).backgroundColor]); })()"
+      ),
+      engine_names()$css
+    )))
+  }
+
+  for (mode in c("light", "dark")) {
+    it(paste("is as readable as a title given as text, in", mode), {
+      page$evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s'); 0", mode))
+      for (preset in presets) {
+        got <- title_look(paste0(preset, "-html"))
+        expect_gte(contrast_ratio(got[[1]], got[[2]]), 4.5, label = paste("the contrast in", preset))
+        expect_identical(got, title_look(paste0(preset, "-text")), info = preset)
+      }
+      expect_identical(page$problems(), character())
+    })
+  }
+})

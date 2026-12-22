@@ -1,5 +1,17 @@
 # hovercraft (development version)
 
+* `tip_presets()` lists a new preset, `"contrast"`, for readers with low vision and for projectors: black on white, or white on black in dark mode, with a 2 pixel edge, bold labels, a 3 pixel focus ring and no shadow. Its words are at 7:1 or more on its fill, light and dark (#505).
+
+* `tip_text()` gains `size`: `"large"` for a headline number, `"small"` for fine print. How big each one is follows the sizes of the preset or theme, and no words are drawn smaller than 12 pixels. It also works for a text given as HTML. Left out, the text has its usual size (#449).
+
+* `tip_style()` gains `more_height`, how tall the long form of a hint grows before it scrolls: a whole number of pixels from 120 to 960, for a page, a table or one tag. The default stays 20 rem or half the window, whichever is less (#432).
+
+* `tip_base()` gains `inset_shadow`, shadows drawn inside the tip's edge beside its `shadow`. It takes CSS `box-shadow` text with the word `inset` in each shadow, three at most (#518).
+
+* Words in backticks in a tip take the tip's colours, not the page's own colours for code. On a dark Bootstrap theme they could be white on white in a light tip. The `code` block of `tip_theme()` gives them its colours, typeface and corner (#503).
+
+* A title given as HTML, `tip_title(HTML("An <i>HTML</i> title"))`, stands on the heading's band as a title given as text does. In the `"modern"` and `"lively"` presets its words were white on white in light mode. A theme's `heading` block styles it too (#517).
+
 * The two R options, `hovercraft.style` and `hovercraft.contrast_warnings`, have a help page of their own, `?"hovercraft-options"`: what each does, its values and default, and when to use `use_hovercraft()` instead (#198).
 
 * `tip_more()` gains `cue`: `FALSE` leaves out the line in a hint that says there is more to show, such as "More when pinned", for one tag or the rows of a table. Tips inside that tag have no such line either, unless they set `cue = TRUE`. The default shows it, as before (#432).

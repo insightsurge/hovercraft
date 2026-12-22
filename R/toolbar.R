@@ -71,8 +71,8 @@ toolbar_values <- function(buttons) {
 #'   the edge read against the page; `FALSE` for none; or `NULL` (the default) to inherit. The contrast check of a theme
 #'   given with it measures the buttons on the chip when there is one.
 #' @param rounded `TRUE` for round buttons, `FALSE` for square ones, or `NULL` (the default) to inherit. Round buttons
-#'   replace the corner a preset gives its buttons block; square buttons leave it as it is (sober and dense keep their
-#'   small corner). A corner you give with `tip_theme(buttons = tip_box(radius = ))` beats `rounded`.
+#'   replace the corner a preset gives its buttons block; square buttons leave it as it is (sober, dense and contrast
+#'   keep their small corner). A corner you give with `tip_theme(buttons = tip_box(radius = ))` beats `rounded`.
 #' @param icons The icons of the tip's buttons, a named list of icon tags keyed `pin`, `close` and `more`, or `NULL`
 #'   (the default) to inherit. See the section on icons.
 #'

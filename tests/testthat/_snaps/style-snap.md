@@ -53,7 +53,7 @@
     Condition
       Error in `tip_style()`:
       ! `preset` is "sobre", which is not a preset.
-      i The presets are "bubble", "dense", "editorial", "hud", "lively", "modern", "sober", "swiss", "terminal", "none". Did you mean "sober"?
+      i The presets are "bubble", "contrast", "dense", "editorial", "hud", "lively", "modern", "sober", "swiss", "terminal", "none". Did you mean "sober"?
 
 # the style errors / say what a class name is, and which start is reserved
 
@@ -135,7 +135,7 @@
       Error in `tip_style()`:
       ! `...` must be empty.
       x Not an argument: "themee".
-      i The arguments are `preset`, `theme`, `class`, `shape`, `join`, `pulse`, `motion`, `gap`, `max_width`, `pin_width`, and `toolbar`.
+      i The arguments are `preset`, `theme`, `class`, `shape`, `join`, `pulse`, `motion`, `gap`, `max_width`, `pin_width`, `more_height`, and `toolbar`.
 
 ---
 
@@ -145,7 +145,7 @@
       Error in `tip_style()`:
       ! `...` must be empty.
       x Not an argument: "delay".
-      i The arguments are `preset`, `theme`, `class`, `shape`, `join`, `pulse`, `motion`, `gap`, `max_width`, `pin_width`, and `toolbar`.
+      i The arguments are `preset`, `theme`, `class`, `shape`, `join`, `pulse`, `motion`, `gap`, `max_width`, `pin_width`, `more_height`, and `toolbar`.
 
 # the style errors / print a style
 

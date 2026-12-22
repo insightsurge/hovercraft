@@ -20,7 +20,7 @@ looks_page_code <- function(preset, motion) {
 # The figure as code: one word in each preset. style = on a tag beats the page's look.
 looks_figure_code <- function() {
   strip <- code_strip(
-    "The five looks, each on its own word.",
+    "The presets, each on its own word.",
     "seq_len(nrow(looks))",
     "i",
     code_call(
@@ -98,13 +98,13 @@ looks_steps <- function() {
   dark <- function(input) identical(input$page_mode, "dark")
   list(
     step(
-      "Rest on each of the five words: each tip has its own look, whatever the page's look is.",
+      "Rest on each of the preset words: each tip has its own look, whatever the page's look is.",
       "a word's tip changes when the page's look changes.",
       "#looks .strip",
       on_hint("look_editorial")
     ),
     step(
-      "Choose *editorial* for the page, then rest on *page word*: it takes the serif look; the five words keep theirs.",
+      "Choose *editorial* for the page, then rest on *page word*: it takes the serif look; the preset words keep theirs.",
       "a tip keeps the old look.",
       "#looks_preset",
       on_hint("look_page", when = chose("looks_preset", "editorial", "sober"))
@@ -131,7 +131,7 @@ plate_looks_ui <- function(query) {
   plate(
     "looks",
     lede = htmltools::tagList(
-      "Five presets come with the package. The page takes one look for every tip, once, in its UI:",
+      "The package comes with presets, whole looks with a name. The page takes one look for every tip, once, in its UI:",
       htmltools::tags$code("use_hovercraft(style =)"),
       "takes a preset's name, or a",
       htmltools::tags$code("tip_style()"),
@@ -155,7 +155,7 @@ plate_looks_ui <- function(query) {
       htmltools::tags$code("style ="),
       "takes, and the page's call beats it."
     ),
-    caption = "The five looks, each on its own word, and a word that takes the page's look.",
+    caption = "The presets, each on its own word, and a word that takes the page's look.",
     steps = looks_steps(),
     code = code_text(paste0(looks_page_code(query$preset, query$motion), "\n\n", looks_figure_code())),
     log_empty = "Nothing yet. Rest on a look.",

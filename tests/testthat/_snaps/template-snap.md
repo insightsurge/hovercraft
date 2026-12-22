@@ -37,7 +37,7 @@
       tip_template(list(type = "text", text = "x", colour = "red"))
     Condition
       Error in `tip_template()`:
-      ! Block 1 has fields a "text" block does not take: "colour". It takes "text".
+      ! Block 1 has fields a "text" block does not take: "colour". It takes "text" and "size".
 
 # the template errors / say what a template name may be
 

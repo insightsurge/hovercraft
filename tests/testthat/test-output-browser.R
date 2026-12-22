@@ -560,3 +560,57 @@ describe("tip_output() in a tip_table() template, in a live Shiny app", {
     expect_identical(page$problems(), character())
   })
 })
+
+# The ring of Retry follows the tip, as the rings of the tip's own buttons do (#505): the contrast preset's 3 px and its
+# colour, and 2 px in the words' colour in a preset that sets neither.
+describe("the focus ring of Retry in a tip", {
+  app <- start_app(function() {
+    item <- function(preset) {
+      tip_on(
+        htmltools::tags$div(preset, id = preset, tabindex = "0"),
+        template = tip_template(tip_output(paste0("fails_", preset))),
+        id = paste0(preset, "_tip"),
+        pin = TRUE,
+        style = preset
+      )
+    }
+    ui <- bslib::page_fluid(
+      use_hovercraft(),
+      item("contrast"),
+      item("sober"),
+      shiny::textOutput("fails_contrast"),
+      shiny::textOutput("fails_sober")
+    )
+    shiny::shinyApp(ui, function(input, output, session) {
+      output$fails_contrast <- shiny::renderText(stop("no data"))
+      output$fails_sober <- shiny::renderText(stop("no data"))
+    })
+  })
+  page <- local_page(app$url, environment())
+
+  it("is as wide as the preset says, in the preset's colour", {
+    expect_true(page$wait_connected())
+    rings <- lapply(c(contrast = "contrast", sober = "sober"), function(preset) {
+      page$pin_key(paste0("#", preset))
+      expect_true(page$wait_pinned())
+      retry <- "document.querySelector('.hc-tip-pin:not([hidden]) .hc-output-retry')"
+      expect_true(page$wait_until(sprintf("!!%s && %1$s.getClientRects().length > 0", retry)))
+      # A key was the last input, so a focus set by the script shows its ring.
+      got <- jsonlite::fromJSON(page$evaluate(sprintf(
+        paste0(
+          "(() => { const b = %s; b.focus(); const s = getComputedStyle(b);",
+          " return JSON.stringify({ width: s.outlineWidth, ring: s.outlineColor, words: s.color }); })()"
+        ),
+        retry
+      )))
+      page$evaluate("window.Hovercraft.close(); 0")
+      expect_true(page$wait_unpinned())
+      got
+    })
+    expect_identical(rings$contrast$width, "3px")
+    focus <- grDevices::col2rgb(preset_file("contrast")$light$focus)
+    expect_identical(rings$contrast$ring, sprintf("rgb(%s)", paste(focus, collapse = ", ")))
+    expect_identical(rings$sober$width, "2px")
+    expect_identical(rings$sober$ring, rings$sober$words)
+  })
+})

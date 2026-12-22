@@ -1,6 +1,6 @@
 {
   "product": "hovercraft",
-  "version": "0.65.0",
+  "version": "0.67.1",
   "global": "Hovercraft",
   "prefix": "hc",
   "css": "hc",
@@ -127,6 +127,7 @@
   },
   "presets": [
     "bubble",
+    "contrast",
     "dense",
     "editorial",
     "hud",
@@ -175,13 +176,36 @@
         "required": true,
         "min": 0,
         "max": 16,
+        "by_shape": {
+          "card": {
+            "min": 0,
+            "max": 16
+          },
+          "cut": {
+            "min": 0,
+            "max": 16
+          },
+          "pill": {
+            "min": 0,
+            "max": 16
+          },
+          "block": {
+            "min": 0,
+            "max": 16
+          },
+          "edge": {
+            "min": 0,
+            "max": 16
+          }
+        },
+        "depends_on": "shape",
         "maps_to": "radius",
         "group": "box",
         "channels": [
           "preset",
           "css"
         ],
-        "about": "The corner in px. 16 at most: a pill clips a two-line tip's text at the corners."
+        "about": "The corner in px, held to the range of the preset's shape (by_shape; a preset with no shape is a card): 0 to 16 for every shipped shape, since a larger corner clips a two-line tip's text. A new shape's row may allow more. min and max are written from the table."
       },
       "line_width": {
         "type": "theme",
@@ -194,6 +218,18 @@
           "css"
         ],
         "about": "Experimental. The width of the tip's edge in px. Left out: the shape's own (1 px, the block 2 px). Limits: rules.tip_theme.props.line-width, with its preset cap."
+      },
+      "focus_width": {
+        "type": "theme",
+        "prop": "focus-width",
+        "required": false,
+        "maps_to": "focus-width",
+        "group": "theme",
+        "channels": [
+          "preset",
+          "css"
+        ],
+        "about": "The width of the focus ring on a tip's buttons and links in px. Left out: the page's own (--hc-focus-width, 2 px). Limits: rules.tip_theme.props.focus-width, with its preset cap."
       },
       "font": {
         "type": "font",
@@ -416,6 +452,19 @@
           "css"
         ],
         "about": "Maximum width of a pinned tip in px (and the fixed width of a tip with a host slot or row group); capped at the window less sixteen px."
+      },
+      "more_height": {
+        "type": "integer",
+        "required": false,
+        "min": 120,
+        "max": 960,
+        "maps_to": "more-max-height",
+        "group": "box",
+        "channels": [
+          "preset",
+          "css"
+        ],
+        "about": "The most the long form of a hover hint takes in height, in px, before it scrolls; a tip never outgrows the window, and a pinned tip scrolls as a whole. Left out: the page's --hc-tip-more-max-height, else the smaller of half the window and 20rem."
       },
       "motion": {
         "type": "motion",
@@ -685,36 +734,53 @@
           "url("
         ],
         "maps_to": "shadow",
-        "about": "A box-shadow, or none. Left out in dark: light's."
+        "about": "A box-shadow, or none; inset layers go in inset_shadow. Left out in dark: light's."
+      },
+      "inset_shadow": {
+        "type": "shadow",
+        "required": false,
+        "max_layers": 3,
+        "pattern": "^[A-Za-z0-9 ,.()#%_-]+$",
+        "forbidden": [
+          "url("
+        ],
+        "each_layer": "inset",
+        "maps_to": "inset-shadow",
+        "about": "Inset box-shadow layers only (every layer says inset; at most three), drawn inside the box's edge together with the shadow and with whatever the shape draws (the block's hard shadow stays). Left out in dark: light's; left out in both: no inset shadow and the tip draws as before. A tip drawn in place keeps it and drops the outer shadow; forced colours draw neither. Limits: the arrow is drawn over an inset ring (a gap in the ring under the arrow), and a bleeding heading band covers the ring along its edges."
       },
       "muted": {
         "type": "colour",
         "required": false,
         "maps_to": "muted",
+        "pair": "shared/bg",
         "about": "The quiet words (kicker, meta, labels, the foot). Left out: the ink mixed over the fill."
       },
       "link": {
         "type": "colour",
         "required": false,
         "maps_to": "link",
+        "pair": "shared/bg",
         "about": "Links in a tip's words. Left out: the words' colour."
       },
       "accent": {
         "type": "colour",
         "required": false,
         "maps_to": "accent",
+        "pair": "shared/bg",
         "about": "The buttons' and More's words and icons. Left out: the words' colour."
       },
       "focus": {
         "type": "colour",
         "required": false,
         "maps_to": "focus",
+        "pair": "focus/bg",
         "about": "A control's focus ring. Left out: the ink."
       },
       "join_colour": {
         "type": "colour",
         "required": false,
         "maps_to": "join-colour",
+        "pair": "join_colour/bg",
         "about": "Experimental. The join's colour: a line's, leader's or curve's stroke and the leader's dot, and the arrow's edge. Left out: the edge (line)."
       },
       "shape_colour": {
@@ -934,6 +1000,15 @@
         "min": 0,
         "preset_max_px": 4
       },
+      "focus-width": {
+        "type": "length",
+        "bare": "px",
+        "units": [
+          "px"
+        ],
+        "min": 2,
+        "preset_max_px": 4
+      },
       "pad": {
         "type": "length",
         "bare": "px",
@@ -970,6 +1045,9 @@
       "shadow": {
         "type": "shadow"
       },
+      "inset-shadow": {
+        "type": "shadow"
+      },
       "bleed": {
         "type": "boolean",
         "written": [
@@ -994,7 +1072,9 @@
       "accent",
       "focus",
       "join-colour",
-      "shape-colour"
+      "shape-colour",
+      "inset-shadow",
+      "focus-width"
     ],
     "blocks": {
       "heading": {
@@ -1180,6 +1260,68 @@
         "out": "cubic-bezier(0, 0, 0.2, 1)",
         "emphasized": "cubic-bezier(0.2, 0, 0, 1)",
         "spring": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+      },
+      "frame": {
+        "fields": {
+          "opacity": {
+            "min": 0,
+            "max": 1,
+            "rest": 1
+          },
+          "travel": {
+            "min": -48,
+            "max": 48,
+            "rest": 0
+          },
+          "scale": {
+            "min": 0,
+            "max": 2,
+            "rest": 1
+          },
+          "scale_along": {
+            "min": 0,
+            "max": 2,
+            "rest": 1
+          },
+          "scale_across": {
+            "min": 0,
+            "max": 2,
+            "rest": 1
+          },
+          "turn": {
+            "min": -180,
+            "max": 180,
+            "rest": 0
+          },
+          "fold": {
+            "min": -90,
+            "max": 90,
+            "rest": 0
+          },
+          "reveal": {
+            "min": 0,
+            "max": 1,
+            "rest": 1
+          },
+          "blur": {
+            "min": 0,
+            "max": 16,
+            "rest": 0
+          }
+        },
+        "offset": {
+          "min": 0,
+          "max": 1
+        },
+        "easing": {
+          "from": "curves"
+        },
+        "origins": [
+          "near",
+          "centre",
+          "corner"
+        ],
+        "perspective": 600
       }
     },
     "pins": {
@@ -1328,6 +1470,14 @@
             "type": "string",
             "required": true
           },
+          "size": {
+            "type": "enum",
+            "required": false,
+            "values": [
+              "small",
+              "large"
+            ]
+          },
           "parent": {
             "type": "string",
             "required": false
@@ -1364,6 +1514,14 @@
             "type": "string",
             "required": false
           },
+          "size": {
+            "type": "enum",
+            "required": false,
+            "values": [
+              "small",
+              "large"
+            ]
+          },
           "parent": {
             "type": "string",
             "required": false
@@ -1374,7 +1532,8 @@
         "elements": [
           "text",
           "title",
-          "badge"
+          "badge",
+          "heading"
         ]
       },
       "badge": {
@@ -1769,6 +1928,14 @@
           "type": "string",
           "required": true
         },
+        "size": {
+          "type": "enum",
+          "required": false,
+          "values": [
+            "small",
+            "large"
+          ]
+        },
         "parent": {
           "type": "string",
           "required": false
@@ -1808,6 +1975,14 @@
           "type": "string",
           "required": false
         },
+        "size": {
+          "type": "enum",
+          "required": false,
+          "values": [
+            "small",
+            "large"
+          ]
+        },
         "parent": {
           "type": "string",
           "required": false
@@ -1817,7 +1992,8 @@
       "elements": [
         "text",
         "title",
-        "badge"
+        "badge",
+        "heading"
       ],
       "pressable": "by_content",
       "placeholders": [
@@ -2038,6 +2214,15 @@
     "elements": {
       "type": "list",
       "note": "the theme elements (rules.tip_theme.blocks) the block draws; a node of the block carries the class of an element it names, never another's"
+    },
+    "width": {
+      "values": [
+        "auto",
+        "wide",
+        "fit"
+      ],
+      "default": "auto",
+      "note": "whether the block makes the tip wide: auto draws the wide tip when the block mounts (a chart), wide draws it whenever the block draws a node, mounting or not, fit never makes it wide, so a mounting block (a sparkline, a dot) draws inside the tip's own width; a group of blocks in a row still makes it wide"
     }
   },
   "tones": [
@@ -2274,6 +2459,6 @@
   "core_inputs": {
     "number_format": "64fbf8ae79a78f3f6fccac838402df5ff106e9fb87241ea90c3aa9eaa5095aa9",
     "markdown": "48ca7b3435ce08077f581cd9670fabfeb7da17ea7ab229cb74907ae26868ce8c",
-    "preset_rules": "d06607866ecc1440c0aaa47fc398384ef3f89656ce6b10ed2e4859bee894427a"
+    "preset_rules": "4c78d00314a0ee4693d1ba612a01243a1c116841d6324f6a6ebeca3e3501ce0e"
   }
 }

@@ -312,7 +312,8 @@ new_tip_theme <- function(
 #' @param base The whole tip and the colours its blocks share: a [tip_base()], or `NULL`.
 #' @param heading,badge,code,output,more,buttons Blocks with a box: each a [tip_box()], or `NULL`. `heading` holds the
 #'   title lines (`bleed = TRUE` takes its fill to the tip's edges, as a band), `badge` a [tip_badge()], `code` a code
-#'   block, `output` a [tip_output()], `more` the More button, and `buttons` the pin, Close and page buttons.
+#'   block (words in backticks in a [tip_text()] take its colours, typeface and corner too), `output` a
+#'   [tip_output()], `more` the More button, and `buttons` the pin, Close and page buttons.
 #' @param kicker,title,meta,text,label,value,foot Blocks of words: each a [tip_font()], or `NULL`. `title` is the title
 #'   line, `kicker` the line above it and `meta` the line under it (see [tip_title()]; both take `muted` with no colour
 #'   of their own, also inside a filled heading; a heading that sets its own `colour` gives them that),
@@ -961,7 +962,14 @@ theme_vars <- function(theme, mode) {
   prefix <- engine_names()$prefix
   roles <- theme_roles(theme, mode)
   names(roles) <- vapply(names(roles), function(role) paste0("--", prefix, "-", role_variables[[role]]), "")
-  c(unlist(roles), parts_vars(theme, mode), unlist(theme$tokens)) %||% character()
+  vars <- c(unlist(roles), parts_vars(theme, mode))
+  # "none" is written as a shadow that draws nothing: an inner shadow set here, or on a tag nearer the tip, joins it in
+  # one CSS list (see `no_shadow`).
+  shadow <- part_var(NULL, "shadow")
+  if (shadow %in% names(vars) && identical(tolower(vars[[shadow]]), "none")) {
+    vars[[shadow]] <- no_shadow
+  }
+  c(vars, unlist(theme$tokens)) %||% character()
 }
 
 # A font that is a bslib variable (a Bootswatch theme's `var(--bs-font-sans-serif)`) gets a fallback: a page with no

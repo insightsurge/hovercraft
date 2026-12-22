@@ -1,9 +1,11 @@
-# Section "size": how far a tip sits from its tag, how wide a hint and a pin grow, and a class of your own
-# (`tip_style(gap =, max_width =, pin_width =, class =)`, given to one tag).
+# Section "size": how far a tip sits from its tag, how wide a hint and a pin grow, how tall the long form of a hint
+# grows, and a class of your own (`tip_style(gap =, max_width =, pin_width =, more_height =, class =)`, given to one
+# tag).
 
 size_gaps <- c("4 px" = "4", "10 px" = "10", "18 px" = "18")
 size_max_widths <- c("240 px" = "240", "320 px" = "320", "440 px" = "440")
 size_pin_widths <- c("320 px" = "320", "480 px" = "480")
+size_more_heights <- c("120 px" = "120", "320 px" = "320")
 size_classes <- c("card-tip" = "card-tip", "ledger-tip" = "ledger-tip")
 
 size_hint <- paste(
@@ -14,6 +16,7 @@ size_code <- function(settings) {
   gap <- choice(settings$gap, size_gaps, "10")
   max_width <- choice(settings$max_width, size_max_widths, "320")
   pin_width <- choice(settings$pin_width, size_pin_widths, "480")
+  more_height <- choice(settings$more_height, size_more_heights, "320")
   class <- choice(settings$class, size_classes, "card-tip")
   code_call(
     "tip_on",
@@ -25,6 +28,7 @@ size_code <- function(settings) {
       gap = gap,
       max_width = max_width,
       pin_width = pin_width,
+      more_height = more_height,
       class = code_str(class)
     ),
     pin = "TRUE",
@@ -63,6 +67,15 @@ size_steps <- function() {
       on_pin("size_wait")
     ),
     step(
+      paste(
+        "Close the pinned tip and choose *120 px* for the long form, then rest on the tag and press *More*: the long",
+        "form scrolls inside the hint. With *320 px* it shows whole."
+      ),
+      "the hint grows as tall as the whole long form at 120 pixels, or its end is cut off with no way to scroll.",
+      "#size_more_height",
+      on_hint("size_wait", when = chose("size_more_height", "120", "320"))
+    ),
+    step(
       "Open your browser's inspector on the open tip: its box carries the class you chose, and no style comes with it.",
       "the class is missing, or the book gives it a look of its own.",
       tip_target("size_wait")
@@ -75,10 +88,10 @@ plate_size_ui <- function() {
     "size",
     lede = htmltools::tagList(
       htmltools::tags$code("tip_style()"),
-      "sets how far a tip sits from its tag and how wide a hint and a pinned tip grow, on one tag or on the whole",
-      "page.",
-      "All three are whole numbers of pixels: a gap from 0 to 24, a widest hint from 160 to 640 and a widest pin from",
-      "240 to 720. A value set on a tag beats the page's, one value at a time."
+      "sets how far a tip sits from its tag, how wide a hint and a pinned tip grow, and how tall the long form of a",
+      "hint grows before it scrolls, on one tag or on the whole page.",
+      "All four are whole numbers of pixels: a gap from 0 to 24, a widest hint from 160 to 640, a widest pin from",
+      "240 to 720 and a tallest long form from 120 to 960. A value set on a tag beats the page's, one value at a time."
     ),
     caption = paste(
       "One tag with a hint and a long form. The class is a hook for your own CSS: the book ships no style for",
@@ -95,7 +108,9 @@ plate_size_ui <- function() {
       choice_set("size_max_width", "Widest hint", size_max_widths, selected = "320"),
       "and a pinned tip to",
       choice_set("size_pin_width", "Widest pin", size_pin_widths, selected = "480"),
-      "wide, and give its box the class",
+      "wide; let the long form of a hint grow to",
+      choice_set("size_more_height", "Tallest long form", size_more_heights, selected = "320"),
+      "tall, and give the box the class",
       choice_set("size_class", "Class", size_classes)
     )
   )
@@ -109,6 +124,7 @@ plate_size_server <- function(input, output, session) {
         gap = input$size_gap,
         max_width = input$size_max_width,
         pin_width = input$size_pin_width,
+        more_height = input$size_more_height,
         class = input$size_class
       )
     )

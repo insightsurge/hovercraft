@@ -187,7 +187,7 @@ record <- list(
   branch = branch,
   files = as.list(recorded),
   sha256 = stats::setNames(lapply(recorded, function(name) sha256(file.path(dest, name))), recorded),
-  # A hash of each core input the tip is built from (Atlas #604): when these differ between two copies, the core under
+  # A hash of each core input the tip is built from: when these differ between two copies, the core under
   # the tip moved; when only the version or the tip's files differ, only the tip changed. Older engines have none.
   core_inputs = jsonlite::read_json(file.path(build, "tip.json"))$core_inputs,
   names = list(

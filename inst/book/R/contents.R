@@ -51,7 +51,7 @@ book_contents <- list(
       covers = list(
         tip_template = c("head", "body", "foot"),
         tip_title = "text",
-        tip_text = "text",
+        tip_text = c("text", "size"),
         tip_badge = c("text", "status"),
         tip_fields = character(),
         tip_define = character(),
@@ -142,7 +142,7 @@ book_contents <- list(
     book_section(
       "size",
       "Size and spacing",
-      covers = list(tip_style = c("gap", "max_width", "pin_width", "class"), tip_on = c("style", "more"))
+      covers = list(tip_style = c("gap", "max_width", "pin_width", "more_height", "class"), tip_on = c("style", "more"))
     ),
     book_section(
       "toolbar",
@@ -192,6 +192,7 @@ book_contents <- list(
           "shadow",
           "padding",
           "padding_x",
+          "inset_shadow",
           "muted",
           "link",
           "accent",

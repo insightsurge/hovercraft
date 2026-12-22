@@ -116,3 +116,59 @@ describe("template slots, module-safe names and dynamic badge status in a browse
     expect_identical(page$problems(), character())
   })
 })
+
+# tip_text(size = ) (#449): the block carries the word, and the page draws it at the preset's own large and small.
+describe("a size for one text block (#449)", {
+  template <- tip_template(
+    tip_text("{{ n | number:0 }}", size = "large"),
+    tip_text("orders this week"),
+    tip_text("Counts paid orders only.", size = "small"),
+    tip_text(htmltools::tags$b("In bold"), size = "large")
+  )
+  presets <- c("none", "swiss", "contrast")
+  page <- local_page(
+    page_file(
+      use_hovercraft(),
+      Map(
+        function(preset, left) {
+          place(
+            tip_on(
+              htmltools::tags$button(id = paste0("size-", preset), preset),
+              template = template,
+              record = list(n = 1420),
+              style = preset
+            ),
+            sprintf("top: 40px; left: %dpx;", left)
+          )
+        },
+        presets,
+        c(40L, 340L, 640L)
+      )
+    ),
+    environment()
+  )
+  # The computed text size of each text block of the open hint, in the template's order, in pixels.
+  sizes <- function(id) {
+    page$hover(paste0("#", id))
+    jsonlite::fromJSON(page$evaluate(sprintf(
+      paste0(
+        "JSON.stringify([...document.querySelectorAll('.%1$s:not([hidden]) .%1$s-text')]",
+        ".map((el) => Number.parseFloat(getComputedStyle(el).fontSize)))"
+      ),
+      engine_names()$css
+    )))
+  }
+
+  it("draws large above and small below the usual size, never under 12 pixels, words and HTML alike", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
+    for (preset in presets) {
+      got <- sizes(paste0("size-", preset))
+      expect_length(got, 4L)
+      expect_gt(got[[1]], got[[2]] * 1.2)
+      expect_lt(got[[3]], got[[2]])
+      expect_gte(got[[3]], 12)
+      expect_identical(got[[4]], got[[1]], info = preset)
+    }
+    expect_identical(page$problems(), character())
+  })
+})
