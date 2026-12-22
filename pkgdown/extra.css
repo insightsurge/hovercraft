@@ -618,10 +618,6 @@ main:has(.notfound-hex) .page-header :is(img.logo, .dont-index) {
 [data-bs-theme="dark"] .recipe-live .datatables {
   filter: none;
 }
-/* pkgdown hyphenates on phones, which breaks a short column header such as "owner" in two */
-.recipe-live .datatables {
-  hyphens: manual;
-}
 .recipe-pictures img {
   display: block;
   max-width: 100%;
