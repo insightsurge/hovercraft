@@ -701,6 +701,8 @@ describe("tip_table(marker =) in a browser", {
   rt_page <- local_page(rt_file, environment())
 
   it("draws a triangle on a DT cell and header cell, and leaves the sort arrows", {
+    # Opened before the reactable page, so behind it: the layer marks cells on a frame, and Chrome draws none there.
+    dt_page$front()
     expect_true(dt_page$wait_until("document.querySelectorAll('tbody td[data-hc-marker]').length === 2"))
     for (selector in c("tbody tr:first-child td:nth-child(2)", "thead th:nth-child(2)")) {
       got <- corner(dt_page, selector)
@@ -722,6 +724,7 @@ describe("tip_table(marker =) in a browser", {
   })
 
   it("draws a triangle on a reactable cell and header cell, and keeps it after a change of page", {
+    rt_page$front()
     expect_true(rt_page$wait_until("document.querySelectorAll('.rt-td[data-hc-marker]').length >= 2"))
     expect_match(corner(rt_page, ".rt-tbody [role=cell]:nth-child(2)")$image, "linear-gradient", fixed = TRUE)
     expect_match(corner(rt_page, "[role=columnheader][data-hc-marker]")$image, "linear-gradient", fixed = TRUE)
