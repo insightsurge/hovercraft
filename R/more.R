@@ -152,12 +152,7 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
       call = call
     )
   }
-  check_argument(
-    checkmate::check_choice(on, more_ons, null.ok = TRUE),
-    "on",
-    paste0("Give one of ", paste0("\"", more_ons, "\"", collapse = ", "), ", or {.code NULL} for \"button\"."),
-    call
-  )
+  check_one_of(on, more_ons, "on", call, ", or {.code NULL} for \"button\".")
   label <- check_more_label(label, on, call)
   pin <- check_more_pin(pin, on, call)
   as <- check_more_choice(as, "as", more_looks, on, call)
@@ -196,12 +191,7 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
 
 # `as` and `where` shape the control, so only the button moment has them; NULL is the default.
 check_more_choice <- function(value, arg, choices, on, call = rlang::caller_env()) {
-  check_argument(
-    checkmate::check_choice(value, choices, null.ok = TRUE),
-    arg,
-    paste0("Give one of ", paste0("\"", choices, "\"", collapse = ", "), ", or {.code NULL} for the default."),
-    call
-  )
+  check_one_of(value, choices, arg, call, ", or {.code NULL} for the default.")
   if (!is.null(value) && !is.null(on) && !identical(on, "button")) {
     hc_abort(
       c(
@@ -289,6 +279,12 @@ more_unpack <- function(more) {
   }
   list(content = more, on = "button", label = NULL, pin = NULL, as = NULL, where = NULL)
 }
+
+# Whether a long form needs a tip that can pin: `tip_more(on = "pin")` or `tip_more(pin = TRUE)`.
+more_needs_pin <- function(more, on, pin) {
+  !is.null(more) && (identical(on, "pin") || pin)
+}
+
 
 # What `tip_more(pin = NULL)`, the default, means for one tip: the "More" button pins the tip when its long form holds a
 # Shiny output and the tip can pin, since a hint closes on a click in it (a chart's legend, a tab, a field). A `pin` the

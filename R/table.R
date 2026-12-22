@@ -222,11 +222,7 @@ table_content <- function(
   }
   # Only a row can pin (`pin = TRUE`), so the long form of a table tip waits behind a button unless `tip_more(on = )`
   # says otherwise, and `on = "pin"`, like `pin = TRUE` of `tip_more()`, needs a row with a pin.
-  if (
-    !is.null(more_part) &&
-      (identical(more_given$on, "pin") || more_given$pin) &&
-      !(row && !is.null(own_pin))
-  ) {
+  if (more_needs_pin(more_part, more_given$on, more_given$pin) && !(row && !is.null(own_pin))) {
     what <- if (more_given$pin) "{.code tip_more(pin = TRUE)}" else "{.code tip_more(on = \"pin\")}"
     hc_abort(
       c(

@@ -57,11 +57,7 @@ join_size_any <- function(rule, x, arg, call) {
     call
   )
   ranges <- rule[[paste0("by_", rule$depends_on)]]
-  fits <- vapply(
-    ranges,
-    function(part) x >= part$min && x <= part$max && (!isTRUE(part$whole) || x == round(x)),
-    NA
-  )
+  fits <- vapply(ranges, function(part) in_range(x, part), NA)
   if (!any(fits)) {
     say <- sub("^a number or Npx: ", "", size_field("join_size")$say)
     style_abort(
@@ -158,7 +154,7 @@ join_size_over <- function(near_size, far_size, type, call = NULL) {
   rule <- join_size_rule(type)
   if (!is.null(near_size)) {
     # A size given with no type of its own meets the type it merges with here: drop one that type cannot take.
-    if (!is.null(rule) && !join_size_fits(rule, near_size)) {
+    if (!is.null(rule) && !in_range(near_size, rule)) {
       hc_warn(
         c(
           "A join {.arg size} of {near_size} does not fit a {.val {type}} join, so it is left out.",
@@ -173,12 +169,7 @@ join_size_over <- function(near_size, far_size, type, call = NULL) {
     }
     return(near_size)
   }
-  if (!is.null(rule) && join_size_fits(rule, far_size)) far_size else NULL
-}
-
-# Whether a join's size is inside its rule's range.
-join_size_fits <- function(rule, size) {
-  size >= rule$min && size <= rule$max && (!isTRUE(rule$whole) || size == round(size))
+  if (!is.null(rule) && in_range(far_size, rule)) far_size else NULL
 }
 
 # The engine's page and tag settings for a style's join size and anchor, as the values of their CSS variables, named by

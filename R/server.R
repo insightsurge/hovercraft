@@ -356,7 +356,7 @@ tip_update <- function(
   if (is_html(text) && !html_empty(text)) {
     # HTML words are an html block of their own, as in tip_on(); they beat a template given beside them, and the text
     # attribute goes, since the words are in the template.
-    inline <- list(template = tip_template(tip_text(text)), what = "{.arg text}", html = TRUE)
+    inline <- c(text_template(text, html = TRUE), html = TRUE)
     template <- NULL
     given <- setdiff(given, "template")
     removed <- union(setdiff(removed, "template"), "text")
@@ -366,8 +366,9 @@ tip_update <- function(
     arg_string(template, "template", null_ok = TRUE, na_ok = TRUE)
     holds_record <- "record" %in% given && !"record" %in% removed
     has_words <- is.character(text) && length(text) == 1L && !is.na(text) && nzchar(text)
-    if (holds_record && is.null(template) && has_words && length(check_text(text, "The words of `text`"))) {
-      inline <- list(template = tip_template(tip_text(text)), what = "{.arg text}")
+    # Unlike tip_on(), a template's name given here keeps the words as written: see "`text` and `template`" in the help.
+    if (holds_record && is.null(template) && has_words) {
+      inline <- text_template(text)
     }
   }
   if (!is.null(inline) && length(output_ids(list(inline$template)))) {

@@ -138,10 +138,16 @@ check_to <- function(x, arg = "to", call = rlang::caller_env()) {
 #' @noRd
 check_placement <- function(x, arg = "placement", call = rlang::caller_env()) {
   places <- unlist(engine_rules()$placement$values)
+  check_one_of(x, places, arg, call)
+}
+
+#' One of `choices`, or `NULL`; `note` ends the hint that lists them.
+#' @noRd
+check_one_of <- function(x, choices, arg, call, note = ", or {.code NULL}.") {
   check_argument(
-    checkmate::check_choice(x, places, null.ok = TRUE),
+    checkmate::check_choice(x, choices, null.ok = TRUE),
     arg,
-    paste0("Give one of ", paste0("\"", places, "\"", collapse = ", "), ", or {.code NULL}."),
+    paste0("Give one of ", paste0("\"", choices, "\"", collapse = ", "), note),
     call
   )
 }
@@ -205,6 +211,12 @@ check_value_enum <- function(rule, x, arg, call, what, class) {
   x
 }
 
+#' Whether a number fits a rule of the contract: from `min` to `max`, and whole where the rule says so.
+#' @noRd
+in_range <- function(x, rule) {
+  x >= rule$min && x <= rule$max && (!isTRUE(rule$whole) || x == round(x))
+}
+
 #' A whole number in the rule's range; the rule's sentence, without what it says of the page and tag setting, is the
 #' hint.
 #' @noRd
@@ -217,7 +229,7 @@ check_value_number <- function(rule, x, arg, call, unit) {
     paste0("Give one whole number from ", low, " to ", high, " (", unit, "), or {.code NULL}."),
     call
   )
-  if (x != round(x) || x < low || x > high) {
+  if (!in_range(x, list(min = low, max = high, whole = TRUE))) {
     style_abort(
       c(
         "{.arg {arg}} is {.val {x}}, which is not a whole number from {low} to {high}.",
@@ -256,7 +268,7 @@ check_value_by <- function(rule, x, arg, call, unit, on, what, class, warning_cl
     return(NULL)
   }
   whole <- isTRUE(part$whole)
-  if (x < part$min || x > part$max || (whole && x != round(x))) {
+  if (!in_range(x, part)) {
     style_abort(
       c(
         paste0("{.arg {arg}} is {.val {x}}, which ", what, " of {.val {on}} cannot take."),
