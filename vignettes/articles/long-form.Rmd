@@ -45,6 +45,19 @@ tip_on(
 )
 ```
 
+A hint whose long form waits for a pin says so in a small line under its words, "More when pinned". When your own words
+already say it, `cue = FALSE` leaves the line out (needs hovercraft 0.2.0):
+
+```{r}
+tip_on(
+  htmltools::tags$span("ADLB", tabindex = "0"),
+  "Laboratory data. Pin for the details.",
+  more = tip_more("One row per subject, test and visit.", on = "pin", cue = FALSE),
+  pin = TRUE,
+  id = "adlb"
+)
+```
+
 ## The button
 
 These apply only with the default `on = "button"`; with another moment they stop with an error.

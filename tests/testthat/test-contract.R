@@ -41,7 +41,8 @@ describe("the core files", {
   })
 })
 
-# Every `hc` name a script or a style sheet writes, its comments left out.
+# Every `hc` name a script or a style sheet writes, its comments left out. A name reached through `dataset` counts as the
+# attribute it is: `dataset.hcOutput` and `dataset['hcOutput']` are `data-hc-output`.
 names_written <- function(path, prefix) {
   text <- paste(readLines(path, warn = FALSE), collapse = "\n")
   text <- gsub("(?s)/\\*.*?\\*/", " ", text, perl = TRUE)
@@ -59,8 +60,28 @@ names_written <- function(path, prefix) {
     prefix,
     ":[a-z-]+)"
   )
-  unique(unlist(regmatches(text, gregexpr(pattern, text, perl = TRUE))))
+  key <- paste0("\\bdataset(?:\\??\\.|(?:\\?\\.)?\\[\\s*[\"'`])\\K", prefix, "[A-Z][A-Za-z0-9]*")
+  keys <- unlist(regmatches(text, gregexpr(key, text, perl = TRUE)))
+  unique(c(
+    unlist(regmatches(text, gregexpr(pattern, text, perl = TRUE))),
+    if (length(keys)) paste0("data-", gsub("([A-Z])", "-\\L\\1", keys, perl = TRUE))
+  ))
 }
+
+describe("names_written()", {
+  it("reads a name written through dataset as its attribute, and leaves other keys and comments out", {
+    path <- withr::local_tempfile(fileext = ".js")
+    writeLines(
+      c(
+        "root.dataset.hcOutput = id; // dataset.hcComment",
+        "el?.dataset?.hcMoreRoom; el.dataset['hcTwoWords'] = 1;",
+        "slot.dataset.state = 'x'; const hcOther = el.dataset.hchild;"
+      ),
+      path
+    )
+    expect_setequal(names_written(path, "hc"), c("data-hc-output", "data-hc-more-room", "data-hc-two-words"))
+  })
+})
 
 describe("inst/layers.json", {
   prefix <- engine_names()$prefix

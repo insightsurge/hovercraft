@@ -13,9 +13,11 @@ tip_base(
   border = NULL,
   family = NULL,
   size = NULL,
+  border_width = NULL,
   radius = NULL,
   shadow = NULL,
-  space = NULL,
+  padding = NULL,
+  padding_x = NULL,
   muted = NULL,
   link = NULL,
   accent = NULL,
@@ -65,13 +67,22 @@ text such as \code{"14px"} (12 to 40),
 \code{"0.85em"} or \code{"1rem"} (0.5 to 3), or a CSS variable. Words are drawn at 12 pixels at least, so a small \code{em} or
 \code{rem} size may be drawn larger.}
 
+\item{border_width}{The width of the tip's edge: a number of pixels (as a number or as text of whole digits), text
+with \code{px}, \code{em} or \code{rem}, or a CSS variable. \code{0} draws no edge. Left out, the edge is as wide as the preset says,
+or 1 pixel (2 for the \code{"offset"} shape of \code{\link[=tip_shape]{tip_shape()}}).}
+
 \item{radius}{The corner: a number of pixels (as a number or as text of whole digits), text with \code{px}, \code{em}, \code{rem} or
 \verb{\%}, or a CSS variable.}
 
 \item{shadow}{The tip's shadow: CSS \code{box-shadow} text, \code{"none"}, or a CSS variable.}
 
-\item{space}{The space inside the tip: a number of pixels (as a number or as text of whole digits), text with \code{px},
-\code{em} or \code{rem}, or a CSS variable.}
+\item{padding}{The space between the edge and what is inside, of the tip in \code{tip_base()} and of the block's box in
+\code{tip_box()}: a number of pixels (as a number or as text of whole digits), text with \code{px}, \code{em} or \code{rem}, or a CSS
+variable. It is one value for all four sides, in every preset; the \code{"pill"} shape of \code{\link[=tip_shape]{tip_shape()}} adds room for
+its round ends.}
+
+\item{padding_x}{The space at the tip's two sides, where it differs from the space above and below. It takes what
+\code{padding} takes. A \code{padding} set nearer the tip, with no \code{padding_x} beside it, is all four sides there too.}
 
 \item{muted, link, accent, focus}{Colours the blocks share: \code{muted} for quiet words (the kicker, the meta line, a
 field's label, the foot),
@@ -87,10 +98,6 @@ keyboard's focus.}
 \item{tracking}{The space between letters, in em: a number from -0.05 to 0.3.}
 
 \item{lineheight}{The height of a line, as a multiple of the text size: a number from 1 to 2.}
-
-\item{padding}{The space inside the box: a number of pixels (as a number or as text of whole digits), text with \code{px},
-\code{em} or \code{rem}, or a CSS variable. Every
-length is one value, for all four sides or corners.}
 
 \item{bleed}{For the \code{heading} block only: \code{TRUE} takes its fill to the tip's edges, as a band. The corner buttons
 then sit on the band, and their words are measured on its fill unless \code{buttons} sets a fill of its own.}
@@ -136,7 +143,14 @@ tip_base(
 tip_font(weight = 700, case = "upper", tracking = 0.05)
 tip_box(fill = "#f1f5f9", radius = 4, font = tip_font(family = "Menlo, monospace"))
 tip_theme(
-  base = tip_base(fill = "#ffffff", colour = "#0f172a", muted = "#475569", radius = 8),
+  base = tip_base(
+    fill = "#ffffff",
+    colour = "#0f172a",
+    muted = "#475569",
+    radius = 8,
+    padding = 8,
+    padding_x = 14
+  ),
   heading = tip_box(fill = "#0f766e", colour = "#ffffff", bleed = TRUE),
   title = tip_font(weight = 700, colour = "#ffffff"),
   label = tip_font(case = "upper", size = "0.8em"),
@@ -146,6 +160,7 @@ tip_theme(
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
 \code{\link[=tip_join]{tip_join()}},

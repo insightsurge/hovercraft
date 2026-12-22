@@ -181,6 +181,7 @@ tip_theme(light = list(radius = 8)) + tip_theme(label = tip_font(case = "upper")
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
 \code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},

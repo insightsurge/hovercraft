@@ -103,7 +103,8 @@ beats it, part by part (a page call that sets only a theme keeps the option's pr
 both. A page call that gives a preset gives the page's whole look: what the option set and the page leaves out (its
 theme, sizes, motion, toolbar and icons) gives way to that preset. A bad value stops the first \code{\link[=tip_on]{tip_on()}} with an
 error that names the option, and a contrast warning comes once for each value. It is
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}.
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}. The two options that last for the whole R session are on one page:
+\link{hovercraft-options}.
 }
 
 \examples{
@@ -119,6 +120,7 @@ use_hovercraft(style = tip_toolbar(icons = list(pin = htmltools::tags$span("*"))
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
 \code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},

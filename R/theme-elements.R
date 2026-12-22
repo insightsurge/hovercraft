@@ -4,7 +4,8 @@
 # "upper"`, `tracking = 0.05`) so that its own readers take them again; they become CSS only when the theme is written.
 
 # The one table of names: each block and the helper that styles it, and each property with the helpers that take it,
-# its CSS suffix and the kind of value it takes. The variable is `--<prefix>-tip-<suffix>` for the base and
+# its CSS suffix (`base_suffix` where the engine has another for the base) and the kind of value it takes. The variable
+# is `--<prefix>-tip-<suffix>` for the base and
 # `--<prefix>-tip-<block>-<suffix>` for a block. The blocks are the engine's (`theme$blocks` of its page contract): its
 # kind is the helper, and `words` and `on` say where a block's words and fill fall back, for the contrast check (its
 # `ink_falls_to`, a shared colour of the base, and its `inside`, the block drawn behind it). The properties are R's own
@@ -29,8 +30,9 @@ part_props <- list(
   tracking = list(helpers = "font", suffix = "tracking", kind = "tracking"),
   lineheight = list(helpers = "font", suffix = "lineheight", kind = "lineheight"),
   radius = list(helpers = c("rect", "base"), suffix = "radius", kind = "radius"),
-  padding = list(helpers = "rect", suffix = "pad", kind = "length"),
-  space = list(helpers = "base", suffix = "space", kind = "length"),
+  border_width = list(helpers = "base", suffix = "line-width", kind = "length"),
+  padding = list(helpers = c("rect", "base"), suffix = "pad", base_suffix = "space", kind = "length"),
+  padding_x = list(helpers = "base", suffix = "space-x", kind = "length"),
   shadow = list(helpers = "base", suffix = "shadow", kind = "shadow"),
   bleed = list(helpers = "rect", suffix = "bleed", kind = "flag", only = "heading"),
   muted = list(helpers = "base", suffix = "muted", kind = "colour", contrast = TRUE),
@@ -422,8 +424,9 @@ box_font <- function(font, values, call) {
 #' @param radius The corner: a number of pixels (as a number or as text of whole digits), text with `px`, `em`, `rem` or
 #'   `%`, or a CSS variable.
 #' @param shadow The tip's shadow: CSS `box-shadow` text, `"none"`, or a CSS variable.
-#' @param space The space inside the tip: a number of pixels (as a number or as text of whole digits), text with `px`,
-#'   `em` or `rem`, or a CSS variable.
+#' @param border_width The width of the tip's edge: a number of pixels (as a number or as text of whole digits), text
+#'   with `px`, `em` or `rem`, or a CSS variable. `0` draws no edge. Left out, the edge is as wide as the preset says,
+#'   or 1 pixel (2 for the `"offset"` shape of [tip_shape()]).
 #' @param muted,link,accent,focus Colours the blocks share: `muted` for quiet words (the kicker, the meta line, a
 #'   field's label, the foot),
 #'   `link` for links, `accent` for the More button and the tip's buttons, `focus` for the ring around what has the
@@ -433,9 +436,12 @@ box_font <- function(font, values, call) {
 #' @param case `"upper"`, `"lower"`, `"title"` (each word starts with a capital) or `"none"`.
 #' @param tracking The space between letters, in em: a number from -0.05 to 0.3.
 #' @param lineheight The height of a line, as a multiple of the text size: a number from 1 to 2.
-#' @param padding The space inside the box: a number of pixels (as a number or as text of whole digits), text with `px`,
-#'   `em` or `rem`, or a CSS variable. Every
-#'   length is one value, for all four sides or corners.
+#' @param padding The space between the edge and what is inside, of the tip in `tip_base()` and of the block's box in
+#'   `tip_box()`: a number of pixels (as a number or as text of whole digits), text with `px`, `em` or `rem`, or a CSS
+#'   variable. It is one value for all four sides, in every preset; the `"pill"` shape of [tip_shape()] adds room for
+#'   its round ends.
+#' @param padding_x The space at the tip's two sides, where it differs from the space above and below. It takes what
+#'   `padding` takes. A `padding` set nearer the tip, with no `padding_x` beside it, is all four sides there too.
 #' @param bleed For the `heading` block only: `TRUE` takes its fill to the tip's edges, as a band. The corner buttons
 #'   then sit on the band, and their words are measured on its fill unless `buttons` sets a fill of its own.
 #' @param font The words in the box: a `tip_font()`. When the box sets `colour`, the font cannot set it again.
@@ -452,7 +458,14 @@ box_font <- function(font, values, call) {
 #' tip_font(weight = 700, case = "upper", tracking = 0.05)
 #' tip_box(fill = "#f1f5f9", radius = 4, font = tip_font(family = "Menlo, monospace"))
 #' tip_theme(
-#'   base = tip_base(fill = "#ffffff", colour = "#0f172a", muted = "#475569", radius = 8),
+#'   base = tip_base(
+#'     fill = "#ffffff",
+#'     colour = "#0f172a",
+#'     muted = "#475569",
+#'     radius = 8,
+#'     padding = 8,
+#'     padding_x = 14
+#'   ),
 #'   heading = tip_box(fill = "#0f766e", colour = "#ffffff", bleed = TRUE),
 #'   title = tip_font(weight = 700, colour = "#ffffff"),
 #'   label = tip_font(case = "upper", size = "0.8em"),
@@ -467,9 +480,11 @@ tip_base <- function(
   border = NULL,
   family = NULL,
   size = NULL,
+  border_width = NULL,
   radius = NULL,
   shadow = NULL,
-  space = NULL,
+  padding = NULL,
+  padding_x = NULL,
   muted = NULL,
   link = NULL,
   accent = NULL,
@@ -665,9 +680,16 @@ theme_check_overlap <- function(theme, call) {
   invisible()
 }
 
+# Whether a base's `padding` is all four sides, as in CSS: it is given and `padding_x` is not. The engine keeps the two
+# apart, so the sides are written with it (parts_vars()), and it takes a farther theme's `padding_x` away (`+`).
+padding_all <- function(base) !is.null(base$padding) && is.null(base$padding_x)
+
 # The variables of the base and the blocks in a mode, as a named character vector.
 parts_vars <- function(theme, mode) {
   vars <- function(x, helper, block) {
+    if (is.null(block) && padding_all(x)) {
+      x$padding_x <- x$padding
+    }
     props <- intersect(helper_props(helper), names(x))
     if (identical(helper, "base")) {
       extra <- names(Filter(function(prop) !length(prop$helpers), part_props))

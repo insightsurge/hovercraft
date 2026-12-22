@@ -93,9 +93,11 @@ sent with the call (not one that holds a \code{\link[=tip_output]{tip_output()}}
 record at once; a new \code{placement} is used the next time the tip opens. A \code{record} needs a \code{template}, or \code{text} with
 placeholders, in the same call, so that only the columns it names are sent to the page; to change the template
 alone, leave \code{record} out and the tag keeps the record it has. A \code{template} given without \code{text} also takes the
-tag's plain text away, since plain text beats a template. \code{text} and \code{template} in
-one call: the text beats the template, so the tip shows the words and the template is not used, and the words are
-plain text, with their braces as written; to fill \code{{{ field }}} placeholders from \code{record}, give the words alone.
+tag's plain text away, since plain text beats a template. \code{text} and \code{template} in one call: the text beats the
+template, so the tip shows the words and the template is not used. With a \code{record} and a template's name, the
+words' \code{{{ field }}} placeholders are filled, as in \code{\link[=tip_on]{tip_on()}}, and braces that name no field of the record, or that
+cannot be read (an unclosed \verb{\{\{ n}), stop the call with an error; without a record, or beside a \code{\link[=tip_template]{tip_template()}},
+the braces stay as written.
 \code{tip_update()} leaves a \code{style} or \code{marker} alone, and it leaves the tag's \code{aria-label} as it is, so a button named
 from its tip keeps the old name; give such a button its own \code{aria-label}. The new tip lasts until the tag is drawn
 again, for example by \code{renderUI()}.
@@ -125,6 +127,7 @@ if (interactive() && requireNamespace("shiny", quietly = TRUE)) {
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
 \code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},

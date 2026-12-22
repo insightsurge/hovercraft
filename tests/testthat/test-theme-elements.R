@@ -19,7 +19,9 @@ every_theme <- function() {
       size = 14,
       radius = 8,
       shadow = "none",
-      space = "0.5rem",
+      border_width = 1.5,
+      padding = "0.5rem",
+      padding_x = 12,
       muted = c("#475569", dark = "#cbd5e1"),
       link = "#0f766e",
       accent = "#0f766e",
@@ -149,7 +151,7 @@ describe("the values", {
   it("read a length from 0 up, with px, em or rem", {
     expect_identical(read("padding", 0), "0px")
     expect_identical(read("radius", 6.5), "6.5px")
-    expect_identical(read("space", ".5rem"), ".5rem")
+    expect_identical(read("padding", ".5rem"), ".5rem")
     expect_identical(read("padding", "--pad"), "var(--pad)")
     # Text of digits alone is pixels, as a number is (#327).
     expect_identical(read("padding", "1"), "1px")
@@ -205,6 +207,69 @@ describe("the helpers", {
     expect_s3_class(tip_box(font = tip_font(size = 12))$font, "hc_font")
   })
 
+  it("set the edge's width and the sides' padding of the base, under the engine's own names (#430)", {
+    theme <- tip_theme(base = tip_base(border_width = 1.5, padding = "0.5rem", padding_x = 22))
+    for (mode in c("light", "dark")) {
+      expect_identical(
+        parts_vars(theme, mode),
+        c("--hc-tip-line-width" = "1.5px", "--hc-tip-space" = "0.5rem", "--hc-tip-space-x" = "22px")
+      )
+    }
+    # `padding` is one name in both helpers, and each writes its own variable.
+    expect_identical(parts_vars(tip_theme(code = tip_box(padding = 6)), "light"), c("--hc-tip-code-pad" = "6px"))
+    expect_error(tip_base(space = 8), "space", class = "hc_error_theme")
+    for (bad in list(-1, "50%", "wide", c(1, 2), NA)) {
+      expect_error(tip_base(border_width = bad), "border_width", class = "hc_error_theme")
+      expect_error(tip_base(padding_x = bad), "padding_x", class = "hc_error_theme")
+    }
+  })
+
+  it("take padding alone as all four sides, as CSS does, over a preset's or a farther value's own sides (#430)", {
+    sides <- function(...) parts_vars(tip_theme(base = tip_base(...)), "light")
+    expect_identical(sides(padding = 5), c("--hc-tip-space" = "5px", "--hc-tip-space-x" = "5px"))
+    expect_identical(sides(padding = 5, padding_x = 9), c("--hc-tip-space" = "5px", "--hc-tip-space-x" = "9px"))
+    expect_identical(sides(padding_x = 9), c("--hc-tip-space-x" = "9px"))
+    # Left out, nothing about the padding is written, so a preset keeps its own.
+    expect_identical(sides(radius = 4), c("--hc-tip-radius" = "4px"))
+    # The tag's attribute names both, so they beat a preset given on the same tag.
+    look <- style_tag(tip_style("bubble", theme = tip_theme(base = tip_base(padding = 5))))
+    expect_setequal(strsplit(look$attribs[[engine_attribute("set")]], " ")[[1]], c("space", "space-x"))
+    # It prints as it was given.
+    expect_identical(format(tip_base(padding = 5)), "tip_base(padding = \"5px\")")
+  })
+
+  it("let the right theme's padding take the left one's sides when two are added (#430)", {
+    base <- function(...) tip_theme(base = tip_base(...))
+    both <- function(x, y) parts_vars(x + y, "light")
+    expect_identical(both(base(padding = 2, padding_x = 20), base(padding = 5)), parts_vars(base(padding = 5), "light"))
+    expect_identical(format((base(padding_x = 20) + base(padding = 5))$base), "tip_base(padding = \"5px\")")
+    expect_identical(
+      both(base(padding = 5), base(padding_x = 20)),
+      c("--hc-tip-space" = "5px", "--hc-tip-space-x" = "20px")
+    )
+    expect_identical(
+      both(base(padding_x = 20), base(padding = 5, padding_x = 9)),
+      c("--hc-tip-space" = "5px", "--hc-tip-space-x" = "9px")
+    )
+    # What the right side leaves alone stays the left side's.
+    expect_identical(
+      both(base(padding_x = 20), base(radius = 4)),
+      c("--hc-tip-radius" = "4px", "--hc-tip-space-x" = "20px")
+    )
+    # Also a side given as a CSS variable of the page.
+    listed <- tip_style(theme = list("--hc-tip-space-x" = "20px"))$theme
+    expect_identical(theme_vars(listed + base(padding = 5), "light"), parts_vars(base(padding = 5), "light"))
+  })
+
+  it("read every length by one rule, as the contract gives each length the same units and least value", {
+    props <- engine_contract()$theme$props
+    lengths <- Filter(function(prop) prop$kind == "length", part_props)
+    suffixes <- unique(unlist(lapply(lengths, function(prop) c(prop$suffix, prop$base_suffix))))
+    for (suffix in suffixes) {
+      expect_identical(props[[suffix]][c("units", "min")], props$pad[c("units", "min")], info = suffix)
+    }
+  })
+
   it("take color as colour, and stop when both are given", {
     expect_identical(tip_box(color = "red")$colour, c(light = "#ff0000"))
     expect_error(tip_font(colour = "red", color = "blue"), "both given", class = "hc_error_theme")
@@ -244,7 +309,11 @@ describe("the helpers", {
       format(rect),
       "tip_box(fill = \"#f1f5f9\", bleed = TRUE, font = tip_font(family = \"Menlo, monospace\"))"
     )
-    for (part in list(rect, tip_base(fill = c("#fff", dark = "#000"), space = 4), tip_font(lineheight = 1.5))) {
+    for (part in list(
+      rect,
+      tip_base(fill = c("#fff", dark = "#000"), padding = 4, padding_x = 9),
+      tip_font(lineheight = 1.5)
+    )) {
       expect_identical(eval(parse(text = format(part))), part)
     }
     expect_output(returned <- print(rect), "tip_box(fill", fixed = TRUE)

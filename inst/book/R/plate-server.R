@@ -6,6 +6,7 @@ server_new <- "Week 47 is in: **5,102 visits**, the busiest week since spring."
 
 server_changes <- c(
   "its words" = "words",
+  "its words, filled from a record, beside a template" = "filled",
   "its words and the side it opens on" = "side",
   "its template and a record" = "template",
   "its side, taken away" = "away"
@@ -14,6 +15,16 @@ server_changes <- c(
 server_ui_code <- function() {
   paste(
     c(
+      "# A template defined by name, for the change that names it beside words of its own: the words win",
+      code_call(
+        "tip_define",
+        week_card = code_call(
+          "tip_template",
+          code_call("tip_title", code_str("Week {{ week }}")),
+          code_call("tip_fields", Visits = code_str("{{ visits | number:0 }}"))
+        )
+      ),
+      "",
       code_sentence(
         "A hint on the",
         code_call(
@@ -54,9 +65,13 @@ server_update_call <- function(change = "words") {
   code_call(
     "tip_update",
     code_str("onboarding"),
-    text = if (change %in% c("words", "side")) code_str(server_new),
-    template = if (change == "template") template,
-    record = if (change == "template") "list(week = 47, visits = 5102)",
+    text = if (change == "filled") {
+      code_str("Week {{ week }} is in: **{{ visits | number:0 }} visits**.")
+    } else if (change %in% c("words", "side")) {
+      code_str(server_new)
+    },
+    template = switch(change, template = template, filled = code_str("week_card")),
+    record = if (change %in% c("filled", "template")) "list(week = 47, visits = 5102)",
     placement = switch(change, side = code_str("bottom"), away = "NA"),
     session = "session"
   )
@@ -66,6 +81,7 @@ server_update_args <- function(change = "words") {
   switch(
     choice(change, server_changes, "words"),
     words = "text",
+    filled = "text, template, record",
     side = "text, placement",
     template = "template, record",
     away = "placement = NA"
@@ -138,11 +154,11 @@ server_steps <- function() {
     ),
     step(
       paste(
-        "Show the hint, then press *Change the tip*: the open hint takes the new words, or the template and its",
-        "record, in place. Choose *its words and the side it opens on*, hide it and show it again: it opens below the",
-        "tag; *its side, taken away* puts it back where the page puts it."
+        "Show the hint, then press *Change the tip*: the open hint takes the new words, the words with week 47 and",
+        "5102 filled in, or the template and its record, in place. Choose *its words and the side it opens on*, hide",
+        "it and show it again: it opens below the tag; *its side, taken away* puts it back where the page puts it."
       ),
-      "it closes, keeps the old words, or opens on the old side.",
+      "it closes, keeps the old words, shows braces, or opens on the old side.",
       "#srv_update"
     ),
     step(
@@ -169,7 +185,13 @@ plate_server_ui <- function() {
       htmltools::tags$code("NA"),
       "takes it away and",
       htmltools::tags$code("\"\""),
-      "clears the words. Name",
+      "clears the words. Words with",
+      htmltools::tags$code("{{ field }}"),
+      "are filled from",
+      htmltools::tags$code("record"),
+      "as in",
+      htmltools::tags$code("tip_on()"),
+      ", also beside a template's name. Name",
       htmltools::tags$code("session = session"),
       "since it comes after the dots."
     ),

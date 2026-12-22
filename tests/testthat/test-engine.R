@@ -408,12 +408,8 @@ describe("the engine's looks, from R", {
   prefix <- paste0("--", sub("^data-", "", engine_names()$attribute))
   span <- htmltools::tags$span("*")
   # The keys that wait on an R name the package creator has not chosen yet, with the name they wait on.
-  waiting <- c(
-    preset_line_width = "the base's line width",
-    preset_space_x = "the base's side padding",
-    `base_line-width` = "the base's line width",
-    `base_space-x` = "the base's side padding"
-  )
+  # Each is named by its kind: `preset_`, `base_`, `icon_` or `mode_`, then the contract's key. None waits now.
+  waiting <- character()
   # Looks hovercraft's own stylesheets draw with no key in the contract also wait on one: the status colours
   # (inst/runtime/status.css) and the foot of a Shiny tip (inst/runtime/shiny.css).
   # Each preset key's R route, and what that route writes: an attribute, or a variable of the engine.
@@ -442,7 +438,9 @@ describe("the engine's looks, from R", {
     shape_size = list(tip_shape("cut", intensity = 0.5), "shape-size"),
     icons = list(tip_toolbar(icons = list(pin = span)), icons_attribute()),
     font_size = list(tip_theme(base = tip_base(size = 14)), "font-size"),
-    space = list(tip_theme(base = tip_base(space = 8)), "space"),
+    space = list(tip_theme(base = tip_base(padding = 8)), "space"),
+    space_x = list(tip_theme(base = tip_base(padding_x = 12)), "space-x"),
+    line_width = list(tip_theme(base = tip_base(border_width = 2)), "line-width"),
     blocks = list(tip_theme(text = tip_font(colour = "#111111")), "text-ink")
   ))
   written <- function(style) {
@@ -473,7 +471,9 @@ describe("the engine's looks, from R", {
       size = 14,
       radius = 4,
       shadow = "none",
-      space = 8,
+      border_width = 2,
+      padding = 8,
+      padding_x = 12,
       muted = "#555555",
       link = "#0645ad",
       accent = "#0645ad",
@@ -607,18 +607,13 @@ describe("the engine's looks, from R", {
 
   it("lists only keys the contract still has as waiting", {
     fields <- names(contract$presets_fields$fields)
-    for (key in names(waiting)) {
-      kind <- sub("_.*$", "", key)
-      name <- sub("^[a-z]+_", "", key)
-      known <- switch(
-        kind,
-        preset = fields,
-        base = unlist(contract$theme$base),
-        icon = unlist(contract$icons$keys),
-        mode = names(contract$presets_fields$mode_keys)
-      )
-      expect_true(name %in% known, info = key)
-    }
+    known <- c(
+      paste0("preset_", fields),
+      paste0("base_", unlist(contract$theme$base)),
+      paste0("icon_", unlist(contract$icons$keys)),
+      paste0("mode_", names(contract$presets_fields$mode_keys))
+    )
+    expect_identical(as.character(setdiff(names(waiting), known)), character())
   })
 })
 
@@ -627,6 +622,8 @@ describe("the hc rename guard", {
   keep <- c(
     # Package help file name and pkgdown entry
     "hovercraft-package",
+    # Help topic of the package's R options, and its links
+    "hovercraft-options",
     # Firebase preview deploy package name and site id
     "hovercraft-preview-deploy",
     # GitHub workflow HTML comment marker for preview deploys

@@ -317,7 +317,7 @@ style_moving <- function(style) {
 #' A preset was drawn as a whole. What you add on top of it, such as a shape, a join or a colour, is not checked against
 #' it, and can give a result its author did not plan, better or worse. Try the mix before you ship it.
 #' A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
-#' every page of an app can also be set once, with `options(hovercraft.style = )`; see [use_hovercraft()].
+#' every page of an app can also be set once, with `options(hovercraft.style = )`; see [hovercraft-options].
 #'
 #' A value set nearer the tip wins: a tag's `style` beats the page's. A theme is merged value by value, so a tag that
 #' sets only `bg` keeps the page's `text`, and a block it leaves out keeps the page's. A preset is replaced as a whole

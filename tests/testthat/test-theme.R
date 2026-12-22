@@ -106,7 +106,9 @@ describe("tip_theme()", {
       expect_identical(tip_theme(dark = list(radius = text))$dark$radius, paste0(text, "px"))
       expect_identical(tip_base(radius = text)$radius, paste0(text, "px"))
       expect_identical(tip_box(padding = text)$padding, paste0(text, "px"))
-      expect_identical(tip_base(space = text)$space, paste0(text, "px"))
+      for (arg in c("padding", "padding_x", "border_width")) {
+        expect_identical(do.call(tip_base, stats::setNames(list(text), arg))[[arg]], paste0(text, "px"), info = arg)
+      }
     }
     expect_identical(tip_base(radius = "007")$radius, "7px")
     expect_identical(tip_base(size = "14")$size, "14px")

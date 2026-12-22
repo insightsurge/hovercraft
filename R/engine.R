@@ -35,7 +35,8 @@
 #' both. A page call that gives a preset gives the page's whole look: what the option set and the page leaves out (its
 #' theme, sizes, motion, toolbar and icons) gives way to that preset. A bad value stops the first [tip_on()] with an
 #' error that names the option, and a contrast warning comes once for each value. It is
-#' `r lifecycle::badge("experimental")`.
+#' `r lifecycle::badge("experimental")`. The two options that last for the whole R session are on one page:
+#' [hovercraft-options].
 #'
 #' @param max_pins How many pinned tips the app keeps open, a whole number
 #'   from 1 to 10; the default, `1`, is one at a time. At the limit the oldest pin closes when a new one opens.

@@ -28,6 +28,46 @@
 #' @keywords internal
 "_PACKAGE"
 
+#' Options for the whole R session
+#'
+#' hovercraft reads two R options. Each is set with [options()] and lasts until it is changed or the R session ends.
+#' Everything else about a page (its look, how many pins, its keys and its words) is an argument of
+#' [use_hovercraft()].
+#'
+#' * `hovercraft.style` is the look of the tips on every page. It takes what `style` of [use_hovercraft()] takes: a
+#'   preset name, a [tip_style()] or one part of a style. The default, `NULL`, gives no look of its own. It is
+#'   `r lifecycle::badge("experimental")`.
+#' * `hovercraft.contrast_warnings` says whether colours that are hard to read give a warning: `TRUE`, the default, or
+#'   `FALSE`.
+#'
+#' @section `hovercraft.style`:
+#' It is read when [use_hovercraft()], [tip_on()] or [tip_table()] is called, so set it before the UI is built: at the
+#' top of `app.R`, in `global.R`, or in the first chunk of a document. A value that is no style stops the first of those
+#' calls with an error that names the option.
+#'
+#' Use the option to give every page of an app, or several apps run in one session, one look with no call in their UI.
+#' Use `use_hovercraft(style = )` for the look of one page: it is written in that page's own code, so the page looks the
+#' same in any session. With both, the page's call beats the option part by part, and a tag's own `style` beats both;
+#' see "A style for every page" in [use_hovercraft()].
+#'
+#' @section `hovercraft.contrast_warnings`:
+#' It is read each time colours are measured: when a [tip_theme()], [tip_style()] or [tip_join()] is made, and when a
+#' style reaches a tip. `FALSE` turns off every contrast warning of the session, not the colours. A value that is not
+#' `TRUE` or `FALSE` warns once and counts as `TRUE`. [use_hovercraft()] has no argument for it. To silence one call
+#' only, muffle its warning, of the class `hc_warning_contrast`; [tip_theme()] shows how.
+#'
+#' @name hovercraft-options
+#' @aliases hovercraft.style hovercraft.contrast_warnings
+#' @family tooltips
+#' @examples
+#' old <- options(
+#'   hovercraft.style = tip_style("sober", gap = 10),
+#'   hovercraft.contrast_warnings = FALSE
+#' )
+#' tip_on(htmltools::tags$button("Run"), "Runs the checks.")
+#' options(old)
+NULL
+
 # Shiny reads the `_pinned` input of a table through a handler of its own type (see `pinned_input_type()`). It is
 # registered now when Shiny is already loaded, and when Shiny loads if it comes later.
 register_with_shiny <- function() {

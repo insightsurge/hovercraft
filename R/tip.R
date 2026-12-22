@@ -111,7 +111,19 @@ strip_tip <- function(tag) {
     ""
   )
   had_more <- any(names(tag$attribs) %in% more_attrs[c("held", "held-template")])
-  replaced <- c("preset", "class", "join", "placement", "more", "more_template", "more_on", "id", "pin", "set")
+  replaced <- c(
+    "preset",
+    "class",
+    "join",
+    "placement",
+    "more",
+    "more_template",
+    "more_on",
+    "more_cue",
+    "id",
+    "pin",
+    "set"
+  )
   own <- c(
     attrs,
     vapply(replaced, engine_attribute, ""),
@@ -988,7 +1000,8 @@ tip_on <- function(
         more_given$label,
         more_given$pin,
         more_given$as,
-        more_given$where
+        more_given$where,
+        more_given$cue
       )
     )
   }

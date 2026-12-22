@@ -113,7 +113,8 @@ the tip as a hint, which the server does not hear about, since `events = "pin"` 
 
 `tip_update()` takes `text`, `template`, `record` and `placement`. Leave one out and it stays as it is; `NA` takes it
 away. Two rules: a `template` given without `text` also drops the old plain text, because plain text beats a template,
-and a `record` needs a `template` (or `text` with placeholders) in the same call.
+and a `record` needs a `template` (or `text` with placeholders) in the same call. When `text` has placeholders and a
+`record` comes with it, they are filled as in `tip_on()`, also beside a template's name.
 
 Both `tip_on()` and `tip_update(text = )` also draw HTML you mark yourself (`htmltools::tags$b("Saved")`, a tag list, or `htmltools::HTML()` text), sending any tag dependencies to the page before the tip changes. Plain strings stay markdown, and values from data belong in `record` placeholders rather than `HTML()`. Needs hovercraft 0.2.0 (experimental).
 

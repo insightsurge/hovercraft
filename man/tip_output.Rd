@@ -159,6 +159,7 @@ shinyApp(ui, server)
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
 \code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},

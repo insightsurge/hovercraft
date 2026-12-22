@@ -250,6 +250,7 @@ table_content <- function(
     more_pin = !is.null(more_part) && more_given$pin,
     more_as = if (!is.null(more_part)) more_given$as,
     more_where = if (!is.null(more_part)) more_given$where,
+    more_cue = if (!is.null(more_part)) more_given$cue,
     outputs = unique(c(part$outputs, more_part$outputs)),
     html_deps = c(part$html_deps, more_part$html_deps),
     title_icon = part$title_icon,
@@ -472,7 +473,8 @@ table_spec <- function(content, target, column = NULL, id = NULL, column_name = 
         label = content$more_label,
         pin = content$more_pin,
         as = content$more_as,
-        where = content$more_where
+        where = content$more_where,
+        cue = content$more_cue
       )
     )
     # The attributes the "More" button writes while the long form is open go when the element is given another row.

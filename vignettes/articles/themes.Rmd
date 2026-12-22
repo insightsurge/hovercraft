@@ -27,8 +27,9 @@ has no bslib.
 
 ## New since 0.1.0
 
+- `tip_base(border_width = )` sets the width of the tip's edge, and `tip_base(padding = , padding_x = )` the space inside the tip and at its two sides. `padding` alone is all four sides, as in CSS, in every preset; `padding_x` alone changes only the sides: `tip_style("bubble", theme = tip_theme(base = tip_base(padding_x = 14)))`.
 - `tip_base()`, `tip_font()` and `tip_box()` style each block of a tip in `tip_theme()` (including `kicker`, `meta`, `more` and `buttons`), themes add with `+`, and `options(hovercraft.style = )` sets a style for every page.
-- Whole-digit strings such as `"8"` work as pixels for `radius`, `space`, `padding` and `size` across `tip_theme()`, `tip_base()`, `tip_font()` and `tip_box()`, and `radius = "50%"` now works in `tip_base()` and `tip_box()` (0.1.0 already took `%` in `tip_theme(light = )`).
+- Whole-digit strings such as `"8"` work as pixels for `radius`, `border_width`, `padding`, `padding_x` and `size` across `tip_theme()`, `tip_base()`, `tip_font()` and `tip_box()`, and `radius = "50%"` now works in `tip_base()` and `tip_box()` (0.1.0 already took `%` in `tip_theme(light = )`).
 - Badges with a `status` keep their status colours under a preset unless a theme's `badge` block changes them.
 - `tip_more(where = "top")` places More in the tip's top corner beside the pin button in a hint (beside Close in a pinned tip), styled by `buttons` and `more`; `tip_toolbar(icons = )` swaps those button icons.
 - `tip_style(join = )` sets how a tip joins its item (`"arrow"`, `"line"`, `"leader"`, `"curve"`, `"none"`), and `tip_join()` adds its size and anchor.
@@ -104,8 +105,9 @@ that part: `tip_base()` for the whole tip and the colours its parts share, `tip_
 | `more` | the More button | `tip_box()` |
 | `buttons` | the pin, Close and page buttons | `tip_box()` |
 
-`tip_base()` takes `fill`, `colour`, `border`, `family`, `size`, `radius`, `shadow` and `space`, and four colours the
-blocks share: `muted` (the kicker, the meta line, a field's label and the foot), `link`, `accent` (More and the buttons) and `focus` (the ring
+`tip_base()` takes `fill`, `colour`, `border`, `border_width` (how wide the edge is), `family`, `size`, `radius`,
+`shadow`, `padding` (all four sides) and `padding_x` (the two sides, where they differ), and four
+colours the blocks share: `muted` (the kicker, the meta line, a field's label and the foot), `link`, `accent` (More and the buttons) and `focus` (the ring
 around what has the keyboard). `tip_font()` takes `family`, `size`, `weight`, `colour`, `style`, `case`, `tracking` and
 `lineheight`. `tip_box()` takes `fill`, `colour`, `border`, `radius`, `padding`, `bleed` (for the heading only: its fill
 runs to the tip's edges, as a band) and `font`, a `tip_font()` for the words in the box. `color` is the same argument as
@@ -242,6 +244,8 @@ builds a tag, so set it before the UI is built, at the top of `app.R` or in `glo
 ```{r, eval = FALSE}
 options(hovercraft.style = tip_style("sober", theme = brand))
 ```
+
+The package's R options are listed in `?"hovercraft-options"`.
 
 `use_hovercraft(style = )` in a page's UI beats the option, part by part: a page that sets only a theme keeps the
 option's preset. A tag's own `style` beats both.

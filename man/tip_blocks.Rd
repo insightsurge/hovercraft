@@ -114,6 +114,7 @@ tip_code("sql", language = "sql")
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
 \code{\link[=tip_base]{tip_base()}},
 \code{\link[=tip_define]{tip_define()}},
 \code{\link[=tip_join]{tip_join()}},

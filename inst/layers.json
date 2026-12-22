@@ -117,6 +117,7 @@
       "ops_attribute": "data-{p}-ops"
     },
     "also": [
+      "data-{p}-output",
       "{p}-output-empty",
       "{p}-output-error",
       "{p}-output-error-msg",

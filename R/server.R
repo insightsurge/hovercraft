@@ -251,9 +251,11 @@ send_target <- function(op, id, row, column, session, call) {
 #' record at once; a new `placement` is used the next time the tip opens. A `record` needs a `template`, or `text` with
 #' placeholders, in the same call, so that only the columns it names are sent to the page; to change the template
 #' alone, leave `record` out and the tag keeps the record it has. A `template` given without `text` also takes the
-#' tag's plain text away, since plain text beats a template. `text` and `template` in
-#' one call: the text beats the template, so the tip shows the words and the template is not used, and the words are
-#' plain text, with their braces as written; to fill `{{ field }}` placeholders from `record`, give the words alone.
+#' tag's plain text away, since plain text beats a template. `text` and `template` in one call: the text beats the
+#' template, so the tip shows the words and the template is not used. With a `record` and a template's name, the
+#' words' `{{ field }}` placeholders are filled, as in [tip_on()], and braces that name no field of the record, or that
+#' cannot be read (an unclosed `{{ n`), stop the call with an error; without a record, or beside a [tip_template()],
+#' the braces stay as written.
 #' `tip_update()` leaves a `style` or `marker` alone, and it leaves the tag's `aria-label` as it is, so a button named
 #' from its tip keeps the old name; give such a button its own `aria-label`. The new tip lasts until the tag is drawn
 #' again, for example by `renderUI()`.
@@ -367,9 +369,11 @@ tip_update <- function(
     arg_string(template, "template", null_ok = TRUE, na_ok = TRUE)
     holds_record <- "record" %in% given && !"record" %in% removed
     has_words <- is.character(text) && length(text) == 1L && !is.na(text) && nzchar(text)
-    # Unlike tip_on(), a template's name given here keeps the words as written: see "`text` and `template`" in the help.
-    if (holds_record && is.null(template) && has_words) {
+    if (holds_record && !"template" %in% removed && has_words) {
       inline <- text_template(text)
+      if (!is.null(inline)) {
+        template <- NULL # the text is the tip, as in tip_on(): the named template is not used
+      }
     }
   }
   if (!is.null(inline) && length(output_ids(list(inline$template)))) {
