@@ -195,10 +195,7 @@ describe("tip_output() in a live Shiny app", {
 
   close_tip <- function() {
     page$press("Escape", wait = 0)
-    # Best effort, as it was: after the Retry that gets no answer (the test "goes back to an error") the tip stays open
-    # on Escape, and the next tests go on with it. A wait that fails here would hide nothing new, but the limit makes it
-    # slow, so it is not an assertion. Reported on the pull request.
-    page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", css))
+    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", css)))
   }
 
   it("starts and connects", {
@@ -420,10 +417,7 @@ describe("tip_output() in ordinary use", {
   state_of <- "document.querySelector('.hc-tip:not([hidden]) .hc-output')?.dataset.state"
   close_tip <- function() {
     page$press("Escape", wait = 0)
-    # Best effort, as it was: after the Retry that gets no answer (the test "goes back to an error") the tip stays open
-    # on Escape, and the next tests go on with it. A wait that fails here would hide nothing new, but the limit makes it
-    # slow, so it is not an assertion. Reported on the pull request.
-    page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", css))
+    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", css)))
   }
 
   it("starts and connects", {
@@ -504,6 +498,11 @@ describe("tip_output() in ordinary use", {
       fixed = TRUE
     )
     expect_true(page$evaluate("!document.querySelector('.hc-tip:not([hidden]) .hc-output-retry').hidden"))
+    # The first Escape closes the hint of "btn_quiet". The pin the test before left open (Item A's) stays, and a second
+    # Escape closes it.
+    page$press("Escape", wait = 0)
+    expect_true(page$wait_closed())
+    expect_true(page$wait_pinned())
     close_tip()
   })
 

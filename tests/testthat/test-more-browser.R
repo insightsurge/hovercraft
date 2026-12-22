@@ -263,16 +263,14 @@ describe("tip_on(more = tip_more(on = )) and tip_spec(more = tip_more(on = )) in
       css
     ))
     page$click("#pin_btn", wait = 0)
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('.%s.%s-pin:not([hidden])')?.getAnimations?.().length === 0",
-      css,
-      css
-    )))
+    pin <- sprintf("document.querySelector('.%s.%s-pin:not([hidden])')", css, css)
+    expect_true(page$wait_until(paste0(pin, "?.getAnimations?.().length === 0")))
+    # The layer lets the clip go after the animations end, not in the same frame: wait for it before reading.
+    expect_true(page$wait_until(paste0(pin, "?.style.overflow === ''")))
     samples <- jsonlite::fromJSON(page$evaluate("clearInterval(window.__sampler); JSON.stringify(window.__samples)"))
     growing <- samples[as.integer(samples[, 1]) > 0, , drop = FALSE]
     expect_gt(nrow(growing), 0L)
     expect_true(all(growing[, 2] == "clip"))
-    pin <- sprintf("document.querySelector('.%s.%s-pin:not([hidden])')", css, css)
     expect_identical(page$evaluate(paste0(pin, ".style.overflow")), "")
     expect_false(identical(page$evaluate(sprintf("getComputedStyle(%s).overflow", pin)), "clip"))
     # The long form starts at its first block, whatever the number of blocks the short form has.
@@ -310,20 +308,27 @@ describe("tip_on(more = tip_more(on = )) and tip_spec(more = tip_more(on = )) in
     page$emulate("prefers-reduced-motion", "reduce")
     page$hover("#pin_btn")
     expect_true(page$wait_until(sprintf("document.querySelector('.%s:not(.%s-pin):not([hidden])') !== null", css, css)))
+    # The 80 ms fade can be over by the time the page is read after the pin: record the animations the pin box is given
+    # as they start (the frames' properties and the duration), from before the click.
+    page$evaluate(sprintf(
+      paste0(
+        "window.__animate = Element.prototype.animate; window.__fades = [];",
+        " Element.prototype.animate = function (frames, options) {",
+        "   if (this.classList.contains('%s-pin')) {",
+        "     const keys = [...new Set((Array.isArray(frames) ? frames : [frames]).flatMap(Object.keys))]",
+        "       .filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k)).join();",
+        "     window.__fades.push([keys, options?.duration]);",
+        "   }",
+        "   return window.__animate.call(this, frames, options);",
+        " }; 0"
+      ),
+      css
+    ))
+    withr::defer(page$evaluate("Element.prototype.animate = window.__animate ?? Element.prototype.animate; 0"))
     page$click_now("#pin_btn")
     expect_true(page$wait_pinned())
     # A short fade is all that reduced motion keeps: one animation, of opacity only, 80 ms.
-    got <- page$evaluate(sprintf(
-      paste0(
-        "JSON.stringify(document.querySelector('.%s.%s-pin:not([hidden])').getAnimations().map((a) => [",
-        "[...new Set(a.effect.getKeyframes().flatMap(Object.keys))]",
-        ".filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k)).join(),",
-        " a.effect.getTiming().duration]))"
-      ),
-      css,
-      css
-    ))
-    expect_identical(got, "[[\"opacity\",80]]")
+    expect_identical(page$evaluate("JSON.stringify(window.__fades)"), "[[\"opacity\",80]]")
     page$press("Escape", wait = 0)
     expect_true(page$wait_unpinned())
     page$emulate("prefers-reduced-motion", "no-preference")

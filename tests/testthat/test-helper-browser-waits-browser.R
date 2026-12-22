@@ -72,24 +72,60 @@ describe("the browser helpers' waits", {
   })
 })
 
+# A tip with a join line draws the line first and starts its own entrance when the line's animation reports it has
+# finished, on the next frame the page draws. On a slow runner that frame came late, nothing ran in between, and
+# `hover()` read the tip before its entrance started (#479). Here the line's report is held back on purpose, as a late
+# frame holds it back, so the gap is there on every run.
+describe("the browser helpers' waits on a tip that draws its join line", {
+  page <- local_page(page_file(
+    use_hovercraft(style = tip_style("modern", join = "leader")),
+    place(tip_on(htmltools::tags$button("Joined", id = "joined"), "A joined tip"), "left: 300px; top: 200px;")
+  ))
+
+  it("waits in hover() until the tip's own entrance has started", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    page$evaluate(paste(
+      "window.__frames = []; const start = Element.prototype.animate;",
+      "Element.prototype.animate = function (keyframes, options) {",
+      "window.__frames.push(JSON.stringify(keyframes)); return start.call(this, keyframes, options); };",
+      "const finished = Object.getOwnPropertyDescriptor(Animation.prototype, 'finished');",
+      "Object.defineProperty(Animation.prototype, 'finished', { get() {",
+      "return finished.get.call(this).then((v) => new Promise((r) => setTimeout(() => r(v), 150))); } }); 0"
+    ))
+    expect_identical(page$hover("#joined"), "A joined tip")
+    frames <- unlist(jsonlite::fromJSON(page$evaluate("JSON.stringify(window.__frames)")))
+    # The line drew, and the tip's entrance had started when hover() came back.
+    expect_match(frames, "strokeDashoffset", all = FALSE)
+    expect_match(frames, '^\\[\\{"opacity":0', all = FALSE)
+  })
+
+  it("counts a join line still drawing as busy in settle()", {
+    withr::local_options(hovercraft.browser_wait = 1)
+    page$evaluate("document.getElementById('joined').dataset.joinDrawing = 'true'; 0")
+    withr::defer(page$evaluate("delete document.getElementById('joined').dataset.joinDrawing; 0"))
+    expect_error(page$settle(), "did not go quiet within 1 s: a tip was drawing its join line", fixed = TRUE)
+  })
+})
+
 describe("the browser helpers' start-up", {
   it("brings a page's tab to the front before acting on it, when a second page hid it", {
     first <- local_page(page_file(place(tip_on(htmltools::tags$button("One", id = "one"), "First tip"), "left: 40px;")))
     second <- local_page(page_file(htmltools::tags$p("Second")))
-    expect_identical(first$evaluate("document.visibilityState"), "hidden")
+    # Chrome updates a tab's visibility a moment after the second one opens: wait for it, not read it.
+    expect_true(first$wait_until("document.visibilityState === 'hidden'"))
     expect_identical(first$hover("#one"), "First tip")
     expect_identical(first$evaluate("document.visibilityState"), "visible")
-    expect_identical(second$evaluate("document.visibilityState"), "hidden")
+    expect_true(second$wait_until("document.visibilityState === 'hidden'"))
   })
 
   it("fails a page that does not load, naming the address", {
     # A port nothing listens on: taken from the system, then freed.
-    port <- httpuv::randomPort()
+    port <- browser_port()
     expect_error(local_page(paste0("http://127.0.0.1:", port, "/")), "did not load", fixed = TRUE)
   })
 
   it("starts an app on another port when the one it tried first is taken, and reads its own address", {
-    port <- httpuv::randomPort()
+    port <- browser_port()
     held <- httpuv::startServer("127.0.0.1", port, list(call = function(req) list(status = 200L, body = "not the app")))
     withr::defer(held$stop())
     app <- start_app(
@@ -118,5 +154,82 @@ describe("the browser helpers' start-up", {
     bench <- list(url = file, report = function() c("i" = "The bench said: nothing."))
     expect_error(bench_page(bench), "did not connect to Shiny")
     expect_error(bench_page(bench), "The bench said: nothing.", fixed = TRUE)
+  })
+})
+
+# The helpers that act on a field or on the console, and the wait log written beside them.
+describe("the browser helpers' keys, typing, console and log", {
+  page <- local_page(
+    page_file(
+      place(htmltools::tags$button("Plain", id = "plain"), "left: 40px; top: 40px;"),
+      place(htmltools::tags$div("Not a tab stop", id = "inert"), "left: 40px; top: 120px;"),
+      place(htmltools::tags$input(id = "field", type = "text"), "left: 40px; top: 200px;"),
+      place(
+        htmltools::tags$input(id = "locked", type = "text", onbeforeinput = "event.preventDefault()"),
+        "left: 40px; top: 280px;"
+      ),
+      htmltools::tags$script("console.warn('a warning'); console.error('an error');")
+    ),
+    warnings = TRUE
+  )
+
+  it("records the console's warnings only for a page that asks, and the errors either way", {
+    expect_true(page$wait_until("document.getElementById('field') !== null"))
+    expect_identical(page$warnings(), "a warning")
+    expect_identical(page$problems(), "an error")
+    quiet <- local_page(page_file(htmltools::tags$script("console.warn('a warning');")))
+    expect_true(quiet$wait_until("document.readyState === 'complete'"))
+    expect_identical(quiet$warnings(), character())
+  })
+
+  it("focuses the element for the pin key at once on a plain button, which has no tabindex attribute", {
+    expect_false(page$evaluate("document.getElementById('plain').hasAttribute('tabindex')"))
+    took <- system.time(page$pin_key("#plain"))[["elapsed"]]
+    expect_identical(page$evaluate("document.activeElement.id"), "plain")
+    expect_lt(took, 10)
+  })
+
+  it("fails the pin key on an element that cannot take the focus, naming the selector", {
+    withr::local_options(hovercraft.browser_wait = 1)
+    expect_error(page$pin_key("#inert"), "focused #inert for the pin key", fixed = TRUE)
+    expect_error(page$pin_key("#missing"), "focused #missing for the pin key", fixed = TRUE)
+  })
+
+  it("types text into the focused field and waits until the field holds it", {
+    page$evaluate("document.getElementById('field').focus(); 0")
+    page$type("ab")
+    page$type("c")
+    expect_true(page$wait_until("document.getElementById('field').value === 'abc'"))
+  })
+
+  it("fails typing when the field does not take the text, naming the text", {
+    withr::local_options(hovercraft.browser_wait = 1)
+    page$evaluate("document.getElementById('locked').focus(); 0")
+    expect_error(page$type("x"), "typed x", fixed = TRUE)
+  })
+
+  it("hands out front(), which brings a tab hidden by another one back", {
+    other <- local_page(page_file(htmltools::tags$p("Other")))
+    expect_true(page$wait_until("document.visibilityState === 'hidden'"))
+    page$front()
+    expect_true(page$wait_until("document.visibilityState === 'visible'"))
+    expect_true(other$wait_until("document.visibilityState === 'hidden'"))
+  })
+
+  it("logs a hold, a settle, a wait over a second and a wait that ran out, when a log file is named", {
+    log <- withr::local_tempfile()
+    withr::local_envvar(HOVERCRAFT_TEST_WAIT_LOG = log)
+    page$front()
+    page$hold(0.01) # logged as a hold, whatever it waits for
+    page$settle()
+    page$evaluate("setTimeout(() => { window.late = true; }, 1300); 0")
+    expect_true(page$wait_until("window.late === true")) # a signal that comes after a second: logged
+    expect_true(page$wait_until("true")) # one that comes at once: not logged
+    withr::local_options(hovercraft.browser_wait = 1)
+    expect_false(page$wait_until("false"))
+    lines <- strsplit(readLines(log), "\t", fixed = TRUE)
+    expect_identical(vapply(lines, `[[`, "", 2L), c("hold", "settle", "wait", "timeout"))
+    expect_true(all(grepl("^test-helper-browser-waits-browser\\.R:[0-9]+$", vapply(lines, `[[`, "", 3L))))
+    expect_gt(as.numeric(lines[[3]][[1]]), 1)
   })
 })

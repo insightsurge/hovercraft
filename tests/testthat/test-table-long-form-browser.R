@@ -2,13 +2,7 @@ skip_if_no_browser(c("DT", "reactable"))
 
 # A row's long form opens on hover or pin. The engine reads it from the nearest tagged ancestor, so a cell with a tip of
 # its own must say it has no long form, or it shows its row's (on hover) or warns that it cannot pin (on pin).
-# Keeps the page's console warnings from its first script on, which `local_page()` does not record.
-keep_warnings <- "window.__warnings = [];
-  const warn = console.warn.bind(console);
-  console.warn = (...args) => { window.__warnings.push(args.map(String).join(' ')); warn(...args); };"
-warnings_of <- function(page, pattern) {
-  grep(pattern, jsonlite::fromJSON(page$evaluate("JSON.stringify(window.__warnings)")), value = TRUE)
-}
+warnings_of <- function(page, pattern) grep(pattern, page$warnings(), value = TRUE)
 
 describe("a tip_table() cell next to a row with a long form", {
   cell_page <- function(on, env) {
@@ -33,7 +27,7 @@ describe("a tip_table() cell next to a row with a long form", {
       env,
       on = on
     )
-    page <- local_page(app$url, env, init = keep_warnings)
+    page <- local_page(app$url, env, warnings = TRUE)
     expect_true(page$wait_until(with_attrs("document.querySelector('#dt tbody tr[<attr:id>]') !== null")))
     page$settle()
     page
@@ -79,7 +73,7 @@ describe("a tip_table() cell next to a row with a long form", {
         environment(),
         on = on
       )
-      page <- local_page(app$url, environment(), init = keep_warnings)
+      page <- local_page(app$url, environment(), warnings = TRUE)
       expect_true(page$wait_until(with_attrs("document.querySelector('#dt tbody tr[<attr:id>]') !== null")))
       page$settle()
       cell <- "#dt tbody tr:first-child td:nth-child(2)"
@@ -144,7 +138,7 @@ describe("a tip_table() cell next to a row with a long form, on a reactable tabl
     dir <- withr::local_tempdir(.local_envir = env)
     file <- file.path(dir, "page.html")
     htmltools::save_html(widget, file, libdir = "lib")
-    page <- local_page(file, env, init = keep_warnings)
+    page <- local_page(file, env, warnings = TRUE)
     expect_true(page$wait_until(with_attrs("document.querySelector('.rt-tbody [role=row][<attr:id>]') !== null")))
     page$settle()
     page

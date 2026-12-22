@@ -29,7 +29,12 @@ look <- function(page) {
     tip_names()$css
   )))
 }
-wait_for_engine <- function(page) page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global))
+# A page opened while another is in front waits behind it, and Chrome slows a tab that is behind (on a macOS runner an
+# evaluate there got no answer for 30 s): the page comes to the front first.
+wait_for_engine <- function(page) {
+  page$front()
+  page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global))
+}
 
 describe("a page with a preset and a theme", {
   dir <- withr::local_tempdir()
@@ -144,14 +149,30 @@ watch_animations <- function(page) {
     )
   )
 }
-# Opens one tag's tip and measures it. The pointer goes to the page's corner first, so the scroll moves no tag under
-# it, and any tip still open is closed: a long pinned tip can reach over the next tag (it does with Linux's wider
-# default font), and the click or hover would then land on the tip, not the tag (#183).
-open_tip <- function(page, id, click = FALSE) {
-  page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+
+# Brings a tag into view with no tip left open from the last one. The pointer goes to the page's corner first, so the
+# scroll moves no tag under it, and any tip still open is closed: a long pinned tip can reach over the next tag (it does
+# with Linux's wider default font), and the click or hover would then land on the tip, not the tag (#183).
+# The instant scroll has landed when it returns, so the page has nothing left to settle. What is still to happen is the
+# hint the pointer just left, which the engine closes on its own timer: the test waits for that signal. On a page whose
+# motion glides (`glides = TRUE`) there is one more thing: for the engine's glide grace after a hint closes, a tip that
+# opens enters by gliding from where the last one was, not by its own motion, and no signal tells that the grace has run
+# out, so the test holds for it.
+ready_tag <- function(page, id, glides = FALSE) {
+  hint_open <- sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') !== null", tip_names()$css)
+  was_open <- isTRUE(page$evaluate(hint_open))
+  page$mouse(1, 1)
   page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({block: 'center', behavior: 'instant'}); 0", id))
-  page$settle(0.3)
+  expect_true(page$wait_until(sprintf("!(%s)", hint_open)))
+  if (glides && was_open) {
+    page$hold(tip_contract()$parts$motion$move$glide$grace / 1000)
+  }
   expect_true(bench_close_tips(page))
+}
+
+# Opens one tag's tip and measures it.
+open_tip <- function(page, id, click = FALSE, glides = FALSE) {
+  ready_tag(page, id, glides)
   page$evaluate("window.__animations = []; window.__durations = []; 0")
   if (click) {
     page$click(paste0("#", id), wait = 0)
@@ -447,10 +468,12 @@ describe("a style set as an option", {
   })
 
   it("gives way to use_hovercraft(style =) in dark mode too", {
+    both$front()
     both$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark'); 0")
     expect_true(both$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'dark'"))
     both$hover("#plain")
     expect_identical(look(both)$bg, "rgb(122, 31, 31)")
+    alone$front()
     alone$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark'); 0")
     expect_true(alone$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'dark'"))
     alone$hover("#plain")
@@ -495,6 +518,8 @@ describe("join and tip_motion() in the page", {
     )))
   }
 
+  # This page's motion glides, so each reading waits out the engine's glide grace.
+  open_glide <- function(page, id) open_tip(page, id, glides = TRUE)
   frames <- function(got) paste(got$animations, collapse = " ")
   # A rise travels 10 px; a pop grows the tip as well.
   rise <- "translateY(-10px)"
@@ -502,7 +527,7 @@ describe("join and tip_motion() in the page", {
   it("joins and moves the tip as the page says, over its preset", {
     expect_true(wait_for_engine(page))
     watch_animations(page)
-    got <- open_tip(page, "page")
+    got <- open_glide(page, "page")
     expect_true(page$wait_until(sprintf("!!document.querySelector('.%s-join')", css)))
     expect_match(frames(got), "scale(", fixed = TRUE)
     expect_no_match(frames(got), rise, fixed = TRUE)
@@ -515,24 +540,24 @@ describe("join and tip_motion() in the page", {
   })
 
   it("takes a tag's join and motion, part by part, over the page's", {
-    open_tip(page, "lit")
+    open_glide(page, "lit")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%1$s-join')?.style.getPropertyValue('--%2$s-i-tip-join-width') === '3'",
       css,
       tip_names()$prefix
     )))
-    plain <- open_tip(page, "plain")
+    plain <- open_glide(page, "plain")
     expect_no_match(frames(plain), "translate|scale")
     expect_identical(drawn(), c(FALSE, FALSE))
-    risen <- open_tip(page, "risen")
+    risen <- open_glide(page, "risen")
     expect_match(frames(risen), rise, fixed = TRUE)
     expect_no_match(frames(risen), "scale(", fixed = TRUE)
-    slow <- max(open_tip(page, "page")$durations)
+    slow <- max(open_glide(page, "page")$durations)
     expect_lt(max(risen$durations), slow)
   })
 
   it("lets a nearer preset's motion win over a setting farther out", {
-    own <- open_tip(page, "own")
+    own <- open_glide(page, "own")
     expect_match(frames(own), rise, fixed = TRUE)
     expect_no_match(frames(own), "scale(", fixed = TRUE)
   })
@@ -544,7 +569,7 @@ describe("join and tip_motion() in the page", {
 
 # When a hint shows after the pointer comes over `id`, in milliseconds, measured in the page.
 hint_delay <- function(page, id) {
-  page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+  page$mouse(1, 1)
   expect_true(bench_close_tips(page))
   page$evaluate(sprintf(
     paste0(
@@ -647,13 +672,13 @@ describe("join and motion on a table, in light and dark", {
       if (mode == "light") {
         watch_animations(page)
       }
-      page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+      page$mouse(1, 1)
       expect_true(bench_close_tips(page))
       page$evaluate("window.__animations = []; 0")
       page$hover(cell(1L))
       expect_true(page$wait_until(join))
       expect_match(page$evaluate("window.__animations.join(' ')"), "scale(", fixed = TRUE)
-      page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+      page$mouse(1, 1)
       expect_true(bench_close_tips(page))
       page$evaluate("window.__animations = []; 0")
       expect_match(page$hover(cell(2L)), "7 wins", fixed = TRUE)
@@ -694,7 +719,7 @@ describe("a status badge under each preset", {
     expect_true(wait_for_engine(page))
     badge <- sprintf(".%1$s:not([hidden]) .%1$s-badge", tip_names()$css)
     for (preset in presets) {
-      page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+      page$mouse(1, 1)
       expect_true(bench_close_tips(page))
       page$hover(paste0("#", preset))
       got <- jsonlite::fromJSON(page$evaluate(sprintf(
@@ -718,11 +743,7 @@ toolbar_tag <- function(id, style = NULL) {
 
 # What the buttons area of the hint a tag opens looks like.
 toolbar_look <- function(page, id) {
-  # As open_tip() does: the pointer to the corner, the tag into view, and no tip left open from the last one.
-  page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
-  page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({block: 'center', behavior: 'instant'}); 0", id))
-  page$settle(0.3)
-  expect_true(bench_close_tips(page))
+  ready_tag(page, id)
   page$hover(paste0("#", id))
   expect_true(page$wait_pin_button())
   jsonlite::fromJSON(page$evaluate(sprintf(

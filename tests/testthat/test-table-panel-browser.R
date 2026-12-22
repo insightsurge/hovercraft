@@ -201,7 +201,7 @@ describe("a row's pinned tip drawn in place", {
     expect_identical(count("[data-hc-panel]"), 1L)
     # The pin key on the open row does nothing: no toggle.
     page$pin_key(dt_row("dtc", 3))
-    page$settle() # the key on a pinned row must do nothing: nothing happening has no signal
+    page$hold(0.5) # the key on a pinned row must do nothing: nothing happening has no signal
     expect_identical(open_pins(), "dtc/row/3")
   })
 
@@ -814,8 +814,9 @@ describe("the buttons of a row's panel", {
   for (id in c("dt", "rt")) {
     it(paste("opens under its row from the pin button in the hint:", id), {
       withr::defer(close_all())
-      page$evaluate(sprintf("document.querySelector('%s').scrollIntoView({ block: 'center' }); 0", row_of(id)))
-      page$hover(row_of(id))
+      # The row is scrolled to the middle and waited for until it rests there: a row read while the page was still
+      # scrolling (it sat above the window at -13 px) was never under the pointer.
+      page$hover_in_view(row_of(id))
       expect_true(page$wait_pin_button())
       at <- page$centre(".hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle")
       page$mouse(at[[1]], at[[2]], click = TRUE)

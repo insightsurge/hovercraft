@@ -2,6 +2,10 @@
 
 How the tests run, the test kinds and the browser helpers: `tests/README.md`. The rules, each with what checks it:
 
+- **The cheapest kind that can fail:** what R decides is a plain test; a browser test holds only what a page shows; a
+  sweep over every case is extended. No test for what R, htmltools, Shiny or the browser does alone, or for a value
+  the engine contract declares (read it instead). A repeated action repeats as often as the check needs, with a
+  comment saying why. `tests/README.md`. Review.
 - **One test file per R file** (`R/clean.R` in `test-clean.R`), testthat 3rd edition, made-up data. Review.
 - **Every new behaviour and every fixed bug gets a test;** for a bug, it fails before the fix. Review: say in the pull
   request that you saw it fail.

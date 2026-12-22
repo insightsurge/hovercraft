@@ -1190,23 +1190,22 @@ describe("tip_table() on the names it is given", {
 
 describe("tip_table(max_pins =)", {
   pins <- function(...) tip_spec("{{ team }}", pin = TRUE, ...)
-  ops_of <- function(widget) {
+  # The first operation of each of the table's own pin-count dependencies, one per dependency.
+  pin_ops <- function(widget) {
     deps <- Filter(function(dep) grepl("^hc-pins-", dep$name), widget$dependencies)
-    lapply(deps, function(dep) {
-      jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hc-ops"]])), simplifyVector = FALSE)[[1]]
-    })
+    lapply(deps, function(dep) ops_of(dep)[[1]])
   }
 
   it("gives the table its own count, carried in a dependency of its own", {
     for (widget in list(dt(), rt())) {
       got <- tip_table(widget, rows = pins(), id = "scores", max_pins = 2)
-      expect_identical(ops_of(got), list(list(op = "tablePins", id = "scores", max = 2L)))
+      expect_identical(pin_ops(got), list(list(op = "tablePins", id = "scores", max = 2L)))
     }
   })
 
   it("adds nothing for NULL, which counts the table's pins in the app's limit", {
     got <- tip_table(dt(), rows = pins(), id = "scores")
-    expect_length(ops_of(got), 0L)
+    expect_length(pin_ops(got), 0L)
   })
 
   it("names the table's id as the inputs know it, with the module's prefix", {
@@ -1215,7 +1214,7 @@ describe("tip_table(max_pins =)", {
       session,
       tip_table(dt(), rows = pins(), id = "scores", max_pins = 3)
     )
-    expect_identical(ops_of(got)[[1]]$id, session$ns("scores"))
+    expect_identical(pin_ops(got)[[1]]$id, session$ns("scores"))
   })
 
   it("takes a whole number from 1 to 10", {

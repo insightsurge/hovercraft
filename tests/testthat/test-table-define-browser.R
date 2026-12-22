@@ -6,17 +6,14 @@ skip_if_no_bench()
 # defined" for every tip, although the tips work afterwards.
 describe("tip_table() on a DT table in Shiny", {
   bench <- start_bench(environment())
-  # Keeps the page's console warnings from its first script on, which `local_page()` does not record.
-  keep_warnings <- "window.__warnings = [];
-    const warn = console.warn.bind(console);
-    console.warn = (...args) => { window.__warnings.push(args.map(String).join(' ')); warn(...args); };"
+  # The page's console warnings from its first script on: `local_page()` records them from the load.
   warnings_of <- function(tab) {
-    page <- local_page(bench_url(bench, only = tab), environment(), init = keep_warnings)
+    page <- local_page(bench_url(bench, only = tab), environment(), warnings = TRUE)
     expect_true(page$wait_connected())
     expect_true(page$wait_until(with_attrs("document.querySelector('table.dataTable tbody tr[<attr:id>]') !== null")))
     page$settle()
     expect_identical(page$problems(), character())
-    jsonlite::fromJSON(page$evaluate("JSON.stringify(window.__warnings)"))
+    page$warnings()
   }
 
   for (tab in c("tables", "layering")) {

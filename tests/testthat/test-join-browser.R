@@ -56,12 +56,18 @@ describe("tip_join() in a real tip", {
         " const svg = document.querySelector('.%1$s-join'); const path = svg?.querySelector('path');",
         " const item = document.getElementById('%2$s').getBoundingClientRect();",
         " const after = getComputedStyle(box, '::after');",
+        # Where the line between the centres of the item and of the tip leaves the item: the engine joins an item whose
+        # anchor is "center" there, not at the middle of the item.
+        " const tip = box.getBoundingClientRect(); const dx = tip.left + tip.width / 2 - (item.left + item.width / 2);",
+        " const dy = tip.top + tip.height / 2 - (item.top + item.height / 2);",
+        " const along = Math.min(dx ? item.width / 2 / Math.abs(dx) : Infinity, dy ? item.height / 2 / Math.abs(dy) : Infinity);",
+        " const toward = item.width / 2 + dx * along;",
         " const point = path ? path.getAttribute('d').match(/^M([0-9.]+),([0-9.]+)/).slice(1).map(Number) : null;",
         " return JSON.stringify({ arrow: after.width, arrows: after.content !== 'none',",
         " stroke: svg ? svg.style.getPropertyValue('--%3$s-i-tip-join-width') : null,",
         " colour: svg ? svg.style.getPropertyValue('--%3$s-i-tip-join-line') : null,",
         " dot: svg?.querySelector('circle')?.getAttribute('r') ?? null,",
-        " start: point ? point[0] - item.left : null, width: item.width }); })()"
+        " start: point ? point[0] - item.left : null, width: item.width, toward: toward }); })()"
       ),
       css,
       id,
@@ -95,7 +101,9 @@ describe("tip_join() in a real tip", {
     center <- drawn("center")
     end <- drawn("end")
     expect_lt(start$start, 20)
-    expect_equal(center$start, center$width / 2, tolerance = 1)
+    # In pixels: an item's "center" joins where the line between the centres of the item and the tip leaves the item,
+    # which is not the item's middle when the tip sits to one side; within a pixel of rounding.
+    expect_lte(abs(center$start - center$toward), 1)
     expect_gt(end$start, end$width - 20)
   })
 
@@ -106,8 +114,8 @@ describe("tip_join() in a real tip", {
     ))
     # In from the right end of the item, so the centre and the start are both far from it.
     x <- box$left + box$width - 30
-    page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = box$right + 5, y = box$top + box$height / 2)
-    page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = x, y = box$top + box$height / 2)
+    page$mouse(box$right + 5, box$top + box$height / 2)
+    page$mouse(x, box$top + box$height / 2)
     expect_true(page$wait_until(sprintf(
       paste0(
         "(() => { const p = document.querySelector('.%s-join path'); const m = p?.getAttribute('d').match(/^M([0-9.]+)/);",

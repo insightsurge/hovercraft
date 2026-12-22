@@ -77,6 +77,17 @@ bench_tip_events <- function(page, since = 0) {
   )
 }
 
+# The script that is true once no tip is on show, for `page$wait_until()`.
+bench_none_open <- function() {
+  sprintf("document.querySelector('.%s:not([hidden])') === null", tip_names()$css)
+}
+
+# How many tip boxes are in the page, shown or hidden: the engine keeps its boxes, and a count that grows with each tip
+# that opened is a leak.
+bench_tip_nodes <- function(page) {
+  page$evaluate(sprintf("document.querySelectorAll('.%s').length", tip_names()$css))
+}
+
 # Presses Escape until no tip is on show, as a reader closes them one by one (closing a pin hands the focus back to its
 # item, which may show that item's hint again), a few times at most; true once none is on show.
 bench_close_tips <- function(page) {
@@ -88,7 +99,7 @@ bench_close_tips <- function(page) {
     }
     page$press("Escape")
   }
-  page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", css))
+  page$wait_until(bench_none_open())
 }
 
 # HC-077, the end of every scenario: close what is open with Escape (as a reader would), then expect no tip, pin or
