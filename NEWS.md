@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* `tip_update()` fills the `{{ field }}` placeholders of `text` from `record` when a template's name is given too, as `tip_on()` does. Before, the tip showed the braces. Beside a `tip_template()` object, or without a record, the braces still stay as written (#512).
+
 * `use_hovercraft()` in an R Markdown or Quarto chunk of its own now loads its settings. It printed its list as text in the page and the page never got them; it now returns a `htmltools::tagList()` (#504).
 
 * `tip_join()` and `tip_shape()` take `color` as well as `colour`, as `tip_font()`, `tip_box()` and `tip_base()` do. Giving both is an error (#495).

@@ -101,6 +101,48 @@ describe("tip_update()", {
     expect_identical(unlist(gone$sent()[[1]]$message$remove), written_attributes()[["template"]])
   })
 
+  it("fills text beside a template's name as tip_on() does: the same words, record and name (#512)", {
+    tip_define(visit = tip_template(tip_title("{{ label }}")))
+    attrs <- written_attributes()
+    # What each function writes for the same values: the tag's attributes, and the message's.
+    both <- function(...) {
+      session <- fake_session()
+      tip_update("run_tip", ..., session = session)
+      message <- session$sent()[[1]]$message
+      tag <- tip_on(button(), ...)
+      written <- lapply(attrs, function(name) htmltools::tagGetAttribute(tag, name))
+      list(
+        on = Filter(Negate(is.null), written),
+        update = Filter(Negate(is.null), lapply(attrs, function(name) message$set[[name]])),
+        message = message
+      )
+    }
+    record <- list(n = 5, other = "x")
+    got <- both(text = "Total {{ n }}", template = "visit", record = record)
+    expect_identical(got$update, got$on)
+    expect_match(got$update$template, "^inline_")
+    expect_identical(jsonlite::fromJSON(got$update$record), list(n = 5L))
+    expect_identical(got$message$define[[1]]$blocks[[1]]$text, "Total {{ n }}")
+    # The tag's plain text would beat the filled words, so it goes.
+    expect_identical(unlist(got$message$remove), attrs[["text"]])
+    # Words with no placeholder have nothing to fill: they stay words, beside the template they beat.
+    plain <- both(text = "Total", template = "visit", record = list(label = "x"))
+    expect_identical(plain$update, plain$on)
+    expect_identical(plain$update$text, "Total")
+    # Without a record there is nothing to fill them from: the braces stay as written.
+    bare <- fake_session()
+    tip_update("run_tip", text = "Total {{ n }}", template = "visit", session = bare)
+    expect_identical(bare$sent()[[1]]$message$set[[attrs[["text"]]]], "Total {{ n }}")
+    # So do they beside a tip_template() made in the call.
+    made <- both(text = "Total {{ n }}", template = tip_template(tip_text("{{ n }}")), record = record)
+    expect_identical(made$update, made$on)
+    expect_identical(made$update$text, "Total {{ n }}")
+    expect_error(
+      tip_update("run_tip", text = "{{ n }}", template = "visit", record = list(a = 1), session = fake_session()),
+      class = "hc_error_field"
+    )
+  })
+
   it("warns when the record holds an engine name that the new words name", {
     expect_warning(
       tip_update(
