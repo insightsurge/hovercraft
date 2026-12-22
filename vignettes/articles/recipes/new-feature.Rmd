@@ -42,7 +42,8 @@ the button without its pulse, and it is forgotten when R stops. A real app would
 database table with the user and the feature, say. Without a login `session$user` is empty, so everyone here is the
 same reader.
 
-Seen means the tip opened. A pointer that rests on the button for a third of a second on its way elsewhere counts too.
+Seen means the tip opened. A pointer that rests on the button for a third of a second counts, and so does one that only
+crosses it just after another button's tip was open.
 
 ## See also
 

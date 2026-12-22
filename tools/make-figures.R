@@ -356,9 +356,25 @@ recipes <- list(
       }
       session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
     },
-    done = "document.querySelectorAll('.hc-tip-pin:not([hidden])').length === 3 &&
-      !document.querySelector('[data-hc-open=hint]') &&
-      document.body.innerText.split('Built from 12 files').length === 4"
+    # Each tip, found beside its own button, has its look: the theme's serif, the preset's fill with a rounder corner
+    # and monospace, and the team's fill. A style that did not apply saves no picture
+    done = "(() => {
+      const pins = [...document.querySelectorAll('.hc-tip-pin:not([hidden])')];
+      if (pins.length !== 3 || document.querySelector('[data-hc-open=hint]')) return false;
+      const beside = (id) => {
+        const b = document.querySelector(id).getBoundingClientRect(), y = b.y + b.height / 2;
+        const pin = pins.find((p) => p.getBoundingClientRect().top < y && p.getBoundingClientRect().bottom > y);
+        return pin && pin.innerText.includes('Built from 12 files') ? getComputedStyle(pin) : null;
+      };
+      const themed = beside('#themed'), edited = beside('#edited'), green = beside('#green');
+      if (!themed || !edited || !green) return false;
+      const dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+      const sober = dark ? 'rgb(24, 28, 33)' : 'rgb(251, 250, 246)';
+      const team = dark ? 'rgb(5, 46, 22)' : 'rgb(220, 252, 231)';
+      return themed.fontFamily.includes('Georgia') && ![sober, team].includes(themed.backgroundColor) &&
+        edited.fontFamily.includes('monospace') && edited.borderTopLeftRadius === '14px' &&
+        edited.backgroundColor === sober && green.backgroundColor === team;
+    })()"
   ),
   `tip-parts` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#job"),

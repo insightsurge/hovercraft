@@ -31,10 +31,10 @@ recipe_show(id)
 
 ## How it works
 
-A hint closes as soon as the pointer leaves, and a click inside it closes it too, so it is no place for a paragraph
-someone has to read twice. `tip_more(pin = TRUE)` makes More open the long form and pin the tip in one press: it now
-stays while the reader compares it with the number, until Close, Escape or a click elsewhere. It works only on a tag
-that can pin, which takes `pin = TRUE` and an `id` in `tip_on()`. From the keyboard, the M key does what More does.
+A hint closes once the pointer leaves it and its name, so it is no place for a paragraph someone has to read twice.
+`tip_more(pin = TRUE)` makes More open the long form and pin the tip in one press: it now stays while the reader
+compares it with the number, until Close, Escape or a click elsewhere. It works only on a tag that can pin, which takes
+`pin = TRUE` and an `id` in `tip_on()`. From the keyboard, the M key does what More does.
 
 Both forms are filled from the measure's row. `{{ short }}` and the three fields of the long form are read from
 `record`, so a new measure is a new row of the glossary and no new tip code.

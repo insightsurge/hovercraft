@@ -7,13 +7,14 @@ theme <- bslib::bs_theme(
   bg = "#fdf6e3",
   fg = "#073642",
   primary = "#268bd2",
+  base_font = "Georgia, serif",
   "border-radius" = "1rem",
   "body-bg-dark" = "#002b36",
   "body-color-dark" = "#eee8d5"
 )
 
-# The preset "sober" with two values changed: rounder corners and a serif typeface
-serif <- tip_style("sober", theme = tip_theme(light = list(radius = 14, font = "Georgia, serif")))
+# The preset "sober" with two values changed: rounder corners and a monospace typeface
+mono <- tip_style("sober", theme = tip_theme(light = list(radius = 14, font = "Menlo, Consolas, monospace")))
 
 # The same preset in the team's green, with a second set of colours for dark pages
 team <- tip_style(
@@ -38,7 +39,7 @@ demo <- tagList(
   use_hovercraft(max_pins = 3),
   tip_define(report = tip_template(tip_title("{{ name }}"), tip_text("{{ note }}"))),
   report_button("themed", "Theme only"),
-  report_button("edited", "Two values changed", style = serif),
+  report_button("edited", "Two values changed", style = mono),
   report_button("green", "Team colours", style = team)
 )
 

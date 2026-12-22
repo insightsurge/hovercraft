@@ -55,7 +55,7 @@ tags: tip_style, tip_theme, preset, sober, bslib, bs_theme, brand, colours, colo
 summary: Start from a preset, change a value or two, give your own colours for light and dark, or let a bslib theme do it.
 needs: 0.1.0
 book: presets
-alt: Three buttons with a pinned tip each, all saying Monthly report, Built from 12 files. Theme only has a tip in the shade and typeface of the page, Two values changed has a rounded tip in a serif typeface, and Team colours has a green tip.
+alt: Three buttons with a pinned tip each, all saying Monthly report, Built from 12 files. Theme only has a tip in the shade and serif typeface of the page, Two values changed has a rounded tip in a monospace typeface, and Team colours has a green tip.
 live: yes
 
 id: tip-parts
