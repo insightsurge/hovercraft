@@ -208,3 +208,42 @@ describe("tip_more(where = \"top\")", {
     expect_snapshot(error = TRUE, tip_more("Long.", as = "link", where = "top"))
   })
 })
+
+describe("tip_more(cue = )", {
+  cue <- engine_attribute("more_cue")
+  words <- engine_contract()$more$cue
+  run <- function(...) tip_on(htmltools::tags$button("Run"), "Runs.", id = "run", pin = TRUE, more = tip_more(...))
+
+  it("writes the engine's words for no cue and for the usual one, whenever the long form shows (#432)", {
+    expect_true("none" %in% unlist(words$values))
+    for (on in c("button", "hover", "pin")) {
+      expect_null(htmltools::tagGetAttribute(run("Long.", on = on), cue), info = on)
+      expect_identical(htmltools::tagGetAttribute(run("Long.", on = on, cue = FALSE), cue), "none", info = on)
+      # Written out, since the engine reads the nearest one above: a tag in one without a cue can have its own.
+      expect_identical(htmltools::tagGetAttribute(run("Long.", on = on, cue = TRUE), cue), words$default, info = on)
+    }
+  })
+
+  it("goes with the tip when the tag is tipped again", {
+    again <- tip_on(run("Long.", on = "pin", cue = FALSE), "Runs.", id = "run", pin = TRUE)
+    expect_null(htmltools::tagGetAttribute(again, cue))
+  })
+
+  it("reaches the rows of a table", {
+    skip_if_not_installed("reactable")
+    rows <- function(...) {
+      spec <- tip_spec("{{ a }}", more = tip_more("Long.", on = "pin", ...), pin = TRUE)
+      got <- tip_table(reactable::reactable(data.frame(a = 1)), rows = spec, id = "t")
+      got$jsHooks$render[[1]]$data$rows$attrs[[cue]]
+    }
+    expect_identical(rows(cue = FALSE), "none")
+    expect_null(rows())
+  })
+
+  it("is TRUE, FALSE or NULL, and needs a long form", {
+    for (bad in list("none", NA, c(TRUE, FALSE), 0)) {
+      expect_error(tip_more("Long.", cue = bad), "cue", class = "hc_error_argument")
+    }
+    expect_error(tip_more(NA, cue = FALSE), "cue", class = "hc_error_argument")
+  })
+})

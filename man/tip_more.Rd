@@ -11,7 +11,8 @@ tip_more(
   label = NULL,
   pin = NULL,
   as = NULL,
-  where = NULL
+  where = NULL,
+  cue = NULL
 )
 }
 \arguments{
@@ -41,6 +42,10 @@ is \code{"button"}. Only with \code{on = "button"}; with another moment there is
 \item{where}{Where the control sits: \code{"end"} or \code{"start"} for that side of the bottom of the tip, in the reading
 direction, or \code{"top"} for an icon button in the tip's top corner. \code{NULL}, the default, puts a button at the end
 and a link at the start. \code{"top"} cannot go with \code{as = "link"}. Only with \code{on = "button"}.}
+
+\item{cue}{\code{FALSE} leaves out the line in the hint that says a pinned tip has more to show. \code{NULL}, the default, and
+\code{TRUE} show it where there is one; \code{TRUE} also inside a tag whose own tip has \code{cue = FALSE}. The words of the line
+are the \code{more_pinned} and \code{more} words of \code{labels} (see \code{\link[=use_hovercraft]{use_hovercraft()}}).}
 }
 \value{
 An object of class \code{hc_more}, to give as \code{more} to \code{\link[=tip_on]{tip_on()}} or \code{\link[=tip_spec]{tip_spec()}}.
@@ -98,6 +103,11 @@ With \code{on = "hover"} the long form shows at once, with the short one. With \
 pinned, so the tip must be able to pin: \code{tip_on(pin = TRUE)} with an \code{id}, or a row of \code{\link[=tip_table]{tip_table()}} with
 \code{tip_spec(pin = TRUE)}; without a pin it is an error.
 
+A tip that can pin and holds a long form says so in its hint, with a small line under the words, the cue: "More when
+pinned" for \code{on = "pin"}, and "More" for a long form that is on show and holds something to press, such as a code
+block to copy. \code{cue = FALSE} leaves the line out, for a tip whose own words already say there is more. A screen
+reader does not hear it then either, so say it in the tip. The More button is not the cue, and stays.
+
 A tip that expands sends no Shiny input. A pinned tip drawn again, such as one that opens its long form, sends
 \verb{input$<id>_pin} with \code{state = "updated"}; the values of \code{state} may grow in a later version, so an app should
 not assume it knows them all.
@@ -121,6 +131,15 @@ tip_on(
   id = "run_tip",
   pin = TRUE,
   more = tip_more("Takes about a minute.", pin = TRUE)
+)
+
+# The words say that a pin shows more, so the hint needs no "More when pinned" line under them
+tip_on(
+  htmltools::tags$button("Run", id = "run_details"),
+  "Runs the checks. Pin for the details.",
+  id = "run_details_tip",
+  pin = TRUE,
+  more = tip_more("Takes about a minute.", on = "pin", cue = FALSE)
 )
 
 # A text link at the start of the bottom of the tip, instead of the button

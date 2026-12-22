@@ -338,3 +338,84 @@ describe("tip_on(more = tip_more(on = )) and tip_spec(more = tip_more(on = )) in
     expect_identical(page$problems(), character())
   })
 })
+
+# The cue is the engine's line in a hint whose tip can pin (#432). Each item beside one with `cue = FALSE` shows it, so
+# the test cannot pass because the engine draws none.
+describe("tip_more(cue = FALSE) in a browser", {
+  css <- engine_names()$css
+  tipped <- function(id, ...) {
+    tip_on(
+      htmltools::tags$button(id = id, id),
+      "Short words",
+      id = paste0(id, "_tip"),
+      pin = TRUE,
+      more = tip_more("Long words", ...)
+    )
+  }
+  # The long form on show holds something to press, so its hint has the cue "More".
+  code <- tip_template(tip_code("query", copy = TRUE))
+  hovered <- function(id, ...) {
+    tip_on(
+      htmltools::tags$button(id = id, id),
+      "Short words",
+      id = paste0(id, "_tip"),
+      pin = TRUE,
+      record = list(query = "x <- 1"),
+      more = tip_more(code, on = "hover", ...)
+    )
+  }
+  table <- function(id, ...) {
+    skip_if_not_installed("DT")
+    tip_table(
+      DT::datatable(data.frame(team = "Owls"), rownames = FALSE, options = list(dom = "t"), elementId = id),
+      rows = tip_spec("{{ team }}", more = tip_more("Long words", on = "pin", ...), pin = TRUE),
+      id = paste0(id, "_tips")
+    )
+  }
+  page <- local_page(
+    page_file(
+      use_hovercraft(),
+      tipped("usual", on = "pin"),
+      tipped("without", on = "pin", cue = FALSE),
+      hovered("open"),
+      hovered("open_without", cue = FALSE),
+      table("rows_usual"),
+      table("rows_without", cue = FALSE)
+    ),
+    environment()
+  )
+  # The words of the cue in the open hint, or "" with none.
+  cue_of <- function(target) {
+    page$hover(target)
+    page$evaluate(sprintf(
+      "document.querySelector('.%1$s:not(.%1$s-pin):not([hidden]) .%1$s-cue')?.textContent ?? ''",
+      css
+    ))
+  }
+
+  it("leaves the line out of the hint of a tag, and the pinned tip still has the long form", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
+    expect_identical(cue_of("#usual"), label_defaults()[["more_pinned"]])
+    expect_identical(cue_of("#without"), "")
+    page$press("p", wait = 0)
+    expect_true(page$wait_pinned())
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('.%s-pin:not([hidden])')?.textContent.includes('Long words')",
+      css
+    )))
+    page$press("Escape", wait = 0)
+    expect_true(page$wait_unpinned())
+  })
+
+  it("leaves it out of a hint that shows the long form with something to press in it", {
+    expect_identical(cue_of("#open"), label_defaults()[["more"]])
+    expect_identical(cue_of("#open_without"), "")
+  })
+
+  it("leaves it out of the hint of a table's row", {
+    expect_true(page$wait_until("document.querySelectorAll('table.dataTable tbody td').length === 2"))
+    expect_identical(cue_of("#rows_usual tbody td"), label_defaults()[["more_pinned"]])
+    expect_identical(cue_of("#rows_without tbody td"), "")
+    expect_identical(page$problems(), character())
+  })
+})

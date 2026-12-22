@@ -90,7 +90,7 @@ book_contents <- list(
       "A short tip, with more on request",
       covers = list(
         tip_on = c("tag", "text", "more", "pin", "id", "events"),
-        tip_more = c("content", "on")
+        tip_more = c("content", "on", "cue")
       )
     ),
     book_section(

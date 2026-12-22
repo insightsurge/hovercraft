@@ -63,6 +63,11 @@ more_places <- c("end", "start", "top")
 #' pinned, so the tip must be able to pin: `tip_on(pin = TRUE)` with an `id`, or a row of [tip_table()] with
 #' `tip_spec(pin = TRUE)`; without a pin it is an error.
 #'
+#' A tip that can pin and holds a long form says so in its hint, with a small line under the words, the cue: "More when
+#' pinned" for `on = "pin"`, and "More" for a long form that is on show and holds something to press, such as a code
+#' block to copy. `cue = FALSE` leaves the line out, for a tip whose own words already say there is more. A screen
+#' reader does not hear it then either, so say it in the tip. The More button is not the cue, and stays.
+#'
 #' A tip that expands sends no Shiny input. A pinned tip drawn again, such as one that opens its long form, sends
 #' `input$<id>_pin` with `state = "updated"`; the values of `state` may grow in a later version, so an app should
 #' not assume it knows them all.
@@ -87,6 +92,9 @@ more_places <- c("end", "start", "top")
 #'   stays. `FALSE` never pins. `NULL`, the default, pins when the long form holds a [tip_output()] and the tip can
 #'   pin, and never pins otherwise. `TRUE` is only for `"button"`, and only on a tip that can pin: [tip_on()] with
 #'   `pin = TRUE` and an `id`, or a row of [tip_table()] with `tip_spec(pin = TRUE)`.
+#' @param cue `FALSE` leaves out the line in the hint that says a pinned tip has more to show. `NULL`, the default, and
+#'   `TRUE` show it where there is one; `TRUE` also inside a tag whose own tip has `cue = FALSE`. The words of the line
+#'   are the `more_pinned` and `more` words of `labels` (see [use_hovercraft()]).
 #' @returns An object of class `hc_more`, to give as `more` to [tip_on()] or [tip_spec()].
 #' @family tooltips
 #' @examples
@@ -110,6 +118,15 @@ more_places <- c("end", "start", "top")
 #'   more = tip_more("Takes about a minute.", pin = TRUE)
 #' )
 #'
+#' # The words say that a pin shows more, so the hint needs no "More when pinned" line under them
+#' tip_on(
+#'   htmltools::tags$button("Run", id = "run_details"),
+#'   "Runs the checks. Pin for the details.",
+#'   id = "run_details_tip",
+#'   pin = TRUE,
+#'   more = tip_more("Takes about a minute.", on = "pin", cue = FALSE)
+#' )
+#'
 #' # A text link at the start of the bottom of the tip, instead of the button
 #' tip_on(
 #'   htmltools::tags$button("Run"),
@@ -129,7 +146,7 @@ more_places <- c("end", "start", "top")
 #'   more = tip_more("Takes about a minute.", label = c(more = "Details", less = "Fewer details"))
 #' )
 #' @export
-tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NULL, where = NULL) {
+tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NULL, where = NULL, cue = NULL) {
   call <- rlang::current_env()
   if (missing(content)) {
     hc_abort(
@@ -167,7 +184,14 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
       call = call
     )
   }
-  given <- c(label = !is.null(label), pin = !is.null(pin), as = !is.null(as), where = !is.null(where))
+  check_argument(
+    checkmate::check_flag(cue, null.ok = TRUE),
+    "cue",
+    "Give {.code FALSE} for no cue in the hint, {.code TRUE}, or {.code NULL} for the usual one.",
+    call
+  )
+  options <- list(label = label, pin = pin, as = as, where = where, cue = cue)
+  given <- !vapply(options, is.null, NA)
   if (any(given) && more_empty(content)) {
     first <- names(given)[given][[1]]
     hc_abort(
@@ -175,7 +199,7 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
         paste0(
           "{.arg ",
           first,
-          "} sets how the long form opens, but {.arg content} is empty, so there is no long form."
+          "} is about the long form, but {.arg content} is empty, so there is no long form."
         ),
         i = paste0("Give the words of the long form, or take {.arg ", first, "} out.")
       ),
@@ -184,7 +208,7 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
     )
   }
   structure(
-    list(content = content, on = on, label = label, pin = pin, as = as, where = where),
+    list(content = content, on = on, label = label, pin = pin, as = as, where = where, cue = cue),
     class = "hc_more"
   )
 }
@@ -264,8 +288,8 @@ check_more_label <- function(label, on, call = rlang::caller_env()) {
   label
 }
 
-# What `more` holds, whatever form it was given in: list(content, on, label, pin, as, where). `on` is "button" unless
-# `tip_more()` said; `as` and `where` are NULL for the defaults.
+# What `more` holds, whatever form it was given in: list(content, on, label, pin, as, where, cue). `on` is "button"
+# unless `tip_more()` said; `as`, `where` and `cue` are NULL for the defaults.
 more_unpack <- function(more) {
   if (inherits(more, "hc_more")) {
     return(list(
@@ -274,10 +298,11 @@ more_unpack <- function(more) {
       label = more$label,
       pin = more$pin,
       as = more$as,
-      where = more$where
+      where = more$where,
+      cue = more$cue
     ))
   }
-  list(content = more, on = "button", label = NULL, pin = NULL, as = NULL, where = NULL)
+  list(content = more, on = "button", label = NULL, pin = NULL, as = NULL, where = NULL, cue = NULL)
 }
 
 # Whether a long form needs a tip that can pin: `tip_more(on = "pin")` or `tip_more(pin = TRUE)`.
@@ -329,8 +354,21 @@ more_key <- function() "m"
 # "pin"; for "button" the long form waits in attributes the script reads, and the script puts it on the engine's when
 # the reader asks (and for "click", where a click on the item asks). `template` is the name of the long form's
 # template, `text` its plain words; `pin` makes the button pin the tip too; `as` and `where` are its look and side.
-more_values <- function(on, template = NULL, text = NULL, label = NULL, pin = FALSE, as = NULL, where = NULL) {
+# `cue` is the engine's own for every moment: the long form a button opened is on the engine's attributes too.
+more_values <- function(
+  on,
+  template = NULL,
+  text = NULL,
+  label = NULL,
+  pin = FALSE,
+  as = NULL,
+  where = NULL,
+  cue = NULL
+) {
   values <- list()
+  if (!is.null(cue)) {
+    values[[engine_attribute("more_cue")]] <- if (cue) engine_contract()$more$cue$default else "none"
+  }
   if (on %in% c("button", "click")) {
     if (!is.null(template)) {
       values[[more_attribute("held-template")]] <- template
