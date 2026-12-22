@@ -8,6 +8,8 @@
 
 * `tip_base()` gains `inset_shadow`, shadows drawn inside the tip's edge beside its `shadow`. It takes CSS `box-shadow` text with the word `inset` in each shadow, three at most (#518).
 
+* `shadow`, in `tip_base()` and as a role of `tip_theme()`, stops with an error for text that a browser would drop, such as `"0 0 0 3"` (a length with no unit) or `"red"` (no lengths). Before, the tip lost its shadow without a word (#518).
+
 * Words in backticks in a tip take the tip's colours, not the page's own colours for code. On a dark Bootstrap theme they could be white on white in a light tip. The `code` block of `tip_theme()` gives them its colours, typeface and corner (#503).
 
 * The two R options, `hovercraft.style` and `hovercraft.contrast_warnings`, have a help page of their own, `?"hovercraft-options"`: what each does, its values and default, and when to use `use_hovercraft()` instead (#198).

@@ -414,7 +414,8 @@ describe("the engine's looks, from R", {
   waiting <- c(
     preset_focus_width = ring,
     "base_focus-width" = ring,
-    mode_inset_shadow = "tip_base(inset_shadow = ) is one value for light and dark, as tip_base(shadow = ) is"
+    # `shadow` has a role in tip_theme(light = , dark = ); the inner shadow has only tip_base(), one value.
+    mode_inset_shadow = "no value of its own for each mode yet: only through a CSS variable that turns with the page"
   )
   # Looks hovercraft's own stylesheets draw with no key in the contract also wait on one: the status colours
   # (inst/runtime/status.css) and the foot of a Shiny tip (inst/runtime/shiny.css).

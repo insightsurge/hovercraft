@@ -237,10 +237,43 @@ describe("the helpers", {
       refuses("inset_shadow", bad)
     }
     refuses("inset_shadow", paste0(line, ","))
+    # Text a browser would drop, and every shadow of the tip with it.
+    for (bad in list("()", "(x)", "inset", "inset #000", "inset 1px", "inset 0 0 0 3", "inset 1px 1px 1px 1px 1px")) {
+      refuses("inset_shadow", bad)
+    }
     refuses("inset_shadow", paste0("none, ", line))
     err <- expect_error(tip_base(inset_shadow = "0 1px 2px #000"), class = "hc_error_theme")
     expect_match(conditionMessage(err), "inset", fixed = TRUE)
     expect_match(conditionMessage(err), "3 shadows at most", fixed = TRUE)
+  })
+
+  it("take a shadow a browser draws, and refuse one it would drop", {
+    for (good in list(
+      "0 1px 2px #000000",
+      "0 6px 18px rgba(15, 23, 42, 0.18), 0 1px 2px red",
+      "inset 0 -1px .5em navy",
+      "2px 2px",
+      "0 0 calc(1px + 2px) black",
+      "var(--bs-box-shadow), 0 0 0 1px red",
+      "inherit"
+    )) {
+      expect_identical(read("shadow", good), good)
+      # The role of a theme reads it the same way.
+      expect_identical(tip_theme(light = list(shadow = good))$light$shadow, good)
+    }
+    for (bad in list(
+      "()",
+      "(x)",
+      "red",
+      "1px",
+      "0 0 0 3",
+      "0 1px 2px red blue",
+      "0 1px 2px red,",
+      "none, 0 1px 2px red"
+    )) {
+      refuses("shadow", bad)
+      expect_error(tip_theme(light = list(shadow = bad)), "shadow", class = "hc_error_theme")
+    }
   })
 
   it("write a shadow of none as one that draws nothing, since both shadows are drawn as one CSS list", {

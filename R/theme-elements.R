@@ -171,21 +171,51 @@ read_text <- function(x) {
   if (is_var(x)) css_var(x) else css_text(x)
 }
 
-# Inner shadows: CSS `box-shadow` text whose every layer has the word `word`, `most` layers at most, "none", or a CSS
-# variable. A comma inside brackets, as in rgba(), parts no layers.
+# The shadows of CSS `box-shadow` text, each as its words, or NULL where a browser would drop the text: a shadow with
+# fewer than two lengths or more than four, a length with no unit, or more than a colour and `inset` beside them. A
+# `var()` or a sum such as `calc()` may stand for any of it.
+shadow_layers <- function(x) {
+  # The brackets go first, the innermost ones at a time, so that every comma left parts two shadows.
+  while (grepl("\\([^()]*\\)", x)) {
+    x <- gsub("\\b(var|calc|min|max|clamp)\\([^()]*\\)", "*", x, ignore.case = TRUE)
+    x <- gsub("\\([^()]*\\)", "", x)
+  }
+  # The space keeps a last shadow that is empty.
+  layers <- strsplit(trimws(strsplit(paste0(x, " "), ",", fixed = TRUE)[[1]]), "[[:space:]]+")
+  drawn <- vapply(
+    layers,
+    function(words) {
+      any <- words == "*"
+      number <- grepl("^[+-]?([0-9]+(\\.[0-9]+)?|\\.[0-9]+)([a-z]+)?$", words, ignore.case = TRUE)
+      length <- number & grepl("[a-z]$|^[+-]?0*(\\.0+)?$", words, ignore.case = TRUE)
+      rest <- words[!number & !any]
+      all(length == number) &&
+        sum(number) <= 4L &&
+        (sum(number) >= 2L || any(any)) &&
+        sum(tolower(rest) != "inset") <= 1L &&
+        sum(tolower(rest) == "inset") <= 1L
+    },
+    NA
+  )
+  if (length(layers) && all(drawn)) layers
+}
+
+# A shadow: CSS `box-shadow` text a browser draws, "none", a word every CSS property takes, or a CSS variable.
+read_shadow <- function(x) {
+  got <- read_text(x)
+  plain <- c("none", "initial", "inherit", "unset", "revert")
+  if (is.null(got) || is_var(got) || tolower(got) %in% plain || !is.null(shadow_layers(got))) got
+}
+
+# Inner shadows: a shadow whose every layer has the word `word`, `most` layers at most, "none", or a CSS variable.
 read_inset <- function(x, word, most) {
   got <- read_text(x)
   if (is.null(got) || is_var(got) || identical(tolower(got), "none")) {
     return(got)
   }
-  # The brackets go first, the innermost ones at a time, so that every comma left parts two layers.
-  bare <- got
-  while (grepl("\\([^()]*\\)", bare)) {
-    bare <- gsub("\\([^()]*\\)", "", bare)
-  }
-  layers <- strsplit(bare, ",", fixed = TRUE)[[1]]
-  each <- vapply(strsplit(trimws(layers), "[[:space:]]+"), function(words) word %in% tolower(words), NA)
-  if (length(layers) <= most && all(each) && !endsWith(bare, ",")) got
+  layers <- shadow_layers(got)
+  each <- vapply(layers, function(words) word %in% tolower(words), NA)
+  if (length(layers) && length(layers) <= most && all(each)) got
 }
 
 # The engine's rule for the inner shadows (`presets_fields$mode_keys`): the word every layer has, and how many it takes.
@@ -299,7 +329,7 @@ value_kinds <- function() {
       takes = paste("CSS {.code font-family} text", safe_text, "or a CSS variable")
     ),
     shadow = list(
-      read = "read_text",
+      read = "read_shadow",
       takes = paste("CSS {.code box-shadow} text or {.val none}", safe_text, "or a CSS variable")
     ),
     inset_shadow = list(
@@ -464,8 +494,10 @@ box_font <- function(font, values, call) {
 #'   `%`, or a CSS variable.
 #' @param shadow The tip's shadow: CSS `box-shadow` text, `"none"`, or a CSS variable.
 #' @param inset_shadow Shadows drawn inside the tip's edge, beside its `shadow`: CSS `box-shadow` text with the word
-#'   `inset` in each shadow, three at most, such as `"inset 0 0 0 1px #0f766e"`; `"none"`; or a CSS variable. A heading
-#'   whose fill reaches the edges (`bleed = TRUE`) covers it there.
+#'   `inset` in each shadow, three at most, such as `"inset 0 0 0 1px #0f766e"`; `"none"`; or a CSS variable. It is one
+#'   value for light and dark, where `shadow` can also differ by mode as a role of [tip_theme()]; for a colour that
+#'   turns with the page, use a CSS variable that does. A heading whose fill reaches the edges (`bleed = TRUE`) covers
+#'   it there.
 #' @param border_width The width of the tip's edge: a number of pixels (as a number or as text of whole digits), text
 #'   with `px`, `em` or `rem`, or a CSS variable. `0` draws no edge. Left out, the edge is as wide as the preset says,
 #'   or 1 pixel (2 for the `"offset"` shape of [tip_shape()]).

@@ -28,7 +28,8 @@ more_places <- c("end", "start", "top")
 #' `use_hovercraft(keys = c(more = FALSE))`; there is no switch for one reader. A tag with a long form announces the
 #' key as `aria-keyshortcuts`. The tip stays open and on its side when it grows or shrinks, grows away from its item and
 #' scrolls when there is no more room, instead of flipping to the other side; that is the engine's own behaviour
-#' (0.58.0).
+#' (0.58.0). The long form of a hint also scrolls once it is as tall as `tip_style(more_height = )` says; see
+#' [tip_style()].
 #'
 #' `as` and `where` choose the look and the place of the control that opens the long form (only with `on = "button"`).
 #' `as = "button"` (the default) is the small button in the bottom corner of the tip, at its end; `as = "link"` is an
