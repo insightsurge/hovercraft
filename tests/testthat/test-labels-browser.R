@@ -99,7 +99,7 @@ describe("labels = changes the words a tip shows itself", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint_box <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   pinned_box <- sprintf(".%s.%s-pin:not([hidden])", css, css)
   # What the reader meets on an item: the name of the pin button and the cue under the short tip, with the keyboard on
@@ -208,7 +208,7 @@ describe("labels = changes the words a tip shows itself", {
   })
 
   it("changes the reason's lead-in of a disabled control, on the control's own words or the page's", {
-    wrapper <- function(id) sprintf("document.getElementById('%s').closest('.%s')", id, tip_disabled_class())
+    wrapper <- function(id) sprintf("document.getElementById('%s').closest('.%s')", id, disabled_class())
     for (case in list(
       list(id = "run", words = "Nicht verfuegbar (control): Pick data first"),
       list(id = "run_page", words = "Nicht verfuegbar (page): Pick data first")

@@ -84,7 +84,7 @@ rgb_of <- function(hex) paste0("rgb(", paste(grDevices::col2rgb(hex), collapse =
 
 # What each spec reads in the open hint, as one named vector.
 drawn <- function(page, pinned = FALSE) {
-  css <- tip_names()$css
+  css <- engine_names()$css
   # A pinned tip has Close where the hint has the pin handle, and its own box.
   specs <- lapply(block_specs, function(s) {
     list(select = if (pinned) sub("hc-tip-handle", "hc-tip-close", s$select, fixed = TRUE) else s$select, prop = s$prop)
@@ -122,13 +122,13 @@ expected <- function(mode) {
 check_modes <- function(page, open, pin = FALSE) {
   for (mode in c("light", "dark")) {
     page$evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s'); 0", mode))
-    page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+    page$mouse(1, 1)
     expect_true(bench_close_tips(page))
     open()
     expect_true(page$wait_until(sprintf(
       "!!document.querySelector('.%s:not(.%s-pin):not([hidden]) .hc-tip-code pre')",
-      tip_names()$css,
-      tip_names()$css
+      engine_names()$css,
+      engine_names()$css
     )))
     expect_identical(drawn(page), expected(mode), label = paste("the drawn blocks,", mode))
     if (pin) {
@@ -136,7 +136,7 @@ check_modes <- function(page, open, pin = FALSE) {
       expect_true(page$wait_pinned())
       expect_true(page$wait_until(sprintf(
         "!!document.querySelector('.%s-pin:not([hidden]) .hc-tip-code pre')",
-        tip_names()$css
+        engine_names()$css
       )))
       page$settle()
       expect_identical(drawn(page, pinned = TRUE), expected(mode), label = paste("the pinned blocks,", mode))
@@ -164,7 +164,7 @@ describe("a theme's block values on the drawn tip, given to the page", {
   page <- local_page(page_file(use_hovercraft(style = blocks_theme()), item()), environment())
 
   it("reach the computed style of every block, in light and dark", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     check_modes(page, function() page$hover("#go"), pin = TRUE)
   })
 
@@ -177,7 +177,7 @@ describe("a theme's block values on the drawn tip, given to one tag", {
   page <- local_page(page_file(use_hovercraft(), item(style = blocks_theme())), environment())
 
   it("reach the computed style of every block, in light and dark", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     check_modes(page, function() page$hover("#go"))
   })
 })
@@ -198,7 +198,7 @@ describe("a theme's block values on the drawn tip, given to a table row", {
   page <- local_page(page_file(use_hovercraft(), table), environment())
 
   it("reach the computed style of every block, in light and dark", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     check_modes(page, function() page$hover("table.dataTable tbody tr:nth-child(1) td:nth-child(1)"))
   })
 })
@@ -213,15 +213,15 @@ shadow_theme <- function() {
 shadow_drawn <- function(page) {
   page$evaluate(sprintf(
     "getComputedStyle(document.querySelector('.%s:not(.%s-pin):not([hidden])')).boxShadow",
-    tip_names()$css,
-    tip_names()$css
+    engine_names()$css,
+    engine_names()$css
   ))
 }
 check_shadow <- function(page, open) {
   want <- c(light = "rgba(255, 0, 0, 0.5) 0px 0px 0px 3px", dark = "rgba(0, 255, 0, 0.5) 0px 0px 0px 4px")
   for (mode in c("light", "dark")) {
     page$evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s'); 0", mode))
-    page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+    page$mouse(1, 1)
     expect_true(bench_close_tips(page))
     open()
     expect_identical(shadow_drawn(page), want[[mode]], label = paste("the shadow,", mode))
@@ -231,13 +231,13 @@ check_shadow <- function(page, open) {
 describe("a theme's shadow on the drawn tip", {
   it("reaches the box, given to the page, in light and dark", {
     page <- local_page(page_file(use_hovercraft(style = shadow_theme()), item()), environment())
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     check_shadow(page, function() page$hover("#go"))
   })
 
   it("reaches the box, given to one tag, in light and dark", {
     page <- local_page(page_file(use_hovercraft(), item(style = shadow_theme())), environment())
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     check_shadow(page, function() page$hover("#go"))
   })
 
@@ -250,7 +250,7 @@ describe("a theme's shadow on the drawn tip", {
       id = "shadows"
     )
     page <- local_page(page_file(use_hovercraft(), table), environment())
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     check_shadow(page, function() page$hover("table.dataTable tbody tr:nth-child(1) td:nth-child(1)"))
   })
 })

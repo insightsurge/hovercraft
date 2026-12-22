@@ -5,7 +5,7 @@
 # one object, `+` that adds two themes, and `format()`/`print()` that show a recreating call.
 
 # role -> the engine's variable, after `--<prefix>-`.
-tip_roles <- c(
+role_variables <- c(
   bg = "tip-bg",
   text = "tip-ink",
   border = "tip-line",
@@ -17,7 +17,7 @@ tip_roles <- c(
 )
 # `pulse` is the colour of the glow around an item (inst/pulse/pulse.css reads it); no helper sets it, and no contrast
 # is measured for it.
-tip_colour_roles <- c("bg", "text", "border", "code_bg", "pulse")
+colour_roles <- c("bg", "text", "border", "code_bg", "pulse")
 
 # What the engine draws by default on a bslib page, for a role the theme leaves out when a pair is measured: a shade of
 # the page, Bootstrap's tertiary background with the page's own text colour, in the page's mode (a little darker than a
@@ -25,26 +25,26 @@ tip_colour_roles <- c("bg", "text", "border", "code_bg", "pulse")
 # the CSS that `bslib::bs_theme(version = 5)` compiles (bslib 0.12.0): `--bs-tertiary-bg` and `--bs-body-color`, in
 # light and under `[data-bs-theme="dark"]`. A page without bslib gets the engine's own fallbacks, a little different but
 # as readable.
-tip_assumed <- list(
+assumed_colours <- list(
   light = c(bg = "#f8f8f8", text = "#1d1f21"),
   dark = c(bg = "#292d34", text = "#dee2e6")
 )
 
 # The page colour of each mode that a translucent fill is measured over: bslib's default `--bs-body-bg`.
-tip_page <- list(light = "#ffffff", dark = "#1d1f21")
+page_colours <- list(light = "#ffffff", dark = "#1d1f21")
 
 # What a preset draws where the theme leaves something out, read from the preset's own file: for light and dark, in the
-# shape of `tip_assumed`, its `bg`, its `ink` (the role `text`), its `code_bg`, `muted`, `link`, `accent` and `focus`;
-# its `blocks`, with their words, fill and band in the shape of a theme's; and `chip`, whether it draws the corner
-# buttons on a chip of the tip's own fill; and `title_icon`, whether it draws an icon before the title. A theme beats a
-# preset value by value, so a theme given with a preset is measured against these. A `chip` the style's toolbar sets
-# (tip_toolbar(chip = )) replaces the preset's. NULL for no preset or "none", unless the toolbar sets a chip: then the
-# tip bslib draws by default, with that chip.
-tip_preset_assumed <- function(preset, chip = NULL) {
-  if (is.null(preset) || identical(preset, tip_preset_none())) {
-    return(if (!is.null(chip)) c(tip_assumed, list(chip = chip)))
+# shape of `assumed_colours`, its `bg`, its `ink` (the role `text`), its `code_bg`, `muted`, `link`, `accent` and
+# `focus`; its `blocks`, with their words, fill and band in the shape of a theme's; and `chip`, whether it draws the
+# corner buttons on a chip of the tip's own fill; and `title_icon`, whether it draws an icon before the title. A theme
+# beats a preset value by value, so a theme given with a preset is measured against these. A `chip` the style's toolbar
+# sets (tip_toolbar(chip = )) replaces the preset's. NULL for no preset or "none", unless the toolbar sets a chip: then
+# the tip bslib draws by default, with that chip.
+preset_assumed <- function(preset, chip = NULL) {
+  if (is.null(preset) || identical(preset, preset_none())) {
+    return(if (!is.null(chip)) c(assumed_colours, list(chip = chip)))
   }
-  file <- tip_preset_file(preset)
+  file <- preset_file(preset)
   roles <- function(mode) {
     got <- file[[mode]]
     unlist(list(
@@ -70,29 +70,29 @@ tip_preset_assumed <- function(preset, chip = NULL) {
   )
 }
 
-tip_theme_abort <- function(message, ..., call, .envir = parent.frame()) {
-  tip_abort(message, class = "hc_error_theme", ..., call = call, .envir = .envir)
+theme_abort <- function(message, ..., call, .envir = parent.frame()) {
+  hc_abort(message, class = "hc_error_theme", ..., call = call, .envir = .envir)
 }
 
 # `pulse =` of tip_theme(): the colour of the pulse, one colour for both modes or a light and dark pair, as the helpers
 # take a colour. It is the `pulse` role of `light` and `dark`, given another way, and not both ways at once. Returns
 # `light` and `dark` with the role in them.
-tip_pulse_colour <- function(pulse, light, dark, call) {
+pulse_colour <- function(pulse, light, dark, call) {
   if (is.null(pulse)) {
     return(list(light = light, dark = dark))
   }
-  got <- tip_read_colour(pulse)
+  got <- read_colour(pulse)
   if (is.null(got)) {
-    tip_theme_abort(
+    theme_abort(
       c(
         "{.arg pulse} is not valid: {.val {paste(format(pulse), collapse = ' ')}}.",
-        i = paste0("It takes ", tip_kinds()$colour$takes, ".")
+        i = paste0("It takes ", value_kinds()$colour$takes, ".")
       ),
       call = call
     )
   }
   if (!is.null(light$pulse) || !is.null(dark$pulse)) {
-    tip_theme_abort(
+    theme_abort(
       c(
         "{.arg pulse} and the {.val pulse} role of {.arg light} or {.arg dark} set the same thing.",
         i = "Give the pulse colour one way."
@@ -108,11 +108,11 @@ tip_pulse_colour <- function(pulse, light, dark, call) {
 }
 
 # A role given as an argument (`tip_theme(bg = )`): the roles go inside `light` and `dark`, so say that.
-tip_check_role_arguments <- function(..., args, call) {
-  roles <- setdiff(intersect(...names(), names(tip_roles)), "pulse")
+check_role_arguments <- function(..., args, call) {
+  roles <- setdiff(intersect(...names(), names(role_variables)), "pulse")
   if (length(roles)) {
     role <- roles[[1]]
-    tip_theme_abort(
+    theme_abort(
       c(
         "{.arg ...} must be empty.",
         x = paste0("{.arg ", role, "} is a role, not an argument of {.fn tip_theme}."),
@@ -126,24 +126,24 @@ tip_check_role_arguments <- function(..., args, call) {
 }
 
 # One role's value as CSS, or an error that says what the role takes.
-tip_role_value <- function(value, role, where, call) {
-  if (role %in% tip_colour_roles) {
-    got <- tip_colour(value)
+role_value <- function(value, role, where, call) {
+  if (role %in% colour_roles) {
+    got <- css_colour(value)
     fix <- "a colour name, hex, {.code rgb()} or {.code rgba()} text, three numbers from 0 to 255, or a CSS variable"
   } else if (role == "radius") {
-    got <- tip_length(value)
-    # The helpers read a radius the same way (tip_kinds()$radius), and say the same.
-    fix <- tip_kinds()$radius$takes
-  } else if (tip_is_var(value)) {
-    got <- tip_var(value)
+    got <- read_radius(value)
+    # The helpers read a radius the same way (value_kinds()$radius), and say the same.
+    fix <- value_kinds()$radius$takes
+  } else if (is_var(value)) {
+    got <- css_var(value)
     fix <- ""
   } else {
-    got <- tip_css_text(value)
+    got <- css_text(value)
     fix <- if (role == "shadow") "CSS {.code box-shadow} text" else "CSS {.code font-family} text"
     fix <- paste0(fix, " (letters, digits, spaces and , . ' \" ( ) # % _ + * - only), or a CSS variable")
   }
   if (is.null(got)) {
-    tip_theme_abort(
+    theme_abort(
       c(
         "The {.field {role}} role in {.arg {where}} is not valid: {.val {paste(format(value), collapse = ' ')}}.",
         i = paste0("It takes ", fix, ".")
@@ -155,14 +155,14 @@ tip_role_value <- function(value, role, where, call) {
 }
 
 # A named list of roles as a named list of CSS values, in the order given.
-tip_roles_clean <- function(x, where, call) {
+roles_clean <- function(x, where, call) {
   if (is.null(x)) {
     return(list())
   }
   renamed <- c(ink = "text", line = "border")
   old <- intersect(names(x), names(renamed))
   if (length(old)) {
-    tip_theme_abort(
+    theme_abort(
       c(
         "{.arg {where}} has {.val {old}}, which {?is no longer a role/are no longer roles}.",
         i = paste0("Use ", paste0("{.val ", renamed[old], "}", collapse = " and "), " instead.")
@@ -170,22 +170,22 @@ tip_roles_clean <- function(x, where, call) {
       call = call
     )
   }
-  unknown <- setdiff(names(x), names(tip_roles))
+  unknown <- setdiff(names(x), names(role_variables))
   if (length(unknown)) {
-    tip_theme_abort(
+    theme_abort(
       c(
         "{.arg {where}} has {.val {unknown}}, which {?is/are} not a role.",
         i = paste0(
           "The roles are ",
-          paste0("{.val ", names(tip_roles), "}", collapse = ", "),
+          paste0("{.val ", names(role_variables), "}", collapse = ", "),
           ".",
-          tip_near(unknown[[1]], names(tip_roles))
+          did_you_mean(unknown[[1]], names(role_variables))
         )
       ),
       call = call
     )
   }
-  out <- lapply(names(x), function(role) tip_role_value(x[[role]], role, where, call))
+  out <- lapply(names(x), function(role) role_value(x[[role]], role, where, call))
   stats::setNames(out, names(x))
 }
 
@@ -370,31 +370,31 @@ tip_theme <- function(
   buttons = NULL
 ) {
   call <- rlang::current_env()
-  tip_check_role_arguments(..., args = tip_formal_names(sys.function()), call = call)
-  tip_check_dots(..., args = tip_formal_names(sys.function()), class = "hc_error_theme")
-  tip_arg_list(light, "light", null_ok = TRUE, fix = "Give a named list of roles, or {.code NULL}.")
-  tip_arg_list(dark, "dark", null_ok = TRUE, fix = "Give a named list of roles, or {.code NULL}.")
-  given <- tip_pulse_colour(pulse, light, dark, call)
+  check_role_arguments(..., args = formal_names(sys.function()), call = call)
+  check_dots(..., args = formal_names(sys.function()), class = "hc_error_theme")
+  arg_list(light, "light", null_ok = TRUE, fix = "Give a named list of roles, or {.code NULL}.")
+  arg_list(dark, "dark", null_ok = TRUE, fix = "Give a named list of roles, or {.code NULL}.")
+  given <- pulse_colour(pulse, light, dark, call)
   light <- given$light
   dark <- given$dark
-  tip_arg_string(mode, "mode")
+  arg_string(mode, "mode")
   if (!mode %in% c("auto", "light", "dark")) {
-    tip_theme_abort(
+    theme_abort(
       c("{.arg mode} is {.val {mode}}.", i = "It is {.val auto}, {.val light} or {.val dark}."),
       call = call
     )
   }
-  parts <- tip_theme_parts(call, call)
+  parts <- theme_parts(call, call)
   theme <- new_tip_theme(
-    tip_roles_clean(light, "light", call),
-    tip_roles_clean(dark, "dark", call),
+    roles_clean(light, "light", call),
+    roles_clean(dark, "dark", call),
     mode,
     base = parts$base,
     blocks = parts$blocks,
     mode_given = !missing(mode)
   )
-  tip_theme_check_overlap(theme, call)
-  tip_theme_contrast(theme, call)
+  theme_check_overlap(theme, call)
+  theme_contrast(theme, call)
   theme
 }
 
@@ -408,40 +408,40 @@ tip_theme <- function(
 `+.hc_tip_theme` <- function(e1, e2) {
   call <- rlang::current_env()
   if (missing(e2) || !inherits(e1, "hc_tip_theme") || !inherits(e2, "hc_tip_theme")) {
-    tip_theme_abort(
+    theme_abort(
       c("{.code +} adds two themes.", i = "Give a {.fn tip_theme} on each side."),
       call = call
     )
   }
-  e2 <- tip_theme_keep_light(e1, e2)
-  left <- tip_theme_entries(e1)
-  right <- tip_theme_entries(e2)
+  e2 <- theme_keep_light(e1, e2)
+  left <- theme_entries(e1)
+  right <- theme_entries(e2)
   # A value the right side sets in one form takes the place of the left side's value for it in any other form.
   for (entry in left) {
     other <- Filter(function(e) e$variable == entry$variable && e$group != entry$group, right)
     if (length(other)) {
-      e1 <- tip_path_set(e1, entry$path, NULL)
+      e1 <- path_set(e1, entry$path, NULL)
     }
   }
   for (entry in right) {
-    e1 <- tip_path_set(e1, entry$path, tip_path_get(e2, entry$path))
+    e1 <- path_set(e1, entry$path, path_get(e2, entry$path))
   }
   if (isTRUE(e2$mode_given)) {
     e1$mode <- e2$mode
     e1$mode_given <- TRUE
   }
-  out <- tip_theme_tidy(e1)
-  tip_theme_contrast(out, call)
+  out <- theme_tidy(e1)
+  theme_contrast(out, call)
   out
 }
 
 # `e2` with `e1`'s light value added wherever `e2` gives only the dark one, so that `+` doesn't take the light one away
 # with it.
-tip_theme_keep_light <- function(e1, e2) {
-  left <- tip_theme_entries(e1)
+theme_keep_light <- function(e1, e2) {
+  left <- theme_entries(e1)
   light_of <- function(variable) {
     for (entry in Filter(function(e) e$variable == variable, left)) {
-      value <- tip_path_get(e1, entry$path)
+      value <- path_get(e1, entry$path)
       if (entry$group == "roles") {
         if (entry$path[[1]] == "light") {
           return(value)
@@ -454,12 +454,12 @@ tip_theme_keep_light <- function(e1, e2) {
     }
     NULL
   }
-  right <- tip_theme_entries(e2)
+  right <- theme_entries(e2)
   lit <- unlist(lapply(right, function(e) {
     if (e$group == "roles" && e$path[[1]] == "light") e$variable
   }))
   for (entry in right) {
-    value <- tip_path_get(e2, entry$path)
+    value <- path_get(e2, entry$path)
     dark_role <- entry$group == "roles" && entry$path[[1]] == "dark"
     dark_pair <- entry$group != "roles" && identical(names(value), "dark")
     if (!(dark_role && !entry$variable %in% lit) && !dark_pair) {
@@ -472,14 +472,14 @@ tip_theme_keep_light <- function(e1, e2) {
     if (dark_role) {
       e2$light[[entry$path[[2]]]] <- light
     } else {
-      e2 <- tip_path_set(e2, entry$path, c(light = light, value))
+      e2 <- path_set(e2, entry$path, c(light = light, value))
     }
   }
   e2
 }
 
 # A role's value in a mode: dark falls back to light, role by role.
-tip_theme_roles <- function(theme, mode) {
+theme_roles <- function(theme, mode) {
   out <- theme$light
   if (mode == "dark") {
     out[names(theme$dark)] <- theme$dark
@@ -489,10 +489,10 @@ tip_theme_roles <- function(theme, mode) {
 
 # Whether the contrast checks run: `options(hovercraft.contrast_warnings = FALSE)` turns them off. A value that is not
 # TRUE or FALSE warns once and counts as TRUE, so a typo never switches the checks off. Every contrast check asks here.
-tip_contrast_warnings_on <- function() {
+contrast_warnings_on <- function() {
   option <- getOption("hovercraft.contrast_warnings", TRUE)
   if (!isTRUE(option) && !isFALSE(option)) {
-    tip_warn(
+    hc_warn(
       "{.code options(hovercraft.contrast_warnings)} must be {.code TRUE} or {.code FALSE}; using {.code TRUE}.",
       class = "hc_warning_option",
       .frequency = "once",
@@ -506,13 +506,13 @@ tip_contrast_warnings_on <- function() {
 # The contrast rules of the engine's page contract (`presets_fields$contrast`): its `pairs`, each with the ratio it
 # `needs`, and the shares of the tip's words the engine mixes for the quiet words (`quiet_share`) and for a code
 # background the theme leaves out (`code_share`).
-tip_contrast_rules <- function() tip_contract()$presets_fields$contrast
+contrast_rules <- function() engine_contract()$presets_fields$contrast
 
 # The pairs of the contract that R measures, by the contract's names, and the ones it leaves out. An edge, the tip's or
 # a block's, is left to the theme's author (a pale edge is a common, deliberate look), so no edge is measured. The
 # title's icon is measured when the preset draws one; one a template sets (tip_title(icon = )) is not known to the
 # theme. test-theme.R fails on a pair of the contract in neither list.
-tip_contrast_measured <- c(
+contrast_measured <- c(
   "ink/bg",
   "quiet/bg",
   "ink/code_bg",
@@ -522,45 +522,45 @@ tip_contrast_measured <- c(
   "join_colour/bg",
   "title-icon/fill"
 )
-tip_contrast_unmeasured <- c("line/bg", "block-line/fill")
+contrast_unmeasured <- c("line/bg", "block-line/fill")
 
 # The ratio a pair of the contract needs, named as the contract names it ("ink/bg").
-tip_contrast_needs <- function(pair) {
-  hit <- Filter(function(p) identical(p$pair, pair), tip_contrast_rules()$pairs)
+contrast_needs <- function(pair) {
+  hit <- Filter(function(p) identical(p$pair, pair), contrast_rules()$pairs)
   hit[[1]]$needs
 }
 
 # `share` of the colour `ink` mixed over the opaque colour `under`, as the engine's `color-mix(in srgb, ink <share>,
 # under)` gives it (`under` may be `transparent` in the engine, which is the ink at that alpha over what lies behind).
-tip_contrast_mix <- function(ink, share, under) {
-  front <- tip_channels(ink)
-  tip_composite(paste0("rgba(", paste(front[1:3], collapse = ", "), ", ", share * front[[4]], ")"), under)
+contrast_mix <- function(ink, share, under) {
+  front <- colour_channels(ink)
+  composite_over(paste0("rgba(", paste(front[1:3], collapse = ", "), ", ", share * front[[4]], ")"), under)
 }
 
 # A share as the percentage the messages say, written for a message that is formatted once more.
-tip_share_said <- function(share) paste0(format(share * 100), "%%")
+share_said <- function(share) paste0(format(share * 100), "%%")
 
 # Warns when a pair of colours the theme draws, in a mode it uses, is below the ratio the engine's contract gives that
 # pair, one for words and a lower one for a mark such as the focus ring. One warning for each pair of colours, naming
 # every mode it holds in. `assumed` gives the roles the theme leaves out: the tip a bslib page draws by default, or a
-# preset's (tip_preset_assumed()). The pairs are the tip's own words on its fill and code background, then each block's
-# words and each shared colour (tip_contrast_parts()), then the focus ring (tip_contrast_focus()).
-tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
-  if (!tip_contrast_warnings_on()) {
+# preset's (preset_assumed()). The pairs are the tip's own words on its fill and code background, then each block's
+# words and each shared colour (contrast_parts()), then the focus ring (contrast_focus()).
+theme_contrast <- function(theme, call, assumed = assumed_colours) {
+  if (!contrast_warnings_on()) {
     return(invisible())
   }
   found <- list()
   for (mode in if (theme$mode == "auto") c("light", "dark") else theme$mode) {
-    found <- tip_contrast_roles(found, theme, mode, assumed)
-    found <- tip_contrast_parts(found, theme, mode, assumed)
-    found <- tip_contrast_focus(found, theme, mode, assumed)
+    found <- contrast_roles(found, theme, mode, assumed)
+    found <- contrast_parts(found, theme, mode, assumed)
+    found <- contrast_focus(found, theme, mode, assumed)
   }
   for (pair in found) {
-    ratio <- tip_contrast(pair$ink, pair$fill)
+    ratio <- contrast_ratio(pair$ink, pair$fill)
     if (ratio < pair$needs) {
       said <- sprintf(pair$said, paste(pair$modes, collapse = " and "), format(round(ratio, 2), nsmall = 2))
       hint <- pair$hint %||% sprintf("Text needs %s:1. The colours are kept; change one of them.", format(pair$needs))
-      tip_warn(c(said, i = hint), class = "hc_warning_contrast", call = call)
+      hc_warn(c(said, i = hint), class = "hc_warning_contrast", call = call)
     }
   }
   invisible()
@@ -568,10 +568,10 @@ tip_theme_contrast <- function(theme, call, assumed = tip_assumed) {
 
 # The advice under a warning for a preset's own colours on a fill the theme gives: give those colours, the ones the
 # warning names, in the theme's base.
-tip_preset_hint <- function(props) {
+preset_hint <- function(props) {
   paste0(
     "Text needs ",
-    format(tip_contrast_needs("shared/bg")),
+    format(contrast_needs("shared/bg")),
     ":1. The colours are kept; give ",
     paste(sprintf("{.field %s}", props), collapse = " and "),
     " in {.code tip_theme(base = tip_base(",
@@ -583,8 +583,8 @@ tip_preset_hint <- function(props) {
 # A pair to measure, or one more mode for a pair found already. `pair` is the contract's name for it, which gives the
 # ratio it needs; `said` is the message, with `%s` for the modes and for the ratio; `hint` replaces the usual advice
 # under it.
-tip_pair_add <- function(found, key, ink, fill, mode, said, hint = NULL, pair = "ink/bg") {
-  needs <- tip_contrast_needs(pair)
+pair_add <- function(found, key, ink, fill, mode, said, hint = NULL, pair = "ink/bg") {
+  needs <- contrast_needs(pair)
   found[[key]] <- list(
     ink = ink,
     fill = fill,
@@ -597,12 +597,12 @@ tip_pair_add <- function(found, key, ink, fill, mode, said, hint = NULL, pair = 
 }
 
 # The roles in a mode, with the base's fill and words as the `bg` and `text` roles they are.
-tip_contrast_role_values <- function(theme, mode) {
-  roles <- tip_theme_roles(theme, mode)
+contrast_role_values <- function(theme, mode) {
+  roles <- theme_roles(theme, mode)
   for (role in c("bg", "text")) {
-    value <- theme$base[[tip_role_prop(role)]]
+    value <- theme$base[[role_prop(role)]]
     if (!is.null(value)) {
-      roles[[role]] <- tip_mode_colour(value, mode)
+      roles[[role]] <- mode_colour(value, mode)
     }
   }
   roles[!vapply(roles, is.null, NA)]
@@ -610,32 +610,32 @@ tip_contrast_role_values <- function(theme, mode) {
 
 # The tip's words on its fill and on its code background, as roles measure them. A fill or words given with tip_base()
 # are named by its arguments, and a colour the theme leaves out takes the words of the one it is measured with.
-tip_contrast_roles <- function(found, theme, mode, assumed) {
-  roles <- tip_contrast_role_values(theme, mode)
+contrast_roles <- function(found, theme, mode, assumed) {
+  roles <- contrast_role_values(theme, mode)
   if (!length(intersect(names(roles), c("bg", "text", "code_bg")))) {
     return(found)
   }
-  helper <- Filter(function(role) !is.null(theme$base[[tip_role_prop(role)]]), c("bg", "text"))
+  helper <- Filter(function(role) !is.null(theme$base[[role_prop(role)]]), c("bg", "text"))
   label <- function(role) {
-    if (role %in% helper || (!role %in% names(roles) && length(helper))) tip_role_prop(role) else role
+    if (role %in% helper || (!role %in% names(roles) && length(helper))) role_prop(role) else role
   }
   ink <- roles$text %||% assumed[[mode]][["text"]]
   # A translucent fill shows over the page of its mode, and a translucent code background over the fill.
   bg <- roles$bg %||% assumed[[mode]][["bg"]]
-  if (!tip_is_var(bg)) {
-    bg <- tip_composite(bg, tip_page[[mode]])
+  if (!is_var(bg)) {
+    bg <- composite_over(bg, page_colours[[mode]])
   }
   for (back in c("bg", "code_bg")) {
-    # A block that sets its own words or fill is measured with them (tip_contrast_parts()), not as the role is.
-    block <- Filter(function(block) identical(tip_fill_role(block), back), names(tip_theme_blocks()))
-    if (length(block) && tip_block_measured(theme$blocks[[block]], mode)) {
+    # A block that sets its own words or fill is measured with them (contrast_parts()), not as the role is.
+    block <- Filter(function(block) identical(fill_role(block), back), names(theme_blocks()))
+    if (length(block) && block_measured(theme$blocks[[block]], mode)) {
       next
     }
     fill <- if (back == "bg") bg else roles$code_bg %||% as.list(assumed[[mode]])$code_bg
-    if (!is.null(fill) && back == "code_bg" && !tip_is_var(fill) && !tip_is_var(bg)) {
-      fill <- tip_composite(fill, bg)
+    if (!is.null(fill) && back == "code_bg" && !is_var(fill) && !is_var(bg)) {
+      fill <- composite_over(fill, bg)
     }
-    if (is.null(fill) || tip_is_var(fill) || tip_is_var(ink)) {
+    if (is.null(fill) || is_var(fill) || is_var(ink)) {
       next
     }
     said <- sprintf(
@@ -645,26 +645,26 @@ tip_contrast_roles <- function(found, theme, mode, assumed) {
       if (back == "bg") label("bg") else back,
       fill
     )
-    found <- tip_pair_add(found, paste(back, ink, fill), ink, fill, mode, said, pair = paste0("ink/", back))
+    found <- pair_add(found, paste(back, ink, fill), ink, fill, mode, said, pair = paste0("ink/", back))
   }
-  tip_contrast_derived(found, theme, mode, assumed, roles, ink, bg, label)
+  contrast_derived(found, theme, mode, assumed, roles, ink, bg, label)
 }
 
 # The colours the engine mixes from the tip's words where the theme and the preset leave them out: the quiet words
 # (labels and the other `muted` words) are the words mixed over the fill, and the code background is the words at a
 # small share over the fill. Both shares are the contract's. They are measured only when the words pass on the fill:
 # words that fail there are warned about already, and the same change mends the mixes.
-tip_contrast_derived <- function(found, theme, mode, assumed, roles, ink, bg, label) {
-  if (!any(c("bg", "text") %in% names(roles)) || tip_is_var(ink) || tip_is_var(bg)) {
+contrast_derived <- function(found, theme, mode, assumed, roles, ink, bg, label) {
+  if (!any(c("bg", "text") %in% names(roles)) || is_var(ink) || is_var(bg)) {
     return(found)
   }
-  if (tip_contrast(ink, bg) < tip_contrast_needs("ink/bg")) {
+  if (contrast_ratio(ink, bg) < contrast_needs("ink/bg")) {
     return(found)
   }
-  rules <- tip_contrast_rules()
+  rules <- contrast_rules()
   preset <- as.list(assumed[[mode]])
-  if (is.null(tip_mode_colour(theme$base$muted, mode) %||% preset$muted)) {
-    quiet <- tip_contrast_mix(ink, rules$quiet_share, bg)
+  if (is.null(mode_colour(theme$base$muted, mode) %||% preset$muted)) {
+    quiet <- contrast_mix(ink, rules$quiet_share, bg)
     said <- sprintf(
       paste(
         "In %%s mode the quiet words {.code %s} (the {.field %s} at %s over the {.field %s})",
@@ -672,23 +672,23 @@ tip_contrast_derived <- function(found, theme, mode, assumed, roles, ink, bg, la
       ),
       quiet,
       label("text"),
-      tip_share_said(rules$quiet_share),
+      share_said(rules$quiet_share),
       label("bg"),
       label("bg"),
       bg
     )
     hint <- paste0(
       "Text needs ",
-      format(tip_contrast_needs("quiet/bg")),
+      format(contrast_needs("quiet/bg")),
       ":1. Labels and other quiet words are mixed this way when no {.field muted} colour is given. The colours are ",
       "kept; give one in {.code tip_theme(base = tip_base(muted = ))}, or change the words or the fill."
     )
-    found <- tip_pair_add(found, paste("quiet", quiet, bg), quiet, bg, mode, said, hint, pair = "quiet/bg")
+    found <- pair_add(found, paste("quiet", quiet, bg), quiet, bg, mode, said, hint, pair = "quiet/bg")
   }
-  code <- Filter(function(block) identical(tip_fill_role(block), "code_bg"), names(tip_theme_blocks()))
-  measured <- length(code) && tip_block_measured(theme$blocks[[code]], mode)
+  code <- Filter(function(block) identical(fill_role(block), "code_bg"), names(theme_blocks()))
+  measured <- length(code) && block_measured(theme$blocks[[code]], mode)
   if (!measured && is.null(roles$code_bg %||% preset$code_bg)) {
-    fill <- tip_contrast_mix(ink, rules$code_share, bg)
+    fill <- contrast_mix(ink, rules$code_share, bg)
     said <- sprintf(
       paste(
         "In %%s mode the tip's {.field %s} {.code %s} on its code background {.code %s}",
@@ -698,41 +698,41 @@ tip_contrast_derived <- function(found, theme, mode, assumed, roles, ink, bg, la
       ink,
       fill,
       label("text"),
-      tip_share_said(rules$code_share),
+      share_said(rules$code_share),
       label("bg")
     )
     hint <- paste0(
       "Text needs ",
-      format(tip_contrast_needs("ink/code_bg")),
+      format(contrast_needs("ink/code_bg")),
       ":1. The colours are kept; give a code background in {.code tip_theme(code = tip_box(fill = ))}, or change ",
       "the words or the fill."
     )
-    found <- tip_pair_add(found, paste("code", ink, fill), ink, fill, mode, said, hint, pair = "ink/code_bg")
+    found <- pair_add(found, paste("code", ink, fill), ink, fill, mode, said, hint, pair = "ink/code_bg")
   }
   found
 }
 
 # Whether a block sets its own words or fill in a mode.
-tip_block_measured <- function(x, mode) {
+block_measured <- function(x, mode) {
   colours <- c(x[c("colour", "fill")], x[["font"]]["colour"])
-  any(vapply(colours, function(value) !is.null(value) && !is.null(tip_mode_colour(value, mode)), NA))
+  any(vapply(colours, function(value) !is.null(value) && !is.null(mode_colour(value, mode)), NA))
 }
 
 # Each shared colour on the tip's fill, and the words of each block that sets its words or its fill, on the fill
 # behind them. Words a block leaves out are its shared colour, then the words of the block it sits in (the heading,
 # for the title), then the tip's. The tip's own fill and words are measured above.
-tip_contrast_parts <- function(found, theme, mode, assumed) {
-  roles <- tip_contrast_role_values(theme, mode)
+contrast_parts <- function(found, theme, mode, assumed) {
+  roles <- contrast_role_values(theme, mode)
   words <- roles$text %||% assumed[[mode]][["text"]]
-  fill <- tip_fill_over(roles$bg %||% assumed[[mode]][["bg"]], tip_page[[mode]])
-  colour <- function(x, prop) if (!is.null(x[[prop]])) tip_mode_colour(x[[prop]], mode)
+  fill <- fill_over(roles$bg %||% assumed[[mode]][["bg"]], page_colours[[mode]])
+  colour <- function(x, prop) if (!is.null(x[[prop]])) mode_colour(x[[prop]], mode)
   said_words <- function(x) colour(x, "colour") %||% colour(x[["font"]], "colour")
   pairs <- list()
   pair <- function(key, ink, back, said, rule = "block/fill") {
     list(key = key, ink = ink, back = back, said = said, rule = rule)
   }
   drawn <- character()
-  for (prop in names(Filter(function(p) isTRUE(p$contrast), tip_part_props))) {
+  for (prop in names(Filter(function(p) isTRUE(p$contrast), part_props))) {
     ink <- colour(theme$base, prop)
     said <- "In %%s mode the {.field %s} colour {.code %s} on the tip's fill {.code %s} has contrast %%s:1."
     pairs[[length(pairs) + 1L]] <- pair(prop, ink, fill, sprintf(said, prop, ink %||% "", fill %||% ""), "shared/bg")
@@ -754,7 +754,7 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
       if (length(props) > 1L) "have" else "has"
     )
     pairs[[length(pairs) + 1L]] <- pair(paste(c("preset", props), collapse = " "), ink, fill, said, "shared/bg")
-    pairs[[length(pairs)]]$hint <- tip_preset_hint(props)
+    pairs[[length(pairs)]]$hint <- preset_hint(props)
   }
   # A block as it is drawn: what the theme says, over what the preset draws for the same block.
   shown <- function(name) {
@@ -783,7 +783,7 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
   moved <- Filter(
     function(name) {
       preset <- assumed$blocks[[name]]
-      on <- tip_theme_blocks()[[name]]$on
+      on <- theme_blocks()[[name]]$on
       behind <- if (!is.null(on)) shown(on)
       if (is.null(preset$colour) || !is.null(preset$fill)) {
         FALSE
@@ -793,13 +793,13 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
         !is.null(roles$bg)
       }
     },
-    intersect(names(assumed$blocks), names(tip_theme_blocks()))
+    intersect(names(assumed$blocks), names(theme_blocks()))
   )
   blocks <- union(names(theme$blocks), c(quiet, moved, if (on_band) "buttons"))
   for (block in blocks) {
     set <- theme$blocks[[block]]
     x <- shown(block)
-    info <- tip_theme_blocks()[[block]]
+    info <- theme_blocks()[[block]]
     banded <- on_band && identical(block, "buttons") && is.null(colour(x, "fill"))
     if (banded) {
       info$on <- "heading"
@@ -832,17 +832,17 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
     }
     ink <- ink %||% words
     if (is.null(back)) {
-      role <- tip_fill_role(block)
+      role <- fill_role(block)
       back <- if (length(role)) roles[[role]] %||% as.list(assumed[[mode]])[[role]]
       where <- if (is.null(back)) "the tip's fill" else paste0("the tip's {.field ", role, "}")
       # With no code background anywhere, code sits on the tip's words mixed over its fill, as the engine draws it.
-      if (is.null(back) && identical(role, "code_bg") && !is.null(fill) && !tip_is_var(words)) {
-        share <- tip_contrast_rules()$code_share
-        back <- tip_contrast_mix(words, share, fill)
-        where <- sprintf("the code background (the tip's words at %s over its fill)", tip_share_said(share))
+      if (is.null(back) && identical(role, "code_bg") && !is.null(fill) && !is_var(words)) {
+        share <- contrast_rules()$code_share
+        back <- contrast_mix(words, share, fill)
+        where <- sprintf("the code background (the tip's words at %s over its fill)", share_said(share))
       }
     }
-    back <- if (is.null(back)) fill else tip_fill_over(back, fill)
+    back <- if (is.null(back)) fill else fill_over(back, fill)
     said <- "In %%s mode the {.field %s} words {.code %s} on %s {.code %s} have contrast %%s:1."
     pairs[[length(pairs) + 1L]] <- pair(block, ink, back, sprintf(said, block, ink, where, back %||% ""))
   }
@@ -851,7 +851,7 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
   if (isTRUE(assumed$title_icon)) {
     icon <- shared("accent") %||% said_words(shown("title")) %||% said_words(heading) %||% words
     band <- colour(heading, "fill")
-    on <- if (is.null(band)) fill else tip_fill_over(band, fill)
+    on <- if (is.null(band)) fill else fill_over(band, fill)
     said <- sprintf(
       "In %%s mode the title's icon {.code %s} on %s {.code %s} has contrast %%s:1.",
       icon,
@@ -861,14 +861,14 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
     pairs[[length(pairs) + 1L]] <- pair("title-icon", icon, on, said, "title-icon/fill")
     pairs[[length(pairs)]]$hint <- paste0(
       "A mark needs ",
-      format(tip_contrast_needs("title-icon/fill")),
+      format(contrast_needs("title-icon/fill")),
       ":1. The colours are kept; give the icon a colour in {.code tip_theme(base = tip_base(accent = ))}, or change ",
       "the fill."
     )
   }
   for (p in pairs) {
-    if (!is.null(p$ink) && !is.null(p$back) && !tip_is_var(p$ink)) {
-      found <- tip_pair_add(found, paste(p$key, p$ink, p$back), p$ink, p$back, mode, p$said, p$hint, p$rule)
+    if (!is.null(p$ink) && !is.null(p$back) && !is_var(p$ink)) {
+      found <- pair_add(found, paste(p$key, p$ink, p$back), p$ink, p$back, mode, p$said, p$hint, p$rule)
     }
   }
   found
@@ -876,12 +876,12 @@ tip_contrast_parts <- function(found, theme, mode, assumed) {
 
 # The focus ring on the tip's fill, at the contract's ratio for a mark: the theme's `focus`, or the preset's where the
 # theme changes the fill. A ring left out is drawn in the tip's words, measured above.
-tip_contrast_focus <- function(found, theme, mode, assumed) {
-  roles <- tip_contrast_role_values(theme, mode)
-  fill <- tip_fill_over(roles$bg %||% assumed[[mode]][["bg"]], tip_page[[mode]])
-  own <- if (!is.null(theme$base$focus)) tip_mode_colour(theme$base$focus, mode)
+contrast_focus <- function(found, theme, mode, assumed) {
+  roles <- contrast_role_values(theme, mode)
+  fill <- fill_over(roles$bg %||% assumed[[mode]][["bg"]], page_colours[[mode]])
+  own <- if (!is.null(theme$base$focus)) mode_colour(theme$base$focus, mode)
   ring <- own %||% if (!is.null(roles$bg)) as.list(assumed[[mode]])$focus
-  if (is.null(ring) || is.null(fill) || tip_is_var(ring)) {
+  if (is.null(ring) || is.null(fill) || is_var(ring)) {
     return(found)
   }
   said <- sprintf(
@@ -892,34 +892,34 @@ tip_contrast_focus <- function(found, theme, mode, assumed) {
   )
   hint <- sprintf(
     "A focus ring needs %s:1. The colours are kept; %s {.code tip_theme(base = tip_base(focus = ))}%s.",
-    format(tip_contrast_needs("focus/bg")),
+    format(contrast_needs("focus/bg")),
     if (is.null(own)) "give" else "change",
     if (is.null(own)) ", or change the fill" else " or the fill"
   )
-  tip_pair_add(found, paste("focus", ring, fill), ring, fill, mode, said, hint, pair = "focus/bg")
+  pair_add(found, paste("focus", ring, fill), ring, fill, mode, said, hint, pair = "focus/bg")
 }
 
 # What `x` shows as over `under`: itself when it is opaque, else laid over `under`. NULL when either is a CSS variable,
 # which R cannot measure.
-tip_fill_over <- function(x, under) {
-  if (is.null(x) || tip_is_var(x)) {
+fill_over <- function(x, under) {
+  if (is.null(x) || is_var(x)) {
     return(NULL)
   }
-  if (tip_channels(x)[[4]] == 1) {
-    return(tip_colour(x))
+  if (colour_channels(x)[[4]] == 1) {
+    return(css_colour(x))
   }
-  if (is.null(under) || tip_is_var(under)) NULL else tip_composite(x, under)
+  if (is.null(under) || is_var(under)) NULL else composite_over(x, under)
 }
 
 # The theme as CSS text, for the tags under `scope`: the light variables (roles, base, blocks) on `scope`, and the dark
 # ones that differ under data-bs-theme="dark" (and under the visitor's own dark setting when the page names no theme).
 # A page's theme is scoped to `body`, never `:root`: the engine takes a variable it finds on the page's root as
 # inherited, so a page preset would overwrite a theme written there. A tag's theme is scoped to the tag's own marker.
-tip_theme_css <- function(theme, scope = "body") {
+theme_css <- function(theme, scope = "body") {
   declare <- function(vars) paste(if (length(vars)) paste0("  ", names(vars), ": ", vars, ";"), collapse = "\n")
   block <- function(selector, body) if (nzchar(body)) paste0(selector, " {\n", body, "\n}\n") else ""
-  light <- tip_badge_own(tip_theme_vars(theme, "light"))
-  dark <- tip_badge_own(tip_theme_vars(theme, "dark"))
+  light <- badge_own(theme_vars(theme, "light"))
+  dark <- badge_own(theme_vars(theme, "dark"))
   differs <- dark[is.na(light[names(dark)]) | dark != light[names(dark)]]
   # The engine reads the page's mode from the root or the body, so the dark rule matches both.
   dark_scope <- paste0("[data-bs-theme=\"dark\"] ", scope)
@@ -945,8 +945,8 @@ tip_theme_css <- function(theme, scope = "body") {
 }
 
 # `vars` with the badge block's colours once more under the names status.css reads, which no preset sets.
-tip_badge_own <- function(vars) {
-  prefix <- tip_names()$prefix
+badge_own <- function(vars) {
+  prefix <- engine_names()$prefix
   public <- paste0("--", prefix, "-tip-badge-", c("bg", "ink", "line"))
   own <- vars[intersect(public, names(vars))]
   names(own) <- sub("-tip-badge-", "-badge-own-", names(own), fixed = TRUE)
@@ -955,44 +955,44 @@ tip_badge_own <- function(vars) {
 
 # A theme's variables in a mode, as a named character vector (variable to value): the roles, then the base and the
 # blocks, then the CSS variables set as given. Dark falls back to light value by value.
-tip_theme_vars <- function(theme, mode) {
-  prefix <- tip_names()$prefix
-  roles <- tip_theme_roles(theme, mode)
-  names(roles) <- vapply(names(roles), function(role) paste0("--", prefix, "-", tip_roles[[role]]), "")
-  c(unlist(roles), tip_parts_vars(theme, mode), unlist(theme$tokens)) %||% character()
+theme_vars <- function(theme, mode) {
+  prefix <- engine_names()$prefix
+  roles <- theme_roles(theme, mode)
+  names(roles) <- vapply(names(roles), function(role) paste0("--", prefix, "-", role_variables[[role]]), "")
+  c(unlist(roles), parts_vars(theme, mode), unlist(theme$tokens)) %||% character()
 }
 
 # A font that is a bslib variable (a Bootswatch theme's `var(--bs-font-sans-serif)`) gets a fallback: a page with no
 # bslib does not define the variable, and the browser would draw its default serif font.
-tip_font_fallback <- function(x) {
-  if (is.null(x) || !tip_is_var(x)) {
+font_fallback <- function(x) {
+  if (is.null(x) || !is_var(x)) {
     return(x)
   }
-  sub("[[:space:]]*\\)$", ", system-ui, sans-serif)", tip_var(x))
+  sub("[[:space:]]*\\)$", ", system-ui, sans-serif)", css_var(x))
 }
 
 # Whether bslib is installed and new enough to read a theme's variables.
-tip_has_bslib <- function() {
+has_bslib <- function() {
   requireNamespace("bslib", quietly = TRUE) && utils::packageVersion("bslib") >= "0.6.0"
 }
 
 # `share` of the colour `ink` laid over the colour `page`, as #rrggbb, or NULL when either is not a colour R can read
 # (a CSS variable, say). The engine's own fallback for a page with no tertiary background is the same: 8% ink on the
 # page.
-tip_page_shade <- function(ink, page, share = 0.08) {
-  if (is.null(ink) || is.null(page) || tip_is_var(ink) || tip_is_var(page)) {
+page_shade <- function(ink, page, share = 0.08) {
+  if (is.null(ink) || is.null(page) || is_var(ink) || is_var(page)) {
     return(NULL)
   }
-  front <- tip_channels(ink)[1:3]
-  tip_composite(paste0("rgba(", paste(front, collapse = ", "), ", ", share, ")"), page)
+  front <- colour_channels(ink)[1:3]
+  composite_over(paste0("rgba(", paste(front, collapse = ", "), ", ", share, ")"), page)
 }
 
 # The colours, corner and font of a bslib theme, as roles. The tip is a shade of the page, as the engine's default is:
 # its fill is the theme's tertiary background (`body-tertiary-bg`; a mix of 8% of the text colour over the page's
 # background when the theme has none) and its words the theme's text colour, in each mode.
-tip_theme_from_bslib <- function(x, call) {
-  if (!tip_has_bslib()) {
-    tip_theme_abort(
+theme_from_bslib <- function(x, call) {
+  if (!has_bslib()) {
+    theme_abort(
       c("A {.fn bslib::bs_theme} needs bslib 0.6.0 or later.", i = "Install it, or give {.fn tip_theme} the roles."),
       call = call
     )
@@ -1016,11 +1016,11 @@ tip_theme_from_bslib <- function(x, call) {
       return(NULL)
     }
     got <- tryCatch(
-      tip_role_value(value, role, "theme", call),
+      role_value(value, role, "theme", call),
       hc_error_theme = function(e) NULL
     )
     if (is.null(got)) {
-      tip_warn(
+      hc_warn(
         c(
           "The bslib value {.val {value}} for the {.field {role}} role could not be read.",
           i = "That role keeps what the page gives."
@@ -1034,7 +1034,7 @@ tip_theme_from_bslib <- function(x, call) {
   keep <- function(roles) roles[!vapply(roles, is.null, NA)]
   # The fill: the tertiary background, else a shade of the page made from the words and the page's background.
   shade <- function(fill, ink, page) {
-    read("bg", vars[[fill]]) %||% tip_page_shade(ink, read("bg", vars[[page]]))
+    read("bg", vars[[fill]]) %||% page_shade(ink, read("bg", vars[[page]]))
   }
   light_ink <- read("text", vars[["body-color"]])
   dark_ink <- read("text", vars[["body-color-dark"]])
@@ -1043,7 +1043,7 @@ tip_theme_from_bslib <- function(x, call) {
     text = light_ink,
     border = read("border", vars[["border-color"]]),
     radius = read("radius", vars[["border-radius"]]),
-    font = read("font", tip_font_fallback(vars[["font-family-base"]]))
+    font = read("font", font_fallback(vars[["font-family-base"]]))
   ))
   dark <- keep(list(
     bg = shade("body-tertiary-bg-dark", dark_ink, "body-bg-dark"),
@@ -1051,21 +1051,21 @@ tip_theme_from_bslib <- function(x, call) {
     border = read("border", vars[["border-color-dark"]])
   ))
   theme <- new_tip_theme(light, dark, "auto")
-  tip_theme_contrast(theme, call)
+  theme_contrast(theme, call)
   theme
 }
 
 # Every accepted form of a theme as one object: NULL (the page's own variables), a tip_theme(), a bslib theme, or a
 # named list (roles for both modes, or CSS variables set as given).
-tip_as_theme <- function(x, call = rlang::caller_env()) {
+as_theme <- function(x, call = rlang::caller_env()) {
   if (is.null(x) || inherits(x, "hc_tip_theme")) {
     return(x)
   }
   if (inherits(x, "bs_theme")) {
-    return(tip_theme_from_bslib(x, call))
+    return(theme_from_bslib(x, call))
   }
   if (!is.list(x) || (length(x) && (is.null(names(x)) || anyNA(names(x)) || anyDuplicated(names(x))))) {
-    tip_theme_abort(
+    theme_abort(
       c(
         "{.arg theme} is not a theme.",
         i = "Give {.fn tip_theme}, a {.fn bslib::bs_theme}, or a named list of roles or CSS variables."
@@ -1078,7 +1078,7 @@ tip_as_theme <- function(x, call = rlang::caller_env()) {
   }
   tokens <- startsWith(names(x), "--")
   if (any(tokens) && !all(tokens)) {
-    tip_theme_abort(
+    theme_abort(
       c(
         "{.arg theme} mixes roles and CSS variables: {.val {names(x)}}.",
         i = "Use roles (such as {.val bg}) or CSS variables (names that start with {.val --}), not both."
@@ -1087,26 +1087,26 @@ tip_as_theme <- function(x, call = rlang::caller_env()) {
     )
   }
   if (all(tokens)) {
-    return(tip_theme_tokens(x, call))
+    return(theme_tokens(x, call))
   }
-  roles <- tip_roles_clean(x, "theme", call)
+  roles <- roles_clean(x, "theme", call)
   theme <- new_tip_theme(roles)
-  tip_theme_contrast(theme, call)
+  theme_contrast(theme, call)
   theme
 }
 
 # CSS variables set as given, for both modes.
-tip_theme_tokens <- function(x, call) {
-  tip_check_named_part(x, "variables", call)
+theme_tokens <- function(x, call) {
+  check_named_part(x, "variables", call)
   bad <- names(x)[!grepl("^--[A-Za-z][A-Za-z0-9_-]*$", names(x))]
   if (length(bad)) {
-    tip_theme_abort("{.val {bad}} {?is/are} not a CSS variable name.", call = call)
+    theme_abort("{.val {bad}} {?is/are} not a CSS variable name.", call = call)
   }
   values <- lapply(names(x), function(name) {
     value <- x[[name]]
-    got <- if (tip_is_var(value)) tip_var(value) else tip_colour(value) %||% tip_length(value) %||% tip_css_text(value)
+    got <- if (is_var(value)) css_var(value) else css_colour(value) %||% read_radius(value) %||% css_text(value)
     if (is.null(got)) {
-      tip_theme_abort(
+      theme_abort(
         c(
           "The value of {.val {name}} is not valid: {.val {paste(format(value), collapse = ' ')}}.",
           i = paste0(
@@ -1137,15 +1137,15 @@ format.hc_tip_theme <- function(x, ...) {
     args$mode <- x$mode
   }
   if (!is.null(x$base)) {
-    args$base <- tip_part_call(x$base, "base")
+    args$base <- part_call(x$base, "base")
   }
   for (block in names(x$blocks)) {
-    args[[block]] <- tip_part_call(x$blocks[[block]], tip_theme_blocks()[[block]]$helper)
+    args[[block]] <- part_call(x$blocks[[block]], theme_blocks()[[block]]$helper)
   }
   if (!is.null(tokens) && !length(args)) {
     return(tokens)
   }
-  paste(c(tip_deparse(as.call(c(list(as.name("tip_theme")), args))), tokens), collapse = " + ")
+  paste(c(deparse_call(as.call(c(list(as.name("tip_theme")), args))), tokens), collapse = " + ")
 }
 
 #' @export

@@ -7,7 +7,7 @@ skip_if_not(identical(Sys.getenv("EXTENDED_TESTS"), "true"), "an extended test")
 
 # Running the book's server runs its tip_define() calls, which register templates in this R process; forget them when
 # this file ends, so a later test file starts with none.
-withr::defer(tip_reset())
+withr::defer(reset_templates())
 
 describe("what each section's code uses", {
   skip_if_not_installed("shiny")

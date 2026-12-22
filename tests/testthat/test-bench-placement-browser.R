@@ -7,7 +7,7 @@ skip_if_no_bench()
 describe("the bench's placement scenarios", {
   bench <- start_bench(environment())
   # The tip's class and the pinned tip's class, from the engine's names.
-  tip_css <- paste0(".", tip_names()$css)
+  tip_css <- paste0(".", engine_names()$css)
   pin_css <- paste0(tip_css, "-pin")
 
   # Is every tip drawn (or every pinned one) inside a window of this size, with no sideways page scroll? A tip whose item
@@ -50,18 +50,20 @@ describe("the bench's placement scenarios", {
     }
 
     scroll_box("scrollTop += 50")
-    expect_equal(gap(), first, tolerance = 1)
+    # The tip keeps its distance from the item to within a pixel. (`expect_equal(tolerance =)` is relative to the numbers,
+    # so it would pass for almost any gap; the difference itself is what is bounded.)
+    expect_lte(abs(gap() - first), 1)
     expect_true(bench_tips(page)$drawn)
     scroll_box("scrollTop += 300")
     expect_lt(bench_rect(page, "#place-scroll")$bottom, bench_rect(page, "#spot-HC-010 .border")$top)
     expect_false(bench_tips(page)$drawn)
     scroll_box("scrollTop = 30")
     expect_true(bench_tips(page)$drawn)
-    expect_equal(gap(), first, tolerance = 1)
+    expect_lte(abs(gap() - first), 1)
     page$evaluate("window.scrollBy(0, 40); 0")
     page$hold(0.3) # the tip must keep its place when the page scrolls: nothing happening has no signal
     page$settle()
-    expect_equal(gap(), first, tolerance = 1)
+    expect_lte(abs(gap() - first), 1)
     expect_identical(bench_tip_events(page)[grepl("closed", bench_tip_events(page))], character())
     expect_bench_clean(page)
   })

@@ -2,7 +2,13 @@
 
 How the tests run, the test kinds and the browser helpers: `tests/README.md`. The rules, each with what checks it:
 
-- **One test file per R file** (`R/clean.R` in `test-clean.R`), testthat 3rd edition, made-up data. Review.
+- **The cheapest kind that can fail:** what R decides is a plain test; a browser test holds only what a page shows; a
+  sweep over every case is extended. No test for what R, htmltools, Shiny or the browser does alone, or for a value
+  the engine contract declares (read it instead). A repeated action repeats as often as the check needs, with a
+  comment saying why. `tests/README.md`. Review.
+- **One test file per R file** (`R/clean.R` in `test-clean.R`), testthat 3rd edition, made-up data. Exceptions, named by
+  topic: browser files (`test-pins-browser.R`), the bench (`test-bench-<tab>-browser.R`) and the tests of the helpers
+  themselves (`test-helper-*.R`). Review.
 - **Every new behaviour and every fixed bug gets a test;** for a bug, it fails before the fix. Review: say in the pull
   request that you saw it fail.
 - **Every R line you add is run by a test,** and coverage stays above the limit in `DESCRIPTION`
@@ -13,7 +19,7 @@ How the tests run, the test kinds and the browser helpers: `tests/README.md`. Th
   `Suggests` package starts with `skip_if_not_installed("pkg")`. The `nosuggests` job.
 - **Snapshots** in `tests/testthat/_snaps/` are committed; accept a changed one only on purpose, and say so in the pull
   request. CI fails on a new or changed snapshot it was not given.
-- **A test that defines or reads templates** (`tip_define()`, `tip_known()`) starts with `tip_reset()` and defers one.
-  Files run in any order (CI).
+- **A test that defines or reads templates** (`tip_define()`, `known_templates()`) starts with `reset_templates()` and
+  defers one. Files run in any order (CI).
 - **The engine's shared cases** (`inst/engine/placeholders.json`) hold the R placeholder parser to the engine; a new
   rule needs a case there first, in the engine's source. `test-placeholders.R`.

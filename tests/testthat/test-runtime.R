@@ -3,6 +3,8 @@ skip_if_not_installed("withr")
 # Every dependency this package makes must work in another R process than the one that made it: R Markdown and Quarto
 # cache a chunk's dependencies, and Shiny's `bindCache()` can replay them from a cache that outlives the process.
 describe("the dependencies of a tag", {
+  reset_templates()
+  withr::defer(reset_templates())
   build <- function() {
     list(
       tip_on(

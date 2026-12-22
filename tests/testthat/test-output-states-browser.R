@@ -48,7 +48,7 @@ describe("the state labels of a tip output", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   # The slot of an output in the tip on show: its state, and whether its loading or empty label shows.
   slot_js <- function(id, test) {
     sprintf(

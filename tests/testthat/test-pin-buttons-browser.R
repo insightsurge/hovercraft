@@ -49,14 +49,14 @@ describe("the buttons in a tip's corner", {
     )
   )
   page <- local_page(file, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   pin <- sprintf(".%s.%s-pin:not([hidden])", css, css)
   handle <- sprintf("%s .%s-handle", hint, css)
   slot_more <- ".hc-more-slot"
   rest <- function() {
     # Through the engine's door: Escape in a field of a pinned tip is the field's first.
-    page$evaluate(sprintf("window.%s?.close(); 0", tip_names()$global))
+    page$evaluate(sprintf("window.%s?.close(); 0", engine_names()$global))
     # Closing a pinned tip returns the focus to its item, so it is taken off after the pin has gone.
     expect_true(page$wait_unpinned())
     page$evaluate("document.activeElement?.blur()")
@@ -298,11 +298,32 @@ describe("the buttons in a tip's corner", {
     rest()
     page$emulate("prefers-reduced-motion", "reduce")
     withr::defer(page$emulate("prefers-reduced-motion", "no-preference"))
+    # An animation or transition on the button can be over by the time it is read: count the ones it is given, or one
+    # inside it, as they start (a script's `animate()` call, a CSS transition or animation).
+    page$evaluate(sprintf(
+      paste0(
+        "window.__animate = Element.prototype.animate; window.__handle_animations = 0;",
+        " window.__own = (node) => node?.closest?.('.%s-handle');",
+        " Element.prototype.animate = function (frames, options) {",
+        "   if (window.__own(this)) window.__handle_animations += 1;",
+        "   return window.__animate.call(this, frames, options);",
+        " };",
+        " window.__handle_started = (event) => { if (window.__own(event.target)) window.__handle_animations += 1; };",
+        " for (const type of ['transitionrun', 'animationstart']) document.addEventListener(type, window.__handle_started, true);",
+        " 0"
+      ),
+      css
+    ))
+    withr::defer(page$evaluate(paste0(
+      "Element.prototype.animate = window.__animate ?? Element.prototype.animate;",
+      " for (const type of ['transitionrun', 'animationstart'])",
+      " document.removeEventListener(type, window.__handle_started, true); 0"
+    )))
     page$hover("#a")
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", handle)))
     expect_identical(
       page$evaluate(sprintf(
-        "(() => { const h = document.querySelector('%s'); return [getComputedStyle(h).opacity, getComputedStyle(h.closest('.%s')).opacity, h.getAnimations().length].join(' '); })()",
+        "(() => { const h = document.querySelector('%s'); return [getComputedStyle(h).opacity, getComputedStyle(h.closest('.%s')).opacity, window.__handle_animations + h.getAnimations({ subtree: true }).length].join(' '); })()",
         handle,
         css
       )),
@@ -329,7 +350,7 @@ describe("the number of buttons in a tip's button area", {
     )
   )
   page <- local_page(path, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   pin <- sprintf(".%s-pin:not([hidden])", css)
   # The buttons' layout in one tip box: how its button area is laid out, how many buttons there are, whether any overlaps
@@ -356,16 +377,16 @@ describe("the number of buttons in a tip's button area", {
   }
 
   it("registers stand-in buttons through the engine's slot door", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$evaluate(sprintf(
       paste0(
         "window.__extra = 0; window.%s.slotButtons('standin', () => Array.from({ length: window.__extra }, (_, i) => {",
         " const b = document.createElement('button'); b.type = 'button'; b.textContent = 'x'; b.setAttribute('aria-label', 'Extra ' + i);",
         " return b; })); 0"
       ),
-      tip_names()$global
+      engine_names()$global
     ))
-    expect_true(page$wait_until(sprintf("typeof window.%s.slotButtons === 'function'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof window.%s.slotButtons === 'function'", engine_names()$global)))
   })
 
   for (case in list(
@@ -382,7 +403,7 @@ describe("the number of buttons in a tip's button area", {
           case$area
         ),
         {
-          page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = 1, y = 1)
+          page$mouse(1, 1)
           expect_true(bench_close_tips(page))
           extra(case$n)
           page$hover("#item")
@@ -436,7 +457,7 @@ describe("a tall pinned tip with four buttons", {
         )
       )
       page <- local_page(path, environment())
-      css <- tip_names()$css
+      css <- engine_names()$css
       pin <- sprintf(".%s-pin:not([hidden])", css)
       state <- function() {
         jsonlite::fromJSON(page$evaluate(sprintf(
@@ -460,13 +481,13 @@ describe("a tall pinned tip with four buttons", {
         )))
       }
       it(paste("keeps every button in view and clear of the others, with the body scrolling, in", look$name), {
-        expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+        expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
         page$evaluate(sprintf(
           paste0(
             "window.%s.slotButtons('standin', () => [0, 1, 2].map((i) => { const b = document.createElement('button');",
             " b.type = 'button'; b.textContent = 'x'; b.setAttribute('aria-label', 'Extra ' + i); return b; })); 0"
           ),
-          tip_names()$global
+          engine_names()$global
         ))
         page$hover("#item")
         expect_true(page$wait_pin_button())

@@ -27,7 +27,7 @@ describe("the icons of a tip's buttons", {
       item("c", 340L)
     )
   }
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   pin <- sprintf(".%s.%s-pin:not([hidden])", css, css)
   drawn <- function(page, box, button) {
@@ -92,7 +92,7 @@ describe("the icons of a tip's buttons", {
           pin = TRUE,
           style = tip_toolbar(icons = list(pin = icon("near-pin")))
         ),
-        `data-hc-icons` = tip_json(list(
+        `data-hc-icons` = to_json(list(
           pin = "<span class=\"far-pin\">*</span>",
           close = "<span class=\"far-close\">*</span>"
         ))

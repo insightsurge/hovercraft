@@ -98,10 +98,10 @@ describe("server calls and the hint input in a Shiny app", {
       }
       shiny::shinyApp(ui, server)
     },
-    pin_attribute = tip_attribute("pin")
+    pin_attribute = engine_attribute("pin")
   )
   url <- app$url
-  page <- local_page(url, environment())
+  page <- local_page(url, environment(), warnings = TRUE)
   # How many times Shiny has gone idle since the page opened (it is idle again when the server has answered everything it
   # was sent). A test that sends something the server answers with no visible change waits for this count to rise:
   # `idled <- idle_count()`, send, then `until = idle_since(idled)`.
@@ -119,7 +119,7 @@ describe("server calls and the hint input in a Shiny app", {
 
   it("opens a tip from the server, and says so in the hint input as the host's command", {
     page$click_id("show")
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') !== null", tip_names()$css)))
+    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') !== null", engine_names()$css)))
     expect_identical(page$shown(), "Runs the check")
     expect_true(page$wait_text("seen", "^shown host command"))
   })
@@ -128,7 +128,7 @@ describe("server calls and the hint input in a Shiny app", {
     page$click_id("update")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s:not([hidden])')?.textContent === 'Now changed'",
-      tip_names()$css
+      engine_names()$css
     )))
   })
 
@@ -158,16 +158,16 @@ describe("server calls and the hint input in a Shiny app", {
     page$click_id("m-mod_show")
     expect_true(page$wait_until(sprintf(
       "[...document.querySelectorAll('.%s:not([hidden])')].some((t) => t.textContent === 'Module tip')",
-      tip_names()$css
+      engine_names()$css
     )))
     expect_true(page$wait_text("m-mod_seen", "^shown host command"))
   })
 
   it("keeps the hint of another tag open when tip_hide() names a tag that is pinned", {
     page$click("#pin_a", wait = 0)
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') !== null", tip_names()$css)))
+    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') !== null", engine_names()$css)))
     expect_identical(
-      page$evaluate(sprintf("document.getElementById('pin_a').getAttribute('%s')", tip_contract()$attributes$open)),
+      page$evaluate(sprintf("document.getElementById('pin_a').getAttribute('%s')", engine_contract()$attributes$open)),
       "pin"
     )
     page$hover("#hover_b")
@@ -180,12 +180,19 @@ describe("server calls and the hint input in a Shiny app", {
   })
 
   it("says once on the console, and not as an error, that a server call found no tag", {
-    page$evaluate(
-      "window.warned = []; const warn = console.warn; console.warn = (...a) => { window.warned.push(a.join(' ')); warn(...a); }"
-    )
+    # The page's warnings reach R while a call to the page runs: count the ones before the call, then poll for three more.
+    page$evaluate("0")
+    before <- length(page$warnings())
     page$click_id("missing")
-    expect_true(page$wait_until("window.warned.length === 3"))
-    warned <- jsonlite::fromJSON(page$evaluate("JSON.stringify(window.warned)"))
+    expect_true(wait_polls(
+      function() {
+        page$evaluate("0")
+        length(page$warnings()) >= before + 3L
+      },
+      browser_wait()
+    ))
+    warned <- page$warnings()[seq_along(page$warnings()) > before]
+    expect_length(warned, 3L)
     expect_match(warned, "no tag with the tip id \"nope\"", all = TRUE)
     expect_identical(page$problems(), character())
   })
@@ -201,21 +208,22 @@ describe("server calls and the hint input in a Shiny app", {
     side <- function() {
       page$evaluate(sprintf(
         "(() => { const t = document.querySelector('.%s:not([hidden])'); const b = document.getElementById('run').getBoundingClientRect(); const r = t.getBoundingClientRect(); return r.left >= b.right ? 'right' : 'other'; })()",
-        tip_names()$css
+        engine_names()$css
       ))
     }
     page$hover("#run")
     expect_identical(side(), "other")
     page$hover("#quiet")
-    page$click_id("place")
-    page$settle()
+    page$click_id(
+      "place",
+      until = with_attrs("document.getElementById('run').getAttribute('<attr:placement>') === 'right'")
+    )
     page$hover("#run")
     expect_identical(side(), "right")
   })
 
   it("takes the words away from the server, so the tag has no tip", {
-    page$click_id("clear")
-    page$settle()
+    page$click_id("clear", until = with_attrs("!document.getElementById('run').hasAttribute('<attr:tip>')"))
     page$hover("#quiet")
     page$hover("#run", opens = FALSE)
     expect_true(page$wait_closed())
@@ -230,13 +238,13 @@ describe("server calls and the hint input in a Shiny app", {
     page$click_id("redraw")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s:not([hidden])')?.textContent === 'Late tip 1'",
-      tip_names()$css
+      engine_names()$css
     )))
     # And once more: the new tag is drawn each time, and each call reaches the new one.
     page$click_id("redraw")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s:not([hidden])')?.textContent === 'Late tip 2'",
-      tip_names()$css
+      engine_names()$css
     )))
   })
 

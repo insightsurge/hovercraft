@@ -46,6 +46,8 @@ Config/quality-gate/coverage: 70
 Config/launchR/version: 0.0.19
 Config/testthat/edition: 3
 Config/testthat/parallel: true
+Config/testthat/start-first: style-browser, book-extended, leak-browser, bench-scale-browser, table-browser,
+    output-browser, book-browser
 Encoding: UTF-8
 Language: en-GB
 Roxygen: list(markdown = TRUE)

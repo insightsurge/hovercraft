@@ -1,20 +1,20 @@
 # tip_motion(): how a tip moves, as a part of a style. The words and the delay's range come from the engine's page
 # contract, tip.json; its `move` key is `across` in R.
 
-tip_motion_attribute <- function() paste0("data-", tip_names()$prefix, "-motion")
+motion_attribute_name <- function() paste0("data-", engine_names()$prefix, "-motion")
 
 # The parts of a motion, by their R names, and the engine's key where it differs.
-tip_motion_parts <- c(enter = "enter", exit = "exit", speed = "speed", across = "move")
+motion_parts <- c(enter = "enter", exit = "exit", speed = "speed", across = "move")
 
-tip_motion_words <- function(part) unlist(tip_size_field("motion")$keys[[tip_motion_parts[[part]]]]$values)
+motion_words <- function(part) unlist(size_field("motion")$keys[[motion_parts[[part]]]]$values)
 
 # The entrances that --<prefix>-tip-motion, the engine's CSS variable, can carry.
-tip_motion_css_words <- function() unlist(tip_size_field("motion")$values)
+motion_css_words <- function() unlist(size_field("motion")$values)
 
-tip_motion_word <- function(x, part, arg, call) {
+motion_word <- function(x, part, arg, call) {
   what <- if (identical(part, "enter")) "a motion" else "a choice for it"
-  rule <- list(type = "enum", values = tip_motion_words(part))
-  tip_check_value(rule, x, arg, call, what = what, class = "hc_error_style_motion")
+  rule <- list(type = "enum", values = motion_words(part))
+  check_value(rule, x, arg, call, what = what, class = "hc_error_style_motion")
 }
 
 new_tip_motion <- function(parts) {
@@ -22,26 +22,26 @@ new_tip_motion <- function(parts) {
 }
 
 # `near` over `far`, part by part. Either may be NULL.
-tip_motion_over <- function(near, far) {
+motion_over <- function(near, far) {
   if (is.null(near) || is.null(far)) {
     return(near %||% far)
   }
   parts <- c(unclass(far)[setdiff(names(far), names(near))], unclass(near))
-  new_tip_motion(parts[intersect(c(names(tip_motion_parts), "delay"), names(parts))])
+  new_tip_motion(parts[intersect(c(names(motion_parts), "delay"), names(parts))])
 }
 
 # What the engine's motion setting takes from the attribute, by its own keys, or NULL where the CSS variable says it
 # all: a `fade`, `slide` or `none` entrance on its own. A tag's variable equal to the page's still counts as set there,
 # through the set marker R writes on the tag.
-tip_motion_data <- function(motion) {
-  set <- unclass(motion)[intersect(names(tip_motion_parts), names(motion))]
-  if (!is.null(set$enter) && set$enter %in% tip_motion_css_words()) {
+motion_data <- function(motion) {
+  set <- unclass(motion)[intersect(names(motion_parts), names(motion))]
+  if (!is.null(set$enter) && set$enter %in% motion_css_words()) {
     set$enter <- NULL
   }
   if (!length(set)) {
     return(NULL)
   }
-  names(set) <- unname(tip_motion_parts[names(set)])
+  names(set) <- unname(motion_parts[names(set)])
   set
 }
 
@@ -80,13 +80,13 @@ tip_motion_data <- function(motion) {
 #' @export
 tip_motion <- function(..., enter = NULL, exit = NULL, speed = NULL, across = NULL, delay = NULL) {
   call <- rlang::current_env()
-  tip_check_dots(..., args = c("enter", "exit", "speed", "across", "delay"), class = "hc_error_style")
-  delay <- tip_check_value(tip_size_field("delay"), delay, "delay", call, unit = "ms")
+  check_dots(..., args = c("enter", "exit", "speed", "across", "delay"), class = "hc_error_style")
+  delay <- check_value(size_field("delay"), delay, "delay", call, unit = "ms")
   new_tip_motion(list(
-    enter = tip_motion_word(enter, "enter", "enter", call),
-    exit = tip_motion_word(exit, "exit", "exit", call),
-    speed = tip_motion_word(speed, "speed", "speed", call),
-    across = tip_motion_word(across, "across", "across", call),
+    enter = motion_word(enter, "enter", "enter", call),
+    exit = motion_word(exit, "exit", "exit", call),
+    speed = motion_word(speed, "speed", "speed", call),
+    across = motion_word(across, "across", "across", call),
     delay = delay
   ))
 }

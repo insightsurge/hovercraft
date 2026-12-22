@@ -31,7 +31,7 @@ describe("a row tip pinned under a pointer that stays", {
     teams = teams
   )
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint_js <- sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') !== null", css)
   row <- function(n) sprintf(with_attrs("#teams tbody tr[<attr:id>=\"teams/row/%d\"]"), n)
   more <- ".hc-more-strip-hint button"

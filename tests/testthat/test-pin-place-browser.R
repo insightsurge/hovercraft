@@ -148,7 +148,7 @@ describe("a pinned tip whose short form holds a tip_output()", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint <- sprintf(".%1$s:not(.%1$s-pin):not([hidden])", css)
   pin <- sprintf(".%s-pin:not([hidden])", css)
 

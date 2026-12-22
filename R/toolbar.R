@@ -9,20 +9,20 @@ new_tip_toolbar <- function(parts) {
 }
 
 # `near` over `far`, part by part; the icons merge button by button. Either may be NULL.
-tip_toolbar_over <- function(near, far) {
+toolbar_over <- function(near, far) {
   if (is.null(near) || is.null(far)) {
     return(near %||% far)
   }
   parts <- c(unclass(far)[setdiff(names(far), names(near))], unclass(near))
-  parts$icons <- tip_icons_over(near$icons, far$icons)
+  parts$icons <- icons_over(near$icons, far$icons)
   new_tip_toolbar(parts)
 }
 
 # The engine's page and tag settings for the parts that are not icons, as the values of their CSS variables, named by
 # the engine's own setting names (the preset field's `maps_to`).
-tip_toolbar_values <- function(buttons) {
+toolbar_values <- function(buttons) {
   values <- list()
-  name <- function(field) tip_size_field(field)$maps_to
+  name <- function(field) size_field(field)$maps_to
   if (!is.null(buttons$offset)) {
     values[[name("buttons_offset")]] <- paste0(buttons$offset, "px")
   }
@@ -87,13 +87,13 @@ tip_toolbar_values <- function(buttons) {
 #' @export
 tip_toolbar <- function(..., offset = NULL, chip = NULL, rounded = NULL, icons = NULL) {
   call <- rlang::current_env()
-  tip_check_dots(..., args = c("offset", "chip", "rounded", "icons"), class = "hc_error_style")
+  check_dots(..., args = c("offset", "chip", "rounded", "icons"), class = "hc_error_style")
   new_tip_toolbar(list(
-    offset = tip_style_number(offset, "offset", call, field = "buttons_offset"),
-    chip = tip_check_value(tip_size_field("buttons_chip"), chip, "chip", call),
+    offset = style_number(offset, "offset", call, field = "buttons_offset"),
+    chip = check_value(size_field("buttons_chip"), chip, "chip", call),
     # The engine's buttons_shape is a word, square or round; R's `rounded` is TRUE or FALSE.
-    rounded = tip_check_value(list(type = "boolean"), rounded, "rounded", call),
-    icons = tip_check_icons(icons, "icons", call)
+    rounded = check_value(list(type = "boolean"), rounded, "rounded", call),
+    icons = check_icons(icons, "icons", call)
   ))
 }
 
@@ -103,7 +103,7 @@ format.hc_toolbar <- function(x, ...) {
     if (!is.null(x$offset)) paste0("offset = ", x$offset),
     if (!is.null(x$chip)) paste0("chip = ", x$chip),
     if (!is.null(x$rounded)) paste0("rounded = ", x$rounded),
-    if (!is.null(x$icons)) paste0("icons = list(", tip_icons_shown(x$icons$html), ")")
+    if (!is.null(x$icons)) paste0("icons = list(", icons_shown(x$icons$html), ")")
   )
   paste0("tip_toolbar(", paste(parts, collapse = ", "), ")")
 }

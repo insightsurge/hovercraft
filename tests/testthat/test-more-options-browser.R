@@ -30,8 +30,8 @@ describe("tip_more() options for opening the long form", {
       sprintf("left: %dpx; top: %dpx;", left, top)
     )
   }
-  css <- tip_names()$css
-  open_attr <- tip_contract()$attributes$open
+  css <- engine_names()$css
+  open_attr <- engine_contract()$attributes$open
   hint_sel <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   pin_sel <- sprintf(".%s.%s-pin:not([hidden])", css, css)
   ready <- "window.Hovercraft?.more !== undefined"

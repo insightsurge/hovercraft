@@ -23,7 +23,7 @@ describe("More on a hint whose long form holds an output", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   pinned_js <- sprintf("document.querySelector('.%s-pin:not([hidden])') !== null", css)
   hint_more <- ".hc-more-strip-hint button"
 
@@ -91,7 +91,7 @@ describe("A hint that holds an output, with the pointer resting in it", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint <- sprintf(".%1$s:not(.%1$s-pin):not([hidden])", css)
   pinned_js <- sprintf("document.querySelectorAll('.%s-pin:not([hidden])').length", css)
   # Moves the pointer into the middle of the hint on show.
@@ -196,7 +196,7 @@ describe("A DT row tip that holds an output, with the pointer resting in its hin
     scores = scores
   )
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint <- sprintf(".%1$s:not(.%1$s-pin):not([hidden])", css)
   pins_js <- sprintf("document.querySelectorAll('.%s-pin:not([hidden])').length", css)
   dt_row <- function(id, n) sprintf(with_attrs("#%s tbody tr[<attr:id>=\"%s/row/%d\"]"), id, id, n)

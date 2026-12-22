@@ -4,7 +4,7 @@ attr_of <- function(tag, name) htmltools::tagGetAttribute(tag, name)
 marked <- function(tag, marker, ...) quiet(tip_on(tag, "A tip", marker = marker, ...))
 span <- function(...) htmltools::tags$span("Word", tabindex = "0", ...)
 marker_attribute <- function(key = NULL) {
-  paste0("data-", tip_names()$prefix, "-marker", if (!is.null(key)) paste0("-", key))
+  paste0("data-", engine_names()$prefix, "-marker", if (!is.null(key)) paste0("-", key))
 }
 has_marker_dep <- function(tag) {
   "hc-marker" %in% vapply(htmltools::htmlDependencies(tag), function(d) d$name, "")
@@ -49,7 +49,7 @@ describe("tip_marker()", {
 
   it("takes markup as an icon, as an icon package such as fontawesome gives", {
     expect_s3_class(tip_marker("icon", icon = htmltools::HTML("<svg></svg>")), "hc_marker")
-    expect_identical(tip_as_marker(htmltools::HTML("<svg></svg>"))$type, "icon")
+    expect_identical(as_marker(htmltools::HTML("<svg></svg>"))$type, "icon")
   })
 
   it("makes a misspelt argument an error", {
@@ -66,25 +66,25 @@ describe("tip_marker()", {
   })
 })
 
-describe("tip_as_marker()", {
+describe("as_marker()", {
   it("reads every accepted form as one marker", {
-    expect_identical(tip_as_marker(NULL)$type, "none")
-    expect_identical(tip_as_marker("none")$type, "none")
-    expect_identical(tip_as_marker("corner")$type, "corner")
+    expect_identical(as_marker(NULL)$type, "none")
+    expect_identical(as_marker("none")$type, "none")
+    expect_identical(as_marker("corner")$type, "corner")
     marker <- tip_marker("underline", line = "dashed")
-    expect_identical(tip_as_marker(marker), marker)
+    expect_identical(as_marker(marker), marker)
   })
 
   it("reads a bare tag as a custom icon, the same as tip_marker('icon', icon = tag)", {
     tag <- htmltools::tags$b("?")
-    expect_identical(tip_as_marker(tag), tip_marker("icon", icon = tag))
+    expect_identical(as_marker(tag), tip_marker("icon", icon = tag))
   })
 
   it("stops on a list, a number or a word that is not a type", {
-    expect_error(tip_as_marker(list("underline")), class = "hc_error_marker_type")
-    expect_error(tip_as_marker(3), class = "hc_error_marker_type")
-    expect_error(tip_as_marker("wavy"), class = "hc_error_marker_type")
-    expect_error(tip_as_marker(I("underline")), class = "hc_error_marker_type")
+    expect_error(as_marker(list("underline")), class = "hc_error_marker_type")
+    expect_error(as_marker(3), class = "hc_error_marker_type")
+    expect_error(as_marker("wavy"), class = "hc_error_marker_type")
+    expect_error(as_marker(I("underline")), class = "hc_error_marker_type")
   })
 })
 
@@ -108,7 +108,7 @@ describe("tip_on(marker =)", {
   it("keeps the tag's own attributes and the tip", {
     tag <- marked(span(id = "w"), "corner")
     expect_identical(attr_of(tag, "id"), "w")
-    expect_identical(attr_of(tag, tip_attributes()[["text"]]), "A tip")
+    expect_identical(attr_of(tag, on_attribute_names()[["text"]]), "A tip")
   })
 
   it("writes the line only when one is chosen, so the preset decides otherwise", {
@@ -251,7 +251,7 @@ describe("tip_on(marker =)", {
 
   it("leaves the tip's other features alone", {
     tag <- marked(span(), "corner", style = "sober")
-    expect_identical(attr_of(tag, tip_attribute("preset")), "sober")
+    expect_identical(attr_of(tag, engine_attribute("preset")), "sober")
     expect_identical(attr_of(tag, marker_attribute()), "corner")
   })
 
@@ -272,20 +272,20 @@ describe("the marker stylesheet", {
       expect_match(css, paste0("[", marker_attribute(key)), fixed = TRUE)
     }
     for (key in c("text", "icon")) {
-      expect_match(css, paste0(".", tip_marker_class(key)), fixed = TRUE)
+      expect_match(css, paste0(".", marker_class(key)), fixed = TRUE)
     }
   })
 
   it("reads the engine's own preset and pin attributes, and every preset the engine ships", {
-    expect_match(css, paste0("[", tip_attribute("preset"), "=\"lively\"]"), fixed = TRUE)
-    expect_match(css, paste0("[", tip_attribute("pin"), "]"), fixed = TRUE)
-    for (name in tip_preset_names()) {
-      expect_match(css, paste0("[", tip_attribute("preset"), "=\"", name, "\"]"), fixed = TRUE)
+    expect_match(css, paste0("[", engine_attribute("preset"), "=\"lively\"]"), fixed = TRUE)
+    expect_match(css, paste0("[", engine_attribute("pin"), "]"), fixed = TRUE)
+    for (name in preset_names()) {
+      expect_match(css, paste0("[", engine_attribute("preset"), "=\"", name, "\"]"), fixed = TRUE)
     }
   })
 
   it("highlights a marked tag while the engine says its tip is open, and glows a value box", {
-    open <- paste0("[", tip_attribute("open"), "]")
+    open <- paste0("[", engine_attribute("open"), "]")
     expect_match(code, open, fixed = TRUE)
     for (type in c("underline", "icon", "corner")) {
       expect_match(code, paste0("[", marker_attribute(), "=\"", type, "\"]", open), fixed = TRUE)
@@ -293,7 +293,7 @@ describe("the marker stylesheet", {
     expect_match(code, paste0(".hc-marker-text"), fixed = TRUE)
     expect_match(code, paste0(".bslib-value-box[", marker_attribute(), "]", open), fixed = TRUE)
     # The values the engine writes are the ones the highlight is for: a hint and a pin both open a tip.
-    expect_setequal(unlist(tip_rules()$open$values), c("hint", "pin"))
+    expect_setequal(unlist(engine_rules()$open$values), c("hint", "pin"))
   })
 
   it("holds no :has(), no color-mix() and no hard-coded colour, so it works from the browser floor", {
@@ -303,9 +303,9 @@ describe("the marker stylesheet", {
   })
 })
 
-describe("tip_marker_dependency()", {
+describe("marker_dependency()", {
   it("is its own dependency, named for the marker layer and served from inst/marker", {
-    dep <- tip_marker_dependency()
+    dep <- marker_dependency()
     expect_identical(dep$name, "hc-marker")
     expect_identical(dep$stylesheet, "marker.css")
     expect_true(file.exists(file.path(system.file("marker", package = "hovercraft"), "marker.css")))

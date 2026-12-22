@@ -35,7 +35,7 @@ describe("a selectize list moved to <body> from a pinned tip", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   list_js <- "(() => { const d = document.querySelector('body > .selectize-dropdown'); return !!d && getComputedStyle(d).display !== 'none'; })()"
 
   it("starts", {
