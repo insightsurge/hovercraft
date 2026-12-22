@@ -1,7 +1,7 @@
 ---
 title: "Compare two pinned rows"
 description: >
-  Pin two rows of a table so that both stay open, each as a card under its row.
+  Pin two rows of a table and each opens a card with what the row does not show: a status, the last error, the recent runs.
 ---
 
 ```{r, include = FALSE}
@@ -15,9 +15,10 @@ recipe_needs(id)
 
 ## The problem
 
-A reader wants the details of two jobs open at once, to see which ran longer or failed more.
+Two jobs in a table look wrong and you want to read them side by side: what failed, and how the last few runs went.
+None of that has room in the table.
 
-Rest on a row and press P, or click the pin in its tip corner. Pin a second row, then a third.
+Rest on a row and press P, or click the pin in its tip's corner. Then pin a second row.
 
 ```{r, echo = FALSE}
 recipe_show(id)
@@ -30,14 +31,19 @@ recipe_show(id)
 
 ## How it works
 
-`tip_spec(pin = TRUE, to = "in_place")` opens a pinned row as a card under the row, as wide as the table's visible part.
-A page keeps one pin at a time unless `use_hovercraft(max_pins =)` says otherwise, and the table's row pins count in that
-limit, so a second pinned row would close the first. `max_pins = 2` in `tip_table()` gives the table its own count: two
-rows stay open, a third closes the oldest, and no pin outside the table is touched. The table needs an `id` and a row
-spec that pins.
+A row's tip can read any column of the table's data, and DT can hide a column from view. So the data frame holds
+everything about a job, `columnDefs` hides the columns that are only for the card (counted from 0 when `rownames =
+FALSE`), and the template names them like any other. The hidden values are still sent to the browser: hiding a column
+keeps nothing secret.
 
-Each card takes room, so two of them push the rows below them down. On a screen narrower than 600 pixels the engine
-keeps one pin at a time, whatever the count says.
+`tip_badge("{{ status }}", status = "{{ tone }}")` takes its words and its colour from the row, so `tone` holds one of
+`"success"`, `"warning"` or `"danger"`. The heading's colour belongs to the style, the same on every card.
+
+`tip_spec(pin = TRUE, to = "in_place")` opens a pinned row as a card under the row, as wide as the table. `max_pins = 2`
+in `tip_table()` gives the table its own count of pins: two rows stay open, a third closes the oldest, and no pin
+outside the table is touched. It needs the table's `id`.
+
+On a screen narrower than 600 pixels the engine keeps one pin at a time, whatever the count says.
 
 ## See also
 

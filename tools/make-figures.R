@@ -493,16 +493,19 @@ recipes <- list(
     },
     done = "document.body.innerText.includes('21 days to the next free slot')"
   ),
-  # Pin the third row first: a pinned row's card is a row of the table, so the first row's place does not move
+  # Pin the second row first: a pinned row's card is a row of the table, so the first row's place does not move
   `compare-rows` = list(
     steps = function(session, evaluate, wait_for) {
       wait_for("!!document.querySelector('tbody tr')")
-      pin_by_key(session, evaluate, "tbody tr:nth-child(3)")
+      pin_by_key(session, evaluate, "tbody tr:nth-child(2)")
       pin_by_key(session, evaluate, "tbody tr:nth-child(1)")
       session$Input$dispatchMouseEvent(type = "mouseMoved", x = 2, y = 2)
     },
-    # Two cards open, and no hint left on the page
+    # Two cards open with what the table hides, and no hint left on the page
     done = "document.querySelectorAll('.hc-panel-box > .hc-tip').length === 2 &&
+      ['Healthy', 'Failing', 'None this month', 'Mail server refused'].every(
+        (words) => [...document.querySelectorAll('.hc-panel-box')].some((box) => box.innerText.includes(words))
+      ) &&
       !document.querySelector('[data-hc-open=hint]')"
   )
 )
