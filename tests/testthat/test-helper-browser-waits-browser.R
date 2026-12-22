@@ -72,6 +72,41 @@ describe("the browser helpers' waits", {
   })
 })
 
+# A tip with a join line draws the line first and starts its own entrance when the line's animation reports it has
+# finished, on the next frame the page draws. On a slow runner that frame came late, nothing ran in between, and
+# `hover()` read the tip before its entrance started (#479). Here the line's report is held back on purpose, as a late
+# frame holds it back, so the gap is there on every run.
+describe("the browser helpers' waits on a tip that draws its join line", {
+  page <- local_page(page_file(
+    use_hovercraft(style = tip_style("modern", join = "leader")),
+    place(tip_on(htmltools::tags$button("Joined", id = "joined"), "A joined tip"), "left: 300px; top: 200px;")
+  ))
+
+  it("waits in hover() until the tip's own entrance has started", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    page$evaluate(paste(
+      "window.__frames = []; const start = Element.prototype.animate;",
+      "Element.prototype.animate = function (keyframes, options) {",
+      "window.__frames.push(JSON.stringify(keyframes)); return start.call(this, keyframes, options); };",
+      "const finished = Object.getOwnPropertyDescriptor(Animation.prototype, 'finished');",
+      "Object.defineProperty(Animation.prototype, 'finished', { get() {",
+      "return finished.get.call(this).then((v) => new Promise((r) => setTimeout(() => r(v), 150))); } }); 0"
+    ))
+    expect_identical(page$hover("#joined"), "A joined tip")
+    frames <- unlist(jsonlite::fromJSON(page$evaluate("JSON.stringify(window.__frames)")))
+    # The line drew, and the tip's entrance had started when hover() came back.
+    expect_match(frames, "strokeDashoffset", all = FALSE)
+    expect_match(frames, '^\\[\\{"opacity":0', all = FALSE)
+  })
+
+  it("counts a join line still drawing as busy in settle()", {
+    withr::local_options(hovercraft.browser_wait = 1)
+    page$evaluate("document.getElementById('joined').dataset.joinDrawing = 'true'; 0")
+    withr::defer(page$evaluate("delete document.getElementById('joined').dataset.joinDrawing; 0"))
+    expect_error(page$settle(), "did not go quiet within 1 s: a tip was drawing its join line", fixed = TRUE)
+  })
+})
+
 describe("the browser helpers' start-up", {
   it("brings a page's tab to the front before acting on it, when a second page hid it", {
     first <- local_page(page_file(place(tip_on(htmltools::tags$button("One", id = "one"), "First tip"), "left: 40px;")))

@@ -265,7 +265,8 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
     invisible()
   }
   # Waits until the page has gone quiet: nothing in the DOM changed for `quiet` seconds, Shiny is not busy and no
-  # transition or animation that has an end is running, and no DT table is loading and the window has stopped scrolling.
+  # transition or animation that has an end is running, no tip is still drawing its join line (its entrance comes after
+  # the line), and no DT table is loading and the window has stopped scrolling.
   # Use it where a test acted on the page (a redraw, a scroll, a re-sort) and must not read it before the change has
   # landed. A page that never goes quiet within the shared limit fails the test, saying what kept it busy.
   settle <- function(quiet = 0.25) {
