@@ -134,7 +134,7 @@ role_value <- function(value, role, where, call) {
     got <- css_var(value)
     fix <- ""
   } else {
-    got <- if (role == "shadow") read_shadow(value) else css_text(value)
+    got <- css_text(value)
     fix <- if (role == "shadow") "CSS {.code box-shadow} text" else "CSS {.code font-family} text"
     fix <- paste0(fix, " (letters, digits, spaces and , . ' \" ( ) # % _ + * - only), or a CSS variable")
   }

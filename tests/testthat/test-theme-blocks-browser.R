@@ -392,7 +392,7 @@ describe("inline code in a tip (#503)", {
   })
 
   it("keeps the tip's colours on a page whose own code colour is the tip's fill, in light and dark", {
-    presets <- c("modern", "contrast", "terminal")
+    presets <- preset_names()
     fills <- lapply(c(light = "light", dark = "dark"), function(mode) {
       vapply(presets, function(name) preset_file(name)[[mode]]$bg, "")
     })
@@ -416,7 +416,8 @@ describe("inline code in a tip (#503)", {
             place(tip_on(htmltools::tags$button(id = name, name), words, style = name), sprintf("top: %dpx", top))
           },
           presets,
-          c(60L, 260L, 460L)
+          # The presets share the window's 700 px, however many there are.
+          seq(20L, by = 600L %/% length(presets), length.out = length(presets))
         ),
         place(
           tip_on(

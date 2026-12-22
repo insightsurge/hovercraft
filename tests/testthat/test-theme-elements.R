@@ -258,8 +258,6 @@ describe("the helpers", {
       "inherit"
     )) {
       expect_identical(read("shadow", good), good)
-      # The role of a theme reads it the same way.
-      expect_identical(tip_theme(light = list(shadow = good))$light$shadow, good)
     }
     for (bad in list(
       "()",
@@ -272,8 +270,9 @@ describe("the helpers", {
       "none, 0 1px 2px red"
     )) {
       refuses("shadow", bad)
-      expect_error(tip_theme(light = list(shadow = bad)), "shadow", class = "hc_error_theme")
     }
+    # The role of a theme keeps what 0.1.0 took.
+    expect_identical(tip_theme(light = list(shadow = "red"))$light$shadow, "red")
   })
 
   it("write a shadow of none as one that draws nothing, since both shadows are drawn as one CSS list", {

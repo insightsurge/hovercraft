@@ -322,7 +322,7 @@ describe("author HTML in table cells, headers and a long form", {
 
 # A preset that draws its title in white on a coloured band drew the HTML title in white with no band (#517).
 describe("a title given as HTML (#517)", {
-  presets <- c("modern", "lively")
+  presets <- preset_names()
   item <- function(id, preset, title, left, top) {
     place(
       tip_on(
@@ -343,7 +343,8 @@ describe("a title given as HTML (#517)", {
         )
       },
       presets,
-      c(60L, 320L)
+      # The presets share the window's 700 px, however many there are.
+      seq(20L, by = 600L %/% length(presets), length.out = length(presets))
     )
   )
   page <- local_page(file, environment())
