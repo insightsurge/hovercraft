@@ -75,7 +75,8 @@ parts_look <- function(look) {
         size = code_str("15px"),
         radius = "12",
         shadow = code_str("none"),
-        space = "14",
+        padding = "14",
+        padding_x = "22",
         link = parts_pair("#8a3b12", "#f0b58a"),
         focus = parts_pair("#8a3b12", "#f0b58a")
       ),
@@ -109,6 +110,7 @@ parts_look <- function(look) {
       fill = parts_pair("#ffffff", "#1e293b"),
       colour = parts_pair("#0f172a", "#f1f5f9"),
       border = parts_pair("#cbd5e1", "#475569"),
+      border_width = "2",
       radius = "10",
       shadow = code_str("0 6px 18px rgba(15, 23, 42, 0.18)"),
       muted = parts_pair("#475569", "#cbd5e1"),
@@ -214,7 +216,8 @@ parts_steps <- function() {
     step(
       paste(
         "Rest on *median wait* with the *teal band*: the heading is a band that reaches the tip's edges, its title is",
-        "in capitals, and the labels Owner and Region are in smaller capitals, in the quiet colour."
+        "in capitals, and the labels Owner and Region are in smaller capitals, in the quiet colour. The tip's edge is",
+        "2 pixels wide."
       ),
       "the heading stops short of the edges, or the title keeps the body's letters.",
       tip_target("parts_tip"),
@@ -222,8 +225,8 @@ parts_steps <- function() {
     ),
     step(
       paste(
-        "Choose *a serif note*, then rest on the tag: the tip is cream in Georgia at 15 pixels, with roomier lines",
-        "and a round badge."
+        "Choose *a serif note*, then rest on the tag: the tip is cream in Georgia at 15 pixels, with roomier lines,",
+        "a round badge and more room at its two sides than above and below."
       ),
       "the tip keeps the teal band's look.",
       "#parts_look",
@@ -261,7 +264,8 @@ plate_parts_ui <- function() {
     "parts",
     lede = inline_code(paste(
       "`tip_theme()` styles each part of a tip, not only its colours. `base = tip_base()` is the whole tip: its fill,",
-      "words, edge, corner, shadow, typeface and size, and the colours its parts share (`muted` for a field's label",
+      "words, edge and the edge's width (`border_width`), corner, shadow, typeface and size, the space inside it",
+      "(`padding`, and `padding_x` for the two sides alone), and the colours its parts share (`muted` for a field's label",
       "and the foot, `link`, `accent` for More and the buttons, and `focus`). A block of words takes a `tip_font()`:",
       "`kicker`, `title`, `meta`, `text`, `label`, `value` and `foot`; `tip_title(kicker =, meta =, icon =)` writes the lines",
       "above and below the title and an icon before it (`FALSE` turns off a preset's icon). A block with a box takes a `tip_box()`: `heading`, `badge`,",

@@ -203,6 +203,53 @@ describe("a theme's block values on the drawn tip, given to a table row", {
   })
 })
 
+# The edge's width and the padding of the tip box (#430), in whole pixels: Chrome draws a 1.5px edge as 1px.
+measure_theme <- function() tip_theme(base = tip_base(border_width = 3, padding = 9, padding_x = 21))
+check_measures <- function(page, open) {
+  for (mode in c("light", "dark")) {
+    page$evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s'); 0", mode))
+    page$mouse(1, 1)
+    expect_true(bench_close_tips(page))
+    open()
+    got <- jsonlite::fromJSON(page$evaluate(sprintf(
+      paste0(
+        "(() => { const s = getComputedStyle(document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])'));",
+        " return JSON.stringify([s.borderTopWidth, s.borderLeftWidth, s.paddingTop, s.paddingBottom, s.paddingLeft,",
+        " s.paddingRight]); })()"
+      ),
+      engine_names()$css
+    )))
+    expect_identical(got, c("3px", "3px", "9px", "9px", "21px", "21px"), label = paste("the edge and padding,", mode))
+  }
+}
+
+describe("a theme's edge width and padding on the drawn tip (#430)", {
+  it("reach the box, given to the page, in light and dark", {
+    page <- local_page(page_file(use_hovercraft(style = measure_theme()), item()), environment())
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
+    check_measures(page, function() page$hover("#go"))
+  })
+
+  it("reach the box, given to one tag, in light and dark", {
+    page <- local_page(page_file(use_hovercraft(), item(style = measure_theme())), environment())
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
+    check_measures(page, function() page$hover("#go"))
+  })
+
+  it("reach the box, given to a table row, in light and dark", {
+    skip_if_not_installed("DT")
+    data <- data.frame(t = "Title", k = "Kicker", m = "Meta", v = "Value", c = "x <- 1")
+    table <- tip_table(
+      DT::datatable(data, rownames = FALSE, options = list(dom = "t")),
+      rows = tip_spec(blocks_template(), style = measure_theme()),
+      id = "measures"
+    )
+    page <- local_page(page_file(use_hovercraft(), table), environment())
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
+    check_measures(page, function() page$hover("table.dataTable tbody tr:nth-child(1) td:nth-child(1)"))
+  })
+})
+
 # The tip's shadow (the `shadow` role, `--hc-tip-shadow`, #300) reaches the box the page draws, in light and dark.
 shadow_theme <- function() {
   tip_theme(

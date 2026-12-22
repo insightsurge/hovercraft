@@ -975,6 +975,46 @@ describe("tip_shape() edits a preset without replacing it", {
   })
 })
 
+describe("tip_base(border_width =, padding =, padding_x =) edits a preset, one value at a time (#430)", {
+  dir <- withr::local_tempdir()
+  base_style <- function(...) tip_style("bubble", theme = tip_theme(base = tip_base(...)))
+  page <- local_page(
+    style_page(
+      dir,
+      NULL,
+      tag("bubble", "bubble"),
+      tag("edge", base_style(border_width = 4)),
+      tag("sides", base_style(padding_x = 40)),
+      tag("rows", base_style(padding = 5))
+    ),
+    environment()
+  )
+  measures <- function(id) {
+    page$hover(paste0("#", id))
+    jsonlite::fromJSON(page$evaluate(sprintf(
+      paste0(
+        "(() => { const s = getComputedStyle(document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])'));",
+        " const px = (v) => Number.parseFloat(v);",
+        " return JSON.stringify({ edge: px(s.borderLeftWidth), rows: px(s.paddingTop), sides: px(s.paddingLeft),",
+        " radius: s.borderTopLeftRadius, bg: s.backgroundColor }); })()"
+      ),
+      engine_names()$css
+    )))
+  }
+
+  it("changes the one it is given and keeps the preset's others", {
+    expect_true(wait_for_engine(page))
+    preset <- jsonlite::read_json(engine_path("presets", "bubble.json"))
+    plain <- measures("bubble")
+    expect_equal(plain$rows, preset$space)
+    expect_equal(measures("edge"), utils::modifyList(plain, list(edge = 4)))
+    expect_equal(measures("sides"), utils::modifyList(plain, list(sides = plain$sides + 40 - preset$space_x)))
+    # The preset has sides of its own, so `padding` alone changes the top and the bottom.
+    expect_equal(measures("rows"), utils::modifyList(plain, list(rows = 5)))
+    expect_identical(page$problems(), character())
+  })
+})
+
 describe("tip_join(colour =) edits a preset without replacing its join type", {
   dir <- withr::local_tempdir()
   css <- engine_names()$css
