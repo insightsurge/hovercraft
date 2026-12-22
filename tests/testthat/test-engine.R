@@ -622,6 +622,8 @@ describe("the hc rename guard", {
   keep <- c(
     # Package help file name and pkgdown entry
     "hovercraft-package",
+    # Help topic of the package's R options, and its links
+    "hovercraft-options",
     # Firebase preview deploy package name and site id
     "hovercraft-preview-deploy",
     # GitHub workflow HTML comment marker for preview deploys

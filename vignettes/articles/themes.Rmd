@@ -245,6 +245,8 @@ builds a tag, so set it before the UI is built, at the top of `app.R` or in `glo
 options(hovercraft.style = tip_style("sober", theme = brand))
 ```
 
+The package's R options are listed in `?"hovercraft-options"`.
+
 `use_hovercraft(style = )` in a page's UI beats the option, part by part: a page that sets only a theme keeps the
 option's preset. A tag's own `style` beats both.
 

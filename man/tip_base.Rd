@@ -160,6 +160,7 @@ tip_theme(
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
 \code{\link[=tip_join]{tip_join()}},

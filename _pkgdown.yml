@@ -84,6 +84,7 @@ reference:
     desc: Add the engine to a page, and choose how tips look, from a preset name to your own colours.
     contents:
       - use_hovercraft
+      - hovercraft-options
       - tip_presets
       - tip_style
       - tip_motion

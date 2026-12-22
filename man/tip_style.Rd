@@ -78,7 +78,7 @@ A preset is a look to edit: give it with the theme and toolbar you want changed,
 A preset was drawn as a whole. What you add on top of it, such as a shape, a join or a colour, is not checked against
 it, and can give a result its author did not plan, better or worse. Try the mix before you ship it.
 A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
-every page of an app can also be set once, with \code{options(hovercraft.style = )}; see \code{\link[=use_hovercraft]{use_hovercraft()}}.
+every page of an app can also be set once, with \code{options(hovercraft.style = )}; see \link{hovercraft-options}.
 }
 \details{
 A value set nearer the tip wins: a tag's \code{style} beats the page's. A theme is merged value by value, so a tag that
@@ -195,6 +195,7 @@ tip_on(
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
 \code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},

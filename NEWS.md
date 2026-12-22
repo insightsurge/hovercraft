@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* The two R options, `hovercraft.style` and `hovercraft.contrast_warnings`, have a help page of their own, `?"hovercraft-options"`: what each does, its values and default, and when to use `use_hovercraft()` instead (#198).
+
 * `tip_more()` gains `cue`: `FALSE` leaves out the line in a hint that says there is more to show, such as "More when pinned", for one tag or the rows of a table. The default shows it, as before (#432).
 
 * `tip_base()` gains `border_width`, the width of the tip's edge, and `padding_x`, the space at the tip's two sides apart from the space above and below. Each is a number of pixels, a length or a CSS variable, for a page, a table or one tag, and changes one value of a preset such as `"bubble"`. `tip_base(space = )`, which was in no release, is now `tip_base(padding = )`, the name `tip_box()` uses (#430).
