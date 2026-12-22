@@ -80,6 +80,16 @@ chrome_count_restart <- function(problem) {
   invisible()
 }
 
+# Keeps a Mac's display on until this R process ends, so that a long run left alone does not put it to sleep (#527). A
+# display that is already off stays off, which a Chrome started after it copes with.
+keep_display_on <- function() {
+  if (identical(Sys.info()[["sysname"]], "Darwin") && !isTRUE(test_browser_env$display_on)) {
+    system2("caffeinate", c("-d", "-w", Sys.getpid()), wait = FALSE)
+    test_browser_env$display_on <- TRUE
+  }
+  invisible()
+}
+
 # Start a Chrome and close it when the test process ends. Its profile is in tempdir(), so R removes it with the session
 # (chromote's own keeps its profile in the user's Application Support folder), and so are Chrome's temporary files: it
 # keeps them in TMPDIR and leaves folders behind, which R CMD check reports as a NOTE about the system temp directory.
@@ -87,8 +97,10 @@ chrome_count_restart <- function(problem) {
 # `--disable-backgrounding-occluded-windows`: when the screen goes to sleep (a long local run left alone), Chrome counts
 # its window as covered and marks every open tab hidden, which stops its animation frames: an open tab's tips never
 # finish moving, and every wait after that fails until the tab closes (#409). Tabs are never covered in these tests on
-# purpose, so nothing is lost.
+# purpose, so nothing is lost. It is not enough on its own: a tab behind another one then no longer becomes hidden (#527),
+# so on a Mac the display also stays on; see `keep_display_on()`.
 chrome_start <- function() {
+  keep_display_on()
   tmp <- file.path(tempdir(), "chrome-tmp")
   dir.create(tmp, showWarnings = FALSE)
   profile <- tempfile("hovercraft-chrome-")

@@ -108,6 +108,14 @@ describe("the browser helpers' waits on a tip that draws its join line", {
 })
 
 describe("the browser helpers' start-up", {
+  # Once the display is off, a tab behind another one no longer becomes hidden in a Chrome that is open (#527).
+  it("keeps a Mac's display on while the tests run", {
+    skip_if_not(identical(Sys.info()[["sysname"]], "Darwin"), "Only a Mac's display matters")
+    test_browser()
+    held <- system2("pgrep", c("-f", shQuote(sprintf("caffeinate -d -w %d$", Sys.getpid()))), stdout = TRUE)
+    expect_length(held, 1L)
+  })
+
   it("brings a page's tab to the front before acting on it, when a second page hid it", {
     first <- local_page(page_file(place(tip_on(htmltools::tags$button("One", id = "one"), "First tip"), "left: 40px;")))
     second <- local_page(page_file(htmltools::tags$p("Second")))
