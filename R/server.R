@@ -37,7 +37,7 @@ check_events <- function(events, call = rlang::caller_env()) {
   all <- event_names()
   check_argument(
     # check_subset() has an error of its own for what is no vector, such as a function.
-    if (is.vector(events) || is.factor(events)) {
+    if (is.atomic(events) || is.list(events)) {
       checkmate::check_subset(events, all, empty.ok = FALSE)
     } else {
       "Must be a character vector."
@@ -208,8 +208,9 @@ send_target <- function(op, id, row, column, session, call) {
   check_id(id, null_ok = FALSE, call = call)
   session <- check_session(session, paste0("tip_", op), call)
   target <- server_target(id, row, column, session, call)
+  # The flush comes after the function has returned, so its frame cannot name it: the warning is given the call.
   send_after_flush(session, op, function() {
-    id <- server_id(target, session, call)
+    id <- server_id(target, session, rlang::call2(paste0("tip_", op)))
     if (!is.null(id)) list(id = id)
   })
   invisible(NULL)
@@ -446,7 +447,7 @@ tip_update <- function(
     }
   }
   send_after_flush(session, "update", function() {
-    id <- server_id(target, session, call)
+    id <- server_id(target, session, rlang::call2("tip_update"))
     if (!is.null(id)) {
       # The dependencies of HTML words, for the page to load before it changes the tip.
       deps <- if (!is.null(inline)) html_web_dependencies(html_dependencies(list(inline$template)))

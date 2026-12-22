@@ -75,12 +75,17 @@ describe("inst/layers.json", {
     prefix = prefix
   )))
 
+  # What R reads, of every layer: one layer's script may use another's, such as the runtime reading the pin's config.
+  read_by_r <- unique(unlist(lapply(names(listed), function(layer) {
+    gsub("{p}", prefix, unlist(layer_lists()[[layer]]$names, use.names = FALSE), fixed = TRUE)
+  })))
+
   it("lists every name a layer's script or style sheet writes that the engine does not (#498)", {
     for (layer in names(listed)) {
       files <- sheets(system.file(layer, package = "hovercraft"))
       expect_gt(length(files), 0L)
       written <- unique(unlist(lapply(files, names_written, prefix = prefix)))
-      expect_identical(setdiff(written, c(listed[[layer]], engine)), character(), info = layer)
+      expect_identical(setdiff(written, c(listed[[layer]], read_by_r, engine)), character(), info = layer)
     }
   })
 
@@ -89,6 +94,32 @@ describe("inst/layers.json", {
     holding <- basename(folders[lengths(lapply(folders, sheets)) > 0L])
     # "html" is R's own: an installed package has one, with the style sheet of its help pages.
     expect_identical(setdiff(holding, c(names(listed), "engine", "book", "html")), character())
+  })
+
+  it("has each layer's script read the config that R names for it", {
+    for (layer in names(listed)) {
+      keys <- intersect(c("config", "ops", "ops_attribute"), names(layer_lists()[[layer]]$names))
+      scripts <- list.files(system.file(layer, package = "hovercraft"), pattern = "\\.js$", full.names = TRUE)
+      written <- unlist(lapply(scripts, names_written, prefix = prefix))
+      read <- vapply(keys, function(key) layer_name(layer, key), "", USE.NAMES = FALSE)
+      expect_identical(setdiff(read, written), character(), info = layer)
+    }
+  })
+
+  it("has R type none of the names it lists as written only in scripts and style sheets", {
+    dir <- testthat::test_path("..", "..", "R")
+    skip_if_not(dir.exists(dir), "the sources are not beside an installed package's tests")
+    also <- gsub(
+      "{p}",
+      prefix,
+      unlist(lapply(names(listed), function(layer) layer_lists()[[layer]]$also)),
+      fixed = TRUE
+    )
+    typed <- unlist(lapply(list.files(dir, full.names = TRUE), function(path) {
+      tokens <- utils::getParseData(parse(path, keep.source = TRUE))
+      gsub("^[\"'`]|[\"'`]$", "", tokens$text[tokens$token %in% c("STR_CONST", "SYMBOL_SUB", "SYMBOL")])
+    }))
+    expect_identical(intersect(typed, also), character())
   })
 
   it("gives R a name by its key, and stops on a key it does not list", {

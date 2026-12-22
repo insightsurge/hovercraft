@@ -428,6 +428,6 @@ more_dependency <- function() {
     "more",
     script = "more.js",
     stylesheet = "more.css",
-    meta = list("hc-more-config" = meta_value(config))
+    meta = config_meta("more", config)
   )
 }

@@ -337,6 +337,14 @@ describe("tip_on(events = )", {
     expect_false(shiny_attribute() %in% names(again$attribs))
   })
 
+  it("takes a vector that carries attributes, such as I(), a glue string or a one-column matrix", {
+    glued <- structure("pin", class = c("glue", "character"))
+    for (events in list(I("pin"), glued, matrix("pin"))) {
+      got <- tip_on(button(), "Runs", pin = TRUE, id = "run_tip", events = events)
+      expect_identical(attrs(got)[[shiny_attribute()]], "pin")
+    }
+  })
+
   it("needs an id", {
     expect_error(tip_on(htmltools::tags$button("Run"), "Runs", events = "hint"), class = "hc_error_events")
   })
@@ -468,6 +476,22 @@ describe("server calls on the tips of a table", {
     # A position needs no names, and a row needs no column.
     expect_no_error(tip_show("scores", row = 1, column = 2, session = session))
     expect_no_error(tip_show("scores", row = 1, session = session))
+  })
+
+  it("name the function the user called in the warning that comes with the flush", {
+    session <- fake_session()
+    session$userData <- new.env()
+    queue <- list()
+    session$onFlushed <- function(callback, once = TRUE) queue[[length(queue) + 1L]] <<- callback
+    tip_show("scores", row = 1, column = "wins", session = session)
+    tip_hide("scores", row = 1, column = "wins", session = session)
+    tip_update("scores", text = "x", column = "wins", session = session)
+    called <- vapply(
+      queue,
+      function(callback) deparse(conditionCall(expect_warning(callback(), class = "hc_warning_table"))),
+      ""
+    )
+    expect_identical(called, c("tip_show()", "tip_hide()", "tip_update()"))
   })
 
   it("warn, send nothing and never error in the flush for a name that is still not a column", {

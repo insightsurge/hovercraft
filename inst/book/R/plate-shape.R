@@ -29,7 +29,9 @@ shape_code <- function(settings) {
       "tip_shape",
       code_str(shape),
       intensity = if (nzchar(intensity)) intensity else "",
-      colour = if (nzchar(colour)) shape_colour_code[[colour]] else ""
+      # One choice writes `color`, the other spelling of the same argument.
+      colour = if (identical(colour, "blue")) shape_colour_code[[colour]] else "",
+      color = if (identical(colour, "amber")) shape_colour_code[[colour]] else ""
     )
   } else {
     code_str(shape)

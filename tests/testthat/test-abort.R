@@ -62,3 +62,10 @@ describe("abort_as()", {
     expect_error(abort("x", class = "hc_error_demo", call = NULL), class = "hc_error_demo")
   })
 })
+
+describe("said()", {
+  it("gives cli a vector that carries attributes as it is, and names the class of what is no vector", {
+    expect_error(tip_marker(I("undrline")), "undrline", class = "hc_error_marker_type")
+    expect_identical(said(mean), "function")
+  })
+})

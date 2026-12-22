@@ -45,7 +45,7 @@ did_you_mean <- function(name, known) {
 
 #' A wrong value as a message can print it: cli takes a vector, and for anything else the message names its class.
 #' @noRd
-said <- function(x) if (is.vector(x) || is.factor(x)) x else class(x)[[1L]]
+said <- function(x) if (is.atomic(x) || is.vector(x)) x else class(x)[[1L]]
 
 #' Braces in data doubled, so cli prints them as they are.
 #' @noRd
@@ -61,8 +61,18 @@ abort_as <- function(family) {
   }
 }
 
-# The errors of a style, a theme, a marker and a table.
+#' `hc_abort()` for the errors of a style, with the class `hc_error_style`.
+#' @noRd
 style_abort <- abort_as("hc_error_style")
+
+#' `hc_abort()` for the errors of a theme, with the class `hc_error_theme`.
+#' @noRd
 theme_abort <- abort_as("hc_error_theme")
+
+#' `hc_abort()` for the errors of a marker, with the class `hc_error_marker`.
+#' @noRd
 marker_abort <- abort_as("hc_error_marker")
+
+#' `hc_abort()` for the errors of a table, with the class `hc_error_table`.
+#' @noRd
 check_table_error <- abort_as("hc_error_table")

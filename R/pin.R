@@ -196,7 +196,7 @@ pin_dependency <- function() {
     "pin",
     script = "pin.js",
     stylesheet = "pin.css",
-    meta = list("hc-pin-config" = meta_value(config))
+    meta = config_meta("pin", config)
   )
 }
 

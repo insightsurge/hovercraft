@@ -190,6 +190,6 @@ runtime_dependency <- function() {
     "runtime",
     script = c("shiny.js", "runtime.js"),
     stylesheet = c("shiny.css", "status.css"),
-    meta = list("hc-config" = meta_value(runtime_config()))
+    meta = config_meta("runtime", runtime_config())
   )
 }

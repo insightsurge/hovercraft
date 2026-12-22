@@ -15,6 +15,12 @@ meta_value <- function(x) {
   jsonlite::base64_enc(charToRaw(enc2utf8(to_json(x))))
 }
 
+#' The `<meta>` that carries data to a layer's script, under the name inst/layers.json gives that layer.
+#' @noRd
+config_meta <- function(layer, value, key = "config") {
+  stats::setNames(list(meta_value(value)), layer_name(layer, key))
+}
+
 #' A dependency of generated content: a stylesheet and operations for the runtime script, both as data in a `<meta>`.
 #' It holds no file of its own and points at the package's own folder, so it works in any R process, also one that
 #' reads it back from a cache after the process that made it has gone (R Markdown and Quarto cache a chunk's
@@ -31,7 +37,7 @@ gen_dependency <- function(name, css = "", ops = list()) {
     version = hovercraft_version(),
     src = "runtime",
     package = "hovercraft",
-    meta = if (length(ops)) list("hc-ops" = meta_value(unname(ops))),
+    meta = if (length(ops)) config_meta("runtime", unname(ops), "ops"),
     all_files = FALSE
   )
 }
@@ -51,7 +57,9 @@ ops_json <- function(ops) {
 #' The operations as a JSON data block for a tag, such as the output of tip_define(). A browser does not run it.
 #' @noRd
 ops_script <- function(ops) {
-  htmltools::tags$script(type = "application/json", `data-hc-ops` = "", htmltools::HTML(ops_json(ops)))
+  script <- htmltools::tags$script(type = "application/json", htmltools::HTML(ops_json(ops)))
+  script$attribs[[layer_name("runtime", "ops_attribute")]] <- ""
+  script
 }
 
 #' A folder of inst/ as a dependency, versioned with the package, serving only the files named.

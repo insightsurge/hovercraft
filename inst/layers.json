@@ -5,13 +5,13 @@
       "class": "{p}-when-disabled",
       "attribute": "data-{p}-when-disabled",
       "style": "data-{p}-when-disabled-style",
-      "fill": "data-{p}-when-disabled-fill"
+      "fill": "data-{p}-when-disabled-fill",
+      "config": "{p}-disabled-config"
     },
     "also": [
       "{p}-when-disabled-block",
       "{p}-tip-reason",
-      "--{p}-lock",
-      "{p}-disabled-config"
+      "--{p}-lock"
     ]
   },
   "marker": {
@@ -43,7 +43,8 @@
       "as": "data-{p}-more-as",
       "where": "data-{p}-more-where",
       "state": "data-{p}-more-state",
-      "room": "data-{p}-more-room"
+      "room": "data-{p}-more-room",
+      "config": "{p}-more-config"
     },
     "also": [
       "{p}-more-strip",
@@ -53,7 +54,6 @@
       "{p}-more-strip-live",
       "{p}-more-slot",
       "{p}-long-first",
-      "{p}-more-config",
       "--{p}-more-bg",
       "--{p}-more-size",
       "--{p}-more-slot-bg",
@@ -74,11 +74,10 @@
   },
   "pin": {
     "names": {
-      "keys_off": "data-{p}-keys-off"
+      "keys_off": "data-{p}-keys-off",
+      "config": "{p}-pin-config"
     },
-    "also": [
-      "{p}-pin-config"
-    ]
+    "also": []
   },
   "pulse": {
     "names": {
@@ -87,11 +86,11 @@
       "speed": "data-{p}-pulse-speed",
       "seen": "data-{p}-pulse-seen",
       "light": "--{p}-pulse-light",
-      "dark": "--{p}-pulse-dark"
+      "dark": "--{p}-pulse-dark",
+      "config": "{p}-pulse-config"
     },
     "also": [
       "data-{p}-pulse-shape",
-      "{p}-pulse-config",
       "{p}-pulse-dot",
       "{p}-pulse-glow",
       "{p}-pulse-halo",
@@ -112,7 +111,10 @@
       "icons": "data-{p}-icons",
       "motion": "data-{p}-motion",
       "theme": "data-{p}-theme",
-      "badge_own": "--{p}-badge-own"
+      "badge_own": "--{p}-badge-own",
+      "config": "{p}-config",
+      "ops": "{p}-ops",
+      "ops_attribute": "data-{p}-ops"
     },
     "also": [
       "{p}-output-empty",
@@ -127,11 +129,6 @@
       "{p}-slot-divider",
       "{p}-long-first",
       "{p}:retry",
-      "{p}-config",
-      "{p}-ops",
-      "data-{p}-ops",
-      "{p}-pin-config",
-      "{p}-more-config",
       "--{p}-badge-own-bg",
       "--{p}-badge-own-ink",
       "--{p}-badge-own-line",

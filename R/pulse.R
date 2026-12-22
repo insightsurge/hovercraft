@@ -118,6 +118,6 @@ pulse_dependency <- function() {
     "pulse",
     script = "pulse.js",
     stylesheet = c("pulse.css", "presets.css"),
-    meta = list("hc-pulse-config" = meta_value(config))
+    meta = config_meta("pulse", config)
   )
 }

@@ -432,6 +432,15 @@ tip_define <- function(...) {
     template <- templates[[name]]
     if (!inherits(template, "hc_template")) {
       # Bare HTML is one block, as in a slot; a tag or tag list is a list too, so it is checked before unpacking.
+      if (!is.list(template) && !is_html(template)) {
+        hc_abort(
+          c(
+            "{.val {name}} is not a template.",
+            i = "Give {.fn tip_template}, or one block or a list of them, such as {.code tip_title()}."
+          ),
+          class = "hc_error_template"
+        )
+      }
       template <- if (is_html(template) || (is.list(template) && !is.null(template$type))) {
         tip_template(template)
       } else {

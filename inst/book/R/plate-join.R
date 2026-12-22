@@ -35,14 +35,24 @@ join_code <- function(settings) {
   type <- choice(settings$type, join_types, "arrow")
   size <- join_size_number(choice(settings$size, join_sizes, ""), type)
   anchor <- choice(settings$anchor, join_anchors, "center")
-  colour <- join_colour_code(choice(settings$colour, join_colours, ""))
+  picked <- choice(settings$colour, join_colours, "")
+  colour <- join_colour_code(picked)
+  # One choice writes `color`, the other spelling of the same argument.
+  spelt <- identical(picked, "amber")
   code_call(
     "tip_on",
     code_word("Median wait for the whole queue of waiting jobs", class = "target"),
     code_str(size_hint),
     style = code_call(
       "tip_style",
-      join = code_call("tip_join", code_str(type), size = size, anchor = code_str(anchor), colour = colour)
+      join = code_call(
+        "tip_join",
+        code_str(type),
+        size = size,
+        anchor = code_str(anchor),
+        colour = if (spelt) "" else colour,
+        color = if (spelt) colour else ""
+      )
     ),
     id = code_str("join_wait"),
     events = code_str("hint")

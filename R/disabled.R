@@ -33,7 +33,7 @@ disabled_dependency <- function() {
     "disabled",
     script = "disabled.js",
     stylesheet = "disabled.css",
-    meta = list("hc-disabled-config" = meta_value(config))
+    meta = config_meta("disabled", config)
   )
 }
 
