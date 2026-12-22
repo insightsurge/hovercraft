@@ -8,9 +8,7 @@ describe("tips on a page whose own JavaScript changes it", {
   bench <- start_bench(environment())
   page <- bench_page(bench, "js")
   exists_js <- function(id) sprintf("document.getElementById('%s') !== null", id)
-  no_tip_open <- function() {
-    page$wait_until(sprintf("document.querySelectorAll('.%s:not([hidden])').length === 0", tip_names()$css))
-  }
+  no_tip_open <- function() page$wait_until(bench_none_open())
 
   it("draws the tip of a tagged element a custom message put in the page", {
     page$click_now("#js_msg_send")

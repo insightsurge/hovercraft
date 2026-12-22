@@ -8,8 +8,7 @@ describe("the bench's table scenarios", {
   bench <- start_bench(environment())
 
   css <- tip_names()$css
-  tip_nodes <- function(page) page$evaluate(sprintf("document.querySelectorAll('.%s').length", css))
-  none_open <- sprintf("document.querySelector('.%s:not([hidden])') === null", css)
+  none_open <- bench_none_open()
   # No pin on show (a hint may open where the resting pointer lands once the layout changes; that is not this step's).
   no_pin <- sprintf("document.querySelector('.%s-pin:not([hidden])') === null", css)
   widths <- function(page, id) {
@@ -29,7 +28,7 @@ describe("the bench's table scenarios", {
     page$press("p", wait = 0)
     expect_true(page$wait_pinned())
     pinned <- bench_tips(page)$text
-    nodes <- tip_nodes(page)
+    nodes <- bench_tip_nodes(page)
     since <- page$mark()
 
     page$mouse(890, 690)
@@ -39,7 +38,7 @@ describe("the bench's table scenarios", {
     expect_true(bench_tips(page)$pinned)
     page$press("p", wait = 0.6) # the pin key on a pinned tip must do nothing: nothing happening has no signal
     expect_identical(bench_tips(page)$text, pinned)
-    expect_identical(tip_nodes(page), nodes)
+    expect_identical(bench_tip_nodes(page), nodes)
     expect_identical(bench_tip_events(page, since), character())
     expect_bench_clean(page)
   })
@@ -67,11 +66,11 @@ describe("the bench's table scenarios", {
     show_tab("open")
     expect_true(page$wait_until(no_pin))
     expect_true("closed tbl_hidden/row/1 gone" %in% bench_tip_events(page, since))
-    nodes <- tip_nodes(page)
+    nodes <- bench_tip_nodes(page)
     show_tab("table")
     expect_true(page$wait_until(no_pin))
     expect_identical(widths(page, "tbl_hidden"), first)
-    expect_lte(tip_nodes(page), nodes)
+    expect_lte(bench_tip_nodes(page), nodes)
 
     open_modal <- function(n) {
       page$evaluate(sprintf("Shiny.setInputValue('tbl_modal', %d, { priority: 'event' }); 0", n))

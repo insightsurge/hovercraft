@@ -4,12 +4,6 @@
 missing_from <- function(promised, actual) setdiff(promised, actual)
 
 describe("the engine's value lists", {
-  it("tells a value that is gone from one that is new", {
-    expect_identical(missing_from(c("a", "b"), c("a", "b", "c")), character())
-    expect_identical(missing_from(c("a", "b"), c("a", "c")), "b")
-    expect_identical(missing_from(c("a", "b"), c("a", "bb")), "b")
-  })
-
   it("still has every placement", {
     expect_identical(
       missing_from(c("auto", "top", "bottom", "left", "right"), unlist(tip_rules()$placement$values)),

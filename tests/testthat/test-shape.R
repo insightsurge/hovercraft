@@ -1,17 +1,4 @@
 tag_html <- function(style) as.character(tip_on(htmltools::tags$button("Run"), "Words", style = style))
-# The CSS and the ops that dependencies carry for the page, decoded.
-ops_of <- function(deps) {
-  unlist(
-    lapply(Filter(function(dep) !is.null(dep$meta[["hc-ops"]]), deps), function(dep) {
-      jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(dep$meta[["hc-ops"]])), simplifyVector = FALSE)
-    }),
-    recursive = FALSE
-  )
-}
-css_of <- function(deps) {
-  paste(vapply(Filter(function(op) identical(op$op, "css"), ops_of(deps)), function(op) op$text, ""), collapse = "\n")
-}
-variable <- function(name) paste0("--", sub("^data-", "", tip_names()$attribute), "-", name)
 
 describe("tip_shape()", {
   it("maps every engine contract shape word to R, renaming block to offset and nothing else", {
@@ -315,25 +302,25 @@ describe("shape = wherever style = goes", {
       style = tip_style(shape = "offset", gap = 8),
       cells = list(b = tip_spec("{{ b }}", style = tip_style(shape = "edge")))
     )
-    css <- css_of(htmltools::findDependencies(table))
+    css <- dep_css(htmltools::findDependencies(table))
     expect_match(css, paste0(variable("shape"), ": edge;"), fixed = TRUE)
     expect_match(css, paste0(variable("gap"), ": 8px;"), fixed = TRUE)
   })
 
   it("is written by options(hovercraft.style = ) for every page", {
     withr::local_options(hovercraft.style = tip_style(shape = "offset"))
-    expect_match(css_of(use_hovercraft()), paste0(variable("shape"), ": block;"), fixed = TRUE)
+    expect_match(dep_css(use_hovercraft()), paste0(variable("shape"), ": block;"), fixed = TRUE)
   })
 
   it("gives way to a preset the page gives, unless the page gives a shape too", {
     withr::local_options(hovercraft.style = tip_style(shape = tip_shape("offset", intensity = 1, colour = "#1D4ED8")))
     own <- function(deps) Filter(function(dep) identical(dep$name, "hc-style"), deps)
-    page_css <- css_of(own(use_hovercraft(style = "lively")))
+    page_css <- dep_css(own(use_hovercraft(style = "lively")))
     expect_match(page_css, paste0(variable("shape"), ": initial;"), fixed = TRUE)
     expect_match(page_css, paste0(variable("shape-size"), ": initial;"), fixed = TRUE)
     expect_match(page_css, paste0(variable("shape-colour"), ": initial;"), fixed = TRUE)
     expect_match(
-      css_of(own(use_hovercraft(style = tip_style("lively", shape = "pill")))),
+      dep_css(own(use_hovercraft(style = tip_style("lively", shape = "pill")))),
       paste0(variable("shape"), ": pill;"),
       fixed = TRUE
     )
