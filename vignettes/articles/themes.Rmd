@@ -36,7 +36,7 @@ has no bslib.
 - Badges with a `status` keep their status colours under a preset unless a theme's `badge` block changes them.
 - `tip_more(where = "top")` places More in the tip's top corner beside the pin button in a hint (beside Close in a pinned tip), styled by `buttons` and `more`; `tip_toolbar(icons = )` swaps those button icons.
 - `tip_style(join = )` sets how a tip joins its item (`"arrow"`, `"line"`, `"leader"`, `"curve"`, `"none"`), and `tip_join()` adds its size and anchor.
-- `tip_style(shape = )` draws the tip box as a `"card"`, `"cut"`, `"pill"`, `"block"` or `"edge"`.
+- `tip_style(shape = )` draws the tip box as a `"card"`, `"cut"`, `"pill"`, `"offset"` or `"edge"`.
 - Tips now fade in and out by default (`motion = "none"` turns the fade off), `tip_motion()` sets `enter`, `exit`, `speed`, `across` and `delay`, and presets carry their own motion and join.
 - `tip_on(pulse = TRUE)` (and `tip_spec(pulse = TRUE)`) turns the pulse on, while `tip_style(pulse = )` only picks the look (`"glow"`, `"ring"`, `"halo"`, `"dot"`, `"underline"`), coloured by `tip_theme(pulse = )` and timed by `tip_motion(speed = )`.
 
@@ -310,7 +310,7 @@ tip_style(join = tip_join("curve", size = 2.5, anchor = "start"))
 ```
 
 `shape` is how the tip box itself is drawn: `"card"` (the default rounded box), `"cut"` (the corner nearest the item cut
-at 45 degrees), `"pill"` (round ends), `"block"` (a 2 pixel edge and a hard offset shadow) or `"edge"` (an accent bar on
+at 45 degrees), `"pill"` (round ends), `"offset"` (a 2 pixel edge and a hard offset shadow) or `"edge"` (an accent bar on
 the start edge, with a small triangle pointing at the item in place of an arrow). A shape given with a preset changes only
 the shape, and on a phone, where a pinned tip is a sheet, the box stays a card.
 
