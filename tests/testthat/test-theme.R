@@ -4,7 +4,7 @@ replace_in <- function(x, values) {
   x[names(values)] <- values
   x
 }
-css_of <- function(theme) tip_theme_css(theme)
+css_of <- function(theme) theme_css(theme)
 
 describe("tip_theme()", {
   it("stops on the old role names and names the new ones", {
@@ -17,7 +17,7 @@ describe("tip_theme()", {
   })
 
   it("writes `text` and `border` as the engine's own variables", {
-    css <- tip_theme_css(tip_theme(light = list(bg = "#1b3a6b", text = "#ffffff", border = "#111111")))
+    css <- theme_css(tip_theme(light = list(bg = "#1b3a6b", text = "#ffffff", border = "#111111")))
     expect_match(css, "--hc-tip-ink: #ffffff;", fixed = TRUE)
     expect_match(css, "--hc-tip-line: #111111;", fixed = TRUE)
   })
@@ -212,19 +212,19 @@ describe("the contrast check", {
 
   it("reads the option in one helper: on by default and for TRUE, off for FALSE, TRUE with a warning otherwise", {
     withr::local_options(hovercraft.contrast_warnings = NULL)
-    expect_true(tip_contrast_warnings_on())
+    expect_true(contrast_warnings_on())
     withr::local_options(hovercraft.contrast_warnings = TRUE)
-    expect_true(tip_contrast_warnings_on())
+    expect_true(contrast_warnings_on())
     withr::local_options(hovercraft.contrast_warnings = FALSE)
-    expect_no_warning(expect_false(tip_contrast_warnings_on()))
+    expect_no_warning(expect_false(contrast_warnings_on()))
     withr::local_options(hovercraft.contrast_warnings = "no")
     rlang::reset_warning_verbosity("hc-contrast-option")
     expect_warning(
-      expect_true(tip_contrast_warnings_on()),
+      expect_true(contrast_warnings_on()),
       "must be .*TRUE.* or .*FALSE",
       class = "hc_warning_option"
     )
-    expect_no_warning(expect_true(tip_contrast_warnings_on()))
+    expect_no_warning(expect_true(contrast_warnings_on()))
   })
 
   it("skips a CSS variable, which only the browser can read", {
@@ -244,20 +244,20 @@ describe("the contrast check", {
   })
 })
 
-describe("tip_theme_roles()", {
+describe("theme_roles()", {
   it("lets a dark role replace the light one, and only in dark", {
     theme <- tip_theme(
       light = list(bg = "#111111", text = "#ffffff", radius = 4),
       dark = list(bg = "#eeeeee", text = "#111111"),
       mode = "auto"
     )
-    expect_identical(tip_theme_roles(theme, "light"), list(bg = "#111111", text = "#ffffff", radius = "4px"))
-    expect_identical(tip_theme_roles(theme, "dark"), list(bg = "#eeeeee", text = "#111111", radius = "4px"))
+    expect_identical(theme_roles(theme, "light"), list(bg = "#111111", text = "#ffffff", radius = "4px"))
+    expect_identical(theme_roles(theme, "dark"), list(bg = "#eeeeee", text = "#111111", radius = "4px"))
   })
 })
 
-describe("tip_theme_css()", {
-  prefix <- tip_names()$prefix
+describe("theme_css()", {
+  prefix <- engine_names()$prefix
   theme <- quiet(tip_theme(
     light = list(bg = "#1b3a6b", text = "#ffffff", radius = 8),
     dark = list(bg = "#9ec5fe", text = "#0b1f3a")
@@ -281,7 +281,7 @@ describe("tip_theme_css()", {
   })
 
   it("scopes a tag's theme to the selector it is given, with no body rule", {
-    css <- tip_theme_css(theme, "[data-hc-theme=\"abc\"]")
+    css <- theme_css(theme, "[data-hc-theme=\"abc\"]")
     expect_match(css, "^\\[data-hc-theme=\"abc\"\\] \\{")
     expect_match(css, "[data-bs-theme=\"dark\"] [data-hc-theme=\"abc\"] {", fixed = TRUE)
     expect_match(css, ":root:not([data-bs-theme]) [data-hc-theme=\"abc\"] {", fixed = TRUE)
@@ -315,73 +315,73 @@ describe("tip_theme_css()", {
   })
 
   it("writes every variable the engine's stylesheet reads", {
-    css <- readLines(tip_path("www", "tip.css"), warn = FALSE)
+    css <- readLines(engine_path("www", "tip.css"), warn = FALSE)
     # `pulse` is hovercraft's own role: the pulse layer reads it, the engine does not.
-    for (role in setdiff(names(tip_roles), "pulse")) {
-      variable <- paste0("--", prefix, "-", tip_roles[[role]])
+    for (role in setdiff(names(role_variables), "pulse")) {
+      variable <- paste0("--", prefix, "-", role_variables[[role]])
       expect_true(any(grepl(variable, css, fixed = TRUE)), info = variable)
     }
     pulse <- readLines(system.file("pulse", "pulse.css", package = "hovercraft"), warn = FALSE)
-    expect_true(any(grepl(paste0("--", prefix, "-", tip_roles[["pulse"]]), pulse, fixed = TRUE)))
+    expect_true(any(grepl(paste0("--", prefix, "-", role_variables[["pulse"]]), pulse, fixed = TRUE)))
   })
 
   it("reads the prefix from engine.json", {
-    expect_identical(prefix, tip_engine()$names$prefix)
-    expect_match(tip_engine()$names$attribute, sprintf("^data-%s-tip$", prefix))
+    expect_identical(prefix, engine_info()$names$prefix)
+    expect_match(engine_info()$names$attribute, sprintf("^data-%s-tip$", prefix))
   })
 })
 
-describe("tip_as_theme()", {
+describe("as_theme()", {
   it("passes NULL and a theme through", {
-    expect_null(tip_as_theme(NULL))
+    expect_null(as_theme(NULL))
     theme <- tip_theme(light = list(radius = 2))
-    expect_identical(tip_as_theme(theme), theme)
+    expect_identical(as_theme(theme), theme)
   })
 
   it("takes a list of roles as one set for both modes", {
-    got <- tip_as_theme(list(bg = "#1b3a6b", text = "#ffffff"))
+    got <- as_theme(list(bg = "#1b3a6b", text = "#ffffff"))
     expect_identical(got$light, list(bg = "#1b3a6b", text = "#ffffff"))
     expect_identical(got$dark, list())
-    expect_warning(tip_as_theme(list(bg = "#ffffff", text = "#dddddd")), class = "hc_warning_contrast")
+    expect_warning(as_theme(list(bg = "#ffffff", text = "#dddddd")), class = "hc_warning_contrast")
   })
 
   it("takes a list of CSS variables as they are, and writes them for both modes", {
-    prefix <- tip_names()$prefix
-    got <- tip_as_theme(list("--hc-tip-bg" = "#123456", "--x" = "0 1px 2px rgba(0, 0, 0, 0.2)", "--y" = "--z"))
+    prefix <- engine_names()$prefix
+    got <- as_theme(list("--hc-tip-bg" = "#123456", "--x" = "0 1px 2px rgba(0, 0, 0, 0.2)", "--y" = "--z"))
     expect_identical(unname(unlist(got$tokens)), c("#123456", "0 1px 2px rgba(0, 0, 0, 0.2)", "var(--z)"))
-    expect_identical(tip_as_theme(list("--r" = 8))$tokens, list("--r" = "8px"))
+    expect_identical(as_theme(list("--r" = 8))$tokens, list("--r" = "8px"))
     css <- css_of(got)
     expect_match(css, "--hc-tip-bg: #123456;", fixed = TRUE)
     expect_match(css, "--x: 0 1px 2px rgba(0, 0, 0, 0.2);", fixed = TRUE)
     expect_no_match(css, "dark", fixed = TRUE)
-    expect_match(css_of(tip_as_theme(list("--a" = "1px"))), "^body \\{")
+    expect_match(css_of(as_theme(list("--a" = "1px"))), "^body \\{")
     expect_true(nzchar(prefix))
   })
 
   it("refuses a bad variable name or value, a mix, and what is not a list", {
-    expect_error(tip_as_theme(list("--1a" = "red")), "CSS variable name", class = "hc_error_theme")
-    expect_error(tip_as_theme(list("--a" = "red; x")), "not valid", class = "hc_error_theme")
-    expect_error(tip_as_theme(list(bg = "red", "--a" = "1")), "mixes", class = "hc_error_theme")
-    expect_error(tip_as_theme(3), "not a theme", class = "hc_error_theme")
-    expect_error(tip_as_theme(list(1, 2)), "not a theme", class = "hc_error_theme")
-    expect_error(tip_as_theme(list(bg = "red", bg = "blue")), "not a theme", class = "hc_error_theme")
+    expect_error(as_theme(list("--1a" = "red")), "CSS variable name", class = "hc_error_theme")
+    expect_error(as_theme(list("--a" = "red; x")), "not valid", class = "hc_error_theme")
+    expect_error(as_theme(list(bg = "red", "--a" = "1")), "mixes", class = "hc_error_theme")
+    expect_error(as_theme(3), "not a theme", class = "hc_error_theme")
+    expect_error(as_theme(list(1, 2)), "not a theme", class = "hc_error_theme")
+    expect_error(as_theme(list(bg = "red", bg = "blue")), "not a theme", class = "hc_error_theme")
   })
 
   it("takes an empty list as an empty theme", {
-    expect_identical(css_of(tip_as_theme(list())), "")
+    expect_identical(css_of(as_theme(list())), "")
   })
 })
 
 describe("the colours assumed for a role the theme leaves out", {
   it("are a shade of the page in each mode, and readable", {
     for (mode in c("light", "dark")) {
-      expect_gte(tip_contrast(tip_assumed[[mode]][["text"]], tip_assumed[[mode]][["bg"]]), 4.5)
+      expect_gte(contrast_ratio(assumed_colours[[mode]][["text"]], assumed_colours[[mode]][["bg"]]), 4.5)
       # Not the page itself, and not its opposite: a little away from the page colour.
-      expect_gt(tip_contrast(tip_assumed[[mode]][["bg"]], tip_page[[mode]]), 1)
-      expect_lt(tip_contrast(tip_assumed[[mode]][["bg"]], tip_page[[mode]]), 2)
+      expect_gt(contrast_ratio(assumed_colours[[mode]][["bg"]], page_colours[[mode]]), 1)
+      expect_lt(contrast_ratio(assumed_colours[[mode]][["bg"]], page_colours[[mode]]), 2)
     }
-    expect_identical(tip_assumed$light[["bg"]], "#f8f8f8")
-    expect_identical(tip_assumed$dark[["bg"]], "#292d34")
+    expect_identical(assumed_colours$light[["bg"]], "#f8f8f8")
+    expect_identical(assumed_colours$dark[["bg"]], "#292d34")
   })
 
   it("measure a theme that sets only text, in light and in dark", {
@@ -411,7 +411,7 @@ describe("a bslib theme", {
   skip_if_not_installed("bslib")
 
   it("becomes a shade of the page: the tertiary background is the fill and the text colour the words", {
-    theme <- quiet(tip_as_theme(bslib::bs_theme(version = 5, bg = "#ffffff", fg = "#102a43")))
+    theme <- quiet(as_theme(bslib::bs_theme(version = 5, bg = "#ffffff", fg = "#102a43")))
     expect_s3_class(theme, "hc_tip_theme")
     expect_match(theme$light$text, "^#[0-9a-f]{6}$")
     expect_match(theme$light$bg, "^#[0-9a-f]{6}$")
@@ -423,13 +423,13 @@ describe("a bslib theme", {
       bslib::bs_theme(version = 5, bg = "#ffffff", fg = "#102a43"),
       c("body-color", "body-tertiary-bg", "body-tertiary-bg-dark", "body-color-dark")
     )
-    expect_identical(theme$light$text, tip_colour(vars[["body-color"]]))
-    expect_identical(theme$light$bg, tip_colour(vars[["body-tertiary-bg"]]))
-    expect_identical(theme$dark$bg, tip_colour(vars[["body-tertiary-bg-dark"]]))
-    expect_identical(theme$dark$text, tip_colour(vars[["body-color-dark"]]))
+    expect_identical(theme$light$text, css_colour(vars[["body-color"]]))
+    expect_identical(theme$light$bg, css_colour(vars[["body-tertiary-bg"]]))
+    expect_identical(theme$dark$bg, css_colour(vars[["body-tertiary-bg-dark"]]))
+    expect_identical(theme$dark$text, css_colour(vars[["body-color-dark"]]))
     expect_identical(
       theme$light$radius,
-      tip_length(bslib::bs_get_variables(
+      read_radius(bslib::bs_get_variables(
         bslib::bs_theme(version = 5, bg = "#ffffff", fg = "#102a43"),
         "border-radius"
       )[[1]])
@@ -437,15 +437,15 @@ describe("a bslib theme", {
   })
 
   it("gives a light tip on a light theme and a dark one on a dark theme, never the page inverted", {
-    got <- quiet(tip_as_theme(bslib::bs_theme(version = 5)))
-    lightness <- function(x) sum(tip_channels(x)[1:3])
+    got <- quiet(as_theme(bslib::bs_theme(version = 5)))
+    lightness <- function(x) sum(colour_channels(x)[1:3])
     expect_gt(lightness(got$light$bg), lightness(got$light$text))
     expect_lt(lightness(got$dark$bg), lightness(got$dark$text))
     # Close to its page: a shade of it, not the opposite colour.
-    expect_lt(abs(lightness(got$light$bg) - lightness(tip_page$light)), 30)
-    expect_lt(abs(lightness(got$dark$bg) - lightness(tip_page$dark)), 60)
-    expect_identical(unname(unlist(got$light[c("bg", "text")])), unname(tip_assumed$light))
-    expect_identical(unname(unlist(got$dark[c("bg", "text")])), unname(tip_assumed$dark))
+    expect_lt(abs(lightness(got$light$bg) - lightness(page_colours$light)), 30)
+    expect_lt(abs(lightness(got$dark$bg) - lightness(page_colours$dark)), 60)
+    expect_identical(unname(unlist(got$light[c("bg", "text")])), unname(assumed_colours$light))
+    expect_identical(unname(unlist(got$dark[c("bg", "text")])), unname(assumed_colours$dark))
   })
 
   it("takes the tertiary background and the text colour of each mode", {
@@ -463,7 +463,7 @@ describe("a bslib theme", {
       },
       .package = "bslib"
     )
-    got <- tip_as_theme(bslib::bs_theme(version = 5))
+    got <- as_theme(bslib::bs_theme(version = 5))
     expect_identical(got$light[c("bg", "text")], list(bg = "#f8f9fa", text = "#212529"))
     expect_identical(got$dark[c("bg", "text")], list(bg = "#2b3035", text = "#dee2e6"))
   })
@@ -481,7 +481,7 @@ describe("a bslib theme", {
       },
       .package = "bslib"
     )
-    got <- tip_as_theme(bslib::bs_theme(version = 5))
+    got <- as_theme(bslib::bs_theme(version = 5))
     # 8% of 0 over 255 is 255 * 0.92 = 234.6, rounded to 235 (#ebebeb); 8% of 255 over 0 is 20.4, rounded to 20 (#141414).
     expect_identical(got$light$bg, "#ebebeb")
     expect_identical(got$dark$bg, "#141414")
@@ -497,7 +497,7 @@ describe("a bslib theme", {
       },
       .package = "bslib"
     )
-    got <- tip_as_theme(bslib::bs_theme(version = 5))
+    got <- as_theme(bslib::bs_theme(version = 5))
     expect_null(got$light$bg)
     expect_identical(got$light$text, "#1d1f21")
   })
@@ -510,7 +510,7 @@ describe("a bslib theme", {
       },
       .package = "bslib"
     )
-    got <- tip_as_theme(bslib::bs_theme(version = 5))
+    got <- as_theme(bslib::bs_theme(version = 5))
     expect_identical(got$light$font, "var(--bs-font-sans-serif, system-ui, sans-serif)")
     expect_match(css_of(got), "tip-font: var(--bs-font-sans-serif, system-ui, sans-serif);", fixed = TRUE)
   })
@@ -523,11 +523,11 @@ describe("a bslib theme", {
       },
       .package = "bslib"
     )
-    expect_warning(tip_as_theme(bslib::bs_theme(version = 5)), "font", class = "hc_warning_theme")
+    expect_warning(as_theme(bslib::bs_theme(version = 5)), "font", class = "hc_warning_theme")
   })
 
   it("takes the font and the corner", {
-    theme <- quiet(tip_as_theme(bslib::bs_theme(
+    theme <- quiet(as_theme(bslib::bs_theme(
       version = 5,
       "border-radius" = "10px",
       "font-family-base" = "Georgia, serif"
@@ -552,7 +552,7 @@ describe("a bslib theme", {
       .package = "bslib"
     )
     expect_warning(
-      got <- tip_as_theme(bslib::bs_theme(version = 5)),
+      got <- as_theme(bslib::bs_theme(version = 5)),
       class = "hc_warning_theme"
     )
     expect_null(got$light$bg)
@@ -560,8 +560,8 @@ describe("a bslib theme", {
   })
 
   it("needs a bslib that can read the variables", {
-    local_mocked_bindings(tip_has_bslib = function() FALSE)
-    expect_error(tip_as_theme(bslib::bs_theme(version = 5)), "0.6.0", class = "hc_error_theme")
+    local_mocked_bindings(has_bslib = function() FALSE)
+    expect_error(as_theme(bslib::bs_theme(version = 5)), "0.6.0", class = "hc_error_theme")
   })
 })
 
@@ -579,7 +579,7 @@ describe("use_hovercraft()", {
     expect_identical(deps[[2]]$name, "hc-style")
     expect_identical(deps[[3]]$name, "hc-runtime")
     # The style's own files are the package's, and are versioned with it.
-    expect_identical(deps[[2]]$version, tip_package_version())
+    expect_identical(deps[[2]]$version, hovercraft_version())
     expect_match(dep_css(deps[[2]]), "radius: 6px", fixed = TRUE)
     expect_null(deps[[2]]$script)
     expect_null(deps[[2]]$head)
@@ -622,7 +622,7 @@ describe("printing a theme", {
 
   it("names the variables of a theme made from CSS variables", {
     expect_identical(
-      format(tip_as_theme(list("--a" = "1px", "--b" = "red"))),
+      format(as_theme(list("--a" = "1px", "--b" = "red"))),
       "<tip theme, CSS variables: --a = 1px, --b = #ff0000>"
     )
   })
@@ -724,12 +724,12 @@ describe("tip_theme() with the helpers", {
       )
     )
     again <- quiet(eval(parse(text = format(theme))))
-    expect_identical(tip_theme_css(again), tip_theme_css(theme))
+    expect_identical(theme_css(again), theme_css(theme))
   })
 })
 
-describe("tip_theme_css() with the helpers", {
-  prefix <- tip_names()$prefix
+describe("theme_css() with the helpers", {
+  prefix <- engine_names()$prefix
 
   it("writes the base and the blocks on body after the roles, and the dark values that differ under dark", {
     theme <- quiet(tip_theme(
@@ -737,7 +737,7 @@ describe("tip_theme_css() with the helpers", {
       base = tip_base(fill = c("#ffffff", dark = "#1e293b"), colour = "#111111"),
       title = tip_font(case = "upper")
     ))
-    css <- tip_theme_css(theme)
+    css <- theme_css(theme)
     light <- sub("\\}.*", "", css)
     expect_match(light, "^body \\{")
     expect_identical(
@@ -752,19 +752,19 @@ describe("tip_theme_css() with the helpers", {
   })
 
   it("writes a dark-only colour only under dark", {
-    css <- tip_theme_css(quiet(tip_theme(base = tip_base(border = c(dark = "#334155")))))
+    css <- theme_css(quiet(tip_theme(base = tip_base(border = c(dark = "#334155")))))
     expect_match(css, "^\\[data-bs-theme")
     expect_match(css, "tip-line: #334155;", fixed = TRUE)
   })
 
   it("scopes a tag's theme with blocks to its marker", {
-    css <- tip_theme_css(tip_theme(code = tip_box(radius = 2)), "[data-hc-theme=\"abc\"]")
+    css <- theme_css(tip_theme(code = tip_box(radius = 2)), "[data-hc-theme=\"abc\"]")
     expect_match(css, sprintf("^\\[data-hc-theme=\"abc\"\\] \\{\n  --%s-tip-code-radius: 2px;", prefix))
     expect_no_match(css, "body", fixed = TRUE)
   })
 
   it("writes the dark value of a pair in a fixed dark mode", {
-    css <- tip_theme_css(quiet(tip_theme(base = tip_base(fill = c("#ffffff", dark = "#1e293b")), mode = "dark")))
+    css <- theme_css(quiet(tip_theme(base = tip_base(fill = c("#ffffff", dark = "#1e293b")), mode = "dark")))
     expect_match(css, "tip-bg: #1e293b;", fixed = TRUE)
     expect_no_match(css, "#ffffff", fixed = TRUE)
   })
@@ -1003,7 +1003,7 @@ describe("the contrast check with the helpers", {
   })
 
   it("measures the blocks against a preset in tip_style()", {
-    assumed <- tip_preset_assumed("sober")
+    assumed <- preset_assumed("sober")
     theme <- quiet(tip_theme(more = tip_box(colour = assumed$light[["bg"]]), mode = "light"))
     expect_warning(tip_style("sober", theme = theme), "more words", class = "hc_warning_contrast")
   })
@@ -1044,7 +1044,7 @@ describe("adding themes with +", {
     got <- quiet(roles + helper)
     expect_identical(got$light, list(text = "#111111"))
     expect_identical(got$dark, list())
-    expect_identical(tip_theme_vars(got, "dark")[[paste0("--", tip_names()$prefix, "-tip-bg")]], "#fafafa")
+    expect_identical(theme_vars(got, "dark")[[paste0("--", engine_names()$prefix, "-tip-bg")]], "#fafafa")
     back <- quiet(helper + tip_theme(dark = list(bg = "#000000")))
     expect_null(back$base)
     expect_identical(back$dark, list(bg = "#000000"))
@@ -1064,10 +1064,10 @@ describe("adding themes with +", {
   })
 
   it("merges CSS variables name by name", {
-    got <- tip_as_theme(list("--a" = "1px", "--b" = "2px")) + tip_as_theme(list("--b" = "3px"))
+    got <- as_theme(list("--a" = "1px", "--b" = "2px")) + as_theme(list("--b" = "3px"))
     expect_identical(got$tokens, list("--a" = "1px", "--b" = "3px"))
     expect_identical(format(got), "<tip theme, CSS variables: --a = 1px, --b = 3px>")
-    mixed <- tip_theme(light = list(radius = 2)) + tip_as_theme(list("--x" = "1px"))
+    mixed <- tip_theme(light = list(radius = 2)) + as_theme(list("--x" = "1px"))
     expect_identical(format(mixed), "tip_theme(light = list(radius = \"2px\")) + <tip theme, CSS variables: --x = 1px>")
   })
 
@@ -1132,11 +1132,11 @@ describe("the contrast check follows the chip a toolbar sets", {
   })
 
   it("measures a table's target on the chip of its own toolbar", {
-    expect_identical(tip_preset_assumed("sober", TRUE)$chip, TRUE)
-    expect_identical(tip_preset_assumed("modern", FALSE)$chip, FALSE)
-    expect_identical(tip_preset_assumed("modern")$chip, TRUE)
-    expect_null(tip_preset_assumed("none"))
-    expect_identical(tip_preset_assumed(NULL, TRUE)$light, tip_assumed$light)
+    expect_identical(preset_assumed("sober", TRUE)$chip, TRUE)
+    expect_identical(preset_assumed("modern", FALSE)$chip, FALSE)
+    expect_identical(preset_assumed("modern")$chip, TRUE)
+    expect_null(preset_assumed("none"))
+    expect_identical(preset_assumed(NULL, TRUE)$light, assumed_colours$light)
   })
 })
 
@@ -1211,7 +1211,7 @@ describe("the contrast check of a preset's muted, link and accent colours on the
   })
 
   it("does not warn for a preset on its own fill, nor for a theme that leaves the fill alone", {
-    for (preset in tip_preset_names()) {
+    for (preset in preset_names()) {
       expect_no_warning(tip_style(preset))
       expect_no_warning(tip_style(preset, theme = tip_theme(title = tip_font(weight = 700))))
     }
@@ -1336,7 +1336,7 @@ describe("the looks stack's review findings", {
   it("merges a row's theme into the table's, value by value", {
     far <- tip_style(theme = tip_theme(base = tip_base(fill = "#0f172a", colour = "#ffffff")))
     near <- tip_style(theme = tip_theme(title = tip_font(weight = 700)))
-    got <- tip_style_over(near, far)$theme
+    got <- style_over(near, far)$theme
     expect_identical(got$base$fill, c(light = "#0f172a"))
     expect_identical(got$blocks$title$weight, 700)
   })
@@ -1347,7 +1347,7 @@ describe("the looks stack's review findings", {
   })
 
   it("copies the focus colour to the More button beside the tip", {
-    expect_true(tip_part_var(NULL, "focus") %in% tip_more_look())
+    expect_true(part_var(NULL, "focus") %in% more_look())
   })
 })
 
@@ -1355,8 +1355,8 @@ describe("the pulse role", {
   it("is a colour role with a light and a dark value, written as its own variable", {
     theme <- tip_theme(light = list(pulse = "#c026d3"), dark = list(pulse = "#f0abfc"))
     expect_identical(theme$light$pulse, "#c026d3")
-    expect_identical(tip_theme_vars(theme, "light")[["--hc-tip-pulse"]], "#c026d3")
-    expect_identical(tip_theme_vars(theme, "dark")[["--hc-tip-pulse"]], "#f0abfc")
+    expect_identical(theme_vars(theme, "light")[["--hc-tip-pulse"]], "#c026d3")
+    expect_identical(theme_vars(theme, "dark")[["--hc-tip-pulse"]], "#f0abfc")
     css <- css_of(theme)
     expect_match(css, "--hc-tip-pulse: #c026d3;", fixed = TRUE)
     expect_match(css, "--hc-tip-pulse: #f0abfc;", fixed = TRUE)
@@ -1364,7 +1364,7 @@ describe("the pulse role", {
 
   it("is used in dark mode too when only the light value is given", {
     theme <- tip_theme(light = list(pulse = "navy"))
-    expect_identical(tip_theme_vars(theme, "dark")[["--hc-tip-pulse"]], "#000080")
+    expect_identical(theme_vars(theme, "dark")[["--hc-tip-pulse"]], "#000080")
   })
 
   it("takes a colour or a CSS variable, and refuses anything else with the role's name", {
@@ -1378,7 +1378,7 @@ describe("the pulse role", {
   })
 
   it("is a role, not an argument: every role given as an argument says where it goes", {
-    for (role in setdiff(names(tip_roles), c("text", "pulse"))) {
+    for (role in setdiff(names(role_variables), c("text", "pulse"))) {
       args <- stats::setNames(list("#c026d3"), role)
       error <- expect_error(do.call(tip_theme, args), class = "hc_error_theme", info = role)
       expect_match(conditionMessage(error), sprintf("light = list(%s = )", role), fixed = TRUE, info = role)
@@ -1399,10 +1399,10 @@ describe("the pulse role", {
   it("reaches a style as a theme or a list of roles, then a tag's marker and a page's CSS", {
     style <- tip_style(theme = list(pulse = "#c026d3"))
     expect_identical(style$theme$light$pulse, "#c026d3")
-    expect_match(dep_css(tip_style_page(style)), "body {\n  --hc-tip-pulse: #c026d3;", fixed = TRUE)
-    tag <- tip_style_tag(tip_style(theme = tip_theme(light = list(pulse = "#c026d3"))))
+    expect_match(dep_css(style_page_dependency(style)), "body {\n  --hc-tip-pulse: #c026d3;", fixed = TRUE)
+    tag <- style_tag(tip_style(theme = tip_theme(light = list(pulse = "#c026d3"))))
     expect_match(dep_css(tag$deps), "--hc-tip-pulse: #c026d3;", fixed = TRUE)
-    expect_match(dep_css(tag$deps), tag$attribs[[tip_theme_attribute()]], fixed = TRUE)
+    expect_match(dep_css(tag$deps), tag$attribs[[theme_attribute()]], fixed = TRUE)
   })
 })
 
@@ -1414,7 +1414,7 @@ describe("tip_theme(pulse =)", {
     one <- tip_theme(pulse = "#c026d3")
     expect_identical(one$light$pulse, "#c026d3")
     expect_identical(one$dark$pulse, "#c026d3")
-    expect_identical(tip_theme_vars(one, "dark")[["--hc-tip-pulse"]], "#c026d3")
+    expect_identical(theme_vars(one, "dark")[["--hc-tip-pulse"]], "#c026d3")
     expect_identical(tip_theme(pulse = c(light = "#c026d3"))$dark$pulse, "#c026d3")
     expect_identical(tip_theme(pulse = c(dark = "#f0abfc"))$dark$pulse, "#f0abfc")
     expect_null(tip_theme(pulse = c(dark = "#f0abfc"))$light$pulse)
@@ -1451,17 +1451,17 @@ describe("tip_theme(pulse =)", {
 })
 
 describe("the contrast pairs of the engine's contract (#433)", {
-  rules <- tip_contract()$presets_fields$contrast
+  rules <- engine_contract()$presets_fields$contrast
 
   it("knows every pair the contract declares, measured or not", {
     pairs <- vapply(rules$pairs, function(p) p$pair, "")
-    expect_setequal(c(tip_contrast_measured, tip_contrast_unmeasured), pairs)
-    expect_length(intersect(tip_contrast_measured, tip_contrast_unmeasured), 0L)
+    expect_setequal(c(contrast_measured, contrast_unmeasured), pairs)
+    expect_length(intersect(contrast_measured, contrast_unmeasured), 0L)
   })
 
   it("takes each pair's ratio from the contract", {
     for (p in rules$pairs) {
-      expect_identical(tip_contrast_needs(p$pair), p$needs)
+      expect_identical(contrast_needs(p$pair), p$needs)
     }
   })
 
@@ -1505,7 +1505,7 @@ describe("the contrast pairs of the engine's contract (#433)", {
       block = tip_theme(light = words, base = ring, code = tip_box(fill = "#ffffff"), mode = "light")
     )
     for (theme in given) {
-      expect_no_warning(tip_theme_contrast(theme, NULL))
+      expect_no_warning(theme_contrast(theme, NULL))
     }
     # dense has a code background of its own: that one is measured, not a mix.
     expect_no_match(
@@ -1563,10 +1563,10 @@ describe("the contrast pairs of the engine's contract (#433)", {
 
   it("leaves a bslib theme's border alone, and measures its quiet words", {
     skip_if_not_installed("bslib")
-    expect_no_warning(tip_as_theme(bslib::bs_theme(version = 5)))
+    expect_no_warning(as_theme(bslib::bs_theme(version = 5)))
     # minty's words are 6.54:1 on its tertiary fill, its quiet words 3.91:1.
     expect_warning(
-      tip_as_theme(bslib::bs_theme(version = 5, preset = "minty")),
+      as_theme(bslib::bs_theme(version = 5, preset = "minty")),
       "In light mode the quiet words",
       class = "hc_warning_contrast"
     )
@@ -1615,8 +1615,8 @@ describe("the contrast pairs of the engine's contract (#433)", {
 
   it("keeps every shipped preset quiet on its own colours, in light and dark", {
     # The theme gives the preset's own fill, so the preset's words, marks and mixes are all measured on it.
-    for (preset in tip_preset_names()) {
-      file <- tip_preset_file(preset)
+    for (preset in preset_names()) {
+      file <- preset_file(preset)
       theme <- tip_theme(light = list(bg = file$light$bg), dark = list(bg = file$dark$bg))
       said <- vapply(warnings_of(tip_style(preset, theme = theme)), conditionMessage, "")
       expect_identical(said, character(), label = preset)

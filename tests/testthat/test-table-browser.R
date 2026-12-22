@@ -193,8 +193,8 @@ text_and_tip <- function(page, selector) {
       " tip: (tip.left + tip.right) / 2, open: n.getAttribute('%s') }); })()"
     ),
     jsonlite::toJSON(selector, auto_unbox = TRUE),
-    tip_names()$css,
-    tip_attribute("open")
+    engine_names()$css,
+    engine_attribute("open")
   )))
 }
 
@@ -258,7 +258,7 @@ describe("tip_table(marker =) highlights a cell while its tip is open, in a brow
     expect_false(grepl("127", fill(cell), fixed = TRUE))
     expect_identical(page$hover(cell), "7 wins")
     expect_identical(
-      page$evaluate(sprintf("document.querySelector('%s').getAttribute('%s')", cell, tip_attribute("open"))),
+      page$evaluate(sprintf("document.querySelector('%s').getAttribute('%s')", cell, engine_attribute("open"))),
       "hint"
     )
     expect_match(fill(cell), "rgba(127, 127, 127", fixed = TRUE)
@@ -742,7 +742,7 @@ shown_look <- function(page) {
       "(() => { const t = [...document.querySelectorAll('.%s')].find((n) => !n.hidden);",
       " return JSON.stringify({ classes: [...t.classList], preset: t.dataset.preset ?? null }); })()"
     ),
-    tip_names()$css
+    engine_names()$css
   )))
 }
 
@@ -771,7 +771,7 @@ describe("tip_table(style =) in a browser", {
 side_of <- function(page) {
   page$evaluate(sprintf(
     "[...document.querySelectorAll('.%s')].find((n) => !n.hidden).dataset.side",
-    tip_names()$css
+    engine_names()$css
   ))
 }
 
@@ -788,7 +788,7 @@ describe("tip_on(placement =) in a browser", {
   page <- local_page(path, environment())
 
   it("opens on the side that was asked for", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     expect_identical(page$hover("#right"), "Tip right")
     expect_identical(side_of(page), "right")
     expect_identical(page$hover("#below"), "Tip below")

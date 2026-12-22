@@ -463,7 +463,7 @@
   };
 
   // A template name stands for its blocks (R builds the name from them), so a name that is already defined is left
-  // alone: DT asks for the templates before it draws (see `tip_table_dt()`), and the widget's render hook asks again.
+  // alone: DT asks for the templates before it draws (see `table_dt()`), and the widget's render hook asks again.
   // A name is kept only once the hovercraft tip engine took it, so a call made before the engine loads is made again.
   const defined = new Map();
   const define = (defines, desc, park, open) => {

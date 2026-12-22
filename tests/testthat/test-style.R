@@ -10,13 +10,13 @@ describe("tip_presets()", {
   it("lists every preset the engine's contract names, with a label and one sentence", {
     expect_s3_class(got, "data.frame")
     expect_identical(names(got), c("name", "label", "about", "shape", "intensity"))
-    expect_identical(got$name, unlist(jsonlite::read_json(tip_path("tip.json"))$presets))
+    expect_identical(got$name, unlist(jsonlite::read_json(engine_path("tip.json"))$presets))
     expect_true(all(nzchar(got$label)))
     expect_true(all(nzchar(got$about)))
   })
 
   it("reads the label and the sentence from each preset's own file", {
-    sober <- jsonlite::read_json(tip_path("presets", "sober.json"))
+    sober <- jsonlite::read_json(engine_path("presets", "sober.json"))
     row <- got[got$name == "sober", ]
     expect_identical(row$label, sober$label)
     expect_identical(row$about, sober$about)
@@ -26,14 +26,14 @@ describe("tip_presets()", {
     expect_true(all(c("shape", "intensity") %in% names(got)))
     expect_type(got$shape, "character")
     expect_type(got$intensity, "double")
-    expect_true(all(got$shape %in% tip_shape_names()))
-    files <- lapply(got$name, tip_preset_file)
-    expect_identical(got$shape, vapply(files, tip_preset_shape, ""))
-    expect_identical(got$intensity, vapply(files, tip_preset_intensity, 0))
+    expect_true(all(got$shape %in% shape_names()))
+    files <- lapply(got$name, preset_file)
+    expect_identical(got$shape, vapply(files, preset_shape, ""))
+    expect_identical(got$intensity, vapply(files, preset_intensity, 0))
   })
 
   it("shows the engine's default shape for a preset with none, and R's word for block", {
-    expect_identical(got$shape[got$name == "sober"], tip_shape_r_name(tip_size_field("shape")$default))
+    expect_identical(got$shape[got$name == "sober"], shape_r_name(size_field("shape")$default))
     expect_identical(got$shape[got$name == "swiss"], "offset")
   })
 
@@ -162,8 +162,8 @@ describe("tip_style(class =)", {
   })
 
   it("takes the engine's own pattern, from tip.json", {
-    pattern <- jsonlite::read_json(tip_path("tip.json"))$class$pattern
-    expect_identical(pattern, tip_rules()$class$pattern)
+    pattern <- jsonlite::read_json(engine_path("tip.json"))$class$pattern
+    expect_identical(pattern, engine_rules()$class$pattern)
     for (ok in c("a", "-a", "_a", "a1", "a-b_c", "A")) {
       expect_identical(tip_style(class = ok)$class, ok)
       expect_true(grepl(pattern, ok, perl = TRUE))
@@ -174,7 +174,7 @@ describe("tip_style(class =)", {
   })
 
   it("stops on a name that starts with the tip's own prefix", {
-    prefix <- tip_names()$css
+    prefix <- engine_names()$css
     expect_error(tip_style(class = paste0(prefix, "-x")), prefix, class = "hc_error_style")
     expect_error(tip_style(class = c("fine", prefix)), class = "hc_error_style")
     expect_identical(tip_style(class = "hc")$class, "hc") # only the reserved start is refused
@@ -188,7 +188,7 @@ describe("tip_style(class =)", {
 })
 
 describe("tip_style(motion =, gap =, max_width =, pin_width =)", {
-  fields <- function() jsonlite::read_json(tip_path("tip.json"))$presets_fields$fields
+  fields <- function() jsonlite::read_json(engine_path("tip.json"))$presets_fields$fields
   with_arg <- function(arg, value) do.call(tip_style, stats::setNames(list(value), arg))
 
   it("holds nothing for them when they are left out, so a style inherits them", {
@@ -257,7 +257,7 @@ describe("size and motion settings merged part by part", {
   it("takes each setting from the nearer style, and the rest from the farther", {
     near <- tip_style(gap = 2, class = "near")
     far <- tip_style("sober", motion = "slide", gap = 20, max_width = 300, pin_width = 400)
-    got <- tip_style_over(near, far)
+    got <- style_over(near, far)
     expect_identical(got$gap, 2L)
     expect_identical(got$motion, "slide")
     expect_identical(got$max_width, 300L)
@@ -267,56 +267,56 @@ describe("size and motion settings merged part by part", {
   })
 })
 
-describe("tip_as_style()", {
+describe("as_style()", {
   it("passes NULL and a style through", {
-    expect_null(tip_as_style(NULL))
+    expect_null(as_style(NULL))
     style <- tip_style("sober")
-    expect_identical(tip_as_style(style), style)
+    expect_identical(as_style(style), style)
   })
 
   it("reads a preset name, and none", {
-    expect_identical(tip_as_style("dense")$preset, "dense")
-    expect_identical(tip_as_style("none")$preset, "none")
-    expect_null(tip_as_style("dense")$theme)
+    expect_identical(as_style("dense")$preset, "dense")
+    expect_identical(as_style("none")$preset, "none")
+    expect_null(as_style("dense")$theme)
   })
 
   it("reads one part of a style as tip_style(<part>)", {
     theme <- navy()
-    got <- tip_as_style(theme)
+    got <- as_style(theme)
     expect_s3_class(got, "hc_style")
     expect_identical(got$theme, theme)
     expect_null(got$preset)
-    expect_identical(tip_as_style(theme), tip_style(theme = theme))
+    expect_identical(as_style(theme), tip_style(theme = theme))
   })
 
   it("reads a bslib theme as a theme part", {
     skip_if_not_installed("bslib")
-    got <- quiet(tip_as_style(bslib::bs_theme(version = 5)))
+    got <- quiet(as_style(bslib::bs_theme(version = 5)))
     expect_s3_class(got$theme, "hc_tip_theme")
     expect_null(got$preset)
   })
 
   it("stops on a bare list and points to tip_theme() and tip_style(theme =)", {
-    expect_error(tip_as_style(list(bg = "red")), "tip_theme", class = "hc_error_style")
-    expect_error(tip_as_style(list("--a" = "1px")), "theme = list", class = "hc_error_style")
-    expect_error(tip_as_style(list()), class = "hc_error_style")
+    expect_error(as_style(list(bg = "red")), "tip_theme", class = "hc_error_style")
+    expect_error(as_style(list("--a" = "1px")), "theme = list", class = "hc_error_style")
+    expect_error(as_style(list()), class = "hc_error_style")
   })
 
   it("stops on a string that looks like CSS, naming the argument", {
-    err <- rlang::catch_cnd(tip_as_style("color: red"))
+    err <- rlang::catch_cnd(as_style("color: red"))
     expect_s3_class(err, "hc_error_style_css")
     expect_match(conditionMessage(err), "`style`", fixed = TRUE)
-    expect_error(tip_as_style("color: red", "other"), "`other`", fixed = TRUE)
-    expect_error(tip_as_style("font-size: 12px; color: red"), class = "hc_error_style_css")
+    expect_error(as_style("color: red", "other"), "`other`", fixed = TRUE)
+    expect_error(as_style("font-size: 12px; color: red"), class = "hc_error_style_css")
   })
 
   it("stops on a name that is not a preset, and on anything else", {
-    expect_error(tip_as_style("nope"), class = "hc_error_style")
-    expect_error(tip_as_style(c("sober", "dense")), class = "hc_error_argument")
-    expect_error(tip_as_style(NA_character_), class = "hc_error_argument")
-    expect_error(tip_as_style(3), class = "hc_error_style")
-    expect_error(tip_as_style(TRUE), class = "hc_error_style")
-    expect_error(tip_as_style(htmltools::tags$b("x")), class = "hc_error_style")
+    expect_error(as_style("nope"), class = "hc_error_style")
+    expect_error(as_style(c("sober", "dense")), class = "hc_error_argument")
+    expect_error(as_style(NA_character_), class = "hc_error_argument")
+    expect_error(as_style(3), class = "hc_error_style")
+    expect_error(as_style(TRUE), class = "hc_error_style")
+    expect_error(as_style(htmltools::tags$b("x")), class = "hc_error_style")
   })
 })
 
@@ -345,7 +345,7 @@ describe("the page's style, from use_hovercraft(style =)", {
       deps <- use_hovercraft(style = style)
       expect_identical(vapply(deps, function(d) d$name, ""), c("hovercraft", "hc-runtime"))
     }
-    expect_null(tip_style_page(tip_style()))
+    expect_null(style_page_dependency(tip_style()))
   })
 
   it("writes the page preset as the engine's attribute on the page, as data the runtime script reads", {
@@ -354,7 +354,7 @@ describe("the page's style, from use_hovercraft(style =)", {
     expect_identical(deps[[2]]$name, "hc-style")
     expect_identical(deps[[3]]$name, "hc-runtime")
     expect_match(dep_ops(deps[[2]]), "\"op\":\"page\"", fixed = TRUE)
-    expect_match(dep_ops(deps[[2]]), sprintf("\"%s\":\"lively\"", tip_attribute("preset")), fixed = TRUE)
+    expect_match(dep_ops(deps[[2]]), sprintf("\"%s\":\"lively\"", engine_attribute("preset")), fixed = TRUE)
     expect_null(deps[[2]]$stylesheet)
     expect_null(deps[[2]]$head)
     expect_identical(dep_css(deps[[2]]), "")
@@ -362,10 +362,10 @@ describe("the page's style, from use_hovercraft(style =)", {
 
   it("writes the page class the same way, and an empty class as the empty string", {
     deps <- use_hovercraft(style = tip_style(class = "wide audit-tip"))
-    expect_match(dep_ops(deps[[2]]), sprintf("\"%s\":\"wide audit-tip\"", tip_attribute("class")), fixed = TRUE)
-    expect_no_match(dep_ops(deps[[2]]), tip_attribute("preset"), fixed = TRUE)
+    expect_match(dep_ops(deps[[2]]), sprintf("\"%s\":\"wide audit-tip\"", engine_attribute("class")), fixed = TRUE)
+    expect_no_match(dep_ops(deps[[2]]), engine_attribute("preset"), fixed = TRUE)
     cleared <- use_hovercraft(style = tip_style(class = ""))
-    expect_match(dep_ops(cleared[[2]]), sprintf("\"%s\":\"\"", tip_attribute("class")), fixed = TRUE)
+    expect_match(dep_ops(cleared[[2]]), sprintf("\"%s\":\"\"", engine_attribute("class")), fixed = TRUE)
   })
 
   it("writes the theme as CSS on body and the preset as an attribute, in one dependency", {
@@ -427,23 +427,23 @@ describe("tip_on(style =)", {
 
   it("writes a preset name as the engine's preset attribute", {
     tag <- tip_on(button(), "t", style = "dense")
-    expect_identical(attr_of(tag, tip_attribute("preset")), "dense")
-    expect_null(attr_of(tag, tip_attribute("class")))
-    expect_null(attr_of(tag, tip_theme_attribute()))
-    expect_identical(attr_of(tip_on(button(), "t", style = "none"), tip_attribute("preset")), "none")
+    expect_identical(attr_of(tag, engine_attribute("preset")), "dense")
+    expect_null(attr_of(tag, engine_attribute("class")))
+    expect_null(attr_of(tag, theme_attribute()))
+    expect_identical(attr_of(tip_on(button(), "t", style = "none"), engine_attribute("preset")), "none")
   })
 
   it("writes a class, and an empty class so a tag can clear one", {
     tag <- tip_on(button(), "t", style = tip_style(class = c("wide", "audit-tip")))
-    expect_identical(attr_of(tag, tip_attribute("class")), "wide audit-tip")
+    expect_identical(attr_of(tag, engine_attribute("class")), "wide audit-tip")
     cleared <- tip_on(button(), "t", style = tip_style(class = ""))
-    expect_identical(attr_of(cleared, tip_attribute("class")), "")
-    expect_match(as.character(cleared), sprintf("%s=\"\"", tip_attribute("class")), fixed = TRUE)
+    expect_identical(attr_of(cleared, engine_attribute("class")), "")
+    expect_match(as.character(cleared), sprintf("%s=\"\"", engine_attribute("class")), fixed = TRUE)
   })
 
   it("gives a tag's theme a marker and a dependency of its own, named by the theme", {
     tag <- tip_on(button(), "t", style = navy())
-    hash <- attr_of(tag, tip_theme_attribute())
+    hash <- attr_of(tag, theme_attribute())
     expect_match(hash, "^[0-9a-f]{12}$")
     deps <- htmltools::findDependencies(tag)
     expect_identical(
@@ -451,24 +451,24 @@ describe("tip_on(style =)", {
       c("hovercraft", paste0("hc-theme-", hash), "hc-runtime")
     )
     css <- dep_css(deps[[2]])
-    expect_match(css, sprintf("[%s=\"%s\"] {", tip_theme_attribute(), hash), fixed = TRUE)
+    expect_match(css, sprintf("[%s=\"%s\"] {", theme_attribute(), hash), fixed = TRUE)
     expect_match(css, "--hc-tip-bg: #1b3a6b;", fixed = TRUE)
     expect_no_match(css, "body", fixed = TRUE)
-    expect_null(attr_of(tag, tip_attribute("preset")))
+    expect_null(attr_of(tag, engine_attribute("preset")))
   })
 
   it("shares one dependency between tags with the same theme, and gives another theme its own", {
     one <- tip_on(button(), "t", style = navy())
     two <- tip_on(button(), "u", style = tip_style(theme = navy()))
     other <- tip_on(button(), "v", style = tip_theme(light = list(bg = "#222222", text = "#ffffff")))
-    expect_identical(attr_of(one, tip_theme_attribute()), attr_of(two, tip_theme_attribute()))
-    expect_false(identical(attr_of(one, tip_theme_attribute()), attr_of(other, tip_theme_attribute())))
+    expect_identical(attr_of(one, theme_attribute()), attr_of(two, theme_attribute()))
+    expect_false(identical(attr_of(one, theme_attribute()), attr_of(other, theme_attribute())))
     deps <- htmltools::resolveDependencies(htmltools::findDependencies(list(one, two, other)))
     expect_length(deps, 4L)
   })
 
   it("marks what the tag's rule sets, so the engine counts it beside the tag's own preset (#404)", {
-    set <- function(tag) attr_of(tag, tip_attribute("set"))
+    set <- function(tag) attr_of(tag, engine_attribute("set"))
     tag <- quiet(tip_on(button(), "t", style = tip_style("hud", gap = 20, motion = "fade", theme = navy())))
     expect_setequal(strsplit(set(tag), " ", fixed = TRUE)[[1]], c("gap", "motion", "bg", "ink"))
     expect_null(set(tip_on(button(), "t", style = "hud")))
@@ -484,14 +484,14 @@ describe("tip_on(style =)", {
       class = "hc_warning_contrast"
     )
     tag <- tip_on(button(), "t", style = style)
-    expect_identical(attr_of(tag, tip_attribute("preset")), "editorial")
-    expect_identical(attr_of(tag, tip_attribute("class")), "wide")
-    expect_match(attr_of(tag, tip_theme_attribute()), "^[0-9a-f]{12}$")
+    expect_identical(attr_of(tag, engine_attribute("preset")), "editorial")
+    expect_identical(attr_of(tag, engine_attribute("class")), "wide")
+    expect_match(attr_of(tag, theme_attribute()), "^[0-9a-f]{12}$")
   })
 
   it("writes the size and motion settings under a marker of the tag, in a dependency named by them", {
     tag <- tip_on(button(), "t", style = tip_style(motion = "none", gap = 2, max_width = 200, pin_width = 300))
-    hash <- attr_of(tag, tip_theme_attribute())
+    hash <- attr_of(tag, theme_attribute())
     expect_match(hash, "^[0-9a-f]{12}$")
     deps <- htmltools::findDependencies(tag)
     expect_identical(
@@ -499,7 +499,7 @@ describe("tip_on(style =)", {
       c("hovercraft", paste0("hc-theme-", hash), "hc-runtime")
     )
     css <- dep_css(deps[[2]])
-    expect_match(css, sprintf("[%s=\"%s\"] {", tip_theme_attribute(), hash), fixed = TRUE)
+    expect_match(css, sprintf("[%s=\"%s\"] {", theme_attribute(), hash), fixed = TRUE)
     expect_match(css, "--hc-tip-motion: none;", fixed = TRUE)
     expect_match(css, "--hc-tip-gap: 2px;", fixed = TRUE)
     expect_match(css, "--hc-tip-max-width: 200px;", fixed = TRUE)
@@ -518,8 +518,8 @@ describe("tip_on(style =)", {
     one <- tip_on(button(), "t", style = tip_style(gap = 2, motion = "fade"))
     two <- tip_on(button(), "u", style = tip_style(motion = "fade", gap = 2))
     other <- tip_on(button(), "v", style = tip_style(gap = 3, motion = "fade"))
-    expect_identical(attr_of(one, tip_theme_attribute()), attr_of(two, tip_theme_attribute()))
-    expect_false(identical(attr_of(one, tip_theme_attribute()), attr_of(other, tip_theme_attribute())))
+    expect_identical(attr_of(one, theme_attribute()), attr_of(two, theme_attribute()))
+    expect_false(identical(attr_of(one, theme_attribute()), attr_of(other, theme_attribute())))
   })
 
   it("puts a theme and the settings of one tip_style() under one marker and one dependency", {
@@ -530,21 +530,21 @@ describe("tip_on(style =)", {
     expect_match(dep_css(deps[[2]]), "--hc-tip-gap: 2px;", fixed = TRUE)
     expect_false(
       identical(
-        attr_of(tag, tip_theme_attribute()),
-        attr_of(tip_on(button(), "t", style = navy()), tip_theme_attribute())
+        attr_of(tag, theme_attribute()),
+        attr_of(tip_on(button(), "t", style = navy()), theme_attribute())
       )
     )
   })
 
   it("replaces the settings of an earlier tip, and writes no marker for none", {
     first <- tip_on(button(), "t", style = tip_style(gap = 2))
-    expect_null(attr_of(tip_on(first, "u"), tip_theme_attribute()))
-    expect_identical(sum(names(tip_on(first, "u", style = tip_style(gap = 4))$attribs) == tip_theme_attribute()), 1L)
+    expect_null(attr_of(tip_on(first, "u"), theme_attribute()))
+    expect_identical(sum(names(tip_on(first, "u", style = tip_style(gap = 4))$attribs) == theme_attribute()), 1L)
   })
 
   it("writes no theme marker for a theme that sets nothing", {
     tag <- tip_on(button(), "t", style = tip_style("sober", theme = tip_theme()))
-    expect_null(attr_of(tag, tip_theme_attribute()))
+    expect_null(attr_of(tag, theme_attribute()))
     # The engine and the runtime only: no dependency of a theme.
     expect_identical(
       vapply(htmltools::findDependencies(tag), function(d) d$name, ""),
@@ -555,12 +555,12 @@ describe("tip_on(style =)", {
   it("replaces the look of an earlier tip, and never joins two values in one attribute", {
     first <- tip_on(button(), "t", style = tip_style("sober", theme = navy(), class = "wide"))
     again <- tip_on(first, "u", style = "dense")
-    expect_identical(attr_of(again, tip_attribute("preset")), "dense")
-    expect_null(attr_of(again, tip_attribute("class")))
-    expect_null(attr_of(again, tip_theme_attribute()))
+    expect_identical(attr_of(again, engine_attribute("preset")), "dense")
+    expect_null(attr_of(again, engine_attribute("class")))
+    expect_null(attr_of(again, theme_attribute()))
     bare <- tip_on(first, "u")
-    expect_null(attr_of(bare, tip_attribute("preset")))
-    expect_identical(sum(names(again$attribs) == tip_attribute("preset")), 1L)
+    expect_null(attr_of(bare, engine_attribute("preset")))
+    expect_identical(sum(names(again$attribs) == engine_attribute("preset")), 1L)
   })
 
   it("stops on CSS, a bare list and a bad preset, before it looks at the text", {
@@ -578,7 +578,7 @@ describe("tip_on(style =)", {
   it("takes a bslib theme as a theme part", {
     skip_if_not_installed("bslib")
     tag <- quiet(tip_on(button(), "t", style = bslib::bs_theme(version = 5)))
-    expect_match(attr_of(tag, tip_theme_attribute()), "^[0-9a-f]{12}$")
+    expect_match(attr_of(tag, theme_attribute()), "^[0-9a-f]{12}$")
   })
 })
 
@@ -596,7 +596,7 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
   it("is read when tip_on() builds a tag, in every form style = takes, written on body", {
     withr::local_options(hovercraft.style = "sober")
     dep <- option_dep(tag_deps(tip_on(button(), "t")))
-    expect_match(dep_ops(dep), sprintf("\"%s\":\"sober\"", tip_attribute("preset")), fixed = TRUE)
+    expect_match(dep_ops(dep), sprintf("\"%s\":\"sober\"", engine_attribute("preset")), fixed = TRUE)
     withr::local_options(hovercraft.style = navy())
     css <- dep_css(option_dep(tag_deps(tip_on(button(), "t"))))
     expect_match(css, "\nbody \\{")
@@ -655,7 +655,7 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
     # The motion and the icons the engine takes as settings, from attributes on the page's root, are taken off too.
     ops <- jsonlite::fromJSON(dep_ops(page), simplifyVector = FALSE)
     cleared <- Filter(function(op) identical(op$op, "page"), ops)[[1]]$clear
-    expect_true(all(c(tip_motion_attribute(), tip_icons_attribute()) %in% unlist(cleared)))
+    expect_true(all(c(motion_attribute_name(), icons_attribute()) %in% unlist(cleared)))
     # What the page gives itself is kept.
     page <- own(use_hovercraft(style = tip_style("sober", gap = 4, motion = tip_motion(speed = "fast"))))
     expect_no_match(dep_css(page), initial("gap"), fixed = TRUE)
@@ -664,7 +664,7 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
 
   it("gives way to a preset the page gives with the badge's own colours too (#404)", {
     own <- function(deps) deps[[match("hc-style", dep_names(deps))]]
-    reset <- function(name) paste0("--", tip_names()$prefix, "-", name, ": initial;")
+    reset <- function(name) paste0("--", engine_names()$prefix, "-", name, ": initial;")
     withr::local_options(hovercraft.style = tip_theme(badge = tip_box(fill = "#eeeeee", colour = "#111111")))
     css <- dep_css(own(use_hovercraft(style = "sober")))
     expect_match(css, reset("badge-own-bg"), fixed = TRUE)
@@ -680,14 +680,14 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
       unlist(Filter(function(op) identical(op$op, "page"), ops)[[1]]$clear)
     }
     withr::local_options(hovercraft.style = tip_motion(speed = "slow"))
-    expect_true(tip_pulse_speed_attribute() %in% cleared())
+    expect_true(pulse_speed_attribute() %in% cleared())
     withr::local_options(hovercraft.style = tip_style(pulse = "ring"))
-    expect_true(tip_pulse_look_attribute() %in% cleared())
+    expect_true(pulse_look_attribute() %in% cleared())
   })
 
   it("reaches the templates and tables that carry the base dependencies", {
     withr::local_options(hovercraft.style = "sober")
-    expect_true("hc-style-option" %in% dep_names(tip_base_dependencies()))
+    expect_true("hc-style-option" %in% dep_names(base_dependencies()))
   })
 
   it("puts the option's CSS in a cascade layer, so the page's own rules beat it whatever their selectors", {
@@ -736,7 +736,7 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
       n
     }
     # The theme itself, read once: one warning for each pair of colours it gets wrong.
-    once <- count(tip_as_style(getOption("hovercraft.style")))
+    once <- count(as_style(getOption("hovercraft.style")))
     expect_gt(once, 0L)
     expect_identical(
       count(
@@ -751,11 +751,11 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
 
 describe("the size settings as CSS", {
   it("writes the whole-number settings in pixels, as the engine's variables", {
-    css <- tip_size_css(tip_style(gap = 12, max_width = 300, pin_width = 400), "body")
-    prefix <- sub("^data-", "", tip_names()$attribute)
+    css <- size_css(tip_style(gap = 12, max_width = 300, pin_width = 400), "body")
+    prefix <- sub("^data-", "", engine_names()$attribute)
     for (line in c("gap: 12px;", "max-width: 300px;", "pin-width: 400px;")) {
       expect_match(css, paste0("--", prefix, "-", line), fixed = TRUE)
     }
-    expect_identical(tip_size_css(tip_style(), "body"), "")
+    expect_identical(size_css(tip_style(), "body"), "")
   })
 })

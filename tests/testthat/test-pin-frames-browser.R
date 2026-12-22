@@ -24,7 +24,7 @@ describe("Tab in a pinned tip", {
     )
   )
   page <- local_page(path, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   pin <- sprintf(".%s-pin:not([hidden])", css)
   # The focused element's name: its id, or its tag for a media element, and the page inside a frame.
   # The focused element's name: its id, its tag for a media element, and "frame" with the id inside for a frame.
@@ -51,7 +51,7 @@ describe("Tab in a pinned tip", {
   }
 
   it("reaches a frame, a video's controls and a shadow root's button, in order, and comes back", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$pin_key("#item")
     expect_true(page$wait_pinned())
     expect_true(page$wait_until(sprintf("document.querySelector('%s #b2') !== null", pin)))

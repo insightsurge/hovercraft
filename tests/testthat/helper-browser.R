@@ -337,11 +337,11 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   }
   # Waits until a tip is on show. Pinned tips count too.
   wait_open <- function() {
-    wait_until(sprintf("document.querySelector('.%s:not([hidden])') !== null", tip_names()$css))
+    wait_until(sprintf("document.querySelector('.%s:not([hidden])') !== null", engine_names()$css))
   }
   # Waits until no hint is on show (a pinned tip stays: it needs a click away or Escape).
   wait_closed <- function() {
-    wait_until(sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') === null", tip_names()$css))
+    wait_until(sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') === null", engine_names()$css))
   }
   # Waits until Shiny has connected to its server.
   wait_connected <- function() {
@@ -375,17 +375,17 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   }
   # Waits until a pinned tip is on show; `wait_unpinned()` until none is (a hint may still be on show).
   wait_pinned <- function() {
-    wait_until(sprintf("document.querySelector('.%s-pin:not([hidden])') !== null", tip_names()$css))
+    wait_until(sprintf("document.querySelector('.%s-pin:not([hidden])') !== null", engine_names()$css))
   }
   wait_unpinned <- function() {
-    wait_until(sprintf("document.querySelector('.%s-pin:not([hidden])') === null", tip_names()$css))
+    wait_until(sprintf("document.querySelector('.%s-pin:not([hidden])') === null", engine_names()$css))
   }
   # Waits until the tips on show (hints and pins) have exactly these words, in page order: `wait_shown("Owls: 7 wins")`,
   # or `wait_shown()` for none. Use it where a test read `press()` or `click()`'s answer after a hold.
   wait_shown <- function(texts = character()) {
     wait_until(sprintf(
       "JSON.stringify([...document.querySelectorAll('.%s')].filter((t) => !t.hidden).map((t) => t.textContent)) === %s",
-      tip_names()$css,
+      engine_names()$css,
       jsonlite::toJSON(jsonlite::toJSON(as.character(texts)), auto_unbox = TRUE)
     ))
   }
@@ -423,7 +423,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   # on show are read.
   hover <- function(selector, opens = TRUE) {
     front()
-    hint_js <- sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') !== null", tip_names()$css)
+    hint_js <- sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') !== null", engine_names()$css)
     session$Input$dispatchMouseEvent(type = "mouseMoved", x = 890, y = 690)
     # The engine's close delay, for the tip the pointer leaves: wait until no hint is on show, for the delay at most (a
     # hint that stays, such as one a focus holds open, gives no signal). This is the one wait with a limit of its own, and
@@ -438,7 +438,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
       # show is this element's own when that mark says "hint" on it or an element around it. Read from the element the
       # selector names (the one under the pointer can be another, such as a table's scrolling layer), or from the one
       # under the pointer.
-      open_attribute <- tip_attribute("open")
+      open_attribute <- engine_attribute("open")
       own_js <- sprintf(
         paste0(
           "(() => { const own = (n) => n?.closest('[%2$s]')?.getAttribute('%2$s') === 'hint';",
@@ -492,7 +492,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   shown <- function() {
     js <- sprintf(
       "JSON.stringify([...document.querySelectorAll('.%s')].filter((t) => !t.hidden).map((t) => t.textContent))",
-      tip_names()$css
+      engine_names()$css
     )
     jsonlite::fromJSON(evaluate(js))
   }
@@ -595,7 +595,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
         " if (!hit) n.scrollIntoView({ block: 'center', behavior: 'instant' }); return hit; })()"
       ),
       json,
-      tip_names()$css
+      engine_names()$css
     )
     if (!wait_until(in_view)) {
       cli::cli_abort("{selector} did not come to rest in view within {browser_wait()} s.")

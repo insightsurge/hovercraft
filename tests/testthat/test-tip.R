@@ -19,15 +19,15 @@ format_counter <- function(.env = parent.frame()) {
 }
 
 describe("tip_on()", {
-  withr::defer(tip_reset())
-  tip_reset()
+  withr::defer(reset_templates())
+  reset_templates()
 
   it("has no `kind`, and takes NULL for `marker` and `pin` by default", {
     expect_false("kind" %in% names(formals(tip_on)))
     expect_error(tip_on(button(), "Runs", kind = "review_item"), class = "hc_error_argument")
     expect_null(formals(tip_on)$marker)
     expect_null(formals(tip_on)$pin)
-    expect_false(tip_attribute("kind") %in% names(tip_on(button(), "Runs")$attribs))
+    expect_false(engine_attribute("kind") %in% names(tip_on(button(), "Runs")$attribs))
     expect_identical(
       names(tip_on(button(), "Runs", marker = NULL)$attribs),
       names(tip_on(button(), "Runs", marker = "none")$attribs)
@@ -36,23 +36,23 @@ describe("tip_on()", {
 
   it("writes the text under the engine's attribute and attaches the engine", {
     got <- tip_on(button(), "Runs the **check**")
-    expect_identical(attrs(got)[[tip_names()$attribute]], "Runs the **check**")
+    expect_identical(attrs(got)[[engine_names()$attribute]], "Runs the **check**")
     expect_identical(htmltools::findDependencies(got)[[1]]$name, "hovercraft")
     expect_match(as.character(got), "Runs the **check**", fixed = TRUE)
   })
 
   it("writes a template and a record as JSON, one value each", {
     got <- tip_on(button(), template = "diff", record = list(label = "ADAE", n = 3, missing = NA))
-    expect_identical(attrs(got)[[tip_attribute("template")]], "diff")
+    expect_identical(attrs(got)[[engine_attribute("template")]], "diff")
     expect_equal(
-      jsonlite::fromJSON(attrs(got)[[tip_attribute("record")]]),
+      jsonlite::fromJSON(attrs(got)[[engine_attribute("record")]]),
       list(label = "ADAE", n = 3, missing = NULL)
     )
   })
 
   it("takes a record as a data frame of one row", {
     got <- tip_on(button(), template = "diff", record = data.frame(label = "ADAE", n = 3))
-    expect_match(attrs(got)[[tip_attribute("record")]], "\"label\":\"ADAE\"", fixed = TRUE)
+    expect_match(attrs(got)[[engine_attribute("record")]], "\"label\":\"ADAE\"", fixed = TRUE)
   })
 
   it("keeps a value from leaving the attribute or the script", {
@@ -63,15 +63,15 @@ describe("tip_on()", {
   it("writes all three attributes when both a text and a template are given", {
     got <- tip_on(button(), "Text", template = "diff", record = list(label = "x"))
     expect_setequal(
-      intersect(names(got$attribs), unlist(tip_contract()$attributes)),
-      c(tip_names()$attribute, tip_attribute("template"), tip_attribute("record"))
+      intersect(names(got$attribs), unlist(engine_contract()$attributes)),
+      c(engine_names()$attribute, engine_attribute("template"), engine_attribute("record"))
     )
   })
 
   it("replaces the tip of a tag that has one", {
     got <- tip_on(tip_on(button(), "first"), "second")
-    expect_identical(attrs(got)[[tip_names()$attribute]], "second")
-    expect_length(got$attribs[names(got$attribs) == tip_names()$attribute], 1L)
+    expect_identical(attrs(got)[[engine_names()$attribute]], "second")
+    expect_length(got$attribs[names(got$attribs) == engine_names()$attribute], 1L)
   })
 
   it("returns the tag as it was for an NA or empty text, which is how a table row with no note should look", {
@@ -82,8 +82,8 @@ describe("tip_on()", {
 
   it("uses the template when the text is missing", {
     got <- tip_on(button(), NA_character_, template = "diff", record = list(a = 1))
-    expect_identical(attrs(got)[[tip_attribute("template")]], "diff")
-    expect_false(tip_names()$attribute %in% names(got$attribs))
+    expect_identical(attrs(got)[[engine_attribute("template")]], "diff")
+    expect_false(engine_names()$attribute %in% names(got$attribs))
   })
 
   it("stops only when neither a text nor a template is given", {
@@ -192,7 +192,7 @@ describe("tip_on()", {
     got <- tip_on(htmltools::tags$button(icon), "Open the **settings**, see [help](https://example.com)")
     expect_identical(htmltools::tagGetAttribute(got, "aria-label"), "Open the settings, see help")
     expect_identical(
-      htmltools::tagGetAttribute(got, tip_names()$attribute),
+      htmltools::tagGetAttribute(got, engine_names()$attribute),
       "Open the **settings**, see [help](https://example.com)"
     )
     expect_identical(htmltools::tagGetAttribute(tip_on(htmltools::tags$button(), "Empty"), "aria-label"), "Empty")
@@ -251,8 +251,8 @@ describe("tip_on()", {
 
   it("counts a number in a button as visible words, and nothing else as none", {
     expect_null(htmltools::tagGetAttribute(tip_on(htmltools::tags$button(5), "Tip"), "aria-label"))
-    expect_false(tip_has_words(NULL))
-    expect_false(tip_has_words(list()))
+    expect_false(has_words(NULL))
+    expect_false(has_words(list()))
   })
 
   it("gives a template tip no label, because its words depend on the record", {
@@ -271,8 +271,8 @@ describe("tip_on()", {
 })
 
 describe("tip_on() against the templates defined in this session", {
-  withr::defer(tip_reset())
-  tip_reset()
+  withr::defer(reset_templates())
+  reset_templates()
   tip_define(diff = tip_template(tip_title("{{ label }}"), tip_text("{{ n }} of {{ tip_id }}")))
 
   it("stops when the record lacks a field the template names", {
@@ -339,7 +339,7 @@ describe("tip_on() against the templates defined in this session", {
       template = "diff",
       record = list(label = "x", n = 1, secret = "hidden", other = list(1, 2))
     )
-    record <- jsonlite::fromJSON(attrs(got)[[tip_attribute("record")]])
+    record <- jsonlite::fromJSON(attrs(got)[[engine_attribute("record")]])
     expect_named(record, c("label", "n"))
     expect_no_match(as.character(got), "hidden")
   })
@@ -364,14 +364,14 @@ describe("tip_on() against the templates defined in this session", {
 })
 
 describe("tip_define() again", {
-  withr::defer(tip_reset())
-  tip_reset()
+  withr::defer(reset_templates())
+  reset_templates()
 
   it("is quiet when the template is the same, and warns when the same name now holds a different one", {
     tip_define(demo = tip_template(tip_text("one")))
     expect_no_warning(tip_define(demo = tip_template(tip_text("one"))))
     expect_warning(tip_define(demo = tip_template(tip_text("two"))), class = "hc_warning_template")
-    expect_identical(tip_known()$demo$fields, character())
+    expect_identical(known_templates()$demo$fields, character())
   })
 
   it("says to put a module's id in its template names", {
@@ -381,8 +381,8 @@ describe("tip_define() again", {
 })
 
 describe("tip_on() when no template has been defined", {
-  withr::defer(tip_reset())
-  tip_reset()
+  withr::defer(reset_templates())
+  reset_templates()
 
   it("leaves a template name to the page", {
     expect_no_warning(tip_on(button(), template = "later", record = list(a = 1)))
@@ -390,9 +390,9 @@ describe("tip_on() when no template has been defined", {
 })
 
 describe("tip_on(placement =, id =)", {
-  withr::defer(tip_reset())
-  tip_reset()
-  attribute <- function(key) tip_attribute(key)
+  withr::defer(reset_templates())
+  reset_templates()
+  attribute <- function(key) engine_attribute(key)
 
   it("writes a placement and an id as the engine's attributes, and nothing when they are NULL", {
     got <- tip_on(button(), "Runs", placement = "left", id = "mod1-run_tip")
@@ -432,19 +432,19 @@ describe("tip_on(placement =, id =)", {
 })
 
 describe("tip_on(more =)", {
-  withr::defer(tip_reset())
-  tip_reset()
+  withr::defer(reset_templates())
+  reset_templates()
   pinnable <- function(id = NULL) htmltools::tags$button("Run", id = id)
-  held <- function() tip_more_attribute("held")
-  held_template <- function() tip_more_attribute("held-template")
+  held <- function() more_attribute("held")
+  held_template <- function() more_attribute("held-template")
   deps_of <- function(tag) vapply(htmltools::findDependencies(tag), function(d) d$name, "")
 
   it("keeps the long form behind a button by default: attributes of its own, and none of the engine's", {
     got <- tip_on(button(), "Short", more = "Extra **words**")
     expect_identical(htmltools::tagGetAttribute(got, held()), "Extra **words**")
-    expect_null(htmltools::tagGetAttribute(got, tip_attribute("more")))
-    expect_null(htmltools::tagGetAttribute(got, tip_attribute("more_on")))
-    expect_null(htmltools::tagGetAttribute(got, tip_attribute("more_template")))
+    expect_null(htmltools::tagGetAttribute(got, engine_attribute("more")))
+    expect_null(htmltools::tagGetAttribute(got, engine_attribute("more_on")))
+    expect_null(htmltools::tagGetAttribute(got, engine_attribute("more_template")))
     expect_identical(htmltools::tagGetAttribute(got, "aria-keyshortcuts"), "M")
     expect_true("hc-more" %in% deps_of(got))
     # No pin and no id are needed, and the same with tip_more() and its default.
@@ -458,8 +458,8 @@ describe("tip_on(more =)", {
 
   it("writes the engine's attributes for on = \"hover\", with no button and no key", {
     got <- tip_on(button(), "Short", more = tip_more("Extra **words**", on = "hover"))
-    expect_identical(htmltools::tagGetAttribute(got, tip_attribute("more")), "Extra **words**")
-    expect_identical(htmltools::tagGetAttribute(got, tip_attribute("more_on")), "hover")
+    expect_identical(htmltools::tagGetAttribute(got, engine_attribute("more")), "Extra **words**")
+    expect_identical(htmltools::tagGetAttribute(got, engine_attribute("more_on")), "hover")
     expect_null(htmltools::tagGetAttribute(got, held()))
     expect_null(htmltools::tagGetAttribute(got, "aria-keyshortcuts"))
     expect_false("hc-more" %in% deps_of(got))
@@ -467,8 +467,8 @@ describe("tip_on(more =)", {
 
   it("writes the engine's attributes for on = \"pin\", and announces both keys when it can also pin", {
     got <- tip_on(pinnable("run"), "Short", id = "run", pin = TRUE, more = tip_more("Long", on = "pin"))
-    expect_identical(htmltools::tagGetAttribute(got, tip_attribute("more")), "Long")
-    expect_identical(htmltools::tagGetAttribute(got, tip_attribute("more_on")), "pin")
+    expect_identical(htmltools::tagGetAttribute(got, engine_attribute("more")), "Long")
+    expect_identical(htmltools::tagGetAttribute(got, engine_attribute("more_on")), "pin")
     expect_identical(htmltools::tagGetAttribute(got, "aria-keyshortcuts"), "P")
     both <- tip_on(pinnable("run"), "Short", id = "run", pin = TRUE, more = "Long")
     expect_identical(htmltools::tagGetAttribute(both, "aria-keyshortcuts"), "P M")
@@ -476,13 +476,13 @@ describe("tip_on(more =)", {
 
   it("holds the words of the buttons as data, one string or both", {
     one <- tip_on(button(), "Short", more = tip_more("Long", label = "Details"))
-    expect_identical(htmltools::tagGetAttribute(one, tip_more_attribute("label")), "{\"more\":\"Details\"}")
+    expect_identical(htmltools::tagGetAttribute(one, more_attribute("label")), "{\"more\":\"Details\"}")
     two <- tip_on(button(), "Short", more = tip_more("Long", label = c(more = "Details", less = "Fewer")))
     expect_identical(
-      htmltools::tagGetAttribute(two, tip_more_attribute("label")),
+      htmltools::tagGetAttribute(two, more_attribute("label")),
       "{\"more\":\"Details\",\"less\":\"Fewer\"}"
     )
-    expect_null(htmltools::tagGetAttribute(tip_on(button(), "Short", more = "Long"), tip_more_attribute("label")))
+    expect_null(htmltools::tagGetAttribute(tip_on(button(), "Short", more = "Long"), more_attribute("label")))
   })
 
   it("accepts a tip_template() or placeholder text for more and attaches a deterministic template dependency", {
@@ -502,7 +502,7 @@ describe("tip_on(more =)", {
     )
     expect_identical(as.character(got_a), as.character(got_b))
     expect_match(htmltools::tagGetAttribute(got_a, held_template()), "^more_[a-f0-9]{12}$")
-    rec <- jsonlite::fromJSON(htmltools::tagGetAttribute(got_a, tip_attribute("record")))
+    rec <- jsonlite::fromJSON(htmltools::tagGetAttribute(got_a, engine_attribute("record")))
     expect_named(rec, c("label", "n"))
 
     tpl_tag <- tip_on(
@@ -522,7 +522,7 @@ describe("tip_on(more =)", {
       more = tip_more(tip_template(tip_fields(Owner = "{{ owner }}")), on = "hover"),
       record = list(owner = "Biostats")
     )
-    expect_match(htmltools::tagGetAttribute(hover, tip_attribute("more_template")), "^more_[a-f0-9]{12}$")
+    expect_match(htmltools::tagGetAttribute(hover, engine_attribute("more_template")), "^more_[a-f0-9]{12}$")
   })
 
   it("parks a Shiny output that a more template holds, with the park markup in the template's dependency", {
@@ -555,12 +555,12 @@ describe("tip_on(more =)", {
     }
     once <- tip_on(button(), "Short", more = tip_more("Extra", on = "hover"))
     twice <- tip_on(once, "Only short")
-    expect_null(htmltools::tagGetAttribute(twice, tip_attribute("more")))
-    expect_null(htmltools::tagGetAttribute(twice, tip_attribute("more_on")))
+    expect_null(htmltools::tagGetAttribute(twice, engine_attribute("more")))
+    expect_null(htmltools::tagGetAttribute(twice, engine_attribute("more_on")))
     behind <- tip_on(button(), "Short", more = tip_more("Extra", label = "Details"))
     again <- tip_on(behind, "Only short")
     expect_null(htmltools::tagGetAttribute(again, held()))
-    expect_null(htmltools::tagGetAttribute(again, tip_more_attribute("label")))
+    expect_null(htmltools::tagGetAttribute(again, more_attribute("label")))
     expect_null(htmltools::tagGetAttribute(again, "aria-keyshortcuts"))
     expect_false("hc-more" %in% deps_of(again))
   })
@@ -609,9 +609,9 @@ describe("tip_on(more =)", {
     span <- htmltools::tags$span("Run", tabindex = "0")
     got <- tip_on(span, "Short", more = tip_more("Long", on = "click"))
     expect_identical(htmltools::tagGetAttribute(got, held()), "Long")
-    expect_identical(htmltools::tagGetAttribute(got, tip_more_attribute("click")), "true")
-    expect_null(htmltools::tagGetAttribute(got, tip_attribute("more_on")))
-    expect_null(htmltools::tagGetAttribute(got, tip_attribute("pin")))
+    expect_identical(htmltools::tagGetAttribute(got, more_attribute("click")), "true")
+    expect_null(htmltools::tagGetAttribute(got, engine_attribute("more_on")))
+    expect_null(htmltools::tagGetAttribute(got, engine_attribute("pin")))
     expect_identical(htmltools::tagGetAttribute(got, "aria-keyshortcuts"), "M")
     expect_true("hc-more" %in% deps_of(got))
     # The same tags as `pin = "click"` refuses: a control, or a tag that holds one.
@@ -655,28 +655,28 @@ describe("tip_on(more =)", {
     expect_no_error(tip_on(span, "Short", id = "x", pin = "click", more = tip_more("Long", on = "button")))
     # A click never pins, also when the tag can pin: the button and the key do.
     both <- tip_on(span, "Short", id = "x", pin = TRUE, more = tip_more("Long", on = "click"))
-    expect_identical(htmltools::tagGetAttribute(both, tip_attribute("pin")), "manual")
+    expect_identical(htmltools::tagGetAttribute(both, engine_attribute("pin")), "manual")
     expect_identical(htmltools::tagGetAttribute(both, "aria-keyshortcuts"), "P M")
   })
 
   it("writes the look and the side of the control on the tag, and takes them off when tipped again", {
     tag <- tip_on(button(), "Short", more = tip_more("Long", as = "link", where = "end"))
-    expect_identical(htmltools::tagGetAttribute(tag, tip_more_attribute("as")), "link")
-    expect_identical(htmltools::tagGetAttribute(tag, tip_more_attribute("where")), "end")
+    expect_identical(htmltools::tagGetAttribute(tag, more_attribute("as")), "link")
+    expect_identical(htmltools::tagGetAttribute(tag, more_attribute("where")), "end")
     plain <- tip_on(button(), "Short", more = "Long")
-    expect_null(htmltools::tagGetAttribute(plain, tip_more_attribute("as")))
-    expect_null(htmltools::tagGetAttribute(plain, tip_more_attribute("where")))
+    expect_null(htmltools::tagGetAttribute(plain, more_attribute("as")))
+    expect_null(htmltools::tagGetAttribute(plain, more_attribute("where")))
     again <- tip_on(tag, "Short only")
     expect_false(any(grepl("-more", names(again$attribs), fixed = TRUE)))
   })
 
   it("makes the button pin the tip too only on a tag that can pin", {
     got <- tip_on(pinnable("run"), "Short", id = "run", pin = TRUE, more = tip_more("Long", pin = TRUE))
-    expect_identical(htmltools::tagGetAttribute(got, tip_more_attribute("pin")), "true")
+    expect_identical(htmltools::tagGetAttribute(got, more_attribute("pin")), "true")
     expect_identical(htmltools::tagGetAttribute(got, held()), "Long")
     expect_identical(htmltools::tagGetAttribute(got, "aria-keyshortcuts"), "P M")
     plain <- tip_on(pinnable("run"), "Short", id = "run", pin = TRUE, more = "Long")
-    expect_null(htmltools::tagGetAttribute(plain, tip_more_attribute("pin")))
+    expect_null(htmltools::tagGetAttribute(plain, more_attribute("pin")))
     expect_error(
       tip_on(button(), "Short", more = tip_more("Long", pin = TRUE)),
       "take `pin = TRUE` out",
@@ -781,8 +781,8 @@ describe("tip_more()", {
 })
 
 describe("tip_on() rules", {
-  withr::defer(tip_reset())
-  tip_reset()
+  withr::defer(reset_templates())
+  reset_templates()
 
   it("reports its errors from tip_on()", {
     call_of <- function(code) tryCatch(code, error = function(e) rlang::call_name(e$call))
@@ -850,13 +850,13 @@ describe("tip_on() rules", {
   it("takes a tip_template() as the template, and checks its fields against the record", {
     tpl <- tip_template(tip_title("{{ label }}"), tip_text("n is {{ n }}"))
     got <- tip_on(button(), template = tpl, record = list(label = "ADAE", n = 3, extra = "dropped"))
-    name <- htmltools::tagGetAttribute(got, tip_attribute("template"))
+    name <- htmltools::tagGetAttribute(got, engine_attribute("template"))
     expect_match(name, "^inline_[a-f0-9]{12}$")
-    expect_null(htmltools::tagGetAttribute(got, tip_names()$attribute))
-    expect_named(jsonlite::fromJSON(htmltools::tagGetAttribute(got, tip_attribute("record"))), c("label", "n"))
+    expect_null(htmltools::tagGetAttribute(got, engine_names()$attribute))
+    expect_named(jsonlite::fromJSON(htmltools::tagGetAttribute(got, engine_attribute("record"))), c("label", "n"))
     expect_true(any(vapply(htmltools::findDependencies(got), function(d) grepl("^hc-inline-", d$name), NA)))
     same <- tip_on(button(), template = tpl, record = list(label = "ADAE", n = 3))
-    expect_identical(htmltools::tagGetAttribute(same, tip_attribute("template")), name)
+    expect_identical(htmltools::tagGetAttribute(same, engine_attribute("template")), name)
     expect_error(
       tip_on(button(), template = tpl, record = list(label = "ADAE")),
       class = "hc_error_field"
@@ -867,44 +867,44 @@ describe("tip_on() rules", {
 
   it("fills {{ field }} in the text when a record is given, and leaves braces alone without one", {
     filled <- tip_on(button(), "Hello {{ name }}", record = list(name = "Ada", other = "x"))
-    expect_match(htmltools::tagGetAttribute(filled, tip_attribute("template")), "^inline_[a-f0-9]{12}$")
-    expect_null(htmltools::tagGetAttribute(filled, tip_names()$attribute))
-    expect_named(jsonlite::fromJSON(htmltools::tagGetAttribute(filled, tip_attribute("record"))), "name")
+    expect_match(htmltools::tagGetAttribute(filled, engine_attribute("template")), "^inline_[a-f0-9]{12}$")
+    expect_null(htmltools::tagGetAttribute(filled, engine_names()$attribute))
+    expect_named(jsonlite::fromJSON(htmltools::tagGetAttribute(filled, engine_attribute("record"))), "name")
     expect_null(htmltools::tagGetAttribute(filled, "aria-label"))
     plain <- tip_on(button(), "Hello {{ name }}")
-    expect_identical(htmltools::tagGetAttribute(plain, tip_names()$attribute), "Hello {{ name }}")
-    expect_null(htmltools::tagGetAttribute(plain, tip_attribute("template")))
+    expect_identical(htmltools::tagGetAttribute(plain, engine_names()$attribute), "Hello {{ name }}")
+    expect_null(htmltools::tagGetAttribute(plain, engine_attribute("template")))
     expect_error(tip_on(button(), "Hello {{ name }}", record = list(other = 1)), class = "hc_error_field")
     expect_error(tip_on(button(), "Hello {{ name", record = list(name = "Ada")), class = "hc_error_placeholder")
     expect_error(tip_on(button(), "Hello {{ name", record = list(name = "Ada")), "The words of `text`", fixed = TRUE)
     # With a named template and a record, the text is the tip and its placeholders are filled too.
     both <- tip_on(button(), "Hi {{ name }}", template = "card", record = list(name = "Ada"))
-    expect_match(htmltools::tagGetAttribute(both, tip_attribute("template")), "^inline_")
+    expect_match(htmltools::tagGetAttribute(both, engine_attribute("template")), "^inline_")
     # Text with no placeholder has nothing to fill: the record is ignored, as before.
     expect_warning(tip_on(button(), "Hello", record = list(name = "Ada")), class = "hc_warning_record")
   })
 })
 
 describe("tip_on() replacing a tip", {
-  withr::defer(tip_reset())
-  tip_reset()
+  withr::defer(reset_templates())
+  reset_templates()
   dep_names <- function(tag) vapply(htmltools::findDependencies(tag), function(d) d$name, "")
 
   it("takes the old tip off when the new text is empty", {
     tipped <- tip_on(button(), "One", id = "a", pin = TRUE, events = "pin", marker = "underline")
     for (empty in list(NA_character_, "")) {
       got <- tip_on(tipped, empty)
-      expect_false(any(startsWith(names(got$attribs), tip_names()$attribute)))
-      expect_false(any(names(got$attribs) %in% unlist(tip_contract()$attributes)))
-      expect_false(tip_shiny_attribute() %in% names(got$attribs))
+      expect_false(any(startsWith(names(got$attribs), engine_names()$attribute)))
+      expect_false(any(names(got$attribs) %in% unlist(engine_contract()$attributes)))
+      expect_false(shiny_attribute() %in% names(got$attribs))
       expect_false("aria-keyshortcuts" %in% names(got$attribs))
       expect_false(any(startsWith(dep_names(got), "hovercraft")))
     }
     wrapped <- tip_on(htmltools::tags$button("Run"), "One", when_disabled = "why")
     got <- tip_on(wrapped, NA)
     expect_identical(got$name, "button")
-    expect_null(htmltools::tagGetAttribute(got, tip_names()$attribute))
-    expect_null(htmltools::tagGetAttribute(got, tip_disabled_attribute()))
+    expect_null(htmltools::tagGetAttribute(got, engine_names()$attribute))
+    expect_null(htmltools::tagGetAttribute(got, disabled_attribute()))
     # A tag that had no tip comes back as it was, and no text at all is still an error.
     expect_identical(tip_on(button(), NA), button())
     expect_error(tip_on(button(), NULL), class = "hc_error_tip")
@@ -931,10 +931,10 @@ describe("tip_on() replacing a tip", {
   it("gives back the control as it was when a wrapper goes", {
     control <- htmltools::tags$button("Go", class = "btn w-50 d-block", style = "width: 50%; color: red", disabled = NA)
     wrapped <- tip_on(control, "One", when_disabled = "why")
-    expect_true(tip_disabled_attribute("fill") %in% names(wrapped$children[[1]]$attribs))
+    expect_true(disabled_attribute("fill") %in% names(wrapped$children[[1]]$attribs))
     again <- tip_on(wrapped, "Two")
     expect_identical(again$name, "button")
-    expect_false(tip_disabled_attribute("fill") %in% names(again$attribs))
+    expect_false(disabled_attribute("fill") %in% names(again$attribs))
     expect_match(htmltools::tagGetAttribute(again, "style"), "width: 50%;", fixed = TRUE)
     expect_match(htmltools::tagGetAttribute(again, "style"), "color: red;", fixed = TRUE)
     expect_setequal(strsplit(htmltools::tagGetAttribute(again, "class"), " ")[[1]], c("btn", "w-50", "d-block"))
@@ -942,7 +942,7 @@ describe("tip_on() replacing a tip", {
     # With a new reason, one wrapper stays and carries the new tip.
     rewrapped <- tip_on(wrapped, "Two", when_disabled = "new why")
     expect_identical(rewrapped$name, "span")
-    expect_identical(htmltools::tagGetAttribute(rewrapped, tip_disabled_attribute()), "new why")
+    expect_identical(htmltools::tagGetAttribute(rewrapped, disabled_attribute()), "new why")
     expect_identical(sum(dep_names(rewrapped) == "hc-disabled"), 1L)
   })
 
@@ -1052,8 +1052,8 @@ describe("tip_on(focusable =)", {
 })
 
 describe("tip_title(icon = ) on tip_on()", {
-  title_key <- intersect("title", unlist(tip_contract()$icons$keys))
-  icons_of <- function(tag) jsonlite::fromJSON(htmltools::tagGetAttribute(tag, tip_icons_attribute()))
+  title_key <- intersect("title", unlist(engine_contract()$icons$keys))
+  icons_of <- function(tag) jsonlite::fromJSON(htmltools::tagGetAttribute(tag, icons_attribute()))
   star <- htmltools::tags$span("*", class = "star")
   button <- function() htmltools::tags$button("Run", id = "run")
 
@@ -1069,7 +1069,7 @@ describe("tip_title(icon = ) on tip_on()", {
   })
 
   it("lifts the icon from a named template defined before use, sharing it across two tags", {
-    withr::defer(tip_reset())
+    withr::defer(reset_templates())
     tip_define(shared_icon = tip_template(tip_title("{{ label }}", icon = star)))
     a <- tip_on(button(), template = "shared_icon", record = list(label = "One"))
     b <- tip_on(button(), template = "shared_icon", record = list(label = "Two"))
@@ -1080,7 +1080,7 @@ describe("tip_title(icon = ) on tip_on()", {
   it("writes an empty title icon for FALSE to override the terminal preset", {
     tpl <- tip_template(tip_title("Shell", icon = FALSE))
     tag <- tip_on(button(), template = tpl, style = "terminal")
-    expect_identical(htmltools::tagGetAttribute(tag, tip_attribute("preset")), "terminal")
+    expect_identical(htmltools::tagGetAttribute(tag, engine_attribute("preset")), "terminal")
     expect_identical(icons_of(tag), stats::setNames(list(""), title_key))
   })
 
@@ -1089,14 +1089,14 @@ describe("tip_title(icon = ) on tip_on()", {
     tpl <- tip_template(tip_title("Revenue", icon = htmltools::tags$i(class = "t", dep)))
     tag <- tip_on(button(), template = tpl, when_disabled = "Wait")
     expect_true("ti-font" %in% vapply(htmltools::findDependencies(tag), function(d) d$name, ""))
-    expect_match(as.character(tag), paste0(tip_icons_attribute(), "=[^>]*data-hc-when-disabled"))
+    expect_match(as.character(tag), paste0(icons_attribute(), "=[^>]*data-hc-when-disabled"))
   })
 
   it("drops the title icon when plain text replaces the tip or overrides a template", {
     tpl <- tip_template(tip_title("Revenue", icon = star))
     first <- tip_on(button(), template = tpl)
-    expect_null(htmltools::tagGetAttribute(tip_on(first, "Plain"), tip_icons_attribute()))
+    expect_null(htmltools::tagGetAttribute(tip_on(first, "Plain"), icons_attribute()))
     both <- tip_on(button(), "Plain", template = tpl)
-    expect_null(htmltools::tagGetAttribute(both, tip_icons_attribute()))
+    expect_null(htmltools::tagGetAttribute(both, icons_attribute()))
   })
 })

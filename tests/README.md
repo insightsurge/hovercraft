@@ -35,7 +35,7 @@ takes a second or more and can be slowed by a busy machine, so it holds only wha
   share.
 - **A sweep over every case:** an extended test, or a browser test that covers a few cases picked to differ.
 - **Not worth a test:** what R, htmltools, Shiny or the browser does on its own (escaping, a middle click, a pinch); a
-  value the engine contract declares (read it with `tip_contract()` or `tip_size_field()` instead of typing it again);
+  value the engine contract declares (read it with `engine_contract()` or `size_field()` instead of typing it again);
   a behaviour a cheaper kind already proves. An action repeated in a test (draws, hovers, sweeps) repeats as often as
   what the test checks needs, and a comment says why that number.
 

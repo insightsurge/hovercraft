@@ -53,7 +53,7 @@ describe("an underline's line follows the tip preset", {
     marker_page,
     c(
       list(dir),
-      lapply(c(tip_preset_names(), "none"), function(name) word(paste0("p-", name), preset = name)),
+      lapply(c(preset_names(), "none"), function(name) word(paste0("p-", name), preset = name)),
       list(
         word("plain"),
         word("dotted", tip_marker("underline", line = "dotted"), preset = "lively"),
@@ -78,7 +78,7 @@ describe("an underline's line follows the tip preset", {
       swiss = "dotted",
       terminal = "dotted"
     )
-    expect_setequal(c(tip_preset_names(), "none"), names(want))
+    expect_setequal(c(preset_names(), "none"), names(want))
     for (name in names(want)) {
       expect_identical(looks(drawn(page, paste0("p-", name))), unname(want[[name]]), info = name)
     }
@@ -396,7 +396,7 @@ describe("a marked tag is highlighted while its tip is open", {
   )
   page <- local_page(path, environment())
   expect_true(page$wait_until("document.getElementById('w-none') !== null"))
-  open_attr <- tip_attribute("open")
+  open_attr <- engine_attribute("open")
   state <- function(id) {
     jsonlite::fromJSON(page$evaluate(sprintf(
       paste0(

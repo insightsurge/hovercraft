@@ -5,30 +5,30 @@
 # check.
 
 # The R word for each engine shape word that R renames.
-tip_shape_aliases <- c(offset = "block")
+shape_aliases <- c(offset = "block")
 
-tip_shape_engine_name <- function(word) {
-  if (word %in% names(tip_shape_aliases)) tip_shape_aliases[[word]] else word
+shape_engine_name <- function(word) {
+  if (word %in% names(shape_aliases)) shape_aliases[[word]] else word
 }
 
-tip_shape_r_name <- function(word) {
-  hit <- names(tip_shape_aliases)[tip_shape_aliases == word]
+shape_r_name <- function(word) {
+  hit <- names(shape_aliases)[shape_aliases == word]
   if (length(hit)) hit[[1]] else word
 }
 
-tip_shape_names <- function() {
-  vapply(unlist(tip_size_field("shape")$values), tip_shape_r_name, "", USE.NAMES = FALSE)
+shape_names <- function() {
+  vapply(unlist(size_field("shape")$values), shape_r_name, "", USE.NAMES = FALSE)
 }
 
-tip_shape_sized_names <- function() {
-  vapply(names(tip_size_field("shape_size")$by_shape), tip_shape_r_name, "", USE.NAMES = FALSE)
+shape_sized_names <- function() {
+  vapply(names(size_field("shape_size")$by_shape), shape_r_name, "", USE.NAMES = FALSE)
 }
 
 # Maps a shape's intensity (-1 to +1) onto its pixel size from the engine's page contract, piecewise straight:
 # -1 to 0 runs min to default, 0 to +1 runs default to max. Returns NULL for a shape with no size range (`card`).
-tip_shape_size_px <- function(shape, intensity) {
-  engine <- tip_shape_engine_name(shape)
-  rule <- tip_size_field("shape_size")$by_shape[[engine]]
+shape_size_px <- function(shape, intensity) {
+  engine <- shape_engine_name(shape)
+  rule <- size_field("shape_size")$by_shape[[engine]]
   if (is.null(rule)) {
     return(NULL)
   }
@@ -39,11 +39,11 @@ tip_shape_size_px <- function(shape, intensity) {
   }
 }
 
-# The inverse of tip_shape_size_px(): the intensity (-1 to +1) that gives `px`, the shape size a preset file sets. NULL
+# The inverse of shape_size_px(): the intensity (-1 to +1) that gives `px`, the shape size a preset file sets. NULL
 # `px` is a preset that sets no size, so the shape keeps the engine's default size (intensity 0); a size outside the
 # shape's range is one the engine ignores in favour of that default, so it is 0 too. `card` has no size range: NA.
-tip_shape_intensity <- function(shape, px = NULL) {
-  rule <- tip_size_field("shape_size")$by_shape[[tip_shape_engine_name(shape)]]
+shape_intensity <- function(shape, px = NULL) {
+  rule <- size_field("shape_size")$by_shape[[shape_engine_name(shape)]]
   if (is.null(rule)) {
     return(NA_real_)
   }
@@ -59,24 +59,24 @@ tip_shape_intensity <- function(shape, px = NULL) {
 
 # The shape a preset's file draws, as R's word: its own, else the engine's default shape. Keys are read by exact name:
 # `$` on a list takes a partial match, so a file with `shape_size` and no `shape` would read the size as the shape.
-tip_preset_shape <- function(file) {
-  tip_shape_r_name(file[["shape"]] %||% tip_size_field("shape")$default)
+preset_shape <- function(file) {
+  shape_r_name(file[["shape"]] %||% size_field("shape")$default)
 }
 
 # The intensity that gives the shape size a preset's file sets (`shape_size`, a key of the file's top level).
-tip_preset_intensity <- function(file) {
-  tip_shape_intensity(tip_preset_shape(file), file[["shape_size"]])
+preset_intensity <- function(file) {
+  shape_intensity(preset_shape(file), file[["shape_size"]])
 }
 
 # The shape a style draws for mapping `intensity`: its own shape, else its preset's shape (defaulting to the engine's
 # default shape when the preset names none), else NULL when neither is known here.
-tip_shape_effective <- function(style) {
+shape_effective <- function(style) {
   if (!is.null(style$shape)) {
     return(style$shape)
   }
   preset <- style$preset
-  if (!is.null(preset) && !identical(preset, tip_preset_none())) {
-    return(tip_preset_shape(tip_preset_file(preset)))
+  if (!is.null(preset) && !identical(preset, preset_none())) {
+    return(preset_shape(preset_file(preset)))
   }
   NULL
 }
@@ -90,17 +90,17 @@ new_tip_shape <- function(type = NULL, intensity = NULL, colour = NULL) {
 }
 
 # `shape =`: NULL, or one of R's shape words.
-tip_style_shape <- function(x, arg, call) {
+style_shape <- function(x, arg, call) {
   if (is.null(x)) {
     return(NULL)
   }
-  tip_arg_string(x, arg, call = call)
-  known <- tip_shape_names()
+  arg_string(x, arg, call = call)
+  known <- shape_names()
   if (!x %in% known) {
-    tip_style_abort(
+    style_abort(
       c(
         "{.arg {arg}} is {.val {x}}, which is not a shape.",
-        i = paste0("The choices are ", paste0("{.val ", known, "}", collapse = ", "), ".", tip_near(x, known))
+        i = paste0("The choices are ", paste0("{.val ", known, "}", collapse = ", "), ".", did_you_mean(x, known))
       ),
       class = "hc_error_style_shape",
       call = call
@@ -110,18 +110,18 @@ tip_style_shape <- function(x, arg, call) {
 }
 
 # `intensity =`: NULL, or one finite number in [-1, 1] for a shape that has a size range.
-tip_shape_check_intensity <- function(type, intensity, arg, call) {
+shape_check_intensity <- function(type, intensity, arg, call) {
   if (is.null(intensity)) {
     return(NULL)
   }
-  tip_arg(
+  check_argument(
     checkmate::check_number(intensity, finite = TRUE),
     arg,
     "Give one number from -1 to 1, or {.code NULL} to keep the shape's current size.",
     call
   )
   if (intensity < -1 || intensity > 1) {
-    tip_style_abort(
+    style_abort(
       c(
         "{.arg {arg}} is {.val {intensity}}, which is outside -1 to 1.",
         i = "Give a number from -1 (subtlest) through 0 (the engine's usual size) to 1 (boldest)."
@@ -130,13 +130,13 @@ tip_shape_check_intensity <- function(type, intensity, arg, call) {
       call = call
     )
   }
-  if (!is.null(type) && is.null(tip_shape_size_px(type, 0))) {
-    tip_style_abort(
+  if (!is.null(type) && is.null(shape_size_px(type, 0))) {
+    style_abort(
       c(
         "Shape {.val {type}} has no {.arg {arg}}.",
         i = paste0(
           "Leave {.arg {arg}} out ({.code NULL}), or choose one of ",
-          paste0("{.val ", tip_shape_sized_names(), "}", collapse = ", "),
+          paste0("{.val ", shape_sized_names(), "}", collapse = ", "),
           "."
         )
       ),
@@ -148,16 +148,16 @@ tip_shape_check_intensity <- function(type, intensity, arg, call) {
 }
 
 # `colour =`: NULL, one colour for both modes, or a light and dark pair.
-tip_shape_colour <- function(x, arg, call) {
+shape_colour <- function(x, arg, call) {
   if (is.null(x)) {
     return(NULL)
   }
-  got <- tip_read_colour(x)
+  got <- read_colour(x)
   if (is.null(got)) {
-    tip_abort(
+    hc_abort(
       c(
         "{.arg {arg}} is not a colour: {.code {paste(deparse(x), collapse = ' ')}}.",
-        i = paste0("It takes ", tip_kinds()$colour$takes, ".")
+        i = paste0("It takes ", value_kinds()$colour$takes, ".")
       ),
       class = "hc_error_argument",
       call = call
@@ -167,34 +167,34 @@ tip_shape_colour <- function(x, arg, call) {
 }
 
 # `shape =`: a word, or a tip_shape(), as a tip_shape().
-tip_style_shape_part <- function(x, arg, call) {
+style_shape_part <- function(x, arg, call) {
   if (inherits(x, "hc_shape") || is.null(x)) {
     return(x)
   }
-  new_tip_shape(type = tip_style_shape(x, arg, call))
+  new_tip_shape(type = style_shape(x, arg, call))
 }
 
 # `near` over `far` for intensity: a nearer intensity wins; a nearer shape with no size range drops a farther intensity.
-tip_shape_intensity_over <- function(near, far) {
+shape_intensity_over <- function(near, far) {
   if (!is.null(near$shape_intensity)) {
     return(near$shape_intensity)
   }
-  if (!is.null(near$shape) && is.null(tip_shape_size_px(near$shape, 0))) {
+  if (!is.null(near$shape) && is.null(shape_size_px(near$shape, 0))) {
     return(NULL)
   }
   far$shape_intensity
 }
 
 # The engine's page and tag settings for a style's shape and its size, named by the engine's own setting names.
-tip_shape_values <- function(style) {
+shape_values <- function(style) {
   values <- list()
   if (!is.null(style$shape)) {
-    values[[tip_size_field("shape")$maps_to]] <- tip_shape_engine_name(style$shape)
+    values[[size_field("shape")$maps_to]] <- shape_engine_name(style$shape)
   }
   if (!is.null(style$shape_intensity)) {
-    effective <- tip_shape_effective(style)
+    effective <- shape_effective(style)
     if (is.null(effective)) {
-      tip_warn(
+      hc_warn(
         c(
           "A shape {.arg intensity} has no shape to apply to here, so it is left out.",
           i = "Give {.arg type} in {.fn tip_shape}, or a preset in the same {.fn tip_style}."
@@ -204,9 +204,9 @@ tip_shape_values <- function(style) {
         .frequency_id = "hc-shape-intensity-no-shape"
       )
     }
-    px <- if (!is.null(effective)) tip_shape_size_px(effective, style$shape_intensity)
+    px <- if (!is.null(effective)) shape_size_px(effective, style$shape_intensity)
     if (!is.null(px)) {
-      values[[tip_size_field("shape_size")$maps_to]] <- paste0(tip_number_css(px), "px")
+      values[[size_field("shape_size")$maps_to]] <- paste0(number_css(px), "px")
     }
   }
   values
@@ -261,10 +261,10 @@ tip_shape_values <- function(style) {
 #' @export
 tip_shape <- function(type = NULL, ..., intensity = NULL, colour = NULL) {
   call <- rlang::current_env()
-  tip_check_dots(..., args = c("type", "intensity", "colour"), class = "hc_error_style")
-  type <- tip_style_shape(type, "type", call)
-  intensity <- tip_shape_check_intensity(type, intensity, "intensity", call)
-  colour <- tip_shape_colour(colour, "colour", call)
+  check_dots(..., args = c("type", "intensity", "colour"), class = "hc_error_style")
+  type <- style_shape(type, "type", call)
+  intensity <- shape_check_intensity(type, intensity, "intensity", call)
+  colour <- shape_colour(colour, "colour", call)
   new_tip_shape(type = type, intensity = intensity, colour = colour)
 }
 
@@ -274,7 +274,7 @@ format.hc_shape <- function(x, ...) {
     if (!is.null(x$type)) encodeString(x$type, quote = "\""),
     if (!is.null(x$intensity)) paste0("intensity = ", x$intensity),
     if (!is.null(x$colour)) {
-      paste0("colour = ", tip_deparse(tip_value_code(x$colour, "shape_colour")))
+      paste0("colour = ", deparse_call(value_code(x$colour, "shape_colour")))
     }
   )
   paste0("tip_shape(", paste(parts, collapse = ", "), ")")

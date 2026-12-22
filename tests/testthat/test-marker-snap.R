@@ -2,7 +2,7 @@ describe("the marker errors", {
   it("say what a marker takes", {
     expect_snapshot(tip_marker("undrline"), error = TRUE)
     expect_snapshot(tip_marker(), error = TRUE)
-    expect_snapshot(tip_as_marker(list("underline")), error = TRUE)
+    expect_snapshot(as_marker(list("underline")), error = TRUE)
     expect_snapshot(tip_on(htmltools::tags$span("Word"), "A tip", marker = "under"), error = TRUE)
   })
   it("say a line is only for an underline, and which lines there are", {

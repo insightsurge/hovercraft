@@ -131,7 +131,7 @@ describe("a host that Shiny draws again or removes", {
     expect_true(page$wait_until(sprintf(
       "document.getElementById('%s').getAttribute('%s') === 'pin'",
       id,
-      tip_attribute("open")
+      engine_attribute("open")
     )))
   }
   close_tips <- function() {
@@ -144,7 +144,7 @@ describe("a host that Shiny draws again or removes", {
   row_template <- function(p) {
     p$evaluate(sprintf(
       "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.getAttribute('%s')",
-      tip_attribute("template")
+      engine_attribute("template")
     ))
   }
 
@@ -156,7 +156,7 @@ describe("a host that Shiny draws again or removes", {
     expect_true(page$wait_until("document.querySelector('#leaks_rt .rt-td') !== null"))
     expect_true(page$wait_until(sprintf(
       "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.hasAttribute('%s') === true",
-      tip_attribute("template")
+      engine_attribute("template")
     )))
     first_template <<- row_template(page)
   })
@@ -237,7 +237,7 @@ describe("a host that Shiny draws again or removes", {
     expect_true(fresh$wait_until("document.querySelector('#leaks_rt [class*=\"hc-row-\"]') !== null"))
     expect_true(fresh$wait_until(sprintf(
       "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.hasAttribute('%s') === true",
-      tip_attribute("template")
+      engine_attribute("template")
     )))
     expect_identical(row_template(page), row_template(fresh))
     expect_false(identical(row_template(page), first_template))

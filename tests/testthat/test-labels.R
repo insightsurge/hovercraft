@@ -1,33 +1,33 @@
 describe("the keys of the page's words", {
   it("are the engine's, read from its rules, then hovercraft's own, in one list", {
-    defaults <- tip_label_defaults()
-    engine_keys <- names(tip_rules()$labels$defaults)
+    defaults <- label_defaults()
+    engine_keys <- names(engine_rules()$labels$defaults)
     expect_identical(names(defaults), c(engine_keys, "less"))
     expect_false(anyDuplicated(names(defaults)) > 0L)
     expect_identical(sum(names(defaults) == "pin"), 1L)
     expect_identical(defaults[["pin"]], "Pin")
     expect_identical(defaults[["less"]], "Less")
-    expect_identical(defaults[["close"]], tip_rules()$labels$defaults$close)
+    expect_identical(defaults[["close"]], engine_rules()$labels$defaults$close)
   })
 
   it("give the More script the same built-in words as the list", {
-    more <- dep_config(tip_more_dependency(), "hc-more-config")$labels
-    expect_identical(more$more, tip_label_defaults()[["more"]])
-    expect_identical(more$less, tip_label_defaults()[["less"]])
-    runtime <- dep_config(tip_runtime_dependency())
-    expect_identical(unlist(runtime$labels), tip_label_defaults())
-    expect_identical(runtime$attributes$labels, tip_labels_attribute())
+    more <- dep_config(more_dependency(), "hc-more-config")$labels
+    expect_identical(more$more, label_defaults()[["more"]])
+    expect_identical(more$less, label_defaults()[["less"]])
+    runtime <- dep_config(runtime_dependency())
+    expect_identical(unlist(runtime$labels), label_defaults())
+    expect_identical(runtime$attributes$labels, labels_attribute())
   })
 
   it("name every key in the help text", {
-    help <- tip_label_help()
-    for (key in names(tip_label_defaults())) {
+    help <- label_help()
+    for (key in names(label_defaults())) {
       expect_true(grepl(paste0("`", key, "`"), help, fixed = TRUE), info = key)
     }
   })
 
   it("say which keys take placeholders, and only those", {
-    braces <- Filter(function(word) grepl("{", word, fixed = TRUE), tip_label_defaults())
+    braces <- Filter(function(word) grepl("{", word, fixed = TRUE), label_defaults())
     expect_identical(
       lapply(braces, function(word) regmatches(word, gregexpr("\\{[a-z]+\\}", word))[[1]]),
       list(
@@ -54,26 +54,26 @@ describe("the keys of the page's words", {
   })
 
   it("write the attribute after the engine's prefix", {
-    expect_identical(tip_labels_attribute(), paste0("data-", tip_names()$prefix, "-labels"))
+    expect_identical(labels_attribute(), paste0("data-", engine_names()$prefix, "-labels"))
   })
 })
 
-describe("tip_check_labels()", {
+describe("check_labels()", {
   it("gives NULL for none", {
-    expect_null(tip_check_labels(NULL))
+    expect_null(check_labels(NULL))
   })
 
   it("takes a named character vector or a list of strings, and keeps the words as written", {
     expect_identical(
-      tip_check_labels(c(close = "Schliessen", pinned = "{label}: angeheftet")),
+      check_labels(c(close = "Schliessen", pinned = "{label}: angeheftet")),
       list(close = "Schliessen", pinned = "{label}: angeheftet")
     )
-    expect_identical(tip_check_labels(list(copy = "Kopieren")), list(copy = "Kopieren"))
+    expect_identical(check_labels(list(copy = "Kopieren")), list(copy = "Kopieren"))
   })
 
   it("takes every key of the list, hovercraft's own too", {
-    all <- stats::setNames(paste("word", seq_along(tip_label_defaults())), names(tip_label_defaults()))
-    expect_identical(tip_check_labels(all), as.list(all))
+    all <- stats::setNames(paste("word", seq_along(label_defaults())), names(label_defaults()))
+    expect_identical(check_labels(all), as.list(all))
   })
 
   it("stops on a value that is not a named, non-empty, unique set of words", {
@@ -89,23 +89,23 @@ describe("tip_check_labels()", {
       "a list of numbers" = list(close = 1)
     )
     for (what in names(bad)) {
-      expect_error(tip_check_labels(bad[[what]]), class = "hc_error_argument", info = what)
+      expect_error(check_labels(bad[[what]]), class = "hc_error_argument", info = what)
     }
   })
 
   it("prints a key with braces as it is, not as cli would read it", {
-    error <- expect_error(tip_check_labels(c("{boom" = "x")), class = "hc_error_labels")
+    error <- expect_error(check_labels(c("{boom" = "x")), class = "hc_error_labels")
     expect_match(conditionMessage(error), "{boom", fixed = TRUE)
   })
 
   it("stops on a key that is not a label, names the valid keys and guesses a misspelt one", {
-    error <- expect_error(tip_check_labels(c(clsoe = "x", other = "y")), class = "hc_error_labels")
+    error <- expect_error(check_labels(c(clsoe = "x", other = "y")), class = "hc_error_labels")
     message <- conditionMessage(error)
     expect_match(message, "clsoe", fixed = TRUE)
     expect_match(message, "other", fixed = TRUE)
     expect_match(message, "Did you mean \"close\" for \"clsoe\"", fixed = TRUE)
     expect_false(grepl("for \"other\"", message, fixed = TRUE))
-    for (key in names(tip_label_defaults())) {
+    for (key in names(label_defaults())) {
       expect_match(message, paste0("\"", key, "\""), fixed = TRUE)
     }
     expect_s3_class(error, "hc_error")
@@ -118,15 +118,15 @@ describe("tip_on(labels = )", {
   it("writes the words as JSON on the tag, and nothing without them", {
     tag <- tipped(labels = c(close = "Schliessen", more_pinned = "Mehr, wenn angeheftet"))
     expect_identical(
-      jsonlite::fromJSON(htmltools::tagGetAttribute(tag, tip_labels_attribute()), simplifyVector = FALSE),
+      jsonlite::fromJSON(htmltools::tagGetAttribute(tag, labels_attribute()), simplifyVector = FALSE),
       list(close = "Schliessen", more_pinned = "Mehr, wenn angeheftet")
     )
-    expect_null(htmltools::tagGetAttribute(tipped(), tip_labels_attribute()))
+    expect_null(htmltools::tagGetAttribute(tipped(), labels_attribute()))
   })
 
   it("leaves a {label} placeholder as written", {
     tag <- tipped(labels = c(pinned = "{label}: angeheftet"))
-    expect_match(htmltools::tagGetAttribute(tag, tip_labels_attribute()), "{label}: angeheftet", fixed = TRUE)
+    expect_match(htmltools::tagGetAttribute(tag, labels_attribute()), "{label}: angeheftet", fixed = TRUE)
   })
 
   it("needs no pin and keeps the runtime in the dependencies", {
@@ -144,10 +144,10 @@ describe("tip_on(labels = )", {
   it("is replaced with the tip when the tag is tipped again", {
     first <- tipped(labels = c(close = "Schliessen"))
     again <- tip_on(first, "Another tip")
-    expect_null(htmltools::tagGetAttribute(again, tip_labels_attribute()))
+    expect_null(htmltools::tagGetAttribute(again, labels_attribute()))
     changed <- tip_on(first, "Another tip", labels = c(copy = "Kopieren"))
     expect_identical(
-      jsonlite::fromJSON(htmltools::tagGetAttribute(changed, tip_labels_attribute()), simplifyVector = FALSE),
+      jsonlite::fromJSON(htmltools::tagGetAttribute(changed, labels_attribute()), simplifyVector = FALSE),
       list(copy = "Kopieren")
     )
   })
@@ -155,7 +155,7 @@ describe("tip_on(labels = )", {
   it("goes with the tip when the tip is taken away", {
     first <- tipped(labels = c(close = "Schliessen"))
     gone <- tip_on(first, NA_character_)
-    expect_null(htmltools::tagGetAttribute(gone, tip_labels_attribute()))
+    expect_null(htmltools::tagGetAttribute(gone, labels_attribute()))
   })
 
   it("stops when the call gives no tip for the words to go with", {
@@ -172,18 +172,18 @@ describe("tip_on(labels = )", {
     off <- htmltools::tags$button("Run", disabled = NA)
     tag <- tip_on(off, "Runs it", when_disabled = "Pick data", labels = c(not_available = "Nicht verfuegbar:"))
     expect_identical(
-      jsonlite::fromJSON(htmltools::tagGetAttribute(tag, tip_labels_attribute()), simplifyVector = FALSE),
+      jsonlite::fromJSON(htmltools::tagGetAttribute(tag, labels_attribute()), simplifyVector = FALSE),
       list(not_available = "Nicht verfuegbar:")
     )
     expect_identical(
-      tag$children[[1]]$attribs[[tip_labels_attribute()]],
-      htmltools::tagGetAttribute(tag, tip_labels_attribute())
+      tag$children[[1]]$attribs[[labels_attribute()]],
+      htmltools::tagGetAttribute(tag, labels_attribute())
     )
     only_reason <- tip_on(off, when_disabled = "Pick data", labels = c(close = "Zu"))
-    expect_false(is.null(htmltools::tagGetAttribute(only_reason, tip_labels_attribute())))
+    expect_false(is.null(htmltools::tagGetAttribute(only_reason, labels_attribute())))
     again <- tip_on(tag, "Runs it", when_disabled = "Pick data")
-    expect_null(htmltools::tagGetAttribute(again, tip_labels_attribute()))
-    expect_null(htmltools::tagGetAttribute(again$children[[1]], tip_labels_attribute()))
+    expect_null(htmltools::tagGetAttribute(again, labels_attribute()))
+    expect_null(htmltools::tagGetAttribute(again$children[[1]], labels_attribute()))
   })
 })
 

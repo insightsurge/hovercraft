@@ -2,20 +2,20 @@
 # string, three numbers from 0 to 255) or a CSS variable (`--team-blue` or `var(--team-blue)`), which the browser works
 # out and R cannot measure. Values end up in a <style> block, so each is read from a short allowed set of characters.
 
-tip_var_pattern <- "^(var\\([[:space:]]*--[A-Za-z][A-Za-z0-9_-]*[[:space:]]*\\)|--[A-Za-z][A-Za-z0-9_-]*)$"
+var_pattern <- "^(var\\([[:space:]]*--[A-Za-z][A-Za-z0-9_-]*[[:space:]]*\\)|--[A-Za-z][A-Za-z0-9_-]*)$"
 
-tip_is_var <- function(x) {
-  is.character(x) && length(x) == 1L && !is.na(x) && grepl(tip_var_pattern, x)
+is_var <- function(x) {
+  is.character(x) && length(x) == 1L && !is.na(x) && grepl(var_pattern, x)
 }
 
 # `var(--x)` for `--x` or `var( --x )`.
-tip_var <- function(x) {
+css_var <- function(x) {
   if (startsWith(x, "var(")) x else paste0("var(", x, ")")
 }
 
 # c(red, green, blue, alpha) with colour from 0 to 255 and alpha from 0 to 1, or NULL when `x` is no colour. Numbers are
 # red, green and blue, never an R palette index.
-tip_channels <- function(x) {
+colour_channels <- function(x) {
   if (is.numeric(x)) {
     ok <- isTRUE(checkmate::check_numeric(x, len = 3L, lower = 0, upper = 255, any.missing = FALSE))
     return(if (ok) c(as.numeric(x), 1) else NULL)
@@ -54,11 +54,11 @@ tip_channels <- function(x) {
 }
 
 # The colour as CSS: #rrggbb, or rgba() when it is not opaque; a variable as var(--x). NULL when it is neither.
-tip_colour <- function(x) {
-  if (tip_is_var(x)) {
-    return(tip_var(x))
+css_colour <- function(x) {
+  if (is_var(x)) {
+    return(css_var(x))
   }
-  channels <- tip_channels(x)
+  channels <- colour_channels(x)
   if (is.null(channels)) {
     return(NULL)
   }
@@ -70,18 +70,18 @@ tip_colour <- function(x) {
 }
 
 # `x` laid over the opaque colour `over`, as #rrggbb: what shows when a translucent colour is drawn on it.
-tip_composite <- function(x, over) {
-  front <- tip_channels(x)
-  back <- tip_channels(over)[1:3]
+composite_over <- function(x, over) {
+  front <- colour_channels(x)
+  back <- colour_channels(over)[1:3]
   mixed <- front[1:3] * front[[4]] + back * (1 - front[[4]])
   mixed <- floor(mixed + 0.5)
   tolower(grDevices::rgb(mixed[[1]], mixed[[2]], mixed[[3]], maxColorValue = 255))
 }
 
 # The contrast ratio of `fg` on `bg` (both colours R can read), the foreground's alpha laid over the background.
-tip_contrast <- function(fg, bg) {
-  front <- tip_channels(fg)
-  back <- tip_channels(bg)[1:3] / 255
+contrast_ratio <- function(fg, bg) {
+  front <- colour_channels(fg)
+  back <- colour_channels(bg)[1:3] / 255
   mixed <- front[1:3] / 255 * front[[4]] + back * (1 - front[[4]])
   luminance <- function(channels) {
     sum(ifelse(channels <= 0.04045, channels / 12.92, ((channels + 0.055) / 1.055)^2.4) * c(0.2126, 0.7152, 0.0722))
@@ -92,18 +92,18 @@ tip_contrast <- function(fg, bg) {
 
 # Text that is safe in a CSS declaration (a shadow, a font family, a custom property's value): a short set of
 # characters, with nothing that could end the declaration, open a block, add a URL or comment.
-tip_css_text <- function(x) {
+css_text <- function(x) {
   # Spaces alone would write a declaration with no value.
   if (!isTRUE(checkmate::check_string(x)) || !nzchar(trimws(x))) {
     return(NULL)
   }
   bad <- grepl("[^A-Za-z0-9 ,.'\"()#%_+*-]", x) || grepl("url\\(|expression\\(|@import", x, ignore.case = TRUE)
-  if (bad || !tip_quotes_balanced(x)) NULL else trimws(x)
+  if (bad || !quotes_balanced(x)) NULL else trimws(x)
 }
 
 # Whether every quote and bracket that opens in `x` closes: an unclosed one would swallow the rest of the stylesheet.
 # A quote of the other kind or a bracket inside a string is text, as in "it's".
-tip_quotes_balanced <- function(x) {
+quotes_balanced <- function(x) {
   open <- ""
   depth <- 0L
   for (char in strsplit(x, "")[[1]]) {
@@ -124,6 +124,6 @@ tip_quotes_balanced <- function(x) {
 }
 
 # A corner: a number of pixels, a CSS length or a variable.
-tip_length <- function(x) {
-  tip_read_length(x, tip_kinds()$radius$with[[1]])
+read_radius <- function(x) {
+  read_length(x, value_kinds()$radius$with[[1]])
 }

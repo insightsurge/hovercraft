@@ -21,12 +21,12 @@ describe("a themed page", {
   look <- function() {
     jsonlite::fromJSON(page$evaluate(sprintf(
       "(() => { const t = document.querySelector('.%s:not([hidden])'); const s = getComputedStyle(t); return JSON.stringify({ bg: s.backgroundColor, ink: s.color, radius: s.borderTopLeftRadius }); })()",
-      tip_names()$css
+      engine_names()$css
     )))
   }
 
   it("draws the tip in the theme's light colours and corner", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     expect_identical(page$hover("#go"), "Runs the check")
     got <- look()
     expect_identical(got$bg, "rgb(27, 58, 107)")
@@ -53,11 +53,11 @@ describe("a page with no theme", {
   page <- local_page(theme_page(dir, NULL), environment())
 
   it("keeps the engine's own colours: the page's text colour as the fill", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$hover("#go")
     bg <- page$evaluate(sprintf(
       "getComputedStyle(document.querySelector('.%s:not([hidden])')).backgroundColor",
-      tip_names()$css
+      engine_names()$css
     ))
     expect_match(bg, "^rgb\\(")
     expect_false(identical(bg, "rgb(27, 58, 107)"))
@@ -100,7 +100,7 @@ describe("a theme's more block and accent on the More button", {
   }
 
   it("draws the button in the tag's more block", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$hover("#boxed")
     expect_true(ink_is("rgb(124, 45, 18)"))
     got <- look()
@@ -119,14 +119,14 @@ describe("a theme's more block and accent on the More button", {
     page$hover("#plain")
     tip_ink <- page$evaluate(sprintf(
       "getComputedStyle(document.querySelector('.%s:not([hidden])')).color",
-      tip_names()$css
+      engine_names()$css
     ))
     expect_true(ink_is(tip_ink))
     expect_identical(look()$radius, "4px")
     # The strip sits outside the box, so it is given the tip's typeface and size, not the page's.
     fonts <- jsonlite::fromJSON(page$evaluate(sprintf(
       "JSON.stringify([getComputedStyle(document.querySelector('.%s:not([hidden])')).fontFamily, getComputedStyle(%s.parentNode).fontFamily])",
-      tip_names()$css,
+      engine_names()$css,
       button
     )))
     expect_identical(fonts[[2]], fonts[[1]])
@@ -172,13 +172,13 @@ block_app <- function(themed) {
 block_look <- function(page) {
   jsonlite::fromJSON(page$evaluate(sprintf(
     "(() => { const tip = document.querySelector('.%s:not([hidden])'); const pick = (node) => { const s = getComputedStyle(node); return { ink: s.color, bg: s.backgroundColor, size: s.fontSize, weight: s.fontWeight, style: s.fontStyle, textCase: s.textTransform, tracking: s.letterSpacing, pad: s.paddingTop, edge: s.borderTopWidth, edgeInk: s.borderTopColor, radius: s.borderTopLeftRadius }; }; return JSON.stringify({ tip: pick(tip), foot: pick(tip.querySelector('.hc-slot-divider + .hc-tip-group')), output: pick(tip.querySelector('.hc-output')) }); })()",
-    tip_names()$css
+    engine_names()$css
   )))
 }
 
 block_open <- function(page) {
   page$hover("#go")
-  page$wait_until(sprintf("document.querySelector('.%s:not([hidden]) .hc-output #note') !== null", tip_names()$css))
+  page$wait_until(sprintf("document.querySelector('.%s:not([hidden]) .hc-output #note') !== null", engine_names()$css))
 }
 
 describe("a theme's foot and output blocks", {
@@ -270,9 +270,9 @@ describe("a title's kicker and meta", {
   page <- local_page(page_of(), environment())
 
   it("show above and under the title, styled by their blocks", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$hover("#go")
-    css <- tip_names()$css
+    css <- engine_names()$css
     got <- jsonlite::fromJSON(page$evaluate(sprintf(
       "(() => { const t = document.querySelector('.%1$s:not([hidden])'); const pick = (part) => { const n = t.querySelector('.%1$s-' + part); const s = getComputedStyle(n); return { words: n.textContent, ink: s.color, style: s.fontStyle, textCase: s.textTransform, top: n.getBoundingClientRect().top }; }; return JSON.stringify({ kicker: pick('kicker'), title: pick('title'), meta: pick('meta') }); })()",
       css
@@ -308,7 +308,7 @@ describe("a theme's blocks beside the text block, a status badge and More", {
     )
   )
   page <- local_page(path, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   look <- function(selector) {
     jsonlite::fromJSON(page$evaluate(sprintf(
       "(() => { const s = getComputedStyle(document.querySelector('%s')); return JSON.stringify({ ink: s.color, bg: s.backgroundColor, size: s.fontSize }); })()",
@@ -317,7 +317,7 @@ describe("a theme's blocks beside the text block, a status badge and More", {
   }
 
   it("draws the foot's words in the foot block, not the text block", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$hover("#go")
     got <- look(sprintf(".%s:not([hidden]) .hc-slot-divider + .hc-tip-group .%s-text", css, css))
     expect_identical(c(got$ink, got$size), c("rgb(15, 118, 110)", "13px"))
@@ -357,11 +357,11 @@ describe("a status badge under a preset", {
   page <- local_page(path, environment())
 
   it("takes the status's colours, not the preset's", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$hover("#go")
     got <- jsonlite::fromJSON(page$evaluate(sprintf(
       "(() => { const s = getComputedStyle(document.querySelector('.%1$s:not([hidden]) .%1$s-badge')); return JSON.stringify([s.color, s.backgroundColor]); })()",
-      tip_names()$css
+      engine_names()$css
     )))
     expect_identical(got, c("rgb(88, 21, 28)", "rgb(248, 215, 218)"))
   })

@@ -12,33 +12,33 @@ describe("the table layer's engine names", {
       pin = "pin"
     )
     for (key in attributes) {
-      expect_true(nzchar(tip_attribute(key)), info = key)
+      expect_true(nzchar(engine_attribute(key)), info = key)
       expect_true(
-        tip_attribute(key) %in% unlist(jsonlite::read_json(tip_path("tip.json"))$attributes),
+        engine_attribute(key) %in% unlist(jsonlite::read_json(engine_path("tip.json"))$attributes),
         info = paste("tip.json lacks the attribute for", key)
       )
     }
-    script <- paste(readLines(tip_path("www", "tip.js"), warn = FALSE), collapse = "\n")
+    script <- paste(readLines(engine_path("www", "tip.js"), warn = FALSE), collapse = "\n")
     expect_match(script, "define,", fixed = TRUE)
     expect_match(script, "window.Hovercraft = api;", fixed = TRUE)
     # The layer removes the engine's hidden descriptions (a span of this class, named by aria-describedby) when a
     # widget reuses a row; a new engine copy that renames either must fail here.
     expect_match(script, "`${CSS}-desc`", fixed = TRUE)
     expect_match(script, "aria-describedby", fixed = TRUE)
-    expect_identical(tip_names()$css, "hc-tip")
+    expect_identical(engine_names()$css, "hc-tip")
   })
 
   it("stops on a key the contract does not list", {
-    err <- expect_error(tip_attribute("text"), class = "hc_error_argument")
+    err <- expect_error(engine_attribute("text"), class = "hc_error_argument")
     expect_match(conditionMessage(err), "text", fixed = TRUE)
     expect_match(conditionMessage(err), "tip", fixed = TRUE)
     expect_match(conditionMessage(err), "template", fixed = TRUE)
-    expect_error(tip_attribute(1), class = "hc_error_argument")
-    expect_error(tip_attribute(NULL), class = "hc_error_argument")
-    expect_error(tip_attribute(""), class = "hc_error_argument")
-    expect_match(conditionMessage(expect_error(tip_attribute(character(0)))), "character(0)", fixed = TRUE)
-    expect_error(tip_attribute(NA_character_), class = "hc_error_argument")
-    expect_error(tip_attribute(c("tip", "id")), class = "hc_error_argument")
+    expect_error(engine_attribute(1), class = "hc_error_argument")
+    expect_error(engine_attribute(NULL), class = "hc_error_argument")
+    expect_error(engine_attribute(""), class = "hc_error_argument")
+    expect_match(conditionMessage(expect_error(engine_attribute(character(0)))), "character(0)", fixed = TRUE)
+    expect_error(engine_attribute(NA_character_), class = "hc_error_argument")
+    expect_error(engine_attribute(c("tip", "id")), class = "hc_error_argument")
   })
 })
 
@@ -72,9 +72,9 @@ describe("tip_table() on a DT table", {
 
   it("marks rows through the engine's own attribute names", {
     got <- tip_table(dt(), rows = "{{ team }}")
-    expect_match(js(got$x$options$createdRow), tip_attribute("template"), fixed = TRUE)
+    expect_match(js(got$x$options$createdRow), engine_attribute("template"), fixed = TRUE)
     expect_match(js(got$x$options$createdRow), "Hovercraft.table.mark(row, ", fixed = TRUE)
-    expect_match(js(got$x$options$createdRow), tip_attribute("record"), fixed = TRUE)
+    expect_match(js(got$x$options$createdRow), engine_attribute("record"), fixed = TRUE)
   })
 
   it("gives a cell with no long form of its own an empty one when its row's opens on hover or pin", {
@@ -83,7 +83,7 @@ describe("tip_table() on a DT table", {
     cell <- Filter(function(def) !is.null(def$createdCell), got$x$options$columnDefs)[[1]]
     expect_match(
       js(cell$createdCell),
-      paste0("\"", tip_attribute("more_template"), "\":\"table_no_more\""),
+      paste0("\"", engine_attribute("more_template"), "\":\"table_no_more\""),
       fixed = TRUE
     )
     expect_identical(got$jsHooks$render[[1]]$data$defines[["table_no_more"]], "[]")
@@ -118,7 +118,7 @@ describe("tip_table() on a DT table", {
       regexpr("(?<=Hovercraft\\.table\\.define\\()\\{.*?\\}(?=, \")", js(got$x$options$preDrawCallback), perl = TRUE)
     )
     used <- function(code) {
-      regmatches(code, gregexpr(paste0("(?<=\"", tip_attribute("template"), "\":\")[^\"]+"), code, perl = TRUE))[[1]]
+      regmatches(code, gregexpr(paste0("(?<=\"", engine_attribute("template"), "\":\")[^\"]+"), code, perl = TRUE))[[1]]
     }
     cells <- Filter(function(def) !is.null(def$createdCell), got$x$options$columnDefs)
     templates <- c(
@@ -174,19 +174,19 @@ describe("tip_table() on a DT table", {
 
   it("writes the placement and the fixed kind as the engine's attributes", {
     got <- tip_table(dt(), rows = "{{ team }}", placement = "right")
-    expect_match(js(got$x$options$createdRow), tip_attribute("placement"), fixed = TRUE)
+    expect_match(js(got$x$options$createdRow), engine_attribute("placement"), fixed = TRUE)
     expect_match(js(got$x$options$createdRow), "\"right\"", fixed = TRUE)
-    expect_match(js(got$x$options$createdRow), paste0("\"", tip_attribute("kind"), "\":\"table_row\""), fixed = TRUE)
+    expect_match(js(got$x$options$createdRow), paste0("\"", engine_attribute("kind"), "\":\"table_row\""), fixed = TRUE)
   })
 
   it("writes a fixed kind for rows, cells and headers whether or not there is an id", {
     got <- tip_table(dt(), rows = "{{ team }}", cells = c(wins = "{{ wins }}"), headers = c(wins = "Won"))
-    kind <- function(target) paste0("\"", tip_attribute("kind"), "\":\"table_", target, "\"")
+    kind <- function(target) paste0("\"", engine_attribute("kind"), "\":\"table_", target, "\"")
     expect_match(js(got$x$options$createdRow), kind("row"), fixed = TRUE)
     cells <- Filter(function(def) !is.null(def$createdCell), got$x$options$columnDefs)
     expect_match(js(cells[[1]]$createdCell), kind("cell"), fixed = TRUE)
     expect_match(js(got$x$options$initComplete), kind("header"), fixed = TRUE)
-    expect_no_match(js(got$x$options$createdRow), tip_attribute("id"), fixed = TRUE)
+    expect_no_match(js(got$x$options$createdRow), engine_attribute("id"), fixed = TRUE)
   })
 
   it("with an id asks the layer for the data row, and tells it how to build each tip id", {
@@ -234,8 +234,8 @@ describe("tip_table() on a DT table", {
 
   it("hands the layer the engine's kind attribute and description class, for the keyboard and for stale descriptions", {
     cfg <- tip_table(dt(), rows = "{{ team }}")$jsHooks$render[[1]]$data
-    expect_identical(cfg$kind, tip_attribute("kind"))
-    expect_identical(cfg$desc, paste0(tip_names()$css, "-desc"))
+    expect_identical(cfg$kind, engine_attribute("kind"))
+    expect_identical(cfg$desc, paste0(engine_names()$css, "-desc"))
     expect_match(
       js(tip_table(dt(), rows = "x")$jsHooks$render[[1]]$code),
       "Hovercraft.table.keyboard(el, cfg.kind)",
@@ -302,7 +302,7 @@ describe("tip_table() on a reactable table", {
     expect_null(cfg$records)
     expect_named(cfg$cells, "1")
     expect_named(cfg$headers, "2")
-    expect_identical(cfg$rows$record, tip_attribute("record"))
+    expect_identical(cfg$rows$record, engine_attribute("record"))
   })
 
   it("keeps the table's own classes, as a string or as a function", {
@@ -354,7 +354,7 @@ describe("tip_table() on a reactable table", {
       id = "mod1-league_tips"
     )
     cfg <- got$jsHooks$render[[1]]$data
-    expect_identical(cfg$rows$id, list(attribute = tip_attribute("id"), base = "mod1-league_tips", target = "row"))
+    expect_identical(cfg$rows$id, list(attribute = engine_attribute("id"), base = "mod1-league_tips", target = "row"))
     expect_identical(cfg$cells[["1"]]$id$column, 2L)
     expect_identical(cfg$cells[["1"]]$id$target, "cell")
     expect_identical(cfg$headers[["2"]]$id$column, 3L)
@@ -364,8 +364,8 @@ describe("tip_table() on a reactable table", {
 
   it("hands the layer the kind attribute, the description class and the keyboard call", {
     got <- tip_table(rt(), rows = "{{ team }}")
-    expect_identical(got$jsHooks$render[[1]]$data$kind, tip_attribute("kind"))
-    expect_identical(got$jsHooks$render[[1]]$data$desc, paste0(tip_names()$css, "-desc"))
+    expect_identical(got$jsHooks$render[[1]]$data$kind, engine_attribute("kind"))
+    expect_identical(got$jsHooks$render[[1]]$data$desc, paste0(engine_names()$css, "-desc"))
     expect_match(js(got$jsHooks$render[[1]]$code), "Hovercraft.table.keyboard(el, cfg.kind)", fixed = TRUE)
   })
 
@@ -474,7 +474,7 @@ describe("tip_spec()", {
 })
 
 describe("tip_spec() in tip_table()", {
-  placement_key <- function() tip_attribute("placement")
+  placement_key <- function() engine_attribute("placement")
 
   it("gives a row its own placement, over the table's", {
     got <- tip_table(dt(), rows = tip_spec("{{ team }}", placement = "left"), placement = "right")
@@ -585,10 +585,10 @@ describe("tip_spec() in tip_table()", {
 })
 
 describe("tip_table() anchors the tips of cells and header cells on their content", {
-  anchor <- function() tip_attribute("anchor")
+  anchor <- function() engine_attribute("anchor")
   it("uses a value the engine knows, under the engine's own attribute", {
-    expect_true("content" %in% unlist(tip_rules()$anchor$values))
-    expect_identical(tip_attribute("anchor"), paste0("data-", tip_names()$prefix, "-anchor"))
+    expect_true("content" %in% unlist(engine_rules()$anchor$values))
+    expect_identical(engine_attribute("anchor"), paste0("data-", engine_names()$prefix, "-anchor"))
   })
 
   it("writes the anchor on a DT table's cells and header cells, never on its rows", {
@@ -609,7 +609,7 @@ describe("tip_table() anchors the tips of cells and header cells on their conten
 
 describe("tip_table(marker =)", {
   marker_attr <- function(key = NULL) {
-    paste0("data-", tip_names()$prefix, "-marker", if (!is.null(key)) paste0("-", key))
+    paste0("data-", engine_names()$prefix, "-marker", if (!is.null(key)) paste0("-", key))
   }
   # What the layer is told to write on each kind of target of a DT table.
   cell_spec <- function(got) {
@@ -698,7 +698,7 @@ describe("tip_table(style =)", {
     cells <- Filter(function(def) !is.null(def$createdCell), got$x$options$columnDefs)
     js(cells[[column]]$createdCell)
   }
-  preset <- function() tip_attribute("preset")
+  preset <- function() engine_attribute("preset")
   theme_dep <- function(widget) {
     names <- vapply(widget$dependencies, function(d) d$name, "")
     names[startsWith(names, "hc-theme-")]
@@ -715,13 +715,13 @@ describe("tip_table(style =)", {
     )
     expect_match(js(got$x$options$createdRow), sprintf("\"%s\":\"sober\"", preset()), fixed = TRUE)
     expect_match(look_of(got), sprintf("\"%s\":\"sober\"", preset()), fixed = TRUE)
-    expect_match(look_of(got), sprintf("\"%s\":\"league\"", tip_attribute("class")), fixed = TRUE)
+    expect_match(look_of(got), sprintf("\"%s\":\"league\"", engine_attribute("class")), fixed = TRUE)
     expect_match(js(got$x$options$initComplete), sprintf("\"%s\":\"sober\"", preset()), fixed = TRUE)
   })
 
   it("takes a preset name and a theme, and adds the theme's stylesheet once", {
     got <- tip_table(dt(), cells = c(wins = "{{ wins }}", losses = "{{ losses }}"), style = ink)
-    expect_match(look_of(got), tip_theme_attribute(), fixed = TRUE)
+    expect_match(look_of(got), theme_attribute(), fixed = TRUE)
     expect_length(theme_dep(got), 1L)
     named <- tip_table(dt(), cells = c(wins = "{{ wins }}"), style = "dense")
     expect_match(look_of(named), "\"dense\"", fixed = TRUE)
@@ -749,7 +749,7 @@ describe("tip_table(style =)", {
     )
     own <- look_of(got, 1L)
     expect_match(own, sprintf("\"%s\":\"dense\"", preset()), fixed = TRUE)
-    expect_match(own, sprintf("\"%s\":\"league\"", tip_attribute("class")), fixed = TRUE)
+    expect_match(own, sprintf("\"%s\":\"league\"", engine_attribute("class")), fixed = TRUE)
     expect_match(look_of(got, 2L), sprintf("\"%s\":\"sober\"", preset()), fixed = TRUE)
   })
 
@@ -759,7 +759,7 @@ describe("tip_table(style =)", {
       rows = tip_spec("{{ team }}", style = ink),
       cells = list(wins = tip_spec("x", style = "dense"))
     )
-    expect_match(js(got$x$options$createdRow), tip_theme_attribute(), fixed = TRUE)
+    expect_match(js(got$x$options$createdRow), theme_attribute(), fixed = TRUE)
     expect_match(look_of(got), "\"dense\"", fixed = TRUE)
     expect_length(theme_dep(got), 1L)
   })
@@ -770,7 +770,7 @@ describe("tip_table(style =)", {
       cells = list(wins = tip_spec("{{ wins }}", style = tip_style(gap = 2)), losses = "{{ losses }}"),
       style = tip_style("sober", motion = "slide")
     )
-    expect_match(look_of(got, 1L), tip_theme_attribute(), fixed = TRUE)
+    expect_match(look_of(got, 1L), theme_attribute(), fixed = TRUE)
     expect_match(look_of(got, 1L), sprintf("\"%s\":\"sober\"", preset()), fixed = TRUE)
     expect_length(theme_dep(got), 2L)
     expect_match(
@@ -796,7 +796,7 @@ describe("tip_table(style =)", {
 })
 
 describe("tip_spec(more =) in tip_table()", {
-  held_template <- function() tip_more_attribute("held-template")
+  held_template <- function() more_attribute("held-template")
 
   it("stores more on tip_spec(), as words, a template or a tip_more(), and validates it", {
     s <- tip_spec("{{ team }}", more = tip_more("{{ note }}", on = "hover"))
@@ -813,8 +813,8 @@ describe("tip_spec(more =) in tip_table()", {
     expect_match(js(defs[[1]]$createdCell), "dtRecord(data, {\"team\":0,\"note\":3,\"wins\":1}, true)", fixed = TRUE)
     expect_match(js(defs[[1]]$createdCell), held_template(), fixed = TRUE)
     # The engine's attributes are not written; they are what the button writes, and the layer takes them off a reused row.
-    expect_no_match(js(defs[[1]]$createdCell), sprintf("\"%s\":", tip_attribute("more_on")), fixed = TRUE)
-    expect_match(js(defs[[1]]$createdCell), sprintf("\"reset\":[\"%s\"", tip_attribute("more")), fixed = TRUE)
+    expect_no_match(js(defs[[1]]$createdCell), sprintf("\"%s\":", engine_attribute("more_on")), fixed = TRUE)
+    expect_match(js(defs[[1]]$createdCell), sprintf("\"reset\":[\"%s\"", engine_attribute("more")), fixed = TRUE)
     expect_match(js(defs[[1]]$createdCell), "\"aria-keyshortcuts\":\"M\"", fixed = TRUE)
     expect_length(got_dt$jsHooks$render[[1]]$data$defines, 2L)
     expect_true("hc-more" %in% vapply(got_dt$dependencies, function(dep) dep$name, ""))
@@ -822,27 +822,27 @@ describe("tip_spec(more =) in tip_table()", {
     got_rt <- tip_table(rt(), cells = list(team = tip_spec("{{ team }}", more = tip_template(tip_text("{{ note }}")))))
     cfg <- got_rt$jsHooks$render[[1]]$data
     expect_match(cfg$cells[["0"]]$attrs[[held_template()]], "^table_[a-f0-9]{12}$")
-    expect_null(cfg$cells[["0"]]$attrs[[tip_attribute("more_on")]])
-    expect_null(cfg$cells[["0"]]$attrs[[tip_attribute("more_template")]])
+    expect_null(cfg$cells[["0"]]$attrs[[engine_attribute("more_on")]])
+    expect_null(cfg$cells[["0"]]$attrs[[engine_attribute("more_template")]])
     expect_identical(cfg$cells[["0"]]$attrs[["aria-keyshortcuts"]], "M")
-    expect_true(tip_more_attribute("state") %in% unlist(cfg$cells[["0"]]$reset))
+    expect_true(more_attribute("state") %in% unlist(cfg$cells[["0"]]$reset))
     # A long form on hover writes the engine's attributes itself, so nothing of the button's goes (the text and placement
     # `tip_update()` writes still do).
     hover <- tip_table(
       rt(),
       cells = list(team = tip_spec("{{ team }}", more = tip_more("{{ note }}", on = "hover")))
     )$jsHooks$render[[1]]$data$cells[["0"]]$reset
-    expect_false(tip_more_attribute("state") %in% unlist(hover))
+    expect_false(more_attribute("state") %in% unlist(hover))
     # A header cell has the same default.
     heads <- tip_table(rt(), headers = list(team = tip_spec("The team", more = "More about the team")))
     expect_match(
-      heads$jsHooks$render[[1]]$data$headers[["0"]]$attrs[[tip_more_attribute("held-template")]],
+      heads$jsHooks$render[[1]]$data$headers[["0"]]$attrs[[more_attribute("held-template")]],
       "^table_[a-f0-9]{12}$"
     )
   })
 
   it("resets what tip_update() writes on a node, so another row never inherits it", {
-    text <- tip_attributes()[["text"]]
+    text <- on_attribute_names()[["text"]]
     got <- tip_table(
       rt(),
       rows = tip_spec("{{ team }}"),
@@ -851,10 +851,10 @@ describe("tip_spec(more =) in tip_table()", {
     cfg <- got$jsHooks$render[[1]]$data
     # `tip_update(row =, text =)` writes the text, and `placement =` the placement; a spec without a placement of its own
     # resets that too, one with a placement writes it again on every row.
-    expect_true(all(c(text, tip_attribute("placement")) %in% unlist(cfg$rows$reset)))
+    expect_true(all(c(text, engine_attribute("placement")) %in% unlist(cfg$rows$reset)))
     expect_true(text %in% unlist(cfg$cells[["0"]]$reset))
-    expect_false(tip_attribute("placement") %in% unlist(cfg$cells[["0"]]$reset))
-    expect_identical(cfg$cells[["0"]]$attrs[[tip_attribute("placement")]], "top")
+    expect_false(engine_attribute("placement") %in% unlist(cfg$cells[["0"]]$reset))
+    expect_identical(cfg$cells[["0"]]$attrs[[engine_attribute("placement")]], "top")
   })
 
   it("writes the engine's attributes for on = 'hover', with no button and no key", {
@@ -863,8 +863,8 @@ describe("tip_spec(more =) in tip_table()", {
       cells = list(team = tip_spec("{{ team }}", more = tip_more(tip_template(tip_text("{{ note }}")), on = "hover")))
     )
     cfg <- got$jsHooks$render[[1]]$data
-    expect_match(cfg$cells[["0"]]$attrs[[tip_attribute("more_template")]], "^table_[a-f0-9]{12}$")
-    expect_identical(cfg$cells[["0"]]$attrs[[tip_attribute("more_on")]], "hover")
+    expect_match(cfg$cells[["0"]]$attrs[[engine_attribute("more_template")]], "^table_[a-f0-9]{12}$")
+    expect_identical(cfg$cells[["0"]]$attrs[[engine_attribute("more_on")]], "hover")
     expect_null(cfg$cells[["0"]]$attrs[["aria-keyshortcuts"]])
     expect_false("hc-more" %in% vapply(got$dependencies, function(dep) dep$name, ""))
   })
@@ -876,7 +876,7 @@ describe("tip_spec(more =) in tip_table()", {
       id = "t"
     )
     attrs <- got$jsHooks$render[[1]]$data$rows$attrs
-    expect_identical(attrs[[tip_more_attribute("label")]], "{\"more\":\"Details\"}")
+    expect_identical(attrs[[more_attribute("label")]], "{\"more\":\"Details\"}")
     expect_identical(attrs[["aria-keyshortcuts"]], "P M")
   })
 
@@ -925,20 +925,20 @@ describe("tip_spec(pin = TRUE, events = ) for the rows of tip_table()", {
       id = "t"
     )
     cfg <- got$jsHooks$render[[1]]$data
-    expect_identical(cfg$rows$attrs[[tip_attribute("pin")]], "manual")
+    expect_identical(cfg$rows$attrs[[engine_attribute("pin")]], "manual")
     expect_identical(cfg$rows$attrs[["aria-keyshortcuts"]], "P")
-    expect_null(cfg$cells[["1"]]$attrs[[tip_attribute("pin")]])
+    expect_null(cfg$cells[["1"]]$attrs[[engine_attribute("pin")]])
     expect_null(cfg$cells[["1"]]$attrs[["aria-keyshortcuts"]])
-    expect_null(cfg$headers[["1"]]$attrs[[tip_attribute("pin")]])
+    expect_null(cfg$headers[["1"]]$attrs[[engine_attribute("pin")]])
     got <- tip_table(dt(), rows = pinned, id = "t")
-    expect_match(js(got$x$options$createdRow), sprintf("\"%s\":\"manual\"", tip_attribute("pin")), fixed = TRUE)
+    expect_match(js(got$x$options$createdRow), sprintf("\"%s\":\"manual\"", engine_attribute("pin")), fixed = TRUE)
     expect_match(js(got$x$options$createdRow), "\"aria-keyshortcuts\":\"P\"", fixed = TRUE)
   })
 
   it("takes pin = NULL and pin = FALSE as no pin", {
     for (none in list(tip_spec(rows), tip_spec(rows, pin = NULL), tip_spec(rows, pin = FALSE))) {
       got <- tip_table(rt(), rows = none, id = "t")$jsHooks$render[[1]]$data
-      expect_null(got$rows$attrs[[tip_attribute("pin")]])
+      expect_null(got$rows$attrs[[engine_attribute("pin")]])
       expect_null(got$rows$attrs[["aria-keyshortcuts"]])
     }
     expect_null(tip_spec(rows)$pin)
@@ -951,9 +951,9 @@ describe("tip_spec(pin = TRUE, events = ) for the rows of tip_table()", {
     expect_false("hc-pin" %in% deps(tip_table(dt(), rows = rows, id = "t")))
     expect_false("hc-pin" %in% deps(tip_table(rt(), rows = tip_spec(rows, pin = FALSE), id = "t")))
     plain <- tip_table(rt(), rows = rows, id = "t")$jsHooks$render[[1]]$data
-    expect_null(plain$rows$attrs[[tip_attribute("pin")]])
+    expect_null(plain$rows$attrs[[engine_attribute("pin")]])
     open <- tip_table(rt(), rows = pinned, id = "t")$jsHooks$render[[1]]$data$open
-    expect_identical(open$attribute, tip_contract()$attributes$open)
+    expect_identical(open$attribute, engine_contract()$attributes$open)
     expect_identical(open$pinned, "pin")
     open_dt <- tip_table(dt(), rows = pinned, id = "t")$jsHooks$render[[1]]$data$open
     expect_identical(open_dt, open)
@@ -963,18 +963,18 @@ describe("tip_spec(pin = TRUE, events = ) for the rows of tip_table()", {
     sends <- tip_spec(rows, pin = TRUE, events = c("pin", "copy"))
     got <- tip_table(rt(), rows = sends, cells = c(wins = "{{ wins }}"), id = "t")
     cfg <- got$jsHooks$render[[1]]$data
-    expect_identical(cfg$rows$attrs[[tip_shiny_attribute()]], "pin copy")
-    expect_null(cfg$cells[["1"]]$attrs[[tip_shiny_attribute()]])
-    expect_identical(cfg$rows$attrs[[tip_attribute("pin")]], "manual")
+    expect_identical(cfg$rows$attrs[[shiny_attribute()]], "pin copy")
+    expect_null(cfg$cells[["1"]]$attrs[[shiny_attribute()]])
+    expect_identical(cfg$rows$attrs[[engine_attribute("pin")]], "manual")
     got <- tip_table(dt(), rows = tip_spec(rows, events = "hint"), id = "t")
-    expect_match(js(got$x$options$createdRow), sprintf("\"%s\":\"hint\"", tip_shiny_attribute()), fixed = TRUE)
+    expect_match(js(got$x$options$createdRow), sprintf("\"%s\":\"hint\"", shiny_attribute()), fixed = TRUE)
   })
 
   it("tells the layer where a row that sends events is: the table, the target and the data column's name", {
     got <- tip_table(rt(), rows = tip_spec(rows, pin = TRUE, events = "pin"), id = "t")$jsHooks$render[[1]]$data
-    expect_identical(got$rows$id$address, tip_table_address_attribute())
+    expect_identical(got$rows$id$address, table_address_attribute())
     expect_identical(got$id, "t")
-    expect_identical(tip_runtime_config()$attributes$address, tip_table_address_attribute())
+    expect_identical(runtime_config()$attributes$address, table_address_attribute())
     # A row with no events, and a table with no id, have no address to write.
     expect_null(tip_table(rt(), rows = rows, id = "t")$jsHooks$render[[1]]$data$rows$id$address)
     expect_null(tip_table(rt(), rows = rows)$jsHooks$render[[1]]$data$id)
@@ -983,7 +983,7 @@ describe("tip_spec(pin = TRUE, events = ) for the rows of tip_table()", {
   it("lets a spec for the rows open its long form on the pin, and only with a pin", {
     more <- tip_spec("{{ team }}", more = tip_more("{{ note }}", on = "pin"), pin = TRUE)
     got <- tip_table(rt(), rows = more, id = "t")
-    expect_identical(got$jsHooks$render[[1]]$data$rows$attrs[[tip_attribute("more_on")]], "pin")
+    expect_identical(got$jsHooks$render[[1]]$data$rows$attrs[[engine_attribute("more_on")]], "pin")
     spec <- tip_spec("{{ team }}", more = tip_more("{{ note }}", on = "pin"))
     expect_error(tip_table(rt(), rows = spec, id = "t"), class = "hc_error_pin")
     expect_error(tip_table(rt(), cells = list(team = more), rows = "x", id = "t"), class = "hc_error_pin")
@@ -994,10 +994,10 @@ describe("tip_spec(pin = TRUE, events = ) for the rows of tip_table()", {
     more <- tip_spec("{{ team }}", more = tip_more("{{ note }}", pin = TRUE), pin = TRUE)
     got <- tip_table(rt(), rows = more, id = "t")
     attrs <- got$jsHooks$render[[1]]$data$rows$attrs
-    expect_identical(attrs[[tip_more_attribute("pin")]], "true")
+    expect_identical(attrs[[more_attribute("pin")]], "true")
     expect_identical(attrs[["aria-keyshortcuts"]], "P M")
     plain <- tip_table(rt(), rows = tip_spec("{{ team }}", more = "{{ note }}", pin = TRUE), id = "t")
-    expect_null(plain$jsHooks$render[[1]]$data$rows$attrs[[tip_more_attribute("pin")]])
+    expect_null(plain$jsHooks$render[[1]]$data$rows$attrs[[more_attribute("pin")]])
     spec <- tip_spec("{{ team }}", more = tip_more("{{ note }}", pin = TRUE))
     expect_error(tip_table(rt(), rows = spec, id = "t"), "take `pin = TRUE` out", class = "hc_error_pin")
     expect_error(tip_table(rt(), cells = list(team = more), rows = "x", id = "t"), class = "hc_error_pin")
@@ -1013,11 +1013,11 @@ describe("tip_spec(pin = TRUE, events = ) for the rows of tip_table()", {
       id = "t"
     )
     cfg <- got$jsHooks$render[[1]]$data
-    expect_identical(cfg$rows$attrs[[tip_more_attribute("as")]], "link")
-    expect_null(cfg$rows$attrs[[tip_more_attribute("where")]])
+    expect_identical(cfg$rows$attrs[[more_attribute("as")]], "link")
+    expect_null(cfg$rows$attrs[[more_attribute("where")]])
     for (attrs in list(cfg$cells[["0"]]$attrs, cfg$headers[["0"]]$attrs)) {
-      expect_identical(attrs[[tip_more_attribute("as")]], "link")
-      expect_identical(attrs[[tip_more_attribute("where")]], "end")
+      expect_identical(attrs[[more_attribute("as")]], "link")
+      expect_identical(attrs[[more_attribute("where")]], "end")
     }
   })
 
@@ -1089,22 +1089,22 @@ describe("tip_spec(pin = TRUE, events = ) for the rows of tip_table()", {
 
 describe("tip_table(id =) in a module", {
   it("adds the module's prefix to a plain id, from the session the table is drawn in", {
-    expect_identical(tip_table_id("scores", list(ns = shiny::NS("mod1"))), "mod1-scores")
-    expect_identical(tip_table_id("scores", list(ns = shiny::NS(c("outer", "inner")))), "outer-inner-scores")
+    expect_identical(table_id("scores", list(ns = shiny::NS("mod1"))), "mod1-scores")
+    expect_identical(table_id("scores", list(ns = shiny::NS(c("outer", "inner")))), "outer-inner-scores")
   })
 
   it("leaves an id that has the prefix alone, and an id outside a session as it is", {
-    expect_identical(tip_table_id("mod1-scores", list(ns = shiny::NS("mod1"))), "mod1-scores")
-    expect_identical(tip_table_id("scores", NULL), "scores")
-    expect_identical(tip_table_id(NULL, list(ns = shiny::NS("mod1"))), NULL)
-    expect_identical(tip_table_id("scores", list(ns = function(id) id)), "scores")
-    expect_identical(tip_table_id("scores", list()), "scores")
+    expect_identical(table_id("mod1-scores", list(ns = shiny::NS("mod1"))), "mod1-scores")
+    expect_identical(table_id("scores", NULL), "scores")
+    expect_identical(table_id(NULL, list(ns = shiny::NS("mod1"))), NULL)
+    expect_identical(table_id("scores", list(ns = function(id) id)), "scores")
+    expect_identical(table_id("scores", list()), "scores")
   })
 
   it("is the module's session inside a render function, so the id the table writes has the prefix", {
     module <- function(id) {
       shiny::moduleServer(id, function(input, output, session) {
-        output$tbl <- shiny::renderText(tip_table_id("scores"))
+        output$tbl <- shiny::renderText(table_id("scores"))
       })
     }
     shiny::testServer(function(input, output, session) module("mod1"), {
@@ -1135,30 +1135,30 @@ describe("the _pinned input of a table", {
       list(target = "row", row = 2L, column = NULL, id = "t/row/2"),
       list(target = "row", row = 1L, column = NULL, id = "t/row/1")
     )
-    expect_identical(tip_pinned_value(sent, NULL, "t_pinned"), sent)
-    expect_identical(tip_pinned_value(list(), NULL, "t_pinned"), list())
+    expect_identical(pinned_value(sent, NULL, "t_pinned"), sent)
+    expect_identical(pinned_value(list(), NULL, "t_pinned"), list())
   })
 
   it("is registered with Shiny when the package loads, under the type the page names", {
-    expect_identical(tip_pinned_input_type(), "hc.pinned")
-    expect_identical(tip_runtime_config()$pinnedType, tip_pinned_input_type())
+    expect_identical(pinned_input_type(), "hc.pinned")
+    expect_identical(runtime_config()$pinnedType, pinned_input_type())
     # A type that is already registered refuses a second handler unless it is forced.
-    expect_error(shiny::registerInputHandler(tip_pinned_input_type(), function(...) NULL), "already")
-    expect_silent(tip_register_pinned_input())
+    expect_error(shiny::registerInputHandler(pinned_input_type(), function(...) NULL), "already")
+    expect_silent(register_pinned_input())
   })
 
   it("is registered by the package's own load, and again when Shiny loads later", {
     hook <- packageEvent("shiny", "onLoad")
     before <- getHook(hook)
     withr::defer(setHook(hook, before, "replace"))
-    expect_silent(tip_register_with_shiny())
+    expect_silent(register_with_shiny())
     ours <- function() Filter(function(f) isTRUE(attr(f, "hovercraft")), getHook(hook))
     expect_length(ours(), 1L)
     # Loading again leaves one hook of ours, not two.
-    expect_silent(tip_register_with_shiny())
+    expect_silent(register_with_shiny())
     expect_length(ours(), 1L)
     expect_silent(ours()[[1]]())
-    expect_error(shiny::registerInputHandler(tip_pinned_input_type(), function(...) NULL), "already")
+    expect_error(shiny::registerInputHandler(pinned_input_type(), function(...) NULL), "already")
   })
 })
 
@@ -1177,7 +1177,7 @@ describe("tip_table() on the names it is given", {
   })
 
   it("stops words that are exactly the name of a template made with tip_define()", {
-    withr::defer(tip_reset())
+    withr::defer(reset_templates())
     tip_define(row_tip = tip_template(tip_text("{{ team }}")))
     expect_error(tip_table(dt(), rows = "row_tip"), "tip_template", class = "hc_error_template")
     expect_error(tip_table(dt(), cells = c(wins = "row_tip")), class = "hc_error_template")
@@ -1265,18 +1265,18 @@ describe("tip_spec(to = ) for the rows of tip_table()", {
     floats <- tip_table(rt(), rows = tip_spec(rows, pin = TRUE, to = "float"), id = "t")
     expect_identical(place(plain), place(floats))
     expect_null(place(plain)$panel)
-    expect_false(tip_table_panel_attribute() %in% names(place(plain)$rows$attrs))
+    expect_false(table_panel_attribute() %in% names(place(plain)$rows$attrs))
   })
 
   it("marks the row and tells the page the names a panel needs, when it opens in place", {
     got <- place(tip_table(rt(), rows = tip_spec(rows, pin = TRUE, to = "in_place"), id = "t"))
-    expect_identical(got$rows$attrs[[tip_table_panel_attribute()]], "in_place")
+    expect_identical(got$rows$attrs[[table_panel_attribute()]], "in_place")
     expect_true("aria-expanded" %in% unlist(got$rows$reset))
-    expect_identical(got$panel$attribute, tip_table_panel_attribute())
-    expect_identical(got$panel$event, tip_contract()$events$tip$name)
-    expect_identical(got$panel$idAttribute, tip_attribute("id"))
+    expect_identical(got$panel$attribute, table_panel_attribute())
+    expect_identical(got$panel$event, engine_contract()$events$tip$name)
+    expect_identical(got$panel$idAttribute, engine_attribute("id"))
     expect_identical(got$panel$id, "t")
-    expect_identical(tip_table_panel_attribute(), paste0("data-", tip_names()$prefix, "-table-panel"))
+    expect_identical(table_panel_attribute(), paste0("data-", engine_names()$prefix, "-table-panel"))
   })
 
   it("adds the panel's stylesheet only when a row opens in place", {
@@ -1367,14 +1367,14 @@ describe("tip_table() with a toolbar", {
   # The CSS the stylesheet of the marker a cell carries holds.
   css_of <- function(got, column = 1L) {
     hash <- sub(
-      paste0(".*\"", tip_theme_attribute(), "\":\"([0-9a-f]+)\".*"),
+      paste0(".*\"", theme_attribute(), "\":\"([0-9a-f]+)\".*"),
       "\\1",
       look_of(got, column)
     )
     dep <- Filter(function(d) identical(d$name, paste0("hc-theme-", hash)), got$dependencies)
     dep_css(dep[[1]])
   }
-  setting <- function(name) paste0("--", sub("^data-", "", tip_names()$attribute), "-buttons-", name)
+  setting <- function(name) paste0("--", sub("^data-", "", engine_names()$attribute), "-buttons-", name)
   quiet <- function(x) withCallingHandlers(x, hc_warning_contrast = function(w) invokeRestart("muffleWarning"))
   contrast_warnings <- function(expr) {
     found <- list()
@@ -1432,7 +1432,7 @@ describe("tip_table() with a toolbar", {
   it("writes the toolbar on a reactable table as well", {
     got <- tip_table(rt(), cells = c(wins = "{{ wins }}"), style = tip_toolbar(offset = 3))
     cfg <- got$jsHooks$render[[1]]$data
-    expect_true(nzchar(cfg$cells[["1"]]$attrs[[tip_theme_attribute()]]))
+    expect_true(nzchar(cfg$cells[["1"]]$attrs[[theme_attribute()]]))
   })
 
   it("measures a target's theme on the chip of its own toolbar", {
@@ -1644,8 +1644,8 @@ describe("tip_table() with a toolbar", {
 })
 
 describe("tip_title(icon = ) in tip_table() and tip_spec()", {
-  title_key <- intersect("title", unlist(tip_contract()$icons$keys))
-  icons_attr <- tip_icons_attribute()
+  title_key <- intersect("title", unlist(engine_contract()$icons$keys))
+  icons_attr <- icons_attribute()
   star <- htmltools::tags$span("*", class = "star")
 
   it("writes the title icon on rows, cells and headers, and merges with toolbar icons", {
@@ -1675,7 +1675,7 @@ describe("tip_title(icon = ) in tip_table() and tip_spec()", {
       as.character(got$x$options$initComplete)
     )
     head_attrs <- jsonlite::fromJSON(head_json)[["2"]]$attrs
-    expect_identical(head_attrs[[tip_attribute("preset")]], "terminal")
+    expect_identical(head_attrs[[engine_attribute("preset")]], "terminal")
     expect_identical(jsonlite::fromJSON(head_attrs[[icons_attr]]), stats::setNames(list(""), title_key))
     dep_names <- vapply(got$dependencies, function(d) d$name, "")
     expect_true("tbl-title-font" %in% dep_names)

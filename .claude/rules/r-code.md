@@ -20,6 +20,7 @@ paths:
 - **Style:** Air formats the code (`air format .`, settings in `air.toml`; Air is installed on its own, see
   `checks.md`); lintr checks it (rules in `.lintr`).
   snake_case names, lines of at most 120 characters, `TRUE` and `FALSE` in full.
+- Internal helpers never start with `tip_`: that prefix means exported.
 - Comment why, not what.
 
 ## Names, records and checks

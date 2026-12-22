@@ -3,7 +3,7 @@ skip_if_no_browser()
 # The look of a style in a real browser: the page's preset and theme together (a page theme once sat on :root, where the
 # engine took it for inherited and a page preset overwrote it), a tag's own style against the page's, and the class.
 rgb_of <- function(hex) paste0("rgb(", paste(grDevices::col2rgb(hex), collapse = ", "), ")")
-preset_light <- function(name) jsonlite::read_json(tip_path("presets", paste0(name, ".json")))$light$bg
+preset_light <- function(name) jsonlite::read_json(engine_path("presets", paste0(name, ".json")))$light$bg
 
 style_page <- function(dir, style, ...) {
   page <- bslib::page_fluid(
@@ -26,14 +26,14 @@ look <- function(page) {
       " return JSON.stringify({ bg: s.backgroundColor, ink: s.color, radius: s.borderTopLeftRadius,",
       " classes: [...t.classList] }); })()"
     ),
-    tip_names()$css
+    engine_names()$css
   )))
 }
 # A page opened while another is in front waits behind it, and Chrome slows a tab that is behind (on a macOS runner an
 # evaluate there got no answer for 30 s): the page comes to the front first.
 wait_for_engine <- function(page) {
   page$front()
-  page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global))
+  page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global))
 }
 
 describe("a page with a preset and a theme", {
@@ -57,8 +57,8 @@ describe("a page with a preset and a theme", {
   it("writes the page preset and class on the page as the engine's attributes", {
     expect_true(wait_for_engine(page))
     read <- function(name) page$evaluate(sprintf("document.documentElement.getAttribute('%s')", name))
-    expect_identical(read(tip_attribute("preset")), "sober")
-    expect_identical(read(tip_attribute("class")), "page-wide")
+    expect_identical(read(engine_attribute("preset")), "sober")
+    expect_identical(read(engine_attribute("class")), "page-wide")
   })
 
   it("shows the theme's colours with the preset's corner: the theme beats the preset it sits with", {
@@ -133,7 +133,7 @@ long_text <- paste(rep("Revenue is the gross amount billed in the period, before
 size_tag <- function(id, ..., text = "A short tip", pin = FALSE) {
   tag <- tip_on(htmltools::tags$button(id = id, id), text, placement = "bottom", id = if (pin) id, ...)
   if (pin) {
-    tag <- htmltools::tagAppendAttributes(tag, !!tip_attribute("pin") := "true")
+    tag <- htmltools::tagAppendAttributes(tag, !!engine_attribute("pin") := "true")
   }
   htmltools::tags$div(style = "height: 260px; padding-top: 40px", tag)
 }
@@ -159,13 +159,13 @@ watch_animations <- function(page) {
 # opens enters by gliding from where the last one was, not by its own motion, and no signal tells that the grace has run
 # out, so the test holds for it.
 ready_tag <- function(page, id, glides = FALSE) {
-  hint_open <- sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') !== null", tip_names()$css)
+  hint_open <- sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') !== null", engine_names()$css)
   was_open <- isTRUE(page$evaluate(hint_open))
   page$mouse(1, 1)
   page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({block: 'center', behavior: 'instant'}); 0", id))
   expect_true(page$wait_until(sprintf("!(%s)", hint_open)))
   if (glides && was_open) {
-    page$hold(tip_contract()$parts$motion$move$glide$grace / 1000)
+    page$hold(engine_contract()$parts$motion$move$glide$grace / 1000)
   }
   expect_true(bench_close_tips(page))
 }
@@ -192,7 +192,7 @@ open_tip <- function(page, id, click = FALSE, glides = FALSE) {
         " animations: window.__animations, durations: window.__durations }); })()"
       ),
       id,
-      tip_names()$css
+      engine_names()$css
     )),
     simplifyVector = FALSE
   )
@@ -366,7 +366,7 @@ describe("a preset the page gives, over the option's settings", {
     font <- function(page) {
       page$evaluate(sprintf(
         "getComputedStyle(document.querySelector('.%s:not([hidden])')).fontFamily",
-        tip_names()$css
+        engine_names()$css
       ))
     }
     page$hover("#base")
@@ -443,7 +443,7 @@ describe("a style set as an option", {
   alone <- local_page(alone_path, environment())
   both <- local_page(style_page(sub_dir("both"), maroon, tag("green", green)), environment())
   preset_of <- function(page) {
-    page$evaluate(sprintf("document.documentElement.getAttribute('%s')", tip_attribute("preset")))
+    page$evaluate(sprintf("document.documentElement.getAttribute('%s')", engine_attribute("preset")))
   }
 
   it("gives every tip its look on a page with no use_hovercraft(style =)", {
@@ -510,7 +510,7 @@ describe("join and tip_motion() in the page", {
     item("own", 480L, style = tip_style("modern"))
   )
   page <- local_page(path, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   drawn <- function() {
     jsonlite::fromJSON(page$evaluate(sprintf(
       "JSON.stringify([!!document.querySelector('.%1$s-join'), !!document.querySelector('.%1$s-join-line')])",
@@ -544,7 +544,7 @@ describe("join and tip_motion() in the page", {
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%1$s-join')?.style.getPropertyValue('--%2$s-i-tip-join-width') === '3'",
       css,
-      tip_names()$prefix
+      engine_names()$prefix
     )))
     plain <- open_glide(page, "plain")
     expect_no_match(frames(plain), "translate|scale")
@@ -581,7 +581,7 @@ hint_delay <- function(page, id) {
       ".observe(document.body, { subtree: true, childList: true, attributes: true }); 0"
     ),
     id,
-    tip_names()$css
+    engine_names()$css
   ))
   page$hover(paste0("#", id))
   expect_true(page$wait_until("window.__shown !== null"))
@@ -661,7 +661,7 @@ describe("join and motion on a table, in light and dark", {
   )
   path <- page_file(use_hovercraft(), table)
   page <- local_page(path, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   join <- sprintf("!!document.querySelector('.%s-join')", css)
   cell <- function(column) sprintf("table.dataTable tbody tr:nth-child(1) td:nth-child(%d)", column)
 
@@ -717,7 +717,7 @@ describe("a status badge under each preset", {
 
   it("is drawn in the status's colours", {
     expect_true(wait_for_engine(page))
-    badge <- sprintf(".%1$s:not([hidden]) .%1$s-badge", tip_names()$css)
+    badge <- sprintf(".%1$s:not([hidden]) .%1$s-badge", engine_names()$css)
     for (preset in presets) {
       page$mouse(1, 1)
       expect_true(bench_close_tips(page))
@@ -754,7 +754,7 @@ toolbar_look <- function(page, id) {
       " return JSON.stringify({ offset: area.insetBlockStart, fill: area.backgroundColor, shadow: area.boxShadow,",
       " box: getComputedStyle(box).backgroundColor, corner: corner, round: corner === '50%%' }); })()"
     ),
-    tip_names()$css
+    engine_names()$css
   )))
 }
 chipped <- function(look) look$fill != "rgba(0, 0, 0, 0)" && look$shadow != "none"
@@ -954,7 +954,7 @@ describe("tip_shape() edits a preset without replacing it", {
         " box_size: cs.getPropertyValue('--hc-i-tip-shape-size').trim(),",
         " bg: cs.backgroundColor, has_join: !!join }); })()"
       ),
-      tip_names()$css,
+      engine_names()$css,
       id
     )))
   }
@@ -963,12 +963,12 @@ describe("tip_shape() edits a preset without replacing it", {
     expect_true(wait_for_engine(page))
     plain <- swiss_look("swiss")
     bold <- swiss_look("swiss-bold")
-    px <- tip_shape_size_px("offset", 1)
+    px <- shape_size_px("offset", 1)
     expect_identical(bold$shape, plain$shape)
     expect_identical(bold$bg, plain$bg)
     expect_identical(bold$has_join, plain$has_join)
-    expect_identical(bold$size, paste0(tip_number_css(px), "px"))
-    expect_identical(bold$box_size, paste0(tip_number_css(px), "px"))
+    expect_identical(bold$size, paste0(number_css(px), "px"))
+    expect_identical(bold$box_size, paste0(number_css(px), "px"))
     expect_match(bold$shadow, sprintf("%dpx %dpx 0px", px, px), fixed = TRUE)
     expect_false(identical(bold$shadow, plain$shadow))
     expect_identical(page$problems(), character())
@@ -977,8 +977,8 @@ describe("tip_shape() edits a preset without replacing it", {
 
 describe("tip_join(colour =) edits a preset without replacing its join type", {
   dir <- withr::local_tempdir()
-  css <- tip_names()$css
-  prefix <- tip_names()$prefix
+  css <- engine_names()$css
+  prefix <- engine_names()$prefix
   page <- local_page(
     style_page(
       dir,

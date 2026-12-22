@@ -6,7 +6,7 @@ skip_if_no_bench()
 # test-bench-*-browser.R scenario also ends with, through expect_bench_clean()).
 describe("the bench's scale scenarios", {
   bench <- start_bench(environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   none_open <- bench_none_open()
 
   it("shows exactly one hint at rest after a fast sweep across thirty items, and none once off them (HC-072)", {
@@ -78,7 +78,7 @@ describe("the bench's scale scenarios", {
       }).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); 0",
       css
     ))
-    attribute <- tip_names()$attribute
+    attribute <- engine_names()$attribute
     show_time <- function(index) {
       page$mouse(5, 5)
       expect_true(page$wait_until(none_open))
@@ -99,7 +99,7 @@ describe("the bench's scale scenarios", {
     expect_gt(first, 0)
     # The engine's open delay, from its contract, plus 1,200 ms. The limit catches a hang or a redraw loop among a
     # thousand cells, not a slow machine: a busy runner can be several hundred milliseconds late with nothing wrong.
-    limit <- tip_size_field("delay")$default + 1200
+    limit <- size_field("delay")$default + 1200
     expect_lt(first, limit)
 
     # Twenty hovers, spread from the third cell to the 997th: a tip node left behind by each show would show as a count

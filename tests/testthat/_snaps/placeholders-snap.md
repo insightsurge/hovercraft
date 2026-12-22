@@ -1,7 +1,7 @@
 # the placeholder errors / name every mistake in a text
 
     Code
-      tip_check_text(
+      check_text(
         "{{ a | numbr:2 }} {{ b | date:d }} {{ }} {{ c | number:two }} {{ d {{ e }} {{ f",
         "The text")
     Condition
@@ -18,7 +18,7 @@
 # the placeholder errors / say a chain of filters is one too many
 
     Code
-      tip_check_text("{{ a | number:1 | percent:1 }}", "The text")
+      check_text("{{ a | number:1 | percent:1 }}", "The text")
     Condition
       Error:
       ! The text has a placeholder the engine cannot use.

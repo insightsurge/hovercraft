@@ -26,13 +26,13 @@ shape_drawn <- function(page, id) {
       " shape_colour: cs.getPropertyValue('--hc-tip-shape-colour').trim(),",
       " arrow: box.hasAttribute('data-arrow'), join: !!document.querySelector('.%1$s-join') }); })()"
     ),
-    tip_names()$css,
+    engine_names()$css,
     id
   )))
 }
 
 describe("tip_style(shape =) in a real tip", {
-  shapes <- tip_shape_names()
+  shapes <- shape_names()
   # The page draws an offset shape, in a theme whose border and accent are known in light and dark; each tag draws one
   # shape, and the last two edit a preset.
   theme <- tip_theme(
@@ -51,7 +51,7 @@ describe("tip_style(shape =) in a real tip", {
   drawn <- function(id) shape_drawn(page, id)
 
   it("draws the page's offset shape where a tag gives none: a 2 px edge and a hard shadow in the border's colour", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     got <- drawn("page")
     expect_identical(got$shape, "block")
     expect_equal(got$top, 2)
@@ -60,7 +60,7 @@ describe("tip_style(shape =) in a real tip", {
 
   it("draws each shape a tag asks for, over the page's", {
     for (shape in shapes) {
-      expect_identical(drawn(shape)$shape, tip_shape_engine_name(shape), info = shape)
+      expect_identical(drawn(shape)$shape, shape_engine_name(shape), info = shape)
     }
   })
 
@@ -108,7 +108,7 @@ describe("tip_style(shape =) in a real tip", {
 })
 
 describe("tip_shape() intensity and colour in a real tip", {
-  sized <- tip_shape_sized_names()
+  sized <- shape_sized_names()
   levels <- c(-1, 0, 1)
   cases <- expand.grid(shape = sized, intensity = levels, stringsAsFactors = FALSE)
   items <- lapply(seq_len(nrow(cases)), function(i) {
@@ -140,16 +140,16 @@ describe("tip_shape() intensity and colour in a real tip", {
   drawn <- function(id) shape_drawn(page, id)
 
   it("draws every sized shape at intensity -1, 0 and 1 matching the contract range", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     for (i in seq_len(nrow(cases))) {
       shape <- cases$shape[[i]]
       intensity <- cases$intensity[[i]]
-      px <- tip_shape_size_px(shape, intensity)
+      px <- shape_size_px(shape, intensity)
       id <- sprintf("s-%s-%s", shape, sub("-", "m", as.character(intensity)))
       got <- drawn(id)
-      expect_identical(got$shape, tip_shape_engine_name(shape), info = id)
-      expect_identical(got$shape_size, paste0(tip_number_css(px), "px"), info = id)
-      expect_identical(got$box_size, paste0(tip_number_css(px), "px"), info = id)
+      expect_identical(got$shape, shape_engine_name(shape), info = id)
+      expect_identical(got$shape_size, paste0(number_css(px), "px"), info = id)
+      expect_identical(got$box_size, paste0(number_css(px), "px"), info = id)
       if (identical(shape, "offset")) {
         expect_match(got$shadow, sprintf("%dpx %dpx 0px", px, px), fixed = TRUE, info = id)
       } else if (identical(shape, "edge")) {
@@ -182,7 +182,7 @@ describe("a preset the page gives over the option's shape", {
   page <- local_page(path, environment())
 
   it("draws the preset's card, not the option's offset shape", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     expect_identical(shape_drawn(page, "lively")$shape, "card")
     expect_identical(page$problems(), character())
   })

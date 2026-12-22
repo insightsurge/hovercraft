@@ -191,7 +191,7 @@ describe("tip_output() in a live Shiny app", {
   )
   url <- app$url
   page <- local_page(url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
 
   close_tip <- function() {
     page$press("Escape", wait = 0)
@@ -350,7 +350,7 @@ describe("tip_output() in a live Shiny app", {
 # The ways a live output goes wrong in ordinary use: a tag that comes after the tip that names it, a Retry that the
 # server never reads, one output shared by several items, and a pin that another item's hint takes the output from.
 describe("tip_output() in ordinary use", {
-  pin_attr <- tip_attribute("pin")
+  pin_attr <- engine_attribute("pin")
   # While this file exists, the render of the shared output waits: the test holds the "loading" state as long as it needs
   # and then deletes the file, instead of catching a state that lasts a fixed 0.4 s (#175).
   hold_file <- tempfile("hold-render-")
@@ -413,7 +413,7 @@ describe("tip_output() in ordinary use", {
     hold_file = hold_file
   )
   page <- local_page(made$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   state_of <- "document.querySelector('.hc-tip:not([hidden]) .hc-output')?.dataset.state"
   close_tip <- function() {
     page$press("Escape", wait = 0)
@@ -533,7 +533,7 @@ describe("tip_output() in a tip_table() template, in a live Shiny app", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(made$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   shown <- function(id, text) {
     sprintf("document.querySelector('.hc-tip:not([hidden]) #%s')?.textContent === '%s'", id, text)
   }

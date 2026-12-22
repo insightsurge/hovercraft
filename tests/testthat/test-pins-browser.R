@@ -92,8 +92,8 @@ describe("several pins in a Shiny app", {
     scores = scores
   )
   page <- local_page(app$url, environment())
-  id_attribute <- tip_attribute("id")
-  open_attribute <- tip_contract()$attributes$open
+  id_attribute <- engine_attribute("id")
+  open_attribute <- engine_contract()$attributes$open
   open_ids <- function() {
     got <- page$evaluate(sprintf(
       "JSON.stringify([...document.querySelectorAll('[%s=\"pin\"]')].map((n) => n.getAttribute('%s') ?? n.id).sort())",
@@ -142,7 +142,7 @@ describe("several pins in a Shiny app", {
       )
     }
     expect_identical(
-      page$evaluate(sprintf("document.documentElement.getAttribute('%s')", tip_contract()$attributes$pins)),
+      page$evaluate(sprintf("document.documentElement.getAttribute('%s')", engine_contract()$attributes$pins)),
       "10"
     )
   })
@@ -288,9 +288,9 @@ describe("the page's pin settings", {
       pin = TRUE
     )
   }
-  pin_attribute <- tip_contract()$attributes$pins
+  pin_attribute <- engine_contract()$attributes$pins
   open_count <- function(page) {
-    page$evaluate(sprintf("document.querySelectorAll('[%s=\"pin\"]').length", tip_contract()$attributes$open))
+    page$evaluate(sprintf("document.querySelectorAll('[%s=\"pin\"]').length", engine_contract()$attributes$open))
   }
 
   it("warns on the console for a second, different number of pins and keeps the first", {
@@ -320,7 +320,7 @@ describe("the page's pin settings", {
     }
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
   })
 
@@ -331,7 +331,7 @@ describe("the page's pin settings", {
     on$press("p", wait = 0)
     expect_true(on$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     expect_identical(on$evaluate("document.getElementById('one').getAttribute('aria-keyshortcuts')"), "P")
 
@@ -345,12 +345,12 @@ describe("the page's pin settings", {
     off$evaluate("window.Hovercraft.pin(document.getElementById('one'), { by: 'reader', via: 'click' }); 0")
     expect_true(off$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     off$press("Escape", wait = 0)
     expect_true(off$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 0",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
   })
 
@@ -358,7 +358,7 @@ describe("the page's pin settings", {
   pinned_ids <- function(page) {
     page$evaluate(sprintf(
       "JSON.stringify([...document.querySelectorAll('[%s=\"pin\"]')].map((n) => n.id))",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     ))
   }
 
@@ -369,7 +369,7 @@ describe("the page's pin settings", {
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
   })
 
@@ -430,26 +430,26 @@ describe("the page's pin settings", {
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     expect_identical(jsonlite::fromJSON(pinned_ids(page)), "two")
     page$press("Escape", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 0",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     # A tip that the page opens (tip_show() does it) is not under the pointer: the key stays with the focused item.
     page$mouse(5, 5, FALSE)
     page$evaluate("document.getElementById('two').focus(); window.Hovercraft.show(document.getElementById('one')); 0")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s:not(.%s-pin):not([hidden])') !== null",
-      tip_names()$css,
-      tip_names()$css
+      engine_names()$css,
+      engine_names()$css
     )))
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     expect_identical(jsonlite::fromJSON(pinned_ids(page)), "two")
   })
@@ -462,7 +462,7 @@ describe("the page's pin settings", {
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     # The first press closed the hint; the auto-repeat of the held key must not fall back to the focused item.
     expect_false(taken(page, repeated = TRUE))
@@ -500,7 +500,7 @@ describe("the page's pin settings", {
     expect_true(taken(page))
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
   })
 
@@ -521,13 +521,13 @@ describe("the page's pin settings", {
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     expect_identical(jsonlite::fromJSON(pinned_ids(page)), "two")
     page$press("Escape", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 0",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     page$evaluate("document.getElementById('one').focus(); 0")
     expect_length(page$hover("#plain"), 1L)
@@ -543,7 +543,7 @@ describe("the page's pin settings", {
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     skip <- local_page(page_of(use_hovercraft(keys = c(pin = FALSE)), pinnable("one")), environment())
     expect_true(skip$wait_until("window.Hovercraft?.pins !== undefined"))
@@ -565,7 +565,7 @@ describe("the page's pin settings", {
     expect_true(wait_warned(page, "keys"))
     expect_true(page$wait_until(sprintf(
       "document.documentElement.getAttribute('%s') === 'pin more'",
-      tip_names()$prefix |> (\(p) paste0("data-", p, "-keys-off"))()
+      engine_names()$prefix |> (\(p) paste0("data-", p, "-keys-off"))()
     )))
   })
 
@@ -578,7 +578,7 @@ describe("the page's pin settings", {
       id = "r"
     )
     shortcuts <- "document.querySelectorAll('[aria-keyshortcuts]').length"
-    rows_ready <- sprintf("document.querySelectorAll('[%s^=\"r/row/\"]').length >= 2", tip_attribute("id"))
+    rows_ready <- sprintf("document.querySelectorAll('[%s^=\"r/row/\"]').length >= 2", engine_attribute("id"))
     on <- local_page(page_of(use_hovercraft(), widget), environment())
     expect_true(on$wait_until(rows_ready))
     expect_true(on$wait_until(paste(shortcuts, "> 0")))

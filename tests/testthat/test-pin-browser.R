@@ -163,7 +163,7 @@ describe("pins in a Shiny app", {
   })
   url <- app$url
   page <- local_page(url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   read <- function(id) page$evaluate(sprintf("document.getElementById('%s').textContent", id))
   view <- function(id) {
     page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({ block: 'center', behavior: 'instant' })", id))

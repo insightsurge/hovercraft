@@ -5,7 +5,7 @@
 
 # Building the page runs the book's code, whose tip_define() calls register templates in this R process; forget them
 # when this file ends, so a later test file starts with none.
-withr::defer(tip_reset())
+withr::defer(reset_templates())
 # Load the book once for the file; none of the tests below modify it.
 book <- load_book()
 
@@ -240,15 +240,15 @@ describe("the code each section shows", {
     expect_null(result$error)
     expect_identical(result$warnings, character())
     hero <- as.character(htmltools::renderTags(result$ui)$html)
-    expect_match(hero, paste0(tip_attribute("id"), "=\"hero\""), fixed = TRUE)
-    expect_match(hero, paste0(tip_attribute("preset"), "=\"editorial\""), fixed = TRUE)
+    expect_match(hero, paste0(engine_attribute("id"), "=\"hero\""), fixed = TRUE)
+    expect_match(hero, paste0(engine_attribute("preset"), "=\"editorial\""), fixed = TRUE)
   })
 
   it("puts each choice in the code, and the code makes the figure that is on screen", {
     code <- book$placement_code(list(side = "top"))
     expect_match(code, "placement = \"top\"", fixed = TRUE)
     html <- as.character(htmltools::renderTags(book$run_code(code, exports)$ui)$html)
-    expect_match(html, paste0(tip_attribute("placement"), "=\"top\""), fixed = TRUE)
+    expect_match(html, paste0(engine_attribute("placement"), "=\"top\""), fixed = TRUE)
     pins <- book$pins_code(list(copy = "off"))
     expect_no_match(pins, "copy = TRUE", fixed = TRUE)
     expect_match(book$pins_code(list(copy = "on")), "copy = TRUE", fixed = TRUE)
@@ -288,7 +288,7 @@ describe("the code each section shows", {
   })
 
   it("does not run code that leans on something outside the exports", {
-    expect_match(book$run_code("tip_contract()", exports)$error, "tip_contract")
+    expect_match(book$run_code("engine_contract()", exports)$error, "engine_contract")
   })
 
   it("skips library(hovercraft), and keeps an error as a message", {

@@ -7,7 +7,7 @@ skip_if_no_bench()
 describe("the bench's table scenarios", {
   bench <- start_bench(environment())
 
-  css <- tip_names()$css
+  css <- engine_names()$css
   none_open <- bench_none_open()
   # No pin on show (a hint may open where the resting pointer lands once the layout changes; that is not this step's).
   no_pin <- sprintf("document.querySelector('.%s-pin:not([hidden])') === null", css)

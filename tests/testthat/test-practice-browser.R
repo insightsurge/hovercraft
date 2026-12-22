@@ -24,7 +24,7 @@ describe("Shiny practices in a running app", {
     expect_true(page$wait_until("document.getElementById('dyn_btn')?.textContent?.includes('Version 2')"))
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('.%s:not([hidden])').length === 0",
-      tip_names()$css
+      engine_names()$css
     )))
     expect_identical(page$hover_in_view("#dyn_btn"), "Render tip 2")
   })
@@ -38,7 +38,7 @@ describe("Shiny practices in a running app", {
     expect_true(page$wait_until("document.getElementById('ins_btn') === null"))
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('.%s:not([hidden])').length === 0",
-      tip_names()$css
+      engine_names()$css
     )))
     expect_true(page$wait_text("ins_seen", "^hidden data"))
   })
@@ -49,13 +49,13 @@ describe("Shiny practices in a running app", {
     page$click_id("mod_a-show")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s:not([hidden])')?.textContent === 'Alpha: Alpha'",
-      tip_names()$css
+      engine_names()$css
     )))
     expect_identical(page$hover("#outer-inner-btn"), "Nested: Nested")
     page$click_id("outer-inner-show")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s:not([hidden])')?.textContent === 'Nested: Nested'",
-      tip_names()$css
+      engine_names()$css
     )))
     page$click_id("add_dyn_mod")
     expect_true(page$wait_until("document.getElementById('dyn_mod-btn') !== null"))
@@ -63,7 +63,7 @@ describe("Shiny practices in a running app", {
     page$click_id("dyn_mod-show")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s:not([hidden])')?.textContent === 'Dynamic: Dynamic'",
-      tip_names()$css
+      engine_names()$css
     )))
   })
 
@@ -112,7 +112,7 @@ describe("Shiny practices in a running app", {
         const mz = Number(getComputedStyle(modal).zIndex) || 0;
         return tz >= mz && tip.getBoundingClientRect().height > 0;
       })()",
-      tip_names()$css
+      engine_names()$css
     ))
     expect_true(tip_above)
     page$evaluate("document.querySelector('.modal .btn-close, .modal [data-bs-dismiss=\"modal\"]')?.click()")
@@ -133,7 +133,7 @@ describe("Shiny practices in a running app", {
         const cz = Number(getComputedStyle(card).zIndex) || 0;
         return tz >= cz && tip.getBoundingClientRect().height > 0;
       })()",
-      tip_names()$css
+      engine_names()$css
     ))
     expect_true(tip_above)
     page$evaluate("document.querySelector('.bslib-full-screen-exit')?.click()")
@@ -163,7 +163,7 @@ describe("Shiny practices in a running app", {
     expect_true(page$wait_until("document.getElementById('dyn_tab_btn') === null"))
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('.%s:not([hidden])').length === 0",
-      tip_names()$css
+      engine_names()$css
     )))
   })
 
@@ -182,7 +182,7 @@ describe("Shiny practices in a running app", {
           clone.querySelectorAll('[aria-describedby]').forEach((n) => n.removeAttribute('aria-describedby'));
           return clone.innerHTML;
         })()",
-        tip_names()$css
+        engine_names()$css
       ))
     }
     expect_identical(server_html(page), server_html(page2))
@@ -195,7 +195,7 @@ describe("Shiny practices in a running app", {
     page$click_id("iso_show")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s:not([hidden])')?.textContent === 'Isolated tip'",
-      tip_names()$css
+      engine_names()$css
     )))
     page2$hold(0.3) # nothing may open in the other page: no signal for that
     expect_length(page2$shown(), 0L)
@@ -213,7 +213,7 @@ describe("Shiny practices in a running app", {
     outer$evaluate("document.getElementById('f').contentDocument.getElementById('iso_show').click()")
     expect_true(outer$wait_until(sprintf(
       "document.getElementById('f')?.contentDocument?.querySelector('.%s:not([hidden])')?.textContent === 'Isolated tip'",
-      tip_names()$css
+      engine_names()$css
     )))
     expect_identical(outer$problems(), character())
   })

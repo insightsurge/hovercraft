@@ -115,11 +115,11 @@ describe("a page under a strict Content-Security-Policy", {
       )
   })
   page <- local_page(made$url, environment(), init = watch)
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   it("starts", {
     expect_true(made$up, info = made$error())
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     # The page's own extra.css (`.page { width: 400px }`) can arrive after the scripts: every width read below needs it.
     expect_true(page$wait_until("document.querySelector('.page').getBoundingClientRect().width === 400"))
   })
@@ -142,7 +142,7 @@ describe("a page under a strict Content-Security-Policy", {
 
   it("applies the page's style: its preset, and a theme as CSS", {
     expect_identical(
-      page$evaluate(sprintf("document.documentElement.getAttribute('%s')", tip_attribute("preset"))),
+      page$evaluate(sprintf("document.documentElement.getAttribute('%s')", engine_attribute("preset"))),
       "dense"
     )
     page$hover("#plain")
@@ -268,7 +268,7 @@ describe("a Shiny page under a strict Content-Security-Policy", {
   expect_true(plain$wait_connected())
   baseline <- violations(plain)
   page <- local_page(url, environment(), init = watch)
-  css <- tip_names()$css
+  css <- engine_names()$css
 
   it("starts and connects", {
     expect_true(app$proc$is_alive())
@@ -348,7 +348,7 @@ describe("the icons drawn from data: images, under a policy with default-src", {
   reported <- function(policy) {
     made <- serve_page(build, policy = policy, env = parent.frame())
     page <- local_page(made$url, parent.frame(), init = watch)
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     # The last hover is on the tag that is pinnable, so the pin button is on screen when the wait looks for it.
     for (id in c("marked", "off", "pinnable")) {
       page$hover(paste0("#", id))
@@ -374,7 +374,7 @@ describe("the icons drawn from data: images, under a policy with default-src", {
     expect_match(
       got$page$evaluate(sprintf(
         "getComputedStyle(document.querySelector('.%s-reason'), '::before').maskImage",
-        tip_names()$css
+        engine_names()$css
       )),
       "^url\\("
     )

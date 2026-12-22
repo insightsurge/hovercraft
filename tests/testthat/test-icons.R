@@ -3,7 +3,7 @@ describe("tip_toolbar(icons = )", {
   star <- htmltools::tags$span("*", class = "star")
   plus <- htmltools::tags$span("+", class = "plus")
   button <- function() htmltools::tags$button("Run", id = "run")
-  written <- function(tag) jsonlite::fromJSON(htmltools::tagGetAttribute(tag, tip_icons_attribute()))
+  written <- function(tag) jsonlite::fromJSON(htmltools::tagGetAttribute(tag, icons_attribute()))
   icons_op <- function(deps) {
     ops <- lapply(Filter(function(d) !is.null(d$meta[["hc-ops"]]), deps), function(d) {
       jsonlite::fromJSON(rawToChar(jsonlite::base64_dec(d$meta[["hc-ops"]])), simplifyVector = FALSE)
@@ -18,7 +18,7 @@ describe("tip_toolbar(icons = )", {
     style <- with_icons(list(pin = star, close = htmltools::HTML("<b>x</b>")))
     tag <- tip_on(button(), "Runs", style = style)
     expect_identical(written(tag), list(pin = "<span class=\"star\">*</span>", close = "<b>x</b>"))
-    expect_identical(tip_icon_keys(), c("pin", "close", "more"))
+    expect_identical(icon_keys(), c("pin", "close", "more"))
   })
 
   it("writes the page's icons as an operation, from use_hovercraft() and from the option", {
@@ -33,11 +33,11 @@ describe("tip_toolbar(icons = )", {
   it("takes the nearer icon one key at a time, a spec's over its table's", {
     far <- with_icons(list(pin = star, close = star))
     near <- with_icons(list(pin = plus))
-    over <- tip_style_over(near, far)
+    over <- style_over(near, far)
     expect_identical(over$icons$html$pin, "<span class=\"plus\">+</span>")
     expect_identical(over$icons$html$close, "<span class=\"star\">*</span>")
-    expect_identical(tip_style_over(near, tip_style("sober"))$icons, near$icons)
-    expect_identical(tip_style_over(tip_style("sober"), far)$icons, far$icons)
+    expect_identical(style_over(near, tip_style("sober"))$icons, near$icons)
+    expect_identical(style_over(tip_style("sober"), far)$icons, far$icons)
   })
 
   it("keeps the dependencies of the icon tags, on a tag and on the page", {
@@ -55,7 +55,7 @@ describe("tip_toolbar(icons = )", {
   it("leaves with an earlier tip", {
     first <- tip_on(button(), "Runs", style = with_icons(list(pin = star)))
     for (again in list(tip_on(first, "Again"), tip_on(first, ""))) {
-      expect_null(htmltools::tagGetAttribute(again, tip_icons_attribute()))
+      expect_null(htmltools::tagGetAttribute(again, icons_attribute()))
     }
   })
 
@@ -94,14 +94,14 @@ describe("tip_toolbar(icons = )", {
   })
 
   it("merges a template's title icon with toolbar icons key by key, keeping both dependencies", {
-    title_key <- tip_title_icon_key()
-    expect_true(title_key %in% unlist(tip_contract()$icons$keys))
+    title_key <- title_icon_key()
+    expect_true(title_key %in% unlist(engine_contract()$icons$keys))
     pin_dep <- htmltools::htmlDependency("pin-font", "1.0", src = c(href = "x"), stylesheet = "p.css")
     title_dep <- htmltools::htmlDependency("title-font", "1.0", src = c(href = "y"), stylesheet = "t.css")
     style <- with_icons(list(pin = htmltools::tags$i(class = "p", pin_dep)))
-    title_icon <- tip_check_title_icon(htmltools::tags$i(class = "t", title_dep))
-    look <- tip_style_with_title_icon(style, title_icon)
-    parsed <- jsonlite::fromJSON(look$attribs[[tip_icons_attribute()]])
+    title_icon <- check_title_icon(htmltools::tags$i(class = "t", title_dep))
+    look <- style_with_title_icon(style, title_icon)
+    parsed <- jsonlite::fromJSON(look$attribs[[icons_attribute()]])
     expect_identical(parsed[[title_key]], "<i class=\"t\"></i>")
     expect_identical(parsed$pin, "<i class=\"p\"></i>")
     dep_names <- vapply(look$deps, function(d) d$name, "")
@@ -111,9 +111,9 @@ describe("tip_toolbar(icons = )", {
     # No public route sets a title key on a style yet (`tip_toolbar(icons = )` refuses it), so this half builds one by hand.
     own_title <- style
     own_title$icons$html[[title_key]] <- "<span class=\"own\">o</span>"
-    over <- tip_style_with_title_icon(own_title, title_icon)
+    over <- style_with_title_icon(own_title, title_icon)
     expect_identical(
-      jsonlite::fromJSON(over$attribs[[tip_icons_attribute()]])[[title_key]],
+      jsonlite::fromJSON(over$attribs[[icons_attribute()]])[[title_key]],
       "<span class=\"own\">o</span>"
     )
   })

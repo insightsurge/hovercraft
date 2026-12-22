@@ -130,7 +130,7 @@ describe("the More button on a tag", {
     long_words = long_words
   )
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint_sel <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   pin_sel <- sprintf(".%s.%s-pin:not([hidden])", css, css)
   strip_button <- ".hc-more-strip-button"
@@ -205,7 +205,7 @@ describe("the More button on a tag", {
     # From here on, count the hint events the page hears: a tip that grows or shrinks sends none.
     page$evaluate(sprintf(
       "window.hints = 0; document.addEventListener('%s', () => { window.hints += 1; }); 0",
-      tip_contract()$events$hint$name
+      engine_contract()$events$hint$name
     ))
     press_button(until = has_words("business hours"))
     long <- box_of()
@@ -604,7 +604,7 @@ describe("the More button in a DT and a reactable table", {
     scores = scores
   )
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint_sel <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   strip_button <- ".hc-more-strip-button"
   text <- function() page$evaluate(sprintf("document.querySelector('%s')?.textContent ?? ''", hint_sel))
@@ -705,7 +705,7 @@ describe("the More button on a page whose only long form comes from renderUI()",
     page$click_now(strip_button)
     expect_true(page$wait_until(sprintf(
       "(document.querySelector('.%s:not([hidden])')?.textContent ?? '').includes('Long dynamic words.')",
-      tip_names()$css
+      engine_names()$css
     )))
     expect_true(page$wait_until(sprintf("document.querySelector('%s')?.textContent === 'Less'", strip_button)))
     expect_identical(page$problems(), character())
@@ -720,7 +720,7 @@ describe("the More button as its tip closes", {
   page <- local_page(path, environment())
 
   it("leaves with the tip's exit, not before it", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$hover("#go")
     expect_true(page$wait_until("!!document.querySelector('.hc-more-strip-button')"))
     page$evaluate(sprintf(
@@ -730,7 +730,7 @@ describe("the More button as its tip closes", {
         " if (window.__gone === null && (!b || !b.checkVisibility())) window.__gone = box.hasAttribute('data-leaving'); })",
         ".observe(document.body, { subtree: true, childList: true, attributes: true }); 0"
       ),
-      tip_names()$css
+      engine_names()$css
     ))
     page$press("Escape", wait = 0)
     expect_true(page$wait_until("window.__gone !== null"))

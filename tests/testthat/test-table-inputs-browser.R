@@ -86,7 +86,7 @@ describe("the inputs of tip_table() in a Shiny app", {
     scores = scores
   )
   page <- local_page(app$url, environment(), warnings = TRUE)
-  global <- tip_names()$global
+  global <- engine_names()$global
   # What the server sees under `name`, as parsed JSON, or NULL when the input has not been set.
   # The row of a table whose text starts with the team, found whatever place it has on the screen.
   row_of <- function(scope, team) {

@@ -31,7 +31,7 @@ describe("one output shared by two pinned tips", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  id_attribute <- tip_attribute("id")
+  id_attribute <- engine_attribute("id")
   pin <- function(id) {
     page$evaluate(sprintf(
       paste0(

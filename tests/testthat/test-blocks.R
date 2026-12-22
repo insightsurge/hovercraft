@@ -134,14 +134,14 @@ describe("a blank kicker or meta", {
 })
 
 describe("tip_title(icon = )", {
-  key <- intersect("title", unlist(tip_contract()$icons$keys))
+  key <- intersect("title", unlist(engine_contract()$icons$keys))
   star <- htmltools::tags$span("*", class = "star")
 
   it("keeps the icon off the block fields and turns a tag or HTML into the title key", {
     for (icon in list(star, htmltools::HTML("<svg viewBox=\"0 0 10 10\"></svg>"))) {
       block <- tip_title("a", icon = icon)
       expect_identical(names(block), c("type", "text"))
-      expect_identical(tip_blocks_plain(tip_template(block))[[1]], list(type = "title", text = "a"))
+      expect_identical(blocks_plain(tip_template(block))[[1]], list(type = "title", text = "a"))
       got <- attr(block, "icon")
       expect_named(got$html, key)
       expect_match(got$html[[key]], "<span|<svg")
@@ -153,7 +153,7 @@ describe("tip_title(icon = )", {
   it("turns FALSE into an empty string for the title key only", {
     block <- tip_title("a", icon = FALSE)
     expect_identical(names(block), c("type", "text"))
-    expect_identical(tip_blocks_plain(tip_template(block))[[1]], list(type = "title", text = "a"))
+    expect_identical(blocks_plain(tip_template(block))[[1]], list(type = "title", text = "a"))
     expect_identical(attr(block, "icon")$html, stats::setNames(list(""), key))
   })
 
@@ -185,7 +185,7 @@ describe("tip_title(icon = )", {
     )
     expect_s3_class(tip_template(tip_title("a"), tip_title("b")), "hc_template")
     one <- tip_template(tip_title("a", icon = star), tip_title("b"))
-    expect_identical(tip_template_title_icon(one)$html[[key]], "<span class=\"star\">*</span>")
+    expect_identical(template_title_icon(one)$html[[key]], "<span class=\"star\">*</span>")
   })
 
   it("refuses icon in a plain-list title block because it is not a block field", {

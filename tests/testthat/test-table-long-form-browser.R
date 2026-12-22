@@ -106,7 +106,7 @@ describe("a tip_table() cell next to a row with a long form", {
         paste(
           page$evaluate(sprintf(
             "JSON.stringify([...document.querySelectorAll('.%s')].filter((t) => !t.hidden).map((t) => t.textContent))",
-            tip_names()$css
+            engine_names()$css
           )),
           collapse = " "
         ),

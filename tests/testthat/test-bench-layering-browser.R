@@ -22,13 +22,13 @@ describe("the bench's layering scenarios", {
     # The pin lives in the dialog, so it is in the Top Layer with it and goes when the dialog closes.
     expect_true(page$evaluate(sprintf(
       "document.querySelector('#lay-dialog .%s-pin:not([hidden])') !== null",
-      tip_names()$css
+      engine_names()$css
     )))
     since <- page$mark()
     page$evaluate("document.getElementById('lay-dialog').close(); 0")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s-pin:not([hidden])') === null",
-      tip_names()$css
+      engine_names()$css
     )))
     closed <- grep("^closed lay_dialog_btn_tip", bench_tip_events(page, since), value = TRUE)
     expect_length(closed, 1L)

@@ -16,7 +16,7 @@ describe("the bench's input scenarios", {
     }
   }
   pins_open <- function(page) {
-    page$evaluate(sprintf("document.querySelectorAll('.%s-pin:not([hidden])').length", tip_names()$css))
+    page$evaluate(sprintf("document.querySelectorAll('.%s-pin:not([hidden])').length", engine_names()$css))
   }
 
   it("closes a tip with Escape before the modal or the menu it sits in, and a later Escape closes those (HC-028)", {
@@ -136,7 +136,7 @@ describe("the bench's input scenarios", {
           .filter((t) => !t.hidden && !t.classList.contains('%1$s-pin'));
         return hints.length === 0 || (hints.length === 1 && hints[0].textContent.replace(/^\\u00d7/, '') === 'Tip 3' &&
           document.getElementById('inp-key-3').matches(':hover')); })()",
-      tip_names()$css
+      engine_names()$css
     )))
     tips <- bench_tips(page)
     hint <- tips$text[!tips$pinned]
