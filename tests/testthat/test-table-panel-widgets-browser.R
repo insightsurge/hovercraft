@@ -3,21 +3,34 @@ skip_if_no_browser("DT")
 # A real press and release of the mouse (`clicks` of them) at the middle of the element, scrolled into view first.
 mouse_on <- function(page, selector, clicks = 1L) {
   json <- jsonlite::toJSON(selector, auto_unbox = TRUE)
-  # The two tables draw one after the other, and a selectize list is placed after it opens: wait until the middle of
-  # the element is on the element itself, on two polls in a row, scrolling it into view while it is not, then press
-  # there (#244: the press for the second list missed on macOS).
-  on_it <- sprintf(
+  # The element's box and whether its middle is on the element itself (scrolling it into view while it is not), as one
+  # step in the page, so the press goes where the element is at that moment.
+  look <- sprintf(
     paste0(
-      "(() => { const n = document.querySelector(%s); if (!n) return false; const r = n.getBoundingClientRect();",
+      "(() => { const n = document.querySelector(%s); if (!n) return null; const r = n.getBoundingClientRect();",
       " const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);",
       " const hit = !!at && (n.contains(at) || at.contains(n));",
-      " if (!hit) n.scrollIntoView({ block: 'center', behavior: 'instant' }); return hit; })()"
+      " if (!hit) n.scrollIntoView({ block: 'center', behavior: 'instant' });",
+      " return { hit, box: [r.x, r.y, r.width, r.height].join(), at: [r.x + r.width / 2, r.y + r.height / 2] }; })()"
     ),
     json
   )
-  expect_true(page$wait_until(on_it))
-  at <- page$centre(selector)
-  page$mouse(at[[1]], at[[2]], click = TRUE, clicks = clicks)
+  # The two tables draw one after the other, and a selectize list is placed after it opens and scrolls its active
+  # option into view: wait until the middle of the element is on the element itself and its box is where it was at the
+  # poll before, on two polls in a row, so a list that is still opening or a table that redraws does not take the press
+  # (#244: the press for the second list missed on macOS; #454: a pick on Ubuntu and macOS).
+  previous <- NULL
+  settled <- function() {
+    now <- page$evaluate(look)
+    still <- !is.null(now) && isTRUE(now$hit) && identical(now$box, previous)
+    previous <<- now$box
+    still
+  }
+  expect_true(wait_polls(settled, browser_wait()))
+  # The press goes where the element is now, read in the same step that checks it is there.
+  now <- page$evaluate(look)
+  expect_true(isTRUE(now$hit), info = paste("the middle of", selector, "is not on it"))
+  page$mouse(now$at[[1]], now$at[[2]], click = TRUE, clicks = clicks)
 }
 
 
@@ -122,6 +135,11 @@ describe("a selectize and a delegated handler in a DT row card shown in place", 
   # Opens a selectize's list with the mouse, then picks the option with this value with the mouse.
   pick <- function(input, value) {
     mouse_on(page, sprintf("#%s + .selectize-control .selectize-input", input))
+    # The list is open (selectize marks its control) before an option is looked for.
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('#%s + .selectize-control .selectize-input.dropdown-active') !== null",
+      input
+    )))
     option <- sprintf("#%s + .selectize-control .selectize-dropdown .option[data-value=\"%s\"]", input, value)
     expect_true(page$wait_until(sprintf(
       "(() => { const o = document.querySelector('%s'); return !!o && o.getBoundingClientRect().height > 0; })()",

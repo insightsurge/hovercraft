@@ -283,11 +283,8 @@ describe("the page scripts in a Shiny app", {
     },
     scores = scores
   )
-  page <- local_page(
-    app$url,
-    environment(),
-    init = "window.__warns = []; const w = console.warn; console.warn = (...a) => { window.__warns.push(a.join(' ')); w.apply(console, a); };"
-  )
+  page <- local_page(app$url, environment(), warnings = TRUE)
+  not_defined <- function() grep("not defined", page$warnings(), value = TRUE)
   open_pins <- "[...document.querySelectorAll('.hc-tip-pin:not([hidden])')]"
   pin_tag <- function(id) {
     page$evaluate(sprintf("window.Hovercraft.pin(document.getElementById('%s'), { by: 'reader', via: 'key' }); 0", id))
@@ -303,11 +300,11 @@ describe("the page scripts in a Shiny app", {
   })
 
   it("does not say a template is not defined when renderUI() draws a tag with an inline template", {
-    expect_identical(page$evaluate("window.__warns.filter((w) => /not defined/.test(w)).length"), 0L)
+    expect_identical(not_defined(), character())
     page$click_now("#draw")
     expect_true(page$wait_until("document.getElementById('late_item') !== null"))
     page$settle()
-    expect_identical(page$evaluate("window.__warns.filter((w) => /not defined/.test(w)).length"), 0L)
+    expect_identical(not_defined(), character())
   })
 
   it("gives the wrapper of a disabled input the tip id and events of the tagged element", {
@@ -405,17 +402,16 @@ describe("a layer's script", {
     scripts <- lapply(layers, function(path) htmltools::tags$script(src = paste0("file://", script_of(path))))
     page <- local_page(
       page_file(
-        htmltools::tags$script(htmltools::HTML("window.said = []; console.warn = (m) => window.said.push(m);")),
         # The runtime script reads its names from this meta, so it has them when it loads.
         htmltools::tags$meta(name = "hc-config", content = tip_meta_value(tip_runtime_config())),
         scripts
       ),
       environment(),
-      init = "window.said = [];"
+      warnings = TRUE
     )
     expect_true(page$wait_until("document.readyState === 'complete'"))
     expect_identical(page$evaluate("window.Hovercraft === undefined"), TRUE)
-    said <- jsonlite::fromJSON(page$evaluate("JSON.stringify(window.said)"))
+    said <- page$warnings()
     expect_length(said, length(layers))
     expect_true(all(grepl("needs the hovercraft tip engine", said, fixed = TRUE)))
     expect_identical(page$problems(), character())
