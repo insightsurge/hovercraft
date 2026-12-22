@@ -8,7 +8,7 @@
 event_names <- function() c("hint", "pin", "copy")
 
 # The attribute that lists the inputs a tag sends, named after the engine's own prefix like the marker's.
-shiny_attribute <- function() paste0("data-", engine_names()$prefix, "-shiny-events")
+shiny_attribute <- function() layer_name("runtime", "shiny_events")
 
 # The name of the custom message a server call sends; inst/runtime/shiny.js listens on the same names.
 message_name <- function(what) paste0(engine_names()$prefix, "-tip-", what)

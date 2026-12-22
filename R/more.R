@@ -323,7 +323,7 @@ check_more_click <- function(tag, call = rlang::caller_env()) {
 }
 
 # The attributes that hold the long form for the button, its words and its state, named after the engine's prefix.
-more_attribute <- function(key) paste0("data-", engine_names()$prefix, "-more-", key)
+more_attribute <- function(key) layer_name("more", key)
 
 # The M key: used while the focus is on the tagged item or the pointer rests on it, never in a text field. A page can
 # switch it off with `use_hovercraft(keys = )`; a reader has no switch.

@@ -548,7 +548,7 @@ table_spec <- function(content, target, column = NULL, id = NULL, column_name = 
 }
 
 # The attribute that marks a row whose pinned tip is drawn in place, named after the engine's prefix.
-table_panel_attribute <- function() paste0("data-", engine_names()$prefix, "-table-panel")
+table_panel_attribute <- function() layer_name("table", "panel")
 
 # What the table script needs to make panels: the mark's name, the engine's tip event, and the table's id.
 table_panel_config <- function(plan) {
@@ -566,7 +566,7 @@ table_panel_config <- function(plan) {
 }
 
 # The attribute that holds a table tip's address, named after the engine's prefix as the events attribute is.
-table_address_attribute <- function() paste0("data-", engine_names()$prefix, "-table-address")
+table_address_attribute <- function() layer_name("table", "address")
 
 # What a table with tips needs on the page.
 table_dependencies <- function(
@@ -767,7 +767,7 @@ table_reactable <- function(widget, plan, call) {
     at <- match(column, ids) - 1L
     columns[[at + 1L]]$className <- table_class(
       columns[[at + 1L]]$className,
-      sprintf("(rowInfo && !rowInfo.aggregated ? 'hc-cell-%d-' + rowInfo.index : '')", at),
+      sprintf("(rowInfo && !rowInfo.aggregated ? '%s%d-' + rowInfo.index : '')", layer_name("table", "cell"), at),
       "rowInfo, column, state"
     )
     cells[[as.character(at)]] <- table_spec_for(plan, "cells", column)
@@ -789,7 +789,7 @@ table_reactable <- function(widget, plan, call) {
         call = call
       )
     }
-    columns[[at + 1L]]$headerClassName <- paste(c(existing, sprintf("hc-head-%d", at)), collapse = " ")
+    columns[[at + 1L]]$headerClassName <- paste(c(existing, paste0(layer_name("table", "head"), at)), collapse = " ")
     heads[[as.character(at)]] <- table_spec_for(plan, "headers", column)
   }
   tag$attribs$columns <- columns
@@ -798,6 +798,7 @@ table_reactable <- function(widget, plan, call) {
     rows = plan$specs$rows,
     cells = cells,
     headers = heads,
+    classes = list(cell = layer_name("table", "cell"), head = layer_name("table", "head")),
     defines = plan$defines,
     kind = engine_attribute("kind"),
     desc = description_class(),

@@ -68,7 +68,7 @@ status_css <- function() {
   )
   # A theme's `badge` block wins over the tone; a preset's does not. A preset sets the block's public variables, so a
   # theme's are read from private ones that theme_css() writes beside them.
-  themed <- paste0("--", engine_names()$prefix, "-badge-own")
+  themed <- layer_name("runtime", "badge_own")
   # `scopes` are the selector prefixes of one rule: its selectors share the declarations.
   rule <- function(status, fallback, scopes = "") {
     sprintf(

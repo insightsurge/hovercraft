@@ -79,3 +79,21 @@ size_fields <- c("motion", "gap", "max_width", "pin_width")
 #' The contract's rule for one setting a page or a tag may set.
 #' @noRd
 size_field <- function(name) engine_contract()$presets_fields$fields[[name]]
+
+#' inst/layers.json, the names hovercraft's own layers share between R, their scripts and their style sheets, read once.
+#' @noRd
+layer_lists <- function() {
+  if (is.null(package_state$layers)) {
+    package_state$layers <- jsonlite::read_json(
+      system.file("layers.json", package = "hovercraft"),
+      simplifyVector = FALSE
+    )
+  }
+  package_state$layers
+}
+
+#' One of those names by its layer and key, with the engine's prefix. An unknown key is an error.
+#' @noRd
+layer_name <- function(layer, key) {
+  sub("{p}", engine_names()$prefix, unlist(layer_lists()[[layer]]$names)[[key]], fixed = TRUE)
+}

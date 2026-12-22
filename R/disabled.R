@@ -9,10 +9,10 @@
 
 # The wrapper's class and the attribute that holds the reason, named after the engine's own prefix like the marker's.
 # inst/disabled/disabled.css spells the same class; test-disabled.R holds the two to each other.
-disabled_class <- function() paste0(engine_names()$prefix, "-when-disabled")
+disabled_class <- function() layer_name("disabled", "class")
 
 # The attribute that holds the reason, and with a `part`, the ones beside it: `style` (the wrapper's layout) and `fill`.
-disabled_attribute <- function(part = NULL) paste(c(paste0("data-", disabled_class()), part), collapse = "-")
+disabled_attribute <- function(part = NULL) layer_name("disabled", part %||% "attribute")
 
 # The tags that can be switched off by `disabled`, which is what Shiny's `update*(disabled = )` and the other packages
 # that toggle a control use.

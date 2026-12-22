@@ -2,7 +2,7 @@
 # contract, tip.json; its `move` key is `across` in R.
 
 # The attribute that holds a tip's entrance motion.
-motion_attribute_name <- function() paste0("data-", engine_names()$prefix, "-motion")
+motion_attribute_name <- function() layer_name("runtime", "motion")
 
 # The parts of a motion, by their R names, and the engine's key where it differs.
 motion_parts <- c(enter = "enter", exit = "exit", speed = "speed", across = "move")

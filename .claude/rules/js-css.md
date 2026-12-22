@@ -13,6 +13,8 @@ Only for packages with JavaScript or CSS in `inst/`.
 - Ship every file the package needs inside it; never load from a CDN. Keep a third-party file's licence, and note
   where it came from.
 - Biome formats and lints it, with the settings in `biome.json`.
+- A name a layer's script or style sheet shares with R goes in `inst/layers.json`; R reads it there.
+  `test-contract.R` fails on an `hc` name that the file does not list and the engine does not have.
 - **Accessibility:** meaning never rests on colour alone, everything works from the keyboard, controls have labels,
   and motion honours `prefers-reduced-motion`.
 - **Content in a tip or a panel is the reader's:** never stop `mousedown`, `click` or `keydown` on its way to the page

@@ -512,27 +512,25 @@
       const hit = /(?:^|\s)hc-rec-([A-Za-z0-9_-]+)(?:\s|$)/.exec(row?.getAttribute('class') ?? '');
       return hit ? fromBase64Url(hit[1]) : null;
     };
-    const pick = (node, prefix) => {
-      const hit = new RegExp(`(?:^|\\s)hc-${prefix}-(\\d+)(?:-(\\d+))?(?:\\s|$)`).exec(
-        node.getAttribute('class') ?? '',
-      );
+    const pick = (node, stem) => {
+      const hit = new RegExp(`(?:^|\\s)${stem}(\\d+)(?:-(\\d+))?(?:\\s|$)`).exec(node.getAttribute('class') ?? '');
       return hit ? [Number(hit[1]), hit[2] === undefined ? null : Number(hit[2])] : null;
     };
     const apply = () => {
       let changed = false;
       for (const node of el.querySelectorAll('[class*="hc-row-"]')) {
-        const at = pick(node, 'row');
+        const at = pick(node, 'hc-row-');
         if (at && cfg.rows) changed = mark(node, cfg.rows, recordOf(node), at[0] + 1) || changed;
       }
-      for (const node of el.querySelectorAll('[class*="hc-cell-"]')) {
-        const at = pick(node, 'cell');
+      for (const node of el.querySelectorAll(`[class*="${cfg.classes.cell}"]`)) {
+        const at = pick(node, cfg.classes.cell);
         const spec = at && cfg.cells[at[0]];
         if (spec) changed = mark(node, spec, recordOf(node), at[1] + 1) || changed;
       }
       // reactable puts `headerClassName` on the filter cell under the header too (`filterable = TRUE`); the tip belongs to
       // the header cell only, so the filter box stays free for the reader to use and nothing is described twice.
-      for (const node of el.querySelectorAll('[class*="hc-head-"]:not(.rt-td-filter)')) {
-        const at = pick(node, 'head');
+      for (const node of el.querySelectorAll(`[class*="${cfg.classes.head}"]:not(.rt-td-filter)`)) {
+        const at = pick(node, cfg.classes.head);
         const spec = at && cfg.headers[at[0]];
         if (spec) changed = mark(node, spec, null, null) || changed;
       }

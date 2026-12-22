@@ -10,15 +10,11 @@ marker_types <- function() c("none", "underline", "icon", "corner")
 # The lines an underline marker can take.
 marker_lines <- function() c("dotted", "dashed", "wavy")
 
-# The attributes the marker layer writes, named after the engine's own prefix, and the class of the two children it
-# adds. inst/marker/marker.css spells the same names; test-marker.R holds the two to each other.
-marker_attribute_name <- function(key = NULL) {
-  base <- paste0("data-", engine_names()$prefix, "-marker")
-  if (is.null(key)) base else paste0(base, "-", key)
-}
+# The attributes the marker layer writes and the class of the two children it adds, from inst/layers.json.
+marker_attribute_name <- function(key = NULL) paste(c(layer_name("marker", "attribute"), key), collapse = "-")
 
 # The CSS class of a marker part.
-marker_class <- function(key) paste0(sub("-tip$", "", engine_names()$css), "-marker-", key)
+marker_class <- function(key) paste0(layer_name("marker", "class"), key)
 
 # `hc_abort()` for a marker: adds `hc_error_marker`.
 marker_abort <- function(message, ..., class = NULL, call, .envir = parent.frame()) {

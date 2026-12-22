@@ -225,7 +225,7 @@ check_max_pins <- function(x, arg = "max_pins", call = rlang::caller_env()) {
 letter_keys <- function() c("pin", "more")
 
 # The attribute on the page's root that lists the keys switched off, named after the engine's prefix like the others.
-keys_off_attribute <- function() paste0("data-", engine_names()$prefix, "-keys-off")
+keys_off_attribute <- function() layer_name("pin", "keys_off")
 
 # `keys =` of use_hovercraft() as the letter keys to switch off.
 check_keys <- function(keys, call = rlang::caller_env()) {

@@ -34,7 +34,7 @@ render_icon <- function(icon, on_bad) {
 }
 
 # The attribute that holds a scope's icons as JSON, named as the one for the words is.
-icons_attribute <- function() paste0("data-", engine_names()$prefix, "-icons")
+icons_attribute <- function() layer_name("runtime", "icons")
 
 # The icons as list(html = named list of HTML strings, dependencies = list), or NULL for none. A named list whose names
 # are buttons and whose values are tags, as `tip_marker(icon = )` takes them.

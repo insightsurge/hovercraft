@@ -2,13 +2,13 @@
 # engine's attributes and events; it never changes the engine. `pulse = TRUE` on tip_on() and tip_spec() marks the item.
 
 # The attribute that asks for a pulse.
-pulse_attribute <- function() paste0("data-", engine_names()$prefix, "-pulse")
+pulse_attribute <- function() layer_name("pulse", "attribute")
 
 # The attribute that holds a pulse's look.
-pulse_look_attribute <- function() paste0(pulse_attribute(), "-look")
+pulse_look_attribute <- function() layer_name("pulse", "look")
 
 # The speed word of a style, `tip_motion(speed = )`, as the layer reads it, walking up from the item like the look.
-pulse_speed_attribute <- function() paste0(pulse_attribute(), "-speed")
+pulse_speed_attribute <- function() layer_name("pulse", "speed")
 
 # What each speed word multiplies the pulse's durations by: the hovercraft tip engine's own multipliers for the same
 # words (its motion speeds, `parts$motion$speeds` in its page contract), so one setting slows or quickens a tip and a
@@ -40,7 +40,7 @@ check_pulse <- function(x, arg = "pulse", call = rlang::caller_env()) {
 # What the layer writes on an item whose glow has stopped. The pulse attribute itself is R's and the table
 # layer's, and is
 # never overwritten.
-pulse_seen_attribute <- function() paste0(pulse_attribute(), "-seen")
+pulse_seen_attribute <- function() layer_name("pulse", "seen")
 
 # The accent colour of each preset that has one, light and dark, as the private variables inst/pulse/pulse.css reads
 # (inst/pulse/presets.css, which test-pulse.R holds to this function). The engine writes a preset's accent
@@ -48,6 +48,7 @@ pulse_seen_attribute <- function() paste0(pulse_attribute(), "-seen")
 # not on the item, so the glow reads it from here.
 pulse_css <- function() {
   preset <- engine_attribute("preset")
+  colours <- c(layer_name("pulse", "light"), layer_name("pulse", "dark"))
   rules <- lapply(preset_names(), function(name) {
     file <- preset_file(name)
     light <- file$light$accent
@@ -55,10 +56,18 @@ pulse_css <- function() {
       return(NULL)
     }
     dark <- tolower(file$dark$accent %||% light)
-    sprintf("[%s=\"%s\"] {\n  --hc-pulse-light: %s;\n  --hc-pulse-dark: %s;\n}\n", preset, name, tolower(light), dark)
+    sprintf(
+      "[%s=\"%s\"] {\n  %s: %s;\n  %s: %s;\n}\n",
+      preset,
+      name,
+      colours[[1L]],
+      tolower(light),
+      colours[[2L]],
+      dark
+    )
   })
   # The nearest preset wins by inheritance, and a preset with no accent, or none, gives the default back.
-  clear <- sprintf("[%s] {\n  --hc-pulse-light: initial;\n  --hc-pulse-dark: initial;\n}\n", preset)
+  clear <- sprintf("[%s] {\n  %s: initial;\n  %s: initial;\n}\n", preset, colours[[1L]], colours[[2L]])
   paste(c(clear, unlist(rules)), collapse = "")
 }
 

@@ -40,3 +40,58 @@ describe("the core files", {
     expect_identical(as.character(up), character())
   })
 })
+
+# Every `hc` name a script or a style sheet writes, its comments left out.
+names_written <- function(path, prefix) {
+  text <- paste(readLines(path, warn = FALSE), collapse = "\n")
+  text <- gsub("(?s)/\\*.*?\\*/", " ", text, perl = TRUE)
+  if (grepl("\\.js$", path)) {
+    text <- gsub("(?m)^\\s*//.*$|(?<=[;{}),]) +//.*$", "", text, perl = TRUE)
+  }
+  pattern <- paste0(
+    "(?<![A-Za-z0-9_-])(data-",
+    prefix,
+    "-[a-z0-9-]*|--",
+    prefix,
+    "-[a-z0-9-]*|",
+    prefix,
+    "-[a-z0-9][A-Za-z0-9_-]*|",
+    prefix,
+    ":[a-z-]+)"
+  )
+  unique(unlist(regmatches(text, gregexpr(pattern, text, perl = TRUE))))
+}
+
+describe("inst/layers.json", {
+  prefix <- engine_names()$prefix
+  listed <- lapply(layer_lists()[names(layer_lists()) != "about"], function(layer) {
+    gsub("{p}", prefix, unlist(c(layer$names, layer$also), use.names = FALSE), fixed = TRUE)
+  })
+  sheets <- function(dir) list.files(dir, pattern = "\\.(js|css)$", full.names = TRUE)
+  # The engine's own names, which the layers read and tip.json lists.
+  engine <- unique(unlist(lapply(
+    c(sheets(engine_path("www")), engine_path(c("tip.json", "engine.json"))),
+    names_written,
+    prefix = prefix
+  )))
+
+  it("lists every name a layer's script or style sheet writes that the engine does not (#498)", {
+    for (layer in names(listed)) {
+      files <- sheets(system.file(layer, package = "hovercraft"))
+      expect_gt(length(files), 0L)
+      written <- unique(unlist(lapply(files, names_written, prefix = prefix)))
+      expect_identical(setdiff(written, c(listed[[layer]], engine)), character(), info = layer)
+    }
+  })
+
+  it("has a list for every folder of inst/ that holds a script or a style sheet", {
+    folders <- list.dirs(system.file(package = "hovercraft"), recursive = FALSE)
+    holding <- basename(folders[lengths(lapply(folders, sheets)) > 0L])
+    expect_identical(setdiff(holding, c(names(listed), "engine", "book")), character())
+  })
+
+  it("gives R a name by its key, and stops on a key it does not list", {
+    expect_identical(layer_name("more", "held"), paste0("data-", prefix, "-more-held"))
+    expect_error(layer_name("more", "nope"))
+  })
+})

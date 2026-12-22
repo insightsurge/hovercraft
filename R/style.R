@@ -589,7 +589,7 @@ as_style <- function(x, arg = "style", call = rlang::caller_env()) {
 }
 
 # The tag marker a tag's theme is scoped to, and the hash of the theme that names it.
-theme_attribute <- function() paste0("data-", engine_names()$prefix, "-theme")
+theme_attribute <- function() layer_name("runtime", "theme")
 
 # The size and motion settings as CSS variables on `scope`, which the engine reads from the page or from the tag, as it
 # reads a theme: the variable is `--<prefix>-tip-<name>`, with the name the engine's preset field maps to. A number is
