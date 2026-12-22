@@ -1,0 +1,64 @@
+# The hovercraft tip engine is a JavaScript file and a stylesheet copied into inst/engine/www/ by tools/copy-engine.R,
+# with engine.json beside it (not inside www/, so no page ever holds it), which records what was copied: the engine's
+# version, commit and branch, each file's sha256 and the names the engine uses on the page. The rules it follows are in
+# its page contract, tip.json, beside it. This file reads both, so nothing is typed twice: R reads the names and rules.
+
+engine_path <- function(...) {
+  system.file("engine", ..., package = "hovercraft")
+}
+
+engine_info <- function() {
+  if (is.null(package_state$engine)) {
+    package_state$engine <- jsonlite::read_json(engine_path("engine.json"), simplifyVector = FALSE)
+  }
+  package_state$engine
+}
+
+engine_version <- function() engine_info()$engine
+
+engine_names <- function() engine_info()$names
+
+# The engine's rules: its page contract, tip.json, which holds every setting, part and word R reads.
+engine_rules <- function() engine_contract()
+
+# The engine's page contract, tip.json: its preset names, the class pattern and the attribute names.
+engine_contract <- function() {
+  if (is.null(package_state$contract)) {
+    package_state$contract <- jsonlite::read_json(engine_path("tip.json"), simplifyVector = FALSE)
+  }
+  package_state$contract
+}
+
+# The engine's attribute name for one of its keys (tip.json's `attributes`), such as "template", "record", "placement"
+# or "kind". Stops on a key the contract does not list.
+engine_attribute <- function(key) {
+  attributes <- engine_contract()$attributes
+  value <- if (is.character(key) && length(key) == 1L && !is.na(key)) attributes[[key]]
+  if (is.null(value)) {
+    hc_abort(
+      c(
+        paste0(
+          "{.arg key} must be one of the engine's attribute keys, not ",
+          "{.val {if (is.character(key) && length(key) == 1L) key else paste(deparse(key), collapse = ' ')}}."
+        ),
+        i = paste0("Known keys: ", paste0("{.val ", names(attributes), "}", collapse = ", "), ".")
+      ),
+      class = "hc_error_argument"
+    )
+  }
+  value
+}
+
+# The preset names the engine ships, from its page contract, and the word that turns an inherited preset off.
+preset_names <- function() unlist(engine_contract()$presets)
+
+preset_none <- function() engine_contract()$presets_none
+
+# A preset's own file, as the engine ships it: its label, its sentence and its roles for light and dark.
+preset_file <- function(name) jsonlite::read_json(engine_path("presets", paste0(name, ".json")))
+
+# The size and motion settings of a tip: the engine's preset fields that a page or a tag may also set. Their names are
+# the arguments of tip_style(); the range or the choices come from the engine's page contract, tip.json.
+size_fields <- c("motion", "gap", "max_width", "pin_width")
+
+size_field <- function(name) engine_contract()$presets_fields$fields[[name]]

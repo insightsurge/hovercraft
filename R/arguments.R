@@ -42,15 +42,6 @@ arg_string <- function(x, arg, min_chars = 1L, null_ok = FALSE, na_ok = FALSE, c
   check_argument(checkmate::check_string(x, min.chars = min_chars, null.ok = null_ok, na.ok = na_ok), arg, fix, call)
 }
 
-# The words of a tip, as tip_on() and tip_update() take them: one string of markdown, or HTML the app author marks (a
-# tag, a tag list or `HTML()` text, see R/html.R).
-arg_text <- function(x, arg = "text", call = rlang::caller_env()) {
-  if (is_html(x)) {
-    return(invisible())
-  }
-  arg_string(x, arg, min_chars = 0L, null_ok = TRUE, na_ok = TRUE, call = call)
-}
-
 arg_flag <- function(x, arg, call = rlang::caller_env()) {
   check_argument(checkmate::check_flag(x), arg, "Give {.code TRUE} or {.code FALSE}.", call)
 }

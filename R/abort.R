@@ -45,3 +45,7 @@ said <- function(x) if (is.vector(x) || is.factor(x)) x else class(x)[[1L]]
 escape_braces <- function(x) {
   gsub("}", "}}", gsub("{", "{{", x, fixed = TRUE), fixed = TRUE)
 }
+
+style_abort <- function(message, ..., class = NULL, call, .envir = parent.frame()) {
+  hc_abort(message, class = c(class, "hc_error_style"), ..., call = call, .envir = .envir)
+}

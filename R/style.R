@@ -3,18 +3,6 @@
 # every accepted form into the one object. R writes what the engine already reads: its preset and class attributes,
 # and CSS variables for a theme. Nothing here edits the engine.
 
-style_abort <- function(message, ..., class = NULL, call, .envir = parent.frame()) {
-  hc_abort(message, class = c(class, "hc_error_style"), ..., call = call, .envir = .envir)
-}
-
-# The preset names the engine ships, from its page contract, and the word that turns an inherited preset off.
-preset_names <- function() unlist(engine_contract()$presets)
-
-preset_none <- function() engine_contract()$presets_none
-
-# A preset's own file, as the engine ships it: its label, its sentence and its roles for light and dark.
-preset_file <- function(name) jsonlite::read_json(engine_path("presets", paste0(name, ".json")))
-
 # A preset: NULL, or one name from tip_presets() or "none". A string that holds `:` or `;` is CSS, which `style` never
 # takes (a user comes from `tags$span(style = )` or reactable's `colDef(style = )`), and says so.
 style_preset <- function(x, arg, call) {
@@ -93,12 +81,6 @@ style_class <- function(x, arg, call) {
   }
   paste(tokens, collapse = " ")
 }
-
-# The size and motion settings of a tip: the engine's preset fields that a page or a tag may also set. Their names are
-# the arguments of tip_style(); the range or the choices come from the engine's page contract, tip.json.
-size_fields <- c("motion", "gap", "max_width", "pin_width")
-
-size_field <- function(name) engine_contract()$presets_fields$fields[[name]]
 
 # A whole number in the engine's range for `arg` (px), whose preset field is `field`: NULL, or the number as an
 # integer. A number outside the range, or with a fraction, is a classed error that names the range.

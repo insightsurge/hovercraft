@@ -8,21 +8,6 @@
 #   dependency, or in a `<script type="application/json">` block, which a browser does not run and a policy does not
 #   block. The runtime script reads both, also when Shiny adds them to the page later.
 
-# The runtime dependency. It comes after the engine and the dependencies that carry data, so tip_on() and the others add
-# it last.
-runtime_dependency <- function() {
-  htmltools::htmlDependency(
-    name = "hc-runtime",
-    version = hovercraft_version(),
-    src = "runtime",
-    package = "hovercraft",
-    script = c("shiny.js", "runtime.js"),
-    stylesheet = c("shiny.css", "status.css"),
-    meta = list("hc-config" = meta_value(runtime_config())),
-    all_files = FALSE
-  )
-}
-
 # A JSON value for a `<meta>`'s content, as base64: htmltools writes a meta's content between double quotes without
 # escaping them, so the text itself must hold none. The scripts that read it decode it.
 meta_value <- function(x) {

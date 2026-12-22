@@ -15,26 +15,6 @@ table_on_render <- function(widget, code, data) {
   widget
 }
 
-# The engine's attribute name for one of its keys (tip.json's `attributes`), such as "template", "record", "placement"
-# or "kind". Stops on a key the contract does not list.
-engine_attribute <- function(key) {
-  attributes <- engine_contract()$attributes
-  value <- if (is.character(key) && length(key) == 1L && !is.na(key)) attributes[[key]]
-  if (is.null(value)) {
-    hc_abort(
-      c(
-        paste0(
-          "{.arg key} must be one of the engine's attribute keys, not ",
-          "{.val {if (is.character(key) && length(key) == 1L) key else paste(deparse(key), collapse = ' ')}}."
-        ),
-        i = paste0("Known keys: ", paste0("{.val ", names(attributes), "}", collapse = ", "), ".")
-      ),
-      class = "hc_error_argument"
-    )
-  }
-  value
-}
-
 # The engine's class for the hidden description it adds inside a tagged element.
 description_class <- function() paste0(engine_names()$css, "-desc")
 
@@ -1331,4 +1311,26 @@ tip_table <- function(
     )),
     max_pins = if (!is.null(max_pins)) list(id = id, max = as.integer(max_pins))
   )
+}
+
+# The columns of the tables this session has drawn with `tip_table(id = )`, by the table's id, so a server call can
+# turn a column name into the position the tip's id holds. They are the session's own, as the templates are.
+session_tables <- function(create = FALSE, session = current_session()) {
+  if (is.null(session) || !is.environment(session$userData)) {
+    return(NULL)
+  }
+  key <- "hc_tables"
+  if (is.null(session$userData[[key]]) && create) {
+    session$userData[[key]] <- new.env(parent = emptyenv())
+  }
+  session$userData[[key]]
+}
+
+# Keeps the data columns of a table, under its id as the Shiny inputs know it. Outside a session nothing is kept.
+table_register <- function(id, columns, session = current_session()) {
+  own <- session_tables(create = TRUE, session = session)
+  if (!is.null(own)) {
+    own[[id]] <- columns
+  }
+  invisible()
 }

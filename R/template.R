@@ -488,3 +488,64 @@ tip_define <- function(...) {
     append = TRUE
   )
 }
+
+# Where tip_define() keeps what it has seen, so that tip_on() can check a record against a template. Inside a Shiny
+# session the templates are that session's own (in the session's `userData`), so two sessions of one app that define one
+# name with different fields do not change each other's checks. Outside a session, at the page's UI and in tests, they
+# are the process's, which every session also sees: the UI of an app is built once and serves all its sessions.
+session_templates <- function(create = FALSE, session = current_session()) {
+  if (is.null(session) || !is.environment(session$userData)) {
+    return(NULL)
+  }
+  key <- "hc_templates"
+  if (is.null(session$userData[[key]]) && create) {
+    session$userData[[key]] <- new.env(parent = emptyenv())
+  }
+  session$userData[[key]]
+}
+
+# The templates defined so far, by name: their fields. The session's own come over the process's.
+known_templates <- function(session = current_session()) {
+  known <- if (is.null(package_state$templates)) list() else package_state$templates
+  own <- session_templates(session = session)
+  if (is.null(own)) {
+    return(known)
+  }
+  for (name in ls(own, all.names = TRUE)) {
+    known[[name]] <- own[[name]]
+  }
+  known
+}
+
+# The templates that a definition in `session` can replace: the session's own, or, outside a session, the process's. One
+# defined page-wide that a session defines again for itself is not a replacement in the session's scope.
+known_scope <- function(session = current_session()) {
+  own <- session_templates(session = session)
+  if (is.null(own)) {
+    if (is.null(package_state$templates)) list() else package_state$templates
+  } else {
+    as.list(own, all.names = TRUE)
+  }
+}
+
+# Keeps one template's fields and body in the registry of the running session, or the process's outside one.
+known_set <- function(name, value, session = current_session()) {
+  own <- session_templates(create = TRUE, session = session)
+  if (is.null(own)) {
+    package_state$templates[[name]] <- value
+  } else {
+    own[[name]] <- value
+  }
+  invisible()
+}
+
+# Forgets the templates: the process's, and those of the running session. For tests, and a session that starts a page
+# again.
+reset_templates <- function() {
+  package_state$templates <- NULL
+  own <- session_templates()
+  if (!is.null(own)) {
+    rm(list = ls(own, all.names = TRUE), envir = own)
+  }
+  invisible()
+}

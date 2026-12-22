@@ -178,3 +178,12 @@ html_web_dependencies <- function(deps) {
   }
   lapply(deps, function(dep) shiny::createWebDependency(dep))
 }
+
+# The words of a tip, as tip_on() and tip_update() take them: one string of markdown, or HTML the app author marks (a
+# tag, a tag list or `HTML()` text, see R/html.R).
+arg_text <- function(x, arg = "text", call = rlang::caller_env()) {
+  if (is_html(x)) {
+    return(invisible())
+  }
+  arg_string(x, arg, min_chars = 0L, null_ok = TRUE, na_ok = TRUE, call = call)
+}

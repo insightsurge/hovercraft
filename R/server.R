@@ -13,47 +13,6 @@ shiny_attribute <- function() paste0("data-", engine_names()$prefix, "-shiny-eve
 # The name of the custom message a server call sends; inst/runtime/shiny.js listens on the same names.
 message_name <- function(what) paste0(engine_names()$prefix, "-tip-", what)
 
-# What the runtime script (inst/runtime/runtime.js) and the Shiny layer (inst/runtime/shiny.js) are told, as one JSON
-# object in a `<meta>` of the runtime dependency: the names they use. It is data, so a page whose policy allows no
-# inline script runs the same files.
-runtime_config <- function() {
-  list(
-    attributes = list(
-      id = engine_attribute("id"),
-      pins = engine_contract()$attributes$pins,
-      pin = engine_attribute("pin"),
-      keysOff = keys_off_attribute(),
-      labels = labels_attribute(),
-      icons = icons_attribute(),
-      motion = motion_attribute_name(),
-      placement = engine_attribute("placement"),
-      disabled = disabled_attribute(),
-      open = engine_contract()$attributes$open,
-      events = shiny_attribute(),
-      address = table_address_attribute(),
-      kind = engine_attribute("kind"),
-      more = engine_attribute("more"),
-      moreTemplate = engine_attribute("more_template"),
-      held = more_attribute("held"),
-      heldTemplate = more_attribute("held-template")
-    ),
-    global = engine_names()$global,
-    css = engine_names()$css,
-    labels = as.list(label_defaults()),
-    pinnedType = pinned_input_type(),
-    parkClass = output_park_class(),
-    statuses = as.list(badge_statuses),
-    # The engine's `open` attribute holds the kind of tip that is open; tip.json lists "hint" first, then "pin".
-    states = list(hint = engine_rules()$open$values[[1]], pin = engine_rules()$open$values[[2]]),
-    events = list(
-      hint = engine_contract()$events$hint$name,
-      tip = engine_contract()$events$tip$name,
-      copy = engine_contract()$events$copy$name
-    ),
-    messages = list(show = message_name("show"), hide = message_name("hide"), update = message_name("update"))
-  )
-}
-
 # The type of the input `_pinned` of a table: Shiny turns an unnamed JSON array into one flat vector (a list of
 # addresses would lose its fields, an empty one would be NULL), so the page names a type and this handler gives the
 # list back as it was sent: one named list per pinned tip, oldest first, and `list()` once nothing is pinned.
@@ -128,28 +87,6 @@ check_session <- function(session, fn, call = rlang::caller_env()) {
     )
   }
   session
-}
-
-# The columns of the tables this session has drawn with `tip_table(id = )`, by the table's id, so a server call can
-# turn a column name into the position the tip's id holds. They are the session's own, as the templates are.
-session_tables <- function(create = FALSE, session = current_session()) {
-  if (is.null(session) || !is.environment(session$userData)) {
-    return(NULL)
-  }
-  key <- "hc_tables"
-  if (is.null(session$userData[[key]]) && create) {
-    session$userData[[key]] <- new.env(parent = emptyenv())
-  }
-  session$userData[[key]]
-}
-
-# Keeps the data columns of a table, under its id as the Shiny inputs know it. Outside a session nothing is kept.
-table_register <- function(id, columns, session = current_session()) {
-  own <- session_tables(create = TRUE, session = session)
-  if (!is.null(own)) {
-    own[[id]] <- columns
-  }
-  invisible()
 }
 
 # The tip id of a table's tip, as inst/table/table.js writes it: `<table>/row/<n>`, `<table>/cell/<n>/<column>` and
