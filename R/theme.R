@@ -70,6 +70,7 @@ preset_assumed <- function(preset, chip = NULL) {
   )
 }
 
+# `hc_abort()` for a theme: adds `hc_error_theme`.
 theme_abort <- function(message, ..., call, .envir = parent.frame()) {
   hc_abort(message, class = "hc_error_theme", ..., call = call, .envir = .envir)
 }

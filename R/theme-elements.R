@@ -62,8 +62,10 @@ formal_names <- function(fn) setdiff(names(formals(fn)), "...")
 
 # ---- Values ----------------------------------------------------------------------------------------------------------
 
+# Whether a value is one finite number.
 is_number <- function(x) is.numeric(x) && length(x) == 1L && is.finite(x)
 
+# A number as CSS writes it, never in scientific notation.
 number_css <- function(x) format(as.numeric(x), scientific = FALSE, trim = TRUE)
 
 # A number with a unit, as list(number, unit), or NULL.
@@ -133,6 +135,7 @@ read_size <- function(x) {
   if (got$number >= range[[1]] && got$number <= range[[2]]) x
 }
 
+# A length: pixels from 0 up, or text with a unit.
 read_length <- function(x, units = unlist(theme_prop("pad")$units)) {
   x <- bare_pixels(x)
   if (is_var(x)) {
@@ -144,6 +147,7 @@ read_length <- function(x, units = unlist(theme_prop("pad")$units)) {
   if (!is.null(split_unit(x, units))) x
 }
 
+# A font weight the contract takes.
 read_weight <- function(x) {
   rule <- theme_prop("weight")
   if (is_number(x)) {
@@ -152,18 +156,22 @@ read_weight <- function(x) {
   if (checkmate::test_choice(x, unlist(rule$words))) x
 }
 
+# One of the given words.
 read_choice <- function(x, choices) {
   if (checkmate::test_choice(x, choices)) x
 }
 
+# A number inside a range.
 read_range <- function(x, lower, upper) {
   if (is_number(x) && x >= lower && x <= upper) as.numeric(x)
 }
 
+# A CSS `var()`, or plain CSS text.
 read_text <- function(x) {
   if (is_var(x)) css_var(x) else css_text(x)
 }
 
+# TRUE or FALSE.
 read_flag <- function(x) {
   if (checkmate::test_flag(x)) x
 }
@@ -298,6 +306,7 @@ value_css <- function(value, kind, mode) {
   )
 }
 
+# One property of a theme part, read by its kind.
 read_prop <- function(value, prop, call) {
   kind <- value_kinds()[[part_props[[prop]]$kind]]
   got <- do.call(kind$read, c(list(value), kind$with))
@@ -315,6 +324,7 @@ read_prop <- function(value, prop, call) {
 
 # ---- The helpers -----------------------------------------------------------------------------------------------------
 
+# `colour` or `color`, refused when both are given.
 colour_alias <- function(colour, color, call) {
   if (!is.null(colour) && !is.null(color)) {
     theme_abort(
@@ -325,6 +335,7 @@ colour_alias <- function(colour, color, call) {
   colour %||% color
 }
 
+# The object `tip_base()`, `tip_box()` and `tip_font()` return.
 new_tip_part <- function(values, helper) {
   structure(values, class = part_class[[helper]])
 }
@@ -526,14 +537,18 @@ part_call <- function(part, helper) {
   as.call(c(list(as.name(part_fn[[helper]])), args))
 }
 
+# A call as one line.
 deparse_call <- function(call) {
   paste(trimws(deparse(call, width.cutoff = 80L)), collapse = " ")
 }
 
+# Which helper made a theme part.
 part_helper <- function(x) names(part_class)[part_class == class(x)[[1]]]
 
+# A theme part as the call that makes it.
 part_format <- function(x) deparse_call(part_call(x, part_helper(x)))
 
+# Prints a theme part.
 part_print <- function(x) {
   cli::cat_line(part_format(x))
   invisible(x)
@@ -570,6 +585,7 @@ theme_parts <- function(env, call) {
   list(base = if (length(base)) base, blocks = Filter(length, blocks))
 }
 
+# A part given to tip_theme() for one place, refused when another helper made it.
 theme_part <- function(x, arg, helper, call) {
   if (is.null(x)) {
     return(NULL)
@@ -684,6 +700,7 @@ parts_vars <- function(theme, mode) {
 
 # ---- Adding themes ---------------------------------------------------------------------------------------------------
 
+# Sets a value deep in a list.
 path_set <- function(x, path, value) {
   if (length(path) == 1L) {
     x[[path]] <- value
@@ -693,6 +710,7 @@ path_set <- function(x, path, value) {
   x
 }
 
+# Reads a value deep in a list.
 path_get <- function(x, path) {
   for (step in path) {
     x <- x[[step]]

@@ -4,6 +4,7 @@
 
 var_pattern <- "^(var\\([[:space:]]*--[A-Za-z][A-Za-z0-9_-]*[[:space:]]*\\)|--[A-Za-z][A-Za-z0-9_-]*)$"
 
+# Whether a value is a CSS `var()`.
 is_var <- function(x) {
   is.character(x) && length(x) == 1L && !is.na(x) && grepl(var_pattern, x)
 }

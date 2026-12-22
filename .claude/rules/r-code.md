@@ -7,7 +7,11 @@ paths:
 # R code
 
 - **Every exported function** has roxygen2 docs with `@param` for each argument, `@returns`, and an `@examples` that
-  runs offline in a few seconds. Internal helpers get `@noRd`.
+  runs offline in a few seconds.
+- **Every internal helper** has a short `#` comment above it. A helper in a core file has roxygen with `@noRd` instead.
+- **The core** (`abort.R`, `arguments.R`, `contract.R`, `json.R`, `runtime.R`, `state.R`: errors, argument checks, the
+  engine's contract, JSON, dependencies of data, state) calls only itself, so any feature file can use it.
+  `test-contract.R` holds this. A helper that every file needs goes there.
 - **Other packages:** call them as `pkg::fn()`, after adding them to `DESCRIPTION`. `Imports` for what the package
   needs; `Suggests` for what is optional, checked first with `rlang::check_installed()` or `requireNamespace()`.
   Never `library()` or `require()` in `R/`, and never `:::` into another package.

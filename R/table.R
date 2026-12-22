@@ -18,6 +18,7 @@ table_on_render <- function(widget, code, data) {
 # The engine's class for the hidden description it adds inside a tagged element.
 description_class <- function() paste0(engine_names()$css, "-desc")
 
+# Which widget a table is: "dt", "reactable" or NA.
 table_kind <- function(widget) {
   if (inherits(widget, "datatables")) {
     "dt"
@@ -144,6 +145,7 @@ table_template_part <- function(x, arg, columns, header, call) {
   )
 }
 
+# One row, cell or header spec of `tip_table()`, checked and built.
 table_content <- function(
   x,
   arg,
@@ -566,6 +568,7 @@ table_panel_config <- function(plan) {
 # The attribute that holds a table tip's address, named after the engine's prefix as the events attribute is.
 table_address_attribute <- function() paste0("data-", engine_names()$prefix, "-table-address")
 
+# What a table with tips needs on the page.
 table_dependencies <- function(
   widget,
   marker = FALSE,
@@ -598,6 +601,7 @@ table_dependencies <- function(
   widget
 }
 
+# The templates a table's tips use, each name once.
 table_defines <- function(contents) {
   contents <- Filter(Negate(is.null), contents)
   parts <- unlist(
@@ -622,6 +626,7 @@ table_dt_escaped <- function(x) {
   as.list(as.integer(strsplit(gsub("\"", "", idx, fixed = TRUE), ",", fixed = TRUE)[[1]]) - 1L)
 }
 
+# Wires the tips into a DT table's own render hooks.
 table_dt <- function(widget, plan, call) {
   x <- widget$x
   taken <- intersect(c("createdRow", "initComplete"), names(x$options))
@@ -740,6 +745,7 @@ table_class <- function(existing, own, args) {
   as_js_code(sprintf("function(%s) { var user = %s; return (user ? user + ' ' : '') + %s; }", args, user, own))
 }
 
+# Wires the tips into a reactable's row classes and columns.
 table_reactable <- function(widget, plan, call) {
   tag <- widget$x$tag
   columns <- tag$attribs$columns
@@ -943,6 +949,7 @@ table_open <- function() {
   list(attribute = engine_contract()$attributes$open, pinned = engine_rules()$open$values[[2]])
 }
 
+# The spec of one column's cell or header tip.
 table_spec_for <- function(plan, what, column) plan$specs[[what]][[column]]
 
 #' Put tips on the rows, cells and headers of a table

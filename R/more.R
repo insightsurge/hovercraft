@@ -3,8 +3,11 @@
 # in the tip, the M key (or, with "click", a click on the item) copies it onto the tag's engine attributes, which the
 # engine draws again at once. Keeping the tip where it is when it grows or shrinks is the engine's job (0.58.0).
 
+# What opens a tip's long form.
 more_ons <- function() c("button", "hover", "pin", "click")
+# How the More control looks.
 more_looks <- function() c("button", "link")
+# Where the More control goes.
 more_places <- function() c("end", "start", "top")
 
 #' The long form of a tip, and when it shows
@@ -395,6 +398,7 @@ more_look <- function() {
   unname(c(vapply(props, part_var, character(1), block = "more"), shared))
 }
 
+# The More layer's script and style sheet, with the names they read.
 more_dependency <- function() {
   attrs <- engine_contract()$attributes
   config <- list(

@@ -1,8 +1,10 @@
 # The pulse: a glow around an item whose tip is worth seeing, drawn by hovercraft's own layer (inst/pulse/) on the
 # engine's attributes and events; it never changes the engine. `pulse = TRUE` on tip_on() and tip_spec() marks the item.
 
+# The attribute that asks for a pulse.
 pulse_attribute <- function() paste0("data-", engine_names()$prefix, "-pulse")
 
+# The attribute that holds a pulse's look.
 pulse_look_attribute <- function() paste0(pulse_attribute(), "-look")
 
 # The speed word of a style, `tip_motion(speed = )`, as the layer reads it, walking up from the item like the look.
@@ -78,6 +80,7 @@ pulse_preset_speeds <- function() {
   Filter(function(speed) isTRUE(checkmate::check_choice(speed, names(pulse_speeds()))), speeds)
 }
 
+# The pulse layer's script and style sheet, with the names they read.
 pulse_dependency <- function() {
   contract <- engine_contract()
   config <- list(

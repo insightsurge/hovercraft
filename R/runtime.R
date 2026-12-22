@@ -8,18 +8,20 @@
 #   dependency, or in a `<script type="application/json">` block, which a browser does not run and a policy does not
 #   block. The runtime script reads both, also when Shiny adds them to the page later.
 
-# A JSON value for a `<meta>`'s content, as base64: htmltools writes a meta's content between double quotes without
-# escaping them, so the text itself must hold none. The scripts that read it decode it.
+#' A JSON value for a `<meta>`'s content, as base64: htmltools writes a meta's content between double quotes without
+#' escaping them, so the text itself must hold none. The scripts that read it decode it.
+#' @noRd
 meta_value <- function(x) {
   jsonlite::base64_enc(charToRaw(enc2utf8(to_json(x))))
 }
 
-# A dependency of generated content: a stylesheet and operations for the runtime script, both as data in a `<meta>`.
-# It holds no file of its own and points at the package's own folder, so it works in any R process, also one that
-# reads it back from a cache after the process that made it has gone (R Markdown and Quarto cache a chunk's
-# dependencies, and Shiny's `bindCache()` can replay them from a cache that outlives the process). The runtime script
-# applies the CSS as a constructed style sheet, which a policy that allows no inline style does not block.
-# `ops` is a list of objects such as `list(op = "page", attributes = list(...))`; the runtime script runs each once.
+#' A dependency of generated content: a stylesheet and operations for the runtime script, both as data in a `<meta>`.
+#' It holds no file of its own and points at the package's own folder, so it works in any R process, also one that
+#' reads it back from a cache after the process that made it has gone (R Markdown and Quarto cache a chunk's
+#' dependencies, and Shiny's `bindCache()` can replay them from a cache that outlives the process). The runtime script
+#' applies the CSS as a constructed style sheet, which a policy that allows no inline style does not block.
+#' `ops` is a list of objects such as `list(op = "page", attributes = list(...))`; the runtime script runs each once.
+#' @noRd
 gen_dependency <- function(name, css = "", ops = list()) {
   if (nzchar(css)) {
     ops <- c(list(list(op = "css", id = substr(rlang::hash(css), 1L, 16L), text = css)), ops)
@@ -34,17 +36,20 @@ gen_dependency <- function(name, css = "", ops = list()) {
   )
 }
 
-# The files of inst/runtime/ are the package's own, so they are versioned with the package: a release that changes
-# shiny.js but not the engine is not served from a cached path of the engine's version.
+#' The files of inst/runtime/ are the package's own, so they are versioned with the package: a release that changes
+#' shiny.js but not the engine is not served from a cached path of the engine's version.
+#' @noRd
 hovercraft_version <- function() as.character(getNamespaceVersion("hovercraft"))
 
-# Operations as JSON for a `<meta>` or a `<script type="application/json">`: a `</` is written `<\/`, so that the text
-# cannot end the block that holds it.
+#' Operations as JSON for a `<meta>` or a `<script type="application/json">`: a `</` is written `<\/`, so that the text
+#' cannot end the block that holds it.
+#' @noRd
 ops_json <- function(ops) {
   gsub("</", "<\\/", to_json(unname(ops)), fixed = TRUE)
 }
 
-# The operations as a JSON data block for a tag, such as the output of tip_define(). A browser does not run it.
+#' The operations as a JSON data block for a tag, such as the output of tip_define(). A browser does not run it.
+#' @noRd
 ops_script <- function(ops) {
   htmltools::tags$script(type = "application/json", `data-hc-ops` = "", htmltools::HTML(ops_json(ops)))
 }

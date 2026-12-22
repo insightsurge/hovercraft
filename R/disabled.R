@@ -18,6 +18,7 @@ disabled_attribute <- function(part = NULL) paste(c(paste0("data-", disabled_cla
 # that toggle a control use.
 disabled_tags <- function() c("button", "input", "select", "textarea", "fieldset")
 
+# The script of `when_disabled`, with the names it reads.
 disabled_dependency <- function() {
   config <- list(
     reason = engine_attribute("reason"),
@@ -125,6 +126,7 @@ disabled_move_style <- function() {
   )
 }
 
+# Classes that place a control in its parent, so they move to the wrapper.
 disabled_move_class <- function() {
   paste0(
     "^(w-(25|50|75|100|auto)|flex-(fill|grow-[01]|shrink-[01])|(ms|me|mx)-auto|float-(start|end|none)|",
@@ -132,6 +134,7 @@ disabled_move_class <- function() {
   )
 }
 
+# Splits a control's style and classes into what moves to the wrapper and what stays.
 disabled_split <- function(tag) {
   style <- trimws(strsplit(paste(htmltools::tagGetAttribute(tag, "style"), collapse = ";"), ";", fixed = TRUE)[[1L]])
   style <- style[nzchar(style)]

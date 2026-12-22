@@ -3,7 +3,8 @@
 
 package_state <- new.env(parent = emptyenv())
 
-# The Shiny session that is running, or NULL outside one (and when Shiny is not installed).
+#' The Shiny session that is running, or NULL outside one (and when Shiny is not installed).
+#' @noRd
 current_session <- function() {
   # nocov start: Shiny is installed wherever the package is tested; without it there is no session to find
   if (!requireNamespace("shiny", quietly = TRUE)) {

@@ -142,6 +142,7 @@ style_join_part <- function(x, arg, call) {
   new_tip_join(style_join(x, arg, call))
 }
 
+# The object `tip_style()` returns.
 new_tip_style <- function(
   preset = NULL,
   theme = NULL,
@@ -755,6 +756,7 @@ reset_css <- function(variables, scope) {
 # and not for every tag; an option set back to NULL forgets it.
 style_cache <- new.env(parent = emptyenv())
 
+# `options(hovercraft.style)` as a style, read once for each value.
 style_option <- function(call = rlang::caller_env()) {
   x <- getOption("hovercraft.style")
   if (is.null(x)) {

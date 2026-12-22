@@ -3,6 +3,7 @@
 # (tip.json), so a plain `list(type = "text", text = "...")` is accepted too (see tip_template()) and checked the
 # same way.
 
+# A block: its type and the fields that are given.
 new_block <- function(type, ...) {
   fields <- list(...)
   structure(c(list(type = type), fields[!vapply(fields, is.null, logical(1))]), class = "hc_block")

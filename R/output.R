@@ -88,6 +88,7 @@ warn_output_no_pin <- function(outputs, pin, fix, off = "{.code pin = FALSE}", c
 # The CSS class of an output's slot in a tip (inst/runtime/shiny.js writes it), and of the hidden parking container that
 # holds outputs while their tip is closed.
 output_class <- function() paste0(sub("-tip$", "", engine_names()$css), "-output")
+# The class of the box that parks a tip's outputs while it is closed.
 output_park_class <- function() paste0(output_class(), "-park")
 
 #' A live Shiny output inside a tip template

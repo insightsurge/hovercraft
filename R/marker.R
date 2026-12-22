@@ -4,8 +4,10 @@
 # top of the hovercraft tip engine, draws it. Nothing here edits the engine, and the stylesheet reads only the engine's
 # public attributes.
 
+# The kinds of marker.
 marker_types <- function() c("none", "underline", "icon", "corner")
 
+# The lines an underline marker can take.
 marker_lines <- function() c("dotted", "dashed", "wavy")
 
 # The attributes the marker layer writes, named after the engine's own prefix, and the class of the two children it
@@ -15,8 +17,10 @@ marker_attribute_name <- function(key = NULL) {
   if (is.null(key)) base else paste0(base, "-", key)
 }
 
+# The CSS class of a marker part.
 marker_class <- function(key) paste0(sub("-tip$", "", engine_names()$css), "-marker-", key)
 
+# `hc_abort()` for a marker: adds `hc_error_marker`.
 marker_abort <- function(message, ..., class = NULL, call, .envir = parent.frame()) {
   hc_abort(message, class = c(class, "hc_error_marker"), ..., call = call, .envir = .envir)
 }
@@ -27,6 +31,7 @@ marker_is_icon <- function(x) {
   inherits(x, c("shiny.tag", "shiny.tag.list", "html"))
 }
 
+# `icon =` of tip_marker(), refused unless it is a tag or markup.
 marker_icon <- function(x, call) {
   if (is.null(x)) {
     return(NULL)
@@ -48,6 +53,7 @@ marker_icon <- function(x, call) {
   x
 }
 
+# The object `tip_marker()` returns.
 new_tip_marker <- function(type, line = NULL, icon = NULL) {
   structure(list(type = type, line = line, icon = icon), class = "hc_marker")
 }
@@ -135,6 +141,7 @@ tip_marker <- function(type, ..., line = NULL, icon = NULL) {
   new_tip_marker(type, line, marker_icon(icon, call))
 }
 
+# Refuses a `type` that is no kind of marker.
 marker_type <- function(x, arg, call) {
   if (!(is.character(x) && length(x) == 1L && !is.na(x) && x %in% marker_types())) {
     marker_abort(
@@ -150,6 +157,7 @@ marker_type <- function(x, arg, call) {
   invisible(x)
 }
 
+# Refuses a `line` that is no line, or one given for another kind of marker.
 marker_line <- function(x, type, call) {
   if (!identical(type, "underline")) {
     marker_abort(
@@ -258,6 +266,7 @@ marker_void_tags <- function() {
   c("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr")
 }
 
+# Whether a tag has a class.
 marker_has_class <- function(tag, name) {
   classes <- htmltools::tagGetAttribute(tag, "class")
   !is.null(classes) && name %in% strsplit(paste(classes, collapse = " "), "[[:space:]]+")[[1L]]
@@ -317,6 +326,7 @@ marker_in_title <- function(x, fn) {
   x
 }
 
+# Adds one attribute to a tag by name.
 marker_set <- function(tag, name, value) {
   do.call(htmltools::tagAppendAttributes, c(list(tag), stats::setNames(list(value), name)))
 }
@@ -354,6 +364,7 @@ marker_clear <- function(tag) {
   tag
 }
 
+# The marker's style sheet.
 marker_dependency <- function() {
   htmltools::htmlDependency(
     name = "hc-marker",

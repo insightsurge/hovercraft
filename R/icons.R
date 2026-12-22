@@ -11,10 +11,12 @@
 # key of the contract with no route in either place.
 icon_buttons <- c("pin", "close", "more")
 
+# The tip's buttons whose icon can be set, as the engine names them.
 icon_keys <- function() intersect(icon_buttons, unlist(engine_contract()$icons$keys))
 
 icon_title <- "title"
 
+# The title's icon, if the engine takes one.
 title_icon_key <- function() intersect(icon_title, unlist(engine_contract()$icons$keys))
 
 # Renders one icon tag (or HTML/SVG) to HTML and dependencies, calling `on_bad(reason, icon)` for a wrong type or

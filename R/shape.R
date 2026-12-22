@@ -7,19 +7,23 @@
 # The R word for each engine shape word that R renames.
 shape_aliases <- c(offset = "block")
 
+# A shape's name in the engine, from the word R takes.
 shape_engine_name <- function(word) {
   if (word %in% names(shape_aliases)) shape_aliases[[word]] else word
 }
 
+# A shape's word in R, from the engine's name.
 shape_r_name <- function(word) {
   hit <- names(shape_aliases)[shape_aliases == word]
   if (length(hit)) hit[[1]] else word
 }
 
+# The shapes R takes.
 shape_names <- function() {
   vapply(unlist(size_field("shape")$values), shape_r_name, "", USE.NAMES = FALSE)
 }
 
+# The shapes that have a size.
 shape_sized_names <- function() {
   vapply(names(size_field("shape_size")$by_shape), shape_r_name, "", USE.NAMES = FALSE)
 }
@@ -81,6 +85,7 @@ shape_effective <- function(style) {
   NULL
 }
 
+# The object `tip_shape()` returns: only what was given.
 new_tip_shape <- function(type = NULL, intensity = NULL, colour = NULL) {
   parts <- Filter(Negate(is.null), list(type = type, intensity = intensity, colour = colour))
   if (!length(parts)) {

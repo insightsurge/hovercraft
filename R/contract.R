@@ -3,10 +3,14 @@
 # version, commit and branch, each file's sha256 and the names the engine uses on the page. The rules it follows are in
 # its page contract, tip.json, beside it. This file reads both, so nothing is typed twice: R reads the names and rules.
 
+#' A file of the vendored engine in the installed package.
+#' @noRd
 engine_path <- function(...) {
   system.file("engine", ..., package = "hovercraft")
 }
 
+#' engine.json, the record of the copy, read once.
+#' @noRd
 engine_info <- function() {
   if (is.null(package_state$engine)) {
     package_state$engine <- jsonlite::read_json(engine_path("engine.json"), simplifyVector = FALSE)
@@ -14,14 +18,20 @@ engine_info <- function() {
   package_state$engine
 }
 
+#' The engine's version.
+#' @noRd
 engine_version <- function() engine_info()$engine
 
+#' The names the engine uses on the page: its attribute, prefix, CSS class prefix and global.
+#' @noRd
 engine_names <- function() engine_info()$names
 
-# The engine's rules: its page contract, tip.json, which holds every setting, part and word R reads.
+#' The engine's rules: its page contract, tip.json, which holds every setting, part and word R reads.
+#' @noRd
 engine_rules <- function() engine_contract()
 
-# The engine's page contract, tip.json: its preset names, the class pattern and the attribute names.
+#' The engine's page contract, tip.json: its preset names, the class pattern and the attribute names.
+#' @noRd
 engine_contract <- function() {
   if (is.null(package_state$contract)) {
     package_state$contract <- jsonlite::read_json(engine_path("tip.json"), simplifyVector = FALSE)
@@ -29,8 +39,9 @@ engine_contract <- function() {
   package_state$contract
 }
 
-# The engine's attribute name for one of its keys (tip.json's `attributes`), such as "template", "record", "placement"
-# or "kind". Stops on a key the contract does not list.
+#' The engine's attribute name for one of its keys (tip.json's `attributes`), such as "template", "record", "placement"
+#' or "kind". Stops on a key the contract does not list.
+#' @noRd
 engine_attribute <- function(key) {
   attributes <- engine_contract()$attributes
   value <- if (is.character(key) && length(key) == 1L && !is.na(key)) attributes[[key]]
@@ -49,16 +60,22 @@ engine_attribute <- function(key) {
   value
 }
 
-# The preset names the engine ships, from its page contract, and the word that turns an inherited preset off.
+#' The preset names the engine ships, from its page contract, and the word that turns an inherited preset off.
+#' @noRd
 preset_names <- function() unlist(engine_contract()$presets)
 
+#' The word that turns an inherited preset off.
+#' @noRd
 preset_none <- function() engine_contract()$presets_none
 
-# A preset's own file, as the engine ships it: its label, its sentence and its roles for light and dark.
+#' A preset's own file, as the engine ships it: its label, its sentence and its roles for light and dark.
+#' @noRd
 preset_file <- function(name) jsonlite::read_json(engine_path("presets", paste0(name, ".json")))
 
 # The size and motion settings of a tip: the engine's preset fields that a page or a tag may also set. Their names are
 # the arguments of tip_style(); the range or the choices come from the engine's page contract, tip.json.
 size_fields <- c("motion", "gap", "max_width", "pin_width")
 
+#' The contract's rule for one setting a page or a tag may set.
+#' @noRd
 size_field <- function(name) engine_contract()$presets_fields$fields[[name]]

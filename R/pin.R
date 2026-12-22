@@ -83,6 +83,7 @@ attribute_matches <- function(test, tag) {
     identical(tolower(as.character(value)), tolower(gsub("^\"|\"$", "", sub("^[^=]*=", "", test))))
 }
 
+# Refuses `pin` on a tag whose own click does something else.
 check_pin_tag <- function(tag, call = rlang::caller_env()) {
   if (pin_refused(tag)) {
     hc_abort(
@@ -117,6 +118,7 @@ control_roles <- function() {
   )
 }
 
+# Whether a tag is a control, one a click or typing already acts on.
 is_control <- function(tag) {
   role <- tolower(as.character(htmltools::tagGetAttribute(tag, "role") %||% ""))
   if (any(strsplit(trimws(role), "[[:space:]]+")[[1]] %in% control_roles())) {
@@ -137,6 +139,7 @@ is_control <- function(tag) {
   )
 }
 
+# Refuses `pin = "click"` where the click already has a job.
 check_pin_click <- function(tag, call = rlang::caller_env()) {
   if (pin_refused(tag)) {
     hc_abort(
@@ -168,6 +171,7 @@ check_pin_click <- function(tag, call = rlang::caller_env()) {
 # (`aria-keyshortcuts`) where a keyboard and a screen reader meet the item; the layer listens for it.
 pin_key <- function() "p"
 
+# The pin layer's script and style sheet, with the names they read.
 pin_dependency <- function() {
   config <- list(
     attributes = list(
@@ -223,6 +227,7 @@ letter_keys <- function() c("pin", "more")
 # The attribute on the page's root that lists the keys switched off, named after the engine's prefix like the others.
 keys_off_attribute <- function() paste0("data-", engine_names()$prefix, "-keys-off")
 
+# `keys =` of use_hovercraft() as the letter keys to switch off.
 check_keys <- function(keys, call = rlang::caller_env()) {
   if (checkmate::test_flag(keys) && is.null(names(keys))) {
     return(if (isTRUE(keys)) character() else letter_keys())
@@ -248,6 +253,7 @@ max_pins_dependency <- function(max_pins) {
   gen_dependency(paste0("hc-max-pins-", max_pins), ops = list(list(op = "maxPins", value = max_pins)))
 }
 
+# The keys to switch off, as data for the page.
 keys_dependency <- function(off) {
   name <- paste0("hc-keys-", if (length(off)) paste(off, collapse = "-") else "none")
   gen_dependency(name, ops = list(list(op = "keys", off = as.list(off))))

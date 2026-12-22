@@ -4,6 +4,7 @@
 # settings (`--<prefix>-tip-buttons-offset|chip|shape`); R writes them the way it writes `gap`, and the engine decides
 # which value wins. The icons are R's own (R/icons.R). Colours of each button stay in tip_theme(buttons = ).
 
+# The object `tip_toolbar()` returns: only what was given.
 new_tip_toolbar <- function(parts) {
   structure(Filter(Negate(is.null), parts), class = "hc_toolbar")
 }

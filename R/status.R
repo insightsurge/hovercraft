@@ -18,6 +18,7 @@ status_has_placeholder <- function(status) {
     (endsWith(word, ph$close) || !grepl(ph$close, word, fixed = TRUE))
 }
 
+# Refuses a status that is neither one of the badge's nor a placeholder.
 check_status <- function(status, call = rlang::caller_env()) {
   if (is.null(status)) {
     return(invisible(status))

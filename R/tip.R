@@ -35,8 +35,10 @@ tags_in <- function(x) {
   list()
 }
 
+# Whether a tag or one inside it takes keyboard focus.
 any_focus <- function(tag) any(vapply(tags_in(tag), can_focus, NA))
 
+# Warns when a keyboard user cannot reach the tip.
 check_focus <- function(tag, call) {
   if (!any_focus(tag)) {
     hc_warn(

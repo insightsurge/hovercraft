@@ -5,8 +5,10 @@
 # the engine decides which value wins. The types, ranges, anchors and contrast target are read from the engine's page
 # contract (tip.json), never typed here.
 
+# The kinds of join the engine draws.
 join_types <- function() unlist(engine_contract()$join$values)
 
+# Where a join can meet the item.
 join_anchors <- function() unlist(size_field("join_anchor")$values)
 
 # The contract's rule for the size of one join type: its range, whether it is a whole number, and its default.
@@ -15,6 +17,7 @@ join_size_rule <- function(type) size_field("join_size")$by_join[[type]]
 # The contract's contrast target for join_colour on the tip's fill (3:1).
 join_contrast_target <- function() contrast_needs("join_colour/bg")
 
+# The object `tip_join()` returns: only what was given.
 new_tip_join <- function(type = NULL, size = NULL, anchor = NULL, colour = NULL) {
   out <- Filter(Negate(is.null), list(type = type, size = size, anchor = anchor, colour = colour))
   if (!length(out)) {
@@ -173,6 +176,7 @@ join_size_over <- function(near_size, far_size, type, call = NULL) {
   if (!is.null(rule) && join_size_fits(rule, far_size)) far_size else NULL
 }
 
+# Whether a join's size is inside its rule's range.
 join_size_fits <- function(rule, size) {
   size >= rule$min && size <= rule$max && (!isTRUE(rule$whole) || size == round(size))
 }

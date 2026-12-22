@@ -102,6 +102,7 @@ table_tip_id <- function(table, row, position) {
   }
 }
 
+# `hc_abort()` for a table: adds `hc_error_table`.
 check_table_error <- function(message, ..., call, .envir = parent.frame()) {
   hc_abort(message, class = "hc_error_table", ..., call = call, .envir = .envir)
 }
