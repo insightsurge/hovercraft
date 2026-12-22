@@ -57,7 +57,8 @@ that is not words stops with an error; the unknown key's error lists the keys. A
 that both give takes the later one. Useful for a page in another language.}
 }
 \value{
-A list of \code{\link[htmltools:htmlDependency]{htmltools::htmlDependency()}} objects: the engine's script and style sheet, then
+A \code{\link[htmltools:tagList]{htmltools::tagList()}} of \code{\link[htmltools:htmlDependency]{htmltools::htmlDependency()}} objects, which prints nothing in a knitted
+page: the engine's script and style sheet, then
 \code{hc-style-option} while \code{options(hovercraft.style = )} is set, then, with a \code{style} that sets something,
 \code{hc-style}, which holds the page's theme CSS and sets the page's preset, class and join as the
 engine's attributes on the page, with its icons and motion, with a \code{max_pins}, \code{keys} or \code{labels} that
