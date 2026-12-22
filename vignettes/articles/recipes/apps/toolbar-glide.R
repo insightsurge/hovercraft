@@ -7,8 +7,9 @@ tool <- function(id, icon_name, label) {
 }
 
 demo <- tagList(
-  # The first tip waits half a second. From then on one tip travels from button to button
-  use_hovercraft(style = tip_motion(across = "glide", delay = 500)),
+  # The first tip waits half a second and rises in. From then on one tip travels from button to button, and it
+  # fades out when the pointer leaves the row
+  use_hovercraft(style = tip_motion(enter = "rise", exit = "fade", across = "glide", delay = 500)),
   div(
     class = "btn-group",
     role = "group",

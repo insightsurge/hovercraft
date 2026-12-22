@@ -43,8 +43,8 @@ tip no longer follows the bslib theme.
 
 Your own colours need two sets. A colour given only in `light` is used on a dark page too, which suits a corner or a
 typeface and seldom suits a fill. The preset also has quiet colours of its own, for labels and links, that now sit on
-your fill. `tip_style()` checks them and warns when one is hard to read, which is why the fills here are very pale and
-very dark.
+your fill. The fills here are very pale and very dark so that those stay readable. From hovercraft 0.2.0, `tip_style()`
+checks them and warns when one is hard to read.
 
 Keep the preset and the theme in the same `tip_style()`. A theme set for the whole page loses to a preset named on a
 tag.

@@ -41,6 +41,9 @@ set nothing, so at 500 a pointer crossing the toolbar opens nothing. Once a tip 
 at once, so a long delay costs a reader who is looking through the icons one wait, not five. Keep the buttons touching:
 a pause in a wide gap between them ends the glide.
 
+`enter = "rise"` is how the first tip arrives and `exit = "fade"` how the last one goes, when the pointer leaves the
+row. Between two touching buttons neither plays, because the glide takes their place.
+
 A reader who asks the system for less motion gets no travel. The tip fades in briefly at the new button.
 
 A button with no words also needs a name for screen readers. `tip_on()` gives it the tip's text as its `aria-label`,
