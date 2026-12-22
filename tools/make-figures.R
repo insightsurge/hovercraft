@@ -348,10 +348,6 @@ recipes <- list(
     done = "document.getElementById('decided').textContent === 'R-103: approved' &&
       !!document.querySelector('#decide')?.offsetParent"
   ),
-  preset = list(
-    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#study"),
-    done = "document.body.innerText.includes('Subjects')"
-  ),
   `brand-colours` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#publish"),
     done = "document.body.innerText.includes('Sends the report')"
@@ -371,14 +367,6 @@ recipes <- list(
   `tip-parts` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#job"),
     done = "document.body.innerText.includes('SELECT * FROM visits')"
-  ),
-  # A pinned tip and a hint together show both widths and the gap
-  `size-spacing` = list(
-    steps = function(session, evaluate, wait_for) {
-      pin_by_key(session, evaluate, "#pinned")
-      rest_on(session, evaluate, "#hint")
-    },
-    done = "document.body.innerText.split('Compares every visit').length === 3"
   ),
   # The box's tip opens below it and covers none of the marked words
   marker = list(
@@ -433,51 +421,6 @@ recipes <- list(
   `static-page` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#north"),
     done = "document.body.innerText.includes('North clinic')"
-  ),
-  # The card's tip is pinned by a click; the button's hint shows above it
-  pin = list(
-    steps = function(session, evaluate, wait_for) {
-      rest_on(session, evaluate, "[data-hc-id=clinic]")
-      click_on(session, evaluate, "[data-hc-id=clinic]")
-      wait_for("!!document.querySelector('.hc-tip-pin:not([hidden])')")
-      rest_on(session, evaluate, "#run")
-    },
-    done = "document.body.innerText.includes('Dates are in order') && document.body.innerText.includes('6 more visits')"
-  ),
-  # The P key pins nothing, so the reader pins the three tips by their pin buttons
-  `pin-keys` = list(
-    steps = function(session, evaluate, wait_for) {
-      hint_handle <- ".hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle"
-      pin_by_key(session, evaluate, "#north")
-      Sys.sleep(0.5)
-      if (!isTRUE(evaluate("document.querySelectorAll('.hc-tip-pin:not([hidden])').length === 0"))) {
-        stop("pin-keys: the P key pinned a tip although keys = c(pin = FALSE)")
-      }
-      for (i in 1:3) {
-        rest_on(session, evaluate, c("#north", "#south", "#east")[[i]])
-        wait_for(sprintf("!!document.querySelector('%s')", hint_handle))
-        evaluate(sprintf("document.querySelector('%s').click()", hint_handle))
-        wait_for(sprintf("document.querySelectorAll('.hc-tip-pin:not([hidden])').length === %d", i))
-      }
-      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 380)
-    },
-    done = "document.querySelectorAll('.hc-tip-pin:not([hidden])').length === 3"
-  ),
-  # All four tips pinned, so that each side shows at once
-  placement = list(
-    steps = function(session, evaluate, wait_for) {
-      for (id in c("#to_top", "#to_left", "#to_right", "#to_bottom")) {
-        pin_by_key(session, evaluate, id)
-      }
-      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
-    },
-    # Each tip opens on the side its button names, none flipped for lack of room
-    done = "[...document.querySelectorAll('.hc-tip-pin:not([hidden])')].map((b) => b.dataset.side).sort().join() ===
-      'above,below,left,right'"
-  ),
-  words = list(
-    steps = function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#backup"),
-    done = "document.body.innerText.includes('Copy command') && document.body.innerText.includes('Read on')"
   ),
   `which-pinned` = list(
     steps = function(session, evaluate, wait_for) {

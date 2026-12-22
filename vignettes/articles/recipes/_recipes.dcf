@@ -48,16 +48,6 @@ book: in_place
 alt: A table of four requests; under the row R-103 a card says R-103: Hares, 3800 and holds the choices Approve and Reject and a Save button, and the app says R-103: approved.
 live: no
 
-id: preset
-title: Pick a preset for the whole page
-category: Looks
-tags: preset, use_hovercraft, tip_presets, style, look
-summary: One name in use_hovercraft() gives every tip on the page the same ready-made look.
-needs: 0.1.0
-book: looks
-alt: Under the line that lists the presets, the tip of the button Study A shows a blue title band over Subjects 240 and Sites 12.
-live: yes
-
 id: brand-colours
 title: Your own colours in light and dark
 category: Looks
@@ -96,16 +86,6 @@ summary: Set the title band, labels, values and code block of a tip one at a tim
 needs: 0.2.0
 book: parts
 alt: The tip of the button Nightly load has a purple title band reading NIGHTLY LOAD with a white pin button on it, the fields Owner and Rows, a query in its own box and Last run Monday at the foot.
-live: yes
-
-id: size-spacing
-title: Size and spacing
-category: Looks
-tags: tip_style, gap, max_width, pin_width, width, wrap
-summary: Set how far a tip sits from its tag, how wide a hint grows and how wide a pinned tip grows.
-needs: 0.1.0
-book: size
-alt: A narrow tip beside the button Rest on me and a wide pinned tip beside the button Pin me, both with the same long note and set well apart from their buttons.
 live: yes
 
 id: marker
@@ -197,46 +177,6 @@ needs: 0.1.0
 book: start
 alt: A knitted report; the tip of the button North reads North clinic, Visits 1840 and Staff 12.
 live: no
-
-id: pin
-title: Let the reader keep a tip open
-category: Behaviour
-tags: pin, pin button, P key, keep open, click, pin = "click"
-summary: A pin button and the P key keep a tip open while the reader works; a click can pin a tag with nothing else to click.
-needs: 0.1.0
-book: pins
-alt: The button Run the checks with a tip above it that lists three checks and has a pin button, beside a box Clinic 7: 41 visits whose tip is pinned below it, with a close button.
-live: yes
-
-id: pin-keys
-title: Several pinned tips, and keyboard keys
-category: Behaviour
-tags: max_pins, keys, pin, P key, M key, shortcut, compare
-summary: Let the reader keep several tips open at once, and switch off the letter keys of a tip when the app has its own.
-needs: 0.1.0
-book: pin_limits
-alt: Three buttons, North, South and East, each with its own pinned tip beside it that gives its visits this week, and a close button on each tip.
-live: yes
-
-id: placement
-title: Where the tip opens
-category: Behaviour
-tags: placement, top, bottom, left, right, auto, side, flip
-summary: Choose the side of a tag where its tip opens, so it covers nothing the reader needs.
-needs: 0.1.0
-book: placement
-alt: Four buttons, top, left, right and bottom, set out as a cross, each with a pinned tip on the side its name gives: Opens above, Opens left, Opens right and Opens below.
-live: yes
-
-id: words
-title: Change the built-in words: Copy, Close, More
-category: Behaviour
-tags: labels, words, language, Copy, Close, More, translate
-summary: Give the buttons and names a tip draws for itself your own words, for the whole page or for one tag.
-needs: 0.1.0
-book: words
-alt: The pinned tip of the button Nightly backup with a title, a line of text and a code block, a button Copy command under the code, and a button Read on at the foot.
-live: yes
 
 id: which-pinned
 title: Know which tip the reader pinned
