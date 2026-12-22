@@ -219,6 +219,9 @@ describe("tip_table() anchors a cell's and a header cell's tip on its text, in a
   closer_to_text <- function(got) abs(got$tip - got$text) < abs(got$tip - got$cell)
 
   it("points at the number in a right-aligned DT cell and at the text of its header", {
+    # The DT page opened first and sits behind the reactable one: Chrome draws no frame there, and the table layer marks
+    # its cells on a frame (a macOS run never saw the marks). Bring it to the front before waiting for them.
+    dt_page$front()
     expect_true(dt_page$wait_until(with_attrs("document.querySelectorAll('tbody td[<attr:anchor>]').length === 2")))
     dt_page$hover("tbody tr:first-child td:nth-child(2)")
     expect_true(closer_to_text(text_and_tip(dt_page, "tbody tr:first-child td:nth-child(2)")))
@@ -227,6 +230,7 @@ describe("tip_table() anchors a cell's and a header cell's tip on its text, in a
   })
 
   it("does the same on a reactable table", {
+    rt_page$front()
     expect_true(rt_page$wait_until(with_attrs("document.querySelectorAll('.rt-td[<attr:anchor>]').length >= 2")))
     rt_page$hover(".rt-tbody [role=cell]:nth-child(2)")
     expect_true(closer_to_text(text_and_tip(rt_page, ".rt-tbody [role=cell]:nth-child(2)")))
