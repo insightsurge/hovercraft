@@ -155,7 +155,7 @@ server_steps <- function() {
     step(
       paste(
         "Show the hint, then press *Change the tip*: the open hint takes the new words, the words with week 47 and",
-        "5,102 filled in, or the template and its record, in place. Choose *its words and the side it opens on*, hide",
+        "5102 filled in, or the template and its record, in place. Choose *its words and the side it opens on*, hide",
         "it and show it again: it opens below the tag; *its side, taken away* puts it back where the page puts it."
       ),
       "it closes, keeps the old words, shows braces, or opens on the old side.",
