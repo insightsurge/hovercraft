@@ -38,6 +38,9 @@ describe("the long form's layer files", {
         config$look
     ))
     expect_false(part_var("more", "bleed") %in% config$look)
+    # The width of the focus ring, which the contrast preset sets on the box (#505), under the engine's own name.
+    width <- paste0("--", engine_names()$prefix, "-tip-", engine_contract()$presets_fields$fields$focus_width$maps_to)
+    expect_true(width %in% config$look)
   })
 
   it("rely on the engine's `more` attributes, which it watches and draws again", {

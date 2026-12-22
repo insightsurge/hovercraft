@@ -134,7 +134,7 @@
 }
 
 .hc-output-retry:focus-visible {
-  outline: var(--hc-focus-width, 2px) solid currentColor;
+  outline: var(--hc-tip-focus-width, var(--hc-focus-width, 2px)) solid currentColor;
   outline-offset: 2px;
 }
 

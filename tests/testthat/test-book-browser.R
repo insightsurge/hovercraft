@@ -39,7 +39,7 @@ describe("hovercraft book in a browser", {
     expect_match(js(paste0(more, ".textContent")), "^Show all [0-9]+ lines$")
     expect_true(js(folded))
     # Short code shows whole, with no button.
-    expect_true(js("document.querySelector('#size .js-code-more').hidden"))
+    expect_true(js("document.querySelector('#join .js-code-more').hidden"))
     js(paste0(more, ".click()"))
     expect_false(js(folded))
     expect_identical(js(paste0(more, ".getAttribute('aria-expanded')")), "true")

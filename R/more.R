@@ -424,13 +424,14 @@ keys_to_add <- function(keys, tag) {
   if (length(new)) paste(new, collapse = " ")
 }
 
-# The theme's variables the More button reads: the `more` block's and the shared accent. The button sits beside the tip
-# box, not in it, so more.js copies them from the box, where a theme given to one tag sets them.
+# The variables the More button reads: the theme's `more` block's, the shared accent and focus colours, and the width of
+# the focus ring, which a preset sets and no theme does. The button sits beside the tip box, not in it, so more.js
+# copies them from the box, where a theme given to one tag sets them.
 more_look <- function() {
   props <- union(helper_props("rect"), helper_props("font"))
   props <- Filter(function(prop) is.null(part_props[[prop]]$only), props)
   shared <- vapply(c("accent", "focus"), function(prop) part_var(NULL, prop), "")
-  unname(c(vapply(props, part_var, character(1), block = "more"), shared))
+  unname(c(vapply(props, part_var, character(1), block = "more"), shared, paste0(shared[["focus"]], "-width")))
 }
 
 # The More layer's script and style sheet, with the names they read.

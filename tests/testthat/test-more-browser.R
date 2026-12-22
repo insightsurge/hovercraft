@@ -476,12 +476,16 @@ describe("tip_style(more_height = ) in a browser", {
     page$hover(selector)
     long_form <- sprintf(".%1$s:not([hidden]) .%1$s-more", engine_names()$css)
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", long_form)))
+    # The height of the words' own area: the engine adds a small padding and a line above it.
     got <- jsonlite::fromJSON(page$evaluate(sprintf(
-      "(() => { const m = document.querySelector('%s'); return JSON.stringify([m.offsetHeight, m.scrollHeight]); })()",
+      paste0(
+        "(() => { const m = document.querySelector('%s');",
+        " return JSON.stringify([Number.parseFloat(getComputedStyle(m).height), m.clientHeight, m.scrollHeight]); })()"
+      ),
       long_form
     )))
     # There is more of it, to scroll to.
-    expect_gt(got[[2]], got[[1]])
+    expect_gt(got[[3]], got[[2]])
     got[[1]]
   }
 
