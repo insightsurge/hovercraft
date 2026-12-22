@@ -196,10 +196,15 @@ shoot_app <- function(app, name, steps, done, width = 640, height = 140, dir = o
   Sys.sleep(0.5)
   clip <- NULL
   if (!is.null(crop)) {
-    # The right and bottom edges of what is drawn: its words, controls and pictures (an empty block spans the page)
+    # The right and bottom edges of what is drawn: its words, controls and pictures (an empty block spans the page).
+    # Words that reach past the window, such as a region kept for screen readers, do not count: no picture shows them
     edge <- jsonlite::fromJSON(evaluate(
       "(() => { let r = 0, b = 0;
-        const add = (x) => { if (x.width && x.height) { r = Math.max(r, x.right); b = Math.max(b, x.bottom); } };
+        const add = (x) => {
+          if (x.width && x.height && x.right <= innerWidth + 1 && x.bottom <= innerHeight + 1) {
+            r = Math.max(r, x.right); b = Math.max(b, x.bottom);
+          }
+        };
         const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         while (walk.nextNode()) {
           const t = walk.currentNode;

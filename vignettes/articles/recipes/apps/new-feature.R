@@ -12,7 +12,8 @@ read_seen <- function() {
 ui <- bslib::page_fluid(
   use_hovercraft(style = tip_style(pulse = "ring")),
   div(
-    style = "display: flex; gap: 0.5rem; padding: 1rem 0 5rem",
+    # A short menu, one button under another
+    style = "display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1rem 0",
     tip_on(actionButton("refresh", "Refresh"), "Reads the data again"),
     tip_on(actionButton("export", "Export"), "Saves the table as a CSV file"),
     uiOutput("new_button", inline = TRUE)

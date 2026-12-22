@@ -105,7 +105,7 @@ tags: pulse, events, hint, new feature, tip_style, ring, renderUI, seen, remembe
 summary: A new button pulses until the reader has looked at its tip, and stays quiet for that reader on later visits.
 needs: 0.2.0
 book: looks
-alt: Three buttons: Refresh, Export and Compare with last month. A blue ring surrounds Compare with last month.
+alt: Three buttons, one under another: Refresh, Export and Compare with last month. A blue ring surrounds Compare with last month.
 live: no
 
 id: template-record
