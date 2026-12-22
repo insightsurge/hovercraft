@@ -507,6 +507,19 @@ recipes <- list(
         (words) => [...document.querySelectorAll('.hc-panel-box')].some((box) => box.innerText.includes(words))
       ) &&
       !document.querySelector('[data-hc-open=hint]')"
+  ),
+  # The second row is pinned, and the chart beside the table is its own
+  `pin-row-chart` = list(
+    steps = function(session, evaluate, wait_for) {
+      wait_for("!!document.querySelector('#table tbody tr')")
+      pin_by_key(session, evaluate, "#table tbody tr:nth-child(2)")
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 2, y = 400)
+    },
+    done = "document.getElementById('chart_title').textContent === 'South: visits a week' &&
+      !!document.querySelector('#chart img')?.complete && document.querySelector('#chart img').naturalWidth > 0 &&
+      !document.getElementById('chart').classList.contains('recalculating') &&
+      document.querySelectorAll('.hc-panel-box > .hc-tip').length === 1 &&
+      !document.querySelector('[data-hc-open=hint]')"
   )
 )
 chosen <- intersect(only, names(recipes))

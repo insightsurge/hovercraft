@@ -217,3 +217,13 @@ needs: 0.2.0
 book: table_pins
 alt: A table of three jobs with two cards open under their rows, each with a blue heading band: Nightly load has a green badge Healthy and no error this month, Weekly report a red badge Failing, the error Mail server refused the login and its last five runs.
 live: yes
+
+id: pin-row-chart
+title: Pin a row, and a chart beside the table follows it
+category: Tables
+tags: tip_table, tip_spec, events, pin, input, pinned, chart, plot, renderPlot, in_place, DT, server
+summary: Pin a row and the server draws that row's chart beside the table; close the pin and the chart goes.
+needs: 0.1.0
+book: table_server
+alt: A table of four clinics with the row South pinned as a card under it, saying South: 10 visits this week, and beside the table a chart headed South: visits a week that falls over eight weeks.
+live: no
