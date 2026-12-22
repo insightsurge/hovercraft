@@ -24,7 +24,7 @@ formal_names <- function(fn) setdiff(names(formals(fn)), "...")
 #' @noRd
 check_dots <- function(
   ...,
-  args = formal_names(rlang::caller_fn()),
+  args = NULL,
   class = "hc_error_argument",
   call = rlang::caller_env()
 ) {

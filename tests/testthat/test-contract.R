@@ -87,7 +87,8 @@ describe("inst/layers.json", {
   it("has a list for every folder of inst/ that holds a script or a style sheet", {
     folders <- list.dirs(system.file(package = "hovercraft"), recursive = FALSE)
     holding <- basename(folders[lengths(lapply(folders, sheets)) > 0L])
-    expect_identical(setdiff(holding, c(names(listed), "engine", "book")), character())
+    # "html" is R's own: an installed package has one, with the style sheet of its help pages.
+    expect_identical(setdiff(holding, c(names(listed), "engine", "book", "html")), character())
   })
 
   it("gives R a name by its key, and stops on a key it does not list", {

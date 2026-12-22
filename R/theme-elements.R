@@ -736,15 +736,6 @@ theme_tidy <- function(theme) {
   theme
 }
 
-# A part of a theme given as data is a list with a name for each value: anything else would be dropped unread.
-check_named_part <- function(x, where, call) {
-  given <- names(x)
-  if (length(x) && (is.null(given) || !all(nzchar(given)) || anyDuplicated(given))) {
-    theme_abort("{.arg {where}} must give each value a name, each name once.", call = call)
-  }
-  invisible()
-}
-
 # The base property that writes the same variable as a role: `fill` for `bg`, `colour` for `text`.
 role_prop <- function(role) {
   variable <- paste0("--", engine_names()$prefix, "-", role_variables[[role]])

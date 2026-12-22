@@ -1094,7 +1094,6 @@ as_theme <- function(x, call = rlang::caller_env()) {
 
 # CSS variables set as given, for both modes.
 theme_tokens <- function(x, call) {
-  check_named_part(x, "variables", call)
   bad <- names(x)[!grepl("^--[A-Za-z][A-Za-z0-9_-]*$", names(x))]
   if (length(bad)) {
     theme_abort("{.val {bad}} {?is/are} not a CSS variable name.", call = call)

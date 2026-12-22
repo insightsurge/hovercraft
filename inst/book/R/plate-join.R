@@ -97,9 +97,9 @@ plate_join_ui <- function() {
       "curve, leader dot or arrow edge in light and dark, checked at 3:1 against the tip's fill. Leave the type out",
       "to keep the preset's join, as in",
       htmltools::tags$code("tip_join(colour = c(light = \"#1D4ED8\", dark = \"#93C5FD\"))"),
-      ", where",
+      "or with",
       htmltools::tags$code("color ="),
-      "means the same. A plain word as in",
+      "in its place. A plain word as in",
       htmltools::tags$code("tip_style(join = \"curve\")"),
       "is the join with its own size, the centre and the tip's edge colour."
     ),
