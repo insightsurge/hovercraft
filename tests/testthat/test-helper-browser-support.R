@@ -94,6 +94,7 @@ describe("skip_if_no_browser()", {
 
 describe("browser_port()", {
   it("gives a port above the ones Chrome refuses, as start_app() does in the app's own R", {
+    skip_if_not_installed("httpuv")
     expect_true(all(replicate(100L, browser_port()) > 10080L))
     expect_match(paste(deparse(start_app), collapse = " "), "randomPort(min = 20000L, max = 49151L)", fixed = TRUE)
   })
