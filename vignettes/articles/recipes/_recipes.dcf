@@ -227,3 +227,13 @@ needs: 0.1.0
 book: table_server
 alt: A table of four clinics with the row South pinned as a card under it, saying South: 10 visits this week, and beside the table a chart headed South: visits a week that falls over eight weeks.
 live: no
+
+id: number-source
+title: How was this number made?
+category: Content and templates
+tags: tip_template, tip_fields, tip_code, copy, placeholder, number, percent, formula, source, headline, KPI
+summary: A headline figure whose tip shows the formula with its values, where the data came from and a line of code that gives the same number.
+needs: 0.1.0
+book: templates
+alt: Under the headline 10.9% of missed visits, a pinned tip titled How this figure was made reads 201 missed ÷ 1840 booked = 10.9%, gives the source and the number of clinics, and holds a line of R code with a Copy button.
+live: yes

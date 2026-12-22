@@ -520,6 +520,20 @@ recipes <- list(
       !document.getElementById('chart').classList.contains('recalculating') &&
       document.querySelectorAll('.hc-panel-box > .hc-tip').length === 1 &&
       !document.querySelector('[data-hc-open=hint]')"
+  ),
+  # A click pins the figure's tip, so that the formula, the source and the code with its Copy button all show
+  `number-source` = list(
+    steps = function(session, evaluate, wait_for) {
+      click_on(session, evaluate, "[data-hc-id=missed]")
+      wait_for("!!document.querySelector('.hc-tip-pin:not([hidden])')")
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
+    },
+    done = "['201 missed ÷ 1840 booked = 10.9%', 'visits, 1 to 30 November', 'sum(visits$missed)'].every(
+        (words) => !!document.querySelector('.hc-tip-pin:not([hidden])')?.innerText.includes(words)
+      ) &&
+      !![...document.querySelectorAll('.hc-tip-pin:not([hidden]) button')].find((b) => b.textContent.trim() === 'Copy')
+        ?.offsetParent &&
+      !document.querySelector('[data-hc-open=hint]')"
   )
 )
 chosen <- intersect(only, names(recipes))

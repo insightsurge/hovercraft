@@ -1,0 +1,52 @@
+---
+title: "How was this number made?"
+description: >
+  A headline figure whose tip shows the formula with its values, where the data came from and a line of code that gives
+  the same number.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "number-source"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Someone reads a percentage on a dashboard and asks where it came from: which counts, which data, and can I get it
+myself.
+
+Click or tap the number to keep its tip open and copy the line. From the keyboard, Tab to it and press Enter or P.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+The formula is written once, as a quoted call. `eval(line)` makes the number on the page, and `deparse1(line)` turns
+the same call into the text in the tip, so a change to the formula changes both. The line names the data frame
+`visits`: a reader gets the same number only with the same data under that name, which is why the tip says where it
+came from.
+
+The counts go in the `record`, and the template places them: `number:0` writes a count with no decimals (1840, with no
+thousands separator) and `percent:1` multiplies a share by 100 and adds the sign, so the record holds 0.109 for 10.9%.
+
+`tip_code("code", copy = TRUE)` names the record field that holds the code and shows it as text, with no placeholders
+filled in. The Copy button shows only in a pinned tip, and a pin needs an `id`.
+
+The number is a plain `div`, so `pin = "click"` lets a click or a tap pin it. `tabindex = "0"` lets the keyboard reach
+it, and the role `group` with an `aria-label` gives a screen reader a name. Do not give it the role `button`: that makes
+it a control, which `pin = "click"` refuses, and `pin = TRUE` with its pin button is the choice for those.
+
+## See also
+
+`r recipe_book(id)`
