@@ -177,11 +177,7 @@ runtime_config <- function() {
     statuses = as.list(badge_statuses),
     # The engine's `open` attribute holds the kind of tip that is open; tip.json lists "hint" first, then "pin".
     states = list(hint = engine_rules()$open$values[[1]], pin = engine_rules()$open$values[[2]]),
-    events = list(
-      hint = engine_contract()$events$hint$name,
-      tip = engine_contract()$events$tip$name,
-      copy = engine_contract()$events$copy$name
-    ),
+    events = event_config(c("hint", "tip", "copy")),
     messages = list(show = message_name("show"), hide = message_name("hide"), update = message_name("update"))
   )
 }
@@ -189,14 +185,11 @@ runtime_config <- function() {
 # The runtime dependency. It comes after the engine and the dependencies that carry data, so tip_on() and the others add
 # it last.
 runtime_dependency <- function() {
-  htmltools::htmlDependency(
-    name = "hc-runtime",
-    version = hovercraft_version(),
-    src = "runtime",
-    package = "hovercraft",
+  asset_dependency(
+    "hc-runtime",
+    "runtime",
     script = c("shiny.js", "runtime.js"),
     stylesheet = c("shiny.css", "status.css"),
-    meta = list("hc-config" = meta_value(runtime_config())),
-    all_files = FALSE
+    meta = list("hc-config" = meta_value(runtime_config()))
   )
 }

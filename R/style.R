@@ -469,23 +469,7 @@ tip_style <- function(
   toolbar = NULL
 ) {
   call <- rlang::current_env()
-  check_dots(
-    ...,
-    args = c(
-      "preset",
-      "theme",
-      "class",
-      "shape",
-      "join",
-      "pulse",
-      "motion",
-      "gap",
-      "max_width",
-      "pin_width",
-      "toolbar"
-    ),
-    class = "hc_error_style"
-  )
+  check_dots(..., class = "hc_error_style")
   preset <- style_preset(preset, "preset", call)
   toolbar <- style_toolbar_arg(toolbar, "toolbar", call)
   shape <- style_shape_part(shape, "shape", call)
@@ -844,7 +828,7 @@ style_tag <- function(style, call = rlang::caller_env()) {
     set$size$join <- joined
   }
   if (!is.null(theme) || any(lengths(set$size))) {
-    hash <- substr(rlang::hash(set), 1L, 12L)
+    hash <- short_hash(set)
     marker <- theme_attribute()
     scope <- sprintf("[%s=\"%s\"]", marker, hash)
     css <- paste0(if (is.null(theme)) "" else theme_css(theme, scope), size_css(style, scope))
@@ -912,7 +896,4 @@ format.hc_style <- function(x, ...) {
 }
 
 #' @export
-print.hc_style <- function(x, ...) {
-  cli::cat_line(format(x))
-  invisible(x)
-}
+print.hc_style <- print_format

@@ -4,11 +4,11 @@
 # engine draws again at once. Keeping the tip where it is when it grows or shrinks is the engine's job (0.58.0).
 
 # What opens a tip's long form.
-more_ons <- function() c("button", "hover", "pin", "click")
+more_ons <- c("button", "hover", "pin", "click")
 # How the More control looks.
-more_looks <- function() c("button", "link")
+more_looks <- c("button", "link")
 # Where the More control goes.
-more_places <- function() c("end", "start", "top")
+more_places <- c("end", "start", "top")
 
 #' The long form of a tip, and when it shows
 #'
@@ -141,7 +141,7 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
       call = call
     )
   }
-  check_dots(..., args = c("content", "on", "label", "pin", "as", "where"))
+  check_dots(...)
   if (!content_ok(content)) {
     hc_abort(
       c(
@@ -153,15 +153,15 @@ tip_more <- function(content, ..., on = NULL, label = NULL, pin = NULL, as = NUL
     )
   }
   check_argument(
-    checkmate::check_choice(on, more_ons(), null.ok = TRUE),
+    checkmate::check_choice(on, more_ons, null.ok = TRUE),
     "on",
-    paste0("Give one of ", paste0("\"", more_ons(), "\"", collapse = ", "), ", or {.code NULL} for \"button\"."),
+    paste0("Give one of ", paste0("\"", more_ons, "\"", collapse = ", "), ", or {.code NULL} for \"button\"."),
     call
   )
   label <- check_more_label(label, on, call)
   pin <- check_more_pin(pin, on, call)
-  as <- check_more_choice(as, "as", more_looks(), on, call)
-  where <- check_more_choice(where, "where", more_places(), on, call)
+  as <- check_more_choice(as, "as", more_looks, on, call)
+  where <- check_more_choice(where, "where", more_places, on, call)
   if (identical(where, "top") && identical(as, "link")) {
     hc_abort(
       c(
@@ -305,7 +305,7 @@ more_pin_auto <- function(pin, on, has_output, can_pin) {
 check_more_click <- function(tag, call = rlang::caller_env()) {
   found <- Filter(is_control, c(list(tag), tags_in(tag)))
   if (length(found)) {
-    where <- if (is_control(tag)) "is a control" else paste0("holds a control, a {.code <", found[[1]]$name, ">}")
+    where <- control_where(tag, found)
     hc_abort(
       c(
         paste0(
@@ -420,21 +420,18 @@ more_dependency <- function() {
       id = engine_attribute("id"),
       keysOff = keys_off_attribute()
     ),
-    events = list(hint = engine_contract()$events$hint$name, tip = engine_contract()$events$tip$name),
+    events = event_config(),
     css = engine_names()$css,
     global = engine_names()$global,
     key = more_key(),
     labels = as.list(label_defaults()[c("more", "less")]),
     look = more_look()
   )
-  htmltools::htmlDependency(
-    name = "hc-more",
-    version = hovercraft_version(),
-    src = "more",
-    package = "hovercraft",
+  asset_dependency(
+    "hc-more",
+    "more",
     script = "more.js",
     stylesheet = "more.css",
-    meta = list("hc-more-config" = meta_value(config)),
-    all_files = FALSE
+    meta = list("hc-more-config" = meta_value(config))
   )
 }

@@ -255,7 +255,7 @@ join_values <- function(style) {
 #' @export
 tip_join <- function(type = NULL, ..., size = NULL, anchor = NULL, colour = NULL) {
   call <- rlang::current_env()
-  check_dots(..., args = c("type", "size", "anchor", "colour"), class = "hc_error_style")
+  check_dots(..., class = "hc_error_style")
   if (!is.null(type)) {
     arg_string(type, "type", call = call)
     type <- style_join(type, "type", call)
@@ -277,7 +277,4 @@ format.hc_join <- function(x, ...) {
 }
 
 #' @export
-print.hc_join <- function(x, ...) {
-  cli::cat_line(format(x))
-  invisible(x)
-}
+print.hc_join <- print_format

@@ -53,8 +53,16 @@ escape_braces <- function(x) {
   gsub("}", "}}", gsub("{", "{{", x, fixed = TRUE), fixed = TRUE)
 }
 
-#' `hc_abort()` for a style value: adds `hc_error_style`.
+#' `hc_abort()` for one family of errors: the wrapper it makes adds `family` to the class it is given.
 #' @noRd
-style_abort <- function(message, ..., class = NULL, call, .envir = parent.frame()) {
-  hc_abort(message, class = c(class, "hc_error_style"), ..., call = call, .envir = .envir)
+abort_as <- function(family) {
+  function(message, ..., class = NULL, call, .envir = parent.frame()) {
+    hc_abort(message, class = c(class, family), ..., call = call, .envir = .envir)
+  }
 }
+
+# The errors of a style, a theme, a marker and a table.
+style_abort <- abort_as("hc_error_style")
+theme_abort <- abort_as("hc_error_theme")
+marker_abort <- abort_as("hc_error_marker")
+check_table_error <- abort_as("hc_error_table")

@@ -102,26 +102,24 @@ check_pin_tag <- function(tag, call = rlang::caller_env()) {
 # holds one, takes `pin = TRUE` instead, and the tip's pin button and key do the pinning.
 # The roles the engine treats as a control that acts (its own list), so a tag with one of them takes `pin = TRUE` and
 # the default `tip_more()`, whatever the tag is.
-control_roles <- function() {
-  c(
-    "button",
-    "tab",
-    "link",
-    "menuitem",
-    "menuitemcheckbox",
-    "menuitemradio",
-    "option",
-    "treeitem",
-    "checkbox",
-    "radio",
-    "switch"
-  )
-}
+control_roles <- c(
+  "button",
+  "tab",
+  "link",
+  "menuitem",
+  "menuitemcheckbox",
+  "menuitemradio",
+  "option",
+  "treeitem",
+  "checkbox",
+  "radio",
+  "switch"
+)
 
 # Whether a tag is a control, one a click or typing already acts on.
 is_control <- function(tag) {
   role <- tolower(as.character(htmltools::tagGetAttribute(tag, "role") %||% ""))
-  if (any(strsplit(trimws(role), "[[:space:]]+")[[1]] %in% control_roles())) {
+  if (any(strsplit(trimws(role), "[[:space:]]+")[[1]] %in% control_roles)) {
     return(TRUE)
   }
   type <- tolower(as.character(htmltools::tagGetAttribute(tag, "type") %||% ""))
@@ -139,6 +137,11 @@ is_control <- function(tag) {
   )
 }
 
+# How a message says where the control is that `tag` is or holds, `found` being the controls in it.
+control_where <- function(tag, found) {
+  if (is_control(tag)) "is a control" else paste0("holds a control, a {.code <", found[[1]]$name, ">}")
+}
+
 # Refuses `pin = "click"` where the click already has a job.
 check_pin_click <- function(tag, call = rlang::caller_env()) {
   if (pin_refused(tag)) {
@@ -153,7 +156,7 @@ check_pin_click <- function(tag, call = rlang::caller_env()) {
   }
   found <- Filter(is_control, tags_in(tag))
   if (length(found)) {
-    where <- if (is_control(tag)) "is a control" else paste0("holds a control, a {.code <", found[[1]]$name, ">}")
+    where <- control_where(tag, found)
     hc_abort(
       c(
         paste0("{.code pin = \"click\"} cannot go on a tag that ", where, ": a click would pin it, not use it."),
@@ -181,22 +184,19 @@ pin_dependency <- function() {
       id = engine_attribute("id"),
       keysOff = keys_off_attribute()
     ),
-    events = list(hint = engine_contract()$events$hint$name, tip = engine_contract()$events$tip$name),
+    events = event_config(),
     global = engine_names()$global,
     css = engine_names()$css,
     output = output_class(),
     key = pin_key()
   )
   # The names are data in a <meta>, which inst/pin/pin.js reads when it loads; no inline script starts it.
-  htmltools::htmlDependency(
-    name = "hc-pin",
-    version = as.character(getNamespaceVersion("hovercraft")),
-    src = "pin",
-    package = "hovercraft",
+  asset_dependency(
+    "hc-pin",
+    "pin",
     script = "pin.js",
     stylesheet = "pin.css",
-    meta = list("hc-pin-config" = meta_value(config)),
-    all_files = FALSE
+    meta = list("hc-pin-config" = meta_value(config))
   )
 }
 
@@ -262,7 +262,7 @@ keys_dependency <- function(off) {
 # A table's own count of pins, by the table's id as the inputs know it.
 table_pins_dependency <- function(id, max) {
   gen_dependency(
-    paste0("hc-pins-", substr(rlang::hash(list(id, max)), 1L, 12L)),
+    paste0("hc-pins-", short_hash(list(id, max))),
     ops = list(list(op = "tablePins", id = id, max = max))
   )
 }

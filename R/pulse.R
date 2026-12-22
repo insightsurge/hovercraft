@@ -71,27 +71,30 @@ pulse_css <- function() {
   paste(c(clear, unlist(rules)), collapse = "")
 }
 
+# What each preset's file says about the pulse, by the preset's name: `pick` reads it from the file, and `valid` keeps
+# the presets whose value the layer takes.
+preset_values <- function(pick, valid) {
+  Filter(valid, lapply(stats::setNames(nm = preset_names()), function(name) pick(preset_file(name))))
+}
+
 # The look each preset carries, by the preset's name: the `pulse` key of its file, where it has one of the
 # five looks. No
 # preset of the engine carries one yet. The layer takes it from here, since the engine does not draw the pulse.
 pulse_preset_looks <- function() {
-  looks <- lapply(stats::setNames(nm = preset_names()), function(name) preset_file(name)[["pulse"]])
-  Filter(function(look) isTRUE(checkmate::check_choice(look, pulse_looks())), looks)
+  preset_values(function(file) file[["pulse"]], function(look) isTRUE(checkmate::check_choice(look, pulse_looks())))
 }
 
 # The speed each preset carries, by the preset's name: the `speed` of the `motion` key of its file, where it has one.
 # The engine reads it in its own code, so the layer takes it from here, as it takes a preset's look.
 pulse_preset_speeds <- function() {
-  speeds <- lapply(stats::setNames(nm = preset_names()), function(name) {
-    motion <- preset_file(name)$motion
-    if (is.list(motion)) motion$speed
-  })
-  Filter(function(speed) isTRUE(checkmate::check_choice(speed, names(pulse_speeds()))), speeds)
+  preset_values(
+    function(file) if (is.list(file$motion)) file$motion$speed,
+    function(speed) isTRUE(checkmate::check_choice(speed, names(pulse_speeds())))
+  )
 }
 
 # The pulse layer's script and style sheet, with the names they read.
 pulse_dependency <- function() {
-  contract <- engine_contract()
   config <- list(
     pulse = pulse_attribute(),
     seen = pulse_seen_attribute(),
@@ -107,17 +110,14 @@ pulse_dependency <- function() {
     template = engine_attribute("template"),
     record = engine_attribute("record"),
     disabled = disabled_class(),
-    events = list(hint = contract$events$hint$name, tip = contract$events$tip$name)
+    events = event_config()
   )
   # The names are data in a <meta>, which inst/pulse/pulse.js reads when it loads; no inline script starts it.
-  htmltools::htmlDependency(
-    name = "hc-pulse",
-    version = hovercraft_version(),
-    src = "pulse",
-    package = "hovercraft",
+  asset_dependency(
+    "hc-pulse",
+    "pulse",
     script = "pulse.js",
     stylesheet = c("pulse.css", "presets.css"),
-    meta = list("hc-pulse-config" = meta_value(config)),
-    all_files = FALSE
+    meta = list("hc-pulse-config" = meta_value(config))
   )
 }

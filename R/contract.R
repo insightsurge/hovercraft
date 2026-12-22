@@ -9,14 +9,9 @@ engine_path <- function(...) {
   system.file("engine", ..., package = "hovercraft")
 }
 
-#' engine.json, the record of the copy, read once.
+#' engine.json, the record of the copy.
 #' @noRd
-engine_info <- function() {
-  if (is.null(package_state$engine)) {
-    package_state$engine <- jsonlite::read_json(engine_path("engine.json"), simplifyVector = FALSE)
-  }
-  package_state$engine
-}
+engine_info <- function() read_once("engine", engine_path("engine.json"))
 
 #' The engine's version.
 #' @noRd
@@ -32,12 +27,7 @@ engine_rules <- function() engine_contract()
 
 #' The engine's page contract, tip.json: its preset names, the class pattern and the attribute names.
 #' @noRd
-engine_contract <- function() {
-  if (is.null(package_state$contract)) {
-    package_state$contract <- jsonlite::read_json(engine_path("tip.json"), simplifyVector = FALSE)
-  }
-  package_state$contract
-}
+engine_contract <- function() read_once("contract", engine_path("tip.json"))
 
 #' The engine's attribute name for one of its keys (tip.json's `attributes`), such as "template", "record", "placement"
 #' or "kind". Stops on a key the contract does not list.
@@ -82,18 +72,25 @@ size_field <- function(name) engine_contract()$presets_fields$fields[[name]]
 
 #' inst/layers.json, the names hovercraft's own layers share between R, their scripts and their style sheets, read once.
 #' @noRd
-layer_lists <- function() {
-  if (is.null(package_state$layers)) {
-    package_state$layers <- jsonlite::read_json(
-      system.file("layers.json", package = "hovercraft"),
-      simplifyVector = FALSE
-    )
-  }
-  package_state$layers
-}
+layer_lists <- function() read_once("layers", system.file("layers.json", package = "hovercraft"))
 
 #' One of those names by its layer and key, with the engine's prefix. An unknown key is an error.
 #' @noRd
 layer_name <- function(layer, key) {
   sub("{p}", engine_names()$prefix, unlist(layer_lists()[[layer]]$names)[[key]], fixed = TRUE)
+}
+
+#' A JSON file of the package, read once and kept under `key`.
+#' @noRd
+read_once <- function(key, path) {
+  if (is.null(package_state[[key]])) {
+    package_state[[key]] <- jsonlite::read_json(path, simplifyVector = FALSE)
+  }
+  package_state[[key]]
+}
+
+#' The names of the engine's events the layers listen for, by the contract's key.
+#' @noRd
+event_config <- function(which = c("hint", "tip")) {
+  lapply(stats::setNames(nm = which), function(event) engine_contract()$events[[event]]$name)
 }

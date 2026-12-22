@@ -349,7 +349,7 @@ parse_more <- function(more, call) {
 # Deterministic HTML dependency defining an inline `more` template (no random or per-session ids, safe for bindCache()).
 more_template_dep <- function(template, prefix = "more") {
   body <- blocks_plain(template)
-  hash <- substr(rlang::hash(to_json(body)), 1L, 12L)
+  hash <- short_hash(to_json(body))
   name <- paste0(prefix, "_", hash)
   ops <- list(list(op = "define", name = name, blocks = body))
   for (out_id in output_ids(list(template))) {
@@ -751,26 +751,7 @@ tip_on <- function(
   check_one_tag(tag)
   pulse_look <- check_pulse(pulse, "pulse")
   pulse <- !isFALSE(pulse)
-  check_dots(
-    ...,
-    args = c(
-      "tag",
-      "text",
-      "template",
-      "record",
-      "style",
-      "placement",
-      "marker",
-      "id",
-      "events",
-      "when_disabled",
-      "more",
-      "pin",
-      "pulse",
-      "labels",
-      "focusable"
-    )
-  )
+  check_dots(...)
   # A tag that an earlier call put in a wrapper: the control inside is tipped again, and the earlier tip goes with the
   # wrapper, the reason included (a second call replaces the tip whole).
   wrapper <- NULL

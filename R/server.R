@@ -102,11 +102,6 @@ table_tip_id <- function(table, row, position) {
   }
 }
 
-# `hc_abort()` for a table: adds `hc_error_table`.
-check_table_error <- function(message, ..., call, .envir = parent.frame()) {
-  hc_abort(message, class = "hc_error_table", ..., call = call, .envir = .envir)
-}
-
 # What a server call addresses, checked at the call: a tag by its id, or a table's tip by the table, `row` and `column`.
 # `row` is the 1-based row of the data the widget has now; `column` the data column's name or its 1-based position,
 # without the row-names column. A name is turned into a position from the columns `tip_table()` kept for the session:
@@ -208,6 +203,18 @@ send_after_flush <- function(session, what, build) {
   invisible()
 }
 
+# tip_show() and tip_hide(): the two messages that carry only the tip's id.
+send_target <- function(op, id, row, column, session, call) {
+  check_id(id, null_ok = FALSE, call = call)
+  session <- check_session(session, paste0("tip_", op), call)
+  target <- server_target(id, row, column, session, call)
+  send_after_flush(session, op, function() {
+    id <- server_id(target, session, call)
+    if (!is.null(id)) list(id = id)
+  })
+  invisible(NULL)
+}
+
 #' Show, hide and change a tip from the server
 #'
 #' `tip_show()` opens the tip of a tag, `tip_hide()` closes it, and `tip_update()` changes what the tip says, from a
@@ -296,30 +303,16 @@ NULL
 #' @export
 tip_show <- function(id, ..., row = NULL, column = NULL, session = shiny::getDefaultReactiveDomain()) {
   call <- rlang::current_env()
-  check_dots(..., args = c("id", "row", "column", "session"))
-  check_id(id, null_ok = FALSE)
-  session <- check_session(session, "tip_show")
-  target <- server_target(id, row, column, session, call)
-  send_after_flush(session, "show", function() {
-    id <- server_id(target, session, call)
-    if (!is.null(id)) list(id = id)
-  })
-  invisible(NULL)
+  check_dots(...)
+  send_target("show", id, row, column, session, call)
 }
 
 #' @rdname tip_server
 #' @export
 tip_hide <- function(id, ..., row = NULL, column = NULL, session = shiny::getDefaultReactiveDomain()) {
   call <- rlang::current_env()
-  check_dots(..., args = c("id", "row", "column", "session"))
-  check_id(id, null_ok = FALSE)
-  session <- check_session(session, "tip_hide")
-  target <- server_target(id, row, column, session, call)
-  send_after_flush(session, "hide", function() {
-    id <- server_id(target, session, call)
-    if (!is.null(id)) list(id = id)
-  })
-  invisible(NULL)
+  check_dots(...)
+  send_target("hide", id, row, column, session, call)
 }
 
 #' @rdname tip_server
@@ -336,10 +329,7 @@ tip_update <- function(
   session = shiny::getDefaultReactiveDomain()
 ) {
   call <- rlang::current_env()
-  check_dots(
-    ...,
-    args = c("id", "text", "template", "record", "placement", "row", "column", "session")
-  )
+  check_dots(...)
   check_id(id, null_ok = FALSE)
   # Empty HTML (`tagList()`, `HTML("")`) is no words, as `""` is.
   if (html_empty(text)) {
@@ -421,7 +411,7 @@ tip_update <- function(
   fields <- NULL
   if (!is.null(inline)) {
     body <- blocks_plain(inline$template)
-    name <- paste0("inline_", substr(rlang::hash(to_json(body)), 1L, 12L))
+    name <- paste0("inline_", short_hash(to_json(body)))
     define <- list(list(name = name, blocks = body))
     fields <- unique(template_fields(inline$template))
     values$template <- name

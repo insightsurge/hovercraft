@@ -25,12 +25,15 @@ new_tip_motion <- function(parts) {
   structure(Filter(Negate(is.null), parts), class = "hc_motion")
 }
 
+# Two objects of parts as one list: the nearer one's parts, then the farther one's that it does not name.
+parts_over <- function(near, far) c(unclass(far)[setdiff(names(far), names(near))], unclass(near))
+
 # `near` over `far`, part by part. Either may be NULL.
 motion_over <- function(near, far) {
   if (is.null(near) || is.null(far)) {
     return(near %||% far)
   }
-  parts <- c(unclass(far)[setdiff(names(far), names(near))], unclass(near))
+  parts <- parts_over(near, far)
   new_tip_motion(parts[intersect(c(names(motion_parts), "delay"), names(parts))])
 }
 
@@ -84,7 +87,7 @@ motion_data <- function(motion) {
 #' @export
 tip_motion <- function(..., enter = NULL, exit = NULL, speed = NULL, across = NULL, delay = NULL) {
   call <- rlang::current_env()
-  check_dots(..., args = c("enter", "exit", "speed", "across", "delay"), class = "hc_error_style")
+  check_dots(..., class = "hc_error_style")
   delay <- check_value(size_field("delay"), delay, "delay", call, unit = "ms")
   new_tip_motion(list(
     enter = motion_word(enter, "enter", "enter", call),
@@ -109,7 +112,4 @@ format.hc_motion <- function(x, ...) {
 }
 
 #' @export
-print.hc_motion <- function(x, ...) {
-  cli::cat_line(format(x))
-  invisible(x)
-}
+print.hc_motion <- print_format

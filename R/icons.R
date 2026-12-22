@@ -22,7 +22,7 @@ title_icon_key <- function() intersect(icon_title, unlist(engine_contract()$icon
 # Renders one icon tag (or HTML/SVG) to HTML and dependencies, calling `on_bad(reason, icon)` for a wrong type or
 # blank output.
 render_icon <- function(icon, on_bad) {
-  if (!marker_is_icon(icon)) {
+  if (!is_html(icon)) {
     on_bad("type", icon)
   }
   rendered <- htmltools::renderTags(icon)
@@ -58,7 +58,7 @@ check_icons <- function(icons, arg = "icons", call = rlang::caller_env()) {
     )
   }
   # A single tag is a list itself, so it is told apart first.
-  if (marker_is_icon(icons) || !is.list(icons) || !length(icons)) {
+  if (is_html(icons) || !is.list(icons) || !length(icons)) {
     abort("{.arg {arg}} must be a named list of icon tags, not {.obj_type_friendly {icons}}.")
   }
   given <- names(icons)

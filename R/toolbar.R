@@ -14,7 +14,7 @@ toolbar_over <- function(near, far) {
   if (is.null(near) || is.null(far)) {
     return(near %||% far)
   }
-  parts <- c(unclass(far)[setdiff(names(far), names(near))], unclass(near))
+  parts <- parts_over(near, far)
   parts$icons <- icons_over(near$icons, far$icons)
   new_tip_toolbar(parts)
 }
@@ -88,7 +88,7 @@ toolbar_values <- function(buttons) {
 #' @export
 tip_toolbar <- function(..., offset = NULL, chip = NULL, rounded = NULL, icons = NULL) {
   call <- rlang::current_env()
-  check_dots(..., args = c("offset", "chip", "rounded", "icons"), class = "hc_error_style")
+  check_dots(..., class = "hc_error_style")
   new_tip_toolbar(list(
     offset = style_number(offset, "offset", call, field = "buttons_offset"),
     chip = check_value(size_field("buttons_chip"), chip, "chip", call),
@@ -110,7 +110,4 @@ format.hc_toolbar <- function(x, ...) {
 }
 
 #' @export
-print.hc_toolbar <- function(x, ...) {
-  cli::cat_line(format(x))
-  invisible(x)
-}
+print.hc_toolbar <- print_format

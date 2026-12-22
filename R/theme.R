@@ -70,11 +70,6 @@ preset_assumed <- function(preset, chip = NULL) {
   )
 }
 
-# `hc_abort()` for a theme: adds `hc_error_theme`.
-theme_abort <- function(message, ..., call, .envir = parent.frame()) {
-  hc_abort(message, class = "hc_error_theme", ..., call = call, .envir = .envir)
-}
-
 # `pulse =` of tip_theme(): the colour of the pulse, one colour for both modes or a light and dark pair, as the helpers
 # take a colour. It is the `pulse` role of `light` and `dark`, given another way, and not both ways at once. Returns
 # `light` and `dark` with the role in them.
@@ -372,7 +367,7 @@ tip_theme <- function(
 ) {
   call <- rlang::current_env()
   check_role_arguments(..., args = formal_names(sys.function()), call = call)
-  check_dots(..., args = formal_names(sys.function()), class = "hc_error_theme")
+  check_dots(..., class = "hc_error_theme")
   arg_list(light, "light", null_ok = TRUE, fix = "Give a named list of roles, or {.code NULL}.")
   arg_list(dark, "dark", null_ok = TRUE, fix = "Give a named list of roles, or {.code NULL}.")
   given <- pulse_colour(pulse, light, dark, call)
@@ -1151,7 +1146,4 @@ format.hc_tip_theme <- function(x, ...) {
 }
 
 #' @export
-print.hc_tip_theme <- function(x, ...) {
-  cli::cat_line(format(x))
-  invisible(x)
-}
+print.hc_tip_theme <- print_format

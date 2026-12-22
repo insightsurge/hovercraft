@@ -24,7 +24,7 @@ meta_value <- function(x) {
 #' @noRd
 gen_dependency <- function(name, css = "", ops = list()) {
   if (nzchar(css)) {
-    ops <- c(list(list(op = "css", id = substr(rlang::hash(css), 1L, 16L), text = css)), ops)
+    ops <- c(list(list(op = "css", id = short_hash(css, 16L), text = css)), ops)
   }
   htmltools::htmlDependency(
     name = name,
@@ -53,3 +53,22 @@ ops_json <- function(ops) {
 ops_script <- function(ops) {
   htmltools::tags$script(type = "application/json", `data-hc-ops` = "", htmltools::HTML(ops_json(ops)))
 }
+
+#' A folder of inst/ as a dependency, versioned with the package, serving only the files named.
+#' @noRd
+asset_dependency <- function(name, src, script = NULL, stylesheet = NULL, meta = NULL) {
+  htmltools::htmlDependency(
+    name = name,
+    version = hovercraft_version(),
+    src = src,
+    package = "hovercraft",
+    script = script,
+    stylesheet = stylesheet,
+    meta = meta,
+    all_files = FALSE
+  )
+}
+
+#' A short hash, for a dependency's or a template's name.
+#' @noRd
+short_hash <- function(x, n = 12L) substr(rlang::hash(x), 1L, n)

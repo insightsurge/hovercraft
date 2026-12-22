@@ -80,7 +80,7 @@ closest_label <- function(key, keys) {
 # dependencies: the runtime script merges them in the order they come, a later word over an earlier one.
 labels_dependency <- function(labels) {
   gen_dependency(
-    paste0("hc-labels-", substr(rlang::hash(labels), 1L, 12L)),
+    paste0("hc-labels-", short_hash(labels)),
     ops = list(list(op = "labels", labels = labels))
   )
 }

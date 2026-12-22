@@ -5,9 +5,6 @@ describe("the argument checks", {
     expect_no_error(arg_string(NA_character_, "x", na_ok = TRUE, min_chars = 0L))
     expect_no_error(arg_flag(TRUE, "x"))
     expect_no_error(arg_list(list(a = 1), "x"))
-    expect_no_error(arg_chars("a", "x", null_ok = TRUE))
-    expect_no_error(arg_chars(NULL, "x", null_ok = TRUE))
-    expect_no_error(arg_data(data.frame(a = 1), "x"))
   })
 
   it("stop with a classed error that names the argument, what is wrong and the fix", {
@@ -18,9 +15,6 @@ describe("the argument checks", {
     expect_match(conditionMessage(expect_error(arg_string(1, "x", null_ok = TRUE))), "NULL")
     expect_error(arg_flag("yes", "x"), class = "hc_error_argument")
     expect_error(arg_list(list(1), "x"), class = "hc_error_argument")
-    expect_error(arg_chars(1, "x"), class = "hc_error_argument")
-    expect_error(arg_chars(character(), "x"), class = "hc_error_argument")
-    expect_error(arg_data(list(), "x"), class = "hc_error_argument")
   })
 
   it("take the words of a tip as markdown or as HTML the author marks (#192)", {

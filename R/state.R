@@ -13,3 +13,16 @@ current_session <- function() {
   # nocov end
   shiny::getDefaultReactiveDomain()
 }
+
+#' An environment the Shiny session keeps under `key` in its `userData`, made when `create` asks; NULL where there is
+#' no session or none was made.
+#' @noRd
+session_env <- function(key, create = FALSE, session = current_session()) {
+  if (is.null(session) || !is.environment(session$userData)) {
+    return(NULL)
+  }
+  if (is.null(session$userData[[key]]) && create) {
+    session$userData[[key]] <- new.env(parent = emptyenv())
+  }
+  session$userData[[key]]
+}

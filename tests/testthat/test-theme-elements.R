@@ -295,90 +295,6 @@ describe("a theme's parts", {
   })
 })
 
-describe("a theme as plain data", {
-  it("survives JSON with every helper and property, and gives the same variables in both modes", {
-    theme <- every_theme()
-    data <- theme_data(theme)
-    expect_named(data, c("mode", "base", names(theme_blocks())))
-    expect_identical(data$base$fill, list(light = "#ffffff", dark = "#1e293b"))
-    for (unbox in c(TRUE, FALSE)) {
-      json <- jsonlite::toJSON(data, auto_unbox = unbox)
-      back <- quiet(theme_from_data(jsonlite::fromJSON(json, simplifyVector = FALSE)))
-      expect_s3_class(back, "hc_tip_theme")
-      for (mode in c("light", "dark")) {
-        expect_identical(theme_vars(back, mode), theme_vars(theme, mode))
-      }
-    }
-  })
-
-  it("keeps the pulse role a role, since no helper sets it, and reads it back", {
-    theme <- quiet(tip_theme(light = list(bg = "#ffffff", pulse = "#c026d3"), dark = list(pulse = "#f0abfc")))
-    data <- theme_data(theme)
-    expect_identical(data$light, list(pulse = "#c026d3"))
-    expect_identical(data$dark, list(pulse = "#f0abfc"))
-    expect_identical(data$base$fill, list(light = "#ffffff"))
-    back <- quiet(theme_from_data(jsonlite::fromJSON(
-      jsonlite::toJSON(data, auto_unbox = TRUE),
-      simplifyVector = FALSE
-    )))
-    for (mode in c("light", "dark")) {
-      vars <- theme_vars(theme, mode)
-      expect_identical(theme_vars(back, mode)[names(vars)], vars)
-    }
-  })
-
-  it("folds the roles into the base and the code block", {
-    theme <- quiet(tip_theme(
-      light = list(bg = "#ffffff", text = "#111111", code_bg = "#eeeeee", radius = 4, font = "Georgia, serif"),
-      dark = list(bg = "#222222", font = "Georgia, serif"),
-      mode = "dark"
-    ))
-    data <- theme_data(theme)
-    expect_identical(data$mode, "dark")
-    expect_identical(data$base$fill, list(light = "#ffffff", dark = "#222222"))
-    expect_identical(data$base$colour, list(light = "#111111"))
-    expect_identical(data$base$radius, "4px")
-    expect_identical(data$base$family, "Georgia, serif")
-    expect_identical(data$code$fill, list(light = "#eeeeee"))
-    expect_null(data$light)
-    back <- quiet(theme_from_data(jsonlite::fromJSON(jsonlite::toJSON(data), simplifyVector = FALSE)))
-    expect_identical(theme_vars(back, "dark"), theme_vars(theme, "dark")[names(theme_vars(back, "dark"))])
-    expect_setequal(names(theme_vars(back, "dark")), names(theme_vars(theme, "dark")))
-  })
-
-  it("keeps a role that is not a colour and differs in dark as a role", {
-    theme <- tip_theme(light = list(radius = 4), dark = list(radius = 6, shadow = "none"))
-    data <- theme_data(theme)
-    expect_identical(data$light, list(radius = "4px"))
-    expect_identical(data$dark, list(radius = "6px", shadow = "none"))
-    back <- theme_from_data(jsonlite::fromJSON(jsonlite::toJSON(data), simplifyVector = FALSE))
-    for (mode in c("light", "dark")) {
-      expect_identical(theme_vars(back, mode), theme_vars(theme, mode))
-    }
-  })
-
-  it("keeps CSS variables set as given", {
-    theme <- as_theme(list("--a" = "8px", "--b" = "--c"))
-    data <- theme_data(theme)
-    expect_identical(data$variables, list("--a" = "8px", "--b" = "var(--c)"))
-    back <- theme_from_data(jsonlite::fromJSON(jsonlite::toJSON(data), simplifyVector = FALSE))
-    expect_identical(back$tokens, theme$tokens)
-  })
-
-  it("checks the data as a call is checked", {
-    # A role takes what tip_base() refuses (a corner in percent): it stays a role, and reads back.
-    loose <- tip_theme(light = list(radius = "50%", shadow = "none"))
-    data <- theme_data(loose)
-    expect_identical(data$light, list(radius = "50%"))
-    expect_identical(data$base, list(shadow = "none"))
-    back <- theme_from_data(jsonlite::fromJSON(jsonlite::toJSON(data, auto_unbox = TRUE), simplifyVector = FALSE))
-    expect_identical(theme_css(back), theme_css(loose))
-    expect_error(theme_from_data(list(base = list(zzz = 1))), "zzz", class = "hc_error_theme")
-    expect_error(theme_from_data(list(title = list(size = 99))), "size", class = "hc_error_theme")
-    expect_error(theme_from_data(list(mode = "x")), class = "hc_error_theme")
-  })
-})
-
 describe("the helpers' errors and printing", {
   it("say what a value takes", {
     expect_snapshot(tip_font(size = "110%"), error = TRUE)
@@ -463,19 +379,5 @@ describe("the kicker and meta in a filled heading", {
 
   it("take the heading's words first, as the hovercraft tip engine draws them", {
     expect_length(themed(heading = tip_box(fill = "#0f766e", colour = "#ffffff")), 0L)
-  })
-})
-
-describe("theme data with a part that is not a named list", {
-  it("is refused, not dropped", {
-    for (data in list(
-      list(base = 1),
-      list(code = list(font = 1)),
-      list(title = list("bold")),
-      list(variables = list("8px")),
-      list(variables = "8px")
-    )) {
-      expect_error(theme_from_data(data), class = "hc_error_theme")
-    }
   })
 })

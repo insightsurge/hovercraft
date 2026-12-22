@@ -267,7 +267,7 @@ shape_values <- function(style, call = NULL) {
 #' @export
 tip_shape <- function(type = NULL, ..., intensity = NULL, colour = NULL) {
   call <- rlang::current_env()
-  check_dots(..., args = c("type", "intensity", "colour"), class = "hc_error_style")
+  check_dots(..., class = "hc_error_style")
   type <- style_shape(type, "type", call)
   intensity <- shape_check_intensity(type, intensity, "intensity", call)
   colour <- shape_colour(colour, "colour", call)
@@ -287,7 +287,4 @@ format.hc_shape <- function(x, ...) {
 }
 
 #' @export
-print.hc_shape <- function(x, ...) {
-  cli::cat_line(format(x))
-  invisible(x)
-}
+print.hc_shape <- print_format

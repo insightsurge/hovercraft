@@ -15,10 +15,24 @@ check_argument <- function(result, arg, fix, call = rlang::caller_env()) {
   invisible()
 }
 
-#' Stops when `...` holds anything: it is there so a misspelt argument is an error, and `args` names the real ones.
+#' The arguments of a function, but `...`.
 #' @noRd
-check_dots <- function(..., args, class = "hc_error_argument", call = rlang::caller_env()) {
+formal_names <- function(fn) setdiff(names(formals(fn)), "...")
+
+#' Stops when `...` holds anything: it is there so a misspelt argument is an error, and `args`, the caller's own
+#' arguments unless said otherwise, names the real ones.
+#' @noRd
+check_dots <- function(
+  ...,
+  args = formal_names(rlang::caller_fn()),
+  class = "hc_error_argument",
+  call = rlang::caller_env()
+) {
   if (...length()) {
+    # Read here, in the body: the caller is the frame above this one.
+    if (is.null(args)) {
+      args <- formal_names(sys.function(sys.parent()))
+    }
     given <- ...names()
     given <- if (is.null(given)) rep("(unnamed)", ...length()) else ifelse(given == "", "(unnamed)", given)
     hc_abort(
@@ -64,23 +78,6 @@ arg_list <- function(
   call = rlang::caller_env()
 ) {
   check_argument(checkmate::check_list(x, names = "unique", min.len = min.len, null.ok = null_ok), arg, fix, call)
-}
-
-#' Refuses what is not a character vector of names.
-#' @noRd
-arg_chars <- function(x, arg, null_ok = FALSE, call = rlang::caller_env()) {
-  check_argument(
-    checkmate::check_character(x, any.missing = FALSE, min.len = 1L, null.ok = null_ok),
-    arg,
-    paste0("Give the names as a character vector", if (null_ok) ", or {.code NULL}", "."),
-    call
-  )
-}
-
-#' Refuses what is not a data frame.
-#' @noRd
-arg_data <- function(x, arg, call = rlang::caller_env()) {
-  check_argument(checkmate::check_data_frame(x), arg, "Give a data frame.", call)
 }
 
 #' A Shiny id, the same rule for every `id =` in the package: one non-empty string with no whitespace and no colon.
@@ -276,4 +273,11 @@ check_value_by <- function(rule, x, arg, call, unit, on, what, class, warning_cl
     )
   }
   if (whole) as.integer(x) else x
+}
+
+#' The print method of every value object that has a format(): the call that makes it.
+#' @noRd
+print_format <- function(x, ...) {
+  cli::cat_line(format(x))
+  invisible(x)
 }
