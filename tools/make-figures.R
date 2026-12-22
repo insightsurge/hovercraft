@@ -186,7 +186,7 @@ shoot_app <- function(app, name, steps, done, width = 640, height = 140, dir = o
   }
   wait_for(
     if (knitted) {
-      sprintf("typeof %s === 'object'", tip_names()$global)
+      sprintf("typeof %s === 'object'", engine_names()$global)
     } else {
       "document.documentElement.classList.contains('shiny-busy') === false && !!window.Shiny?.shinyapp?.isConnected()"
     }
