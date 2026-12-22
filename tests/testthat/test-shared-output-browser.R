@@ -62,19 +62,25 @@ describe("one output shared by two pinned tips", {
     pin("s1")
     expect_true(page$wait_until("document.querySelector('.hc-tip-pin .hc-output[data-state=\"ready\"]') !== null"))
     expect_identical(slot_state("S1"), "ready")
+    # The loading mask is a short state (the runtime drops it after SWITCH_WAIT, 1.5 s in inst/runtime/shiny.js, if the
+    # server says nothing): record the states the output shows in the S2 tip as they change, from before it is pinned.
+    page$evaluate(paste0(
+      "window.__s2_states = []; window.__s2_watch = new MutationObserver(() => {",
+      " for (const t of document.querySelectorAll('.hc-tip-pin')) {",
+      "   const state = t.querySelector('.hc-output')?.dataset.state;",
+      "   if (state && t.textContent.includes('S2')) window.__s2_states.push(state);",
+      " } });",
+      " window.__s2_watch.observe(document.body, { subtree: true, childList: true, attributes: true,",
+      " attributeFilter: ['data-state'] }); 0"
+    ))
     pin("s2")
     expect_true(page$wait_until("document.querySelectorAll('.hc-tip-pin').length === 2"))
-    # The output moved to the second tip, which the server has not answered for.
+    # The output moved to the second tip, which the server has not answered for: the record holds the mask.
     expect_true(
-      page$wait_until(
-        paste0(
-          "[...document.querySelectorAll('.hc-tip-pin')].some((t) => t.textContent.includes('S2') && ",
-          "t.querySelector('.hc-output')?.dataset.state === 'loading')"
-        ),
-        seconds = 1.2
-      ),
+      page$wait_until("window.__s2_states.includes('loading')"),
       info = paste("state in the S2 tip:", slot_state("S2"))
     )
+    page$evaluate("window.__s2_watch.disconnect(); 0")
     # An answer from the server ends the wait.
     page$evaluate("Shiny.setInputValue('gate', 1, { priority: 'event' }); 0")
     expect_true(page$wait_until(
