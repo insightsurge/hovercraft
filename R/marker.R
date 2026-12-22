@@ -139,7 +139,7 @@ marker_type <- function(x, arg, call) {
   if (!(is.character(x) && length(x) == 1L && !is.na(x) && x %in% marker_types())) {
     marker_abort(
       c(
-        "{.arg {arg}} is not a kind of marker: {.val {x}}.",
+        "{.arg {arg}} is not a kind of marker: {.val {said(x)}}.",
         i = paste0("Give one of ", paste0("{.val ", marker_types(), "}", collapse = ", "), "."),
         if (is.character(x) && length(x) == 1L && !is.na(x)) trimws(did_you_mean(x, marker_types()))
       ),
@@ -164,7 +164,7 @@ marker_line <- function(x, type, call) {
   if (!(is.character(x) && length(x) == 1L && !is.na(x) && x %in% marker_lines())) {
     marker_abort(
       c(
-        "{.arg line} is not a line: {.val {x}}.",
+        "{.arg line} is not a line: {.val {said(x)}}.",
         i = paste0("Give one of ", paste0("{.val ", marker_lines(), "}", collapse = ", "), ", or {.code NULL}."),
         if (is.character(x) && length(x) == 1L && !is.na(x)) trimws(did_you_mean(x, marker_lines()))
       ),

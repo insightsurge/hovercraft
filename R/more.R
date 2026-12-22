@@ -245,7 +245,7 @@ check_more_label <- function(label, on, call = rlang::caller_env()) {
     return(NULL)
   }
   fix <- "Give one string, or {.code c(more = \"...\", less = \"...\")}, or {.code NULL} for the built-in words."
-  if (length(label) == 1L && is.null(names(label))) {
+  if (is.character(label) && length(label) == 1L && is.null(names(label))) {
     names(label) <- "more"
   }
   ok <- checkmate::test_character(label, any.missing = FALSE, min.chars = 1L, min.len = 1L, max.len = 2L) &&

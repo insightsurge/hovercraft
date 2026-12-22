@@ -211,7 +211,7 @@ as_block <- function(x, where, call) {
   known <- names(rules$blocks[[x$type]]$fields)
   # What the constructor takes now; a `fields` block's list of pairs is one engine field, `fields`.
   # A badge's `status` is the engine's `tone`.
-  args <- sub("^status$", "tone", names(formals(maker)))
+  args <- sub("^status$", "tone", setdiff(names(formals(maker)), "call"))
   takes <- intersect(known, c(args, if (x$type == "fields") "fields"))
   unknown <- setdiff(names(x), c("type", known))
   if (length(unknown)) {
@@ -239,6 +239,10 @@ as_block <- function(x, where, call) {
   }
   if (x$type == "badge") {
     names(rest)[names(rest) == "tone"] <- "status" # the engine's word for what R calls `status`
+  }
+  # An html block's constructor is internal: its errors name the function the user called.
+  if (x$type == "html") {
+    rest$call <- call
   }
   do.call(maker, rest)
 }

@@ -228,7 +228,7 @@ mode_colour_over <- function(near_colour, far_colour) {
 # A dark-only `colour` that replaces a farther raw token for its role: the token had been the light colour, so its value
 # becomes the light colour of the pair. A token that is no colour (a length, CSS text) cannot be one, so the dark colour
 # stands alone and a warning says the token's value is left out.
-colour_over_token <- function(colour, token, var) {
+colour_over_token <- function(colour, token, var, call = NULL) {
   if (!identical(names(colour), "dark")) {
     return(colour)
   }
@@ -240,6 +240,7 @@ colour_over_token <- function(colour, token, var) {
         i = "The dark colour is used and the variable's value is left out. Give both {.field light} and {.field dark}."
       ),
       class = "hc_warning_style_colour",
+      call = call,
       .frequency = "once",
       .frequency_id = paste0("hc-colour-token-", var)
     )
@@ -250,7 +251,7 @@ colour_over_token <- function(colour, token, var) {
 
 # `near` over `far`, part by part: a spec's style and the table's, where a part set nearer wins and the rest comes from
 # the table. Either may be NULL.
-style_over <- function(near, far) {
+style_over <- function(near, far, call = NULL) {
   if (is.null(near) || is.null(far)) {
     return(near %||% far)
   }
@@ -280,7 +281,7 @@ style_over <- function(near, far) {
     if (!is.null(near[[field]]) && !near_token && var %in% names(theme$tokens)) {
       # A far style that has a colour of its own for the role already dropped its token (style_theme_for_css()).
       if (is.null(far[[field]])) {
-        colours[[field]] <- colour_over_token(colours[[field]], theme$tokens[[var]], var)
+        colours[[field]] <- colour_over_token(colours[[field]], theme$tokens[[var]], var, call)
       }
       theme$tokens[[var]] <- NULL
       if (!length(theme$tokens)) {
@@ -299,7 +300,7 @@ style_over <- function(near, far) {
     toolbar_over(style_toolbar(near), style_toolbar(far)),
     near$join %||% far$join,
     pulse %||% far$pulse,
-    join_size_over(near$join_size, far$join_size, near$join %||% far$join),
+    join_size_over(near$join_size, far$join_size, near$join %||% far$join, call),
     near$join_anchor %||% far$join_anchor,
     near$shape %||% far$shape,
     shape_intensity_over(near, far),

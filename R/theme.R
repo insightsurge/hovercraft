@@ -489,12 +489,13 @@ theme_roles <- function(theme, mode) {
 
 # Whether the contrast checks run: `options(hovercraft.contrast_warnings = FALSE)` turns them off. A value that is not
 # TRUE or FALSE warns once and counts as TRUE, so a typo never switches the checks off. Every contrast check asks here.
-contrast_warnings_on <- function() {
+contrast_warnings_on <- function(call = NULL) {
   option <- getOption("hovercraft.contrast_warnings", TRUE)
   if (!isTRUE(option) && !isFALSE(option)) {
     hc_warn(
       "{.code options(hovercraft.contrast_warnings)} must be {.code TRUE} or {.code FALSE}; using {.code TRUE}.",
       class = "hc_warning_option",
+      call = call,
       .frequency = "once",
       .frequency_id = "hc-contrast-option"
     )
@@ -546,7 +547,7 @@ share_said <- function(share) paste0(format(share * 100), "%%")
 # preset's (preset_assumed()). The pairs are the tip's own words on its fill and code background, then each block's
 # words and each shared colour (contrast_parts()), then the focus ring (contrast_focus()).
 theme_contrast <- function(theme, call, assumed = assumed_colours) {
-  if (!contrast_warnings_on()) {
+  if (!contrast_warnings_on(call)) {
     return(invisible())
   }
   found <- list()

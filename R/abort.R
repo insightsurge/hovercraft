@@ -33,9 +33,13 @@ problem_bullets <- function(problems, n = 10L) {
 
 # "; did you mean ..." for a name that is close to one of `known`, else "".
 did_you_mean <- function(name, known) {
-  near <- agrep(name, known, max.distance = 2L, value = TRUE)
+  # agrep() has an error of its own for an empty pattern.
+  near <- if (nzchar(name)) agrep(name, known, max.distance = 2L, value = TRUE)
   if (length(near)) paste0(" Did you mean ", paste0("\"", near, "\"", collapse = " or "), "?") else ""
 }
+
+# A wrong value as a message can print it: cli takes a vector, and for anything else the message names its class.
+said <- function(x) if (is.vector(x) || is.factor(x)) x else class(x)[[1L]]
 
 # Braces in data doubled, so cli prints them as they are.
 escape_braces <- function(x) {

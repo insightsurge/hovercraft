@@ -109,7 +109,7 @@ join_contrast <- function(colour, call, type = NULL, theme = NULL, assumed = ass
   if (is.null(colour) || identical(type, "none")) {
     return(invisible())
   }
-  if (!contrast_warnings_on()) {
+  if (!contrast_warnings_on(call)) {
     return(invisible())
   }
   target <- join_contrast_target()
@@ -148,7 +148,7 @@ join_contrast <- function(colour, call, type = NULL, theme = NULL, assumed = ass
 
 # `near` over `far`, part by part, for the size and the anchor of a style (its `join` word is merged by the caller). A
 # size set farther out is kept only when the nearer join can take it: a 10 for an arrow means nothing to a curve.
-join_size_over <- function(near_size, far_size, type) {
+join_size_over <- function(near_size, far_size, type, call = NULL) {
   if (is.null(near_size) && is.null(far_size) || is.null(type)) {
     return(near_size %||% far_size)
   }
@@ -162,6 +162,7 @@ join_size_over <- function(near_size, far_size, type) {
           i = "Give {.arg type} with {.arg size} in {.fn tip_join}."
         ),
         class = "hc_warning_style_join",
+        call = call,
         .frequency = "once",
         .frequency_id = "hc-join-size-type"
       )

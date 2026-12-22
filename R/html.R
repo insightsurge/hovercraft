@@ -102,12 +102,13 @@ html_block <- function(x, as = "text", tone = NULL, what = "The HTML", call = rl
 }
 
 # The block made from a plain list, `list(type = "html", html = "...", as = "title")`.
-html_from_list <- function(html, as = "text", tone = NULL) {
-  arg_string(html, "html", min_chars = 0L)
+html_from_list <- function(html, as = "text", tone = NULL, call = rlang::caller_env()) {
+  arg_string(html, "html", min_chars = 0L, call = call)
   check_argument(
     checkmate::check_choice(as, html_looks()),
     "as",
-    paste0("Give one of ", paste0("\"", html_looks(), "\"", collapse = ", "), ".")
+    paste0("Give one of ", paste0("\"", html_looks(), "\"", collapse = ", "), "."),
+    call
   )
   if (identical(as, "badge")) {
     return(tip_badge(htmltools::HTML(html), status = tone))
@@ -118,10 +119,11 @@ html_from_list <- function(html, as = "text", tone = NULL) {
         "{.arg tone} goes with {.code as = \"badge\"} only.",
         i = "Take {.arg tone} out, or set {.code as = \"badge\"}."
       ),
-      class = "hc_error_argument"
+      class = "hc_error_argument",
+      call = call
     )
   }
-  html_block(htmltools::HTML(html), as = as, what = "The HTML of the html block")
+  html_block(htmltools::HTML(html), as = as, what = "The HTML of the html block", call = call)
 }
 
 # The looks an html block can take, from the engine's schema.

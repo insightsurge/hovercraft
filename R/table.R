@@ -276,7 +276,7 @@ table_content <- function(
     html_deps = c(part$html_deps, more_part$html_deps),
     title_icon = part$title_icon,
     placement = placement,
-    style = style_over(own_style, style),
+    style = style_over(own_style, style, call),
     marker = table_marker(own, marker, arg, row, call),
     pin = own_pin,
     pulse = own_pulse,
@@ -298,7 +298,7 @@ table_contrast <- function(plan, table, call) {
   }
   row_style <- plan$rows$style
   cell_style <- function(content) {
-    if (is.null(content$style$preset)) style_over(content$style, row_style) else content$style
+    if (is.null(content$style$preset)) style_over(content$style, row_style, call) else content$style
   }
   # A row's tip opens at the pointer and draws no join, so the rows' fill is not measured against a join colour.
   row_no_join <- row_style

@@ -77,7 +77,12 @@ check_events <- function(events, call = rlang::caller_env()) {
   }
   all <- event_names()
   check_argument(
-    checkmate::check_subset(events, all, empty.ok = FALSE),
+    # check_subset() has an error of its own for what is no vector, such as a function.
+    if (is.vector(events) || is.factor(events)) {
+      checkmate::check_subset(events, all, empty.ok = FALSE)
+    } else {
+      "Must be a character vector."
+    },
     "events",
     paste0("Give one or more of ", paste0("\"", all, "\"", collapse = ", "), ", or {.code NULL}."),
     call
@@ -107,7 +112,12 @@ check_events_pin <- function(events, pin_value, call = rlang::caller_env()) {
 # A server call needs a Shiny session: the one given, or the one the call runs in. Outside a server function there is
 # none, and the message says so instead of failing deep inside Shiny.
 check_session <- function(session, fn, call = rlang::caller_env()) {
-  if (is.null(session) || !is.function(session$sendCustomMessage) || !is.function(session$ns)) {
+  # A Shiny session is an environment or a list; `$` on anything else is an error of base R.
+  if (
+    !(is.list(session) || is.environment(session)) ||
+      !is.function(session$sendCustomMessage) ||
+      !is.function(session$ns)
+  ) {
     hc_abort(
       c(
         "{.fn {fn}} needs a Shiny session, and there is none.",
@@ -211,7 +221,7 @@ server_target <- function(id, row, column, session, call) {
 # The tip id of a target, when the message is sent. A tag, or a position, is known; a column name that waited for its
 # table is read now, from the columns the table has kept since. A name that is still not a column of a table is a
 # warning and no message: this runs in a callback of the flush, where an error would end the R process.
-server_id <- function(target, session) {
+server_id <- function(target, session, call = NULL) {
   if (!is.null(target$tag)) {
     return(target$tag)
   }
@@ -226,7 +236,8 @@ server_id <- function(target, session) {
           i = "The call was not sent. A column's name is read from the table that {.fn tip_table} drew.",
           i = "Call this after the table is drawn, or give the column's position."
         ),
-        class = "hc_warning_table"
+        class = "hc_warning_table",
+        call = call
       )
       return(NULL)
     }
@@ -352,7 +363,7 @@ tip_show <- function(id, ..., row = NULL, column = NULL, session = shiny::getDef
   session <- check_session(session, "tip_show")
   target <- server_target(id, row, column, session, call)
   send_after_flush(session, "show", function() {
-    id <- server_id(target, session)
+    id <- server_id(target, session, call)
     if (!is.null(id)) list(id = id)
   })
   invisible(NULL)
@@ -367,7 +378,7 @@ tip_hide <- function(id, ..., row = NULL, column = NULL, session = shiny::getDef
   session <- check_session(session, "tip_hide")
   target <- server_target(id, row, column, session, call)
   send_after_flush(session, "hide", function() {
-    id <- server_id(target, session)
+    id <- server_id(target, session, call)
     if (!is.null(id)) list(id = id)
   })
   invisible(NULL)
@@ -506,7 +517,7 @@ tip_update <- function(
     }
   }
   send_after_flush(session, "update", function() {
-    id <- server_id(target, session)
+    id <- server_id(target, session, call)
     if (!is.null(id)) {
       # The dependencies of HTML words, for the page to load before it changes the tip.
       deps <- if (!is.null(inline)) html_web_dependencies(html_dependencies(list(inline$template)))

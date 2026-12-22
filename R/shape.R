@@ -186,7 +186,7 @@ shape_intensity_over <- function(near, far) {
 }
 
 # The engine's page and tag settings for a style's shape and its size, named by the engine's own setting names.
-shape_values <- function(style) {
+shape_values <- function(style, call = NULL) {
   values <- list()
   if (!is.null(style$shape)) {
     values[[size_field("shape")$maps_to]] <- shape_engine_name(style$shape)
@@ -200,6 +200,7 @@ shape_values <- function(style) {
           i = "Give {.arg type} in {.fn tip_shape}, or a preset in the same {.fn tip_style}."
         ),
         class = "hc_warning_style_shape",
+        call = call,
         .frequency = "once",
         .frequency_id = "hc-shape-intensity-no-shape"
       )
