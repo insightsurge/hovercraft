@@ -1,4 +1,4 @@
-/* hovercraft tip engine 0.67.0, built from its source; do not edit. */
+/* hovercraft tip engine 0.67.1, built from its source; do not edit. */
 :where(:root) {
   --hc-ink: var(--bs-emphasis-color, #212529);
   --hc-page: var(--bs-body-bg, #ffffff);
@@ -808,6 +808,12 @@
 }
 .hc-tip-heading:last-child {
   --hc-i-tip-heading-end: var(--hc-i-tip-heading-edge);
+}
+
+.hc-tip[data-hc-tip-themed~="heading-bg"] .hc-tip-heading .hc-tip-title a {
+  color: inherit;
+  text-decoration-line: underline;
+  outline-color: currentColor;
 }
 
 .hc-tip[data-hc-tip-themed~="heading-bg"] .hc-tip-heading {

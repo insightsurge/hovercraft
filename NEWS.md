@@ -12,6 +12,8 @@
 
 * Words in backticks in a tip take the tip's colours, not the page's own colours for code. On a dark Bootstrap theme they could be white on white in a light tip. The `code` block of `tip_theme()` gives them its colours, typeface and corner (#503).
 
+* A title given as HTML, `tip_title(HTML("An <i>HTML</i> title"))`, stands on the heading's band as a title given as text does. In the `"modern"` and `"lively"` presets its words were white on white in light mode. A theme's `heading` block styles it too (#517).
+
 * The two R options, `hovercraft.style` and `hovercraft.contrast_warnings`, have a help page of their own, `?"hovercraft-options"`: what each does, its values and default, and when to use `use_hovercraft()` instead (#198).
 
 * `tip_more()` gains `cue`: `FALSE` leaves out the line in a hint that says there is more to show, such as "More when pinned", for one tag or the rows of a table. Tips inside that tag have no such line either, unless they set `cue = TRUE`. The default shows it, as before (#432).

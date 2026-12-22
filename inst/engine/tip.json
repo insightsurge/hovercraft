@@ -1,6 +1,6 @@
 {
   "product": "hovercraft",
-  "version": "0.67.0",
+  "version": "0.67.1",
   "global": "Hovercraft",
   "prefix": "hc",
   "css": "hc",
@@ -1532,7 +1532,8 @@
         "elements": [
           "text",
           "title",
-          "badge"
+          "badge",
+          "heading"
         ]
       },
       "badge": {
@@ -1991,7 +1992,8 @@
       "elements": [
         "text",
         "title",
-        "badge"
+        "badge",
+        "heading"
       ],
       "pressable": "by_content",
       "placeholders": [

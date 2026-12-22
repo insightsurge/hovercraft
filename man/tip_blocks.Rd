@@ -100,10 +100,12 @@ as \code{href = "/teams/{{ team }}"}, is not filled and warns; the text of \verb
 filled either. A \verb{<script>} in your HTML does not run; an \code{onclick} you write does, as it would anywhere on the page.
 Shiny inputs and outputs in the HTML are not bound: a live output in a tip is \code{\link[=tip_output]{tip_output()}}.
 
-\code{tip_title()} given HTML takes the look of a title, while the tip's heading for a screen reader still comes from a
-plain title. A badge whose text is HTML takes a fixed \code{status}. In a hint, links and buttons in the HTML cannot be
-reached: pin the tip to use them. HTML words give a tag no \code{aria-label}, as a template does: a button with no words
-of its own needs one you write. As a plain list, the block is \code{list(type = "html", html = "<b>{{ team }}</b>", as = "text")}, with \code{as} one of \code{"text"}, \code{"title"} and \code{"badge"}.
+\code{tip_title()} given HTML takes the look of a title, the heading's band included where a preset or theme draws one,
+while the tip's heading for a screen reader still comes from a plain title. A badge whose text is HTML takes a fixed
+\code{status}. In a hint, links and buttons in the HTML cannot be reached: pin the tip to use them. HTML words give a tag
+no \code{aria-label}, as a template does: a button with no words of its own needs one you write. As a plain list, the
+block is \code{list(type = "html", html = "<b>{{ team }}</b>", as = "text")}, with \code{as} one of \code{"text"}, \code{"title"} and
+\code{"badge"}.
 }
 
 \examples{

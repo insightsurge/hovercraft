@@ -184,7 +184,7 @@ which. Note that `tip_theme(text = )` is the block of body words, not the colour
 
 A hint has no Close button (Close exists only in a pinned tip, and the pin button only in a hint): the hovercraft tip engine draws the pin button in a hint's top corner, and `tip_more(where = "top")` places More as an icon button beside the pin button in a hint, and beside Close in a pinned tip (it cannot be a link). The `buttons` block (`tip_box()`) styles those corner buttons, with `more` overriding the More button's look, and `tip_base(focus = )` sets their keyboard focus ring. Needs hovercraft 0.2.0.
 
-The bottom More button or link uses the tip's typeface and 0.85 of its text size (at least 12 pixels; `where = "top"` is sized as a corner icon button), and More leaves with the tip's exit. Under a preset, `accent` colours the More button while `muted` colours the template foot. Every tip title written as text is also wrapped in `.hc-tip-heading` so a theme's `heading` block can style it (needs hovercraft 0.2.0; an HTML `tip_title()` uses `.hc-tip-title` without `.hc-tip-heading`).
+The bottom More button or link uses the tip's typeface and 0.85 of its text size (at least 12 pixels; `where = "top"` is sized as a corner icon button), and More leaves with the tip's exit. Under a preset, `accent` colours the More button while `muted` colours the template foot. Every tip title, written as text or as HTML, is also wrapped in `.hc-tip-heading` so a theme's `heading` block can style it (needs hovercraft 0.2.0).
 
 A `tip_badge()` with a `status` (`"success"`, `"warning"`, `"danger"` or `"info"`) keeps its Bootstrap or fallback status colours under a preset; a theme's `badge` block still overrides them. Needs hovercraft 0.2.0.
 

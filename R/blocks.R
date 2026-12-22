@@ -89,11 +89,12 @@ check_text_size <- function(size, call = rlang::caller_env()) {
 #' filled either. A `<script>` in your HTML does not run; an `onclick` you write does, as it would anywhere on the page.
 #' Shiny inputs and outputs in the HTML are not bound: a live output in a tip is [tip_output()].
 #'
-#' `tip_title()` given HTML takes the look of a title, while the tip's heading for a screen reader still comes from a
-#' plain title. A badge whose text is HTML takes a fixed `status`. In a hint, links and buttons in the HTML cannot be
-#' reached: pin the tip to use them. HTML words give a tag no `aria-label`, as a template does: a button with no words
-#' of its own needs one you write. As a plain list, the block is `list(type = "html", html = "<b>{{ team }}</b>", as =
-#' "text")`, with `as` one of `"text"`, `"title"` and `"badge"`.
+#' `tip_title()` given HTML takes the look of a title, the heading's band included where a preset or theme draws one,
+#' while the tip's heading for a screen reader still comes from a plain title. A badge whose text is HTML takes a fixed
+#' `status`. In a hint, links and buttons in the HTML cannot be reached: pin the tip to use them. HTML words give a tag
+#' no `aria-label`, as a template does: a button with no words of its own needs one you write. As a plain list, the
+#' block is `list(type = "html", html = "<b>{{ team }}</b>", as = "text")`, with `as` one of `"text"`, `"title"` and
+#' `"badge"`.
 #'
 #' @returns A block, to give to [tip_template()].
 #' @family tooltips

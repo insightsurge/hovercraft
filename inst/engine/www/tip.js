@@ -1,6 +1,6 @@
-// hovercraft tip engine 0.67.0, built from its source; do not edit.
+// hovercraft tip engine 0.67.1, built from its source; do not edit.
 (() => {
-  const VERSION = '0.67.0';
+  const VERSION = '0.67.1';
   if (window.Hovercraft) return;
   const noted = new Set();
   const given = (v) => v !== null && v !== undefined;
@@ -862,7 +862,7 @@
         },
         region: 'body',
         pressable: 'by_content',
-        elements: ['text', 'title', 'badge'],
+        elements: ['text', 'title', 'badge', 'heading'],
       },
       badge: {
         shape: {
@@ -3307,7 +3307,10 @@
         node.append(ctx.doc.importNode(htmlOf(b.html, ctx.words), true));
         if (as === 'badge' && tipText(b.tone)) node.dataset.tone = b.tone;
         if (as === 'text') sized(node, b.size, 'html');
-        return { node };
+        if (as !== 'title') return { node };
+        const wrap = ctx.part('heading', 'div');
+        wrap.append(node);
+        return { node: wrap };
       },
       (b) => [...htmlOf(b.html, String).querySelectorAll(PRESSABLE)].some((n) => !n.matches(INERT)),
     );
