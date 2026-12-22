@@ -348,21 +348,17 @@ recipes <- list(
     done = "document.getElementById('decided').textContent === 'R-103: approved' &&
       !!document.querySelector('#decide')?.offsetParent"
   ),
-  `brand-colours` = list(
-    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#publish"),
-    done = "document.body.innerText.includes('Sends the report')"
-  ),
-  `bslib-theme` = list(
-    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#run"),
-    done = "document.body.innerText.includes('two minutes')"
-  ),
-  # The shipped tip stays pinned above the edited one, so the two can be compared
+  # All three tips pinned, so that the three looks show at once
   `edit-preset` = list(
     steps = function(session, evaluate, wait_for) {
-      pin_by_key(session, evaluate, "#shipped")
-      rest_on(session, evaluate, "#edited")
+      for (id in c("#themed", "#edited", "#green")) {
+        pin_by_key(session, evaluate, id)
+      }
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
     },
-    done = "document.body.innerText.split('Built from 12 files').length === 3"
+    done = "document.querySelectorAll('.hc-tip-pin:not([hidden])').length === 3 &&
+      !document.querySelector('[data-hc-open=hint]') &&
+      document.body.innerText.split('Built from 12 files').length === 4"
   ),
   `tip-parts` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#job"),
