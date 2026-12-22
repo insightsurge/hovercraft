@@ -16,6 +16,7 @@ tip_style(
   gap = NULL,
   max_width = NULL,
   pin_width = NULL,
+  more_height = NULL,
   toolbar = NULL
 )
 }
@@ -58,6 +59,11 @@ inherit. It is also kept inside the window.}
 
 \item{pin_width}{The widest a pinned tip grows, in pixels: a whole number from 240 to 720, or \code{NULL} (the default) to
 inherit.}
+
+\item{more_height}{How tall the long form of a hint (\code{\link[=tip_more]{tip_more()}}) grows before it scrolls, in pixels: a whole number
+from 120 to 960, or \code{NULL} (the default) to inherit. With nothing set it is 20 rem (320 pixels at the browser's
+usual text size) or half the window, whichever is less. A hint is also kept inside the window, and a pinned tip
+scrolls as a whole, so this does not change it.}
 
 \item{toolbar}{The look of the buttons area, a \code{\link[=tip_toolbar]{tip_toolbar()}} (its offset, chip, rounded corners and icons), or
 \code{NULL} (the default) to inherit. See the section on the buttons area.}
@@ -112,10 +118,10 @@ is how a tip joins its item: \code{"arrow"} (the default, unless the preset says
 \code{"leader"} (an elbow with a dot on the item), \code{"curve"} or \code{"none"}; a \code{\link[=tip_join]{tip_join()}} adds its size, where along
 the item it lands, and its colour. A table row's tip opens at the pointer and draws no join; the tips of cells and
 headers draw one.
-\code{gap} is the space between the tag and the tip, \code{max_width} the widest a hint grows, and \code{pin_width} the widest a
-pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
-engine's page contract, so a value outside one stops with an error that names it. A tip is also kept inside the
-window.
+\code{gap} is the space between the tag and the tip, \code{max_width} the widest a hint grows, \code{pin_width} the widest a
+pinned tip grows, and \code{more_height} how tall the long form of a hint grows, all in pixels and all whole numbers. R
+checks them against the ranges in the hovercraft tip engine's page contract, so a value outside one stops with an
+error that names it. A tip is also kept inside the window.
 
 They are written the way a theme is, on the page or on one tag, and a value set nearer the tip wins, one value at a
 time: a tag that sets only \code{gap} keeps the page's \code{motion}, and \code{motion} merges part by part. They apply with a
@@ -183,6 +189,7 @@ tip_style("sober", theme = tip_theme(light = list(bg = "#1b3a6b", text = "#fffff
 tip_style(class = "wide")
 tip_style(class = "") # clears a class set above
 tip_style("sober", motion = "slide", max_width = 280)
+tip_style(more_height = 480) # room for a long form
 tip_style("modern", shape = "pill")
 tip_style("modern", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = TRUE))
 tip_style(join = tip_join("curve", size = 2.5, anchor = "start"))

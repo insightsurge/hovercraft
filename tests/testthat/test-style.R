@@ -187,7 +187,7 @@ describe("tip_style(class =)", {
   })
 })
 
-describe("tip_style(motion =, gap =, max_width =, pin_width =)", {
+describe("tip_style(motion =, gap =, max_width =, pin_width =, more_height =)", {
   fields <- function() jsonlite::read_json(engine_path("tip.json"))$presets_fields$fields
   with_arg <- function(arg, value) do.call(tip_style, stats::setNames(list(value), arg))
 
@@ -197,18 +197,20 @@ describe("tip_style(motion =, gap =, max_width =, pin_width =)", {
     expect_null(got$gap)
     expect_null(got$max_width)
     expect_null(got$pin_width)
+    expect_null(got$more_height)
   })
 
   it("keeps what it is given, the numbers as whole numbers", {
-    got <- tip_style(motion = "slide", gap = 12, max_width = 280L, pin_width = 500)
+    got <- tip_style(motion = "slide", gap = 12, max_width = 280L, pin_width = 500, more_height = 480)
     expect_identical(got$motion, "slide")
     expect_identical(got$gap, 12L)
     expect_identical(got$max_width, 280L)
     expect_identical(got$pin_width, 500L)
+    expect_identical(got$more_height, 480L)
   })
 
   it("takes both ends of each range the engine states in tip.json, and stops one step outside", {
-    for (arg in c("gap", "max_width", "pin_width")) {
+    for (arg in c("gap", "max_width", "pin_width", "more_height")) {
       field <- fields()[[arg]]
       expect_identical(with_arg(arg, field$min)[[arg]], field$min)
       expect_identical(with_arg(arg, field$max)[[arg]], field$max)
@@ -227,6 +229,7 @@ describe("tip_style(motion =, gap =, max_width =, pin_width =)", {
     expect_match(conditionMessage(err), "0 to 24", fixed = TRUE)
     expect_match(conditionMessage(rlang::catch_cnd(tip_style(max_width = 100))), "160 to 640", fixed = TRUE)
     expect_match(conditionMessage(rlang::catch_cnd(tip_style(pin_width = 900))), "240 to 720", fixed = TRUE)
+    expect_match(conditionMessage(rlang::catch_cnd(tip_style(more_height = 100))), "120 to 960", fixed = TRUE)
   })
 
   it("stops on a fraction, and on what is not one number", {
@@ -256,12 +259,14 @@ describe("tip_style(motion =, gap =, max_width =, pin_width =)", {
 describe("size and motion settings merged part by part", {
   it("takes each setting from the nearer style, and the rest from the farther", {
     near <- tip_style(gap = 2, class = "near")
-    far <- tip_style("sober", motion = "slide", gap = 20, max_width = 300, pin_width = 400)
+    far <- tip_style("sober", motion = "slide", gap = 20, max_width = 300, pin_width = 400, more_height = 500)
     got <- style_over(near, far)
     expect_identical(got$gap, 2L)
     expect_identical(got$motion, "slide")
     expect_identical(got$max_width, 300L)
     expect_identical(got$pin_width, 400L)
+    expect_identical(got$more_height, 500L)
+    expect_identical(style_over(tip_style(more_height = 200), far)$more_height, 200L)
     expect_identical(got$preset, "sober")
     expect_identical(got$class, "near")
   })
@@ -330,8 +335,8 @@ describe("printing a style", {
       "tip_style(\"dense\", theme = tip_theme(light = list(radius = \"6px\")), class = \"a b\")"
     )
     expect_identical(
-      format(tip_style("sober", motion = "slide", gap = 12, max_width = 280, pin_width = 500)),
-      "tip_style(\"sober\", motion = \"slide\", gap = 12, max_width = 280, pin_width = 500)"
+      format(tip_style("sober", motion = "slide", gap = 12, max_width = 280, pin_width = 500, more_height = 480)),
+      "tip_style(\"sober\", motion = \"slide\", gap = 12, max_width = 280, pin_width = 500, more_height = 480)"
     )
     expect_identical(format(tip_style(gap = 0)), "tip_style(gap = 0)")
     expect_output(returned <- print(tip_style("sober")), "tip_style(\"sober\")", fixed = TRUE)
@@ -378,13 +383,16 @@ describe("the page's style, from use_hovercraft(style =)", {
   })
 
   it("writes the size and motion settings as the engine's variables on body, with no operation", {
-    deps <- use_hovercraft(style = tip_style(motion = "slide", gap = 12, max_width = 280, pin_width = 500))
+    deps <- use_hovercraft(
+      style = tip_style(motion = "slide", gap = 12, max_width = 280, pin_width = 500, more_height = 480)
+    )
     expect_length(deps, 3L)
     expect_match(dep_css(deps[[2]]), "^body \\{")
     expect_match(dep_css(deps[[2]]), "--hc-tip-motion: slide;", fixed = TRUE)
     expect_match(dep_css(deps[[2]]), "--hc-tip-gap: 12px;", fixed = TRUE)
     expect_match(dep_css(deps[[2]]), "--hc-tip-max-width: 280px;", fixed = TRUE)
     expect_match(dep_css(deps[[2]]), "--hc-tip-pin-width: 500px;", fixed = TRUE)
+    expect_match(dep_css(deps[[2]]), "--hc-tip-more-max-height: 480px;", fixed = TRUE)
     expect_no_match(dep_ops(deps[[2]]), "\"op\":\"page\"", fixed = TRUE)
   })
 
@@ -505,6 +513,19 @@ describe("tip_on(style =)", {
     expect_match(css, "--hc-tip-max-width: 200px;", fixed = TRUE)
     expect_match(css, "--hc-tip-pin-width: 300px;", fixed = TRUE)
     expect_no_match(css, "body", fixed = TRUE)
+  })
+
+  it("writes the height of the long form on a tag, and changes no marker of a style without it (#432)", {
+    tag <- tip_on(button(), "t", more = "Long", style = tip_style(more_height = 480))
+    expect_identical(attr_of(tag, engine_attribute("set")), "more-max-height")
+    css <- paste(vapply(htmltools::findDependencies(tag), dep_css, ""), collapse = "\n")
+    expect_match(css, "--hc-tip-more-max-height: 480px;", fixed = TRUE)
+    # The marker names a hash of the style's parts: a part left out is not among them.
+    parts <- list(theme = NULL, size = unclass(tip_style(gap = 2))[c("motion", "gap", "max_width", "pin_width")])
+    expect_identical(
+      attr_of(tip_on(button(), "t", style = tip_style(gap = 2)), theme_attribute()),
+      short_hash(parts)
+    )
   })
 
   it("writes only the settings the tag sets, so the page's others still apply", {
@@ -631,6 +652,7 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
         gap = 10,
         max_width = 400,
         pin_width = 500,
+        more_height = 480,
         motion = tip_motion(enter = "slide", speed = "slow", delay = 100),
         toolbar = tip_toolbar(offset = -4, chip = TRUE, rounded = TRUE, icons = list(pin = htmltools::tags$span("*"))),
         theme = tip_theme(base = tip_base(radius = 12), code = tip_box(fill = c("#eeeeee", dark = "#222222")))
@@ -642,6 +664,7 @@ describe("options(hovercraft.style =), the style of every page with no UI call",
       "gap",
       "max-width",
       "pin-width",
+      "more-max-height",
       "motion",
       "delay",
       "buttons-offset",

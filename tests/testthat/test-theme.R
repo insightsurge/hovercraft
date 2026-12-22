@@ -1615,6 +1615,26 @@ describe("the contrast pairs of the engine's contract (#433)", {
     )
   })
 
+  it("holds the words of the contrast preset to 7:1, in light and dark (#505)", {
+    # The preset's own promise, above the 4.5:1 the check asks of every theme.
+    file <- preset_file("contrast")
+    for (mode in c("light", "dark")) {
+      look <- file[[mode]]
+      words <- look[c("ink", "muted", "link", "accent")]
+      # What the blocks give their words themselves, and code: the words on the fill the engine mixes from them.
+      words <- c(words, Filter(Negate(is.null), lapply(file$blocks, function(block) block[[mode]]$ink)))
+      for (name in names(words)) {
+        expect_gte(contrast_ratio(words[[name]], look$bg), 7, label = paste(name, mode))
+      }
+      expect_true(all(vapply(file$blocks, function(block) is.null(block[[mode]]$bg), NA)))
+      code <- contrast_mix(look$ink, contrast_rules()$code_share, look$bg)
+      expect_gte(contrast_ratio(look$ink, code), 7, label = paste("code", mode))
+      # The edge and the focus ring are marks, not words; they pass it as well.
+      expect_gte(contrast_ratio(look$line, look$bg), 7, label = paste("edge", mode))
+      expect_gte(contrast_ratio(look$focus, look$bg), 7, label = paste("focus", mode))
+    }
+  })
+
   it("keeps every shipped preset quiet on its own colours, in light and dark", {
     # The theme gives the preset's own fill, so the preset's words, marks and mixes are all measured on it.
     for (preset in preset_names()) {

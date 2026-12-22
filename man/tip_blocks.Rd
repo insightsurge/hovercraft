@@ -11,7 +11,7 @@
 \usage{
 tip_title(text, kicker = NULL, meta = NULL, icon = NULL)
 
-tip_text(text)
+tip_text(text, size = NULL)
 
 tip_badge(text, status = NULL)
 
@@ -38,6 +38,11 @@ The icon is left out, without a warning, in a template used for a \code{more} ti
 \code{tip_on(template = "name")} when \code{tip_define()} runs after it. Only one \code{tip_title()} in a template may set
 \code{icon}. An icon is drawn as given: never build one from a reader's
 input. Not taken beside a \code{text} given as HTML.}
+
+\item{size}{The size of one block of text beside the others: \code{"large"} for a headline number, \code{"small"} for fine
+print, or \code{NULL} (the default) for the usual size. How big each one is comes from the preset or theme, whose title
+and meta sizes they follow; no words are drawn smaller than 12 pixels. The weight and colour stay the block's own.
+It works for a \code{text} given as HTML too.}
 
 \item{status}{What the badge says about its item, or \code{NULL} for a plain badge: one of \code{"success"}, \code{"warning"},
 \code{"danger"} or \code{"info"}, the words bslib uses, or a placeholder such as \code{"{{ tone }}"} filled from the record. Any
@@ -107,6 +112,8 @@ tip_title("{{ label }}", kicker = "{{ area }}", meta = "Updated {{ updated }}")
 tip_title("{{ label }}", icon = htmltools::tags$span("*"))
 tip_title("{{ label }}", icon = FALSE)
 tip_text("**{{ differences | number:0 }}** differences")
+tip_text("{{ orders | number:0 }}", size = "large")
+tip_text("Counts paid orders only.", size = "small")
 tip_text(htmltools::tags$b("{{ label }}", style = "color: teal"))
 tip_badge("{{ status }}", status = "warning")
 tip_fields(Records = "{{ records | number:0 }}", Files = "{{ files }}")

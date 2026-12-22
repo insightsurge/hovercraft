@@ -301,3 +301,59 @@ describe("a theme's shadow on the drawn tip", {
     check_shadow(page, function() page$hover("table.dataTable tbody tr:nth-child(1) td:nth-child(1)"))
   })
 })
+
+# Inner shadows (tip_base(inset_shadow = ), #518) and the tip's own shadow are one CSS list on the box, where the word
+# `none` would make the browser drop them all.
+inset_line <- "rgb(15, 118, 110) 0px 0px 0px 2px inset"
+no_outer <- "rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+inset_base <- function(...) tip_theme(base = tip_base(inset_shadow = "inset 0 0 0 2px #0f766e", ...))
+
+describe("a theme's inner shadow on the drawn tip (#518)", {
+  drawn_on <- function(style, page_style = NULL) {
+    page <- local_page(page_file(use_hovercraft(style = page_style), item(style = style)), environment())
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
+    page$hover("#go")
+    shadow_drawn(page)
+  }
+
+  it("is drawn beside the tip's shadow, and alone where that is none, with a preset and without one", {
+    outer <- "0 0 0 3px rgba(255, 0, 0, 0.5)"
+    expect_identical(drawn_on(inset_base(shadow = outer)), paste0(inset_line, ", rgba(255, 0, 0, 0.5) 0px 0px 0px 3px"))
+    alone <- paste0(inset_line, ", ", no_outer)
+    expect_identical(drawn_on(inset_base(shadow = "none")), alone)
+    expect_identical(drawn_on(tip_style("sober", theme = inset_base(shadow = "none"))), alone)
+    # The contrast preset has no shadow of its own.
+    expect_identical(drawn_on(tip_style("contrast", theme = inset_base())), alone)
+  })
+
+  it("is drawn on a tag whose page has no shadow, and a tag's none takes the page's away", {
+    expect_identical(
+      drawn_on(inset_base(), page_style = tip_theme(light = list(shadow = "none"))),
+      paste0(inset_line, ", ", no_outer)
+    )
+    cleared <- drawn_on(
+      tip_theme(base = tip_base(inset_shadow = "none")),
+      page_style = inset_base(shadow = "0 0 0 3px rgba(255, 0, 0, 0.5)")
+    )
+    expect_no_match(cleared, "118", fixed = TRUE)
+    expect_match(cleared, "rgba(255, 0, 0, 0.5) 0px 0px 0px 3px", fixed = TRUE)
+  })
+
+  it("reaches the tip of a table row, in light and dark", {
+    skip_if_not_installed("DT")
+    table <- tip_table(
+      DT::datatable(data.frame(t = "Title"), rownames = FALSE, options = list(dom = "t")),
+      rows = tip_spec("{{ t }}", style = inset_base(shadow = "none")),
+      id = "insets"
+    )
+    page <- local_page(page_file(use_hovercraft(), table), environment())
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
+    for (mode in c("light", "dark")) {
+      page$evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s'); 0", mode))
+      page$mouse(1, 1)
+      expect_true(bench_close_tips(page))
+      page$hover("table.dataTable tbody tr:nth-child(1) td:nth-child(1)")
+      expect_identical(shadow_drawn(page), paste0(inset_line, ", ", no_outer), label = mode)
+    }
+  })
+})

@@ -19,6 +19,7 @@ every_theme <- function() {
       size = 14,
       radius = 8,
       shadow = "none",
+      inset_shadow = "inset 0 0 0 1px #0f766e",
       border_width = 1.5,
       padding = "0.5rem",
       padding_x = 12,
@@ -222,6 +223,41 @@ describe("the helpers", {
       expect_error(tip_base(border_width = bad), "border_width", class = "hc_error_theme")
       expect_error(tip_base(padding_x = bad), "padding_x", class = "hc_error_theme")
     }
+  })
+
+  it("take inner shadows only as inner shadows, in the number the engine draws", {
+    line <- "inset 0 0 0 1px rgba(15, 118, 110, 0.5)"
+    for (good in list(line, paste(rep(line, 3), collapse = ", "), "0 1px 2px #000 inset", "none", "--glow")) {
+      expect_identical(read("inset_shadow", good), if (good == "--glow") "var(--glow)" else good)
+    }
+    # A comma inside brackets parts no shadows, brackets inside brackets included.
+    nested <- "inset 0 0 4px rgba(15, var(--green), 110, var(--clear))"
+    expect_identical(read("inset_shadow", nested), nested)
+    for (bad in list("0 1px 2px #000", paste0(line, ", 0 1px 2px #000"), paste(rep(line, 4), collapse = ", "), 3, "")) {
+      refuses("inset_shadow", bad)
+    }
+    refuses("inset_shadow", paste0(line, ","))
+    refuses("inset_shadow", paste0("none, ", line))
+    err <- expect_error(tip_base(inset_shadow = "0 1px 2px #000"), class = "hc_error_theme")
+    expect_match(conditionMessage(err), "inset", fixed = TRUE)
+    expect_match(conditionMessage(err), "3 shadows at most", fixed = TRUE)
+  })
+
+  it("write a shadow of none as one that draws nothing, since both shadows are drawn as one CSS list", {
+    css <- function(theme) theme_vars(theme, "light")
+    both <- css(tip_theme(base = tip_base(shadow = "none", inset_shadow = "inset 0 0 0 1px #000000")))
+    expect_identical(both[["--hc-tip-shadow"]], "0 0 transparent")
+    expect_identical(both[["--hc-tip-inset-shadow"]], "inset 0 0 0 1px #000000")
+    # Given as a role, and with no inner shadow beside it: a tag nearer the tip may bring one.
+    expect_identical(css(tip_theme(light = list(shadow = "none")))[["--hc-tip-shadow"]], "0 0 transparent")
+    expect_identical(
+      css(tip_theme(base = tip_base(inset_shadow = "none")))[["--hc-tip-inset-shadow"]],
+      "inset 0 0 transparent"
+    )
+    expect_identical(
+      format(tip_base(shadow = "none", inset_shadow = "none")),
+      "tip_base(shadow = \"none\", inset_shadow = \"none\")"
+    )
   })
 
   it("take padding alone as all four sides, as CSS does, over a preset's or a farther value's own sides (#430)", {

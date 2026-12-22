@@ -85,6 +85,21 @@ tip_on(
 )
 ```
 
+## How tall it grows
+
+The long form of a hint scrolls once it is 20 rem tall (320 pixels at the browser's usual text size), or half the window
+if that is less. `tip_style(more_height = )` sets another height, a whole number of pixels from 120 to 960, for a page, a
+table or one tag (needs hovercraft 0.2.0). A hint still stays inside the window, and a pinned tip scrolls as a whole.
+
+```{r}
+tip_on(
+  htmltools::tags$span("ADVS", tabindex = "0"),
+  "Vital signs",
+  more = "One row per subject, test and visit, with the method of every measurement.",
+  style = tip_style(more_height = 480)
+)
+```
+
 ## In a table, and with records
 
 The long form fills in `{{ field }}` placeholders from the tip's record, or from the row in a table, the same as the short

@@ -77,9 +77,9 @@ html_without_unfilled <- function(html) {
   html
 }
 
-# The html block for `x`, in the look of the block `as` ("text", "title" or "badge"; a badge takes `tone`). `what`
-# names the text in messages.
-html_block <- function(x, as = "text", tone = NULL, what = "The HTML", call = rlang::caller_env()) {
+# The html block for `x`, in the look of the block `as` ("text", "title" or "badge"; a badge takes `tone`, a text
+# `size`). `what` names the text in messages.
+html_block <- function(x, as = "text", tone = NULL, size = NULL, what = "The HTML", call = rlang::caller_env()) {
   rendered <- htmltools::renderTags(x)
   html <- as.character(rendered$html)
   if (nzchar(trimws(as.character(rendered$head)))) {
@@ -96,13 +96,13 @@ html_block <- function(x, as = "text", tone = NULL, what = "The HTML", call = rl
     check_text(run, what, call = call)
   }
   html_warn_attributes(html, what, call)
-  block <- new_block("html", html = html, as = as, tone = tone)
+  block <- new_block("html", html = html, as = as, tone = tone, size = size)
   attr(block, "dependencies") <- rendered$dependencies
   block
 }
 
 # The block made from a plain list, `list(type = "html", html = "...", as = "title")`.
-html_from_list <- function(html, as = "text", tone = NULL, call = rlang::caller_env()) {
+html_from_list <- function(html, as = "text", tone = NULL, size = NULL, call = rlang::caller_env()) {
   arg_string(html, "html", min_chars = 0L, call = call)
   check_argument(
     checkmate::check_choice(as, html_looks()),
@@ -110,6 +110,17 @@ html_from_list <- function(html, as = "text", tone = NULL, call = rlang::caller_
     paste0("Give one of ", paste0("\"", html_looks(), "\"", collapse = ", "), "."),
     call
   )
+  check_text_size(size, call = call)
+  if (!is.null(size) && !identical(as, "text")) {
+    hc_abort(
+      c(
+        "{.arg size} goes with {.code as = \"text\"} only.",
+        i = "Take {.arg size} out, or set {.code as = \"text\"}."
+      ),
+      class = "hc_error_argument",
+      call = call
+    )
+  }
   if (identical(as, "badge")) {
     return(tip_badge(htmltools::HTML(html), status = tone))
   }
@@ -123,7 +134,7 @@ html_from_list <- function(html, as = "text", tone = NULL, call = rlang::caller_
       call = call
     )
   }
-  html_block(htmltools::HTML(html), as = as, what = "The HTML of the html block", call = call)
+  html_block(htmltools::HTML(html), as = as, size = size, what = "The HTML of the html block", call = call)
 }
 
 # The looks an html block can take, from the engine's schema.

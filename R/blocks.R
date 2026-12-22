@@ -9,6 +9,17 @@ new_block <- function(type, ...) {
   structure(c(list(type = type), fields[!vapply(fields, is.null, logical(1))]), class = "hc_block")
 }
 
+# Stops unless `size` is NULL or one of the words the engine's text block takes for its size.
+check_text_size <- function(size, call = rlang::caller_env()) {
+  words <- unlist(engine_rules()$blocks$text$fields$size$values)
+  check_argument(
+    checkmate::check_choice(size, words, null.ok = TRUE),
+    "size",
+    paste0("Give ", paste0("{.val ", words, "}", collapse = " or "), ", or {.code NULL} for the usual size."),
+    call
+  )
+}
+
 #' Blocks for a tip's template
 #'
 #' The parts a template is made of. `tip_title()` is the first line, with a small line above and below it if you like,
@@ -22,6 +33,10 @@ new_block <- function(type, ...) {
 #' @param text One string, with placeholders if you like, or HTML you mark yourself (see "HTML" below). In `tip_text()`
 #'   a string is markdown (strong, emphasis, code, links, short lists), and a value put in by a placeholder is never
 #'   read as markdown.
+#' @param size The size of one block of text beside the others: `"large"` for a headline number, `"small"` for fine
+#'   print, or `NULL` (the default) for the usual size. How big each one is comes from the preset or theme, whose title
+#'   and meta sizes they follow; no words are drawn smaller than 12 pixels. The weight and colour stay the block's own.
+#'   It works for a `text` given as HTML too.
 #' @param status What the badge says about its item, or `NULL` for a plain badge: one of `"success"`, `"warning"`,
 #'   `"danger"` or `"info"`, the words bslib uses, or a placeholder such as `"{{ tone }}"` filled from the record. Any
 #'   other fixed word is an error. When filled from a record, one of the four words colours the badge and any other
@@ -88,6 +103,8 @@ new_block <- function(type, ...) {
 #' tip_title("{{ label }}", icon = htmltools::tags$span("*"))
 #' tip_title("{{ label }}", icon = FALSE)
 #' tip_text("**{{ differences | number:0 }}** differences")
+#' tip_text("{{ orders | number:0 }}", size = "large")
+#' tip_text("Counts paid orders only.", size = "small")
 #' tip_text(htmltools::tags$b("{{ label }}", style = "color: teal"))
 #' tip_badge("{{ status }}", status = "warning")
 #' tip_fields(Records = "{{ records | number:0 }}", Files = "{{ files }}")
@@ -137,13 +154,14 @@ tip_title <- function(text, kicker = NULL, meta = NULL, icon = NULL) {
 
 #' @rdname tip_blocks
 #' @export
-tip_text <- function(text) {
+tip_text <- function(text, size = NULL) {
+  check_text_size(size)
   if (is_html(text)) {
-    return(html_block(text, as = "text", what = "The HTML of `tip_text()`"))
+    return(html_block(text, as = "text", size = size, what = "The HTML of `tip_text()`"))
   }
   arg_string(text, "text")
   check_text(text, "The text of `tip_text()`")
-  new_block("text", text = text)
+  new_block("text", text = text, size = size)
 }
 
 #' @rdname tip_blocks

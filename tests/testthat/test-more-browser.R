@@ -434,3 +434,67 @@ describe("tip_more(cue = FALSE) in a browser", {
     expect_identical(page$problems(), character())
   })
 })
+
+# tip_style(more_height = ) (#432): how tall the long form of a hint grows before it scrolls.
+describe("tip_style(more_height = ) in a browser", {
+  # Longer than the tallest height asked for here, so every long form is as tall as its setting lets it be.
+  long <- paste(rep("One more line of the long form, with a few more words in it.", 40), collapse = "\n\n")
+  item <- function(id, left, style = NULL) {
+    place(
+      tip_on(
+        htmltools::tags$button(id = id, type = "button", id),
+        "Short",
+        more = tip_more(long, on = "hover"),
+        placement = "bottom",
+        style = style
+      ),
+      sprintf("top: 20px; left: %dpx;", left)
+    )
+  }
+  table <- if (requireNamespace("DT", quietly = TRUE)) {
+    place(
+      tip_table(
+        DT::datatable(data.frame(team = "Owls"), rownames = FALSE, options = list(dom = "t"), width = 200),
+        rows = tip_spec("{{ team }}", more = tip_more(long, on = "hover")),
+        style = tip_style(more_height = 140),
+        id = "tall"
+      ),
+      "top: 20px; left: 640px;"
+    )
+  }
+  page <- local_page(
+    page_file(
+      use_hovercraft(style = tip_style(more_height = 200)),
+      item("from-page", 20L),
+      item("taller", 180L, tip_style(more_height = 480)),
+      item("with-preset", 340L, tip_style("modern", more_height = 160)),
+      table
+    ),
+    environment()
+  )
+  height <- function(selector) {
+    page$hover(selector)
+    long_form <- sprintf(".%1$s:not([hidden]) .%1$s-more", engine_names()$css)
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", long_form)))
+    got <- jsonlite::fromJSON(page$evaluate(sprintf(
+      "(() => { const m = document.querySelector('%s'); return JSON.stringify([m.offsetHeight, m.scrollHeight]); })()",
+      long_form
+    )))
+    # There is more of it, to scroll to.
+    expect_gt(got[[2]], got[[1]])
+    got[[1]]
+  }
+
+  it("sets the height for a page, and a tag's own beats it, beside a preset too", {
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
+    expect_equal(height("#from-page"), 200)
+    expect_equal(height("#taller"), 480)
+    expect_equal(height("#with-preset"), 160)
+  })
+
+  it("sets it for the rows of a table", {
+    skip_if_not_installed("DT")
+    expect_equal(height("table.dataTable tbody tr:nth-child(1) td:nth-child(1)"), 140)
+    expect_identical(page$problems(), character())
+  })
+})

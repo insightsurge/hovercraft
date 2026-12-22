@@ -11,6 +11,35 @@ describe("the block functions", {
     }
   })
 
+  it("give a text block a size, one of two words, and none when it is left out (#449)", {
+    # Written out on purpose, not read from the contract: the help page states them, so an engine copy that changes them
+    # must fail here and bring the help page along.
+    for (size in c("small", "large")) {
+      expect_identical(unclass(tip_text("a", size = size)), list(type = "text", text = "a", size = size))
+      expect_identical(unclass(tip_text(htmltools::tags$b("a"), size = size))$size, size)
+      # A block written as a plain list is checked the same way.
+      plain <- list(list(type = "text", text = "a", size = size), list(type = "html", html = "<b>a</b>", size = size))
+      expect_identical(vapply(tip_template(plain[[1]], plain[[2]]), function(block) block$size, ""), c(size, size))
+    }
+    expect_null(unclass(tip_text("a"))$size)
+    expect_match(to_json(blocks_plain(tip_template(tip_text("a", size = "large")))), "\"size\":\"large\"", fixed = TRUE)
+  })
+
+  it("stop on any other size, and list the two (#449)", {
+    for (bad in list("huge", "", 14, "14px", NA, c("small", "large"), TRUE)) {
+      expect_error(tip_text("a", size = bad), "small.*large", class = "hc_error_argument")
+    }
+    expect_error(tip_text(htmltools::tags$b("a"), size = "huge"), "small.*large", class = "hc_error_argument")
+    expect_error(tip_template(list(type = "text", text = "a", size = "huge")), class = "hc_error_argument")
+    expect_error(tip_template(list(type = "html", html = "a", size = "huge")), class = "hc_error_argument")
+    # Only the look of a text block has a size.
+    expect_error(
+      tip_template(list(type = "html", html = "a", as = "title", size = "small")),
+      "size",
+      class = "hc_error_argument"
+    )
+  })
+
   it("write a badge's status into the engine's tone field, for each of the four words or a placeholder", {
     # Written out on purpose, not read from the contract: the help page states it, so an engine copy that changes it must
     # fail here and bring the help page along.

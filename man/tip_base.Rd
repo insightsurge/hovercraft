@@ -16,6 +16,7 @@ tip_base(
   border_width = NULL,
   radius = NULL,
   shadow = NULL,
+  inset_shadow = NULL,
   padding = NULL,
   padding_x = NULL,
   muted = NULL,
@@ -75,6 +76,10 @@ or 1 pixel (2 for the \code{"offset"} shape of \code{\link[=tip_shape]{tip_shape
 \verb{\%}, or a CSS variable.}
 
 \item{shadow}{The tip's shadow: CSS \code{box-shadow} text, \code{"none"}, or a CSS variable.}
+
+\item{inset_shadow}{Shadows drawn inside the tip's edge, beside its \code{shadow}: CSS \code{box-shadow} text with the word
+\code{inset} in each shadow, three at most, such as \code{"inset 0 0 0 1px #0f766e"}; \code{"none"}; or a CSS variable. A heading
+whose fill reaches the edges (\code{bleed = TRUE}) covers it there.}
 
 \item{padding}{The space between the edge and what is inside, of the tip in \code{tip_base()} and of the block's box in
 \code{tip_box()}: a number of pixels (as a number or as text of whole digits), text with \code{px}, \code{em} or \code{rem}, or a CSS

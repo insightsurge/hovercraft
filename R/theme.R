@@ -961,7 +961,14 @@ theme_vars <- function(theme, mode) {
   prefix <- engine_names()$prefix
   roles <- theme_roles(theme, mode)
   names(roles) <- vapply(names(roles), function(role) paste0("--", prefix, "-", role_variables[[role]]), "")
-  c(unlist(roles), parts_vars(theme, mode), unlist(theme$tokens)) %||% character()
+  vars <- c(unlist(roles), parts_vars(theme, mode))
+  # "none" is written as a shadow that draws nothing: an inner shadow set here, or on a tag nearer the tip, joins it in
+  # one CSS list (see `no_shadow`).
+  shadow <- part_var(NULL, "shadow")
+  if (shadow %in% names(vars) && identical(tolower(vars[[shadow]]), "none")) {
+    vars[[shadow]] <- no_shadow
+  }
+  c(vars, unlist(theme$tokens)) %||% character()
 }
 
 # A font that is a bslib variable (a Bootswatch theme's `var(--bs-font-sans-serif)`) gets a fallback: a page with no

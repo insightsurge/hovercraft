@@ -27,6 +27,8 @@ has no bslib.
 
 ## New since 0.1.0
 
+- `tip_text(size = )` makes one block of text `"large"` or `"small"`, at sizes that follow the preset or theme.
+- `tip_style(more_height = )` sets how tall the long form of a hint grows before it scrolls, and `tip_base(inset_shadow = )` draws shadows inside the tip's edge.
 - `tip_base(border_width = )` sets the width of the tip's edge, and `tip_base(padding = , padding_x = )` the space inside the tip and at its two sides. `padding` alone is all four sides, as in CSS, in every preset; `padding_x` alone changes only the sides: `tip_style("bubble", theme = tip_theme(base = tip_base(padding_x = 14)))`.
 - `tip_base()`, `tip_font()` and `tip_box()` style each block of a tip in `tip_theme()` (including `kicker`, `meta`, `more` and `buttons`), themes add with `+`, and `options(hovercraft.style = )` sets a style for every page.
 - Whole-digit strings such as `"8"` work as pixels for `radius`, `border_width`, `padding`, `padding_x` and `size` across `tip_theme()`, `tip_base()`, `tip_font()` and `tip_box()`, and `radius = "50%"` now works in `tip_base()` and `tip_box()` (0.1.0 already took `%` in `tip_theme(light = )`).
@@ -106,7 +108,7 @@ that part: `tip_base()` for the whole tip and the colours its parts share, `tip_
 | `buttons` | the pin, Close and page buttons | `tip_box()` |
 
 `tip_base()` takes `fill`, `colour`, `border`, `border_width` (how wide the edge is), `family`, `size`, `radius`,
-`shadow`, `padding` (all four sides) and `padding_x` (the two sides, where they differ), and four
+`shadow`, `inset_shadow` (shadows inside the edge, each with the word `inset`), `padding` (all four sides) and `padding_x` (the two sides, where they differ), and four
 colours the blocks share: `muted` (the kicker, the meta line, a field's label and the foot), `link`, `accent` (More and the buttons) and `focus` (the ring
 around what has the keyboard). `tip_font()` takes `family`, `size`, `weight`, `colour`, `style`, `case`, `tracking` and
 `lineheight`. `tip_box()` takes `fill`, `colour`, `border`, `radius`, `padding`, `bleed` (for the heading only: its fill
@@ -286,8 +288,8 @@ and `"curve"`, `"editorial"` fades `"slow"` with `"line"`, `"dense"` fades `"fas
 `"normal"` speed with `"arrow"`. With nothing set, a tip now fades in and out instead of appearing at once, `motion = "none"`
 turns the fade off, and a reader's reduced-motion setting always wins, leaving only an 80 ms fade.
 
-`gap` is the space between a tag and its tip, `max_width` the widest a hint grows and `pin_width` the widest a
-pinned tip grows, in pixels. They are set on the page or on one tag, and the nearest value wins, value by value: a tag
+`gap` is the space between a tag and its tip, `max_width` the widest a hint grows, `pin_width` the widest a
+pinned tip grows and `more_height` how tall the long form of a hint grows before it scrolls, in pixels. They are set on the page or on one tag, and the nearest value wins, value by value: a tag
 that sets only `gap` keeps the page's `motion`.
 
 ```{r}

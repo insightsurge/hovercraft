@@ -43,7 +43,7 @@ describe("check_value()", {
   })
 
   it("takes both ends of each number setting's range and refuses one step beyond, as a whole number", {
-    for (name in c("gap", "max_width", "pin_width", "buttons_offset", "delay")) {
+    for (name in c("gap", "max_width", "pin_width", "more_height", "buttons_offset", "delay")) {
       rule <- size_field(name)
       expect_identical(check(rule, rule$min), as.integer(rule$min), info = name)
       expect_identical(check(rule, rule$max), as.integer(rule$max), info = name)

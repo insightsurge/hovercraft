@@ -62,8 +62,9 @@ templates_kind_code <- function(kind) {
       template = code_call(
         "tip_template",
         code_call("tip_title", code_str("Visits, week 46")),
-        text("**{{ visits | number:2 }}** visits, {{ share | percent }} above the target."),
-        text("Median wait: {{ wait | number:2 }} h")
+        code_call("tip_text", code_str("{{ visits | number:2 }}"), size = code_str("large")),
+        text("visits, {{ share | percent }} above the target. Median wait: {{ wait | number:2 }} h"),
+        code_call("tip_text", code_str("Counts booked visits only."), size = code_str("small"))
       ),
       record = list(visits = 4812.4, share = 0.0634, wait = NULL)
     ),
@@ -173,10 +174,10 @@ templates_steps <- function() {
     ),
     step(
       paste(
-        "Choose *numbers*, then rest on the ticket: 4812.40 visits, 6% above the target, and a dash where the wait",
-        "is missing."
+        "Choose *numbers*, then rest on the ticket: 4812.40 in large figures, 6% above the target, a dash where the",
+        "wait is missing, and a line of small print."
       ),
-      "it shows NA, null or undefined.",
+      "it shows NA, null or undefined, or every line has one size.",
       "#templates_kind",
       on_hint("templates_tip", when = chose("templates_kind", "number", "line"))
     ),
@@ -207,6 +208,7 @@ plate_templates_ui <- function() {
     lede = inline_code(paste(
       "A template names the parts of a tip: title, text, badge, fields, code and live output.",
       "Text is markdown, so a list or steps go in a text block, and a link is a link only in a pinned tip.",
+      "`tip_text(size =)` makes one block `\"large\"`, for a headline number, or `\"small\"`, for fine print.",
       "HTML you mark with a tag, a tag list, `HTML()` or Shiny layout such as `fluidRow()` goes straight into a slot,",
       "into `...`, or into a slot's list beside blocks, as shorthand for `tip_text()`; it is drawn as HTML, and the",
       "record fills only the text between its tags.",
