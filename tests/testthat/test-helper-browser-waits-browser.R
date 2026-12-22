@@ -85,12 +85,12 @@ describe("the browser helpers' start-up", {
 
   it("fails a page that does not load, naming the address", {
     # A port nothing listens on: taken from the system, then freed.
-    port <- httpuv::randomPort()
+    port <- browser_port()
     expect_error(local_page(paste0("http://127.0.0.1:", port, "/")), "did not load", fixed = TRUE)
   })
 
   it("starts an app on another port when the one it tried first is taken, and reads its own address", {
-    port <- httpuv::randomPort()
+    port <- browser_port()
     held <- httpuv::startServer("127.0.0.1", port, list(call = function(req) list(status = 200L, body = "not the app")))
     withr::defer(held$stop())
     app <- start_app(

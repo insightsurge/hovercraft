@@ -92,6 +92,13 @@ describe("skip_if_no_browser()", {
   })
 })
 
+describe("browser_port()", {
+  it("gives a port above the ones Chrome refuses, as start_app() does in the app's own R", {
+    expect_true(all(replicate(100L, browser_port()) > 10080L))
+    expect_match(paste(deparse(start_app), collapse = " "), "randomPort(min = 20000L, max = 49151L)", fixed = TRUE)
+  })
+})
+
 describe("page_file() and place()", {
   it("write a page with the tags at a fixed spot", {
     file <- page_file(place(htmltools::tags$button("Go", id = "go"), "left: 5px; top: 6px;"), dir = "rtl")

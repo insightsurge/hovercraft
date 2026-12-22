@@ -35,7 +35,7 @@ serve_page <- function(build, policy = csp, env = parent.frame()) {
       htmltools::save_html(build(), file.path(site, "index.html"), background = NULL, libdir = "lib")
       paths <- list("/" = httpuv::staticPath(site, indexhtml = TRUE, headers = list("Content-Security-Policy" = csp)))
       for (attempt in 1:5) {
-        port <- httpuv::randomPort()
+        port <- browser_port()
         server <- tryCatch(httpuv::startServer("127.0.0.1", port, list(staticPaths = paths)), error = function(e) NULL)
         if (!is.null(server)) {
           break

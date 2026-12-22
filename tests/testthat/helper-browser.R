@@ -775,6 +775,11 @@ app_output <- function(proc) {
   list(read = read, lines = function() err, report = report)
 }
 
+# A free port for a server a test page loads. Chrome refuses some ports below 10081 for any page (1720, 5060, 6000 and
+# others: net::ERR_UNSAFE_PORT), and httpuv::randomPort() can pick one (a macOS run picked 1720), so the port comes
+# from above them.
+browser_port <- function() httpuv::randomPort(min = 20000L, max = 49151L)
+
 # Start a Shiny app made by `make()` (a function that gives the app, run in the background R) and wait until it answers.
 # The app picks its own port and tries another when the one it picked was taken in the meantime (a port that is free
 # when picked can be taken before the app binds it: test files run in parallel). The address is the one the app prints
@@ -793,7 +798,8 @@ start_app <- function(make, env = parent.frame(), ..., ports = integer()) {
       }
       app <- make(...)
       for (attempt in 1:5) {
-        port <- if (attempt <= length(ports)) ports[[attempt]] else httpuv::randomPort()
+        # The range of browser_port(), written out: this runs in the app's own R, where the helpers are not loaded.
+        port <- if (attempt <= length(ports)) ports[[attempt]] else httpuv::randomPort(min = 20000L, max = 49151L)
         serving <- later::later(function() message("Serving on http://127.0.0.1:", port), 0)
         taken <- tryCatch(
           {
