@@ -29,7 +29,12 @@ look <- function(page) {
     tip_names()$css
   )))
 }
-wait_for_engine <- function(page) page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global))
+# A page opened while another is in front waits behind it, and Chrome slows a tab that is behind (on a macOS runner an
+# evaluate there got no answer for 30 s): the page comes to the front first.
+wait_for_engine <- function(page) {
+  page$front()
+  page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global))
+}
 
 describe("a page with a preset and a theme", {
   dir <- withr::local_tempdir()
