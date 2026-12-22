@@ -1,6 +1,6 @@
-// hovercraft tip engine 0.65.0, built from its source; do not edit.
+// hovercraft tip engine 0.67.0, built from its source; do not edit.
 (() => {
-  const VERSION = '0.65.0';
+  const VERSION = '0.67.0';
   if (window.Hovercraft) return;
   const noted = new Set();
   const given = (v) => v !== null && v !== undefined;
@@ -650,6 +650,19 @@
       emphasized: 'cubic-bezier(0.2, 0, 0, 1)',
       spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
     };
+    const MOTION_REST = {
+      opacity: 1,
+      travel: 0,
+      scale: 1,
+      scale_along: 1,
+      scale_across: 1,
+      turn: 0,
+      fold: 0,
+      reveal: 1,
+      blur: 0,
+    };
+    const MOTION_PERSPECTIVE = 600;
+    const MOTION_ORIGINS = ['near', 'centre', 'corner'];
     const MOTION_SPEEDS = { fast: 0.6, normal: 1, slow: 1.8 };
     const PIN_LIMIT = { min: 1, max: 10, default: 1 };
     const PLACEMENTS = ['auto', 'top', 'bottom', 'left', 'right'];
@@ -720,6 +733,8 @@
     const PRESET_TEXT = {
       bubble:
         '{"radius":16,"line_width":1.5,"font":"ui-rounded, \\"Hiragino Maru Gothic ProN\\", system-ui, sans-serif","size":1,"delay":300,"space":14,"space_x":22,"join":"arrow","join_anchor":"start","shape":"card","motion":{"enter":"pop"},"buttons_offset":-12,"buttons_chip":true,"buttons_shape":"round","icons":{"close":"<svg viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"M18 6 6 18\\"/><path d=\\"m6 6 12 12\\"/></svg>"},"light":{"bg":"#E6F7F4","ink":"#12332F","line":"#50998E","shadow":"0 8px 20px -6px rgba(15, 118, 110, 0.28)","muted":"#3D625D","link":"#0F766E","accent":"#0F766E","focus":"#0F766E"},"dark":{"bg":"#15302D","ink":"#D9F5F0","line":"#3F8F84","shadow":"0 8px 20px -6px rgba(15, 118, 110, 0.28)","muted":"#A5CFC8","link":"#5EEAD4","accent":"#5EEAD4","focus":"#5EEAD4"},"blocks":{"title":{"size":"1.04em","weight":700,"lineheight":1.4},"text":{"lineheight":1.4},"label":{"size":12,"weight":600,"lineheight":1.4},"value":{"size":12,"lineheight":1.4},"code":{"radius":10},"more":{"radius":16}}}',
+      contrast:
+        '{"radius":3,"line_width":2,"focus_width":3,"font":"ui-sans-serif, system-ui, sans-serif","size":1,"delay":300,"space":8,"join":"arrow","motion":{"enter":"fade"},"buttons_shape":"square","light":{"bg":"#FFFFFF","ink":"#000000","line":"#000000","shadow":"none","muted":"#2B2B2B","link":"#0033CC","accent":"#0033CC","focus":"#0033CC","join_colour":"#000000"},"dark":{"bg":"#000000","ink":"#FFFFFF","line":"#FFFFFF","shadow":"none","muted":"#E3E3E3","link":"#FFE14D","accent":"#FFE14D","focus":"#FFE14D","join_colour":"#FFFFFF"},"blocks":{"kicker":{"size":12,"weight":700,"case":"uppercase","tracking":0.05},"title":{"size":"1.08em","weight":800},"meta":{"size":12},"text":{"lineheight":1.45},"badge":{"radius":2,"size":12,"weight":700},"label":{"size":12,"weight":700,"tracking":0.02,"light":{"ink":"#000000"},"dark":{"ink":"#FFFFFF"}},"value":{"weight":600},"code":{"radius":2,"size":12},"buttons":{"radius":2},"more":{"radius":2}}}',
       dense:
         '{"radius":3,"font":"ui-sans-serif, system-ui, -apple-system, \\"Segoe UI\\", sans-serif","size":0.95,"delay":350,"space":5,"join":"none","motion":{"enter":"fade","speed":"fast"},"light":{"bg":"#FBFAF4","ink":"#141A20","line":"#1C2530","code_bg":"#E6F4F1","shadow":"0 1px 0 rgba(20, 26, 32, 0.08), 0 6px 14px -6px rgba(20, 26, 32, 0.45)"},"dark":{"bg":"#1A2129","ink":"#E8EDF2","line":"#6C7E90","code_bg":"#12302C","shadow":"0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 16px -6px rgba(0, 0, 0, 0.8)"},"blocks":{"kicker":{"size":"0.78em","weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"title":{"size":"1em","weight":700},"meta":{"font":"ui-monospace, Menlo, monospace","size":"0.85em"},"text":{"size":"0.95em"},"label":{"size":12,"weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"value":{"font":"ui-monospace, Menlo, monospace","size":"0.95em","weight":600},"badge":{"radius":2,"size":"0.78em","weight":700,"case":"uppercase","tracking":0.06,"light":{"ink":"#0F766E"},"dark":{"ink":"#5EEAD4"}},"code":{"size":12,"radius":2},"output":{"pad":4,"radius":2},"buttons":{"radius":2}}}',
       editorial:
@@ -737,7 +752,7 @@
         '{"radius":4,"font":"ui-monospace, \\"SF Mono\\", Menlo, Consolas, monospace","size":0.96,"delay":300,"space":7,"space_x":11,"gap":6,"join":"none","shape":"card","motion":{"enter":"slide","speed":"fast"},"buttons_offset":4,"buttons_chip":false,"buttons_shape":"square","icons":{"title":"<svg viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"m4 17 6-6-6-6\\"/><path d=\\"M12 19h8\\"/></svg>","close":"<svg viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"M18 6 6 18\\"/><path d=\\"m6 6 12 12\\"/></svg>"},"light":{"bg":"#FAFAF7","ink":"#1F2328","line":"#91918A","shadow":"0 6px 18px -4px rgba(0, 0, 0, 0.28)","muted":"#5C6370","link":"#6A3FC9","accent":"#6A3FC9","focus":"#6A3FC9"},"dark":{"bg":"#282A36","ink":"#F8F8F2","line":"#6F7287","shadow":"0 6px 18px -4px rgba(0, 0, 0, 0.28)","muted":"#A3ACD0","link":"#BD93F9","accent":"#BD93F9","focus":"#BD93F9"},"blocks":{"heading":{"bleed":true,"light":{"bg":"#ECEBE5","ink":"#1F2328","line":"#91918A"},"dark":{"bg":"#21222C","ink":"#F8F8F2","line":"#6F7287"}},"title":{"weight":600,"lineheight":1.4},"text":{"lineheight":1.4},"label":{"size":12,"weight":500,"case":"lowercase","lineheight":1.4},"value":{"size":12,"lineheight":1.4},"code":{"radius":3},"buttons":{"radius":3},"more":{"radius":3}}}',
     };
     const THEME_TEXT =
-      '{"base":["bg","ink","line","font","font-size","radius","line-width","shadow","space","space-x","muted","link","accent","focus","join-colour","shape-colour"],"blocks":{"heading":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight","bleed"],"kicker":["ink","font","size","weight","style","case","tracking","lineheight"],"title":["ink","font","size","weight","style","case","tracking","lineheight"],"meta":["ink","font","size","weight","style","case","tracking","lineheight"],"text":["ink","font","size","weight","style","case","tracking","lineheight"],"badge":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"label":["ink","font","size","weight","style","case","tracking","lineheight"],"value":["ink","font","size","weight","style","case","tracking","lineheight"],"code":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"output":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"foot":["ink","font","size","weight","style","case","tracking","lineheight"],"more":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"buttons":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"]},"colours":["bg","ink","line"],"bare":{"size":"px","font-size":"px","tracking":"em","radius":"px","line-width":"px","pad":"px","space":"px","space-x":"px"}}';
+      '{"base":["bg","ink","line","font","font-size","radius","line-width","shadow","space","space-x","muted","link","accent","focus","join-colour","shape-colour","inset-shadow","focus-width"],"blocks":{"heading":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight","bleed"],"kicker":["ink","font","size","weight","style","case","tracking","lineheight"],"title":["ink","font","size","weight","style","case","tracking","lineheight"],"meta":["ink","font","size","weight","style","case","tracking","lineheight"],"text":["ink","font","size","weight","style","case","tracking","lineheight"],"badge":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"label":["ink","font","size","weight","style","case","tracking","lineheight"],"value":["ink","font","size","weight","style","case","tracking","lineheight"],"code":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"output":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"foot":["ink","font","size","weight","style","case","tracking","lineheight"],"more":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"],"buttons":["bg","ink","line","radius","pad","font","size","weight","style","case","tracking","lineheight"]},"colours":["bg","ink","line"],"bare":{"size":"px","font-size":"px","tracking":"em","radius":"px","line-width":"px","focus-width":"px","pad":"px","space":"px","space-x":"px"},"modes":["bg","ink","line","shadow","inset-shadow","muted","link","accent","focus","join-colour","shape-colour"]}';
     const THEME = JSON.parse(THEME_TEXT);
     const PHONE = 600;
     const LEAVE_MS = 100;
@@ -807,6 +822,7 @@
       needs_pin_block: { type: 'boolean' },
       pressable: { values: ['always', 'by_content'] },
       elements: { type: 'list' },
+      width: { values: ['auto', 'wide', 'fit'], default: 'auto' },
     };
     const NATIVE = {
       title: {
@@ -821,7 +837,11 @@
         elements: ['heading', 'kicker', 'title', 'meta'],
       },
       text: {
-        shape: { text: { type: 'string', required: true }, parent: { type: 'string', required: false } },
+        shape: {
+          text: { type: 'string', required: true },
+          size: { type: 'enum', required: false, values: ['small', 'large'] },
+          parent: { type: 'string', required: false },
+        },
         region: 'body',
         pressable: 'by_content',
         elements: ['text'],
@@ -837,6 +857,7 @@
             tags: { text: 'div', title: 'div', badge: 'span' },
           },
           tone: { type: 'string', required: false },
+          size: { type: 'enum', required: false, values: ['small', 'large'] },
           parent: { type: 'string', required: false },
         },
         region: 'body',
@@ -1281,6 +1302,11 @@
       const above = preset ? (at.node === root ? root : at.node.parentElement) : box.parentElement;
       const carried = declaredAt(anchor, above, CARRIED, { stop: preset ? at.node : null });
       for (const [prop, value] of carried) set[prop] = value;
+      if (preset) {
+        const outer = set['--hc-tip-shadow'] ?? set.shadow;
+        delete set['--hc-tip-shadow'];
+        set.shadow = outerShadow(outer, set['--hc-tip-inset-shadow'] ?? set['inset-shadow'] ?? 'initial');
+      }
       Object.assign(set, buttonSettings(anchor, preset, at, root));
       if (preset && set[`${PRIV}-button-radius`] === '50%' && !carried.has('--hc-tip-buttons-radius'))
         set['buttons-radius'] = 'initial';
@@ -1325,9 +1351,9 @@
       const s = p[mode] ?? p.light;
       const pick = (o, key) => o?.[key.replace(/-/g, '_')];
       const out = Object.fromEntries(THEME_KEYS.map((key) => [key, 'initial']));
-      for (const key of ['font-size', 'space', 'space-x', 'line-width'])
+      for (const key of ['font-size', 'space', 'space-x', 'line-width', 'focus-width'])
         if (pick(p, key) !== undefined) out[key] = themeValue(key, pick(p, key));
-      for (const key of ['muted', 'link', 'accent', 'focus', 'join-colour', 'shape-colour']) {
+      for (const key of THEME.modes) {
         const v = pick(s, key) ?? pick(p.light, key);
         if (v !== undefined) out[key] = v;
       }
@@ -1456,6 +1482,8 @@
       }
       return undefined;
     }
+    const outerShadow = (outer, inset) =>
+      inset !== 'initial' && String(outer).trim().toLowerCase() === 'none' ? '0 0 transparent' : outer;
     function presetValues(p, mode) {
       const s = p[mode] ?? p.light;
       const theme = presetTheme(p, mode);
@@ -1469,9 +1497,10 @@
         ink: s.ink,
         line: s.line,
         'code-bg': codeFill ?? s.code_bg ?? CODE_FILL,
-        shadow: s.shadow ?? p.light.shadow ?? 'var(--hc-shadow-2)',
+        shadow: outerShadow(s.shadow ?? p.light.shadow ?? 'var(--hc-shadow-2)', theme['inset-shadow']),
         'max-width': `${p.max_width ?? 320}px`,
         'pin-width': `${p.pin_width ?? 420}px`,
+        ...(p.more_height === undefined ? {} : { 'more-max-height': `${p.more_height}px` }),
         motion: 'initial',
         ...Object.assign({}, ...BUTTON_SETTINGS.map((row) => row.vars(p[row.key]))),
       };
@@ -2195,12 +2224,14 @@
           const cfg = motionConfigs.get(box) ?? DEFAULT_MOTION;
           const side = box.dataset.side || 'below';
           const toRect = growFrom || glideFrom ? box.getBoundingClientRect() : null;
-          const spec = (envInfo) =>
-            growFrom
+          const spec = (core) => {
+            const envInfo = { ...core, box };
+            return growFrom
               ? growSpec(cfg, side, growFrom, toRect, envInfo)
               : glideFrom
                 ? glideSpec(cfg, side, glideFrom, toRect, wasHidden, envInfo)
                 : enterSpec(cfg, side, envInfo);
+          };
           shows.enter?.(spec);
         },
         leave: (cfg, side, onDone) => {
@@ -2208,7 +2239,7 @@
             onDone();
             return;
           }
-          const spec = (envInfo) => exitSpec(cfg, side, envInfo);
+          const spec = (core) => exitSpec(cfg, side, { ...core, box });
           if (typeof shows.leave !== 'function') {
             (shows.quiet ?? shows.set)(false);
             onDone();
@@ -2252,6 +2283,68 @@
       sheet: { dx: 0, dy: -1, origin: '50% 100%' },
     };
     const GLIDE_GRACE = Math.max(0, ...Object.values(MOTION_MOVE).map((row) => row.grace));
+    const round3 = (n) => Math.round(n * 1000) / 1000;
+    function shadowReach(box, edge) {
+      const shadow = box?.ownerDocument.defaultView.getComputedStyle(box).boxShadow ?? 'none';
+      let reach = 0;
+      for (const one of shadow.replace(/\w+\([^)]*\)/g, '').split(',')) {
+        const px = one.match(/-?[\d.]+(?=px)/g)?.map(Number) ?? [];
+        if (px.length < 2 || /\binset\b/.test(one)) continue;
+        const [x, y, blur = 0, spread = 0] = px;
+        reach = Math.max(reach, [-y, x, y, -x][edge] + blur + spread);
+      }
+      return reach;
+    }
+    function framesPlan(spec, side, envInfo) {
+      const d = MOTION_DIRS[side] ?? { dx: 0, dy: 0, origin: '50% 50%' };
+      const upright = d.dx === 0;
+      const view = envInfo.box?.ownerDocument.defaultView;
+      const rtl = Boolean(view) && view.getComputedStyle(envInfo.box).direction === 'rtl';
+      const sign = d.dy || -d.dx || 1;
+      const turnSign = upright && rtl ? -sign : sign;
+      const used = new Set(spec.frames.flatMap((f) => Object.keys(f)).filter((k) => k in MOTION_REST));
+      const scaled = used.has('scale') || used.has('scale_along') || used.has('scale_across');
+      const farSide = upright ? (d.dy < 0 ? 0 : 2) : d.dx > 0 ? 1 : 3;
+      const reach = used.has('reveal') ? shadowReach(envInfo.box, farSide) : 0;
+      const [ox, oy] = d.origin.split(' ');
+      const origins = {
+        near: d.origin,
+        centre: '50% 50%',
+        corner: upright ? `${rtl ? '100%' : '0%'} ${oy}` : `${ox} 0%`,
+      };
+      const origin = MOTION_ORIGINS.includes(spec.origin) ? origins[spec.origin] : d.origin;
+      const opacities = spec.frames.map((f) => f.opacity ?? MOTION_REST.opacity);
+      if (!envInfo.travel && opacities.every((o) => o === opacities[0]))
+        return { frames: [{ opacity: 0 }, { opacity: 1 }], origin };
+      const frames = spec.frames.map((row) => {
+        const f = { ...MOTION_REST, ...row };
+        const frame = {};
+        if ('offset' in row) frame.offset = row.offset;
+        if (row.easing) frame.easing = envInfo.ease(row.easing, MOTION_CURVES[row.easing]);
+        if (used.has('opacity') || !envInfo.travel) frame.opacity = f.opacity;
+        if (!envInfo.travel) return frame;
+        const t = [];
+        if (used.has('fold')) t.push(`perspective(${MOTION_PERSPECTIVE}px)`);
+        if (used.has('travel')) t.push(`translate(${round3(-d.dx * f.travel)}px, ${round3(-d.dy * f.travel)}px)`);
+        if (used.has('turn')) t.push(`rotate(${round3(turnSign * f.turn)}deg)`);
+        if (used.has('fold')) t.push(`${upright ? 'rotateX' : 'rotateY'}(${round3(-sign * f.fold)}deg)`);
+        if (scaled) {
+          const along = f.scale * f.scale_along;
+          const across = f.scale * f.scale_across;
+          t.push(`scale(${round3(upright ? across : along)}, ${round3(upright ? along : across)})`);
+        }
+        if (t.length) frame.transform = t.join(' ');
+        if (used.has('reveal')) {
+          const inset = ['-100vmax', '-100vmax', '-100vmax', '-100vmax'];
+          const cut = `${round3((1 - f.reveal) * 100)}%`;
+          inset[farSide] = reach ? `calc(${cut} - ${round3(f.reveal * reach)}px)` : cut;
+          frame.clipPath = `inset(${inset.join(' ')})`;
+        }
+        if (used.has('blur')) frame.filter = `blur(${round3(f.blur)}px)`;
+        return frame;
+      });
+      return { frames, origin };
+    }
     function awayFrame(dx, dy, travel, scale) {
       const parts = [];
       if (travel) {
@@ -2275,6 +2368,7 @@
       const spec = MOTION_ENTER[cfg.enter];
       if (!spec) return null;
       if (envInfo.reduced) return reducedFade([{ opacity: 0 }, { opacity: 1 }]);
+      if (spec.frames) return { ...framesPlan(spec, side, envInfo), ...timed(spec, cfg, envInfo) };
       const d = MOTION_DIRS[side] ?? { dx: 0, dy: 0, origin: '50% 50%' };
       const travel = envInfo.travel ? spec.travel : 0;
       const scale = envInfo.travel ? spec.scale : 1;
@@ -2312,9 +2406,8 @@
     function growSpec(cfg, side, fromRect, toRect, envInfo) {
       if (!MOTION_ENTER[cfg.enter]) return null;
       if (envInfo.reduced || !envInfo.size || !toRect.width || !toRect.height) return enterSpec(cfg, side, envInfo);
-      const r = (n) => Math.round(n * 1000) / 1000;
-      const move = `translate(${r(fromRect.left - toRect.left)}px, ${r(fromRect.top - toRect.top)}px)`;
-      const size = `scale(${r(fromRect.width / toRect.width)}, ${r(fromRect.height / toRect.height)})`;
+      const move = `translate(${round3(fromRect.left - toRect.left)}px, ${round3(fromRect.top - toRect.top)}px)`;
+      const size = `scale(${round3(fromRect.width / toRect.width)}, ${round3(fromRect.height / toRect.height)})`;
       return {
         frames: [{ transform: `${move} ${size}` }, { transform: 'none' }],
         ...timed(MOTION_GROW, cfg, envInfo),
@@ -2422,8 +2515,11 @@
       const activeClip = clip && !clip.gone ? clip : null;
       const draw = (reach) => {
         if (!keep || keep.gone || activeClip) uncap(box);
-        const put = (clipped) =>
-          placeBox(box, anchor, side, x, beside, line, isPin, placement, reach, baseGap, item, clipped);
+        const put = (clipped) => {
+          const at = placeBox(box, anchor, side, x, beside, line, isPin, placement, reach, baseGap, item, clipped);
+          if (at) holdBeside(box);
+          return at;
+        };
         let to = put(activeClip);
         if (to && keep && !keep.gone && !activeClip) {
           keepSpot(box, anchor, keep, item, line);
@@ -2725,9 +2821,9 @@
       const atEnd = side === 'left' || (was.rtl && side !== 'right');
       let left = atEnd ? start.left + was.w - w : start.left;
       const bottom = start.top + was.h;
-      const room = side === 'above' ? bottom - 4 : vh - 4 - start.top;
-      if (h > room) {
-        h = Math.max(room, 0);
+      const room = Math.min(side === 'above' ? bottom - 4 : vh - 4 - start.top, vh - 8);
+      if (tooTall(box, room)) {
+        h = Math.max(Math.min(h, room), 0);
         capAt(box, h);
       }
       let top = side === 'above' ? bottom - h : start.top;
@@ -2792,6 +2888,16 @@
       at.style.maxHeight = `${Math.max(Math.floor(h - around), 0)}px`;
       at.style.overflowY = 'auto';
       box.dataset.cap = 'true';
+    }
+    function holdBeside(box) {
+      if (box.dataset.side !== 'left' && box.dataset.side !== 'right') return;
+      const most = box.ownerDocument.documentElement.clientHeight - 8;
+      if (tooTall(box, most)) capAt(box, most);
+    }
+    function tooTall(box, room) {
+      const at = scrollerOf(box);
+      const cut = at !== box && !box.classList.contains(`${CSS}-pin`) && at.scrollHeight > at.clientHeight + 1;
+      return box.offsetHeight > room || cut;
     }
     const MIN_CAP = 48;
     function upOrCap(box, top, bottom, g, vh, h) {
@@ -3102,6 +3208,7 @@
         needs_pin_block: def.needs_pin_block === true,
         pressable: (b) => always || fields.some((f) => b[f] === true) || (own !== null && asks(b)),
         elements: Array.isArray(def.elements) ? def.elements.filter(tipText) : [],
+        width: BLOCK_FLAGS.width.values.includes(def.width) ? def.width : BLOCK_FLAGS.width.default,
       };
     };
     function register(type, def, native = false) {
@@ -3165,10 +3272,20 @@
       (b, _r, ctx) => joined(ctx.words(b.kicker), ctx.words(b.text), ctx.words(b.meta)),
       (b, _r, ctx) => ({ node: heading(ctx, ctx.words(b.kicker), ctx.words(b.text), ctx.words(b.meta)) }),
     );
+    const sized = (node, size, type) => {
+      const words = NATIVE[type].shape.size.values;
+      if (words.includes(size)) node.dataset.size = size;
+      else if (String(size ?? '').trim() !== '')
+        note(
+          `size|${size}`,
+          `the tooltip text's size "${size}" is not ${words.join(' or ')}; the text keeps its usual size.`,
+        );
+      return node;
+    };
     native(
       'text',
       (b, _r, ctx) => ctx.plain(b.text),
-      (b, _r, ctx) => ({ node: ctx.write(ctx.part('text', 'div'), b.text) }),
+      (b, _r, ctx) => ({ node: sized(ctx.write(ctx.part('text', 'div'), b.text), b.size, 'text') }),
       (b) => LINK.test(String(b.text)),
     );
     const HTML_AS = NATIVE.html.shape.as;
@@ -3189,6 +3306,7 @@
         node.classList.add(`${CSS}-html`);
         node.append(ctx.doc.importNode(htmlOf(b.html, ctx.words), true));
         if (as === 'badge' && tipText(b.tone)) node.dataset.tone = b.tone;
+        if (as === 'text') sized(node, b.size, 'html');
         return { node };
       },
       (b) => [...htmlOf(b.html, String).querySelectorAll(PRESSABLE)].some((n) => !n.matches(INERT)),
@@ -3597,6 +3715,7 @@
       }
       const ordered = headFirst(content.blocks);
       const kept = [];
+      let wide = false;
       const mode = modes.get(box) ?? 'light';
       const ctxFor = (literal) => ({
         ...flatCtx(content, literal),
@@ -3620,6 +3739,7 @@
         id: content.rec.id,
         kind: content.rec.kind ?? 'row',
         nth,
+        item: item?.isConnected ? item : null,
         icon: (key) => iconNode(doc, key, item),
         copy: (text, status, via = 'click') => {
           if (!pinned || !onCopy) {
@@ -3660,8 +3780,10 @@
         if (h.node && h.node.parentNode !== into) into.append(h.node);
         if (n.kids.length && h.node) {
           const before = kept.length;
+          const wasWide = wide;
           for (const k of n.kids) draw(k, h.node, ctx);
           if (!h.node.firstChild) {
+            wide = wasWide;
             note(`grp|empty|${b.id}`, `the group "${b.id}" drew no block; it is left out.`);
             h.node.remove();
             kept.length = before;
@@ -3681,6 +3803,8 @@
             key: def.keeps_node ? keptKey(b) : undefined,
             renew: h.renew,
           });
+        const mounts = again !== null || (typeof h.mount === 'function' && h.node);
+        if (h.node && (def.width === 'wide' || (def.width !== 'fit' && mounts))) wide = true;
       };
       const shortCtx = ctxFor(content.literal);
       for (const n of treeOf(ordered)) draw(n, stage, shortCtx);
@@ -3724,7 +3848,7 @@
       if (focused >= 0 && !box.contains(doc.activeElement))
         slot?.children[Math.min(focused, slot.children.length - 1)]?.focus({ preventScroll: true });
       if (!pinned) stopsOff(box);
-      if (kept.length || box.querySelector(`.${CSS}-group[data-direction="row"]`)) box.classList.add(`${CSS}-wide`);
+      if (wide || box.querySelector(`.${CSS}-group[data-direction="row"]`)) box.classList.add(`${CSS}-wide`);
     }
     function refill(box, stage, marks) {
       if (!marks.size) {
@@ -5918,6 +6042,7 @@
       }
       const aim = aimOf(box, anchor, item);
       Object.assign(st, { box, anchor, item, lineRow, kind, isPin, aim, dotR: Math.max(3, r1(size * 1.5)) });
+      if (st.svg.dataset.join !== kind) st.svg.dataset.join = kind;
       const width = String(size);
       if (st.svg.style.getPropertyValue(`${PRIV}-join-width`) !== width)
         st.svg.style.setProperty(`${PRIV}-join-width`, width);

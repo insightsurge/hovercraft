@@ -1,4 +1,4 @@
-/* hovercraft tip engine 0.65.0, built from its source; do not edit. */
+/* hovercraft tip engine 0.67.0, built from its source; do not edit. */
 :where(:root) {
   --hc-ink: var(--bs-emphasis-color, #212529);
   --hc-page: var(--bs-body-bg, #ffffff);
@@ -81,7 +81,9 @@
   border-top-right-radius: var(--hc-i-tip-c-tr);
   border-bottom-right-radius: var(--hc-i-tip-c-br);
   border-bottom-left-radius: var(--hc-i-tip-c-bl);
-  box-shadow: var(--hc-tip-shadow, var(--hc-shadow-2));
+
+  --hc-i-tip-inset: var(--hc-tip-inset-shadow),;
+  box-shadow: var(--hc-i-tip-inset,) var(--hc-tip-shadow, var(--hc-shadow-2));
   overflow-wrap: anywhere;
 
   -webkit-user-select: text;
@@ -247,7 +249,8 @@
   --hc-i-tip-corner: var(--hc-tip-radius, calc(var(--hc-space-1) / 2));
   --hc-i-tip-offset: var(--hc-i-tip-shape-size, var(--hc-space-1));
   --hc-i-tip-hard: var(--hc-tip-shape-colour, var(--hc-i-tip-edge));
-  box-shadow: var(--hc-i-tip-offset) var(--hc-i-tip-offset) 0 var(--hc-i-tip-hard);
+  --hc-i-tip-drop: var(--hc-i-tip-offset) var(--hc-i-tip-offset) 0 var(--hc-i-tip-hard);
+  box-shadow: var(--hc-i-tip-inset,) var(--hc-i-tip-drop);
 }
 
 .hc-tip[data-shape="edge"]:not([data-side="sheet"], [data-side="in"]) {
@@ -297,6 +300,12 @@
   .hc-tip[data-shape="edge"]::after {
     forced-color-adjust: none;
     background: Highlight;
+  }
+}
+
+@media (forced-colors: active) {
+  .hc-tip {
+    --hc-i-tip-inset: initial;
   }
 }
 @media (forced-colors: active) {
@@ -360,7 +369,7 @@
   max-width: none;
   max-height: none;
   overflow: visible;
-  box-shadow: none;
+  box-shadow: var(--hc-tip-inset-shadow, none);
 }
 .hc-tip[data-side="in"] > .hc-tip-scroll {
   max-height: none;
@@ -572,6 +581,27 @@
   box-shadow: none;
 }
 
+.hc-tip code:not(.hc-tip-host *, .hc-tip-code *) {
+  padding: 0 calc(var(--hc-space-1) * 0.5);
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--hc-radius-s, 6px);
+  box-shadow: none;
+}
+.hc-tip pre code:not(.hc-tip-host *, .hc-tip-code *) {
+  padding: 0;
+}
+.hc-tip .hc-tip-text code:not(.hc-tip-host *, pre code, a code) {
+  color: var(--hc-tip-code-ink, inherit);
+  background-color: var(--hc-tip-code-bg, transparent);
+}
+
+.hc-tip .hc-tip-text code:not(.hc-tip-host *) a {
+  color: inherit;
+  text-decoration-line: underline;
+}
+
 .hc-tip-code {
   --hc-i-tip-fade: calc(var(--hc-space-1) * 6);
 }
@@ -607,6 +637,9 @@
 }
 @supports (color: color-mix(in srgb, red 50%, blue)) {
   .hc-tip .hc-tip-code pre {
+    background-color: var(--hc-tip-code-bg, color-mix(in srgb, var(--hc-i-tip-ink) 12%, transparent));
+  }
+  .hc-tip .hc-tip-text code:not(.hc-tip-host *, pre code, a code) {
     background-color: var(--hc-tip-code-bg, color-mix(in srgb, var(--hc-i-tip-ink) 12%, transparent));
   }
 }
@@ -662,7 +695,8 @@
 .hc-tip-button:focus-visible,
 .hc-tip-copy:focus-visible,
 .hc-tip a:focus-visible {
-  outline: var(--hc-focus-width, 2px) solid var(--hc-tip-focus, var(--hc-i-tip-ink));
+  outline: var(--hc-tip-focus-width, var(--hc-focus-width, 2px)) solid;
+  outline-color: var(--hc-tip-focus, var(--hc-i-tip-ink));
   outline-offset: 2px;
 }
 .hc-tip-line + .hc-tip-line,
@@ -676,6 +710,18 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   margin-block-start: var(--hc-space-1);
+}
+
+.hc-tip[data-cap],
+.hc-tip[data-cap] > .hc-tip-scroll {
+  overscroll-behavior: contain;
+}
+.hc-tip[data-cap] .hc-tip-more {
+  max-height: none;
+  overflow: visible;
+}
+.hc-tip:not([data-frame])[data-cap]::before {
+  inset: 0;
 }
 .hc-tip-more:focus {
   outline: none;
@@ -1083,6 +1129,26 @@
   line-height: var(--hc-tip-buttons-lineheight);
 }
 
+.hc-tip[data-hc-tip-themed~="code-font"] .hc-tip-text code:not(pre code) {
+  font-family: var(--hc-tip-code-font);
+}
+.hc-tip[data-hc-tip-themed~="code-radius"] .hc-tip-text code:not(pre code) {
+  border-radius: min(var(--hc-tip-code-radius), var(--hc-radius-s, 6px));
+}
+
+.hc-tip .hc-tip-text[data-size="large"] {
+  --hc-i-tip-large: max(
+    calc(var(--hc-tip-title-size, var(--hc-tip-heading-size, 1em)) * 1.3),
+    calc(var(--hc-tip-text-size, 1em) * 1.25)
+  );
+  font-size: max(var(--hc-i-tip-floor), var(--hc-i-tip-large));
+}
+.hc-tip .hc-tip-text[data-size="small"] {
+  --hc-i-tip-step: calc(var(--hc-tip-text-size, 1em) * 0.9);
+  --hc-i-tip-small: min(var(--hc-tip-meta-size, 0.85em), var(--hc-i-tip-step));
+  font-size: max(var(--hc-i-tip-floor), var(--hc-i-tip-small));
+}
+
 .hc-tip[data-hc-tip-themed~="buttons-line"] .hc-tip-button:hover {
   border-color: currentColor;
 }
@@ -1114,7 +1180,8 @@
   .hc-tip-buttons {
     background: Canvas;
   }
-  .hc-tip .hc-tip-code pre {
+  .hc-tip .hc-tip-code pre,
+  .hc-tip .hc-tip-text code:not(.hc-tip-host *, pre code, a code) {
     border: 1px solid CanvasText;
   }
   .hc-tip .hc-tip-cue {
