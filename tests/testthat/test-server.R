@@ -137,10 +137,15 @@ describe("tip_update()", {
     made <- both(text = "Total {{ n }}", template = tip_template(tip_text("{{ n }}")), record = record)
     expect_identical(made$update, made$on)
     expect_identical(made$update$text, "Total {{ n }}")
-    expect_error(
-      tip_update("run_tip", text = "{{ n }}", template = "visit", record = list(a = 1), session = fake_session()),
-      class = "hc_error_field"
-    )
+    # Braces that name no field, or that cannot be read, stop both functions with the same class.
+    wrong <- c("{{ zz }}" = "hc_error_field", "Total {{ n" = "hc_error_placeholder")
+    for (text in names(wrong)) {
+      expect_error(
+        tip_update("run_tip", text = text, template = "visit", record = record, session = fake_session()),
+        class = wrong[[text]]
+      )
+      expect_error(tip_on(button(), text, template = "visit", record = record), class = wrong[[text]])
+    }
   })
 
   it("warns when the record holds an engine name that the new words name", {

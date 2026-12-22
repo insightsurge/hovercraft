@@ -253,8 +253,9 @@ send_target <- function(op, id, row, column, session, call) {
 #' alone, leave `record` out and the tag keeps the record it has. A `template` given without `text` also takes the
 #' tag's plain text away, since plain text beats a template. `text` and `template` in one call: the text beats the
 #' template, so the tip shows the words and the template is not used. With a `record` and a template's name, the
-#' words' `{{ field }}` placeholders are filled, as in [tip_on()]; without a record, or beside a [tip_template()], the
-#' braces stay as written.
+#' words' `{{ field }}` placeholders are filled, as in [tip_on()], and braces that name no field of the record, or that
+#' cannot be read (an unclosed `{{ n`), stop the call with an error; without a record, or beside a [tip_template()],
+#' the braces stay as written.
 #' `tip_update()` leaves a `style` or `marker` alone, and it leaves the tag's `aria-label` as it is, so a button named
 #' from its tip keeps the old name; give such a button its own `aria-label`. The new tip lasts until the tag is drawn
 #' again, for example by `renderUI()`.

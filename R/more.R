@@ -92,9 +92,10 @@ more_places <- c("end", "start", "top")
 #'   stays. `FALSE` never pins. `NULL`, the default, pins when the long form holds a [tip_output()] and the tip can
 #'   pin, and never pins otherwise. `TRUE` is only for `"button"`, and only on a tip that can pin: [tip_on()] with
 #'   `pin = TRUE` and an `id`, or a row of [tip_table()] with `tip_spec(pin = TRUE)`.
-#' @param cue `FALSE` leaves out the line in the hint that says a pinned tip has more to show. `NULL`, the default, and
-#'   `TRUE` show it where there is one; `TRUE` also inside a tag whose own tip has `cue = FALSE`. The words of the line
-#'   are the `more_pinned` and `more` words of `labels` (see [use_hovercraft()]).
+#' @param cue `FALSE` leaves out the line in the hint that says a pinned tip has more to show. It also reaches the tips
+#'   of tags inside this one: they have no line either, unless they set `cue = TRUE`. `NULL`, the default, shows the
+#'   line where there is one, and takes the `FALSE` of a tag around it; `TRUE` always shows it where there is one. The
+#'   words of the line are the `more_pinned` and `more` words of `labels` (see [use_hovercraft()]).
 #' @returns An object of class `hc_more`, to give as `more` to [tip_on()] or [tip_spec()].
 #' @family tooltips
 #' @examples

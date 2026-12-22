@@ -379,6 +379,16 @@ describe("tip_more(cue = FALSE) in a browser", {
       tipped("without", on = "pin", cue = FALSE),
       hovered("open"),
       hovered("open_without", cue = FALSE),
+      # A tag with no cue around two tips of their own: the engine reads the nearest value above.
+      tip_on(
+        htmltools::tags$div(
+          tipped("inside", on = "pin"),
+          tipped("inside_with", on = "pin", cue = TRUE),
+          tabindex = "0"
+        ),
+        "Around words",
+        more = tip_more("Long around words", cue = FALSE)
+      ),
       table("rows_usual"),
       table("rows_without", cue = FALSE)
     ),
@@ -405,6 +415,11 @@ describe("tip_more(cue = FALSE) in a browser", {
     )))
     page$press("Escape", wait = 0)
     expect_true(page$wait_unpinned())
+  })
+
+  it("reaches the tips inside the tag too, unless they set cue = TRUE", {
+    expect_identical(cue_of("#inside"), "")
+    expect_identical(cue_of("#inside_with"), label_defaults()[["more_pinned"]])
   })
 
   it("leaves it out of a hint that shows the long form with something to press in it", {

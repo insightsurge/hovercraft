@@ -43,9 +43,10 @@ is \code{"button"}. Only with \code{on = "button"}; with another moment there is
 direction, or \code{"top"} for an icon button in the tip's top corner. \code{NULL}, the default, puts a button at the end
 and a link at the start. \code{"top"} cannot go with \code{as = "link"}. Only with \code{on = "button"}.}
 
-\item{cue}{\code{FALSE} leaves out the line in the hint that says a pinned tip has more to show. \code{NULL}, the default, and
-\code{TRUE} show it where there is one; \code{TRUE} also inside a tag whose own tip has \code{cue = FALSE}. The words of the line
-are the \code{more_pinned} and \code{more} words of \code{labels} (see \code{\link[=use_hovercraft]{use_hovercraft()}}).}
+\item{cue}{\code{FALSE} leaves out the line in the hint that says a pinned tip has more to show. It also reaches the tips
+of tags inside this one: they have no line either, unless they set \code{cue = TRUE}. \code{NULL}, the default, shows the
+line where there is one, and takes the \code{FALSE} of a tag around it; \code{TRUE} always shows it where there is one. The
+words of the line are the \code{more_pinned} and \code{more} words of \code{labels} (see \code{\link[=use_hovercraft]{use_hovercraft()}}).}
 }
 \value{
 An object of class \code{hc_more}, to give as \code{more} to \code{\link[=tip_on]{tip_on()}} or \code{\link[=tip_spec]{tip_spec()}}.

@@ -95,8 +95,9 @@ placeholders, in the same call, so that only the columns it names are sent to th
 alone, leave \code{record} out and the tag keeps the record it has. A \code{template} given without \code{text} also takes the
 tag's plain text away, since plain text beats a template. \code{text} and \code{template} in one call: the text beats the
 template, so the tip shows the words and the template is not used. With a \code{record} and a template's name, the
-words' \code{{{ field }}} placeholders are filled, as in \code{\link[=tip_on]{tip_on()}}; without a record, or beside a \code{\link[=tip_template]{tip_template()}}, the
-braces stay as written.
+words' \code{{{ field }}} placeholders are filled, as in \code{\link[=tip_on]{tip_on()}}, and braces that name no field of the record, or that
+cannot be read (an unclosed \verb{\{\{ n}), stop the call with an error; without a record, or beside a \code{\link[=tip_template]{tip_template()}},
+the braces stay as written.
 \code{tip_update()} leaves a \code{style} or \code{marker} alone, and it leaves the tag's \code{aria-label} as it is, so a button named
 from its tip keeps the old name; give such a button its own \code{aria-label}. The new tip lasts until the tag is drawn
 again, for example by \code{renderUI()}.

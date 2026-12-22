@@ -6,7 +6,7 @@ server_new <- "Week 47 is in: **5,102 visits**, the busiest week since spring."
 
 server_changes <- c(
   "its words" = "words",
-  "its words, filled from a record" = "filled",
+  "its words, filled from a record, beside a template" = "filled",
   "its words and the side it opens on" = "side",
   "its template and a record" = "template",
   "its side, taken away" = "away"
@@ -15,6 +15,16 @@ server_changes <- c(
 server_ui_code <- function() {
   paste(
     c(
+      "# A template defined by name, for the change that names it beside words of its own: the words win",
+      code_call(
+        "tip_define",
+        week_card = code_call(
+          "tip_template",
+          code_call("tip_title", code_str("Week {{ week }}")),
+          code_call("tip_fields", Visits = code_str("{{ visits | number:0 }}"))
+        )
+      ),
+      "",
       code_sentence(
         "A hint on the",
         code_call(
@@ -60,7 +70,7 @@ server_update_call <- function(change = "words") {
     } else if (change %in% c("words", "side")) {
       code_str(server_new)
     },
-    template = if (change == "template") template,
+    template = switch(change, template = template, filled = code_str("week_card")),
     record = if (change %in% c("filled", "template")) "list(week = 47, visits = 5102)",
     placement = switch(change, side = code_str("bottom"), away = "NA"),
     session = "session"
@@ -71,7 +81,7 @@ server_update_args <- function(change = "words") {
   switch(
     choice(change, server_changes, "words"),
     words = "text",
-    filled = "text, record",
+    filled = "text, template, record",
     side = "text, placement",
     template = "template, record",
     away = "placement = NA"
