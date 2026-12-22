@@ -12,6 +12,8 @@ describe("the block functions", {
   })
 
   it("write a badge's status into the engine's tone field, for each of the four words or a placeholder", {
+    # Written out on purpose, not read from the contract: the help page states it, so an engine copy that changes it must
+    # fail here and bring the help page along.
     for (status in c("success", "warning", "danger", "info")) {
       expect_identical(unclass(tip_badge("a", status = status))$tone, status)
     }

@@ -222,6 +222,8 @@ describe("tip_style(motion =, gap =, max_width =, pin_width =)", {
     expect_s3_class(err, "hc_error_style_range")
     expect_s3_class(err, "hc_error_style")
     expect_match(conditionMessage(err), "`gap`", fixed = TRUE)
+    # Written out on purpose, not read from the contract: the help page states it, so an engine copy that changes it must
+    # fail here and bring the help page along.
     expect_match(conditionMessage(err), "0 to 24", fixed = TRUE)
     expect_match(conditionMessage(rlang::catch_cnd(tip_style(max_width = 100))), "160 to 640", fixed = TRUE)
     expect_match(conditionMessage(rlang::catch_cnd(tip_style(pin_width = 900))), "240 to 720", fixed = TRUE)

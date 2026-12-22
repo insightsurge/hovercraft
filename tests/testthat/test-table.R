@@ -1218,6 +1218,8 @@ describe("tip_table(max_pins =)", {
   })
 
   it("takes a whole number from 1 to 10", {
+    # Written out on purpose, not read from the contract: the help page states it, so an engine copy that changes it must
+    # fail here and bring the help page along.
     for (bad in list(0, 11, 1.5, NA, "2", c(1, 2))) {
       expect_error(
         tip_table(dt(), rows = pins(), id = "scores", max_pins = bad),

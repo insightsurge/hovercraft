@@ -3,6 +3,8 @@ tag_html <- function(style) as.character(tip_on(htmltools::tags$button("Run"), "
 describe("tip_shape()", {
   it("maps every engine contract shape word to R, renaming block to offset and nothing else", {
     contract_shapes <- unlist(tip_size_field("shape")$values)
+    # Written out on purpose, not read from the contract: the help page states it, so an engine copy that changes it must
+    # fail here and bring the help page along.
     expect_setequal(tip_shape_names(), c("card", "cut", "pill", "offset", "edge"))
     expect_setequal(vapply(tip_shape_names(), tip_shape_engine_name, ""), contract_shapes)
     for (shape in tip_shape_names()) {
