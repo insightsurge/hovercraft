@@ -312,7 +312,8 @@ new_tip_theme <- function(
 #' @param base The whole tip and the colours its blocks share: a [tip_base()], or `NULL`.
 #' @param heading,badge,code,output,more,buttons Blocks with a box: each a [tip_box()], or `NULL`. `heading` holds the
 #'   title lines (`bleed = TRUE` takes its fill to the tip's edges, as a band), `badge` a [tip_badge()], `code` a code
-#'   block, `output` a [tip_output()], `more` the More button, and `buttons` the pin, Close and page buttons.
+#'   block (its colours, typeface and corner also go to words in backticks in a [tip_text()]; its edge, padding and size
+#'   do not), `output` a [tip_output()], `more` the More button, and `buttons` the pin, Close and page buttons.
 #' @param kicker,title,meta,text,label,value,foot Blocks of words: each a [tip_font()], or `NULL`. `title` is the title
 #'   line, `kicker` the line above it and `meta` the line under it (see [tip_title()]; both take `muted` with no colour
 #'   of their own, also inside a filled heading; a heading that sets its own `colour` gives them that),

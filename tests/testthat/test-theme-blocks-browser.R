@@ -357,3 +357,96 @@ describe("a theme's inner shadow on the drawn tip (#518)", {
     }
   })
 })
+
+# Words in backticks (#503): the tip's own colours, whatever the page says about `code`.
+describe("inline code in a tip (#503)", {
+  # The colours of the open hint's inline code, of the words beside it and of the tip.
+  code_look <- function(page, selector) {
+    page$hover(selector)
+    jsonlite::fromJSON(page$evaluate(sprintf(
+      paste0(
+        "(() => { const box = document.querySelector('.%1$s:not([hidden])'); const code = box.querySelector('code');",
+        " const s = getComputedStyle(code); return JSON.stringify({ code: s.color, behind: s.backgroundColor,",
+        " font: s.fontFamily, words: getComputedStyle(code.parentElement).color,",
+        " tip: getComputedStyle(box).backgroundColor }); })()"
+      ),
+      engine_names()$css
+    )))
+  }
+  words <- "Run `summary(x)` first"
+
+  it("is as readable as the words beside it on Bootstrap's darkly with the modern preset", {
+    skip_if_not_installed("bslib")
+    page <- local_page(
+      page_file(
+        bslib::bs_theme_dependencies(bslib::bs_theme(version = 5, preset = "darkly")),
+        use_hovercraft(style = "modern"),
+        tip_on(htmltools::tags$button(id = "go", type = "button", "Hover me"), words)
+      ),
+      environment()
+    )
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
+    got <- code_look(page, "#go")
+    expect_identical(got$code, got$words)
+    expect_false(identical(got$code, got$tip))
+  })
+
+  it("keeps the tip's colours on a page whose own code colour is the tip's fill, in light and dark", {
+    presets <- c("modern", "contrast", "terminal")
+    fills <- lapply(c(light = "light", dark = "dark"), function(mode) {
+      vapply(presets, function(name) preset_file(name)[[mode]]$bg, "")
+    })
+    # The page paints every `code` in the fill of the tip that holds it, words and background.
+    page_css <- unlist(lapply(names(fills), function(mode) {
+      sprintf(
+        "[data-bs-theme='%s'] [%s='%s'] code { color: %s; background-color: %s; }",
+        mode,
+        engine_attribute("preset"),
+        presets,
+        fills[[mode]],
+        fills[[mode]]
+      )
+    }))
+    page <- local_page(
+      page_file(
+        htmltools::tags$style(htmltools::HTML(paste(c("code { color: #ff00ff; }", page_css), collapse = "\n"))),
+        use_hovercraft(),
+        Map(
+          function(name, top) {
+            place(tip_on(htmltools::tags$button(id = name, name), words, style = name), sprintf("top: %dpx", top))
+          },
+          presets,
+          c(60L, 260L, 460L)
+        ),
+        place(
+          tip_on(
+            htmltools::tags$button(id = "themed", "themed"),
+            words,
+            style = tip_theme(
+              code = tip_box(fill = "#0f766e", colour = "#ffffff", font = tip_font(family = "Menlo, monospace"))
+            )
+          ),
+          "top: 60px; left: 500px"
+        )
+      ),
+      environment()
+    )
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
+    for (mode in names(fills)) {
+      page$evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s'); 0", mode))
+      for (name in presets) {
+        page$mouse(1, 1)
+        expect_true(bench_close_tips(page))
+        got <- code_look(page, paste0("#", name))
+        ink <- preset_file(name)$blocks$code[[mode]]$ink
+        expect_identical(got$code, if (is.null(ink)) got$words else rgb_of(ink), label = paste(name, mode))
+        expect_identical(got$tip, rgb_of(fills[[mode]][[name]]))
+      }
+    }
+    # A theme's `code` block reaches it.
+    themed <- code_look(page, "#themed")
+    expect_identical(c(themed$code, themed$behind), c("rgb(255, 255, 255)", rgb_of("#0f766e")))
+    expect_match(themed$font, "Menlo", fixed = TRUE)
+    expect_identical(page$problems(), character())
+  })
+})

@@ -102,7 +102,7 @@ that part: `tip_base()` for the whole tip and the colours its parts share, `tip_
 | `text` | the words of the body | `tip_font()` |
 | `badge` | a status badge | `tip_box()` |
 | `label`, `value` | a field's name and its value | `tip_font()` |
-| `code` | a code block | `tip_box()` |
+| `code` | a code block; its colours, typeface and corner also go to words in backticks in a `tip_text()` | `tip_box()` |
 | `output` | a live output | `tip_box()` |
 | `foot` | the words at the foot of a template | `tip_font()` |
 | `more` | the More button | `tip_box()` |
