@@ -400,7 +400,7 @@ tip_update <- function(
   }
   session <- check_session(session, "tip_update")
   target <- server_target(id, row, column, session, call)
-  attrs <- on_attribute_names()
+  attrs <- written_attributes()
   ask <- c(
     text = attrs[["text"]],
     template = attrs[["template"]],

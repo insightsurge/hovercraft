@@ -1,5 +1,5 @@
 # Which attributes tip_on() writes: the engine's attribute name for the text, the template and the record.
-on_attribute_names <- function() {
+written_attributes <- function() {
   c(text = engine_names()$attribute, template = engine_attribute("template"), record = engine_attribute("record"))
 }
 
@@ -99,7 +99,7 @@ drop_deps <- function(tag) {
 # Takes an earlier tip off a tag, whole: its attributes, the label and the key shortcut that were made for it, its
 # marker and its dependencies. What the page wrote itself (an `aria-label` or `aria-keyshortcuts` of its own) stays.
 strip_tip <- function(tag) {
-  attrs <- on_attribute_names()
+  attrs <- written_attributes()
   earlier <- htmltools::tagGetAttribute(tag, attrs[["text"]])
   if (!is.null(earlier) && identical(htmltools::tagGetAttribute(tag, "aria-label"), plain_text(earlier))) {
     tag$attribs[names(tag$attribs) == "aria-label"] <- NULL
@@ -937,7 +937,7 @@ tip_on <- function(
   if (length(more_fields)) {
     check_more_fields(more_fields, held, effective_id, rlang::current_env())
   }
-  attrs <- on_attribute_names()
+  attrs <- written_attributes()
   values <- list()
   inline_deps <- list()
   if (!is.null(inline)) {

@@ -484,7 +484,7 @@ table_spec <- function(content, target, column = NULL, id = NULL, column_name = 
   # `tip_update(row =, text =)` and `placement =` write the engine's text attribute and placement attribute on the node,
   # which the widget may give to another row (reactable reuses nodes): both go with the row. A spec with a placement of
   # its own writes it again.
-  reset <- c(reset, on_attribute_names()[["text"]], if (is.null(content$placement)) engine_attribute("placement"))
+  reset <- c(reset, written_attributes()[["text"]], if (is.null(content$placement)) engine_attribute("placement"))
   if (!identical(target, "row")) {
     attrs[[engine_attribute("anchor")]] <- "content"
   }

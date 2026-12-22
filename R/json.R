@@ -12,7 +12,7 @@ to_json <- function(x) {
 #' One value of a record: list(value) for a value the engine can show (NULL is written as missing, which the engine
 #' shows as a dash, as it does NA), list(problem) for one it cannot.
 #' @noRd
-record_value <- function(x) {
+read_record_value <- function(x) {
   if (is.null(x)) {
     return(list(value = NA))
   }
@@ -91,7 +91,7 @@ as_record <- function(record, keep = NULL, call = rlang::caller_env()) {
   out <- list()
   problems <- character()
   for (name in names(record)) {
-    got <- record_value(record[[name]])
+    got <- read_record_value(record[[name]])
     if (!is.null(got$problem)) {
       problems <- c(problems, paste0("{.code record$", escape_braces(name), "} ", got$problem, "."))
     } else {

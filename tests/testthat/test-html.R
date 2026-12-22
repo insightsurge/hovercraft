@@ -118,8 +118,8 @@ describe("tip_on() given HTML", {
     icon <- htmltools::tags$button(id = "save", htmltools::tags$span(class = "icon"))
     tag <- tip_on(icon, htmltools::attachDependencies(htmltools::tags$b("Saved &mdash; sent"), demo_dep()))
     attrs <- tag$attribs
-    expect_null(attrs[[on_attribute_names()[["text"]]]])
-    expect_match(attrs[[on_attribute_names()[["template"]]]], "^inline_")
+    expect_null(attrs[[written_attributes()[["text"]]]])
+    expect_match(attrs[[written_attributes()[["template"]]]], "^inline_")
     expect_null(attrs[["aria-label"]])
     expect_null(tip_on(icon, htmltools::tags$span(htmltools::tags$b("Sa"), "ved"))$attribs[["aria-label"]])
     expect_true("demo-html" %in% dep_names(tag))
@@ -129,7 +129,7 @@ describe("tip_on() given HTML", {
     icon <- htmltools::tags$button(id = "save", htmltools::tags$span(class = "icon"))
     tag <- tip_on(icon, htmltools::tags$b("{{ team }}"), record = list(team = "Owls"))
     expect_null(tag$attribs[["aria-label"]])
-    expect_match(tag$attribs[[on_attribute_names()[["record"]]]], "Owls", fixed = TRUE)
+    expect_match(tag$attribs[[written_attributes()[["record"]]]], "Owls", fixed = TRUE)
   })
 
   it("keeps a label of the page's own, and labels plain words again after HTML", {
@@ -140,7 +140,7 @@ describe("tip_on() given HTML", {
   })
 
   it("counts empty HTML as no words", {
-    expect_null(tip_on(button(), htmltools::HTML(""))$attribs[[on_attribute_names()[["template"]]]])
+    expect_null(tip_on(button(), htmltools::HTML(""))$attribs[[written_attributes()[["template"]]]])
     expect_null(tip_on(button(), "Short", more = htmltools::tagList())$attribs[[more_attribute("held-template")]])
     expect_error(tip_more(htmltools::HTML(""), label = "Details"), class = "hc_error_argument")
   })
@@ -150,7 +150,7 @@ describe("tip_on() given HTML", {
     reset_templates()
     invisible(tip_define(live = tip_template(tip_output("x"))))
     expect_no_warning(tag <- tip_on(button(), htmltools::tags$b("Hi"), template = "live"))
-    expect_match(tag$attribs[[on_attribute_names()[["template"]]]], "^inline_")
+    expect_match(tag$attribs[[written_attributes()[["template"]]]], "^inline_")
   })
 
   it("refuses placeholders with no record to fill them", {
@@ -228,7 +228,7 @@ describe("tip_update() given HTML", {
     message <- session$sent()[[1]]$message
     expect_identical(message$define[[1]]$blocks[[1]]$type, "html")
     expect_identical(vapply(message$deps, function(d) d$name, ""), "demo-html")
-    expect_true(on_attribute_names()[["text"]] %in% unlist(message$remove))
+    expect_true(written_attributes()[["text"]] %in% unlist(message$remove))
   })
 
   it("refuses placeholders with no record to fill them, as tip_on() does", {
@@ -247,7 +247,7 @@ describe("tip_update() given HTML", {
     session <- fake_session()
     tip_update("run", text = htmltools::tagList(), session = session)
     message <- session$sent()[[1]]$message
-    expect_identical(message$set[[on_attribute_names()[["text"]]]], "")
+    expect_identical(message$set[[written_attributes()[["text"]]]], "")
     expect_length(message$define, 0L)
   })
 
@@ -256,9 +256,9 @@ describe("tip_update() given HTML", {
       session <- fake_session()
       tip_update("run", text = htmltools::tags$b("New"), template = template, session = session)
       message <- session$sent()[[1]]$message
-      expect_null(message$set[[on_attribute_names()[["text"]]]])
-      expect_true(on_attribute_names()[["text"]] %in% unlist(message$remove))
-      expect_identical(message$set[[on_attribute_names()[["template"]]]], message$define[[1]]$name)
+      expect_null(message$set[[written_attributes()[["text"]]]])
+      expect_true(written_attributes()[["text"]] %in% unlist(message$remove))
+      expect_identical(message$set[[written_attributes()[["template"]]]], message$define[[1]]$name)
     }
   })
 })

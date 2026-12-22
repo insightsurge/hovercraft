@@ -842,7 +842,7 @@ describe("tip_spec(more =) in tip_table()", {
   })
 
   it("resets what tip_update() writes on a node, so another row never inherits it", {
-    text <- on_attribute_names()[["text"]]
+    text <- written_attributes()[["text"]]
     got <- tip_table(
       rt(),
       rows = tip_spec("{{ team }}"),
