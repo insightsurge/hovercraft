@@ -421,14 +421,21 @@ recipes <- list(
     },
     done = "document.getElementById('copied').textContent === 'Copied the code'"
   ),
-  # The long form opens in the same tip when the reader presses More
-  more = list(
+  # More opens the long form and pins the tip, so it stays when the pointer leaves
+  `long-definition` = list(
     steps = function(session, evaluate, wait_for) {
-      rest_on(session, evaluate, "#export")
+      rest_on(session, evaluate, "[data-hc-id=screen_failure]")
       wait_for("!![...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'More')?.offsetParent")
       evaluate("[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'More').click()")
+      wait_for("!!document.querySelector('.hc-tip-pin:not([hidden])')")
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
     },
-    done = "document.body.innerText.includes('Dates are written')"
+    done = "(() => {
+      const tip = document.querySelector('.hc-tip-pin:not([hidden])');
+      return !!tip && tip.innerText.includes('section 5.2') &&
+        [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Less' && b.offsetParent) &&
+        !document.querySelector('[data-hc-open=hint]');
+    })()"
   ),
   # A knitted R Markdown page, with no Shiny: the tip of a button filled from its row
   `static-page` = list(
