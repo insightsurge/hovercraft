@@ -168,7 +168,8 @@ reset_templates <- function() {
 #'   `keys`, where the first call holds, a second `use_hovercraft(labels = )` adds its words to the first, and a key
 #'   that both give takes the later one. Useful for a page in another language.
 #'
-#' @returns A list of [htmltools::htmlDependency()] objects: the engine's script and style sheet, then
+#' @returns A [htmltools::tagList()] of [htmltools::htmlDependency()] objects, which prints nothing in a knitted
+#'   page: the engine's script and style sheet, then
 #'   `hc-style-option` while `options(hovercraft.style = )` is set, then, with a `style` that sets something,
 #'   `hc-style`, which holds the page's theme CSS and sets the page's preset, class and join as the
 #'   engine's attributes on the page, with its icons and motion, with a `max_pins`, `keys` or `labels` that
@@ -214,7 +215,7 @@ use_hovercraft <- function(style = NULL, max_pins = 1, keys = TRUE, labels = NUL
   off <- check_keys(keys)
   labels <- check_labels(labels)
   page <- if (!is.null(style)) style_page_dependency(style, under = style_option_given())
-  c(
+  dependencies <- c(
     list(engine_dependency()),
     style_option_dependencies(),
     page,
@@ -223,6 +224,8 @@ use_hovercraft <- function(style = NULL, max_pins = 1, keys = TRUE, labels = NUL
     if (!is.null(labels)) list(labels_dependency(labels)),
     list(runtime_dependency())
   )
+  # A tag list, not a plain list: knitr prints a plain list as text and the page never gets the dependencies.
+  unname(do.call(htmltools::tagList, dependencies))
 }
 
 # The engine's own two files; it starts and is told about templates by the runtime dependency.

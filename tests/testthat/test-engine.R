@@ -164,6 +164,19 @@ describe("use_hovercraft()", {
   dep <- deps[[1]]
   runtime <- deps[[length(deps)]]
 
+  it("is a tag list of dependencies, which a knitted page takes without printing it", {
+    expect_s3_class(deps, "shiny.tag.list")
+    expect_true(all(vapply(deps, inherits, NA, what = "html_dependency")))
+    rendered <- htmltools::renderTags(use_hovercraft(style = "modern", max_pins = 2))
+    expect_identical(as.character(rendered$html), "")
+    expect_true("hc-style" %in% vapply(rendered$dependencies, function(d) d$name, ""))
+    # knitr asks a value how to print itself: htmltools answers for a tag list with no text, only the dependencies.
+    skip_if_not_installed("knitr")
+    printed <- htmltools::knit_print.shiny.tag.list(deps)
+    expect_identical(as.character(printed), "")
+    expect_length(attr(printed, "knit_meta"), length(deps))
+  })
+
   it("is versioned with the engine, not the package", {
     expect_s3_class(dep, "html_dependency")
     expect_identical(dep$version, engine_version())
