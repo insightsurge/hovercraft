@@ -6,6 +6,10 @@
   --hc-pulse-light: #0f766e;
   --hc-pulse-dark: #5eead4;
 }
+[data-hc-preset="contrast"] {
+  --hc-pulse-light: #0033cc;
+  --hc-pulse-dark: #ffe14d;
+}
 [data-hc-preset="hud"] {
   --hc-pulse-light: #005f99;
   --hc-pulse-dark: #38bdf8;

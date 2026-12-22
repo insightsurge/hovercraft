@@ -16,7 +16,7 @@ describe("the vendored engine", {
     engine <- engine_info()
     presets <- file.path(
       "presets",
-      c("bubble", "dense", "editorial", "hud", "lively", "modern", "sober", "swiss", "terminal")
+      c("bubble", "contrast", "dense", "editorial", "hud", "lively", "modern", "sober", "swiss", "terminal")
     )
     expect_setequal(
       unlist(engine$files),

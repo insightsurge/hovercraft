@@ -709,8 +709,8 @@ describe("a status badge under each preset", {
         )
       },
       presets,
-      # Nine presets fit in the window at 70 px apart; the pointer only reaches what is on screen.
-      seq(60L, by = 70L, length.out = length(presets))
+      # The presets share the window's 700 px, however many there are; the pointer only reaches what is on screen.
+      seq(60L, by = 600L %/% length(presets), length.out = length(presets))
     )
   )
   page <- local_page(path, environment())
