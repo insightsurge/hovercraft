@@ -282,6 +282,8 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
           if ([...document.querySelectorAll('.dataTables_processing, .dt-processing')].some((n) => getComputedStyle(n).display !== 'none')) {
             return 'a DT table was loading';
           }
+          // A tip's entrance starts only after its join line has drawn, on a later frame (see hover()).
+          if (document.querySelector('[data-join-drawing]')) return 'a tip was drawing its join line';
           const running = document.getAnimations().find((a) => a.playState === 'running' &&
             a.effect?.getComputedTiming().iterations !== Infinity);
           return running ? 'an animation ran on ' + name(running.effect?.target) : null;
@@ -447,8 +449,13 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
         box[[2]],
         hint_js
       )
-      # And it has stopped moving: a test that measures the tip after `hover()` reads where it rests.
+      # And it has stopped moving: a test that measures the tip after `hover()` reads where it rests. A tip with a join
+      # line draws the line first and starts its own entrance only when the line's animation reports it has finished,
+      # which happens on the next frame the page draws. Between the two nothing is running, and on a slow runner that
+      # gap outlasted the polls below, so the tip was read before its entrance started. The engine marks the tip while
+      # its line draws, up to the moment its entrance starts: wait for that mark to go too.
       still_js <- paste(
+        "document.querySelector('[data-join-drawing]') === null &&",
         "document.getAnimations().every((a) =>",
         "a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity)"
       )
