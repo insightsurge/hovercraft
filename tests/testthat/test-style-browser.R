@@ -1138,3 +1138,69 @@ describe("tip_join(colour =) edits a preset without replacing its join type", {
     expect_identical(page$problems(), character())
   })
 })
+
+# The contrast preset (#505) as the page draws it: black on white and the other way round, a 2 px edge, no shadow, and a
+# 3 px focus ring on the hovercraft tip engine's buttons and on hovercraft's own More button alike.
+describe("the contrast preset on the drawn tip (#505)", {
+  dir <- withr::local_tempdir()
+  item <- function(id, style) {
+    htmltools::tags$div(
+      style = "height: 200px; padding: 40px",
+      tip_on(
+        htmltools::tags$button(id = id, id),
+        "A tip with [a link](https://example.com)",
+        more = "The long form",
+        pin = TRUE,
+        id = id,
+        placement = "bottom",
+        style = style
+      )
+    )
+  }
+  page <- local_page(style_page(dir, NULL, item("contrast", "contrast"), item("sober", "sober")), environment())
+  css <- engine_names()$css
+
+  for (mode in c("light", "dark")) {
+    it(paste("has the preset's words, fill, edge and no shadow, in", mode), {
+      expect_true(wait_for_engine(page))
+      page$evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s'); 0", mode))
+      ready_tag(page, "contrast")
+      page$hover("#contrast")
+      got <- jsonlite::fromJSON(page$evaluate(sprintf(
+        paste0(
+          "(() => { const s = getComputedStyle(document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])'));",
+          " return JSON.stringify({ ink: s.color, fill: s.backgroundColor, edge: s.borderTopWidth,",
+          " line: s.borderTopColor, shadow: s.boxShadow }); })()"
+        ),
+        css
+      )))
+      look <- preset_file("contrast")[[mode]]
+      expect_identical(
+        got,
+        list(ink = rgb_of(look$ink), fill = rgb_of(look$bg), edge = "2px", line = rgb_of(look$line), shadow = "none")
+      )
+    })
+  }
+
+  it("draws a 3 px focus ring on Close and on More, where another preset keeps 2 px", {
+    rings <- function(id) {
+      ready_tag(page, id)
+      page$pin_key(paste0("#", id))
+      expect_true(page$wait_pinned())
+      # A key was the last input, so a focus set by the script shows its ring.
+      got <- jsonlite::fromJSON(page$evaluate(sprintf(
+        paste0(
+          "JSON.stringify(['.%1$s-close', '.hc-more-strip-button'].map((s) => {",
+          " const el = [...document.querySelectorAll(s)].find((b) => b.getClientRects().length); el.focus();",
+          " return [getComputedStyle(el).outlineStyle, getComputedStyle(el).outlineWidth].join(' '); }))"
+        ),
+        css
+      )))
+      page$press("Escape", until = sprintf("document.querySelector('.%s-pin:not([hidden])') === null", css))
+      got
+    }
+    expect_identical(rings("contrast"), rep("solid 3px", 2))
+    expect_identical(rings("sober"), rep("solid 2px", 2))
+    expect_identical(page$problems(), character())
+  })
+})

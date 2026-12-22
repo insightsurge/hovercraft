@@ -27,6 +27,7 @@ has no bslib.
 
 ## New since 0.1.0
 
+- `"contrast"` is a preset for readers with low vision and for projectors (see "Presets and styles").
 - `tip_text(size = )` makes one block of text `"large"` or `"small"`, at sizes that follow the preset or theme.
 - `tip_style(more_height = )` sets how tall the long form of a hint grows before it scrolls, and `tip_base(inset_shadow = )` draws shadows inside the tip's edge.
 - `tip_base(border_width = )` sets the width of the tip's edge, and `tip_base(padding = , padding_x = )` the space inside the tip and at its two sides. `padding` alone is all four sides, as in CSS, in every preset; `padding_x` alone changes only the sides: `tip_style("bubble", theme = tip_theme(base = tip_base(padding_x = 14)))`.
@@ -231,6 +232,15 @@ tip_presets()[c("name", "label")]
 use_hovercraft(style = "sober")[[2]]$name
 ```
 
+`"contrast"` is the one for readers with low vision and for a projector: black on white, or white on black in dark mode,
+with a 2 pixel edge, bold labels, a 3 pixel focus ring and no shadow. Its own words are at 7:1 or more on its fill, in
+light and dark. The colours of a badge with a `status` stay the page's, and when a reader's system forces its own colours,
+those win. Needs hovercraft 0.2.0.
+
+```{r, eval = FALSE}
+use_hovercraft(style = "contrast")
+```
+
 `style` takes a preset name, `"none"` (clears a preset set further out), a `tip_style()`, or one part of a style, such as a
 `tip_theme()` or a `tip_motion()`. `tip_style()` bundles a preset, a theme, a class for the tip box, `motion`, size, and (new in hovercraft 0.2.0) `shape`, `join` (a word or a `tip_join()`), `pulse` and `toolbar` (a `tip_toolbar()`: how far the buttons area sits from the tip's edges, a chip behind it, round buttons, and the `pin`, `close` and `more` icons): `tip_style("sober", theme = brand)` is
 sober with the values of `brand` changed. A string that holds `:` or `;` is not a style: `style` takes no CSS, and a list
@@ -284,8 +294,8 @@ or curve is 1 to 4 pixels, decimals allowed) and where along the item's edge it 
 cell and header tips draw one.
 
 The presets ship their own motion and join: `"modern"` enters with `"rise"` and an `"arrow"` join, `"lively"` uses `"pop"`
-and `"curve"`, `"editorial"` fades `"slow"` with `"line"`, `"dense"` fades `"fast"` with `"none"`, and `"sober"` fades at
-`"normal"` speed with `"arrow"`. With nothing set, a tip now fades in and out instead of appearing at once, `motion = "none"`
+and `"curve"`, `"editorial"` fades `"slow"` with `"line"`, `"dense"` fades `"fast"` with `"none"`, and `"sober"` and
+`"contrast"` fade at `"normal"` speed with `"arrow"`. With nothing set, a tip now fades in and out instead of appearing at once, `motion = "none"`
 turns the fade off, and a reader's reduced-motion setting always wins, leaving only an 80 ms fade.
 
 `gap` is the space between a tag and its tip, `max_width` the widest a hint grows, `pin_width` the widest a
@@ -343,8 +353,8 @@ draws a small triangle in the top corner, as a spreadsheet does for a note. It s
 word it can look like a stray mark. Markers are drawn in the tag's own text colour, so they keep its contrast in light
 and dark, and the pointer over a marked tag is the help cursor.
 
-The line of an underline follows the preset: dotted for `"none"`, `"sober"` and `"dense"`, dashed for `"modern"` and
-`"editorial"`, and a long gentle wave for `"lively"`. `tip_marker()` chooses one yourself, or gives your own icon, as a
+The line of an underline follows the preset: dashed for `"modern"` and `"editorial"`, a long gentle wave for `"lively"`,
+and dotted for `"none"` and every other preset. `tip_marker()` chooses one yourself, or gives your own icon, as a
 tag:
 
 ```{r}

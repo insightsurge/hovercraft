@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* `tip_presets()` lists a new preset, `"contrast"`, for readers with low vision and for projectors: black on white, or white on black in dark mode, with a 2 pixel edge, bold labels, a 3 pixel focus ring and no shadow. Its words are at 7:1 or more on its fill, light and dark (#505).
+
 * `tip_text()` gains `size`: `"large"` for a headline number, `"small"` for fine print. How big each one is follows the sizes of the preset or theme, and no words are drawn smaller than 12 pixels. It also works for a text given as HTML. Left out, the text has its usual size (#449).
 
 * `tip_style()` gains `more_height`, how tall the long form of a hint grows before it scrolls: a whole number of pixels from 120 to 960, for a page, a table or one tag. The default stays 20 rem or half the window, whichever is less (#432).

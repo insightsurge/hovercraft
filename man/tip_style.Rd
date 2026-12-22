@@ -100,6 +100,15 @@ A theme made beforehand and kept in a variable was already checked against the d
 A preset set for the whole page in \code{\link[=use_hovercraft]{use_hovercraft()}} is not known to a tag's theme, which is checked against the
 default of bslib.
 }
+\section{High contrast}{
+
+The preset \code{"contrast"} is for readers with low vision and for a projector: black on white, or white on black in
+dark mode, with a 2 pixel edge, bold labels, a 3 pixel focus ring and no shadow. Its own words are at 7:1 or more on
+its fill, light and dark, the enhanced level of the web's accessibility guidelines. A theme given with it is checked
+at 4.5:1, as with any preset, and the colours of a \code{\link[=tip_badge]{tip_badge()}} with a \code{status} are the page's. When a reader's
+system forces its own colours, those win over every preset. Give it to the whole page, \code{use_hovercraft(style = "contrast")}, or to one tag.
+}
+
 \section{The class}{
 
 \code{class} puts class names on the tip box, so your own CSS can restyle it. Give class names as a vector
@@ -185,6 +194,7 @@ tip is drawn away from its tag.
 
 \examples{
 tip_style("sober")
+tip_style("contrast") # for low vision and projectors
 tip_style("sober", theme = tip_theme(light = list(bg = "#1b3a6b", text = "#ffffff")))
 tip_style(class = "wide")
 tip_style(class = "") # clears a class set above
