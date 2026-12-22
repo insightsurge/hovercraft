@@ -7,8 +7,11 @@ visits <- data.frame(
   missed = c(58, 61, 32, 50)
 )
 
-# The figure's one line of code. It is run for the number on the page and shown in the tip, so the two cannot differ
-line <- quote(round(100 * sum(visits$missed) / sum(visits$booked), 1))
+# The two columns the figure divides, named once: the line, the counts and their words all come from these
+part <- "missed"
+whole <- "booked"
+# The figure's line of code. It is run for the number on the page and shown in the tip, so the two cannot differ
+line <- bquote(round(100 * sum(visits[[.(part)]]) / sum(visits[[.(whole)]]), 1))
 missed_percent <- eval(line)
 
 demo <- tagList(
@@ -24,13 +27,15 @@ demo <- tagList(
     ),
     template = tip_template(
       tip_title("How this figure was made"),
-      tip_text("{{ missed | number:0 }} missed ÷ {{ booked | number:0 }} booked = **{{ share | percent:1 }}**"),
+      tip_text("{{ top | number:0 }} {{ part }} ÷ {{ bottom | number:0 }} {{ whole }} = **{{ share | percent:1 }}**"),
       tip_fields(Source = "{{ source }}", Clinics = "{{ clinics | number:0 }}"),
       tip_code("code", language = "r", copy = TRUE)
     ),
     record = list(
-      missed = sum(visits$missed),
-      booked = sum(visits$booked),
+      top = sum(visits[[part]]),
+      part = part,
+      bottom = sum(visits[[whole]]),
+      whole = whole,
       share = missed_percent / 100,
       source = "visits, 1 to 30 November",
       clinics = nrow(visits),
@@ -40,7 +45,7 @@ demo <- tagList(
     marker = "underline",
     pin = "click",
     # Room for the whole line of code in the pinned tip
-    style = tip_style(pin_width = 480),
+    style = tip_style(pin_width = 580),
     id = "missed"
   )
 )

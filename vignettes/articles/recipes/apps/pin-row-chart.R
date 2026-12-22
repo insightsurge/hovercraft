@@ -13,6 +13,9 @@ weekly <- rbind(
   c(8, 9, 9, 12, 11, 14, 13, 15),
   c(22, 21, 24, 23, 25, 24, 27, 26)
 )
+# What the table has no room for, kept in columns it hides and shown in the pinned row's card
+clinics$change <- sprintf("%+d", weekly[, 8] - weekly[, 7])
+clinics$busiest <- apply(weekly, 1, max)
 
 ui <- bslib::page_fluid(
   bslib::layout_columns(
@@ -23,10 +26,19 @@ ui <- bslib::page_fluid(
 
 server <- function(input, output, session) {
   output$table <- DT::renderDT(
-    DT::datatable(clinics, rownames = FALSE, selection = "none", options = list(dom = "t")) |>
+    DT::datatable(
+      clinics,
+      rownames = FALSE,
+      selection = "none",
+      # Hide `change` and `busiest`, the fourth and fifth columns (counted from 0)
+      options = list(dom = "t", columnDefs = list(list(visible = FALSE, targets = 3:4)))
+    ) |>
       tip_table(
         rows = tip_spec(
-          "**{{ clinic }}**: {{ visits }} visits this week",
+          tip_template(
+            tip_title("{{ clinic }}"),
+            tip_fields("Change on last week" = "{{ change }}", "Busiest of eight weeks" = "{{ busiest }} visits")
+          ),
           pin = TRUE,
           # Tell the server when a row is pinned or closed
           events = "pin",
@@ -53,8 +65,7 @@ server <- function(input, output, session) {
   output$chart <- renderPlot(
     {
       req(pinned_row())
-      # A clear background and grey axes read on a light page and on a dark one
-      par(mar = c(4, 4, 1, 1), fg = "#767d8a", col.axis = "#767d8a", col.lab = "#767d8a")
+      par(mar = c(4, 4, 1, 1))
       plot(
         weekly[pinned_row(), ],
         type = "b",
@@ -65,7 +76,6 @@ server <- function(input, output, session) {
         ylim = range(0, weekly)
       )
     },
-    bg = "transparent",
     res = 96
   )
 }

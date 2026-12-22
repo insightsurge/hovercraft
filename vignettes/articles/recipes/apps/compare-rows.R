@@ -28,7 +28,8 @@ demo <- tagList(
     style = "bootstrap5",
     # Short rows, so two open cards fit on one screen
     class = "table-sm table-striped table-hover",
-    options = list(dom = "t", columnDefs = list(list(visible = FALSE, targets = hidden)))
+    # No sorting, so no arrows crowd the short header
+    options = list(dom = "t", ordering = FALSE, columnDefs = list(list(visible = FALSE, targets = hidden)))
   ) |>
     tip_table(
       rows = tip_spec(

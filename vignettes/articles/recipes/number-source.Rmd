@@ -32,13 +32,15 @@ recipe_show(id)
 
 ## How it works
 
-The formula is written once, as a quoted call. `eval(line)` makes the number on the page, and `deparse1(line)` turns
-the same call into the text in the tip, so a change to the formula changes both. The line names the data frame
-`visits`: a reader gets the same number only with the same data under that name, which is why the tip says where it
-came from.
+The two columns are named once, in `part` and `whole`. `bquote()` puts them into the line of code, `eval(line)` makes
+the number on the page and `deparse1(line)` turns the same call into the text in the tip. The record takes the two sums
+and their words from the same names, so a change of data or of column moves the headline, the sum in the tip and the
+copied line together. The heading and the source line are plain words and are yours to keep true. The copied line names
+the data frame `visits`: a reader gets the same number only with the same data under that name, which is why the tip
+says where it came from.
 
-The counts go in the `record`, and the template places them: `number:0` writes a count with no decimals (1840, with no
-thousands separator) and `percent:1` multiplies a share by 100 and adds the sign, so the record holds 0.109 for 10.9%.
+The template places the record's values: `number:0` writes a count with no decimals (1840, with no thousands separator)
+and `percent:1` multiplies a share by 100 and adds the sign, so the record holds 0.109 for 10.9%.
 
 `tip_code("code", copy = TRUE)` names the record field that holds the code and shows it as text, with no placeholders
 filled in. The Copy button shows only in a pinned tip, and a pin needs an `id`.

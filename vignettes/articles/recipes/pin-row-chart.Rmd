@@ -1,7 +1,7 @@
 ---
 title: "Pin a row, and a chart beside the table follows it"
 description: >
-  Pinning a row of a table tells the server which row it was, and the server draws that row's chart beside the table.
+  Pin a row and the server draws that row's chart beside the table; close the pin and the chart goes.
 ---
 
 ```{r, include = FALSE}
@@ -44,6 +44,9 @@ click on the chart would take the chart away; a card closes by its Close button,
 leaving the page. The page keeps one pin at a time, so pinning another row moves the chart to it.
 
 The row number is a position, not a key. If the data changes, row 2 is whatever comes second now.
+
+The card shows what the row does not: the change on last week and the busiest week. Both are columns of the data that
+`columnDefs` hides from view, which the template reads like any other.
 
 ## See also
 

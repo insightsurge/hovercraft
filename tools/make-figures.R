@@ -493,17 +493,17 @@ recipes <- list(
     },
     done = "document.body.innerText.includes('21 days to the next free slot')"
   ),
-  # Pin the second row first: a pinned row's card is a row of the table, so the first row's place does not move
+  # Pin the third row first: a pinned row's card is a row of the table, so the second row's place does not move
   `compare-rows` = list(
     steps = function(session, evaluate, wait_for) {
       wait_for("!!document.querySelector('tbody tr')")
+      pin_by_key(session, evaluate, "tbody tr:nth-child(3)")
       pin_by_key(session, evaluate, "tbody tr:nth-child(2)")
-      pin_by_key(session, evaluate, "tbody tr:nth-child(1)")
       session$Input$dispatchMouseEvent(type = "mouseMoved", x = 2, y = 2)
     },
     # Two cards open with what the table hides, and no hint left on the page
     done = "document.querySelectorAll('.hc-panel-box > .hc-tip').length === 2 &&
-      ['Healthy', 'Failing', 'None this month', 'Mail server refused'].every(
+      ['Failing', 'Recovered', 'Mail server refused', 'Disk full at 23:40'].every(
         (words) => [...document.querySelectorAll('.hc-panel-box')].some((box) => box.innerText.includes(words))
       ) &&
       !document.querySelector('[data-hc-open=hint]')"
@@ -519,6 +519,9 @@ recipes <- list(
       !!document.querySelector('#chart img')?.complete && document.querySelector('#chart img').naturalWidth > 0 &&
       !document.getElementById('chart').classList.contains('recalculating') &&
       document.querySelectorAll('.hc-panel-box > .hc-tip').length === 1 &&
+      ['Change on last week', '19 visits'].every(
+        (words) => document.querySelector('.hc-panel-box').innerText.includes(words)
+      ) &&
       !document.querySelector('[data-hc-open=hint]')"
   ),
   # A click pins the figure's tip, so that the formula, the source and the code with its Copy button all show
@@ -528,7 +531,7 @@ recipes <- list(
       wait_for("!!document.querySelector('.hc-tip-pin:not([hidden])')")
       session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
     },
-    done = "['201 missed ÷ 1840 booked = 10.9%', 'visits, 1 to 30 November', 'sum(visits$missed)'].every(
+    done = "['201 missed ÷ 1840 booked = 10.9%', 'visits, 1 to 30 November', 'sum(visits[[\"missed\"]])'].every(
         (words) => !!document.querySelector('.hc-tip-pin:not([hidden])')?.innerText.includes(words)
       ) &&
       !![...document.querySelectorAll('.hc-tip-pin:not([hidden]) button')].find((b) => b.textContent.trim() === 'Copy')
