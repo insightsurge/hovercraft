@@ -64,9 +64,9 @@ air format .           # R code style
 - The spelling check reads `Language: en-GB` in `DESCRIPTION`, so it expects British spelling. For American spelling
   (color, license), change it to `en-US`.
 - To run the same checks CI runs, including style, docs in sync and spelling, use launchR's quality gate
-  (<https://launch-r.web.app/SKILL.md>), from the package root: mode `lint` before a commit, `fast` before a push,
-  `tests` when you touched `R/` or `tests/`, and `full` before the pull request. Send its output to a file and read the
-  PASS, FAIL and SKIP lines.
+  (<https://launch-r.web.app/SKILL.md>), from the package root: mode `lint` before a commit, `fast` and
+  `tests --filter <name>` (the test files of what you changed) before the pull request. A big pull request needs the
+  whole `tests` mode; `full` is for a release. Send its output to a file and read the PASS, FAIL and SKIP lines.
 - A failing check on a pull request is read from its log in the Checks tab. Fix the first failure and push again.
 
 ## Code in short
