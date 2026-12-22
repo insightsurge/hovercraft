@@ -24,6 +24,8 @@ describe("tip_toolbar()", {
   })
 
   it("takes the offset from the engine's range, as a whole number of pixels", {
+    # Written out on purpose, not read from the contract: the help page states it, so an engine copy that changes it must
+    # fail here and bring the help page along.
     expect_identical(tip_toolbar(offset = -16)$offset, -16L)
     expect_identical(tip_toolbar(offset = 8)$offset, 8L)
     expect_error(tip_toolbar(offset = -17), "-16 to 8", class = "hc_error_style_range")

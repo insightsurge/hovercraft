@@ -6,7 +6,9 @@ How the tests run, the test kinds and the browser helpers: `tests/README.md`. Th
   sweep over every case is extended. No test for what R, htmltools, Shiny or the browser does alone, or for a value
   the engine contract declares (read it instead). A repeated action repeats as often as the check needs, with a
   comment saying why. `tests/README.md`. Review.
-- **One test file per R file** (`R/clean.R` in `test-clean.R`), testthat 3rd edition, made-up data. Review.
+- **One test file per R file** (`R/clean.R` in `test-clean.R`), testthat 3rd edition, made-up data. Exceptions, named by
+  topic: browser files (`test-pins-browser.R`), the bench (`test-bench-<tab>-browser.R`) and the tests of the helpers
+  themselves (`test-helper-*.R`). Review.
 - **Every new behaviour and every fixed bug gets a test;** for a bug, it fails before the fix. Review: say in the pull
   request that you saw it fail.
 - **Every R line you add is run by a test,** and coverage stays above the limit in `DESCRIPTION`

@@ -268,6 +268,8 @@ describe("use_hovercraft(max_pins =, keys =)", {
     for (bad in list(0, 11, 2.5, NA, "3", c(2, 3), NULL, -1)) {
       expect_error(use_hovercraft(max_pins = bad), class = "hc_error_argument")
     }
+    # Written out on purpose, not read from the contract: the help page states it, so an engine copy that changes it must
+    # fail here and bring the help page along.
     expect_no_error(use_hovercraft(max_pins = 10))
     expect_error(use_hovercraft(max_pins = 11), "10")
   })

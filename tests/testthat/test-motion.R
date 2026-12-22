@@ -23,6 +23,8 @@ describe("tip_motion()", {
     expect_error(tip_motion(exit = "slide"), "mirror", class = "hc_error_style_motion")
     expect_error(tip_motion(speed = "quick"), "normal", class = "hc_error_style_motion")
     expect_error(tip_motion(across = "move"), "glide", class = "hc_error_style_motion")
+    # Written out on purpose, not read from the contract: the help page states it, so an engine copy that changes it must
+    # fail here and bring the help page along.
     expect_error(tip_motion(delay = 801), "800", class = "hc_error_style_range")
     expect_error(tip_motion(delay = 0.5), class = "hc_error_style_range")
     expect_error(tip_motion(enter = 1), class = "hc_error_argument")
