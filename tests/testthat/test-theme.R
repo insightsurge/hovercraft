@@ -843,7 +843,12 @@ describe("the contrast check with the helpers", {
         class = "hc_warning_contrast"
       )
     }
-    expect_no_warning(tip_theme(base = tip_base(focus = "#dddddd")))
+    # The focus ring is a mark: it needs the contract's lower ratio, and is measured on the tip's fill.
+    expect_warning(
+      tip_theme(base = tip_base(focus = "#dddddd")),
+      "focus ring `#dddddd` on the tip's fill `#f8f8f8`",
+      class = "hc_warning_contrast"
+    )
   })
 
   it("warns once when a block takes a colour that is measured elsewhere", {
@@ -882,15 +887,23 @@ describe("the contrast check with the helpers", {
       "buttons words `#0f766e` on the heading fill `#0f766e`",
       class = "hc_warning_contrast"
     )
-    # No buttons block: the accent, then the tip's words, are the buttons' words.
+    # No buttons block: the accent, then the tip's words, are the buttons' words. The quiet words and the code
+    # background are given, so the buttons are the one thing that fails.
     expect_warning(
-      tip_theme(heading = band, light = list(text = "#0f766e"), mode = "light"),
+      tip_theme(
+        heading = band,
+        light = list(text = "#0f766e", code_bg = "#ffffff"),
+        base = tip_base(muted = "#0f766e"),
+        mode = "light"
+      ),
       "buttons words `#0f766e` on the heading fill",
       class = "hc_warning_contrast"
     )
+    # The tip's own quiet words and code background are given, so only the buttons are left to measure.
     expect_no_warning(tip_theme(
+      light = list(code_bg = "#134e4a"),
       heading = band,
-      base = tip_base(fill = "#0f766e", colour = "#ffffff", accent = "#ffffff"),
+      base = tip_base(fill = "#0f766e", colour = "#ffffff", accent = "#ffffff", muted = "#ffffff"),
       mode = "light"
     ))
     expect_no_warning(tip_theme(
@@ -917,9 +930,11 @@ describe("the contrast check with the helpers", {
       "code words `#e2e8f0` on the tip's code_bg `#f1f5f9`",
       class = "hc_warning_contrast"
     )
+    # With neither, the code is drawn on the tip's words mixed 12% over its fill: #1d1f21 over #f8f8f8 is #dedede.
     expect_warning(
       tip_theme(code = tip_box(font = tip_font(colour = "#f8f8f8")), mode = "light"),
-      "code words `#f8f8f8` on the tip's fill `#f8f8f8`",
+      "code words `#f8f8f8` on the code background (the tip's words at 12% over its fill) `#dedede`",
+      fixed = TRUE,
       class = "hc_warning_contrast"
     )
   })
@@ -1145,11 +1160,14 @@ describe("the contrast check of a preset's own words on a fill the theme changes
 describe("the contrast check of a preset's muted, link and accent colours on the theme's fill (#382)", {
   said <- function(code) vapply(warnings_of(code), conditionMessage, "")
   oneline <- function(x) gsub("\\s+", " ", x)
+  # The preset's focus ring is measured on the theme's fill too (#433); these tests give a ring that passes on the dark
+  # fill, so they measure only the colours they name.
+  ring <- tip_base(focus = "#ffffff")
 
   it("warns in light mode, naming the colour, the fill and the ratio, and says to give muted and accent", {
     got <- warnings_of(tip_style(
       "modern",
-      theme = tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light")
+      theme = tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), base = ring, mode = "light")
     ))
     expect_length(got, 2L)
     for (w in got) {
@@ -1201,7 +1219,7 @@ describe("the contrast check of a preset's muted, link and accent colours on the
   })
 
   it("does not warn when the theme gives its own muted, link and accent", {
-    own <- tip_base(muted = "#cbd5e1", link = "#ffffff", accent = "#ffffff")
+    own <- tip_base(muted = "#cbd5e1", link = "#ffffff", accent = "#ffffff", focus = "#ffffff")
     expect_no_warning(tip_style(
       "modern",
       theme = tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), base = own, mode = "light")
@@ -1209,12 +1227,14 @@ describe("the contrast check of a preset's muted, link and accent colours on the
     # In dark mode a light fill is where the preset's own pale colours fail, so only `base = own` can prevent the
     # warning: the same theme without it warns, and with dark colours of its own it does not.
     pale <- list(dark = list(bg = "#f5f5f5", text = "#111111"), mode = "dark")
+    # The theme gives the rest, so the preset's muted colour is the one that fails.
+    rest <- tip_base(link = "#1e3a8a", accent = "#1e3a8a", focus = "#1e3a8a")
     expect_warning(
-      tip_style("modern", theme = do.call(tip_theme, pale)),
+      tip_style("modern", theme = do.call(tip_theme, c(pale, list(base = rest)))),
       "In dark mode the preset's muted colour",
       class = "hc_warning_contrast"
     )
-    own_dark <- tip_base(muted = "#334155", link = "#1e3a8a", accent = "#1e3a8a")
+    own_dark <- tip_base(muted = "#334155", link = "#1e3a8a", accent = "#1e3a8a", focus = "#1e3a8a")
     expect_no_warning(tip_style("modern", theme = do.call(tip_theme, c(pale, list(base = own_dark)))))
   })
 
@@ -1253,10 +1273,8 @@ describe("the contrast check of a preset's muted, link and accent colours on the
       text <- paste(oneline(said(tip_style(preset, theme = theme()))), collapse = " ")
       advised <- regmatches(text, gregexpr("(muted|link|accent)(?= = )", text, perl = TRUE))[[1]]
       expect_gt(length(advised), 0L)
-      expect_no_warning(tip_style(
-        preset,
-        theme = theme(do.call(tip_base, stats::setNames(rep(list("#ffffff"), length(advised)), unique(advised))))
-      ))
+      advice <- stats::setNames(rep(list("#ffffff"), length(unique(advised))), unique(advised))
+      expect_no_warning(tip_style(preset, theme = theme(do.call(tip_base, c(advice, list(focus = "#ffffff"))))))
       unique(advised)
     }
     expect_setequal(follow("modern"), c("muted", "link", "accent"))
@@ -1267,7 +1285,7 @@ describe("the contrast check of a preset's muted, link and accent colours on the
       "modern",
       theme = tip_theme(
         light = list(bg = "#101418", text = "#f2f2f2"),
-        base = tip_base(muted = "#cbd5e1", accent = "#ffffff"),
+        base = tip_base(muted = "#cbd5e1", accent = "#ffffff", focus = "#ffffff"),
         mode = "light"
       )
     )))
@@ -1277,17 +1295,20 @@ describe("the contrast check of a preset's muted, link and accent colours on the
   it("is made by tip_on() as by tip_style(), and not for the preset \"none\"", {
     style <- tip_style(
       "modern",
-      theme = quiet(tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light"))
+      theme = quiet(tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), base = ring, mode = "light"))
     )
     expect_length(
-      warnings_of(tip_style("modern", theme = tip_theme(light = list(bg = "#101418", text = "#f2f2f2")))),
+      warnings_of(tip_style("modern", theme = tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), base = ring))),
       2L
     )
     expect_no_warning(tip_on(htmltools::tags$button("Go"), "Hi", style = style))
     got <- warnings_of(tip_on(
       htmltools::tags$button("Go"),
       "Hi",
-      style = tip_style("modern", theme = tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light"))
+      style = tip_style(
+        "modern",
+        theme = tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), base = ring, mode = "light")
+      )
     ))
     expect_length(got, 2L)
     expect_s3_class(got[[1]], "hc_warning_contrast")
@@ -1426,5 +1447,179 @@ describe("tip_theme(pulse =)", {
       format(tip_theme(pulse = c("#c026d3", dark = "#f0abfc"))),
       "tip_theme(light = list(pulse = \"#c026d3\"), dark = list(pulse = \"#f0abfc\"))"
     )
+  })
+})
+
+describe("the contrast pairs of the engine's contract (#433)", {
+  rules <- tip_contract()$presets_fields$contrast
+
+  it("knows every pair the contract declares, measured or not", {
+    pairs <- vapply(rules$pairs, function(p) p$pair, "")
+    expect_setequal(c(tip_contrast_measured, tip_contrast_unmeasured), pairs)
+    expect_length(intersect(tip_contrast_measured, tip_contrast_unmeasured), 0L)
+  })
+
+  it("takes each pair's ratio from the contract", {
+    for (p in rules$pairs) {
+      expect_identical(tip_contrast_needs(p$pair), p$needs)
+    }
+  })
+
+  said <- function(code) vapply(warnings_of(code), conditionMessage, "")
+
+  it("measures the quiet words the engine mixes when no muted colour is given, in light and dark", {
+    # 78% of #6b6b6b (107) over #ffffff (255) is 139.56, so #8c8c8c, 3.36:1 on white; the words alone are 5.33:1.
+    expect_warning(
+      tip_theme(light = list(bg = "#ffffff", text = "#6b6b6b"), mode = "light"),
+      "quiet words `#8c8c8c`",
+      class = "hc_warning_contrast"
+    )
+    # In dark mode, 78% of #8a8a8a (138) over black is #6c6c6c, 4.00:1; the words alone are 6.08:1.
+    expect_warning(
+      tip_theme(dark = list(bg = "#000000", text = "#8a8a8a"), mode = "dark"),
+      "In dark mode the quiet words `#6c6c6c`",
+      class = "hc_warning_contrast"
+    )
+    expect_no_match(
+      said(tip_theme(light = list(bg = "#ffffff", text = "#6b6b6b"), base = tip_base(muted = "#595959"))),
+      "quiet words"
+    )
+    # A preset's own muted colour is drawn, so the quiet words are not.
+    expect_no_match(
+      said(tip_style("modern", theme = tip_theme(light = list(text = "#6b6b6b"), mode = "light"))),
+      "quiet words"
+    )
+  })
+
+  it("measures the code background the engine mixes when none is given", {
+    # 12% of #767676 (118) over #ffffff is 238.56, so #efefef; the words are 4.54:1 on white, 3.95:1 on it.
+    words <- list(bg = "#ffffff", text = "#767676")
+    ring <- tip_base(muted = "#595959")
+    expect_warning(
+      tip_theme(light = words, base = ring, mode = "light"),
+      "code background `#efefef`",
+      class = "hc_warning_contrast"
+    )
+    given <- list(
+      role = tip_theme(light = c(words, code_bg = "#ffffff"), base = ring, mode = "light"),
+      block = tip_theme(light = words, base = ring, code = tip_box(fill = "#ffffff"), mode = "light")
+    )
+    for (theme in given) {
+      expect_no_warning(tip_theme_contrast(theme, NULL))
+    }
+    # dense has a code background of its own: that one is measured, not a mix.
+    expect_no_match(
+      said(tip_style("dense", theme = tip_theme(light = list(text = "#707070"), mode = "light"))),
+      "code background"
+    )
+  })
+
+  it("leaves the mixes alone when the words already fail on the fill", {
+    got <- said(tip_theme(light = list(bg = "#ffffff", text = "#dddddd"), mode = "light"))
+    expect_length(got, 1L)
+    expect_match(got, "text `#dddddd` on its bg `#ffffff`")
+  })
+
+  it("measures the focus ring the theme gives, a dark mode that leaves it out taking light's", {
+    # #555555 is 7.46:1 on white and 2.82:1 on black.
+    got <- said(tip_theme(
+      light = list(bg = "#ffffff"),
+      dark = list(bg = "#000000"),
+      base = tip_base(focus = "#555555")
+    ))
+    expect_match(got, "In dark mode the focus ring `#555555` on the tip's fill `#000000`", all = FALSE, fixed = TRUE)
+    expect_no_match(got, "In light mode the focus ring", fixed = TRUE)
+    expect_no_warning(tip_theme(base = tip_base(focus = "--brand-ring")))
+  })
+
+  it("measures the preset's focus ring on a fill the theme gives, and names the argument to give", {
+    got <- said(tip_style(
+      "modern",
+      theme = tip_theme(
+        light = list(bg = "#101418", text = "#f2f2f2"),
+        base = tip_base(muted = "#cbd5e1", link = "#ffffff", accent = "#ffffff"),
+        mode = "light"
+      )
+    ))
+    expect_length(got, 1L)
+    expect_match(got, "preset's focus ring `#1D4ED8` on the tip's fill `#101418` has contrast 2.76:1", fixed = TRUE)
+    expect_match(got, "give `tip_theme(base = tip_base(focus = ))`", fixed = TRUE)
+  })
+
+  it("never measures an edge: the tip's, a block's, or a preset's on the theme's fill", {
+    expect_no_warning(tip_theme(light = list(bg = "#ffffff", border = "#eeeeee"), mode = "light"))
+    expect_no_warning(tip_theme(base = tip_base(border = "#eeeeee")))
+    expect_no_warning(tip_theme(badge = tip_box(border = "#eeeeee"), buttons = tip_box(border = "#eeeeee")))
+    # sober's edge #59626D and its badge's are 1.82:1 on this navy.
+    own <- tip_base(muted = "#dbeafe", link = "#dbeafe", accent = "#dbeafe")
+    expect_no_warning(tip_style("sober", theme = tip_theme(light = list(bg = "#1b3a6b", text = "#ffffff"), base = own)))
+  })
+
+  it("turns the new pairs off with the option, as the others", {
+    withr::local_options(hovercraft.contrast_warnings = FALSE)
+    expect_no_warning(tip_theme(light = list(bg = "#ffffff", text = "#6b6b6b")))
+    expect_no_warning(tip_theme(base = tip_base(focus = "#dddddd")))
+  })
+
+  it("leaves a bslib theme's border alone, and measures its quiet words", {
+    skip_if_not_installed("bslib")
+    expect_no_warning(tip_as_theme(bslib::bs_theme(version = 5)))
+    # minty's words are 6.54:1 on its tertiary fill, its quiet words 3.91:1.
+    expect_warning(
+      tip_as_theme(bslib::bs_theme(version = 5, preset = "minty")),
+      "In light mode the quiet words",
+      class = "hc_warning_contrast"
+    )
+  })
+
+  it("measures a code block's own words on the code background the engine mixes when none is given", {
+    # 12% of black over white is 224.4, so #e0e0e0; #6f6f6f is 4.97:1 on white but 3.81:1 on it.
+    expect_warning(
+      tip_theme(
+        light = list(bg = "#ffffff", text = "#000000"),
+        base = tip_base(muted = "#444444"),
+        code = tip_box(colour = "#6f6f6f"),
+        mode = "light"
+      ),
+      "code words `#6f6f6f` on the code background (the tip's words at 12% over its fill) `#e0e0e0`",
+      fixed = TRUE,
+      class = "hc_warning_contrast"
+    )
+  })
+
+  it("measures the title's icon of a preset that draws one, on the heading's fill, in light and dark", {
+    # terminal draws a title icon in its accent (#6A3FC9, dark #BD93F9); a heading filled with the accent hides it.
+    got <- said(tip_style(
+      "terminal",
+      theme = tip_theme(heading = tip_box(fill = c(light = "#6A3FC9", dark = "#BD93F9")))
+    ))
+    expect_match(
+      got,
+      "In light mode the title's icon `#6A3FC9` on the heading fill `#6a3fc9`",
+      all = FALSE,
+      fixed = TRUE
+    )
+    expect_match(
+      got,
+      "In dark mode the title's icon `#BD93F9` on the heading fill `#bd93f9`",
+      all = FALSE,
+      fixed = TRUE
+    )
+    expect_match(got, "colour in `tip_theme(base = tip_base(accent = ))`", all = FALSE, fixed = TRUE)
+    # modern draws no title icon, so the same heading says nothing about one.
+    expect_no_match(
+      said(tip_style("modern", theme = tip_theme(heading = tip_box(fill = c(light = "#1D4ED8", dark = "#60A5FA"))))),
+      "title's icon"
+    )
+  })
+
+  it("keeps every shipped preset quiet on its own colours, in light and dark", {
+    # The theme gives the preset's own fill, so the preset's words, marks and mixes are all measured on it.
+    for (preset in tip_preset_names()) {
+      file <- tip_preset_file(preset)
+      theme <- tip_theme(light = list(bg = file$light$bg), dark = list(bg = file$dark$bg))
+      said <- vapply(warnings_of(tip_style(preset, theme = theme)), conditionMessage, "")
+      expect_identical(said, character(), label = preset)
+    }
   })
 })

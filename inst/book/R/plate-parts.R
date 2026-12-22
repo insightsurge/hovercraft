@@ -267,8 +267,10 @@ plate_parts_ui <- function() {
       "above and below the title and an icon before it (`FALSE` turns off a preset's icon). A block with a box takes a `tip_box()`: `heading`, `badge`,",
       "`code`, `output`, `more` and `buttons`. A colour may be a pair with a dark one, a bare number or text of whole digits is pixels, and",
       "other text carries its unit. Two themes add up with `+`, and the right side wins value by value. With a preset,",
-      "the preset's own `muted`, `link` and `accent` that the theme leaves out are measured for contrast on the fill the",
-      "theme gives, so give your own in `tip_base()` when one warns."
+      "the preset's own `muted`, `link`, `accent` and `focus` that the theme leaves out are measured for contrast on the",
+      "fill the theme gives, so give your own in `tip_base()` when one warns. With no `muted` and no code background,",
+      "the quiet words and the code's fill that the hovercraft tip engine mixes from the words are measured too, and so",
+      "is a preset's title icon on the heading; an edge is yours to choose and is never measured."
     )),
     caption = paste(
       "One tag and one template, dressed in two looks. Each colour is a light and dark pair, and each is measured for",

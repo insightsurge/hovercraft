@@ -13,11 +13,7 @@ tip_join_anchors <- function() unlist(tip_size_field("join_anchor")$values)
 tip_join_size_rule <- function(type) tip_size_field("join_size")$by_join[[type]]
 
 # The contract's contrast target for join_colour on the tip's fill (3:1).
-tip_join_contrast_target <- function() {
-  pairs <- tip_contract()$presets_fields$contrast$pairs
-  hit <- Filter(function(p) identical(p$pair, "join_colour/bg"), pairs)
-  hit[[1]]$needs
-}
+tip_join_contrast_target <- function() tip_contrast_needs("join_colour/bg")
 
 new_tip_join <- function(type = NULL, size = NULL, anchor = NULL, colour = NULL) {
   out <- Filter(Negate(is.null), list(type = type, size = size, anchor = anchor, colour = colour))
@@ -138,7 +134,7 @@ tip_join_contrast <- function(colour, call, type = NULL, theme = NULL, assumed =
       "A join needs %s:1. The colours are kept; change the join colour or the fill.",
       target
     )
-    found <- tip_pair_add(found, paste(ink, fill), ink, fill, mode, said, hint)
+    found <- tip_pair_add(found, paste(ink, fill), ink, fill, mode, said, hint, pair = "join_colour/bg")
   }
   for (pair in found) {
     ratio <- tip_contrast(pair$ink, pair$fill)

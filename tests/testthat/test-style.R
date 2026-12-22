@@ -98,18 +98,34 @@ describe("tip_style()", {
     words <- function(ink) substitute(tip_theme(light = list(text = ink), mode = "light"), list(ink = ink))
     expect_warning(eval(words("#767676")), "#f8f8f8", class = "hc_warning_contrast")
     expect_warning(tip_style(theme = eval(words("#767676"))), "#f8f8f8", class = "hc_warning_contrast")
-    expect_no_warning(got <- tip_style("modern", theme = eval(words("#767676"))))
+    # On modern's fill the words pass; only the code background the engine mixes from them, 12% of #767676 over
+    # #FFFFFF (#efefef), is below 4.5:1, and it is mixed over the preset's fill, not bslib's.
+    expect_warning(
+      got <- tip_style("modern", theme = eval(words("#767676"))),
+      "code background `#efefef`",
+      class = "hc_warning_contrast"
+    )
     expect_identical(got$theme$light$text, "#767676")
     expect_identical(got$preset, "modern")
   })
 
   it("measures the preset's code background when the theme gives none", {
-    expect_no_warning(tip_theme(light = list(text = "#707070"), mode = "light"))
-    expect_warning(
-      tip_style("dense", theme = tip_theme(light = list(text = "#707070"), mode = "light")),
-      "code_bg `#e6f4f1`",
-      class = "hc_warning_contrast"
-    )
+    said <- function(code) {
+      got <- character()
+      withCallingHandlers(code, hc_warning_contrast = function(w) {
+        got <<- c(got, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      })
+      got
+    }
+    # With no preset there is no code background to give: the engine mixes 12% of the words over bslib's #f8f8f8
+    # (#e8e8e8), and its quiet words fail too (#707070 is 4.66:1 on #f8f8f8, but 3.08:1 once mixed 78% over it).
+    alone <- said(tip_theme(light = list(text = "#707070"), mode = "light"))
+    expect_match(alone, "code background `#e8e8e8`", all = FALSE, fixed = TRUE)
+    expect_match(alone, "quiet words", all = FALSE, fixed = TRUE)
+    expect_no_match(alone, "code_bg", fixed = TRUE)
+    dense <- said(tip_style("dense", theme = tip_theme(light = list(text = "#707070"), mode = "light")))
+    expect_match(dense, "code_bg `#e6f4f1`", all = FALSE, fixed = TRUE)
   })
 
   it("measures against bslib's default with the preset none, and warns once with a preset", {

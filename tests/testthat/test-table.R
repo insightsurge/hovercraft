@@ -1471,7 +1471,12 @@ describe("tip_table() with a toolbar", {
   })
 
   it("measures a cell's theme against its row's preset when the table has no style", {
-    dark_fill <- tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light")
+    # The ring passes on the dark fill, so only the preset's muted and accent fail on it.
+    dark_fill <- tip_theme(
+      light = list(bg = "#101418", text = "#f2f2f2"),
+      base = tip_base(focus = "#ffffff"),
+      mode = "light"
+    )
     got <- contrast_warnings(
       tip_table(
         dt(),
@@ -1487,7 +1492,12 @@ describe("tip_table() with a toolbar", {
   })
 
   it("signals every failing check once per distinct message across cells", {
-    dark_fill <- tip_theme(light = list(bg = "#101418", text = "#f2f2f2"), mode = "light")
+    # The ring passes on the dark fill, so only the preset's muted and accent fail on it.
+    dark_fill <- tip_theme(
+      light = list(bg = "#101418", text = "#f2f2f2"),
+      base = tip_base(focus = "#ffffff"),
+      mode = "light"
+    )
     got <- contrast_warnings(
       tip_table(
         dt(),

@@ -207,7 +207,8 @@ describe("tip_style(join = tip_join())", {
             colour = "#ffffff",
             muted = "#dbeafe",
             link = "#dbeafe",
-            accent = "#dbeafe"
+            accent = "#dbeafe",
+            focus = "#dbeafe"
           )
         ),
         join = tip_join(colour = "#93C5FD")
