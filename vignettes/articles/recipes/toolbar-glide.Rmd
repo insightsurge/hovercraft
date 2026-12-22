@@ -1,0 +1,54 @@
+---
+title: "A toolbar whose tip glides along"
+description: >
+  A row of icon buttons shares one tip that moves with the pointer, and stays shut while the pointer only passes by.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "toolbar-glide"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+A toolbar of small icon buttons needs a tip on each, because the icons alone do not say what they do. With the usual
+motion, a reader looking for one of them sees a tip close and another appear at every button. The tips should also stay
+shut while a pointer is only crossing the row.
+
+Rest on a button, then move along the row.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+`across = "glide"` helps where the items sit side by side and the reader goes from one to the next: the open tip
+travels to the new button, so the eye has one thing to follow. Between items far apart, such as the rows of a long form,
+the travel is more to watch than it is worth, and the default `"jump"` is better.
+
+`delay` guards only the first tip. It is how long the pointer rests before anything shows, 300 milliseconds when you
+set nothing, so at 500 a pointer crossing the toolbar opens nothing. Once a tip is open, the next button's tip follows
+at once, so a long delay costs a reader who is looking through the icons one wait, not five. Keep the buttons touching:
+a pause in a wide gap between them ends the glide.
+
+`enter = "rise"` is how the first tip arrives and `exit = "fade"` how the last one goes, when the pointer leaves the
+row. Between two touching buttons neither plays, because the glide takes their place.
+
+A reader who asks the system for less motion gets no travel. The tip fades in briefly at the new button.
+
+A button with no words also needs a name for screen readers. `tip_on()` gives it the tip's text as its `aria-label`,
+as long as the tip is plain `text` and the button has no label of its own.
+
+## See also
+
+`r recipe_book(id)`

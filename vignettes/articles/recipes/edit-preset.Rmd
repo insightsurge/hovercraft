@@ -1,7 +1,7 @@
 ---
-title: "Edit a preset one value at a time"
+title: "Edit a preset to make it your own"
 description: >
-  Keep the look of a preset and change only what you name, here the corners and the typeface.
+  Start from a preset, change a value or two, give your own colours for light and dark, or let a bslib theme do it.
 ---
 
 ```{r, include = FALSE}
@@ -15,9 +15,12 @@ recipe_needs(id)
 
 ## The problem
 
-A preset is nearly right. The reader wants its colours and layout, with square corners and a serif typeface.
+A preset is nearly right, but its corners, typeface or colours are not the team's. The reader wants to keep the rest
+of it, and to know how much of this the app's own theme already does.
 
-Pin the first tip with its pin button, then rest on the second button to compare the two.
+Rest on each button. On a wide screen, pin the tips with their pin buttons to compare them side by side. On this page
+the first tip takes this website's theme, as it takes the app's theme in the app, and the switch at the top of the site
+does the job of the app's own dark mode switch.
 
 ```{r, echo = FALSE}
 recipe_show(id)
@@ -30,14 +33,21 @@ recipe_show(id)
 
 ## How it works
 
-`tip_style("modern", theme = )` starts from the preset and puts the theme's values over it. Everything the theme does
-not name stays as the preset drew it, so `tip_theme(light = list(radius = 0))` changes the corner and nothing else. A
-value set only in `light` holds in dark too.
+Look at the first button before writing any style. A tip with none reads the page's Bootstrap variables, so it already
+has the colours and typeface of a `bslib::bs_theme()` and turns dark with `bslib::input_dark_mode()` (bslib 0.6.0 or
+later). If that is the look you want, you are done.
 
-Here the edited style is on one tag. To use it for the whole page, give it to `use_hovercraft(style = square)`. Keep the
-preset and the theme in the same `tip_style()`: a preset named on a tag wins over a theme set for the page.
+`tip_style("sober", theme = )` starts from a preset and lays the theme over it value by value, so name only what you
+change. Everything else stays as the preset drew it. A preset brings its own colours and typeface, so from here the
+tip no longer follows the bslib theme.
 
-A preset was drawn as a whole, so look at the result in light and dark before you ship it.
+Your own colours need two sets. A colour given only in `light` is used on a dark page too, which suits a corner or a
+typeface and seldom suits a fill. The preset also has quiet colours of its own, for labels and links, that now sit on
+your fill. The fills here are very pale and very dark so that those stay readable. From hovercraft 0.2.0, `tip_style()`
+checks them and warns when one is hard to read.
+
+Keep the preset and the theme in the same `tip_style()`. A theme set for the whole page loses to a preset named on a
+tag.
 
 ## See also
 

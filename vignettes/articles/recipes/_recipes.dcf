@@ -48,44 +48,14 @@ book: in_place
 alt: A table of four requests; under the row R-103 a card says R-103: Hares, 3800 and holds the choices Approve and Reject and a Save button, and the app says R-103: approved.
 live: no
 
-id: preset
-title: Pick a preset for the whole page
-category: Looks
-tags: preset, use_hovercraft, tip_presets, style, look
-summary: One name in use_hovercraft() gives every tip on the page the same ready-made look.
-needs: 0.1.0
-book: looks
-alt: Under the line that lists the presets, the tip of the button Study A shows a blue title band over Subjects 240 and Sites 12.
-live: yes
-
-id: brand-colours
-title: Your own colours in light and dark
-category: Looks
-tags: tip_theme, brand, colour, color, dark mode, radius
-summary: Give the tips your brand's colours, with a second set that takes over when the page turns dark.
-needs: 0.1.0
-book: colours
-alt: The tip of the button Publish is filled in the brand's green and says Sends the report to the finance team.
-live: yes
-
-id: bslib-theme
-title: Tips that follow a bslib theme
-category: Looks
-tags: bslib, bs_theme, theme, dark mode, font, Bootstrap
-summary: Theme the app with bslib and the tips take its colours and typeface with no code of their own.
-needs: 0.1.0
-book: colours
-alt: A themed app with a rounded blue button Run the model; its tip has the same serif typeface and a shade of the page's colour and says Writes results.csv in two minutes.
-live: no
-
 id: edit-preset
-title: Edit a preset one value at a time
+title: Edit a preset to make it your own
 category: Looks
-tags: tip_style, preset, theme, radius, font, override
-summary: Keep the look of a preset and change only what you name, here the corners and the typeface.
+tags: tip_style, tip_theme, preset, sober, bslib, bs_theme, brand, colours, colors, dark mode, radius, font
+summary: Start from a preset, change a value or two, give your own colours for light and dark, or let a bslib theme do it.
 needs: 0.1.0
 book: presets
-alt: Two tips, one above the other, with the same words: the one by As shipped has round corners and a sans typeface, the one by Edited has square corners and a serif typeface.
+alt: Three buttons with a pinned tip each, all saying Monthly report, Built from 12 files. Theme only has a tip in the shade and serif typeface of the page, Two values changed has a rounded tip in a monospace typeface, and Team colours has a green tip.
 live: yes
 
 id: tip-parts
@@ -96,16 +66,6 @@ summary: Set the title band, labels, values and code block of a tip one at a tim
 needs: 0.2.0
 book: parts
 alt: The tip of the button Nightly load has a purple title band reading NIGHTLY LOAD with a white pin button on it, the fields Owner and Rows, a query in its own box and Last run Monday at the foot.
-live: yes
-
-id: size-spacing
-title: Size and spacing
-category: Looks
-tags: tip_style, gap, max_width, pin_width, width, wrap
-summary: Set how far a tip sits from its tag, how wide a hint grows and how wide a pinned tip grows.
-needs: 0.1.0
-book: size
-alt: A narrow tip beside the button Rest on me and a wide pinned tip beside the button Pin me, both with the same long note and set well apart from their buttons.
 live: yes
 
 id: marker
@@ -128,25 +88,25 @@ book: join
 alt: Five buttons in a row: arrow, line, leader, curve and tuned. A thick amber curve joins the tuned button, near its left end, to its tip, which says The same curve, thicker, near the start of the button and in amber.
 live: yes
 
-id: motion
-title: How a tip enters and leaves
+id: toolbar-glide
+title: A toolbar whose tip glides along
 category: Looks
-tags: tip_motion, tip_style, motion, enter, exit, glide, delay, speed
-summary: Choose how a tip comes in and goes out, whether it glides from one item to the next, and how long the pointer rests first.
+tags: tip_motion, glide, delay, toolbar, icon buttons, reduced motion, btn-group
+summary: A row of icon buttons shares one tip that moves with the pointer, and stays shut while the pointer only passes by.
 needs: 0.2.0
 book: looks
-alt: Three buttons, Cut, Copy and Paste. Under Copy a small tip says Copies the selected rows.
+alt: A toolbar of five icon buttons. A small tip under the middle one says Choose columns.
 live: yes
 
-id: pulse
-title: Draw the eye to a tip worth seeing
+id: new-feature
+title: Announce a new feature
 category: Looks
-tags: pulse, tip_style, tip_theme, glow, ring, dot, new feature
-summary: A soft pulse around a new button says it has a tip worth reading, and stops once the reader looks.
+tags: pulse, events, hint, new feature, tip_style, ring, renderUI, seen, remember
+summary: A new button pulses until the reader has looked at its tip, and stays quiet for that reader on later visits.
 needs: 0.2.0
 book: looks
-alt: Three buttons: Save, Export to Excel and Share a link. A magenta ring surrounds Export to Excel, and a small magenta dot sits on the top right corner of Share a link.
-live: yes
+alt: Three buttons: Refresh, Export and Compare with last month. A blue ring surrounds Compare with last month.
+live: no
 
 id: template-record
 title: A template filled from a record
@@ -178,14 +138,14 @@ book: pins
 alt: A pinned tip under the button How to rerun has the title Rerun the import, the line import_visits(since = "2026-12-01") in a code box and a Copy button with Copied beside it; below it the app says Copied the code.
 live: yes
 
-id: more
-title: A short tip with more on request
+id: long-definition
+title: A long definition kept short
 category: Content and templates
-tags: more, tip_more, long form, More button, Less
-summary: Keep the tip short, and let a More button open the longer explanation in the same tip.
+tags: more, tip_more, pin, definition, glossary, record, placeholders, measure, KPI
+summary: A measure's name gives one line first, and the full rule, what it leaves out and the source behind More.
 needs: 0.1.0
 book: more
-alt: The tip of the button Export says Saves the table as a CSV file; below a line it says One row for each visit in the current filter, and a Less button sits at the bottom right. A second sentence says dates are written year-month-day and the columns follow the order on screen.
+alt: Two measures, Screen failure rate 18% and Dropout rate 6%. A pinned tip under the first gives its one line, then the rule, what it leaves out and the source, with a Less button.
 live: yes
 
 id: static-page
@@ -197,46 +157,6 @@ needs: 0.1.0
 book: start
 alt: A knitted report; the tip of the button North reads North clinic, Visits 1840 and Staff 12.
 live: no
-
-id: pin
-title: Let the reader keep a tip open
-category: Behaviour
-tags: pin, pin button, P key, keep open, click, pin = "click"
-summary: A pin button and the P key keep a tip open while the reader works; a click can pin a tag with nothing else to click.
-needs: 0.1.0
-book: pins
-alt: The button Run the checks with a tip above it that lists three checks and has a pin button, beside a box Clinic 7: 41 visits whose tip is pinned below it, with a close button.
-live: yes
-
-id: pin-keys
-title: Several pinned tips, and keyboard keys
-category: Behaviour
-tags: max_pins, keys, pin, P key, M key, shortcut, compare
-summary: Let the reader keep several tips open at once, and switch off the letter keys of a tip when the app has its own.
-needs: 0.1.0
-book: pin_limits
-alt: Three buttons, North, South and East, each with its own pinned tip beside it that gives its visits this week, and a close button on each tip.
-live: yes
-
-id: placement
-title: Where the tip opens
-category: Behaviour
-tags: placement, top, bottom, left, right, auto, side, flip
-summary: Choose the side of a tag where its tip opens, so it covers nothing the reader needs.
-needs: 0.1.0
-book: placement
-alt: Four buttons, top, left, right and bottom, set out as a cross, each with a pinned tip on the side its name gives: Opens above, Opens left, Opens right and Opens below.
-live: yes
-
-id: words
-title: Change the built-in words: Copy, Close, More
-category: Behaviour
-tags: labels, words, language, Copy, Close, More, translate
-summary: Give the buttons and names a tip draws for itself your own words, for the whole page or for one tag.
-needs: 0.1.0
-book: words
-alt: The pinned tip of the button Nightly backup with a title, a line of text and a code block, a button Copy command under the code, and a button Read on at the foot.
-live: yes
 
 id: which-pinned
 title: Know which tip the reader pinned

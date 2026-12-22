@@ -348,37 +348,37 @@ recipes <- list(
     done = "document.getElementById('decided').textContent === 'R-103: approved' &&
       !!document.querySelector('#decide')?.offsetParent"
   ),
-  preset = list(
-    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#study"),
-    done = "document.body.innerText.includes('Subjects')"
-  ),
-  `brand-colours` = list(
-    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#publish"),
-    done = "document.body.innerText.includes('Sends the report')"
-  ),
-  `bslib-theme` = list(
-    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#run"),
-    done = "document.body.innerText.includes('two minutes')"
-  ),
-  # The shipped tip stays pinned above the edited one, so the two can be compared
+  # All three tips pinned, so that the three looks show at once
   `edit-preset` = list(
     steps = function(session, evaluate, wait_for) {
-      pin_by_key(session, evaluate, "#shipped")
-      rest_on(session, evaluate, "#edited")
+      for (id in c("#themed", "#edited", "#green")) {
+        pin_by_key(session, evaluate, id)
+      }
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
     },
-    done = "document.body.innerText.split('Built from 12 files').length === 3"
+    # Each tip, found beside its own button, has its look: the theme's serif, the preset's fill with a rounder corner
+    # and monospace, and the team's fill. A style that did not apply saves no picture
+    done = "(() => {
+      const pins = [...document.querySelectorAll('.hc-tip-pin:not([hidden])')];
+      if (pins.length !== 3 || document.querySelector('[data-hc-open=hint]')) return false;
+      const beside = (id) => {
+        const b = document.querySelector(id).getBoundingClientRect(), y = b.y + b.height / 2;
+        const pin = pins.find((p) => p.getBoundingClientRect().top < y && p.getBoundingClientRect().bottom > y);
+        return pin && pin.innerText.includes('Built from 12 files') ? getComputedStyle(pin) : null;
+      };
+      const themed = beside('#themed'), edited = beside('#edited'), green = beside('#green');
+      if (!themed || !edited || !green) return false;
+      const dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+      const sober = dark ? 'rgb(24, 28, 33)' : 'rgb(251, 250, 246)';
+      const team = dark ? 'rgb(5, 46, 22)' : 'rgb(220, 252, 231)';
+      return themed.fontFamily.includes('Georgia') && ![sober, team].includes(themed.backgroundColor) &&
+        edited.fontFamily.includes('monospace') && edited.borderTopLeftRadius === '14px' &&
+        edited.backgroundColor === sober && green.backgroundColor === team;
+    })()"
   ),
   `tip-parts` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#job"),
     done = "document.body.innerText.includes('SELECT * FROM visits')"
-  ),
-  # A pinned tip and a hint together show both widths and the gap
-  `size-spacing` = list(
-    steps = function(session, evaluate, wait_for) {
-      pin_by_key(session, evaluate, "#pinned")
-      rest_on(session, evaluate, "#hint")
-    },
-    done = "document.body.innerText.split('Compares every visit').length === 3"
   ),
   # The box's tip opens below it and covers none of the marked words
   marker = list(
@@ -389,19 +389,36 @@ recipes <- list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#tuned"),
     done = "document.body.innerText.includes('The same curve')"
   ),
-  motion = list(
-    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#copy"),
-    done = "document.body.innerText.includes('Copies the selected rows')"
+  # The pointer goes from one button to the next without leaving the toolbar, so the tip glides to the second
+  `toolbar-glide` = list(
+    steps = function(session, evaluate, wait_for) {
+      rest_on(session, evaluate, "#sort")
+      wait_for("document.body.innerText.includes('Sort by visit date')")
+      at <- jsonlite::fromJSON(evaluate(
+        "(() => { const r = document.querySelector('#columns').getBoundingClientRect();
+          return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()"
+      ))
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = at[[1]], y = at[[2]])
+    },
+    # The tip says the second button's words, has stopped moving and lies under that button
+    done = "(() => {
+      const tip = document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden])');
+      if (!tip || !tip.innerText.includes('Choose columns') || document.getAnimations().length) return false;
+      const t = tip.getBoundingClientRect(), b = document.querySelector('#columns').getBoundingClientRect();
+      return Math.abs(t.left - b.left) < 4 && t.top >= b.bottom;
+    })()"
   ),
-  # A pulse stops once its tip has shown, so the pointer stays away from both buttons. A reader who asks for less
+  # A pulse stops once its tip has shown, so the pointer stays away from the buttons. A reader who asks for less
   # motion sees the pulse held still, which makes the same picture every time.
-  pulse = list(
+  `new-feature` = list(
     steps = function(session, evaluate, wait_for) {
       session$Emulation$setEmulatedMedia(features = list(list(name = "prefers-reduced-motion", value = "reduce")))
       session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
+      wait_for("!!document.querySelector('#compare')")
       Sys.sleep(0.5)
     },
-    done = "document.querySelectorAll('[data-hc-pulse]:not([data-hc-pulse-seen])').length === 2"
+    done = "document.querySelector('#compare[data-hc-pulse-shape=ring]:not([data-hc-pulse-seen])') !== null &&
+      !document.querySelector('[data-hc-open]')"
   ),
   `template-record` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#clinic_3"),
@@ -420,64 +437,26 @@ recipes <- list(
     },
     done = "document.getElementById('copied').textContent === 'Copied the code'"
   ),
-  # The long form opens in the same tip when the reader presses More
-  more = list(
+  # More opens the long form and pins the tip, so it stays when the pointer leaves
+  `long-definition` = list(
     steps = function(session, evaluate, wait_for) {
-      rest_on(session, evaluate, "#export")
+      rest_on(session, evaluate, "[data-hc-id=screen_failure]")
       wait_for("!![...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'More')?.offsetParent")
       evaluate("[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'More').click()")
+      wait_for("!!document.querySelector('.hc-tip-pin:not([hidden])')")
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
     },
-    done = "document.body.innerText.includes('Dates are written')"
+    done = "(() => {
+      const tip = document.querySelector('.hc-tip-pin:not([hidden])');
+      return !!tip && tip.innerText.includes('section 5.2') &&
+        [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Less' && b.offsetParent) &&
+        !document.querySelector('[data-hc-open=hint]');
+    })()"
   ),
   # A knitted R Markdown page, with no Shiny: the tip of a button filled from its row
   `static-page` = list(
     steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#north"),
     done = "document.body.innerText.includes('North clinic')"
-  ),
-  # The card's tip is pinned by a click; the button's hint shows above it
-  pin = list(
-    steps = function(session, evaluate, wait_for) {
-      rest_on(session, evaluate, "[data-hc-id=clinic]")
-      click_on(session, evaluate, "[data-hc-id=clinic]")
-      wait_for("!!document.querySelector('.hc-tip-pin:not([hidden])')")
-      rest_on(session, evaluate, "#run")
-    },
-    done = "document.body.innerText.includes('Dates are in order') && document.body.innerText.includes('6 more visits')"
-  ),
-  # The P key pins nothing, so the reader pins the three tips by their pin buttons
-  `pin-keys` = list(
-    steps = function(session, evaluate, wait_for) {
-      hint_handle <- ".hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle"
-      pin_by_key(session, evaluate, "#north")
-      Sys.sleep(0.5)
-      if (!isTRUE(evaluate("document.querySelectorAll('.hc-tip-pin:not([hidden])').length === 0"))) {
-        stop("pin-keys: the P key pinned a tip although keys = c(pin = FALSE)")
-      }
-      for (i in 1:3) {
-        rest_on(session, evaluate, c("#north", "#south", "#east")[[i]])
-        wait_for(sprintf("!!document.querySelector('%s')", hint_handle))
-        evaluate(sprintf("document.querySelector('%s').click()", hint_handle))
-        wait_for(sprintf("document.querySelectorAll('.hc-tip-pin:not([hidden])').length === %d", i))
-      }
-      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 380)
-    },
-    done = "document.querySelectorAll('.hc-tip-pin:not([hidden])').length === 3"
-  ),
-  # All four tips pinned, so that each side shows at once
-  placement = list(
-    steps = function(session, evaluate, wait_for) {
-      for (id in c("#to_top", "#to_left", "#to_right", "#to_bottom")) {
-        pin_by_key(session, evaluate, id)
-      }
-      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
-    },
-    # Each tip opens on the side its button names, none flipped for lack of room
-    done = "[...document.querySelectorAll('.hc-tip-pin:not([hidden])')].map((b) => b.dataset.side).sort().join() ===
-      'above,below,left,right'"
-  ),
-  words = list(
-    steps = function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#backup"),
-    done = "document.body.innerText.includes('Copy command') && document.body.innerText.includes('Read on')"
   ),
   `which-pinned` = list(
     steps = function(session, evaluate, wait_for) {
