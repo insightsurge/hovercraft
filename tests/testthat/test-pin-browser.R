@@ -346,8 +346,21 @@ describe("pins in a Shiny app", {
     page$hover("#row_e")
     expect_true(page$wait_pin_button())
     mouse_at(strip, click = TRUE)
-    expect_true(page$wait_until(sprintf("document.querySelector('%s .%s-copy') !== null", pinned_box, css)))
-    mouse_at(sprintf("%s .%s-copy", pinned_box, css), click = TRUE)
+    # The pinned tip grows out of the hint (200 ms), and its Copy button is there from the start: a box read while it
+    # grows moves before the click lands, and on a slow runner the click missed it and copied nothing. Wait until the
+    # tip is at rest and the button is what lies under its own middle.
+    copy <- sprintf("%s .%s-copy", pinned_box, css)
+    expect_true(page$wait_until(sprintf(
+      paste(
+        "(() => { const b = document.querySelector('%s'); const c = b?.querySelector('.%s-copy'); if (!c) return false;",
+        "if (b.dataset.joinDrawing || b.getAnimations({ subtree: true }).length) return false;",
+        "const r = c.getBoundingClientRect(); return document.elementFromPoint((r.left + r.right) / 2,",
+        "(r.top + r.bottom) / 2) === c; })()"
+      ),
+      pinned_box,
+      css
+    )))
+    mouse_at(copy, click = TRUE)
     expect_true(page$wait_text(
       "seen_e",
       "\"copy\":\\{\"field\":\"sql\",\"block\":0,\"ok\":true,\"by\":\"reader\",\"via\":\"click\"\\}"
