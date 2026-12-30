@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Until hovercraft is on CRAN, only the development version on `main` gets fixes. After that, the latest CRAN release
-does.
+The latest release on [CRAN](https://CRAN.R-project.org/package=hovercraft) gets security fixes; older releases do
+not. A fix is made in the development version on `main` first, and reaches CRAN as a new release.
 
 ## Reporting a vulnerability
 

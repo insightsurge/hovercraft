@@ -1,6 +1,8 @@
 # hovercraft <img src="man/figures/logo.png" align="right" height="139" alt="hovercraft logo: a pinned tip card with a pink header hovers on a cushion of air above a pink button, in a night-blue hexagon" />
 
 <!-- badges: start -->
+[![CRAN version](https://www.r-pkg.org/badges/version/hovercraft)](https://CRAN.R-project.org/package=hovercraft)
+[![CRAN downloads in total](https://cranlogs.r-pkg.org/badges/grand-total/hovercraft)](https://CRAN.R-project.org/package=hovercraft)
 [![R-CMD-check](https://github.com/insightsurge/hovercraft/actions/workflows/r-cmd-check.yaml/badge.svg)](https://github.com/insightsurge/hovercraft/actions/workflows/r-cmd-check.yaml)
 [![R code coverage](https://codecov.io/gh/insightsurge/hovercraft/graph/badge.svg)](https://app.codecov.io/gh/insightsurge/hovercraft)
 [![R-universe version](https://insightsurge.r-universe.dev/hovercraft/badges/version)](https://insightsurge.r-universe.dev/hovercraft)
