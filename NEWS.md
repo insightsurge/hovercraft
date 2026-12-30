@@ -131,12 +131,6 @@ First CRAN release.
 
 hovercraft puts a tip on any HTML tag in a Shiny app or a static page (Quarto, R Markdown): plain text, or a named template filled in from one record, such as a table row. Readers can pin a tip to keep it open and open a long form behind a "More" button, and your Shiny server can see what they did and show, hide or change a tip. The hovercraft tip engine is a small JavaScript file and a CSS file that ship with the package: nothing is loaded from the internet.
 
-# hovercraft 0.1.0
-
-First CRAN release.
-
-hovercraft puts a tip on any HTML tag in a Shiny app or a static page (Quarto, R Markdown): plain text, or a named template filled in from one record, such as a table row. Readers can pin a tip to keep it open and open a long form behind a "More" button, and your Shiny server can see what they did and show, hide or change a tip. The hovercraft tip engine is a small JavaScript file and a CSS file that ship with the package: nothing is loaded from the internet.
-
 ## Tips on tags
 
 * `tip_on()` puts a tip on a tag. The tip shows when the pointer rests on the tag and when keyboard focus arrives on it, follows the page's light or dark mode, and takes `placement`, `id`, `pin` and `more`. A tag that holds an input (the `div` Shiny puts around one) is handled without a warning.
