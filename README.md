@@ -4,7 +4,6 @@
 [![R-CMD-check](https://github.com/insightsurge/hovercraft/actions/workflows/r-cmd-check.yaml/badge.svg)](https://github.com/insightsurge/hovercraft/actions/workflows/r-cmd-check.yaml)
 [![R code coverage](https://codecov.io/gh/insightsurge/hovercraft/graph/badge.svg)](https://app.codecov.io/gh/insightsurge/hovercraft)
 [![R-universe version](https://insightsurge.r-universe.dev/hovercraft/badges/version)](https://insightsurge.r-universe.dev/hovercraft)
-[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![Set up with launchR](https://img.shields.io/badge/set%20up%20with-launchR-f6ab85)](https://launch-r.web.app)
 <!-- badges: end -->
 
@@ -24,10 +23,17 @@ on JavaScript and CSS that ship inside the package: nothing to install in the br
 [Try every feature in the book](https://insightsurge.github.io/hovercraft/articles/the-book.html) ·
 [Function reference](https://insightsurge.github.io/hovercraft/reference/index.html)
 
+**Status:** some features are [experimental](#development-status).
+
 ## Installation
 
-hovercraft needs R 4.4.0 or later. It is not on CRAN yet. Install the development version, built by
-[R-universe](https://insightsurge.r-universe.dev/hovercraft):
+hovercraft needs R 4.4.0 or later. Install the released version from CRAN:
+
+```r
+install.packages("hovercraft")
+```
+
+Or install the development version, built by [R-universe](https://insightsurge.r-universe.dev/hovercraft):
 
 ```r
 install.packages(
@@ -36,7 +42,7 @@ install.packages(
 )
 ```
 
-Or install it from GitHub:
+Or install the development version from GitHub:
 
 ```r
 # install.packages("pak")
@@ -131,7 +137,7 @@ hovercraft::hovercraft_book(section = "pins", checklist = TRUE)
 
 ## Development status
 
-Planned as stable in 0.1.0, the first CRAN release: `tip_on()` with its words, templates, `record`, `placement`, `id`,
+Stable in 0.1.x: `tip_on()` with its words, templates, `record`, `placement`, `id`,
 `pin` one at a time and `more` as words or a template; the template and block functions; `tip_presets()`; the server
 calls and the output (`tip_show()`, `tip_hide()`, `tip_update()`, `tip_output()`: arguments may be added later, the
 current ones do not change); and `use_hovercraft(style = )` with a preset name, with `max_pins`.
