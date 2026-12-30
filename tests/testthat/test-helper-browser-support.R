@@ -579,6 +579,17 @@ describe("the wait log", {
     expect_match(asked, "helper_that_waits()", fixed = TRUE)
   })
 
+  it("passes over a test runner's own source file whose name starts with test-", {
+    log <- withr::local_tempfile()
+    withr::local_envvar(HOVERCRAFT_TEST_WAIT_LOG = log)
+    # testthat has an `R/test-files.R`, and its calls carry their lines when it was installed with its source kept.
+    source <- srcfilecopy("testthat/R/test-files.R", "run_the_tests()")
+    call <- parse(text = "run_the_tests()", keep.source = TRUE, srcfile = source)
+    runner <- structure(call[[1]], srcref = attr(call, "srcref")[[1]])
+    wait_log(1, "hold", calls = list(runner))
+    expect_identical(log_lines(log)[[1]], c("1.00", "hold", "(no test file on the stack)"))
+  })
+
   it("reads a stack that holds a call of a function value, as do.call() and CI's runner make", {
     log <- withr::local_tempfile()
     withr::local_envvar(HOVERCRAFT_TEST_WAIT_LOG = log)

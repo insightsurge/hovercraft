@@ -147,7 +147,10 @@ wait_log <- function(seconds, kind, calls = sys.calls()) {
     name <- if (is.null(ref)) "" else basename(attr(ref, "srcfile")$filename %||% "")
     # A call of a function value (do.call(), a test runner) has no name at its head.
     caller <- if (is.symbol(call[[1]])) as.character(call[[1]]) else ""
-    if (grepl("^test-.*\\.R$", name) && !caller %in% c("describe", "it", "test_that")) {
+    # testthat's own `test-files.R` is on the stack too, with its lines when testthat keeps its source: only a file of
+    # this folder counts.
+    ours <- grepl("^test-.*\\.R$", name) && file.exists(testthat::test_path(name))
+    if (ours && !caller %in% c("describe", "it", "test_that")) {
       where <- paste0(name, ":", ref[[1]])
       break
     }

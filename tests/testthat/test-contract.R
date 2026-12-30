@@ -23,7 +23,7 @@ describe("the core files", {
     dir <- testthat::test_path("..", "..", "R")
     skip_if_not(dir.exists(dir), "the sources are not beside an installed package's tests")
     defined <- unlist(
-      lapply(list.files(dir, full.names = TRUE), function(path) {
+      lapply(list.files(dir, pattern = "[.]R$", full.names = TRUE), function(path) {
         found <- Filter(function(e) is.call(e) && identical(e[[1]], as.name("<-")), as.list(parse(path)))
         stats::setNames(found, rep(basename(path), length(found)))
       }),
@@ -136,7 +136,7 @@ describe("inst/layers.json", {
       unlist(lapply(names(listed), function(layer) layer_lists()[[layer]]$also)),
       fixed = TRUE
     )
-    typed <- unlist(lapply(list.files(dir, full.names = TRUE), function(path) {
+    typed <- unlist(lapply(list.files(dir, pattern = "[.]R$", full.names = TRUE), function(path) {
       tokens <- utils::getParseData(parse(path, keep.source = TRUE))
       gsub("^[\"'`]|[\"'`]$", "", tokens$text[tokens$token %in% c("STR_CONST", "SYMBOL_SUB", "SYMBOL")])
     }))
