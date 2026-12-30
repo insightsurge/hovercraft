@@ -21,7 +21,8 @@ names_used <- function(code) {
 describe("the core files", {
   it("call only each other, so a feature file can use them without a loop", {
     dir <- testthat::test_path("..", "..", "R")
-    skip_if_not(dir.exists(dir), "the sources are not beside an installed package's tests")
+    # An installed package has an `R/` too, with its code in a database: the source files are what the test needs.
+    skip_if_not(file.exists(file.path(dir, "abort.R")), "the sources are not beside an installed package's tests")
     defined <- unlist(
       lapply(list.files(dir, pattern = "[.]R$", full.names = TRUE), function(path) {
         found <- Filter(function(e) is.call(e) && identical(e[[1]], as.name("<-")), as.list(parse(path)))
@@ -129,7 +130,8 @@ describe("inst/layers.json", {
 
   it("has R type none of the names it lists as written only in scripts and style sheets", {
     dir <- testthat::test_path("..", "..", "R")
-    skip_if_not(dir.exists(dir), "the sources are not beside an installed package's tests")
+    # An installed package has an `R/` too, with its code in a database: the source files are what the test needs.
+    skip_if_not(file.exists(file.path(dir, "abort.R")), "the sources are not beside an installed package's tests")
     also <- gsub(
       "{p}",
       prefix,
