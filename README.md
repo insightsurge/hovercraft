@@ -27,6 +27,8 @@ on JavaScript and CSS that ship inside the package: nothing to install in the br
 
 **Status:** some features are [experimental](#development-status).
 
+The website describes the development version, so it can show functions that the CRAN release does not have yet.
+
 ## Installation
 
 hovercraft needs R 4.4.0 or later. Install the released version from CRAN:
