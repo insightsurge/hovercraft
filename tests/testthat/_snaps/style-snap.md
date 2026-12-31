@@ -1,7 +1,7 @@
 # the style errors / say style is not CSS, and what it takes
 
     Code
-      tip_as_style("color: red")
+      as_style("color: red")
     Condition
       Error:
       ! `style` is not inline CSS: "color: red".
@@ -31,7 +31,7 @@
 # the style errors / say a list is not a style, and where the roles go
 
     Code
-      tip_as_style(list(bg = "red"))
+      as_style(list(bg = "red"))
     Condition
       Error:
       ! `style` is not a style: a list.
@@ -40,7 +40,7 @@
 ---
 
     Code
-      tip_as_style(3)
+      as_style(3)
     Condition
       Error:
       ! `style` is not a style: a number.
@@ -53,7 +53,7 @@
     Condition
       Error in `tip_style()`:
       ! `preset` is "sobre", which is not a preset.
-      i The presets are "dense", "editorial", "lively", "modern", "sober", "none". Did you mean "sober"?
+      i The presets are "bubble", "contrast", "dense", "editorial", "hud", "lively", "modern", "sober", "swiss", "terminal", "none". Did you mean "sober"?
 
 # the style errors / say what a class name is, and which start is reserved
 
@@ -116,7 +116,7 @@
     Condition
       Error in `tip_style()`:
       ! `motion` is "slid", which is not a motion.
-      i The choices are "fade", "slide", "none". Did you mean "slide"?
+      i The choices are "fade", "slide", "rise", "scale", "pop", "none". Did you mean "slide"?
 
 ---
 
@@ -125,7 +125,7 @@
     Condition
       Error in `tip_style()`:
       ! `motion` is "bounce", which is not a motion.
-      i The choices are "fade", "slide", "none".
+      i The choices are "fade", "slide", "rise", "scale", "pop", "none".
 
 # the style errors / say ... must be empty
 
@@ -135,7 +135,7 @@
       Error in `tip_style()`:
       ! `...` must be empty.
       x Not an argument: "themee".
-      i The arguments are `preset`, `theme`, `class`, `motion`, `gap`, `max_width`, and `pin_width`.
+      i The arguments are `preset`, `theme`, `class`, `shape`, `join`, `pulse`, `motion`, `gap`, `max_width`, `pin_width`, `more_height`, and `toolbar`.
 
 ---
 
@@ -145,7 +145,7 @@
       Error in `tip_style()`:
       ! `...` must be empty.
       x Not an argument: "delay".
-      i The arguments are `preset`, `theme`, `class`, `motion`, `gap`, `max_width`, and `pin_width`.
+      i The arguments are `preset`, `theme`, `class`, `shape`, `join`, `pulse`, `motion`, `gap`, `max_width`, `pin_width`, `more_height`, and `toolbar`.
 
 # the style errors / print a style
 
@@ -167,4 +167,18 @@
       tip_style("modern", motion = "slide", gap = 12, max_width = 280, pin_width = 500)
     Output
       tip_style("modern", motion = "slide", gap = 12, max_width = 280, pin_width = 500)
+
+---
+
+    Code
+      tip_style("sober", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = FALSE))
+    Output
+      tip_style("sober", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = FALSE))
+
+---
+
+    Code
+      tip_style(toolbar = tip_toolbar(icons = list(pin = htmltools::tags$b("*"))))
+    Output
+      tip_style(toolbar = tip_toolbar(icons = list(pin = htmltools::HTML("<b>*</b>"))))
 

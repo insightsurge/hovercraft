@@ -6,12 +6,14 @@ skip_if_no_bench()
 # parked outputs), duplicate ids and the table script's panels. (Animation frames and timers are not counted: at rest
 # they are zero in every run, so a count of them proves nothing; a leaked one would still show as a growing observer or
 # listener.) Each scenario draws the same thing once, counts what is
-# alive, draws it 30 more times and counts again: a count that grew is a leak.
+# alive, draws it `leak_draws` more times and counts again: a count that grew is a leak.
 #
 # The counts come from a shim that the page loads before its own scripts (`leak_shim`): it wraps the browser's
 # observers and `addEventListener`, and counts only what still matters: an observer
 # or a listener on an element that is no longer in the page is garbage, not a leak.
-leak_draws <- 30L
+# Ten draws: a leak of one observer, listener or node per draw already shows after two, and ten leaves room for one that
+# shows only every few draws.
+leak_draws <- 10L
 
 leak_shim <- "
 (() => {
@@ -75,11 +77,11 @@ leak_shim <- "
       mutation_observers: alive('MutationObserver'),
       resize_observers: alive('ResizeObserver'),
       listeners: listeners.filter((e) => !e.once && !e.signal?.aborted && inPage(e.target)).length,
-      strips: document.querySelectorAll('.hovercraft-pin-strip, .hovercraft-more-strip').length,
+      strips: document.querySelectorAll('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle, .hc-more-strip').length,
       parked: document.querySelectorAll('body > .hc-output-park > *').length,
       duplicate_ids: duplicates(),
-      panels: window.HovercraftTable?.stats().panels ?? 0,
-      table_observers: window.HovercraftTable?.stats().observers ?? 0,
+      panels: window.Hovercraft?.table?.stats().panels ?? 0,
+      table_observers: window.Hovercraft?.table?.stats().observers ?? 0,
     }),
   };
 })();
@@ -127,9 +129,9 @@ describe("a host that Shiny draws again or removes", {
       id
     )))
     expect_true(page$wait_until(sprintf(
-      "document.getElementById('%s').getAttribute('%s-open') === 'pin'",
+      "document.getElementById('%s').getAttribute('%s') === 'pin'",
       id,
-      tip_names()$attribute
+      engine_attribute("open")
     )))
   }
   close_tips <- function() {
@@ -137,12 +139,12 @@ describe("a host that Shiny draws again or removes", {
     expect_true(page$wait_unpinned())
     page$settle()
   }
-  held_stats <- function() unlist(jsonlite::fromJSON(page$evaluate("JSON.stringify(window.HovercraftShiny.stats())")))
+  held_stats <- function() unlist(jsonlite::fromJSON(page$evaluate("JSON.stringify(window.Hovercraft.shiny.stats())")))
   # What the first row of the reactable says its template is: a name made from the words, so it changes with them.
   row_template <- function(p) {
     p$evaluate(sprintf(
-      "document.querySelector('#leaks_rt [class*=\"hovercraft-row-\"]')?.getAttribute('%s')",
-      tip_attribute("template")
+      "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.getAttribute('%s')",
+      engine_attribute("template")
     ))
   }
 
@@ -153,13 +155,13 @@ describe("a host that Shiny draws again or removes", {
     expect_true(page$wait_until("document.querySelector('#leaks_dt td') !== null"))
     expect_true(page$wait_until("document.querySelector('#leaks_rt .rt-td') !== null"))
     expect_true(page$wait_until(sprintf(
-      "document.querySelector('#leaks_rt [class*=\"hovercraft-row-\"]')?.hasAttribute('%s') === true",
-      tip_attribute("template")
+      "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.hasAttribute('%s') === true",
+      engine_attribute("template")
     )))
     first_template <<- row_template(page)
   })
 
-  it("keeps the counts of a tagged item that renderUI() draws 30 times", {
+  it("keeps the counts of a tagged item that renderUI() draws 10 times", {
     page$hover("#leaks_ru_btn")
     before <- snapshot()
     redraw(
@@ -170,7 +172,7 @@ describe("a host that Shiny draws again or removes", {
     expect_no_growth(before, snapshot())
   })
 
-  it("keeps the counts of a tagged item that insertUI() adds and removeUI() takes away 30 times", {
+  it("keeps the counts of a tagged item that insertUI() adds and removeUI() takes away 10 times", {
     cycle <- function(i) {
       set_input("leaks_ins_go", i)
       expect_true(page$wait_until("document.getElementById('leaks_ins_btn') !== null"))
@@ -185,7 +187,7 @@ describe("a host that Shiny draws again or removes", {
     expect_no_growth(before, snapshot())
   })
 
-  it("keeps the counts of a module that is added and removed 30 times", {
+  it("keeps the counts of a module that is added and removed 10 times", {
     cycle <- function(i) {
       set_input("leaks_mod_go", i)
       expect_true(page$wait_until(sprintf("document.getElementById('leaks_m%d-btn') !== null", i)))
@@ -200,13 +202,13 @@ describe("a host that Shiny draws again or removes", {
     expect_no_growth(before, snapshot())
   })
 
-  it("keeps the counts of a DT table that renderDT() draws 30 times", {
+  it("keeps the counts of a DT table that renderDT() draws 10 times", {
     before <- snapshot()
     redraw("leaks_dt_go", "document.querySelector('#leaks_dt tbody tr td:nth-child(2)')?.textContent === '%d'")
     expect_no_growth(before, snapshot())
   })
 
-  it("keeps the counts of a reactable table that renderReactable() draws 30 times", {
+  it("keeps the counts of a reactable table that renderReactable() draws 10 times", {
     before <- snapshot()
     redraw("leaks_rt_go", "document.querySelector('#leaks_rt .rt-tbody .rt-td:nth-child(2)')?.textContent === '%d'")
     expect_no_growth(before, snapshot())
@@ -222,19 +224,20 @@ describe("a host that Shiny draws again or removes", {
       "); 0"
     ))
     set_input("leaks_rt_go", leak_draws + 1L)
-    expect_true(page$wait_until(
-      "document.querySelector('#leaks_rt .rt-tbody .rt-td:nth-child(2)')?.textContent === '31'"
-    ))
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('#leaks_rt .rt-tbody .rt-td:nth-child(2)')?.textContent === '%d'",
+      leak_draws + 1L
+    )))
     page$settle(1)
     page$evaluate("window.writes = 0; 0")
     page$hold(0.4)
     expect_lt(page$evaluate("window.writes"), 5L)
     # The words are the last draw's, not the first's and not an earlier one's: the same as a table drawn once with them.
-    fresh <- local_page(bench_url(app, "leaks", list(max_pins = 2, rt = 31)), environment())
-    expect_true(fresh$wait_until("document.querySelector('#leaks_rt [class*=\"hovercraft-row-\"]') !== null"))
+    fresh <- local_page(bench_url(app, "leaks", list(max_pins = 2, rt = leak_draws + 1L)), environment())
+    expect_true(fresh$wait_until("document.querySelector('#leaks_rt [class*=\"hc-row-\"]') !== null"))
     expect_true(fresh$wait_until(sprintf(
-      "document.querySelector('#leaks_rt [class*=\"hovercraft-row-\"]')?.hasAttribute('%s') === true",
-      tip_attribute("template")
+      "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.hasAttribute('%s') === true",
+      engine_attribute("template")
     )))
     expect_identical(row_template(page), row_template(fresh))
     expect_false(identical(row_template(page), first_template))
@@ -301,7 +304,7 @@ describe("a host that Shiny draws again or removes", {
     pin_item("leaks_pkd_btn")
     expect_true(page$wait_until("document.querySelector('.hc-tip-pin #leaks_pkd_out') !== null"))
     set_input("leaks_pkd_clear", 1L)
-    expect_true(page$wait_until(sprintf("window.HovercraftShiny.stats().marks === %d", before[["marks"]] - 1L)))
+    expect_true(page$wait_until(sprintf("window.Hovercraft.shiny.stats().marks === %d", before[["marks"]] - 1L)))
     close_tips()
     expect_identical(count_id("leaks_pkd_out"), 0L)
     expect_identical(page$evaluate("document.querySelectorAll('.hc-output-park [id=\"leaks_pkd_out\"]').length"), 0L)
@@ -317,7 +320,7 @@ describe("a host that Shiny draws again or removes", {
     close_tips()
     before <- held_stats()
     set_input("leaks_pkc_clear", 1L)
-    expect_true(page$wait_until(sprintf("window.HovercraftShiny.stats().marks === %d", before[["marks"]] - 1L)))
+    expect_true(page$wait_until(sprintf("window.Hovercraft.shiny.stats().marks === %d", before[["marks"]] - 1L)))
     after <- held_stats()
     expect_identical(unname(after[["outputs"]]), unname(before[["outputs"]]) - 1L)
     expect_identical(unname(after[["shells"]]), unname(before[["shells"]]) - 1L)
@@ -332,10 +335,10 @@ describe("a host that Shiny draws again or removes", {
     before <- held_stats()
     set_input("leaks_pke_clear", 1L)
     expect_true(page$wait_until("document.getElementById('leaks_pke_v') === null"))
-    expect_true(page$wait_until(sprintf("window.HovercraftShiny.stats().marks === %d", before[["marks"]] - 1L)))
+    expect_true(page$wait_until(sprintf("window.Hovercraft.shiny.stats().marks === %d", before[["marks"]] - 1L)))
     set_input("leaks_pke_clear", 2L)
     expect_true(page$wait_until("document.getElementById('leaks_pke_v') !== null"))
-    expect_true(page$wait_until(sprintf("window.HovercraftShiny.stats().marks === %d", before[["marks"]])))
+    expect_true(page$wait_until(sprintf("window.Hovercraft.shiny.stats().marks === %d", before[["marks"]])))
     expect_true(page$wait_until("document.querySelector('.hc-tip-pin #leaks_pke_out')?.textContent === 'Answer pke'"))
     expect_identical(count_id("leaks_pke_out"), 1L)
     close_tips()
@@ -377,23 +380,23 @@ describe("a host that Shiny draws again or removes", {
     expect_identical(unname(after[["marks"]]), unname(before[["marks"]]))
   })
 
-  it("takes a panel and the watcher of its table back at each close, over 30 pins and redraws", {
-    expect_true(page$wait_until("document.querySelector('#leaks_dtp tbody tr[data-hovercraft-tip-id]') !== null"))
+  it("takes a panel and the watcher of its table back at each close, over 10 pins and redraws", {
+    expect_true(page$wait_until(with_attrs("document.querySelector('#leaks_dtp tbody tr[<attr:id>]') !== null")))
     cycle <- function(i) {
       # As a keyboard reader does: the row takes focus (the table gives it a tab stop a frame after it is drawn), then P.
-      row <- "#leaks_dtp tbody tr[data-hovercraft-tip-id]"
+      row <- with_attrs("#leaks_dtp tbody tr[<attr:id>]")
       expect_true(page$wait_until(sprintf("document.querySelector('%s')?.hasAttribute('tabindex') === true", row)))
       page$evaluate(sprintf("document.querySelector('%s').focus(); 0", row))
       page$press("p", wait = 0)
       # The pin has its panel and the panel's width has a watcher: the counts that no other scenario moves.
-      expect_true(page$wait_until("HovercraftTable.stats().panels === 1 && HovercraftTable.stats().observers === 1"))
+      expect_true(page$wait_until("Hovercraft.table.stats().panels === 1 && Hovercraft.table.stats().observers === 1"))
       set_input("leaks_dtp_go", i)
       expect_true(page$wait_until(sprintf(
         "document.querySelector('#leaks_dtp tbody tr td:nth-child(2)')?.textContent === '%d'",
         i
       )))
       page$evaluate("window.Hovercraft.close(); 0")
-      expect_true(page$wait_until("HovercraftTable.stats().panels === 0 && HovercraftTable.stats().observers === 0"))
+      expect_true(page$wait_until("Hovercraft.table.stats().panels === 0 && Hovercraft.table.stats().observers === 0"))
     }
     cycle(1L)
     before <- snapshot()

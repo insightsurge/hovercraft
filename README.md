@@ -1,6 +1,8 @@
 # hovercraft <img src="man/figures/logo.png" align="right" height="139" alt="hovercraft logo: a pinned tip card with a pink header hovers on a cushion of air above a pink button, in a night-blue hexagon" />
 
 <!-- badges: start -->
+[![CRAN version](https://www.r-pkg.org/badges/version/hovercraft)](https://CRAN.R-project.org/package=hovercraft)
+[![CRAN downloads in total](https://cranlogs.r-pkg.org/badges/grand-total/hovercraft)](https://CRAN.R-project.org/package=hovercraft)
 [![R-CMD-check](https://github.com/insightsurge/hovercraft/actions/workflows/r-cmd-check.yaml/badge.svg)](https://github.com/insightsurge/hovercraft/actions/workflows/r-cmd-check.yaml)
 [![R code coverage](https://codecov.io/gh/insightsurge/hovercraft/graph/badge.svg)](https://app.codecov.io/gh/insightsurge/hovercraft)
 [![R-universe version](https://insightsurge.r-universe.dev/hovercraft/badges/version)](https://insightsurge.r-universe.dev/hovercraft)
@@ -24,6 +26,8 @@ on JavaScript and CSS that ship inside the package: nothing to install in the br
 [Function reference](https://insightsurge.github.io/hovercraft/reference/index.html)
 
 **Status:** some features are [experimental](#development-status).
+
+The website describes the development version, so it can show functions that the CRAN release does not have yet.
 
 ## Installation
 
@@ -122,8 +126,8 @@ The guides cover the rest:
 - [Tips on tables](https://insightsurge.github.io/hovercraft/articles/tables.html): a tip on every row, cell and header
   of a `DT` or `reactable` table.
 - [A short tip with a long form](https://insightsurge.github.io/hovercraft/articles/long-form.html): a "More" button.
-- [Themes and looks](https://insightsurge.github.io/hovercraft/articles/themes.html): follow the page, pick a preset, or
-  set your own colours, with a contrast check.
+- [Themes and looks](https://insightsurge.github.io/hovercraft/articles/themes.html): follow the page, pick a preset, set
+  your own colours, or style each part of a tip, with a contrast check.
 
 ## Try every feature
 
@@ -143,21 +147,21 @@ calls and the output (`tip_show()`, `tip_hide()`, `tip_update()`, `tip_output()`
 current ones do not change); and `use_hovercraft(style = )` with a preset name, with `max_pins`.
 
 Experimental, and may change in a later release: tables (`tip_table()`, `tip_spec()`), `events`, `when_disabled`, looks
-given as objects (`tip_style()`, `tip_theme()`, `tip_marker()`), `marker`, `labels`, `tip_more()`, `keys` and
-`hovercraft_book()`.
+given as objects (`tip_style()`, `tip_theme()`, `tip_base()`, `tip_font()`, `tip_box()`, `tip_motion()`, `tip_marker()`),
+`marker`, `pulse`, `labels`, `tip_more()`, `keys` and `hovercraft_book()`.
 Each help page says which part is which.
 
 ## What is public on the page
 
 hovercraft puts the hovercraft tip engine and a few helper scripts on a page. Your own CSS and JavaScript may rely on:
 
-- the `Hovercraft` global of the hovercraft tip engine;
-- the events it sends: `hovercraft:tip`, `hovercraft:hint` and `hovercraft:copy`;
-- the `data-hovercraft-tip*` attributes;
-- the `hc-*` classes of the tip, and the `--hovercraft-tip-*` CSS variables that `tip_style(theme = )` sets.
+- the `Hovercraft` global of the hovercraft tip engine: `define`, `attach`, `show`, `hide`, `pin` and `close` are public, with `version`; `block`, `host`, `slotButtons` and `tooltip` are experimental and may change in any release. `register` is for hovercraft's own page scripts, which use it to add `table`, `pins`, `more`, `pulse`, `shiny`, `runtime` and `disabled`: all of these are internal;
+- the events it sends: `hc:tip`, `hc:hint` and `hc:copy`;
+- the engine's attributes: `data-hc-tip`, and `data-hc-` followed by `template`, `record`, `reason`, `pin`, `pins`, `id`, `kind`, `placement`, `preset`, `arrow`, `join`, `class`, `open`, `anchor`, `part`, `more`, `more-template`, `more-on`, `more-cue` or `pin-handle`, and `data-hc-tip-themed`; `data-hc-set` is internal;
+- the `hc-*` classes of the tip, and the `--hc-tip-*` CSS variables that `tip_style(theme = )` sets.
 
-Everything else on the page is internal and may change in any release: the helper scripts and their other global names,
-file names and URLs, the settings tags, other classes and CSS variables, and the other `data-hovercraft-*` attributes.
+Everything else on the page is internal and may change in any release: the helper scripts,
+file names and URLs, the settings tags, other classes and CSS variables, and the other `data-hc-*` attributes.
 
 ## Getting help and contributing
 

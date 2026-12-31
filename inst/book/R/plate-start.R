@@ -27,14 +27,29 @@ start_hero_code <- function() {
     ),
     foot = code_call("tip_text", code_str("Pin it, then Copy: that line is a first tip of your own."))
   )
-  more <- paste(
-    "Each part of this tip is a section of the book: the template, badge and fields (2.1), the pin and Copy",
-    "(3.1), this long form (3.3), the editorial look and the slide (4.1), the book's colours (4.3), the icon (4.4)."
+  # The sections' numbers, read from the contents, so they follow the order.
+  at <- function(id) book_sections$n[[match(id, book_sections$id)]]
+  more <- paste0(
+    "Each part of this tip is a section of the book: the template, badge and fields (",
+    at("templates"),
+    "), the pin and Copy (",
+    at("pins"),
+    "), this long form (",
+    at("more"),
+    "), the editorial look and the slide (",
+    at("looks"),
+    "), the book's colours (",
+    at("colours"),
+    "), the icon (",
+    at("markers"),
+    ")."
   )
   theme <- code_call(
     "tip_theme",
     light = code_list(list(bg = "#ffffff", text = "#1b1f24", border = "#8fb2cf", code_bg = "#e2eaf1")),
-    dark = code_list(list(bg = "#173b5e", text = "#eef3f7", border = "#4b7aa3", code_bg = "#0f2c47"))
+    dark = code_list(list(bg = "#173b5e", text = "#eef3f7", border = "#4b7aa3", code_bg = "#0f2c47")),
+    # The editorial look's own muted colour is too faint on this dark fill, so the theme gives its own.
+    base = code_call("tip_base", muted = code_call("c", light = code_str("#7a6f64"), dark = code_str("#c3d0dc")))
   )
   word <- code_call(
     "tip_on",

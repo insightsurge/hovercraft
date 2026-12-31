@@ -11,12 +11,14 @@ tip_more(
   label = NULL,
   pin = NULL,
   as = NULL,
-  where = NULL
+  where = NULL,
+  cue = NULL
 )
 }
 \arguments{
 \item{content}{The words of the long form (markdown, with \code{{{ field }}} placeholders filled from the tip's record
-or, in a table, from the row), or a \code{\link[=tip_template]{tip_template()}}. \code{NA} and \code{""} mean no long form.}
+or, in a table, from the row), HTML you mark yourself \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} (a tag, a tag list or
+\code{htmltools::HTML()} text, see "HTML" in \code{\link[=tip_text]{tip_text()}}), or a \code{\link[=tip_template]{tip_template()}}. \code{NA} and \code{""} mean no long form.}
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 
@@ -37,11 +39,17 @@ pin, and never pins otherwise. \code{TRUE} is only for \code{"button"}, and only
 \item{as}{How the control looks: \code{"button"} (a small button) or \code{"link"} (an italic text link). \code{NULL}, the default,
 is \code{"button"}. Only with \code{on = "button"}; with another moment there is no control, so it is an error.}
 
-\item{where}{Which side of the bottom of the tip the control sits on: \code{"end"} or \code{"start"}, in the reading
-direction. \code{NULL}, the default, puts a button at the end and a link at the start. Only with \code{on = "button"}.}
+\item{where}{Where the control sits: \code{"end"} or \code{"start"} for that side of the bottom of the tip, in the reading
+direction, or \code{"top"} for an icon button in the tip's top corner. \code{NULL}, the default, puts a button at the end
+and a link at the start. \code{"top"} cannot go with \code{as = "link"}. Only with \code{on = "button"}.}
+
+\item{cue}{\code{FALSE} leaves out the line in the hint that says a pinned tip has more to show. It also reaches the tips
+of tags inside this one: they have no line either, unless they set \code{cue = TRUE}. \code{NULL}, the default, shows the
+line where there is one, and takes the \code{FALSE} of a tag around it; \code{TRUE} always shows it where there is one. The
+words of the line are the \code{more_pinned} and \code{more} words of \code{labels} (see \code{\link[=use_hovercraft]{use_hovercraft()}}).}
 }
 \value{
-An object of class \code{hovercraft_more}, to give as \code{more} to \code{\link[=tip_on]{tip_on()}} or \code{\link[=tip_spec]{tip_spec()}}.
+An object of class \code{hc_more}, to give as \code{more} to \code{\link[=tip_on]{tip_on()}} or \code{\link[=tip_spec]{tip_spec()}}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
@@ -53,19 +61,23 @@ in it opens the long form.
 With \code{on = "button"} (the default) a "More" button at the bottom of the short tip opens the long form in the same
 tip, and a "Less" button closes it again. It does not pin (unless \code{pin = TRUE}, below), and needs no tip \code{pin} and
 no \code{id}. The tip is short again the next time it opens. A pinned tip gets the same buttons. The M key opens and
-closes the long form while the keyboard focus is on the tagged item or the pointer rests on it, except while the
-focus is in a text field, where a letter is a letter. When the focus is on one item and the pointer rests on
-another, the key acts on the item under the pointer, the tip the reader sees, not on one around it; a pinned tip
-that holds the focus keeps the key. A tip that a tap or \code{tip_show()} opened does not take the key from the pointer.
-It is a letter key that works from a hover, so a page switches it off for every reader with \code{use_hovercraft(keys = c(more = FALSE))}; there is no switch for one reader. A tag with a long form announces the key as
-\code{aria-keyshortcuts}. The tip stays open and on its side when it grows or shrinks, grows away from its item and
+closes the long form while the keyboard focus is on the tagged item or the pointer rests on it or on its open hint,
+except while the focus is in a text field, where a letter is a letter. When the focus is on one item and the pointer
+rests on another, the key acts on the item under the pointer, the tip the reader sees, not on one around it; a pinned
+tip that holds the focus keeps the key. A tip that a tap or \code{tip_show()} opened does not take the key from the
+pointer. It is a letter key that works from a hover, so a page switches it off for every reader with
+\code{use_hovercraft(keys = c(more = FALSE))}; there is no switch for one reader. A tag with a long form announces the
+key as \code{aria-keyshortcuts}. The tip stays open and on its side when it grows or shrinks, grows away from its item and
 scrolls when there is no more room, instead of flipping to the other side; that is the engine's own behaviour
-(0.58.0).
+(0.58.0). The long form of a hint also scrolls once it is as tall as \code{tip_style(more_height = )} says; see
+\code{\link[=tip_style]{tip_style()}}.
 
 \code{as} and \code{where} choose the look and the place of the control that opens the long form (only with \code{on = "button"}).
 \code{as = "button"} (the default) is the small button in the bottom corner of the tip, at its end; \code{as = "link"} is an
 italic, underlined text link at the bottom of the tip, at its start. \code{where} says the side, \code{"end"} or \code{"start"},
-and follows the reading direction, so the end is the right in English and the left in Arabic. Both are the same
+and follows the reading direction, so the end is the right in English and the left in Arabic. \code{where = "top"} puts
+More in the tip's top corner instead, as an icon button beside the pin button (beside Close in a pinned tip), with
+the word of \code{label} or \code{labels} as its name for a screen reader; it cannot be a link. Button and link are the same
 control to a keyboard and a screen reader: the link is a real \verb{<button>} styled as a link, which says "button" and
 "expanded" or "collapsed" to a screen reader, takes Enter and Space, and does not navigate; an \verb{<a>} would need
 \code{role = "button"} and its own key handling to do the same. It is a tab stop in a pinned tip, \code{M} and
@@ -93,6 +105,11 @@ With \code{on = "hover"} the long form shows at once, with the short one. With \
 pinned, so the tip must be able to pin: \code{tip_on(pin = TRUE)} with an \code{id}, or a row of \code{\link[=tip_table]{tip_table()}} with
 \code{tip_spec(pin = TRUE)}; without a pin it is an error.
 
+A tip that can pin and holds a long form says so in its hint, with a small line under the words, the cue: "More when
+pinned" for \code{on = "pin"}, and "More" for a long form that is on show and holds something to press, such as a code
+block to copy. \code{cue = FALSE} leaves the line out, for a tip whose own words already say there is more. A screen
+reader does not hear it then either, so say it in the tip. The More button is not the cue, and stays.
+
 A tip that expands sends no Shiny input. A pinned tip drawn again, such as one that opens its long form, sends
 \verb{input$<id>_pin} with \code{state = "updated"}; the values of \code{state} may grow in a later version, so an app should
 not assume it knows them all.
@@ -118,6 +135,15 @@ tip_on(
   more = tip_more("Takes about a minute.", pin = TRUE)
 )
 
+# The words say that a pin shows more, so the hint needs no "More when pinned" line under them
+tip_on(
+  htmltools::tags$button("Run", id = "run_details"),
+  "Runs the checks. Pin for the details.",
+  id = "run_details_tip",
+  pin = TRUE,
+  more = tip_more("Takes about a minute.", on = "pin", cue = FALSE)
+)
+
 # A text link at the start of the bottom of the tip, instead of the button
 tip_on(
   htmltools::tags$button("Run"),
@@ -139,18 +165,24 @@ tip_on(
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
+\code{\link[=tip_join]{tip_join()}},
 \code{\link[=tip_marker]{tip_marker()}},
+\code{\link[=tip_motion]{tip_motion()}},
 \code{\link[=tip_on]{tip_on()}},
 \code{\link[=tip_output]{tip_output()}},
 \code{\link[=tip_presets]{tip_presets()}},
 \code{\link{tip_server}},
+\code{\link[=tip_shape]{tip_shape()}},
 \code{\link[=tip_spec]{tip_spec()}},
 \code{\link[=tip_style]{tip_style()}},
 \code{\link[=tip_table]{tip_table()}},
 \code{\link[=tip_template]{tip_template()}},
 \code{\link[=tip_theme]{tip_theme()}},
+\code{\link[=tip_toolbar]{tip_toolbar()}},
 \code{\link[=use_hovercraft]{use_hovercraft()}}
 }
 \concept{tooltips}

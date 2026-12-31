@@ -12,15 +12,17 @@ How the tips look on the whole page, or \code{NULL} (the default) to take the pa
 so a page with a \code{bslib::bs_theme()} follows it, light and dark, with nothing more. One of:
 \itemize{
 \item a preset name from \code{\link[=tip_presets]{tip_presets()}}, such as \code{"sober"};
-\item a \code{\link[=tip_style]{tip_style()}}, which bundles a preset, a theme, a class for the tip box, and its motion and size;
-\item one part of a style, read as \verb{tip_style(<part>)}: a \code{\link[=tip_theme]{tip_theme()}}, or a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}, read through its
+\item a \code{\link[=tip_style]{tip_style()}}, which bundles a preset, a theme, a class for the tip box, its buttons area, its join, and its
+motion and size;
+\item one part of a style, read as \verb{tip_style(<part>)}: a \code{\link[=tip_theme]{tip_theme()}}, a \code{\link[=tip_motion]{tip_motion()}}, a \code{\link[=tip_toolbar]{tip_toolbar()}}, a
+\code{\link[=tip_join]{tip_join()}}, or a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}, read through its
 variables (bslib 0.6.0 or later). The tip is a shade of the page: its fill is the theme's tertiary background
 and its words the theme's text colour, with the border colour, corner and font.
 }
 
 A tag's own \code{style} (see \code{\link[=tip_on]{tip_on()}}) beats the page's, and a value set nearer wins, value by value. A named
 list is not taken: give \code{tip_theme()} the roles, or \code{tip_style(theme = list(...))} a list of roles or of CSS
-variables such as \code{list("--hovercraft-tip-bg" = "#1b3a6b")}. A string that holds \code{:} or \verb{;} is not a style: it
+variables such as \code{list("--hc-tip-bg" = "#1b3a6b")}. A string that holds \code{:} or \verb{;} is not a style: it
 looks like CSS, and \code{style} takes no CSS.}
 
 \item{max_pins}{How many pinned tips the app keeps open, a whole number
@@ -45,7 +47,7 @@ holds.}
 
 \item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} The words the tips show themselves on the whole page, or \code{NULL}
 (the default) for the built-in ones. A named character vector, such as \code{c(copy = "Copy code", close = "Dismiss")};
-a word left out keeps its built-in one. The keys, with their built-in words, are \code{copy} (\code{Copy}), \code{copied} (\code{Copied}), \code{copy_failed} (\verb{Copy failed}), \code{close} (\code{Close}), \code{not_available} (\verb{Not available:}), \code{pinned} (\verb{\{label\}: details pinned. Tab to reach them.}), \code{code_line} (\code{code: {first}}), \code{code_line_empty} (\verb{code, 1 line}), \code{code_lines} (\verb{code, \{n\} lines, starting \{first\}}), \code{code_lines_empty} (\verb{code, \{n\} lines}), \code{more} (\code{More}), \code{more_pinned} (\verb{More when pinned}), \code{less} (\code{Less}), \code{pin} (\verb{Pin this tip}). Four keys
+a word left out keeps its built-in one. The keys, with their built-in words, are \code{copy} (\code{Copy}), \code{copied} (\code{Copied}), \code{copy_failed} (\verb{Copy failed}), \code{close} (\code{Close}), \code{pin} (\code{Pin}), \code{not_available} (\verb{Not available:}), \code{pinned} (\verb{\{label\}: details pinned. Tab to reach them.}), \code{code_line} (\code{code: {first}}), \code{code_line_empty} (\verb{code, 1 line}), \code{code_lines} (\verb{code, \{n\} lines, starting \{first\}}), \code{code_lines_empty} (\verb{code, \{n\} lines}), \code{more} (\code{More}), \code{more_pinned} (\verb{More when pinned}), \code{less} (\code{Less}). Four keys
 take placeholders, which the page fills in: \code{pinned} takes \code{{label}} (the name of the item), \code{code_line} takes
 \code{{first}} (the first line of the code) and \code{code_lines} and \code{code_lines_empty} take \code{{n}} (the number of lines;
 \code{code_lines} takes \code{{first}} too); other braces stay as written. An unknown key, an empty or blank word, or a value
@@ -55,10 +57,13 @@ that is not words stops with an error; the unknown key's error lists the keys. A
 that both give takes the later one. Useful for a page in another language.}
 }
 \value{
-A list of \code{\link[htmltools:htmlDependency]{htmltools::htmlDependency()}} objects: the engine's script and style sheet, then, with a \code{style}
-that sets something, \code{hovercraft-style}, which holds the page's theme CSS and sets the page's preset and class as
-the engine's attributes on the page, with a \code{max_pins}, \code{keys} or \code{labels} that is given one of their own, and last
-\code{hovercraft-runtime}, which starts the engine and the layers (the names of these dependencies are internal and may
+A \code{\link[htmltools:tagList]{htmltools::tagList()}} of \code{\link[htmltools:htmlDependency]{htmltools::htmlDependency()}} objects, which prints nothing in a knitted
+page: the engine's script and style sheet, then
+\code{hc-style-option} while \code{options(hovercraft.style = )} is set, then, with a \code{style} that sets something,
+\code{hc-style}, which holds the page's theme CSS and sets the page's preset, class and join as the
+engine's attributes on the page, with its icons and motion, with a \code{max_pins}, \code{keys} or \code{labels} that
+is given one of their own, and last
+\code{hc-runtime}, which starts the engine and the layers (the names of these dependencies are internal and may
 change). Put it
 once in the page's UI, for example \code{bslib::page_fluid(use_hovercraft(style = "sober"), ...)}.
 
@@ -71,10 +76,10 @@ a folder of the installed package, so a cached document or a shared cache can us
 
 What such a page still needs, because it is not hovercraft's markup:
 \itemize{
-\item a policy that has \code{default-src} or \code{img-src} must also allow \verb{data:} images, or three small icons are not
-drawn: the lock before a reason (\code{when_disabled}), the pin button (\code{pin}) and the built-in icon of
-\code{marker = "icon"}. The words of the first two still show; the marker has no words, so an icon marker is then
-invisible (an icon of your own, given as a tag, is not affected);
+\item a policy that has \code{default-src} or \code{img-src} must also allow \verb{data:} images, or two small icons are not
+drawn: the lock before a reason (\code{when_disabled}) and the built-in icon of \code{marker = "icon"}. The words of the
+first still show; the marker has no words, so an icon marker is then invisible (an icon of your own, given as a
+tag, is not affected);
 \item a \code{style} attribute written in markup, such as the width that \code{\link[shiny:actionButton]{shiny::actionButton()}} and \code{\link[shiny:plotOutput]{shiny::plotOutput()}}
 write, is blocked by \verb{style-src 'self'} whoever writes it. \verb{style-src-attr 'unsafe-inline'} allows them, and
 nothing else, or the page can use classes and a style sheet instead.
@@ -89,30 +94,50 @@ Which names on the page your own CSS and JavaScript may rely on, and which are i
 public on the page" of the
 \href{https://github.com/insightsurge/hovercraft#what-is-public-on-the-page}{README}.
 }
+\section{A style for every page}{
+
+\code{options(hovercraft.style = )} gives every page of an app the same look with no \code{use_hovercraft()} in its UI, as
+\code{options(reactable.theme = )} does for \code{reactable()} tables. It takes what \code{style} takes. It is read when \code{\link[=tip_on]{tip_on()}}
+builds a tag, so set it before the UI is built: at the top of \code{app.R} or in \code{global.R}. \code{use_hovercraft(style = )}
+beats it, part by part (a page call that sets only a theme keeps the option's preset), and a tag's own \code{style} beats
+both. A page call that gives a preset gives the page's whole look: what the option set and the page leaves out (its
+theme, sizes, motion, toolbar and icons) gives way to that preset. A bad value stops the first \code{\link[=tip_on]{tip_on()}} with an
+error that names the option, and a contrast warning comes once for each value. It is
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}. The two options that last for the whole R session are on one page:
+\link{hovercraft-options}.
+}
+
 \examples{
 use_hovercraft()
 use_hovercraft(style = "modern")
 use_hovercraft(style = tip_theme(light = list(bg = "#1b3a6b", text = "#ffffff")))
-use_hovercraft(style = tip_style("sober", theme = list("--hovercraft-tip-radius" = "8px")))
+use_hovercraft(style = tip_style("sober", theme = list("--hc-tip-radius" = "8px")))
 use_hovercraft(max_pins = 3, keys = c(pin = FALSE))
 use_hovercraft(
   labels = c(copy = "Copy code", close = "Dismiss", more_pinned = "Open to read more")
 )
+use_hovercraft(style = tip_toolbar(icons = list(pin = htmltools::tags$span("*"))))
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
+\code{\link[=tip_join]{tip_join()}},
 \code{\link[=tip_marker]{tip_marker()}},
 \code{\link[=tip_more]{tip_more()}},
+\code{\link[=tip_motion]{tip_motion()}},
 \code{\link[=tip_on]{tip_on()}},
 \code{\link[=tip_output]{tip_output()}},
 \code{\link[=tip_presets]{tip_presets()}},
 \code{\link{tip_server}},
+\code{\link[=tip_shape]{tip_shape()}},
 \code{\link[=tip_spec]{tip_spec()}},
 \code{\link[=tip_style]{tip_style()}},
 \code{\link[=tip_table]{tip_table()}},
 \code{\link[=tip_template]{tip_template()}},
-\code{\link[=tip_theme]{tip_theme()}}
+\code{\link[=tip_theme]{tip_theme()}},
+\code{\link[=tip_toolbar]{tip_toolbar()}}
 }
 \concept{tooltips}

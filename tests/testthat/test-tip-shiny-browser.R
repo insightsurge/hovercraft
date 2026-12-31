@@ -20,7 +20,7 @@ describe("a Shiny app where only renderUI() brings the engine", {
 
   it("shows the tip on a tag that renderUI() drew, with no console error", {
     expect_true(page$wait_until("document.getElementById('later') !== null"))
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     expect_identical(page$hover("#later"), "Only from renderUI")
     expect_identical(page$problems(), character())
   })

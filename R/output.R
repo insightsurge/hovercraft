@@ -6,8 +6,8 @@
 
 # Finds the Shiny output id inside a tag or wrapper (such as shinycssloaders::withSpinner(plotOutput("p"))). Prefers a
 # tag carrying a Shiny output class, falling back to the first tag with a non-loader id.
-tip_output_tag_id <- function(x) {
-  tags <- tip_tags_in(x)
+output_tag_id <- function(x) {
+  tags <- tags_in(x)
   is_output <- function(tag) {
     cls <- paste(htmltools::tagGetAttribute(tag, "class") %||% "", collapse = " ")
     grepl("shiny-[a-z0-9_-]*output|html-widget-output|gt_shiny", cls)
@@ -34,12 +34,12 @@ tip_output_tag_id <- function(x) {
 }
 
 # Extracts any Shiny output tags attached to tip_output() blocks in a list of templates, deduplicated by output id.
-tip_output_tags <- function(templates) {
+output_tags <- function(templates) {
   seen <- character()
   out <- list()
   for (template in templates) {
     for (block in template) {
-      tag <- attr(block, "hovercraft_output_tag")
+      tag <- attr(block, "hc_output_tag")
       if (!is.null(tag) && !block$output %in% seen) {
         seen <- c(seen, block$output)
         out <- c(out, list(tag))
@@ -50,7 +50,7 @@ tip_output_tags <- function(templates) {
 }
 
 # Lists the Shiny output ids referenced by tip_output() blocks across a list of templates.
-tip_output_ids <- function(templates) {
+output_ids <- function(templates) {
   out <- character()
   for (template in templates) {
     for (block in template) {
@@ -65,11 +65,11 @@ tip_output_ids <- function(templates) {
 # A tip that holds a Shiny output and cannot pin: a click in a hint closes it, so the output's controls (a chart's
 # legend, a tab, a field) cannot be used (#258). `pin` is the value the user gave: `NULL` warns, `FALSE` says the
 # output is only to look at. Once per output in an R session, so a table or a loop does not repeat it.
-tip_warn_output_no_pin <- function(outputs, pin, fix, off = "{.code pin = FALSE}", call = rlang::caller_env()) {
+warn_output_no_pin <- function(outputs, pin, fix, off = "{.code pin = FALSE}", call = rlang::caller_env()) {
   if (length(outputs) == 0L || !is.null(pin)) {
     return(invisible())
   }
-  tip_warn(
+  hc_warn(
     c(
       paste(
         "The tip holds the Shiny output {.val {outputs}} but cannot pin,",
@@ -78,7 +78,7 @@ tip_warn_output_no_pin <- function(outputs, pin, fix, off = "{.code pin = FALSE}
       i = fix,
       i = paste("Or give", off, "if the output is only to look at.")
     ),
-    class = "hovercraft_warning_output_pin",
+    class = "hc_warning_output_pin",
     call = call,
     .frequency = "once",
     .frequency_id = paste0("hovercraft_output_pin_", paste(outputs, collapse = " "))
@@ -87,8 +87,9 @@ tip_warn_output_no_pin <- function(outputs, pin, fix, off = "{.code pin = FALSE}
 
 # The CSS class of an output's slot in a tip (inst/runtime/shiny.js writes it), and of the hidden parking container that
 # holds outputs while their tip is closed.
-tip_output_class <- function() paste0(sub("-tip$", "", tip_names()$css), "-output")
-tip_output_park_class <- function() paste0(tip_output_class(), "-park")
+output_class <- function() layer_name("runtime", "output")
+# The class of the box that parks a tip's outputs while it is closed.
+output_park_class <- function() layer_name("runtime", "output_park")
 
 #' A live Shiny output inside a tip template
 #'
@@ -102,6 +103,10 @@ tip_output_park_class <- function() paste0(tip_output_class(), "-park")
 #' such as `shinycssloaders`); hovercraft parks it out of sight until a tip opens and moves it
 #' into whichever item's tip is open. When `output` is given as an output tag, [tip_define()] places it in the hidden
 #' holder for you together with its HTML dependencies.
+#'
+#' In a [tip_table()], the outputs its tips hold wait for a tip to open when the table is placed in the page's UI. A
+#' table drawn by `renderDT()` or `renderReactable()` reaches the page after Shiny has bound its outputs, so each of
+#' those outputs runs once when the page loads, before any tip opens.
 #'
 #' With `keep_alive = TRUE` (the default), closing the tip parks the bound output in a hidden holder instead of
 #' destroying it, so reopening the tip shows it at once without recomputing unless its reactive inputs changed. When a
@@ -139,9 +144,11 @@ tip_output_park_class <- function() paste0(tip_output_class(), "-park")
 #'   `pin = TRUE` and an `id` ([tip_on()]), or the rows of [tip_table()] `tip_spec(pin = TRUE)`: the tip then pins by
 #'   itself once the pointer rests in it, and More pins it when the output is in the long form ([tip_more()]). A tip
 #'   that holds an output and cannot pin warns once; give it `pin = FALSE` if the output is only to look at.
-#' * **Keep a widget's list inside a floating pin.** A list moved to `<body>`, such as a `selectize` with
-#'   `options = list(dropdownParent = "body")`, sits under a floating pinned tip and takes no pick. Leave the list where
-#'   the widget puts it.
+#' * **A widget's list moved to `<body>` shows above a pinned tip.** While a tip is pinned, the list of a `selectize`
+#'   with `options = list(dropdownParent = "body")` and the calendar of `shinyWidgets::airDatepickerInput()` are put
+#'   above the tips, and a click in them (a pick, a calendar's month arrow) leaves the tip pinned. Another widget that
+#'   moves its list to `<body>` needs a `z-index` above the tip layer: give its list
+#'   `z-index: calc(var(--hc-tip-layer, 1100) + 4)` in your own CSS, and a click in it closes the tip.
 #' * **Set an input's value in its render.** Shiny does not draw an output that is out of sight, so an
 #'   `update*Input()` sent while the tip, or its long form, is closed reaches an input that does not exist yet, and is
 #'   lost. Give the value in the `renderUI()` that makes the input (`selected = `), or keep the output drawn with
@@ -225,12 +232,12 @@ tip_output_park_class <- function() paste0(tip_output_class(), "-park")
 #' @export
 tip_output <- function(output, keep_alive = TRUE) {
   call <- rlang::current_env()
-  tip_arg_flag(keep_alive, "keep_alive", call = call)
+  arg_flag(keep_alive, "keep_alive", call = call)
   tag <- NULL
   if (inherits(output, c("shiny.tag", "shiny.tag.list"))) {
-    id <- tip_output_tag_id(output)
+    id <- output_tag_id(output)
     if (is.null(id)) {
-      tip_abort(
+      hc_abort(
         c(
           "{.arg output} is an HTML tag with no Shiny output id.",
           i = paste0(
@@ -238,19 +245,19 @@ tip_output <- function(output, keep_alive = TRUE) {
             "or pass the output id as a string."
           )
         ),
-        class = "hovercraft_error_argument",
+        class = "hc_error_argument",
         call = call
       )
     }
-    tip_check_id(id, arg = "output", null_ok = FALSE, call = call)
+    check_id(id, arg = "output", null_ok = FALSE, call = call)
     tag <- output
     output <- id
   } else {
-    tip_check_id(output, arg = "output", null_ok = FALSE, call = call)
+    check_id(output, arg = "output", null_ok = FALSE, call = call)
   }
-  block <- tip_block("output", output = output, keep_alive = keep_alive)
+  block <- new_block("output", output = output, keep_alive = keep_alive)
   if (!is.null(tag)) {
-    attr(block, "hovercraft_output_tag") <- tag
+    attr(block, "hc_output_tag") <- tag
   }
   block
 }

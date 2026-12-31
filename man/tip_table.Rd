@@ -22,24 +22,26 @@ tip_table(
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 
-\item{rows}{One string, \code{\link[=tip_template]{tip_template()}} or \code{\link[=tip_spec]{tip_spec()}} for every row, or \code{NULL}. \code{NA} and \code{""} are no tip. A
+\item{rows}{One string, HTML you mark yourself \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} (see "HTML" in \code{\link[=tip_text]{tip_text()}}),
+\code{\link[=tip_template]{tip_template()}} or \code{\link[=tip_spec]{tip_spec()}} for every row, or \code{NULL}. \code{NA} and \code{""} are no tip. A
 \code{\link[=tip_spec]{tip_spec()}} here may also set \code{pin} and \code{events}. A \code{\link[=tip_template]{tip_template()}} is given as an object: the name of a template
 made with \code{\link[=tip_define]{tip_define()}} stops with an error that says so.}
 
 \item{cells}{A named vector or list, one entry per column (by the column's name; a name given twice is an error), for
-the cells of that column. Each entry is a string, a
-\code{\link[=tip_template]{tip_template()}} or a \code{\link[=tip_spec]{tip_spec()}}; \code{NA} and \code{""} give that column no tip. Use a list to mix them:
-\code{list(status = tip_spec("{{ note }}", placement = "right"), wins = "{{ wins }} wins")}.}
+the cells of that column. Each entry is a string, HTML \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}, a \code{\link[=tip_template]{tip_template()}} or
+a \code{\link[=tip_spec]{tip_spec()}}. Give HTML in a list: \code{\link[=c]{c()}} turns it into a plain string, read as markdown; \code{NA} and \code{""} give that
+column no tip. Use a list to mix them: \code{list(status = tip_spec("{{ note }}", placement = "right"), wins = "{{ wins }} wins")}.}
 
-\item{headers}{The same for the header cells; a header has no row to read from, so a \code{\link[=tip_spec]{tip_spec()}} here holds words
-or a \code{\link[=tip_template]{tip_template()}} with no placeholders.}
+\item{headers}{The same for the header cells; a header has no row to read from, so a \code{\link[=tip_spec]{tip_spec()}} here holds words,
+or HTML, or a \code{\link[=tip_template]{tip_template()}} with no placeholders.}
 
 \item{style}{How every tip in the table looks, or \code{NULL} (the default) to take the page's: whatever \code{style} takes in
-\code{\link[=tip_on]{tip_on()}} (a preset name, a \code{\link[=tip_style]{tip_style()}}, a \code{\link[=tip_theme]{tip_theme()}} or a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}). A \code{\link[=tip_spec]{tip_spec()}} with its own
+\code{\link[=tip_on]{tip_on()}} (a preset name, a \code{\link[=tip_style]{tip_style()}}, a \code{\link[=tip_theme]{tip_theme()}}, a \code{\link[=tip_motion]{tip_motion()}}, a \code{\link[=tip_toolbar]{tip_toolbar()}}, a \code{\link[=tip_join]{tip_join()}}
+or a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}). A \code{\link[=tip_spec]{tip_spec()}} with its own
 \code{style} beats it for that target. A row's own style also reaches the cells in that row that have none of their
 own, because the hovercraft tip engine reads the nearest tagged element. A list of CSS variables
 (\code{tip_style(theme = list("--x" = ...))}) is for the whole page, so a table refuses it with an error: give it to
-\code{\link[=use_hovercraft]{use_hovercraft()}}, or use the roles of \code{\link[=tip_theme]{tip_theme()}}.}
+\code{\link[=use_hovercraft]{use_hovercraft()}}, or use \code{\link[=tip_theme]{tip_theme()}}.}
 
 \item{placement}{Where the tips show: \code{"auto"}, \code{"top"}, \code{"bottom"}, \code{"left"} or \code{"right"}, or \code{NULL} for the page's
 choice. A \code{\link[=tip_spec]{tip_spec()}} with its own placement beats it. A cell's tip follows this, not its row's.}
@@ -166,7 +168,9 @@ handle or the pin key opens it, and it holds what any pinned tip holds: its bloc
 button, a \code{\link[=tip_output]{tip_output()}}. The widget's own inputs (\code{rows_selected}, \code{cell_clicked}) are not touched by a click in it.
 
 It follows the pin: \code{DT} moves the panel with its row when the table sorts, and puts it back after every draw, in
-server mode too; a filter or another page that takes the row off the page closes it (\code{reason} \code{"gone"}).
+server mode too; a filter or another page that takes the row off the page closes it (\code{reason} \code{"gone"}). So does
+a table that is hidden, such as one on another tab of a page: switching tabs closes the table's pins, and
+they are not there when the reader comes back.
 \code{DT::replaceData()} keeps it on the same row number, with its long form still open if it was. \code{reactable} closes it
 when it shows other rows in the row's node (\code{reason} \code{"host"}), as for a floating pin, and keeps it when it is given
 new data with \code{updateReactable(data = )}. A server-mode \code{DT} drawn again by \code{renderDT()} closes it, as it does a
@@ -177,10 +181,11 @@ A click away does not close a panel: it closes by its close button, \code{Escape
 pin key on a row whose panel is open does nothing. \code{Escape} on a row that has no pin of its own closes the newest
 pin, as for floating pins. With \code{scrollX} the panel stays at the left edge of the visible part. The \code{FixedColumns}
 extension of \code{DT} (it copies the rows) stops with an error; \code{responsive} and \code{RowGroup} of \code{DT}, \code{reactable}'s
-\code{groupBy}, and screen readers are not covered. A click inside a \code{DT} panel is stopped at the panel's row, so a
-handler that the page delegates on \code{document} does not see it. A press of the mouse (\code{mousedown}) is stopped there
-too, so \code{DT} does not select the panel as a row, and then handed to the page's jQuery handlers, so a \code{selectize}
-list in the panel takes a pick.
+\code{groupBy}, and screen readers are not covered. A click, double click or press of the mouse (\code{mousedown}) inside a
+\code{DT} panel is stopped at the panel's row, so \code{DT} does not take the panel for one of its rows, and then handed to the
+page's jQuery handlers: a handler delegated on \code{document} (\verb{$(document).on("click", ".my-button", ...)}) runs, and a
+\code{selectize} list in the panel takes a pick. A listener that \code{document.addEventListener()} adds sees it only in the
+capture phase.
 
 What works, each checked in a browser:
 \itemize{
@@ -197,6 +202,10 @@ module's UI function (see \code{id}).
 frame, and \code{reactable::updateReactable(data = )}. The tips follow the new rows, as they do after sorting,
 filtering and paging.
 }
+
+A \code{\link[=tip_output]{tip_output()}} in a row's tip waits for a tip to open when the table is placed in the page's UI. A table drawn
+by \code{renderDT()} or \code{renderReactable()} reaches the page after Shiny has bound its outputs, so each output its tips
+hold runs once when the page loads, before any tip opens.
 
 Not supported: a \code{DT} table with its own \code{createdRow} or \code{initComplete} option; a \code{reactable} column whose
 \code{headerClass} is a JavaScript function; any other widget.
@@ -232,18 +241,24 @@ DT::datatable(scores) |>
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
+\code{\link[=tip_join]{tip_join()}},
 \code{\link[=tip_marker]{tip_marker()}},
 \code{\link[=tip_more]{tip_more()}},
+\code{\link[=tip_motion]{tip_motion()}},
 \code{\link[=tip_on]{tip_on()}},
 \code{\link[=tip_output]{tip_output()}},
 \code{\link[=tip_presets]{tip_presets()}},
 \code{\link{tip_server}},
+\code{\link[=tip_shape]{tip_shape()}},
 \code{\link[=tip_spec]{tip_spec()}},
 \code{\link[=tip_style]{tip_style()}},
 \code{\link[=tip_template]{tip_template()}},
 \code{\link[=tip_theme]{tip_theme()}},
+\code{\link[=tip_toolbar]{tip_toolbar()}},
 \code{\link[=use_hovercraft]{use_hovercraft()}}
 }
 \concept{tooltips}

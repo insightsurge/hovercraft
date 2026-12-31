@@ -26,6 +26,6 @@ concurrency:
 
 jobs:
   check:
-    uses: insightsurge/launchR/.github/workflows/lint.yaml@v0.0.19
+    uses: insightsurge/launchR/.github/workflows/lint.yaml@v0.0.21
     with:
       ci-report: true   # the CI report comment on pull requests: true posts it, false leaves it out

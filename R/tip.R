@@ -1,14 +1,14 @@
-# Which attributes tip_on() writes: the engine's attribute name, and the same with -template and -record.
-tip_attributes <- function() {
-  base <- tip_names()$attribute
-  c(text = base, template = paste0(base, "-template"), record = paste0(base, "-record"))
+# Which attributes tip_on() writes: the engine's attribute name for the text, the template and the record.
+written_attributes <- function() {
+  c(text = engine_names()$attribute, template = engine_attribute("template"), record = engine_attribute("record"))
 }
 
 # A tip shows when the pointer rests on a tag or keyboard focus arrives on it, so a tag that cannot take focus gives a
-# keyboard user no way to the tip. This only says so, once; it never adds a tabindex (a table of 3,000 rows would become
-# 3,000 Tab stops), because the choice of which tags are worth a Tab stop is the page's. A tag is fine when something
-# inside it can take focus: Shiny wraps an input in a `div`, and focus on the input reaches the tip.
-tip_can_focus <- function(tag) {
+# keyboard user no way to the tip. This only says so, once; it adds a tabindex only for `focusable = TRUE` (a table of
+# 3,000 rows would become 3,000 Tab stops), because the choice of which tags are worth a Tab stop is the page's. A tag
+# is fine when something inside it can take focus: Shiny wraps an input in a `div`, and focus on the input reaches the
+# tip.
+can_focus <- function(tag) {
   type <- htmltools::tagGetAttribute(tag, "type")
   switch(
     tag$name,
@@ -25,88 +25,139 @@ tip_can_focus <- function(tag) {
 }
 
 # `x` and every tag inside it, as a flat list: `x` is a tag, a tag list, a plain list or text (which holds no tag).
-tip_tags_in <- function(x) {
+tags_in <- function(x) {
   if (inherits(x, "shiny.tag")) {
-    return(c(list(x), Reduce(c, lapply(x$children, tip_tags_in), list())))
+    return(c(list(x), Reduce(c, lapply(x$children, tags_in), list())))
   }
   if (is.list(x) && !inherits(x, "html_dependency")) {
-    return(Reduce(c, lapply(x, tip_tags_in), list()))
+    return(Reduce(c, lapply(x, tags_in), list()))
   }
   list()
 }
 
-tip_check_focus <- function(tag, call) {
-  if (!any(vapply(tip_tags_in(tag), tip_can_focus, NA))) {
-    tip_warn(
+# Whether a tag or one inside it takes keyboard focus.
+any_focus <- function(tag) any(vapply(tags_in(tag), can_focus, NA))
+
+# Warns when a keyboard user cannot reach the tip.
+check_focus <- function(tag, call) {
+  if (!any_focus(tag)) {
+    hc_warn(
       c(
         "A {.code <{tag$name}>} tag cannot take keyboard focus, so a keyboard user will not reach its tip.",
-        i = "Add {.code tabindex = \"0\"} to the tag, or put the tip on a button or a link.",
-        i = "{.fn tip_on} never adds a tab stop itself."
+        i = "Give {.code focusable = TRUE}, add {.code tabindex = \"0\"}, or put the tip on a button or a link.",
+        i = "{.fn tip_on} adds a tab stop only when asked."
       ),
-      class = "hovercraft_warning_focus",
+      class = "hc_warning_focus",
       call = call,
       .frequency = "once",
-      .frequency_id = "hovercraft-focus"
+      .frequency_id = "hc-focus"
+    )
+  }
+  invisible()
+}
+
+# A tab stop that `focusable = TRUE` added is read by a screen reader by its role and its name. A `span` with neither is
+# read as plain text, or as nothing, so say what to add; once, as a page tips many such tags in a loop.
+check_focus_name <- function(tag, call) {
+  given <- function(name) {
+    value <- htmltools::tagGetAttribute(tag, name)
+    !is.null(value) && nzchar(trimws(paste(value, collapse = " ")))
+  }
+  named <- given("aria-label") || given("aria-labelledby") || has_words(tag$children)
+  if (!given("role") || !named) {
+    hc_warn(
+      c(
+        "{.code focusable = TRUE} made a {.code <{tag$name}>} tag a tab stop, but it has no role or no name.",
+        i = "Give it a role, such as {.code role = \"button\"}, and a name: words inside it or an {.code aria-label}.",
+        i = "Without both, a screen reader cannot say what the tab stop is."
+      ),
+      class = "hc_warning_focus",
+      call = call,
+      .frequency = "once",
+      .frequency_id = "hc-focus-name"
     )
   }
   invisible()
 }
 
 # `tag` without hovercraft's own dependencies; the page's others stay. A tip that is replaced takes its own with it.
-tip_drop_deps <- function(tag) {
+drop_deps <- function(tag) {
   deps <- htmltools::htmlDependencies(tag)
   if (!length(deps)) {
     return(tag)
   }
-  own <- vapply(deps, function(dep) inherits(dep, "html_dependency") && startsWith(dep$name, "hovercraft"), NA)
+  own <- vapply(
+    deps,
+    function(dep) {
+      inherits(dep, "html_dependency") && (startsWith(dep$name, "hc-") || identical(dep$name, "hovercraft"))
+    },
+    NA
+  )
   htmltools::attachDependencies(tag, deps[!own], append = FALSE)
 }
 
 # Takes an earlier tip off a tag, whole: its attributes, the label and the key shortcut that were made for it, its
 # marker and its dependencies. What the page wrote itself (an `aria-label` or `aria-keyshortcuts` of its own) stays.
-tip_strip_tip <- function(tag) {
-  attrs <- tip_attributes()
+strip_tip <- function(tag) {
+  attrs <- written_attributes()
   earlier <- htmltools::tagGetAttribute(tag, attrs[["text"]])
-  if (!is.null(earlier) && identical(htmltools::tagGetAttribute(tag, "aria-label"), tip_plain_text(earlier))) {
+  if (!is.null(earlier) && identical(htmltools::tagGetAttribute(tag, "aria-label"), plain_text(earlier))) {
     tag$attribs[names(tag$attribs) == "aria-label"] <- NULL
   }
-  had_pin <- !is.null(htmltools::tagGetAttribute(tag, tip_attribute("pin")))
+  had_pin <- !is.null(htmltools::tagGetAttribute(tag, engine_attribute("pin")))
   more_attrs <- vapply(
     c("held", "held-template", "label", "pin", "click", "as", "where", "state", "room"),
-    tip_more_attribute,
+    more_attribute,
     ""
   )
   had_more <- any(names(tag$attribs) %in% more_attrs[c("held", "held-template")])
-  replaced <- c("preset", "class", "placement", "more", "more_template", "more_on", "id", "pin")
+  replaced <- c(
+    "preset",
+    "class",
+    "join",
+    "placement",
+    "more",
+    "more_template",
+    "more_on",
+    "more_cue",
+    "id",
+    "pin",
+    "set"
+  )
   own <- c(
     attrs,
-    vapply(replaced, tip_attribute, ""),
-    tip_theme_attribute(),
-    tip_shiny_attribute(),
-    tip_labels_attribute(),
+    vapply(replaced, engine_attribute, ""),
+    theme_attribute(),
+    shiny_attribute(),
+    labels_attribute(),
+    icons_attribute(),
+    motion_attribute_name(),
+    pulse_attribute(),
+    pulse_look_attribute(),
+    pulse_speed_attribute(),
     more_attrs
   )
-  keys <- tip_key_tokens(htmltools::tagGetAttribute(tag, "aria-keyshortcuts"))
+  keys <- key_tokens(htmltools::tagGetAttribute(tag, "aria-keyshortcuts"))
   tag$attribs[names(tag$attribs) %in% own] <- NULL
   # Only the key tokens the earlier tip added go; the page's own stay, and the attribute goes when none is left.
   if (length(keys) && (had_pin || had_more)) {
-    left <- setdiff(keys, tip_key_tokens(tip_keyshortcuts(had_pin, had_more)))
+    left <- setdiff(keys, key_tokens(aria_keyshortcuts(had_pin, had_more)))
     tag$attribs[names(tag$attribs) == "aria-keyshortcuts"] <- NULL
     if (length(left)) {
       tag <- htmltools::tagAppendAttributes(tag, `aria-keyshortcuts` = paste(left, collapse = " "))
     }
   }
-  tip_drop_deps(tip_marker_clear(tag))
+  drop_deps(marker_clear(tag))
 }
 
 # `tip_on()` takes one tag. Anything else stops with the way out: a tag list is tipped tag by tag, and a tab's title is
 # a tag inside `nav_panel(title = )`.
-tip_check_one_tag <- function(tag, call = rlang::caller_env()) {
+check_one_tag <- function(tag, call = rlang::caller_env()) {
   if (inherits(tag, "shiny.tag")) {
     return(invisible())
   }
   what <- if (inherits(tag, "shiny.tag.list")) "a list of tags" else "{.obj_type_friendly {tag}}"
-  tip_abort(
+  hc_abort(
     c(
       paste0("{.arg tag} must be one HTML tag, not ", what, "."),
       i = if (is.list(tag)) "Call {.fn tip_on} on each tag, or wrap the content in one tag such as {.code span()}.",
@@ -116,38 +167,38 @@ tip_check_one_tag <- function(tag, call = rlang::caller_env()) {
         "The {.arg value} is needed: without it bslib writes the tag's HTML into the tab's value."
       )
     ),
-    class = "hovercraft_error_tag",
+    class = "hc_error_tag",
     call = call
   )
 }
 
 # A tag that has a `title` attribute shows the browser's own tooltip beside the tip. The tip keeps the title (on an icon
 # it may be the only name), so this says to remove it.
-tip_warn_title <- function(tag, call) {
+warn_title <- function(tag, call) {
   if (is.null(htmltools::tagGetAttribute(tag, "title"))) {
     return(invisible())
   }
-  tip_warn(
+  hc_warn(
     c(
       "The tag has a {.code title} attribute, so the browser shows its own tooltip beside the tip.",
       i = "Remove the {.code title}, or move its words into {.arg text}. {.fn tip_on} keeps it."
     ),
-    class = "hovercraft_warning_title",
+    class = "hc_warning_title",
     call = call,
     .frequency = "once",
-    .frequency_id = "hovercraft-title"
+    .frequency_id = "hc-title"
   )
   invisible()
 }
 
 # Visible words inside `x`: any text that is not blank, or an image with alt text. A fixed icon has none.
-tip_has_words <- function(x) {
+has_words <- function(x) {
   if (inherits(x, "shiny.tag")) {
     alt <- htmltools::tagGetAttribute(x, "alt")
-    return((identical(x$name, "img") && !is.null(alt) && nzchar(alt)) || tip_has_words(x$children))
+    return((identical(x$name, "img") && !is.null(alt) && nzchar(alt)) || has_words(x$children))
   }
   if (is.list(x) && !inherits(x, "html_dependency")) {
-    return(any(vapply(x, tip_has_words, NA)))
+    return(any(vapply(x, has_words, NA)))
   }
   if (is.character(x) || is.numeric(x)) {
     # `HTML()` text is markup: only what is left outside the angle brackets is read.
@@ -157,16 +208,16 @@ tip_has_words <- function(x) {
 }
 
 # A button with no visible words and no label of its own has no accessible name; a screen reader says only "button".
-tip_needs_label <- function(tag) {
+needs_label <- function(tag) {
   is_button <- identical(tag$name, "button") || identical(htmltools::tagGetAttribute(tag, "role"), "button")
   is_button &&
     is.null(htmltools::tagGetAttribute(tag, "aria-label")) &&
     is.null(htmltools::tagGetAttribute(tag, "aria-labelledby")) &&
-    !tip_has_words(tag$children)
+    !has_words(tag$children)
 }
 
 # The words of a markdown tip: markers removed, one line, so a screen reader reads what a sighted user reads.
-tip_plain_text <- function(text) {
+plain_text <- function(text) {
   text <- gsub("!?\\[([^]]*)\\]\\([^)]*\\)", "\\1", text, perl = TRUE)
   text <- gsub("(?m)^\\s*([-*+]|[0-9]+[.)])\\s+", "", text, perl = TRUE)
   text <- gsub("(\\*\\*|__|\\*|`)", "", text)
@@ -177,23 +228,23 @@ tip_plain_text <- function(text) {
 # Whether tip_define() has seen this template in this session. A name it has not seen is the page's to report (a UI is
 # often written before the templates it uses), so it warns once and says FALSE; with no template defined at all there is
 # nothing to compare with and the answer is FALSE without a word.
-tip_template_seen <- function(template, call, session = tip_session()) {
-  known <- tip_known(session)
+template_seen <- function(template, call, session = current_session()) {
+  known <- known_templates(session)
   if (!length(known)) {
     return(FALSE)
   }
   if (!template %in% names(known)) {
-    near <- tip_near(template, names(known))
-    tip_warn(
+    near <- did_you_mean(template, names(known))
+    hc_warn(
       c(
         "No template {.val {template}} has been defined with {.fn tip_define}.",
         i = if (nzchar(near)) trimws(near) else "The templates defined so far are {.val {names(known)}}.",
         i = "If it is defined later in the page, ignore this."
       ),
-      class = "hovercraft_warning_template",
+      class = "hc_warning_template",
       call = call,
       .frequency = "once",
-      .frequency_id = paste0("hovercraft-template-", template)
+      .frequency_id = paste0("hc-template-", template)
     )
     return(FALSE)
   }
@@ -204,64 +255,37 @@ tip_template_seen <- function(template, call, session = tip_session()) {
 # the fields it names against the record (`held`: the names the record has). Only a template tip_define() has seen can
 # be checked; any other name is the page's to report (a UI is often written before the templates it uses). This page
 # has no list of items, so {{ tip_index }} has nothing to count, and {{ tip_id }} is the tag's own id.
-tip_check_use <- function(template, held, id, call, session = tip_session()) {
-  if (!tip_template_seen(template, call, session)) {
+check_use <- function(template, held, id, call, session = current_session()) {
+  if (!template_seen(template, call, session)) {
     return(invisible())
   }
-  known <- tip_known(session)
-  fields <- known[[template]]$fields
-  engine <- unlist(tip_rules()$engine_fields)
-  if ("tip_index" %in% fields && !"tip_index" %in% held) {
-    tip_abort(
-      c(
-        "The template {.val {template}} names {.code tip_index}, which has nothing to count here.",
-        i = paste0(
-          "It comes with a later version, with tips that belong to a list. ",
-          "Give the record a value of that name for now."
-        )
-      ),
-      class = "hovercraft_error_field",
-      call = call
+  known <- known_templates(session)
+  check_more_fields(
+    known[[template]]$fields,
+    held,
+    id,
+    call,
+    what = "The template {.val {template}}",
+    template = template,
+    index_hint = paste0(
+      "It comes with a later version, with tips that belong to a list. ",
+      "Give the record a value of that name for now."
     )
-  }
-  if ("tip_id" %in% fields && !"tip_id" %in% held && is.null(id)) {
-    tip_abort(
-      c(
-        "The template {.val {template}} names {.code tip_id}, which is the tag's own id, and the tag has none.",
-        i = "Give the tag an {.arg id}, or put a value named {.code tip_id} in the record."
-      ),
-      class = "hovercraft_error_field",
-      call = call
-    )
-  }
-  missing <- setdiff(fields, c(held, engine))
-  if (length(missing)) {
-    holds <- if (length(held)) "The record holds {.val {held}}." else "No record was given."
-    tip_abort(
-      c(
-        "The template {.val {template}} names fields the record does not hold.",
-        x = "Missing: {.val {missing}}.",
-        i = holds
-      ),
-      class = "hovercraft_error_field",
-      call = call
-    )
-  }
-  tip_warn_engine_clash(fields, held, call)
-  invisible()
+  )
 }
+
 
 # A record column named like a field the engine also fills in (`tip_id`, `tip_index`): the record wins, and the page's
 # author is told. One rule for every route that checks fields against a record.
-tip_warn_engine_clash <- function(fields, held, call) {
-  clash <- intersect(intersect(fields, unlist(tip_rules()$engine_fields)), held)
+warn_engine_clash <- function(fields, held, call) {
+  clash <- intersect(intersect(fields, unlist(engine_rules()$engine_fields)), held)
   if (length(clash)) {
-    tip_warn(
+    hc_warn(
       c(
         "The record has {.val {clash}}, which the engine also fills in.",
         i = "The record's own value is shown; rename the column if you meant the engine's."
       ),
-      class = "hovercraft_warning_engine_name",
+      class = "hc_warning_engine_name",
       call = call
     )
   }
@@ -270,12 +294,19 @@ tip_warn_engine_clash <- function(fields, held, call) {
 
 # Parses `more =` on tip_on(): NULL / NA / "" -> NULL; a plain string without placeholders -> list(text = ..., fields =
 # character()); a string with placeholders or a tip_template() -> list(template = ..., fields = ...).
-tip_parse_more <- function(more, call) {
+parse_more <- function(more, call) {
   if (is.null(more)) {
     return(NULL)
   }
-  if (inherits(more, "hovercraft_template")) {
-    return(list(template = more, fields = tip_template_fields(more)))
+  if (inherits(more, "hc_template")) {
+    return(list(template = more, fields = template_fields(more)))
+  }
+  if (html_empty(more)) {
+    return(NULL)
+  }
+  if (is_html(more)) {
+    template <- tip_template(tip_text(more))
+    return(list(template = template, fields = template_fields(template)))
   }
   if (is.atomic(more) && length(more) == 1L && is.na(more)) {
     return(NULL)
@@ -284,80 +315,100 @@ tip_parse_more <- function(more, call) {
     if (!nzchar(more)) {
       return(NULL)
     }
-    fields <- tip_check_text(more, "The text of `more`", call = call)
+    fields <- check_text(more, "The text of `more`", call = call)
     if (length(fields)) {
       return(list(template = tip_template(tip_text(more)), fields = unique(fields)))
     }
     return(list(text = more, fields = character()))
   }
-  tip_abort(
+  hc_abort(
     c(
-      "{.arg more} must be a string or a {.fn tip_template}, not {.obj_type_friendly {more}}.",
+      "{.arg more} must be a string, HTML or a {.fn tip_template}, not {.obj_type_friendly {more}}.",
       i = "Give the words of the long form (with placeholders if you like), a {.fn tip_template}, or {.code NULL}."
     ),
-    class = "hovercraft_error_argument",
+    class = "hc_error_argument",
     call = call
   )
 }
 
 # Deterministic HTML dependency defining an inline `more` template (no random or per-session ids, safe for bindCache()).
-tip_more_template_dep <- function(template, prefix = "more") {
-  body <- tip_blocks_plain(template)
-  hash <- substr(rlang::hash(tip_json(body)), 1L, 12L)
+more_template_dep <- function(template, prefix = "more") {
+  body <- blocks_plain(template)
+  hash <- short_hash(to_json(body))
   name <- paste0(prefix, "_", hash)
   ops <- list(list(op = "define", name = name, blocks = body))
-  for (out_id in tip_output_ids(list(template))) {
+  for (out_id in output_ids(list(template))) {
     ops <- c(ops, list(list(op = "park", id = out_id)))
   }
-  park_tags <- tip_output_tags(list(template))
+  park_tags <- output_tags(list(template))
   # The output tags are handed to the runtime script as one string, which puts them in the page's park holder once there
   # is a body: a `<div>` in a dependency's `<meta>` is data, and cannot end the head.
   if (length(park_tags)) {
     ops <- c(ops, list(list(op = "parkHtml", html = as.character(htmltools::tagList(park_tags)))))
   }
-  dep <- tip_gen_dependency(paste0("hovercraft-", prefix, "-", hash), ops = ops)
+  dep <- gen_dependency(paste0("hc-", prefix, "-", hash), ops = ops)
   extra_deps <- if (length(park_tags)) htmltools::findDependencies(park_tags) else list()
   list(name = name, deps = c(list(dep), extra_deps))
 }
 
-# Checks fields named by an inline template (`more`, a `tip_template()` given as `template`, or `text` with a record)
-# against `record`, matching tip_check_use(). `what` names the argument in the messages.
-tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") {
-  engine <- unlist(tip_rules()$engine_fields)
+# The words of `text` as a template of their own: HTML words, or words whose {{ field }} placeholders a record fills.
+# Plain words with no placeholder stay words: NULL. Shared by tip_on() and tip_update().
+text_template <- function(text, html = FALSE, call = rlang::caller_env()) {
+  if (!html && !length(check_text(text, "The words of `text`", call))) {
+    return(NULL)
+  }
+  template <- tip_template(tip_text(text))
+  list(template = template, fields = unique(template_fields(template)), what = "{.arg text}")
+}
+
+
+# Checks the fields a template names against `record`: a template given by name (check_use()) or an inline one (`more`,
+# a `tip_template()` given as `template`, or `text` with a record). `what` names it in the messages, and `template` is
+# the name that `what` prints.
+check_more_fields <- function(
+  fields,
+  held,
+  id,
+  call,
+  what = "{.arg more}",
+  template = NULL,
+  index_hint = "Give the record a value of that name for now."
+) {
+  engine <- unlist(engine_rules()$engine_fields)
   if ("tip_index" %in% fields && !"tip_index" %in% held) {
-    tip_abort(
+    hc_abort(
       c(
         paste0(what, " names {.code tip_index}, which has nothing to count here."),
-        i = "Give the record a value of that name for now."
+        i = index_hint
       ),
-      class = "hovercraft_error_field",
+      class = "hc_error_field",
       call = call
     )
   }
   if ("tip_id" %in% fields && !"tip_id" %in% held && is.null(id)) {
-    tip_abort(
+    hc_abort(
       c(
         paste0(what, " names {.code tip_id}, which is the tag's own id, and the tag has none."),
         i = "Give the tag an {.arg id}, or put a value named {.code tip_id} in the record."
       ),
-      class = "hovercraft_error_field",
+      class = "hc_error_field",
       call = call
     )
   }
   missing <- setdiff(fields, c(held, engine))
   if (length(missing)) {
     holds <- if (length(held)) "The record holds {.val {held}}." else "No record was given."
-    tip_abort(
+    hc_abort(
       c(
         paste0(what, " names fields the record does not hold."),
         x = "Missing: {.val {missing}}.",
         i = holds
       ),
-      class = "hovercraft_error_field",
+      class = "hc_error_field",
       call = call
     )
   }
-  tip_warn_engine_clash(fields, held, call)
+  warn_engine_clash(fields, held, call)
   invisible()
 }
 
@@ -371,9 +422,9 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'
 #' A tip shows on keyboard focus as well as on a pointer, so a tag that cannot take focus (a table row, a `div`) gives a
 #' keyboard user no way to the tip. `tip_on()` looks at the tag and at everything inside it, so the `div` that Shiny
-#' puts around an input is fine: the input takes focus. It warns once about a tag with nothing focusable in it, and
-#' never adds a `tabindex` itself, because a table of 3,000 rows would become 3,000 Tab stops: give the tags worth a
-#' stop `tabindex = "0"`, or put the tip on a button or a link.
+#' puts around an input is fine: the input takes focus. It warns once about a tag with nothing focusable in it. It
+#' adds a `tabindex` only when asked with `focusable = TRUE`, because a table of 3,000 rows would become 3,000 Tab
+#' stops: give the tags worth a stop `focusable = TRUE` or `tabindex = "0"`, or put the tip on a button or a link.
 #'
 #' A button with no visible words, such as one that holds only an icon, has no name for a screen reader. When it also
 #' has no `aria-label` or `aria-labelledby` of its own, and the tip is plain `text`, `tip_on()` gives it an
@@ -388,11 +439,11 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'
 #' A second `tip_on()` on a tag that already has a tip replaces the old tip whole: its words, look, `id`, `events`,
 #' `pin` and `when_disabled` all go, and the new call's arguments are the tip. When the old tip had an `id`, `events`
-#' or a pin and the new call gives none of them, it warns once, with the class `hovercraft_warning_retip`, so a wrapper
+#' or a pin and the new call gives none of them, it warns once, with the class `hc_warning_retip`, so a wrapper
 #' that tips a tag again on purpose can silence it with `suppressWarnings(classes = )`.
 #'
 #' A tag that already has a `title` attribute keeps it, and the browser then shows its own tooltip beside the tip.
-#' `tip_on()` warns once, with the class `hovercraft_warning_title`, and says to remove the `title`; it does not
+#' `tip_on()` warns once, with the class `hc_warning_title`, and says to remove the `title`; it does not
 #' remove it itself, because on an icon it may be the only name.
 #'
 #' @section Stable and experimental:
@@ -402,7 +453,8 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #' What the long form's button looks like and the keys beyond the pin's are not part of that promise: the look and
 #' place of the "More" button, the M key and the `keys` argument of [use_hovercraft()] are
 #' `r lifecycle::badge("experimental")`, like `events` and the fields of the inputs it turns on, `when_disabled`,
-#' `marker`, a `style` that is a [tip_style()], a [tip_theme()] or a bslib theme, and a [tip_more()]. They may change.
+#' `marker`, `focusable`, a `style` that is a [tip_style()], a [tip_theme()] or a bslib theme, and a [tip_more()]. They
+#' may change.
 #'
 #' @section Known limits:
 #' * A tag inside [bslib::tooltip()] or [bslib::popover()], or with `data-bs-toggle`, keeps the tip that bslib draws.
@@ -417,14 +469,17 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   list of tags, a tag list or text stops with an error. To tip a tab, put the tip on the tag that is its title, and
 #'   give the tab a `value`: `nav_panel(title = tip_on(span("Data"), "..."), value = "data")`. Without `value`, bslib
 #'   writes the tag's HTML into the tab's value.
-#' @param text One string of markdown (strong, emphasis, code, links, short
-#'   lists), or `NULL`. It is shown as written: build it with [paste0()] or [sprintf()]. `NA` and `""` count as
-#'   none: the tag comes back without a tip. When `record` is given, the `{{ field }}` placeholders in the text are
-#'   filled from it (as in a template, with one filter at most, `number:n` or `percent:n`), also when `template` is the
-#'   name of a defined template, which is then not used; when `template` is a [tip_template()], the text is plain
-#'   words and its braces stay as written, since the text beats the template. Without a record, braces stay as
-#'   written. Words with placeholders give the tag no `aria-label`,
-#'   because they depend on the record.
+#' @param text One string of markdown (strong, emphasis, code, links, short lists), HTML you mark yourself
+#'   `r lifecycle::badge("experimental")` (a tag such as `tags$b("Saved")`, a tag list or `htmltools::HTML()` text,
+#'   drawn as given: see "HTML" in [tip_text()], and never wrap a reader's input or data in `HTML()`), or `NULL`. A
+#'   string is shown as written: build it with [paste0()] or [sprintf()]. `NA` and `""` count as none: the tag comes
+#'   back without a tip. When `record` is given, the `{{ field }}` placeholders in the text are filled from it (as in a
+#'   template, with one filter at most, `number:n` or `percent:n`), also when `template` is the name of a defined
+#'   template, which is then not used; when `template` is a [tip_template()], the text is plain words and its braces
+#'   stay as written, since the text beats the template. Without a record, braces stay as written. Words with
+#'   placeholders give the tag no `aria-label`, because they depend on the record. HTML is always a template of its own,
+#'   so it beats `template` too; its placeholders are filled from `record` in the text between its tags, and need a
+#'   record that holds them. HTML gives the tag no `aria-label`.
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param template The name of a template defined with [tip_define()], a
 #'   [tip_template()] made here, or `NULL`. A `tip_template()` travels with the tag, so it needs no `tip_define()`; its
@@ -438,11 +493,11 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'
 #' @param style A style object is `r lifecycle::badge("experimental")`.
 #'   How this tag's tip looks, or `NULL` (the default) to take the page's. A preset name from [tip_presets()]
-#'   (`"none"` clears a preset set above), a [tip_style()], or one part of a style: a [tip_theme()] or a
-#'   [bslib::bs_theme()]. The tag's style beats the page's, and a value set nearer wins, value by value. A list is not
-#'   taken, and neither is a string that holds `:` or `;` (`style` takes no CSS); see [tip_style()]. A list of CSS
-#'   variables (`tip_style(theme = list("--x" = ...))`) is for the whole page, so on one tag it stops with an error:
-#'   give it to [use_hovercraft()], or use the roles of [tip_theme()].
+#'   (`"none"` clears a preset set above), a [tip_style()], or one part of a style: a [tip_theme()], a [tip_motion()],
+#'   a [tip_toolbar()], a [tip_join()] or a [bslib::bs_theme()]. The tag's style beats the page's, and a value set
+#'   nearer wins, value by value. A list is not taken, and neither is a string that holds `:` or `;` (`style` takes no
+#'   CSS); see [tip_style()]. A list of CSS variables (`tip_style(theme = list("--x" = ...))`) is for the whole page, so
+#'   on one tag it stops with an error: give it to [use_hovercraft()], or use [tip_theme()].
 #'
 #' @param placement Where the tip opens: `"auto"`, `"top"`, `"bottom"`, `"left"` or
 #'   `"right"`, or `NULL` (the default) for the page's choice, which is `"auto"` unless a tagged ancestor sets a side. A
@@ -520,15 +575,15 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   put the tip on the group instead, and do not give a control in a group a reason. A proposed fix is a reason
 #'   that needs no wrapper, which asks the hovercraft tip engine for a keyboard stop of its own.
 #'
-#' @param more A [tip_more()] is `r lifecycle::badge("experimental")`.
-#'   Extra content for the long form of the tip, or `NULL` (the default)
-#'   for none: words (markdown, optionally with `{{ field }}` placeholders filled from `record`), a [tip_template()], or
-#'   a [tip_more()] that also says when the long form shows. `NA` and `""` count as none. Words and a template are the
-#'   same as `tip_more()` with its default: the tip is short, and a "More" button in it (and the M key) opens the long
-#'   form in the same tip, with no pin and no `id`. See [tip_more()] for `"hover"`, `"pin"`, `"click"` (a click on the
-#'   item opens it; not on a control), `pin = TRUE` (the button pins the tip too), `as` and `where` (a text link, and
-#'   the side the control sits on) and the buttons' words; with `"pin"` or `pin = TRUE` the tag must be able to pin and
-#'   have an `id` (either `id =` or the tag's own HTML `id`), otherwise `tip_on()` stops with an error.
+#' @param more A [tip_more()] is `r lifecycle::badge("experimental")`. Extra content for the long form of the tip, or
+#'   `NULL` (the default) for none: words (markdown, optionally with `{{ field }}` placeholders filled from `record`),
+#'   HTML as in `text`, a [tip_template()], or a [tip_more()] that also says when the long form shows. `NA` and `""`
+#'   count as none. Words and a template are the same as `tip_more()` with its default: the tip is short, and a "More"
+#'   button in it (and the M key) opens the long form in the same tip, with no pin and no `id`. See [tip_more()] for
+#'   `"hover"`, `"pin"`, `"click"` (a click on the item opens it; not on a control), `pin = TRUE` (the button pins the
+#'   tip too), `as` and `where` (a text link, and the side the control sits on) and the buttons' words; with `"pin"` or
+#'   `pin = TRUE` the tag must be able to pin and have an `id` (either `id =` or the tag's own HTML `id`), otherwise
+#'   `tip_on()` stops with an error.
 #'
 #' @param pin Whether a reader can keep this tip open, one at a time: `NULL` (the
 #'   default) or `FALSE` for a tip that only shows on hover or focus (`FALSE` is "never", whatever a level above says),
@@ -545,18 +600,19 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   not a link, a submit or reset button, an `input`, `select`, `textarea`, `summary`, `label` or editable tag;
 #'   put the tip on a `<div>` or `<span>` around it.
 #'
-#'   The pin button is drawn over the corner of the tip as a separate element, so a screen reader still gets a tip
-#'   that it only reads; the first block of the tip keeps room for it, so a one-sentence tip has the button at the
-#'   end of its line. The pin key is `P`, which the tagged item announces as `aria-keyshortcuts`: it pins the tagged
-#'   item while the focus is on the item or inside it, or while the pointer rests on it, and does nothing while the
-#'   focus is in a field or while neither holds. When the focus is on one item and the pointer rests on another, the
-#'   key pins the item under the pointer, the tip the reader sees, not an item around it; an item that is pinned and
-#'   holds the focus keeps the key. A tip that a tap or `tip_show()` opened does not take the key from the pointer.
-#'   The key works from a hover, so a page switches it off for every reader with `use_hovercraft(keys = FALSE)`;
-#'   there is no switch for one reader. A screen reader that is in browse mode may take the letter for its own
-#'   navigation, so check the key with the screen reader you support. `Escape` closes a pinned tip; with the focus in
-#'   a field of the tip, or in a list open there, the first `Escape` is the field's and the second closes the tip (a
-#'   date picker or a `pickerInput()` list keeps `Escape` for itself: close the tip from its button). Pointer, keyboard
+#'   The pin button sits in the tip's top corner, for a pointer or a tap: the hint itself is one a screen reader only
+#'   reads, so the keyboard uses the pin key. The first block of the tip keeps room for the button, so a one-sentence
+#'   tip has it at the end of its line, and a theme's `buttons` block styles it (see [tip_theme()]). The pin key is
+#'   `P`, which the tagged item announces as `aria-keyshortcuts`: it pins the tagged
+#'   item while the focus is on the item or inside it, or while the pointer rests on it or on its open hint, and does
+#'   nothing while the focus is in a field or while neither holds. When the focus is on one item and the pointer rests
+#'   on another, the key pins the item under the pointer, the tip the reader sees, not an item around it; an item that
+#'   is pinned and holds the focus keeps the key. A tip that a tap or `tip_show()` opened does not take the key from the
+#'   pointer. The key works from a hover, so a page switches it off for every reader with `use_hovercraft(keys =
+#'   FALSE)`; there is no switch for one reader. A screen reader that is in browse mode may take the letter for its own
+#'   navigation, so check the key with the screen reader you support. `Escape` closes a pinned tip; with the focus in a
+#'   field of the tip, or in a list open there, the first `Escape` is the field's and the second closes the tip (a date
+#'   picker or a `pickerInput()` list keeps `Escape` for itself: close the tip from its button). Pointer, keyboard
 #'   and tap are tested in Chrome only.
 #'
 #'   A tip that holds a Shiny output ([tip_output()]) is there to be used, and a click in a tip that is not pinned
@@ -566,10 +622,24 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   place. A tip that holds an output with `pin = NULL` warns once: give it `pin = TRUE`, or `pin = FALSE` if the
 #'   output is only to look at.
 #'
+#' @param pulse `r lifecycle::badge("experimental")` `TRUE` draws a soft glow around this item, to say its tip
+#'   is worth seeing;
+#'   `FALSE` (the default) draws none. One of the looks `"glow"`, `"ring"`, `"halo"`, `"dot"` or `"underline"` turns
+#'   the pulse on with that look (see the section on the pulse in [tip_style()]). The glow is in the `pulse`
+#'   colour of the item's tip theme, else its accent colour, else the accent of the nearest preset that has one, else
+#'   Bootstrap's primary colour, and its times follow the `speed` of [tip_motion()]. Several items that
+#'   glow start one after another. When the item's tip opens, by a pointer, the keyboard or the app, that item's glow
+#'   stops; the next time the app opens, every glow starts again, and nothing is kept between visits. An item the app
+#'   draws again in the same visit stays quiet if it has a tip `id` or an `id` of its own. A reader who asks for less
+#'   motion sees the look held still, and under forced colours it is an outline or a mark in the system's highlight
+#'   colour. While an item glows, the glow and the halo replace its own shadow and CSS animation, the ring replaces its
+#'   own outline (a focus outline too), and the dot and underline draw on its `::before`, where they overlap a corner
+#'   marker and show nothing on an image or an input. It follows the page's `data-bs-theme`, or the system's setting
+#'   where there is none; a part of the page with another theme inside it still takes the page's.
 #' @param labels `r lifecycle::badge("experimental")` The words the tip shows itself, such as "Copy", "Close", "More"
 #'   and the pin button's name, for this tag's tip and every tip inside the tag, or `NULL` (the default) to take the
 #'   page's words (see [use_hovercraft()]). A named character vector, such as `c(close = "Dismiss")`; a word left out
-#'   keeps its built-in one. The keys, with their built-in words, are `r tip_label_help()`. Four keys take
+#'   keeps its built-in one. The keys, with their built-in words, are `r label_help()`. Four keys take
 #'   placeholders, which the page fills in: `pinned` takes `{label}` (the name of the item), `code_line` takes `{first}`
 #'   (the first line of the code) and `code_lines` and `code_lines_empty` take `{n}` (the number of lines; `code_lines`
 #'   takes `{first}` too); other braces stay as written. An unknown key, an empty or blank word, or a value that is not
@@ -580,6 +650,14 @@ tip_check_more_fields <- function(fields, held, id, call, what = "{.arg more}") 
 #'   `tip_on()` on the tag replaces them with its own. With `when_disabled`, they are also on the wrapper, so
 #'   "Not available:" changes while the control is off. For a [tip_table()], give the words to [use_hovercraft()]: a
 #'   table is marked by its own script, and only a tag that has a tip of its own can carry `labels` around it.
+#' @param focusable `r lifecycle::badge("experimental")` `TRUE` or `FALSE` (the default). `TRUE` makes a tag with
+#'   nothing focusable in it a tab stop, with `tabindex = "0"`, so the keyboard reaches its tip; a tag that can already
+#'   take focus, or holds one that can, is left as it is. A screen reader says what a tab stop is from its role and its
+#'   name, so `tip_on()` warns once (class `hc_warning_focus`) about a tag it makes a tab stop with no `role` or
+#'   no name: give it a role, such as `role = "button"`, and words inside it, an `aria-label` or an `aria-labelledby`. A
+#'   button role with no words takes its name from a plain-text tip, as a button does. `focusable` does nothing with
+#'   `when_disabled`, whose wrapper is the tab stop. The `tabindex` stays on the tag when a later `tip_on()` replaces or
+#'   removes the tip. A table's rows and cells are reached with the arrow keys instead; see [tip_table()].
 #'
 #' @returns The tag, with the tip's attributes and the engine's dependency added; with a marker, its attributes,
 #'   and the marker's own dependency; with `when_disabled`, inside a wrapper that holds the reason.
@@ -671,112 +749,105 @@ tip_on <- function(
   when_disabled = NULL,
   more = NULL,
   pin = NULL,
-  labels = NULL
+  pulse = FALSE,
+  labels = NULL,
+  focusable = FALSE
 ) {
-  tip_check_one_tag(tag)
-  tip_check_dots(
-    ...,
-    args = c(
-      "tag",
-      "text",
-      "template",
-      "record",
-      "style",
-      "placement",
-      "marker",
-      "id",
-      "events",
-      "when_disabled",
-      "more",
-      "pin",
-      "labels"
-    )
-  )
+  check_one_tag(tag)
+  pulse_look <- check_pulse(pulse, "pulse")
+  pulse <- !isFALSE(pulse)
+  check_dots(...)
   # A tag that an earlier call put in a wrapper: the control inside is tipped again, and the earlier tip goes with the
   # wrapper, the reason included (a second call replaces the tip whole).
   wrapper <- NULL
-  if (tip_is_disabled_wrapper(tag)) {
+  if (is_disabled_wrapper(tag)) {
     wrapper <- tag
     tag <- wrapper$children[[1]]
   }
   # The old tip's wiring, read before anything is taken off: replacing it whole loses an id, events and a pin.
-  wired <- any(names(tag$attribs) %in% c(tip_attribute("id"), tip_attribute("pin"), tip_shiny_attribute()))
-  tip_arg_string(text, "text", min_chars = 0L, null_ok = TRUE, na_ok = TRUE)
+  wired <- any(names(tag$attribs) %in% c(engine_attribute("id"), engine_attribute("pin"), shiny_attribute()))
+  arg_text(text)
+  # HTML words are a template of their own, which beats a template given beside them.
+  html_text <- is_html(text) && !html_empty(text)
+  if (html_text) {
+    template <- NULL
+  }
   # A template is a name from tip_define(), or a tip_template() made here, which travels with the tag.
   inline <- NULL
-  if (inherits(template, "hovercraft_template")) {
-    inline <- list(template = template, fields = unique(tip_template_fields(template)), what = "The {.arg template}")
+  if (inherits(template, "hc_template")) {
+    inline <- list(template = template, fields = unique(template_fields(template)), what = "The {.arg template}")
     template <- NULL
   } else {
-    tip_arg_string(template, "template", null_ok = TRUE)
+    arg_string(template, "template", null_ok = TRUE)
   }
-  style <- tip_as_style(style, "style")
-  tip_check_placement(placement)
-  labels <- tip_check_labels(labels)
-  tip_check_id(id)
-  events <- tip_check_events(events)
-  tip_check_when_disabled(when_disabled, tag)
+  style <- as_style(style, "style")
+  check_placement(placement)
+  labels <- check_labels(labels)
+  check_id(id)
+  events <- check_events(events)
+  check_when_disabled(when_disabled, tag)
+  arg_flag(focusable, "focusable")
   # A call without a reason gives the control back without its wrapper: the earlier reason goes with the earlier tip.
   if (!is.null(wrapper) && is.null(when_disabled)) {
-    tag <- tip_disabled_unwrap(wrapper, tag)
+    tag <- disabled_unwrap(wrapper, tag)
     wrapper <- NULL
   } else if (!is.null(wrapper)) {
-    wrapper <- tip_drop_deps(wrapper)
+    wrapper <- drop_deps(wrapper)
   }
-  pin_value <- tip_check_pin(pin)
+  pin_value <- check_pin(pin)
   if (identical(pin_value, "true")) {
-    tip_check_pin_click(tag)
+    check_pin_click(tag)
   }
   if (!is.null(pin_value)) {
-    tip_check_pin_tag(tag)
+    check_pin_tag(tag)
   }
-  tip_check_events_pin(events, pin_value)
-  more_given <- tip_more_unpack(more)
-  more_info <- tip_parse_more(more_given$content, rlang::current_env())
+  check_events_pin(events, pin_value)
+  more_given <- more_unpack(more)
+  more_info <- parse_more(more_given$content, rlang::current_env())
   more_on <- if (!is.null(more_info)) more_given$on
-  more_given$pin <- tip_more_pin_auto(
+  more_given$pin <- more_pin_auto(
     more_given$pin,
     more_on,
-    has_output = !is.null(more_info$template) && length(tip_output_ids(list(more_info$template))) > 0L,
+    has_output = !is.null(more_info$template) && length(output_ids(list(more_info$template))) > 0L,
     can_pin = !is.null(pin_value)
   )
-  named_outputs <- if (is.character(template)) tip_known()[[template]]$outputs
-  tip_warn_output_no_pin(
-    unique(c(tip_output_ids(list(inline$template, more_info$template)), named_outputs)),
+  named_outputs <- if (is.character(template)) known_templates()[[template]]$outputs
+  warn_output_no_pin(
+    unique(c(output_ids(list(inline$template, more_info$template)), named_outputs)),
     pin,
     "Give {.fn tip_on} {.code pin = TRUE} and an {.arg id}: the tip then pins once the pointer rests in it."
   )
   if (identical(more_on, "click")) {
-    tip_check_more_click(tag)
+    check_more_click(tag)
     if (identical(pin_value, "true")) {
       # The engine pins on the click, and `tip_more(on = "click")` opens the long form on the same click.
-      tip_abort(
+      hc_abort(
         c(
           "{.code pin = \"click\"} and {.code tip_more(on = \"click\")} both take a click on the item.",
           i = "Use {.code pin = TRUE}: the pin button and the pin key pin it, and the click opens the long form."
         ),
-        class = "hovercraft_error_more"
+        class = "hc_error_more"
       )
     }
   }
   tag_id <- htmltools::tagGetAttribute(tag, "id")
   effective_id <- id %||% tag_id
   if (is.null(id) && !is.null(tag_id) && (!is.null(events) || !is.null(pin_value))) {
-    tip_check_tag_id(tag_id)
+    check_tag_id(tag_id)
   }
   if (!is.null(events) && is.null(effective_id)) {
-    tip_abort(
+    hc_abort(
       c(
         "{.arg events} names its inputs after an id, and the tag has none.",
         i = "Give {.fn tip_on} an {.arg id}, or the tag an {.code id} of its own."
       ),
-      class = "hovercraft_error_events"
+      class = "hc_error_events"
     )
   }
   if (!is.null(pin_value)) {
-    tip_check_pin_id(effective_id)
+    check_pin_id(effective_id)
   }
-  if (!is.null(more_info) && (identical(more_on, "pin") || more_given$pin)) {
+  if (more_needs_pin(more_info, more_on, more_given$pin)) {
     # A pin already needs an id (checked above), so only a tip with no pin gets here.
     if (is.null(pin_value)) {
       why <- if (is.null(effective_id)) "the tag cannot pin and has no {.arg id}." else "the tag cannot pin."
@@ -785,7 +856,7 @@ tip_on <- function(
       } else {
         "{.code tip_more(on = \"pin\")} opens on a pin"
       }
-      tip_abort(
+      hc_abort(
         c(
           paste0("{.arg more} with ", what, ", but ", why),
           i = paste(
@@ -797,87 +868,94 @@ tip_on <- function(
             }
           )
         ),
-        class = "hovercraft_error_pin"
+        class = "hc_error_pin"
       )
     }
   }
-  marker <- tip_as_marker(marker, "marker")
-  has_text <- !is.null(text) && !is.na(text) && nzchar(text)
+  marker <- as_marker(marker, "marker")
+  has_text <- if (is_html(text)) html_text else !is.null(text) && !is.na(text) && nzchar(text)
+  text_inline <- FALSE
+  if (html_text) {
+    inline <- text_template(text, html = TRUE)
+    text_inline <- TRUE
+  }
   # `text` with a record fills its {{ field }} placeholders: the words are made into a template of their own. Without a
   # record, braces stay as written.
-  text_inline <- FALSE
-  if (has_text && !is.null(record) && is.null(inline)) {
-    fields <- tip_check_text(text, "The words of `text`")
-    if (length(fields)) {
-      inline <- list(template = tip_template(tip_text(text)), fields = unique(fields), what = "{.arg text}")
+  if (has_text && !html_text && !is.null(record) && is.null(inline)) {
+    inline <- text_template(text)
+    if (!is.null(inline)) {
       text_inline <- TRUE
       template <- NULL # the text is the tip, as it is when both are given; the named template is not used
     }
   }
   if (!has_text && is.null(template) && is.null(inline) && is.null(when_disabled)) {
     if (is.null(text)) {
-      tip_abort("Give {.arg text} or {.arg template}; there is nothing to show.", class = "hovercraft_error_tip")
+      hc_abort("Give {.arg text} or {.arg template}; there is nothing to show.", class = "hc_error_tip")
     }
     if (!is.null(labels)) {
-      tip_abort(
+      hc_abort(
         c(
           "{.arg labels} goes with a tip, and this call gives none: {.arg text} is empty.",
           i = "Give {.arg text} or {.arg template}, or give the words to {.fn use_hovercraft} for the whole page."
         ),
-        class = "hovercraft_error_labels"
+        class = "hc_error_labels"
       )
     }
-    return(tip_strip_tip(tag)) # a missing or empty text is no tip: the earlier one, if any, goes
+    return(strip_tip(tag)) # a missing or empty text is no tip: the earlier one, if any, goes
   }
   if (!has_text && is.null(template) && is.null(inline) && !identical(marker$type, "none")) {
-    tip_warn(
+    hc_warn(
       c(
         "{.arg marker} is left off: the tag has no tip of its own, only a reason for when it is disabled.",
         i = "A marker says the tag has a tip, and it would show on an enabled control that shows none.",
         i = "Give {.arg text} or {.arg template} to have a marker."
       ),
-      class = "hovercraft_warning_marker"
+      class = "hc_warning_marker"
     )
-    marker <- tip_as_marker("none", "marker")
+    marker <- as_marker("none", "marker")
   }
-  tip_check_focus(tag, rlang::current_env())
-  tip_warn_title(tag, rlang::current_env())
+  # A disabled control's wrapper takes the focus itself, so `focusable` has nothing to add there.
+  add_stop <- focusable && is.null(when_disabled) && !any_focus(tag)
+  if (!add_stop) {
+    check_focus(tag, rlang::current_env())
+  }
+  warn_title(tag, rlang::current_env())
   held <- names(record)
   more_fields <- more_info$fields %||% character()
-  short_known <- !is.null(template) && template %in% names(tip_known())
+  short_known <- !is.null(template) && template %in% names(known_templates())
   keep <- if (!is.null(inline)) {
     unique(c(inline$fields, more_fields))
   } else if (!is.null(template)) {
-    if (short_known) unique(c(tip_known()[[template]]$fields, more_fields)) else NULL
+    if (short_known) unique(c(known_templates()[[template]]$fields, more_fields)) else NULL
   } else if (length(more_fields)) {
     more_fields
   } else {
     NULL
   }
   if (!is.null(record)) {
-    record <- tip_record(record, keep)
+    record <- as_record(record, keep)
   }
   if (!is.null(inline)) {
-    tip_check_more_fields(inline$fields, held, effective_id, rlang::current_env(), what = inline$what)
+    check_more_fields(inline$fields, held, effective_id, rlang::current_env(), what = inline$what)
   } else if (!is.null(template)) {
-    tip_check_use(template, held, effective_id, rlang::current_env())
+    check_use(template, held, effective_id, rlang::current_env())
   } else if (!is.null(record) && !length(more_fields)) {
-    tip_warn(
+    hc_warn(
       c("{.arg record} is ignored without a {.arg template}.", i = "A plain text tip has no placeholders to fill in."),
-      class = "hovercraft_warning_record"
+      class = "hc_warning_record"
     )
     record <- NULL
   }
   if (length(more_fields)) {
-    tip_check_more_fields(more_fields, held, effective_id, rlang::current_env())
+    check_more_fields(more_fields, held, effective_id, rlang::current_env())
   }
-  attrs <- tip_attributes()
+  attrs <- written_attributes()
   values <- list()
   inline_deps <- list()
   if (!is.null(inline)) {
-    built <- tip_more_template_dep(inline$template, "inline")
+    built <- more_template_dep(inline$template, "inline")
     template <- built$name
-    inline_deps <- built$deps
+    inline_deps <- c(built$deps, html_dependencies(list(inline$template)))
   }
   if (has_text && !text_inline) {
     values[[attrs[["text"]]]] <- text
@@ -886,82 +964,107 @@ tip_on <- function(
     values[[attrs[["template"]]]] <- template
   }
   if (!is.null(record)) {
-    values[[attrs[["record"]]]] <- tip_json(record)
+    values[[attrs[["record"]]]] <- to_json(record)
   }
   if (!is.null(placement)) {
-    values[[tip_attribute("placement")]] <- placement
+    values[[engine_attribute("placement")]] <- placement
   }
   if (!is.null(id)) {
-    values[[tip_attribute("id")]] <- id
+    values[[engine_attribute("id")]] <- id
   }
   if (!is.null(events)) {
-    values[[tip_shiny_attribute()]] <- events
+    values[[shiny_attribute()]] <- events
   }
   if (!is.null(pin_value)) {
-    values[[tip_attribute("pin")]] <- pin_value
+    values[[engine_attribute("pin")]] <- pin_value
   }
   if (!is.null(labels)) {
-    values[[tip_labels_attribute()]] <- tip_json(labels)
+    values[[labels_attribute()]] <- to_json(labels)
+  }
+  if (pulse) {
+    values[[pulse_attribute()]] <- "true"
+  }
+  if (!is.null(pulse_look)) {
+    values[[pulse_look_attribute()]] <- pulse_look
   }
   more_deps <- list()
   if (!is.null(more_info)) {
-    built_more <- if (!is.null(more_info$template)) tip_more_template_dep(more_info$template)
-    more_deps <- built_more$deps %||% list()
+    built_more <- if (!is.null(more_info$template)) more_template_dep(more_info$template)
+    more_deps <- c(built_more$deps %||% list(), html_dependencies(list(more_info$template)))
     values <- c(
       values,
-      tip_more_values(
+      more_values(
         more_on,
         built_more$name,
         more_info$text,
         more_given$label,
         more_given$pin,
         more_given$as,
-        more_given$where
+        more_given$where,
+        more_given$cue
       )
     )
   }
-  keys <- tip_keyshortcuts(!is.null(pin_value), isTRUE(more_on %in% c("button", "click")))
-  look <- tip_style_tag(style)
+  keys <- aria_keyshortcuts(!is.null(pin_value), isTRUE(more_on %in% c("button", "click")))
+  title_icon <- if (!has_text || text_inline) {
+    if (!is.null(inline)) {
+      template_title_icon(inline$template)
+    } else if (!is.null(template)) {
+      known_templates()[[template]]$title_icon
+    }
+  }
+  look <- style_with_title_icon(style, title_icon)
   # A tip made before is replaced whole: its words, id, events, pin and look. A call that names none of the wiring the
   # old tip had (an id, events, a pin) says so once.
   if (wired && is.null(id) && is.null(events) && is.null(pin)) {
-    tip_warn(
+    hc_warn(
       c(
         "This tag already has a tip with an id, events or a pin, and {.fn tip_on} replaced it whole.",
         i = "Give {.arg id}, {.arg events} and {.arg pin} again if the new tip still needs them.",
-        i = "A wrapper that tips again on purpose can silence the class {.cls hovercraft_warning_retip}."
+        i = "A wrapper that tips again on purpose can silence the class {.cls hc_warning_retip}."
       ),
-      class = "hovercraft_warning_retip",
+      class = "hc_warning_retip",
       .frequency = "once",
-      .frequency_id = "hovercraft-retip"
+      .frequency_id = "hc-retip"
     )
   }
-  tag <- tip_strip_tip(tag)
-  keys <- tip_keys_to_add(keys, tag)
+  tag <- strip_tip(tag)
+  keys <- keys_to_add(keys, tag)
   if (!is.null(keys)) {
     values[["aria-keyshortcuts"]] <- keys
   }
-  if (has_text && !text_inline && tip_needs_label(tag)) {
-    label <- tip_plain_text(text)
+  if (has_text && !text_inline && needs_label(tag)) {
+    label <- plain_text(text)
     if (nzchar(label)) {
       values[["aria-label"]] <- label
     }
   }
+  if (!is.null(pulse_look)) {
+    # A word on the item beats the look of the style on the same tag.
+    look$attribs[[pulse_look_attribute()]] <- NULL
+  }
   tag <- do.call(htmltools::tagAppendAttributes, c(list(tag), values, look$attribs))
-  tag <- tip_marker_apply(tag, marker, rlang::current_env())
-  deps <- c(list(tip_engine_dependency()), look$deps, inline_deps, more_deps)
+  if (add_stop) {
+    tag <- htmltools::tagAppendAttributes(tag, tabindex = "0")
+    check_focus_name(tag, rlang::current_env())
+  }
+  tag <- marker_apply(tag, marker, rlang::current_env())
+  deps <- c(list(engine_dependency()), style_option_dependencies(), look$deps, inline_deps, more_deps)
   if (!is.null(pin_value)) {
-    deps <- c(deps, list(tip_pin_dependency()))
+    deps <- c(deps, list(pin_dependency()))
+  }
+  if (pulse) {
+    deps <- c(deps, list(pulse_dependency()))
   }
   if (isTRUE(more_on %in% c("button", "click"))) {
-    deps <- c(deps, list(tip_more_dependency()))
+    deps <- c(deps, list(more_dependency()))
   }
   if (!is.null(when_disabled)) {
-    place <- if (!is.null(placement)) stats::setNames(list(placement), tip_attribute("placement"))
+    place <- if (!is.null(placement)) stats::setNames(list(placement), engine_attribute("placement"))
     # The wrapper is the tip's item while the control is disabled, so the words go on it too.
-    words <- if (!is.null(labels)) stats::setNames(list(tip_json(labels)), tip_labels_attribute())
-    tag <- tip_disabled_wrap(tag, when_disabled, c(look$attribs, place, words), wrapper)
-    deps <- c(deps, list(tip_disabled_dependency()))
+    words <- if (!is.null(labels)) stats::setNames(list(to_json(labels)), labels_attribute())
+    tag <- disabled_wrap(tag, when_disabled, c(look$attribs, place, words), wrapper)
+    deps <- c(deps, list(disabled_dependency()))
   }
-  htmltools::attachDependencies(tag, c(deps, list(tip_runtime_dependency())), append = TRUE)
+  htmltools::attachDependencies(tag, c(deps, list(runtime_dependency())), append = TRUE)
 }

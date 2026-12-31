@@ -8,8 +8,8 @@ tip_define(...)
 }
 \arguments{
 \item{...}{Templates, each with a name: \code{tip_define(diff = tip_template(...))}, or in a Shiny module
-\code{tip_define(!!ns("diff") := tip_template(...))}. A template may also be a list of blocks. Supports dynamic dots
-(\code{rlang::list2()}).}
+\code{tip_define(!!ns("diff") := tip_template(...))}. A template may also be one block, HTML (as one block), or a
+list of blocks and HTML, as \code{\link[=tip_template]{tip_template()}} takes them in \code{...}. Supports dynamic dots (\code{rlang::list2()}).}
 }
 \value{
 Tags to put in the page's UI.
@@ -37,18 +37,24 @@ tip_define(
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
+\code{\link[=tip_join]{tip_join()}},
 \code{\link[=tip_marker]{tip_marker()}},
 \code{\link[=tip_more]{tip_more()}},
+\code{\link[=tip_motion]{tip_motion()}},
 \code{\link[=tip_on]{tip_on()}},
 \code{\link[=tip_output]{tip_output()}},
 \code{\link[=tip_presets]{tip_presets()}},
 \code{\link{tip_server}},
+\code{\link[=tip_shape]{tip_shape()}},
 \code{\link[=tip_spec]{tip_spec()}},
 \code{\link[=tip_style]{tip_style()}},
 \code{\link[=tip_table]{tip_table()}},
 \code{\link[=tip_template]{tip_template()}},
 \code{\link[=tip_theme]{tip_theme()}},
+\code{\link[=tip_toolbar]{tip_toolbar()}},
 \code{\link[=use_hovercraft]{use_hovercraft()}}
 }
 \concept{tooltips}

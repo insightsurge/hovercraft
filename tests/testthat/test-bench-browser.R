@@ -51,7 +51,7 @@ describe("the test bench in a browser", {
     expect_true(page$log_has("tip", "lay_touch_2_tip", state = "pinned", since = since))
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('.%s-pin:not([hidden])').length === 2",
-      tip_names()$css
+      engine_names()$css
     )))
   })
 })

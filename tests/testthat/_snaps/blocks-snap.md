@@ -56,3 +56,30 @@
     Output
       <tip block: fields>
 
+# the block errors / say what tip_title(icon = ) takes and why two title icons fail
+
+    Code
+      tip_title("a", icon = "graph-up")
+    Condition
+      Error in `tip_title()`:
+      ! `icon` must be an icon tag, `FALSE` for no icon, or `NULL`, not a string.
+      i Give an icon tag such as `bsicons::bs_icon("graph-up")` or `htmltools::HTML("<svg>...</svg>")`, `FALSE` for no icon, or `NULL` to leave the preset's icon.
+
+---
+
+    Code
+      tip_title("a", icon = htmltools::HTML(""))
+    Condition
+      Error in `tip_title()`:
+      ! `icon` draws nothing, which would leave the title icon blank.
+      i Give an icon tag such as `bsicons::bs_icon("graph-up")` or `htmltools::HTML("<svg>...</svg>")`, `FALSE` for no icon, or `NULL` to leave the preset's icon.
+
+---
+
+    Code
+      tip_template(tip_title("a", icon = star), tip_title("b", icon = FALSE))
+    Condition
+      Error in `tip_template()`:
+      ! A template can set only one title icon per tip; found 2 `tip_title()` blocks with `icon`.
+      i Give `icon` to one `tip_title()` block in the template.
+

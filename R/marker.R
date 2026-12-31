@@ -4,35 +4,25 @@
 # top of the hovercraft tip engine, draws it. Nothing here edits the engine, and the stylesheet reads only the engine's
 # public attributes.
 
-tip_marker_types <- function() c("none", "underline", "icon", "corner")
+# The kinds of marker.
+marker_types <- function() c("none", "underline", "icon", "corner")
 
-tip_marker_lines <- function() c("dotted", "dashed", "wavy")
+# The lines an underline marker can take.
+marker_lines <- c("dotted", "dashed", "wavy")
 
-# The attributes the marker layer writes, named after the engine's own prefix, and the class of the two children it
-# adds. inst/marker/marker.css spells the same names; test-marker.R holds the two to each other.
-tip_marker_attribute <- function(key = NULL) {
-  base <- paste0("data-", tip_names()$prefix, "-marker")
-  if (is.null(key)) base else paste0(base, "-", key)
-}
+# The attributes the marker layer writes and the class of the two children it adds, from inst/layers.json.
+marker_attribute_name <- function(key = NULL) paste(c(layer_name("marker", "attribute"), key), collapse = "-")
 
-tip_marker_class <- function(key) paste0(sub("-tip$", "", tip_names()$css), "-marker-", key)
+# The CSS class of a marker part.
+marker_class <- function(key) paste0(layer_name("marker", "class"), key)
 
-tip_marker_abort <- function(message, ..., class = NULL, call, .envir = parent.frame()) {
-  tip_abort(message, class = c(class, "hovercraft_error_marker"), ..., call = call, .envir = .envir)
-}
-
-# Something an icon can be: a tag (`bsicons::bs_icon()`), a list of tags, or markup (`fontawesome::fa()` is an `html`
-# string). Plain text is a word, which this is not.
-tip_marker_is_icon <- function(x) {
-  inherits(x, c("shiny.tag", "shiny.tag.list", "html"))
-}
-
-tip_marker_icon <- function(x, call) {
+# `icon =` of tip_marker(), refused unless it is a tag or markup.
+marker_icon <- function(x, call) {
   if (is.null(x)) {
     return(NULL)
   }
-  if (!tip_marker_is_icon(x)) {
-    tip_marker_abort(
+  if (!is_html(x)) {
+    marker_abort(
       c(
         "{.arg icon} is {.obj_type_friendly {x}}, not a tag.",
         i = paste0(
@@ -41,15 +31,16 @@ tip_marker_icon <- function(x, call) {
         ),
         i = "A name such as {.val info} is not looked up: {.pkg hovercraft} does not pick an icon library for you."
       ),
-      class = "hovercraft_error_marker_icon",
+      class = "hc_error_marker_icon",
       call = call
     )
   }
   x
 }
 
+# The object `tip_marker()` returns.
 new_tip_marker <- function(type, line = NULL, icon = NULL) {
-  structure(list(type = type, line = line, icon = icon), class = "hovercraft_marker")
+  structure(list(type = type, line = line, icon = icon), class = "hc_marker")
 }
 
 #' A marker for a tipped tag
@@ -61,8 +52,8 @@ new_tip_marker <- function(type, line = NULL, icon = NULL) {
 #'
 #' @section The types:
 #' * `"underline"` draws a line under the tag's words. It takes no room, so nothing moves. The line follows the tip
-#'   preset in use (see [tip_style()]): dotted for `"none"`, `"sober"` and `"dense"`, dashed for `"modern"` and
-#'   `"editorial"`, and a long gentle wave for `"lively"`. Choose one with `line`.
+#'   preset in use (see [tip_style()]): dashed for `"modern"` and `"editorial"`, a long gentle wave for `"lively"`, and
+#'   dotted for `"none"` and every other preset. Choose one with `line`.
 #' * `"icon"` adds a small icon after the words: a circle with an `i`, or the icon you give. It takes a little room.
 #' * `"corner"` draws a small triangle in the top corner of the tag, as a spreadsheet does for a note. It takes no room
 #'   and suits a table cell or a card; on a single word it can look like a stray mark, so prefer `"underline"` there.
@@ -94,7 +85,7 @@ new_tip_marker <- function(type, line = NULL, icon = NULL) {
 #' @param icon Only for `type = "icon"`: an icon as a tag, such as `fontawesome::fa()` or `bsicons::bs_icon()`, or
 #'   `NULL` (the default) for the built-in one. It is added to the tag as a child that a screen reader skips.
 #'
-#' @returns A `hovercraft_marker` object, to give as `marker =` to [tip_on()], [tip_table()] or [tip_spec()]. Its
+#' @returns A `hc_marker` object, to give as `marker =` to [tip_on()], [tip_table()] or [tip_spec()]. Its
 #'   fields are internal; pass the object on.
 #' @family tooltips
 #' @examples
@@ -110,65 +101,67 @@ new_tip_marker <- function(type, line = NULL, icon = NULL) {
 #' @export
 tip_marker <- function(type, ..., line = NULL, icon = NULL) {
   call <- rlang::current_env()
-  tip_check_dots(..., args = c("type", "line", "icon"), class = "hovercraft_error_marker")
+  check_dots(..., class = "hc_error_marker")
   if (missing(type)) {
-    tip_marker_abort(
-      c("{.arg type} is missing.", i = "Give one of {.val {tip_marker_types()}}."),
-      class = "hovercraft_error_marker_type",
+    marker_abort(
+      c("{.arg type} is missing.", i = "Give one of {.val {marker_types()}}."),
+      class = "hc_error_marker_type",
       call = call
     )
   }
-  tip_marker_type(type, "type", call)
+  marker_type(type, "type", call)
   if (!is.null(line)) {
-    tip_marker_line(line, type, call)
+    marker_line(line, type, call)
   }
   if (!is.null(icon) && !identical(type, "icon")) {
-    tip_marker_abort(
+    marker_abort(
       c(
         "{.arg icon} is only for {.code type = \"icon\"}, not {.code type = {.val {type}}}.",
         i = "Use {.code tip_marker(\"icon\", icon = ...)} to give an icon."
       ),
-      class = "hovercraft_error_marker_icon",
+      class = "hc_error_marker_icon",
       call = call
     )
   }
-  new_tip_marker(type, line, tip_marker_icon(icon, call))
+  new_tip_marker(type, line, marker_icon(icon, call))
 }
 
-tip_marker_type <- function(x, arg, call) {
-  if (!(is.character(x) && length(x) == 1L && !is.na(x) && x %in% tip_marker_types())) {
-    tip_marker_abort(
+# Refuses a `type` that is no kind of marker.
+marker_type <- function(x, arg, call) {
+  if (!(is.character(x) && length(x) == 1L && !is.na(x) && x %in% marker_types())) {
+    marker_abort(
       c(
-        "{.arg {arg}} is not a kind of marker: {.val {x}}.",
-        i = paste0("Give one of ", paste0("{.val ", tip_marker_types(), "}", collapse = ", "), "."),
-        if (is.character(x) && length(x) == 1L && !is.na(x)) trimws(tip_near(x, tip_marker_types()))
+        "{.arg {arg}} is not a kind of marker: {.val {said(x)}}.",
+        i = paste0("Give one of ", paste0("{.val ", marker_types(), "}", collapse = ", "), "."),
+        if (is.character(x) && length(x) == 1L && !is.na(x)) trimws(did_you_mean(x, marker_types()))
       ),
-      class = "hovercraft_error_marker_type",
+      class = "hc_error_marker_type",
       call = call
     )
   }
   invisible(x)
 }
 
-tip_marker_line <- function(x, type, call) {
+# Refuses a `line` that is no line, or one given for another kind of marker.
+marker_line <- function(x, type, call) {
   if (!identical(type, "underline")) {
-    tip_marker_abort(
+    marker_abort(
       c(
         "{.arg line} is only for {.code type = \"underline\"}, not {.code type = {.val {type}}}.",
         i = "Use {.code tip_marker(\"underline\", line = ...)} to choose the line."
       ),
-      class = "hovercraft_error_marker_line",
+      class = "hc_error_marker_line",
       call = call
     )
   }
-  if (!(is.character(x) && length(x) == 1L && !is.na(x) && x %in% tip_marker_lines())) {
-    tip_marker_abort(
+  if (!(is.character(x) && length(x) == 1L && !is.na(x) && x %in% marker_lines)) {
+    marker_abort(
       c(
-        "{.arg line} is not a line: {.val {x}}.",
-        i = paste0("Give one of ", paste0("{.val ", tip_marker_lines(), "}", collapse = ", "), ", or {.code NULL}."),
-        if (is.character(x) && length(x) == 1L && !is.na(x)) trimws(tip_near(x, tip_marker_lines()))
+        "{.arg line} is not a line: {.val {said(x)}}.",
+        i = paste0("Give one of ", paste0("{.val ", marker_lines, "}", collapse = ", "), ", or {.code NULL}."),
+        if (is.character(x) && length(x) == 1L && !is.na(x)) trimws(did_you_mean(x, marker_lines))
       ),
-      class = "hovercraft_error_marker_line",
+      class = "hc_error_marker_line",
       call = call
     )
   }
@@ -177,21 +170,21 @@ tip_marker_line <- function(x, type, call) {
 
 # Every accepted form of `marker =` as one object: NULL or "none" (no marker), a word, a bare tag (a custom icon) or a
 # tip_marker(). Never a list: it is ambiguous once a marker has more parts.
-tip_as_marker <- function(x, arg = "marker", call = rlang::caller_env()) {
-  if (inherits(x, "hovercraft_marker")) {
+as_marker <- function(x, arg = "marker", call = rlang::caller_env()) {
+  if (inherits(x, "hc_marker")) {
     return(x)
   }
   if (is.null(x)) {
     return(new_tip_marker("none"))
   }
-  if (tip_marker_is_icon(x)) {
+  if (is_html(x)) {
     return(new_tip_marker("icon", icon = x))
   }
   if (is.character(x) && !inherits(x, "AsIs")) {
-    tip_marker_type(x, arg, call)
+    marker_type(x, arg, call)
     return(new_tip_marker(x))
   }
-  tip_marker_abort(
+  marker_abort(
     c(
       "{.arg {arg}} is not a marker: {.obj_type_friendly {x}}.",
       i = paste0(
@@ -199,13 +192,13 @@ tip_as_marker <- function(x, arg = "marker", call = rlang::caller_env()) {
         "or a tag to use as the icon."
       )
     ),
-    class = "hovercraft_error_marker_type",
+    class = "hc_error_marker_type",
     call = call
   )
 }
 
 #' @export
-format.hovercraft_marker <- function(x, ...) {
+format.hc_marker <- function(x, ...) {
   args <- c(
     encodeString(x$type, quote = "\""),
     if (!is.null(x$line)) paste0("line = ", encodeString(x$line, quote = "\"")),
@@ -215,14 +208,11 @@ format.hovercraft_marker <- function(x, ...) {
 }
 
 #' @export
-print.hovercraft_marker <- function(x, ...) {
-  cli::cat_line(format(x))
-  invisible(x)
-}
+print.hc_marker <- print_format
 
 # The tags that sit in a line of text. A marker on one of these is drawn on the tag itself; the words of any other tag
 # are put in a span first, so the line goes under the words and not across the tag's whole box.
-tip_marker_inline_tags <- function() {
+marker_inline_tags <- function() {
   c(
     "a",
     "abbr",
@@ -254,39 +244,52 @@ tip_marker_inline_tags <- function() {
 }
 
 # Tags that hold no children, so a marker has nowhere to go.
-tip_marker_void_tags <- function() {
-  c("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr")
-}
+marker_void_tags <- c(
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "source",
+  "track",
+  "wbr"
+)
 
-tip_marker_has_class <- function(tag, name) {
+# Whether a tag has a class.
+marker_has_class <- function(tag, name) {
   classes <- htmltools::tagGetAttribute(tag, "class")
   !is.null(classes) && name %in% strsplit(paste(classes, collapse = " "), "[[:space:]]+")[[1L]]
 }
 
 # A child that is words or sits in a line of words: text, markup, or an inline tag.
-tip_marker_is_inline_child <- function(x) {
+marker_is_inline_child <- function(x) {
   if (inherits(x, "shiny.tag")) {
-    return(x$name %in% tip_marker_inline_tags() || x$name %in% c("svg", "img"))
+    return(x$name %in% marker_inline_tags() || x$name %in% c("svg", "img"))
   }
   is.character(x) || is.numeric(x)
 }
 
 # Children as one flat list: a list of children inside the list (what `tagList()` makes) is opened.
-tip_marker_flat <- function(x) {
+marker_flat <- function(x) {
   if (inherits(x, "shiny.tag") || !is.list(x) || inherits(x, "html_dependency")) {
     return(list(x))
   }
-  unlist(lapply(x, tip_marker_flat), recursive = FALSE)
+  unlist(lapply(x, marker_flat), recursive = FALSE)
 }
 
 # The children of `tag` with each run of words (and inline tags) put in one span, so a drawn underline has an inline box
 # to sit under. A child that is a block tag stays where it is.
-tip_marker_wrap_words <- function(tag) {
-  span <- function(run) htmltools::tags$span(class = tip_marker_class("text"), run)
+marker_wrap_words <- function(tag) {
+  span <- function(run) htmltools::tags$span(class = marker_class("text"), run)
   out <- list()
   run <- list()
-  for (child in tip_marker_flat(tag$children)) {
-    if (tip_marker_is_inline_child(child)) {
+  for (child in marker_flat(tag$children)) {
+    if (marker_is_inline_child(child)) {
       run <- c(run, list(child))
     } else {
       if (length(run)) {
@@ -305,37 +308,38 @@ tip_marker_wrap_words <- function(tag) {
 
 # Applies `fn` to the tag that holds a value box's title. The title is the one thing a value box marks (an underline
 # goes under its words, an icon after them), so the marker never meets the showcase.
-tip_marker_in_title <- function(x, fn) {
+marker_in_title <- function(x, fn) {
   if (inherits(x, "shiny.tag")) {
-    if (tip_marker_has_class(x, "value-box-title")) {
+    if (marker_has_class(x, "value-box-title")) {
       return(fn(x))
     }
-    x$children <- lapply(x$children, tip_marker_in_title, fn)
+    x$children <- lapply(x$children, marker_in_title, fn)
   } else if (is.list(x) && !inherits(x, "html_dependency")) {
-    x[] <- lapply(x, tip_marker_in_title, fn)
+    x[] <- lapply(x, marker_in_title, fn)
   }
   x
 }
 
-tip_marker_set <- function(tag, name, value) {
+# Adds one attribute to a tag by name.
+marker_set <- function(tag, name, value) {
   do.call(htmltools::tagAppendAttributes, c(list(tag), stats::setNames(list(value), name)))
 }
 
 # Whether a tag holds a words span, at any depth: a value box keeps its in the title.
-tip_marker_has_span <- function(x) {
+marker_has_span <- function(x) {
   if (inherits(x, "shiny.tag")) {
-    return(tip_marker_has_class(x, tip_marker_class("text")) || tip_marker_has_span(x$children))
+    return(marker_has_class(x, marker_class("text")) || marker_has_span(x$children))
   }
-  is.list(x) && !inherits(x, "html_dependency") && any(vapply(x, tip_marker_has_span, NA))
+  is.list(x) && !inherits(x, "html_dependency") && any(vapply(x, marker_has_span, NA))
 }
 
 # Takes a marker's earlier work off a tag: its attributes, its icon child, and the span round its words, so tip_on()
 # called twice on one tag leaves one marker.
-tip_marker_clear <- function(tag) {
-  own <- startsWith(names(tag$attribs) %||% character(), tip_marker_attribute())
+marker_clear <- function(tag) {
+  own <- startsWith(names(tag$attribs) %||% character(), marker_attribute_name())
   tag$attribs[own] <- NULL
   unwrap <- function(x) {
-    if (inherits(x, "html") && startsWith(as.character(x), paste0("&#8288;<span class=\"", tip_marker_class("icon")))) {
+    if (inherits(x, "html") && startsWith(as.character(x), paste0("&#8288;<span class=\"", marker_class("icon")))) {
       return(list())
     }
     if (is.list(x) && !inherits(x, c("shiny.tag", "html_dependency"))) {
@@ -344,7 +348,7 @@ tip_marker_clear <- function(tag) {
     if (!inherits(x, "shiny.tag")) {
       return(list(x))
     }
-    if (tip_marker_has_class(x, tip_marker_class("text"))) {
+    if (marker_has_class(x, marker_class("text"))) {
       return(unlist(lapply(x$children, unwrap), recursive = FALSE))
     }
     x$children <- unlist(lapply(x$children, unwrap), recursive = FALSE)
@@ -354,72 +358,66 @@ tip_marker_clear <- function(tag) {
   tag
 }
 
-tip_marker_dependency <- function() {
-  htmltools::htmlDependency(
-    name = "hovercraft-marker",
-    version = as.character(getNamespaceVersion("hovercraft")),
-    src = "marker",
-    package = "hovercraft",
-    stylesheet = "marker.css",
-    all_files = FALSE
-  )
+# The marker's style sheet.
+marker_dependency <- function() {
+  asset_dependency("hc-marker", "marker", stylesheet = "marker.css")
 }
 
 # Puts a marker on a tag: the attributes, any child, and the dependency. A tag with no marker comes back as it was.
-tip_marker_apply <- function(tag, marker, call) {
-  tag <- tip_marker_clear(tag)
+marker_apply <- function(tag, marker, call) {
+  tag <- marker_clear(tag)
   if (identical(marker$type, "none")) {
     return(tag)
   }
-  if (tag$name %in% tip_marker_void_tags()) {
-    tip_marker_abort(
+  if (tag$name %in% marker_void_tags) {
+    marker_abort(
       c(
         "A {.code <{tag$name}>} tag holds nothing, so a marker has nowhere to go.",
         i = "Put the tip and the marker on the tag around it, such as its label."
       ),
-      class = "hovercraft_error_marker_tag",
+      class = "hc_error_marker_tag",
       call = call
     )
   }
-  is_box <- tip_marker_has_class(tag, "bslib-value-box")
-  tag <- tip_marker_set(tag, tip_marker_attribute(), marker$type)
+  is_box <- marker_has_class(tag, "bslib-value-box")
+  tag <- marker_set(tag, marker_attribute_name(), marker$type)
   if (!is.null(marker$line)) {
-    tag <- tip_marker_set(tag, tip_marker_attribute("line"), marker$line)
+    tag <- marker_set(tag, marker_attribute_name("line"), marker$line)
   }
   if (identical(marker$type, "underline")) {
     if (is_box) {
-      tag <- tip_marker_in_title(tag, tip_marker_wrap_words)
-    } else if (!tag$name %in% tip_marker_inline_tags()) {
-      tag <- tip_marker_wrap_words(tag)
+      tag <- marker_in_title(tag, marker_wrap_words)
+    } else if (!tag$name %in% marker_inline_tags()) {
+      tag <- marker_wrap_words(tag)
     }
-    if (!tip_marker_has_span(tag) && (is_box || !tag$name %in% tip_marker_inline_tags())) {
-      tip_marker_abort(
+    if (!marker_has_span(tag) && (is_box || !tag$name %in% marker_inline_tags())) {
+      marker_abort(
         c(
           "A {.code <{tag$name}>} tag holds no words of its own to underline: what is inside it is other tags.",
           i = "Put the marker on the tag that holds the words, such as its label, or use {.val corner} or {.val icon}."
         ),
-        class = "hovercraft_error_marker_tag",
+        class = "hc_error_marker_tag",
         call = call
       )
     }
     # The line is then drawn on the span, not on the tag.
-    if (tip_marker_has_span(tag)) {
-      tag <- tip_marker_set(tag, tip_marker_attribute("text"), "words")
+    if (marker_has_span(tag)) {
+      tag <- marker_set(tag, marker_attribute_name("text"), "words")
     }
   }
   if (identical(marker$type, "icon") && !is.null(marker$icon)) {
-    tag <- tip_marker_set(tag, tip_marker_attribute("icon"), "custom")
+    tag <- marker_set(tag, marker_attribute_name("icon"), "custom")
     # One string with a word joiner in front, so the icon stays on the line of the last word and no space is written
     # between them; the icon's own dependencies move to the tag.
-    icon <- htmltools::tags$span(class = tip_marker_class("icon"), `aria-hidden` = "true", marker$icon)
+    icon <- htmltools::tags$span(class = marker_class("icon"), `aria-hidden` = "true", marker$icon)
     rendered <- htmltools::renderTags(icon)
     joined <- htmltools::HTML(paste0("&#8288;", rendered$html))
     tag <- if (is_box) {
-      tip_marker_in_title(tag, function(title) htmltools::tagAppendChild(title, joined))
+      marker_in_title(tag, function(title) htmltools::tagAppendChild(title, joined))
     } else {
       htmltools::tagAppendChild(tag, joined)
     }
     tag <- htmltools::attachDependencies(tag, rendered$dependencies, append = TRUE)
   }
-  htmltools::attachDependencies(tag, tip_marker_dependency(), append = TRUE)
+  htmltools::attachDependencies(tag, marker_dependency(), append = TRUE)
 }

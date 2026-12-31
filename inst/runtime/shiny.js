@@ -3,7 +3,13 @@
 // asked for them with `events =`, and registers the "output" block for tip_output() through the engine's public block() door.
 // R passes the names in `start()`, so none is typed here twice.
 (() => {
-  if (window.HovercraftShiny) return;
+  if (window.Hovercraft?.shiny) return;
+  if (typeof window.Hovercraft?.register !== 'function') {
+    console.warn(
+      'hovercraft: the Shiny script needs the hovercraft tip engine loaded before it, and it was not, so the script is left out.',
+    );
+    return;
+  }
 
   let names = null;
   const noted = new Set();
@@ -22,6 +28,26 @@
     return document.getElementById(id);
   };
 
+  // Loads dependencies sent from the server through Shiny, and waits for the style sheets they add: Shiny waits for
+  // scripts only. A sheet that fails still lets the update go on.
+  const loadDependencies = async (deps, doc) => {
+    const shiny = window.Shiny;
+    const before = new Set(doc.querySelectorAll('link[rel="stylesheet"]'));
+    if (shiny?.renderDependenciesAsync) await shiny.renderDependenciesAsync(deps);
+    else shiny?.renderDependencies?.(deps);
+    const added = [...doc.querySelectorAll('link[rel="stylesheet"]')].filter((link) => !before.has(link));
+    await Promise.all(
+      added.map(
+        (link) =>
+          link.sheet ??
+          new Promise((done) => {
+            link.addEventListener('load', done, { once: true });
+            link.addEventListener('error', done, { once: true });
+          }),
+      ),
+    );
+  };
+
   const handlers = {
     show: ({ id }) => {
       const el = find(id);
@@ -35,11 +61,20 @@
       if (!el) return note(`hide|${id}`, `tip_hide(): no tag with the tip id "${id}" is on the page.`);
       if (el.getAttribute(names.attributes.open) === names.states.hint) window[names.global].hide();
     },
-    update: ({ id, set, remove, define }) => {
-      // A template that came with the call is made on the page before the tag reads its name.
-      for (const template of [define ?? []].flat()) window[names.global].define(template.name, template.blocks);
+    update: async ({ id, set, remove, define, deps }) => {
       const el = find(id);
       if (!el) return note(`update|${id}`, `tip_update(): no tag with the tip id "${id}" is on the page.`);
+      // The dependencies of HTML words (a style sheet of the author's tags) load before the tip changes, so it never
+      // draws unstyled. Shiny keeps the first version of a dependency it has loaded, as for any output.
+      if (deps?.length) {
+        try {
+          await loadDependencies(deps, el.ownerDocument);
+        } catch (error) {
+          note(`update-deps|${id}`, `tip_update(): a dependency of the new words did not load: ${error}`);
+        }
+      }
+      // A template that came with the call is made on the page before the tag reads its name.
+      for (const template of [define ?? []].flat()) window[names.global].define(template.name, template.blocks);
       // A control with `when_disabled` sits in a wrapper that answers to the control's tip id while the control is off, so
       // `find()` can give the wrapper. The new words, template and record belong to the tag inside it, which is the tip the
       // control shows once it is on; written on the wrapper they would make a tip of its own beside the reason. The
@@ -248,7 +283,7 @@
       holder.className = cls;
       holder.hidden = true;
       holder.setAttribute('aria-hidden', 'true');
-      holder.setAttribute('data-hovercraft-keep', '');
+      holder.setAttribute('data-hc-keep', '');
       doc.body.append(holder);
     }
     return holder;
@@ -492,9 +527,7 @@
     if (shiny?.setInputValue) {
       shiny.setInputValue(`${id}_retry`, rec.retries, { priority: 'event' });
     }
-    hostEl.dispatchEvent(
-      new CustomEvent('hovercraft:retry', { bubbles: true, detail: { output: id, count: rec.retries } }),
-    );
+    hostEl.dispatchEvent(new CustomEvent('hc:retry', { bubbles: true, detail: { output: id, count: rec.retries } }));
     awaitServer(rec, RETRY_WAIT, () => {
       rec.state = 'error';
       rec.message = NO_ANSWER;
@@ -864,19 +897,21 @@
 
   // What a block is, for telling the short form's blocks from the long form's in a pinned box: the engine marks neither.
   const signature = (node) => `${node.tagName}|${node.className}|${node.textContent}`;
-  const isChrome = (node, cls) => node.matches(`.${cls}-head, .${cls}-close, .${cls}-cue, .${cls}-reason`);
+  const isChrome = (node, cls) => node.matches(`.${cls}-buttons, .${cls}-cue, .${cls}-reason`);
+  // A pinned tip's blocks sit in its scrolling part.
+  const partOf = (box, cls) => box.querySelector(`:scope > .${cls}-scroll`) ?? box;
   const shortBlocks = (box) => {
     const cls = names?.css ?? 'hc-tip';
-    return [...box.children].filter((c) => !isChrome(c, cls) && !c.matches(`.${cls}-more`)).map(signature);
+    return [...partOf(box, cls).children].filter((c) => !isChrome(c, cls) && !c.matches(`.${cls}-more`)).map(signature);
   };
 
   // The blocks of a pinned box that the short form did not have, in order. Each short block is matched once, wherever it
-  // sits: a pinned box moves the title into its head, so the short form's list is not a prefix of the pinned one.
+  // sits, so the short form's list need not be a prefix of the pinned one.
   const longBlocks = (pinBox, shorts) => {
     const cls = names?.css ?? 'hc-tip';
     const left = [...shorts];
     const fresh = [];
-    for (const child of pinBox.children) {
+    for (const child of partOf(pinBox, cls).children) {
       if (isChrome(child, cls)) continue;
       const at = left.indexOf(signature(child));
       if (at >= 0) left.splice(at, 1);
@@ -1033,9 +1068,18 @@
     });
   };
 
+  // The messages apply in the order the server sent them. `update` can wait for style sheets; Shiny 1.7.5 and later wait
+  // for a handler before the next message, an older Shiny does not, so one queue keeps a later message from landing first.
+  let queue = Promise.resolve();
+  const inOrder = (handler) => (message) => {
+    const run = queue.then(() => handler(message));
+    queue = run.catch(() => {});
+    return run;
+  };
+
   const register = () => {
     for (const [what, handler] of Object.entries(handlers)) {
-      window.Shiny.addCustomMessageHandler(names.messages[what], handler);
+      window.Shiny.addCustomMessageHandler(names.messages[what], inOrder(handler));
     }
     attachOutputListeners();
   };
@@ -1059,56 +1103,59 @@
     for (const id of [...pendingPark]) parkId(id);
   };
 
-  window.HovercraftShiny = Object.freeze({
-    // runtime.js, before it closes a pin that went past its pool's limit: the close then reports as the engine's own limit
-    // does (reason "replaced", by whoever pinned the new tip) in the pin input.
-    replaced: (id, info) => replacedBy.set(String(id), info),
-    // For the tests: what is kept for the outputs that tips hold.
-    stats: () => ({ outputs: outputs.size, shells: shells.size, marks: parkMarks.size }),
-    start: (config) => {
-      if (names) return;
-      names = config;
-      document.addEventListener(names.events.hint, sendInput('hint'));
-      document.addEventListener(names.events.tip, sendInput('pin'));
-      document.addEventListener(names.events.copy, sendInput('copy'));
-      document.addEventListener(names.events.hint, trackHint);
-      if (names.events.tip) document.addEventListener(names.events.tip, animatePinGrowth);
-      document.addEventListener('pointerdown', refreshHintSnapshot, true);
-      document.addEventListener(
-        'keydown',
-        (e) => {
-          if (e.key === 'Enter' || e.key === ' ') refreshHintSnapshot();
-        },
-        true,
-      );
-      registerOutputBlock();
-      registerExtraBlocks();
-      let registered = false;
-      const ready = () => {
+  window.Hovercraft.register(
+    'shiny',
+    Object.freeze({
+      // runtime.js, before it closes a pin that went past its pool's limit: the close then reports as the engine's own limit
+      // does (reason "replaced", by whoever pinned the new tip) in the pin input.
+      replaced: (id, info) => replacedBy.set(String(id), info),
+      // For the tests: what is kept for the outputs that tips hold.
+      stats: () => ({ outputs: outputs.size, shells: shells.size, marks: parkMarks.size }),
+      start: (config) => {
+        if (names) return;
+        names = config;
+        document.addEventListener(names.events.hint, sendInput('hint'));
+        document.addEventListener(names.events.tip, sendInput('pin'));
+        document.addEventListener(names.events.copy, sendInput('copy'));
+        document.addEventListener(names.events.hint, trackHint);
+        if (names.events.tip) document.addEventListener(names.events.tip, animatePinGrowth);
+        document.addEventListener('pointerdown', refreshHintSnapshot, true);
+        document.addEventListener(
+          'keydown',
+          (e) => {
+            if (e.key === 'Enter' || e.key === ' ') refreshHintSnapshot();
+          },
+          true,
+        );
+        registerOutputBlock();
+        registerExtraBlocks();
+        let registered = false;
+        const ready = () => {
+          flushParkHtml();
+          flushPendingPark();
+          if (!registered && window.Shiny?.addCustomMessageHandler) {
+            registered = true;
+            register();
+          }
+        };
+        ready();
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
+        let checking = 0;
+        new MutationObserver(() => {
+          reapParked();
+          clearTimeout(checking);
+          checking = setTimeout(checkIds, 500);
+        }).observe(document.documentElement, { childList: true, subtree: true });
+        checkIds();
+      },
+      parkHtml: (html) => {
+        if (typeof html !== 'string' || !html) return;
+        pendingHtml.push(html);
         flushParkHtml();
-        flushPendingPark();
-        if (!registered && window.Shiny?.addCustomMessageHandler) {
-          registered = true;
-          register();
-        }
-      };
-      ready();
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
-      let checking = 0;
-      new MutationObserver(() => {
-        reapParked();
-        clearTimeout(checking);
-        checking = setTimeout(checkIds, 500);
-      }).observe(document.documentElement, { childList: true, subtree: true });
-      checkIds();
-    },
-    parkHtml: (html) => {
-      if (typeof html !== 'string' || !html) return;
-      pendingHtml.push(html);
-      flushParkHtml();
-    },
-    park: (id) => {
-      if (typeof id === 'string' && id) parkId(id);
-    },
-  });
+      },
+      park: (id) => {
+        if (typeof id === 'string' && id) parkId(id);
+      },
+    }),
+  );
 })();

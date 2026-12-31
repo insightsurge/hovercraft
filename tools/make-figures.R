@@ -3,7 +3,11 @@
 #   Rscript tools/make-figures.R
 #
 # An article must build with no Chrome, so its pictures are made here and kept in the repository. Run this again
-# when a tip's look changes. Needs chromote, bslib, pkgload and a Chrome.
+# when a tip's look changes. Needs chromote, bslib, pkgload and a Chrome; the Shiny pictures also need callr and shiny.
+# Name parts to make only those, such as `Rscript tools/make-figures.R shiny`: default, theme, bs-theme, template,
+# shiny, recipes; or recipe ids, such as `Rscript tools/make-figures.R disabled form`, for those recipes only. The
+# recipes part runs each app in vignettes/articles/recipes/apps/ as it is shown on the website and
+# saves its picture in vignettes/articles/recipes/figures/; the website's Recipes gallery uses the same pictures.
 
 stopifnot(
   file.exists("DESCRIPTION"),
@@ -12,6 +16,8 @@ stopifnot(
 )
 pkgload::load_all(quiet = TRUE)
 out <- file.path("vignettes", "articles", "figures")
+only <- commandArgs(TRUE)
+want <- function(part) length(only) == 0L || part %in% only
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
 
 browser <- chromote::Chrome$new(
@@ -32,7 +38,7 @@ shoot <- function(page, name, mode = "light", on = "#go", width = 420, height = 
   session$Page$navigate(paste0("file://", path))
   evaluate <- function(js) session$Runtime$evaluate(js, returnByValue = TRUE)$result$value
   deadline <- Sys.time() + 10
-  while (!isTRUE(evaluate(sprintf("typeof %s === 'object'", tip_names()$global))) && Sys.time() < deadline) {
+  while (!isTRUE(evaluate(sprintf("typeof %s === 'object'", engine_names()$global))) && Sys.time() < deadline) {
     Sys.sleep(0.1)
   }
   evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s')", mode))
@@ -58,8 +64,10 @@ page <- function(..., style = NULL) {
 }
 
 # 1. The page's own bslib variables, and the page turning dark.
-for (mode in c("light", "dark")) {
-  shoot(page(button()), paste0("default-", mode), mode)
+if (want("default")) {
+  for (mode in c("light", "dark")) {
+    shoot(page(button()), paste0("default-", mode), mode)
+  }
 }
 
 # 2. A theme of the developer's own roles.
@@ -67,8 +75,10 @@ brand <- tip_theme(
   light = list(bg = "#1b3a6b", text = "#ffffff", radius = 10, shadow = "0 6px 18px rgba(27, 58, 107, 0.35)"),
   dark = list(bg = "#9ec5fe", text = "#0b1f3a")
 )
-for (mode in c("light", "dark")) {
-  shoot(page(button(), style = brand), paste0("theme-", mode), mode)
+if (want("theme")) {
+  for (mode in c("light", "dark")) {
+    shoot(page(button(), style = brand), paste0("theme-", mode), mode)
+  }
 }
 
 # 3. A bslib theme, read through its variables.
@@ -81,8 +91,10 @@ warm <- bslib::bs_theme(
   "body-bg-dark" = "#002b36",
   "body-color-dark" = "#eee8d5"
 )
-for (mode in c("light", "dark")) {
-  shoot(page(button(), style = warm), paste0("bs-theme-", mode), mode)
+if (want("bs-theme")) {
+  for (mode in c("light", "dark")) {
+    shoot(page(button(), style = warm), paste0("bs-theme-", mode), mode)
+  }
 }
 
 # 4. A template, filled from a record.
@@ -108,11 +120,229 @@ templates <- tip_define(
     tip_text("{{ share | percent:1 }} of the records differ.")
   )
 )
-for (mode in c("light", "dark")) {
+for (mode in if (want("template")) c("light", "dark")) {
   shoot(
     bslib::page_fluid(templates, htmltools::tags$div(style = "padding: 16px", templated)),
     paste0("template-", mode),
     mode,
     height = 200
   )
+}
+
+# 5. The Shiny article: a pinned tip with the input the server got, and a pinned tip rewritten by tip_update(). Each app
+# runs in its own R process; the reader's steps are sent to the page, and the picture is taken once the server's text
+# says the round trip is done. `app` is a function that returns the app, or the path of an app file. With `crop`, the
+# picture is cut to the drawn content in that shape (width / height), at twice the pixels.
+shoot_app <- function(app, name, steps, done, width = 640, height = 140, dir = out, crop = NULL) {
+  port <- httpuv::randomPort()
+  proc <- callr::r_bg(
+    function(app, port) {
+      pkgload::load_all(quiet = TRUE)
+      shiny::runApp(if (is.character(app)) shiny::shinyAppFile(app) else app(), port = port, launch.browser = FALSE)
+    },
+    args = list(app = app, port = port)
+  )
+  on.exit(proc$kill(), add = TRUE)
+  session <- chromote::ChromoteSession$new(parent = chrome, width = width, height = height)
+  on.exit(session$close(), add = TRUE)
+  evaluate <- function(js) session$Runtime$evaluate(js, returnByValue = TRUE, awaitPromise = TRUE)$result$value
+  wait_for <- function(js) {
+    deadline <- Sys.time() + 20
+    while (!isTRUE(evaluate(js)) && Sys.time() < deadline) {
+      Sys.sleep(0.1)
+    }
+    if (!isTRUE(evaluate(js))) {
+      stop(name, ": waited in vain for ", js, "; page says: ", evaluate("document.body.innerText"))
+    }
+  }
+  deadline <- Sys.time() + 30
+  repeat {
+    went <- tryCatch(session$Page$navigate(sprintf("http://127.0.0.1:%d", port), wait_ = TRUE), error = function(e) {
+      NULL
+    })
+    if (!is.null(went) && !nzchar(went$errorText %||% "")) {
+      break
+    }
+    if (Sys.time() > deadline) {
+      stop(name, ": the app did not start")
+    }
+    Sys.sleep(0.3)
+  }
+  wait_for(
+    "document.documentElement.classList.contains('shiny-busy') === false && !!window.Shiny?.shinyapp?.isConnected()"
+  )
+  steps(session, evaluate, wait_for)
+  wait_for(done)
+  Sys.sleep(0.5)
+  clip <- NULL
+  if (!is.null(crop)) {
+    # The right and bottom edges of what is drawn: its words, controls and pictures (an empty block spans the page)
+    edge <- jsonlite::fromJSON(evaluate(
+      "(() => { let r = 0, b = 0;
+        const add = (x) => { if (x.width && x.height) { r = Math.max(r, x.right); b = Math.max(b, x.bottom); } };
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) {
+          const t = walk.currentNode;
+          if (!t.textContent.trim() || !t.parentElement.checkVisibility()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(t);
+          add(range.getBoundingClientRect());
+        }
+        for (const e of document.querySelectorAll('img, input, select, button, textarea, canvas, svg')) {
+          if (e.checkVisibility()) add(e.getBoundingClientRect());
+        }
+        return JSON.stringify([r, b]); })()"
+    ))
+    clip_width <- min(width, max(edge[[1]] + 24, (edge[[2]] + 24) * crop))
+    clip <- list(x = 0, y = 0, width = clip_width, height = min(height, clip_width / crop), scale = 2)
+  }
+  shot <- if (is.null(clip)) {
+    session$Page$captureScreenshot(format = "png")
+  } else {
+    session$Page$captureScreenshot(format = "png", clip = clip)
+  }
+  writeBin(jsonlite::base64_dec(shot$data), file.path(dir, paste0(name, ".png")))
+  message("wrote ", file.path(dir, paste0(name, ".png")))
+}
+
+# Rests the pointer on `selector`, as a reader does to see a tip's hint.
+rest_on <- function(session, evaluate, selector) {
+  at <- jsonlite::fromJSON(evaluate(sprintf(
+    "(() => { const r = document.querySelector('%s').getBoundingClientRect();
+      return JSON.stringify([r.x + 10, r.y + r.height / 2]); })()",
+    selector
+  )))
+  session$Input$dispatchMouseEvent(type = "mouseMoved", x = 2, y = 2)
+  session$Input$dispatchMouseEvent(type = "mouseMoved", x = at[[1]] - 2, y = at[[2]])
+  session$Input$dispatchMouseEvent(type = "mouseMoved", x = at[[1]], y = at[[2]])
+  Sys.sleep(0.7)
+}
+
+# Rests the pointer on `selector` and presses P, as a reader pins a tip.
+pin_by_key <- function(session, evaluate, selector) {
+  rest_on(session, evaluate, selector)
+  session$Input$dispatchKeyEvent(type = "keyDown", key = "p", code = "KeyP", text = "p")
+  session$Input$dispatchKeyEvent(type = "keyUp", key = "p", code = "KeyP")
+}
+
+if (want("shiny")) {
+  shoot_app(
+    function() {
+      shiny::shinyApp(
+        shiny::fluidPage(
+          tip_on(
+            shiny::actionButton("run", "Run"),
+            "Runs the **check** on every dataset",
+            pin = TRUE,
+            events = "pin",
+            id = "run"
+          ),
+          htmltools::tags$div(style = "margin-top: 70px", shiny::textOutput("state"))
+        ),
+        function(input, output, session) {
+          output$state <- shiny::renderText({
+            if (is.null(input$run_pin)) "Nothing pinned yet" else paste("The tip is", input$run_pin$state)
+          })
+        }
+      )
+    },
+    "shiny-pin",
+    function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#run"),
+    "document.getElementById('state').textContent === 'The tip is pinned'"
+  )
+  shoot_app(
+    function() {
+      shiny::shinyApp(
+        shiny::fluidPage(
+          tip_on(shiny::actionButton("run", "Run"), "Runs the **check**", id = "run", pin = TRUE, events = "pin"),
+          shiny::actionButton("help", "Show me"),
+          htmltools::tags$div(style = "margin-top: 70px", shiny::textOutput("heard"))
+        ),
+        function(input, output, session) {
+          shiny::observeEvent(input$help, tip_show("run"))
+          shiny::observeEvent(input$run_pin, {
+            if (identical(input$run_pin$state, "pinned")) {
+              tip_update("run", text = "Runs the **check**. Last run: **12 minutes** ago")
+            }
+          })
+          output$heard <- shiny::renderText({
+            shiny::req(input$run_pin)
+            paste("The server heard:", input$run_pin$state)
+          })
+        }
+      )
+    },
+    "shiny-update",
+    function(session, evaluate, wait_for) pin_by_key(session, evaluate, "#run"),
+    "document.getElementById('heard').textContent === 'The server heard: updated'"
+  )
+}
+
+# 6. The website's recipes: each app file as the recipe shows it, one picture each. A recipe's steps are what a reader
+# does; `done` is what the page shows once the tip is drawn.
+recipes <- list(
+  form = list(
+    steps = function(session, evaluate, wait_for) {
+      pin_by_key(session, evaluate, "#open")
+      wait_for("!!document.querySelector('#save')?.offsetParent")
+      evaluate("document.getElementById('save').click()")
+    },
+    done = "document.getElementById('result').textContent === 'Saved: Approve'"
+  ),
+  disabled = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#run"),
+    done = "document.body.innerText.includes('pick a dataset first')"
+  ),
+  `live-chart` = list(
+    steps = function(session, evaluate, wait_for) rest_on(session, evaluate, "#north"),
+    done = "!!document.querySelector('#trend_plot img')?.complete &&
+      !!document.querySelector('#trend_plot img')?.offsetParent"
+  ),
+  `from-server` = list(
+    steps = function(session, evaluate, wait_for) {
+      evaluate("document.getElementById('upload').click()")
+    },
+    done = "document.body.innerText.includes('Your file is in')"
+  ),
+  `approve-row` = list(
+    steps = function(session, evaluate, wait_for) {
+      wait_for("!!document.querySelector('#queue tbody tr')")
+      pin_by_key(session, evaluate, "#queue tbody tr:nth-child(3)")
+      wait_for("!!document.querySelector('#decide')?.offsetParent")
+      evaluate("document.getElementById('decide').click()")
+      # The line above the table pushes the rows down; take the pointer off them, so no other row's hint borrows the form
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = 700, y = 390)
+    },
+    done = "document.getElementById('decided').textContent === 'R-103: approved' &&
+      !!document.querySelector('#decide')?.offsetParent"
+  )
+)
+chosen <- intersect(only, names(recipes))
+unknown <- setdiff(only, c("default", "theme", "bs-theme", "template", "shiny", "recipes", names(recipes)))
+if (length(unknown) > 0L) {
+  warning("Not a part or a recipe, so nothing is made for it: ", paste(unknown, collapse = ", "), call. = FALSE)
+}
+if (want("recipes") || length(chosen) > 0L) {
+  recipe_dir <- file.path("vignettes", "articles", "recipes")
+  for (id in if (length(chosen) > 0L) chosen else names(recipes)) {
+    for (mode in c("light", "dark")) {
+      r <- recipes[[id]]
+      # The app's page takes the mode first, as a page under bslib's dark mode does; the site shows the matching one
+      steps <- function(session, evaluate, wait_for) {
+        evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s')", mode))
+        r$steps(session, evaluate, wait_for)
+      }
+      shoot_app(
+        normalizePath(file.path(recipe_dir, "apps", paste0(id, ".R"))),
+        if (mode == "dark") paste0(id, "-dark") else id,
+        steps,
+        r$done,
+        # 16:9, the shape of a gallery card's picture
+        width = 720,
+        height = 405,
+        crop = 16 / 9,
+        dir = file.path(recipe_dir, "figures")
+      )
+    }
+  }
 }

@@ -1,29 +1,37 @@
 // hovercraft's own layer for pins, on top of the hovercraft tip engine; it never changes the engine. The engine pins an item that
-// carries its pin attribute and draws the pinned tip with its own close button. A hint (the tip that shows on hover or
-// focus) is read-only for a screen reader, so a pin button cannot live inside it. This file draws a small strip of
-// buttons over the hint's top-right corner as a separate element, gives the keyboard a pin key, and pins a hint that
-// holds a Shiny output once the pointer rests in it (see REST). It uses only the
-// engine's public doors: the hint event, `pin(el, { by, via })`, the part mark (an element that carries it counts as
-// part of the hint, so the pointer moving onto it does not close the hint, and moving off it closes the hint the way a
-// pointer leaving the hint does) and the hint box's class. R gives the names as data in a <meta name="hovercraft-pin-config">, so none is typed here twice and nothing is inline.
+// carries its pin attribute, draws the pinned tip with its own close button, and draws the pin button in the hint's corner
+// (inst/runtime/runtime.js turns it on). This file gives the keyboard a pin key, pins a hint that holds a Shiny output once
+// the pointer rests in it (see REST), and pins a table row that opens in place into its panel. It uses only the engine's
+// public doors: the hint event, `pin(el, { by, via })`, the part mark (an element that carries it counts as part of the
+// tip) and the box and button classes. R gives the names as data in a <meta name="hc-pin-config">, so none is
+// typed here twice and nothing is inline.
 (() => {
-  if (window.HovercraftPin) return;
+  if (window.Hovercraft?.pins) return;
+  if (typeof window.Hovercraft?.register !== 'function') {
+    console.warn(
+      'hovercraft: the pin script needs the hovercraft tip engine loaded before it, and it was not, so the script is left out.',
+    );
+    return;
+  }
 
   let names = null;
-  // A <meta>'s content is base64 of JSON (see tip_meta_value() in R/runtime.R).
+  // A <meta>'s content is base64 of JSON (see meta_value() in R/runtime.R).
   const decode = (content) =>
     JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0))));
-  const STRIP = 'hovercraft-pin-strip';
-  // How long a strip stays after its hint was told to close, so it fades with the hint and never outlives it.
-  const LINGER = 600;
-  // What is open now: the strip, the hint it sits on, the item the hint is for, the frame loop that follows the hint, and
-  // what was last written to the strip.
+  // What is open now: the hint of an item that can pin, and that item.
   let open = null;
   // The item whose hint is on show now, for any tip (a hover or a focus opens it), or null. The pin key acts on it, since it
   // is the tip the reader sees; it is cleared the moment the hint is told to close, not when it has faded.
   let shown = null;
 
   const hintBox = (doc) => doc.querySelector(`.${names.css}:not(.${names.css}-pin)`);
+  // Is the pointer on this item, or on the hint it shows? The hint is drawn elsewhere in the page, not inside the item, so
+  // a pointer on it leaves the item without :hover: a reader who moved onto the hint to read it, or a pointer that has not
+  // moved while a tip that slides in (the modern preset's rise) was drawn under it.
+  const pointerOn = (item) => {
+    const box = hintBox(item.ownerDocument);
+    return item.matches(':hover') || (!!box && !box.hidden && box.matches(':hover'));
+  };
 
   // Does the reader's key press land in a field, where a letter is a letter? A box, a radio or a button takes no letters.
   // FIELD is the same line in inst/more/more.js and must stay identical (a test compares them).
@@ -35,53 +43,6 @@
     let at = el;
     while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
     return at;
-  };
-
-  const stripOf = (doc, hint, item) => {
-    const strip = doc.createElement('div');
-    strip.className = STRIP;
-    strip.setAttribute(names.attributes.part, '');
-    const pin = doc.createElement('button');
-    pin.type = 'button';
-    pin.className = `${STRIP}-button ${STRIP}-pin`;
-    // A pointer and a tap use this button; the keyboard uses the pin key, which the tagged item announces. The button has
-    // a name for a pointer user's screen reader and no `title`, which would stack a second tooltip on the tip.
-    pin.setAttribute('aria-label', (window.HovercraftRuntime?.labels?.(item) ?? names.labels).pin ?? names.labels.pin);
-    pin.tabIndex = -1;
-    strip.append(pin);
-    // A hint in the top layer (a modal) needs the strip there as well, or the hint would cover it.
-    if (hint.hasAttribute('popover') && typeof strip.showPopover === 'function')
-      strip.setAttribute('popover', 'manual');
-    return { strip, pin };
-  };
-
-  // Writes a style only when it differs from what was written last, so a still hint costs no style invalidation.
-  const put = (key, value) => {
-    if (open.written[key] === value) return;
-    open.written[key] = value;
-    open.strip.style[key] = value;
-  };
-
-  // The strip follows the hint's rectangle and appearance. The engine sends no event when a hint moves, grows, fades or is
-  // clamped to the window, so they are read on animation frames, only while a hint with a strip is open.
-  const place = () => {
-    if (!open) return;
-    const { strip, hint } = open;
-    const view = hint.ownerDocument.defaultView;
-    const style = view.getComputedStyle(hint);
-    const faded = hint.hidden || !hint.isConnected || (open.closing && parseFloat(style.opacity) < 0.02);
-    if (faded) return close();
-    const box = hint.getBoundingClientRect();
-    const own = strip.getBoundingClientRect();
-    const edge = parseFloat(style.borderTopWidth) || 0;
-    const inset = 2;
-    const left = style.direction === 'rtl' ? box.left + edge + inset : box.right - edge - inset - own.width;
-    put('left', `${Math.round(left)}px`);
-    put('top', `${Math.round(box.top + edge + inset)}px`);
-    put('color', style.color);
-    // The strip is the hint's corner: it fades and slides with the hint, and never shows before or after it.
-    put('opacity', style.opacity);
-    open.frame = view.requestAnimationFrame(place);
   };
 
   // Pin on rest. A hint is read-only: a click in it closes it. A hint that holds a Shiny output (a chart, a table, inputs)
@@ -97,62 +58,51 @@
   };
   const restPin = () => {
     rest = 0;
-    if (!open || open.closing || !open.hint.matches(':hover')) return;
+    if (!open?.hint.matches(':hover')) return;
     const { hint, item } = open;
     const doc = hint.ownerDocument;
     if (!hint.querySelector(`.${names.output}`) || !item.isConnected) return;
-    if (item.matches(':disabled, [aria-disabled="true"]') || window.HovercraftTable?.opensInPlace?.(item)) return;
+    if (item.matches(':disabled, [aria-disabled="true"]') || window.Hovercraft?.table?.opensInPlace?.(item)) return;
     if (doc.querySelector(`.${names.css}-pin:not([hidden])`)) return;
     pinItem(item, 'command');
   };
+  // A pointer on the corner buttons does not count: the pin would put Close or More under the click that follows.
   const onOver = (event) => {
-    if (!open || open.closing || event.pointerType === 'touch' || !open.hint.contains(event.target)) return stopRest();
+    const inHint = open?.hint.contains(event.target) && !event.target.closest?.(`.${names.css}-buttons`);
+    if (!inHint || event.pointerType === 'touch') return stopRest();
     if (!rest) rest = setTimeout(restPin, REST);
   };
 
   function close() {
-    if (!open) return;
-    const { strip, hint, frame } = open;
     stopRest();
-    hint.ownerDocument.defaultView.cancelAnimationFrame(frame);
-    clearTimeout(open.linger);
-    hint.removeAttribute('data-hovercraft-pin-room');
-    strip.remove();
     open = null;
   }
 
   // A row that opens in place has a panel made for it by the table script (inst/table/table.js); the engine draws the pinned
   // tip into it. A pin that did not happen leaves no panel behind.
   const pinItem = (item, via) => {
-    const into = window.HovercraftTable?.panelFor?.(item);
+    const into = window.Hovercraft?.table?.panelFor?.(item);
     const pinned = window[names.global].pin(item, into ? { by: 'reader', via, into } : { by: 'reader', via });
-    if (into && !pinned) window.HovercraftTable.dropPanel(item.getAttribute(names.attributes.id));
+    if (into && !pinned) window.Hovercraft.table.dropPanel(item.getAttribute(names.attributes.id));
     return pinned;
   };
 
+  // The hint of an item that can pin is on show: it can pin on rest, and its pin button is watched.
   const show = (item) => {
-    const doc = item.ownerDocument;
-    const hint = hintBox(doc);
+    const hint = hintBox(item.ownerDocument);
     close();
     if (!hint || hint.hidden || item.matches(':disabled, [aria-disabled="true"]')) return;
-    const { strip, pin } = stripOf(doc, hint, item);
-    // A click on the button pins the item without a click on the item: the item's own click (a row's selection) never runs.
-    pin.addEventListener('click', (e) => {
-      e.stopPropagation();
-      pinItem(item, e.detail === 0 ? 'key' : 'click');
-    });
-    hint.parentNode.append(strip);
-    if (strip.hasAttribute('popover')) {
-      try {
-        strip.showPopover();
-      } catch {
-        strip.removeAttribute('popover');
-      }
-    }
-    // Room for the strip in the first block of the hint, so the words never run under it.
-    hint.setAttribute('data-hovercraft-pin-room', '');
-    open = { strip, hint, item, frame: 0, linger: 0, closing: false, written: {} };
-    place();
+    open = { hint, item };
+  };
+
+  // The engine draws the pin button in the hint and pins with it, but a row that opens in place is pinned into its panel,
+  // which the engine cannot make. This runs first (capture, on the document) and pins such a row itself.
+  const onHandle = (event) => {
+    const handle = event.target?.closest?.(`.${names.css}-handle`);
+    if (!open || !handle || !open.hint.contains(handle)) return;
+    if (!window.Hovercraft?.table?.opensInPlace?.(open.item)) return;
+    event.stopPropagation();
+    pinItem(open.item, 'click');
   };
 
   // A tip pins under a pointer that has not moved (the pin button, the More button, a key): the hint leaves from under
@@ -175,8 +125,8 @@
     else if (state === 'closed') stillAt = null;
   };
 
-  // The hint event is sent at the item and bubbles: a hint that opens for a pinnable item gets the strip, one for
-  // any other item drops an open strip at once, and one that closes lets the strip go once the hint has faded.
+  // The hint event is sent at the item and bubbles: a hint that opens for a pinnable item is watched, and one that closes
+  // or opens for any other item is not.
   const onHint = (event) => {
     const detail = event.detail;
     if (detail?.state === 'shown' && detail.via === 'pointer' && stillAt) {
@@ -188,18 +138,11 @@
     if (detail?.state === 'shown') shown = event.target;
     else if (detail?.state === 'hidden' && shown === event.target) shown = null;
     if (detail?.state === 'shown' && item && event.target === item) show(item);
-    else if (detail?.state === 'shown') close();
-    else if (detail?.state === 'hidden' && open) {
-      stopRest();
-      open.closing = true;
-      open.strip.style.pointerEvents = 'none';
-      clearTimeout(open.linger);
-      open.linger = setTimeout(close, LINGER);
-    }
+    else if (detail?.state === 'shown' || detail?.state === 'hidden') close();
   };
 
-  // The pin key: a single letter. It pins the item whose tip is shown while the pointer is on that item (the tip the
-  // reader sees); a tip that is still fading after the pointer left, or one a tap or tip_show() opened, does not
+  // The pin key: a single letter. It pins the item whose tip is shown while the pointer is on that item or on its hint (the
+  // tip the reader sees); a tip that is still fading after the pointer left, or one a tap or tip_show() opened, does not
   // count. With the focus on one item and the pointer on another, the item under the pointer wins; an item that is
   // pinned and holds the focus keeps the key; otherwise the item that holds the focus. It never acts while the focus
   // is in a field, and a key held down pins once. Where the page switches the key off, it does nothing. A key event
@@ -213,7 +156,7 @@
     const active = event.target?.ownerDocument?.activeElement ?? event.target;
     const focused = active?.closest?.(`[${names.attributes.pin}]`);
     // The item under the pointer whose tip is shown, itself and never an ancestor of it: the key acts on the tip that is seen.
-    const hovered = shown?.matches(':hover') ? shown : null;
+    const hovered = shown && pointerOn(shown) ? shown : null;
     const hinted = hovered?.hasAttribute(names.attributes.pin) ? hovered : null;
     const item = focused?.getAttribute(names.attributes.open) === 'pin' ? focused : hovered ? hinted : focused;
     if (!item || editable(deepFocus(active)) || item.matches(':disabled, [aria-disabled="true"]')) return;
@@ -226,7 +169,10 @@
   // the tip, as Escape does anywhere else in it. The engine leaves a key alone once it is `defaultPrevented`, and this
   // listener runs first (capture, on the document), so the widget still gets the key.
   let held = null;
-  const ownsEscape = (el) => editable(el) || !!el?.closest?.('[aria-expanded="true"], .dropdown-menu.show');
+  // The tip's own corner buttons are not such a widget: More there says `aria-expanded` and has no list to close.
+  const ownsEscape = (el) =>
+    editable(el) ||
+    (!el?.closest?.(`.${names.css}-buttons`) && !!el?.closest?.('[aria-expanded="true"], .dropdown-menu.show'));
   const onEscape = (event) => {
     if (event.key !== 'Escape') {
       held = null;
@@ -242,24 +188,43 @@
     event.preventDefault();
   };
 
-  window.HovercraftPin = Object.freeze({
-    start: (config) => {
-      if (names) return;
-      names = config;
-      document.addEventListener(names.events.hint, onHint);
-      document.addEventListener('keydown', onKey);
-      document.addEventListener(names.events.tip, onTip);
-      for (const type of ['pointermove', 'pointerdown', 'pointerover'])
-        document.addEventListener(type, onPointer, true);
-      document.addEventListener('pointerover', onOver, true);
-      document.addEventListener('keydown', onEscape, true);
-      document.addEventListener('focusin', () => {
-        held = null;
-      });
-    },
-    // The door for the More button of `tip_more(pin = TRUE)` (inst/more/more.js): pin an item as the pin button does.
-    pin: (item, via) => !!names && pinItem(item, via),
-  });
-  const meta = document.querySelector('meta[name="hovercraft-pin-config"]');
-  if (meta) window.HovercraftPin.start(decode(meta.content));
+  // A widget's list that the widget moves to <body> (POPUPS; pin.css lists the same two selectors to lift them above the
+  // tips) is outside the pinned tip, so the engine would close the tip on a click there: an airDatepickerInput's month
+  // arrow, a selectize that stays open. While a tip is pinned, the list carries the part mark for the length of
+  // the click; this listener runs first (capture, on the document) and the engine's outside check runs after it.
+  const POPUPS = 'body > .selectize-dropdown, body > .air-datepicker-global-container';
+  const onPopupClick = (event) => {
+    const popup = event.target?.closest?.(POPUPS);
+    const doc = event.target?.ownerDocument;
+    if (!popup || popup.hasAttribute(names.attributes.part)) return;
+    if (!doc?.querySelector(`.${names.css}-pin:not([hidden])`)) return;
+    popup.setAttribute(names.attributes.part, '');
+    setTimeout(() => popup.removeAttribute(names.attributes.part), 0);
+  };
+
+  window.Hovercraft.register(
+    'pins',
+    Object.freeze({
+      start: (config) => {
+        if (names) return;
+        names = config;
+        document.addEventListener(names.events.hint, onHint);
+        document.addEventListener('keydown', onKey);
+        document.addEventListener(names.events.tip, onTip);
+        for (const type of ['pointermove', 'pointerdown', 'pointerover'])
+          document.addEventListener(type, onPointer, true);
+        document.addEventListener('pointerover', onOver, true);
+        document.addEventListener('keydown', onEscape, true);
+        document.addEventListener('click', onPopupClick, true);
+        document.addEventListener('click', onHandle, true);
+        document.addEventListener('focusin', () => {
+          held = null;
+        });
+      },
+      // The door for the More button of `tip_more(pin = TRUE)` (inst/more/more.js): pin an item as the pin button does.
+      pin: (item, via) => !!names && pinItem(item, via),
+    }),
+  );
+  const meta = document.querySelector('meta[name="hc-pin-config"]');
+  if (meta) window.Hovercraft.pins.start(decode(meta.content));
 })();

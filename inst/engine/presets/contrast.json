@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "name": "contrast",
+  "label": "High contrast",
+  "about": "Pure black and white, a 2 px edge, bold labels, a 3 px focus ring and no shadow. For low vision and projectors.",
+  "radius": 3,
+  "line_width": 2,
+  "focus_width": 3,
+  "font": "ui-sans-serif, system-ui, sans-serif",
+  "size": 1,
+  "delay": 300,
+  "space": 8,
+  "join": "arrow",
+  "motion": {
+    "enter": "fade"
+  },
+  "buttons_shape": "square",
+  "light": {
+    "bg": "#FFFFFF",
+    "ink": "#000000",
+    "line": "#000000",
+    "shadow": "none",
+    "muted": "#2B2B2B",
+    "link": "#0033CC",
+    "accent": "#0033CC",
+    "focus": "#0033CC",
+    "join_colour": "#000000"
+  },
+  "dark": {
+    "bg": "#000000",
+    "ink": "#FFFFFF",
+    "line": "#FFFFFF",
+    "shadow": "none",
+    "muted": "#E3E3E3",
+    "link": "#FFE14D",
+    "accent": "#FFE14D",
+    "focus": "#FFE14D",
+    "join_colour": "#FFFFFF"
+  },
+  "blocks": {
+    "kicker": {
+      "size": 12,
+      "weight": 700,
+      "case": "uppercase",
+      "tracking": 0.05
+    },
+    "title": {
+      "size": "1.08em",
+      "weight": 800
+    },
+    "meta": {
+      "size": 12
+    },
+    "text": {
+      "lineheight": 1.45
+    },
+    "badge": {
+      "radius": 2,
+      "size": 12,
+      "weight": 700
+    },
+    "label": {
+      "size": 12,
+      "weight": 700,
+      "tracking": 0.02,
+      "light": {
+        "ink": "#000000"
+      },
+      "dark": {
+        "ink": "#FFFFFF"
+      }
+    },
+    "value": {
+      "weight": 600
+    },
+    "code": {
+      "radius": 2,
+      "size": 12
+    },
+    "buttons": {
+      "radius": 2
+    },
+    "more": {
+      "radius": 2
+    }
+  }
+}

@@ -124,7 +124,7 @@ colours_steps <- function() {
     ),
     step(
       paste(
-        "Choose *washed out*: the note under the figure shows the package's warning (class `hovercraft_contrast`)",
+        "Choose *washed out*: the note under the figure shows the package's warning (class `hc_warning_contrast`)",
         "for a `text` under 4.5:1 on its `bg`, once for light and once for dark, and the colours are kept."
       ),
       "no warning, or the tip is drawn in other colours.",
@@ -145,8 +145,14 @@ plate_colours_ui <- function() {
     lede = htmltools::tagList(
       htmltools::tags$code("tip_theme()"),
       "sets the colours, corner and font of a tip for light and for dark. The roles are",
-      htmltools::tags$code("bg, text, border, code_bg, radius, shadow, font"),
-      "and a role you leave out keeps the page's. One you set only for light holds in dark too. A page that has a",
+      htmltools::tags$code("bg, text, border, code_bg, pulse, radius, shadow, font"),
+      "and a role you leave out keeps the page's. One you set only for light holds in dark too. The",
+      htmltools::tags$code("pulse"),
+      "role, which also has an argument,",
+      htmltools::tags$code("tip_theme(pulse = c(light = \"#c026d3\", dark = \"#f0abfc\"))"),
+      ", is the colour of the glow around an item given",
+      htmltools::tags$code("pulse = TRUE"),
+      "(no contrast is measured for it). A page that has a",
       "bslib theme needs no theme at all. A list of CSS variables is for the whole page: give it to",
       htmltools::tags$code("use_hovercraft()"),
       "since on one tag it stops with an error."

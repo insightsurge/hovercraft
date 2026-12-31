@@ -23,9 +23,9 @@ describe("More on a hint whose long form holds an output", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   pinned_js <- sprintf("document.querySelector('.%s-pin:not([hidden])') !== null", css)
-  hint_more <- ".hovercraft-more-strip-hint button"
+  hint_more <- ".hc-more-strip-hint button"
 
   it("starts", {
     expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
@@ -91,7 +91,7 @@ describe("A hint that holds an output, with the pointer resting in it", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint <- sprintf(".%1$s:not(.%1$s-pin):not([hidden])", css)
   pinned_js <- sprintf("document.querySelectorAll('.%s-pin:not([hidden])').length", css)
   # Moves the pointer into the middle of the hint on show.
@@ -134,9 +134,22 @@ describe("A hint that holds an output, with the pointer resting in it", {
     expect_identical(page$evaluate(pinned_js), 0L)
   })
 
+  it("does not pin while the pointer rests on a button in the corner", {
+    page$hover("#rest")
+    expect_true(page$wait_until(sprintf("document.querySelector('%s #go') !== null", hint)))
+    spot <- page$centre(".hc-tip-handle")
+    page$mouse(spot[[1]], spot[[2]])
+    # Nothing to wait for: the rest timer (250 ms) runs out with no pin, which would put Close under the click.
+    page$hold(0.6)
+    expect_identical(page$evaluate(pinned_js), 0L)
+    page$evaluate("window.Hovercraft.close(); 0")
+    page$mouse(5, 5)
+    expect_true(page$wait_closed())
+  })
+
   it("does not replace a tip that is pinned already", {
     page$hover("#plain")
-    page$click_now(".hovercraft-pin-strip-pin", until = paste(pinned_js, "=== 1"))
+    page$click_now(".hc-tip-handle", until = paste(pinned_js, "=== 1"))
     page$hover("#rest")
     expect_true(page$wait_until(sprintf("document.querySelector('%s #go') !== null", hint)))
     rest_in_hint()
@@ -183,10 +196,10 @@ describe("A DT row tip that holds an output, with the pointer resting in its hin
     scores = scores
   )
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint <- sprintf(".%1$s:not(.%1$s-pin):not([hidden])", css)
   pins_js <- sprintf("document.querySelectorAll('.%s-pin:not([hidden])').length", css)
-  dt_row <- function(id, n) sprintf("#%s tbody tr[data-hovercraft-tip-id=\"%s/row/%d\"]", id, id, n)
+  dt_row <- function(id, n) sprintf(with_attrs("#%s tbody tr[<attr:id>=\"%s/row/%d\"]"), id, id, n)
   rest_in_hint <- function() {
     spot <- page$centre(hint)
     page$mouse(spot[[1]], spot[[2]])
@@ -218,6 +231,6 @@ describe("A DT row tip that holds an output, with the pointer resting in its hin
     # Nothing to wait for: the rest timer (250 ms) runs out with no pin and no panel.
     page$hold(0.6)
     expect_identical(page$evaluate(pins_js), 0L)
-    expect_identical(page$evaluate("document.querySelectorAll('[data-hovercraft-panel]').length"), 0L)
+    expect_identical(page$evaluate("document.querySelectorAll('[data-hc-panel]').length"), 0L)
   })
 })

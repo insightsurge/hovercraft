@@ -1,0 +1,10 @@
+# Paths in the engine checkout that tools/copy-engine.R reads and copies.
+# Both tools/copy-engine.R and tools/check-release.R read this list.
+# kit/tip/README.md is not read or copied, so it is left out.
+kit/tip/tip.js
+kit/tip/tip.css
+kit/tip/tip.json
+kit/tip/tip.sha256
+kit/tip/presets
+tools/build_tip.py
+tools/tests/fixtures/tooltip/placeholders.json

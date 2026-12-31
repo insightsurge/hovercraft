@@ -92,8 +92,8 @@ describe("several pins in a Shiny app", {
     scores = scores
   )
   page <- local_page(app$url, environment())
-  id_attribute <- tip_attribute("id")
-  open_attribute <- tip_contract()$attributes$open
+  id_attribute <- engine_attribute("id")
+  open_attribute <- engine_contract()$attributes$open
   open_ids <- function() {
     got <- page$evaluate(sprintf(
       "JSON.stringify([...document.querySelectorAll('[%s=\"pin\"]')].map((n) => n.getAttribute('%s') ?? n.id).sort())",
@@ -142,7 +142,7 @@ describe("several pins in a Shiny app", {
       )
     }
     expect_identical(
-      page$evaluate(sprintf("document.documentElement.getAttribute('%s')", tip_contract()$attributes$pins)),
+      page$evaluate(sprintf("document.documentElement.getAttribute('%s')", engine_contract()$attributes$pins)),
       "10"
     )
   })
@@ -264,7 +264,17 @@ describe("several pins in a Shiny app", {
 
 # The page's own settings, on a static page: a second, different number of pins, and the letter keys.
 describe("the page's pin settings", {
-  collected <- "window.warned = []; const w = console.warn; console.warn = (...a) => { window.warned.push(a.join(' ')); w(...a); };"
+  # Waits until the page has warned on its console with `text`: a page opened with `warnings = TRUE` records them, and
+  # they reach R while a call to the page runs, so the poll makes one.
+  wait_warned <- function(page, text) {
+    wait_polls(
+      function() {
+        page$evaluate("0")
+        any(grepl(text, page$warnings(), fixed = TRUE))
+      },
+      browser_wait()
+    )
+  }
   page_of <- function(...) {
     file <- withr::local_tempfile(fileext = ".html", .local_envir = parent.frame(2))
     htmltools::save_html(htmltools::tags$html(htmltools::tags$head(), htmltools::tags$body(...)), file)
@@ -278,24 +288,24 @@ describe("the page's pin settings", {
       pin = TRUE
     )
   }
-  pin_attribute <- tip_contract()$attributes$pins
+  pin_attribute <- engine_contract()$attributes$pins
   open_count <- function(page) {
-    page$evaluate(sprintf("document.querySelectorAll('[%s=\"pin\"]').length", tip_contract()$attributes$open))
+    page$evaluate(sprintf("document.querySelectorAll('[%s=\"pin\"]').length", engine_contract()$attributes$open))
   }
 
   it("warns on the console for a second, different number of pins and keeps the first", {
     file <- page_of(use_hovercraft(max_pins = 2), use_hovercraft(max_pins = 3), pinnable("one"))
-    page <- local_page(file, environment(), init = collected)
+    page <- local_page(file, environment(), warnings = TRUE)
     expect_true(page$wait_until(sprintf("document.documentElement.getAttribute('%s') === '2'", pin_attribute)))
-    expect_true(page$wait_until("window.warned.some((x) => x.includes('max_pins'))"))
+    expect_true(wait_warned(page, "max_pins"))
     expect_identical(page$evaluate(sprintf("document.documentElement.getAttribute('%s')", pin_attribute)), "2")
   })
 
   it("does not warn for the same number twice", {
     file <- page_of(use_hovercraft(max_pins = 2), use_hovercraft(max_pins = 2), pinnable("one"))
-    page <- local_page(file, environment(), init = collected)
+    page <- local_page(file, environment(), warnings = TRUE)
     expect_true(page$wait_until(sprintf("document.documentElement.getAttribute('%s') === '2'", pin_attribute)))
-    expect_false(isTRUE(page$evaluate("window.warned.some((x) => x.includes('max_pins'))")))
+    expect_false(any(grepl("max_pins", page$warnings(), fixed = TRUE)))
   })
 
   it("keeps the engine's one pin when max_pins is left out", {
@@ -310,23 +320,23 @@ describe("the page's pin settings", {
     }
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
   })
 
   it("pins by the letter key by default, and by the button when keys are off", {
     on <- local_page(page_of(use_hovercraft(), pinnable("one")), environment())
-    expect_true(on$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(on$wait_until("window.Hovercraft?.pins !== undefined"))
     on$evaluate("document.getElementById('one').focus(); 0")
     on$press("p", wait = 0)
     expect_true(on$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     expect_identical(on$evaluate("document.getElementById('one').getAttribute('aria-keyshortcuts')"), "P")
 
     off <- local_page(page_of(use_hovercraft(keys = FALSE), pinnable("one")), environment())
-    expect_true(off$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(off$wait_until("window.Hovercraft?.pins !== undefined"))
     off$evaluate("document.getElementById('one').focus(); 0")
     off$press("p", wait = 0.6) # the key is off: nothing happening has no signal
     expect_identical(open_count(off), 0L)
@@ -335,12 +345,12 @@ describe("the page's pin settings", {
     off$evaluate("window.Hovercraft.pin(document.getElementById('one'), { by: 'reader', via: 'click' }); 0")
     expect_true(off$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     off$press("Escape", wait = 0)
     expect_true(off$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 0",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
   })
 
@@ -348,18 +358,18 @@ describe("the page's pin settings", {
   pinned_ids <- function(page) {
     page$evaluate(sprintf(
       "JSON.stringify([...document.querySelectorAll('[%s=\"pin\"]')].map((n) => n.id))",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     ))
   }
 
   it("pins by the letter key while the pointer hovers the item", {
     page <- local_page(page_of(use_hovercraft(), pinnable("one")), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     expect_length(page$hover("#one"), 1L)
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
   })
 
@@ -379,7 +389,7 @@ describe("the page's pin settings", {
   it("does not pin by the letter key from a hover while the focus is in a field", {
     file <- page_of(use_hovercraft(), pinnable("one"), htmltools::tags$input(id = "field", type = "text"))
     page <- local_page(file, environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     # The field holds the focus first; the hover then shows the item's tip, which the letter must not pin.
     page$evaluate("document.getElementById('field').focus(); 0")
     expect_length(page$hover("#one"), 1L)
@@ -398,7 +408,7 @@ describe("the page's pin settings", {
       ))
     )
     page <- local_page(page_of(use_hovercraft(), pinnable("one"), shadow), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     page$evaluate("document.getElementById('host').shadowRoot.getElementById('inner').focus(); 0")
     expect_length(page$hover("#one"), 1L)
     expect_identical(page$evaluate("document.activeElement.id"), "host")
@@ -412,7 +422,7 @@ describe("the page's pin settings", {
 
   it("pins the focused item when the tip on show is another item's and the pointer is not on it", {
     page <- local_page(page_of(use_hovercraft(), pinnable("one"), pinnable("two")), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     expect_length(page$hover("#one"), 1L)
     # The pointer leaves and the focus moves on at once, as a reader does, while the tip of "one" is still on show.
     page$mouse(5, 5, FALSE)
@@ -420,39 +430,39 @@ describe("the page's pin settings", {
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     expect_identical(jsonlite::fromJSON(pinned_ids(page)), "two")
     page$press("Escape", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 0",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     # A tip that the page opens (tip_show() does it) is not under the pointer: the key stays with the focused item.
     page$mouse(5, 5, FALSE)
     page$evaluate("document.getElementById('two').focus(); window.Hovercraft.show(document.getElementById('one')); 0")
     expect_true(page$wait_until(sprintf(
       "document.querySelector('.%s:not(.%s-pin):not([hidden])') !== null",
-      tip_names()$css,
-      tip_names()$css
+      engine_names()$css,
+      engine_names()$css
     )))
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     expect_identical(jsonlite::fromJSON(pinned_ids(page)), "two")
   })
 
   it("pins once for a key held down, on the item whose tip was shown", {
     page <- local_page(page_of(use_hovercraft(), pinnable("one"), pinnable("two")), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     page$evaluate("document.getElementById('one').focus(); 0")
     expect_length(page$hover("#two"), 1L)
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     # The first press closed the hint; the auto-repeat of the held key must not fall back to the focused item.
     expect_false(taken(page, repeated = TRUE))
@@ -473,7 +483,7 @@ describe("the page's pin settings", {
       pin = TRUE
     )
     page <- local_page(page_of(use_hovercraft(), outer), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     expect_match(paste(page$hover("#inner"), collapse = " "), "The inner tip")
     page$press("p")
     page$hold(0.3) # the inner tip cannot pin, and the key must not pin the item around it: nothing happening has no signal
@@ -483,20 +493,20 @@ describe("the page's pin settings", {
   it("pins by the letter key from a hover while the focus is on a check box, which takes no letters", {
     file <- page_of(use_hovercraft(), pinnable("one"), htmltools::tags$input(id = "ck", type = "checkbox"))
     page <- local_page(file, environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     page$evaluate("document.getElementById('ck').focus(); 0")
     expect_length(page$hover("#one"), 1L)
     expect_identical(page$evaluate("document.activeElement.id"), "ck")
     expect_true(taken(page))
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
   })
 
   it("does not pin by the letter key from a hover when the keys are off", {
     page <- local_page(page_of(use_hovercraft(keys = FALSE), pinnable("one")), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     expect_length(page$hover("#one"), 1L)
     page$press("p", wait = 0.6) # the keys are off: nothing happening has no signal
     expect_identical(open_count(page), 0L)
@@ -505,19 +515,19 @@ describe("the page's pin settings", {
   it("pins the item whose hint is on show when the focus is on another, and none when that hint cannot pin", {
     plain <- tip_on(htmltools::tags$button("plain", id = "plain", class = "target"), "A plain tip", id = "plain")
     page <- local_page(page_of(use_hovercraft(), pinnable("one"), pinnable("two"), plain), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     page$evaluate("document.getElementById('one').focus(); 0")
     expect_length(page$hover("#two"), 1L)
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     expect_identical(jsonlite::fromJSON(pinned_ids(page)), "two")
     page$press("Escape", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 0",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     page$evaluate("document.getElementById('one').focus(); 0")
     expect_length(page$hover("#plain"), 1L)
@@ -528,15 +538,15 @@ describe("the page's pin settings", {
 
   it("switches one key off and leaves the other on", {
     page <- local_page(page_of(use_hovercraft(keys = c(more = FALSE)), pinnable("one")), environment())
-    expect_true(page$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
     page$evaluate("document.getElementById('one').focus(); 0")
     page$press("p", wait = 0)
     expect_true(page$wait_until(sprintf(
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      tip_contract()$attributes$open
+      engine_contract()$attributes$open
     )))
     skip <- local_page(page_of(use_hovercraft(keys = c(pin = FALSE)), pinnable("one")), environment())
-    expect_true(skip$wait_until("window.HovercraftPin !== undefined"))
+    expect_true(skip$wait_until("window.Hovercraft?.pins !== undefined"))
     skip$evaluate("document.getElementById('one').focus(); 0")
     skip$press("p", wait = 0.6) # the pin key is off: nothing happening has no signal
     expect_identical(open_count(skip), 0L)
@@ -544,18 +554,18 @@ describe("the page's pin settings", {
 
   it("warns for a number that is written twice differently, also when the first is the default one", {
     file <- page_of(use_hovercraft(max_pins = 1), use_hovercraft(max_pins = 3), pinnable("one"))
-    page <- local_page(file, environment(), init = collected)
-    expect_true(page$wait_until("window.warned.some((x) => x.includes('max_pins'))"))
+    page <- local_page(file, environment(), warnings = TRUE)
+    expect_true(wait_warned(page, "max_pins"))
     expect_identical(page$evaluate(sprintf("document.documentElement.getAttribute('%s')", pin_attribute)), "1")
   })
 
   it("warns for keys that differ and keeps the first", {
     file <- page_of(use_hovercraft(keys = FALSE), use_hovercraft(keys = c(more = FALSE)), pinnable("one"))
-    page <- local_page(file, environment(), init = collected)
-    expect_true(page$wait_until("window.warned.some((x) => x.includes('keys'))"))
+    page <- local_page(file, environment(), warnings = TRUE)
+    expect_true(wait_warned(page, "keys"))
     expect_true(page$wait_until(sprintf(
       "document.documentElement.getAttribute('%s') === 'pin more'",
-      tip_names()$prefix |> (\(p) paste0("data-", p, "-keys-off"))()
+      engine_names()$prefix |> (\(p) paste0("data-", p, "-keys-off"))()
     )))
   })
 
@@ -568,14 +578,14 @@ describe("the page's pin settings", {
       id = "r"
     )
     shortcuts <- "document.querySelectorAll('[aria-keyshortcuts]').length"
-    rows_ready <- sprintf("document.querySelectorAll('[%s^=\"r/row/\"]').length >= 2", tip_attribute("id"))
+    rows_ready <- sprintf("document.querySelectorAll('[%s^=\"r/row/\"]').length >= 2", engine_attribute("id"))
     on <- local_page(page_of(use_hovercraft(), widget), environment())
     expect_true(on$wait_until(rows_ready))
     expect_true(on$wait_until(paste(shortcuts, "> 0")))
     off <- local_page(page_of(use_hovercraft(keys = FALSE), widget), environment())
     expect_true(off$wait_until(rows_ready))
-    # The rows are marked on a frame, so give it a few before saying nothing was written.
-    off$evaluate("new Promise((resolve) => setTimeout(resolve, 600))")
+    # The rows are marked on a frame, and writing nothing on them has no signal: give it many frames before looking.
+    off$hold(0.6)
     expect_identical(off$evaluate(shortcuts), 0L)
   })
 })

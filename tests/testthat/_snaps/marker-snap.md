@@ -20,7 +20,7 @@
 ---
 
     Code
-      tip_as_marker(list("underline"))
+      as_marker(list("underline"))
     Condition
       Error:
       ! `marker` is not a marker: a list.

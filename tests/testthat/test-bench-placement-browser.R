@@ -6,6 +6,9 @@ skip_if_no_bench()
 # tested: they reach hovercraft as a window resize, which the HC-011 test covers.
 describe("the bench's placement scenarios", {
   bench <- start_bench(environment())
+  # The tip's class and the pinned tip's class, from the engine's names.
+  tip_css <- paste0(".", engine_names()$css)
+  pin_css <- paste0(tip_css, "-pin")
 
   # Is every tip drawn (or every pinned one) inside a window of this size, with no sideways page scroll? A tip whose item
   # has scrolled out of the window is hidden, and the engine does not place it in the window.
@@ -29,7 +32,7 @@ describe("the bench's placement scenarios", {
   }
   # Presses the More (or Less) button on the pinned tip on show.
   press_more <- function(page) {
-    page$click_now(".hovercraft-more-strip-button")
+    page$click_now(".hc-more-strip-button")
     page$settle()
   }
 
@@ -47,18 +50,20 @@ describe("the bench's placement scenarios", {
     }
 
     scroll_box("scrollTop += 50")
-    expect_equal(gap(), first, tolerance = 1)
+    # The tip keeps its distance from the item to within a pixel. (`expect_equal(tolerance =)` is relative to the numbers,
+    # so it would pass for almost any gap; the difference itself is what is bounded.)
+    expect_lte(abs(gap() - first), 1)
     expect_true(bench_tips(page)$drawn)
     scroll_box("scrollTop += 300")
     expect_lt(bench_rect(page, "#place-scroll")$bottom, bench_rect(page, "#spot-HC-010 .border")$top)
     expect_false(bench_tips(page)$drawn)
     scroll_box("scrollTop = 30")
     expect_true(bench_tips(page)$drawn)
-    expect_equal(gap(), first, tolerance = 1)
+    expect_lte(abs(gap() - first), 1)
     page$evaluate("window.scrollBy(0, 40); 0")
     page$hold(0.3) # the tip must keep its place when the page scrolls: nothing happening has no signal
     page$settle()
-    expect_equal(gap(), first, tolerance = 1)
+    expect_lte(abs(gap() - first), 1)
     expect_identical(bench_tip_events(page)[grepl("closed", bench_tip_events(page))], character())
     expect_bench_clean(page)
   })
@@ -80,9 +85,10 @@ describe("the bench's placement scenarios", {
 
     # The sizes below are walked with one pin; the step with two pins narrowed below 600 px comes last.
     page$evaluate(sprintf(
-      "[...document.querySelectorAll('.%1$s-pin:not([hidden])')].find((t) => t.textContent.includes('Sheet A'))
-        .querySelector('.%1$s-close').click(); 0",
-      tip_names()$css
+      "[...document.querySelectorAll('%1$s:not([hidden])')].find((t) => t.textContent.includes('Sheet A'))
+        .querySelector('%2$s-close').click(); 0",
+      pin_css,
+      tip_css
     ))
     # Narrowing the window with two pins still open is the last step, not this one: it would hang a page of an engine
     # that still has the freeze (#164) and take the test process with it.
@@ -113,8 +119,8 @@ describe("the bench's placement scenarios", {
     since <- page$mark()
     page$resize(599, 667)
     expect_true(page$wait_until(sprintf(
-      "document.querySelectorAll('.%s-pin:not([hidden])').length === 1",
-      tip_names()$css
+      "document.querySelectorAll('%s:not([hidden])').length === 1",
+      pin_css
     )))
     page$settle()
     expect_true(max(bench_rect(page, "#place-resize")$top, bench_rect(page, "#place-sheet-a")$top) > 667)
@@ -135,7 +141,10 @@ describe("the bench's placement scenarios", {
     page$press("p", wait = 0)
     expect_true(bench_wait_tips(page, "A hint, a pin and a long form"))
     press_more(page)
-    expect_true(page$wait_until("document.querySelector('.hc-tip-pin:not([hidden])')?.textContent.includes('Line 10')"))
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('%s:not([hidden])')?.textContent.includes('Line 10')",
+      pin_css
+    )))
     expect_true(in_view(page, 900, 700))
     # Off its item here too (#166): the long form is capped and scrolls, and the item stays visible.
     long_form <- bench_tips(page)
@@ -152,7 +161,10 @@ describe("the bench's placement scenarios", {
     word <- strrep("Unbroken", 63L)
     expect_identical(page$hover("#place-word"), word)
     expect_true(in_view(page, 900, 700))
-    wraps <- "(() => { const t = document.querySelector('.hc-tip:not([hidden])'); return t.scrollWidth <= t.clientWidth; })()"
+    wraps <- sprintf(
+      "(() => { const t = document.querySelector('%s:not([hidden])'); return t.scrollWidth <= t.clientWidth; })()",
+      tip_css
+    )
     expect_true(page$evaluate(wraps))
     page$press("p", wait = 0)
     expect_true(bench_wait_tips(page, word))
@@ -165,15 +177,19 @@ describe("the bench's placement scenarios", {
     page$press("p", wait = 0)
     expect_true(page$wait_pinned())
     press_more(page)
-    expect_true(page$wait_until("document.querySelector('.hc-tip-pin:not([hidden])')?.textContent.includes('Line 60')"))
+    expect_true(page$wait_until(sprintf(
+      "document.querySelector('%s:not([hidden])')?.textContent.includes('Line 60')",
+      pin_css
+    )))
     expect_true(in_view(page, 900, 700))
     # The long form scrolls inside the tip, so its last line can be reached.
-    expect_true(page$evaluate(
-      "(() => { const t = document.querySelector('.hc-tip-pin:not([hidden])');
+    expect_true(page$evaluate(sprintf(
+      "(() => { const t = document.querySelector('%s:not([hidden])');
         const s = [t, ...t.querySelectorAll('*')].find((n) => n.scrollHeight > n.clientHeight + 1 &&
           ['auto', 'scroll'].includes(getComputedStyle(n).overflowY));
-        return s !== undefined; })()"
-    ))
+        return s !== undefined; })()",
+      pin_css
+    )))
     expect_bench_clean(page)
   })
 })

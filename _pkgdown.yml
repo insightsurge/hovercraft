@@ -51,8 +51,11 @@ navbar:
         - text: -------
         - text: All articles
           href: articles/index.html
+    recipes:
+      text: Recipes
+      href: articles/recipes/index.html
   structure:
-    left: [intro, guides, reference, news]
+    left: [intro, guides, recipes, reference, news]
     right: [search, github, lightswitch]
 
 reference:
@@ -81,9 +84,15 @@ reference:
     desc: Add the engine to a page, and choose how tips look, from a preset name to your own colours.
     contents:
       - use_hovercraft
+      - hovercraft-options
       - tip_presets
       - tip_style
+      - tip_motion
+      - tip_join
+      - tip_shape
+      - tip_toolbar
       - tip_theme
+      - tip_base
       - tip_marker
   - title: Try every feature
     contents:
@@ -103,3 +112,9 @@ articles:
       - articles/long-form
       - articles/themes
       - articles/the-book
+  # Every page in vignettes/articles/recipes/: a new recipe needs no line here. The gallery is its index.html.
+  - title: Recipes
+    desc: Short, complete apps that do one thing with a tip.
+    contents:
+      - articles/recipes/index
+      - starts_with("articles/recipes/")

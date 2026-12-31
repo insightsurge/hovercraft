@@ -2,11 +2,73 @@
   "format": 1,
   "name": "sober",
   "label": "Sober reviewer",
-  "about": "Paper that matches the page, a grey edge, a hard short shadow. For regulated review work.",
+  "about": "Quiet paper, muted small labels and square-ish corners with a short hard shadow. For regulated review work.",
   "radius": 2,
   "font": "ui-sans-serif, system-ui, sans-serif",
   "size": 1,
   "delay": 300,
-  "light": { "bg": "#FBFAF6", "ink": "#1C2128", "line": "#59626D", "shadow": "2px 2px 0 rgba(28, 33, 40, 0.16)" },
-  "dark": { "bg": "#181C21", "ink": "#E8E5DD", "line": "#7F8994", "shadow": "2px 2px 0 rgba(0, 0, 0, 0.55)" }
+  "space": 8,
+  "join": "arrow",
+  "motion": { "enter": "fade" },
+  "buttons_shape": "square",
+  "light": {
+    "bg": "#FBFAF6",
+    "ink": "#1C2128",
+    "line": "#59626D",
+    "shadow": "2px 2px 0 rgba(28, 33, 40, 0.16)",
+    "muted": "#59626D",
+    "link": "#2C4A6E",
+    "accent": "#3D4652"
+  },
+  "dark": {
+    "bg": "#181C21",
+    "ink": "#E8E5DD",
+    "line": "#7F8994",
+    "shadow": "2px 2px 0 rgba(0, 0, 0, 0.55)",
+    "muted": "#9DA5AF",
+    "link": "#8FB3D9",
+    "accent": "#B6BFC9"
+  },
+  "blocks": {
+    "heading": {
+      "bleed": false
+    },
+    "kicker": {
+      "size": 12,
+      "weight": 600,
+      "tracking": 0.04
+    },
+    "title": {
+      "size": 14,
+      "weight": 600
+    },
+    "meta": {
+      "size": 12
+    },
+    "text": {
+      "lineheight": 1.45
+    },
+    "badge": {
+      "radius": 2,
+      "size": 12,
+      "weight": 500,
+      "light": { "bg": "#F1EFE9", "ink": "#3D4652", "line": "#59626D" },
+      "dark": { "bg": "#22272E", "ink": "#D0D6DC", "line": "#7F8994" }
+    },
+    "label": {
+      "size": 12,
+      "weight": 500,
+      "tracking": 0.02
+    },
+    "value": {
+      "weight": 500
+    },
+    "code": {
+      "radius": 2,
+      "size": 12
+    },
+    "buttons": {
+      "radius": 2
+    }
+  }
 }

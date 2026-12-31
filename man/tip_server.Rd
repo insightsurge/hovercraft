@@ -49,7 +49,11 @@ or position. Both \code{NULL} (the default) for a tip on a tag.}
 \item{text, template, record, placement}{For \code{tip_update()}: the new values, as in \code{\link[=tip_on]{tip_on()}}. \code{NULL} (the default)
 leaves a value as it is and \code{NA} takes it away; \code{""} clears the \code{text}. Give at least one. For a \code{template} that R
 has not seen in this process (it was defined in another session or process), \code{record} sends every column, since R
-cannot know which ones the template names: choose the columns yourself.}
+cannot know which ones the template names: choose the columns yourself. \code{text} may be HTML
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}, as in \code{\link[=tip_on]{tip_on()}}, drawn as given (see "HTML" in \code{\link[=tip_text]{tip_text()}}; never wrap a
+reader's input or data in \code{HTML()}): it is sent as a template of its own, which beats \code{template}, and the
+dependencies of its tags (a style sheet they need) are sent with it and loaded by the page before the tip changes.
+Its placeholders need \code{record} in the same call, as in \code{\link[=tip_on]{tip_on()}}. Empty HTML is no words, as \code{""} is.}
 }
 \value{
 \code{NULL}, invisibly. These functions are called for their effect on the page.
@@ -67,7 +71,7 @@ with other data, row 3 is whatever is third. It is not a record's id, so do not 
 columns, without the row-names column. A name is read from the table that \code{\link[=tip_table]{tip_table()}} drew in this session, so the
 table has to have been drawn: a name that is not a column of a table already drawn stops with an error that lists the
 columns; a name given before the table's first draw is read when the call is sent, and if it is still not a column
-then, the call warns (class \code{hovercraft_warning_table}) and sends nothing. A position needs no table. A column that
+then, the call warns (class \code{hc_warning_table}) and sends nothing. A position needs no table. A column that
 the widget hides has no tip. A row that is not on the table's current page has no element yet, in any paged table
 (\code{DT} in client or server mode, \code{reactable}), so nothing happens until it is on the page.
 
@@ -89,9 +93,11 @@ sent with the call (not one that holds a \code{\link[=tip_output]{tip_output()}}
 record at once; a new \code{placement} is used the next time the tip opens. A \code{record} needs a \code{template}, or \code{text} with
 placeholders, in the same call, so that only the columns it names are sent to the page; to change the template
 alone, leave \code{record} out and the tag keeps the record it has. A \code{template} given without \code{text} also takes the
-tag's plain text away, since plain text beats a template. \code{text} and \code{template} in
-one call: the text beats the template, so the tip shows the words and the template is not used, and the words are
-plain text, with their braces as written; to fill \code{{{ field }}} placeholders from \code{record}, give the words alone.
+tag's plain text away, since plain text beats a template. \code{text} and \code{template} in one call: the text beats the
+template, so the tip shows the words and the template is not used. With a \code{record} and a template's name, the
+words' \code{{{ field }}} placeholders are filled, as in \code{\link[=tip_on]{tip_on()}}, and braces that name no field of the record, or that
+cannot be read (an unclosed \verb{\{\{ n}), stop the call with an error; without a record, or beside a \code{\link[=tip_template]{tip_template()}},
+the braces stay as written.
 \code{tip_update()} leaves a \code{style} or \code{marker} alone, and it leaves the tag's \code{aria-label} as it is, so a button named
 from its tip keeps the old name; give such a button its own \code{aria-label}. The new tip lasts until the tag is drawn
 again, for example by \code{renderUI()}.
@@ -121,18 +127,24 @@ if (interactive() && requireNamespace("shiny", quietly = TRUE)) {
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
+\code{\link[=tip_join]{tip_join()}},
 \code{\link[=tip_marker]{tip_marker()}},
 \code{\link[=tip_more]{tip_more()}},
+\code{\link[=tip_motion]{tip_motion()}},
 \code{\link[=tip_on]{tip_on()}},
 \code{\link[=tip_output]{tip_output()}},
 \code{\link[=tip_presets]{tip_presets()}},
+\code{\link[=tip_shape]{tip_shape()}},
 \code{\link[=tip_spec]{tip_spec()}},
 \code{\link[=tip_style]{tip_style()}},
 \code{\link[=tip_table]{tip_table()}},
 \code{\link[=tip_template]{tip_template()}},
 \code{\link[=tip_theme]{tip_theme()}},
+\code{\link[=tip_toolbar]{tip_toolbar()}},
 \code{\link[=use_hovercraft]{use_hovercraft()}}
 }
 \concept{tooltips}

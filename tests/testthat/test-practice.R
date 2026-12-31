@@ -20,8 +20,8 @@ describe("bindCache() markup determinism", {
 
   it("produces identical HTML across repeated tip_define() and template tip_on() calls", {
     render_once <- function() {
-      tip_reset()
-      withr::defer(tip_reset())
+      reset_templates()
+      withr::defer(reset_templates())
       defs <- tip_define(
         card = tip_template(tip_title("{{ name }}"), tip_text("{{ count | number:0 }} items"))
       )
@@ -38,8 +38,8 @@ describe("bindCache() markup determinism", {
 
 describe("module template names and ids", {
   it("keeps templates separate when two module copies prefix their names with the module id", {
-    tip_reset()
-    withr::defer(tip_reset())
+    reset_templates()
+    withr::defer(reset_templates())
     expect_no_warning({
       a <- tip_define(mod_a_card = tip_template(tip_text("A: {{ label }}")))
       b <- tip_define(mod_b_card = tip_template(tip_text("B: {{ label }}")))
@@ -52,7 +52,7 @@ describe("module template names and ids", {
     skip_if_not_installed("shiny")
     ns <- shiny::NS("outer-inner")
     tag <- tip_on(shiny::actionButton(ns("go"), "Go"), "Nested tip", id = ns("go_tip"), events = "hint")
-    expect_identical(htmltools::tagGetAttribute(tag, tip_attribute("id")), "outer-inner-go_tip")
+    expect_identical(htmltools::tagGetAttribute(tag, engine_attribute("id")), "outer-inner-go_tip")
     expect_no_error(
       do.call(tip_define, stats::setNames(list(tip_template(tip_text("x"))), ns("card")))
     )
@@ -69,7 +69,7 @@ describe("app frameworks and reverse-proxy dependency structure", {
     )
     deps <- c(
       use_hovercraft(),
-      use_hovercraft(style = tip_style("sober", theme = list("--hovercraft-tip-bg" = "#1b3a6b"))),
+      use_hovercraft(style = tip_style("sober", theme = list("--hc-tip-bg" = "#1b3a6b"))),
       htmltools::findDependencies(generated)
     )
     for (dep in deps) {
@@ -85,11 +85,11 @@ describe("app frameworks and reverse-proxy dependency structure", {
 
 describe("production checks (strict CSP and multi-session R state)", {
   it("emits no inline <script> or <style> tags under a strict Content-Security-Policy", {
-    tip_reset()
-    withr::defer(tip_reset())
+    reset_templates()
+    withr::defer(reset_templates())
     # No dependency carries markup in its head: files and data only. (test-csp-browser.R serves a page under the policy.)
     deps <- c(
-      use_hovercraft(style = tip_style("sober", theme = list("--hovercraft-tip-radius" = "9px"), gap = 3)),
+      use_hovercraft(style = tip_style("sober", theme = list("--hc-tip-radius" = "9px"), gap = 3)),
       tip_on(
         htmltools::tags$button("A"),
         "a",
@@ -113,8 +113,8 @@ describe("production checks (strict CSP and multi-session R state)", {
 
   it("isolates tip_define() template registries across separate Shiny sessions in one R process", {
     skip_if_not_installed("shiny")
-    tip_reset()
-    withr::defer(tip_reset())
+    reset_templates()
+    withr::defer(reset_templates())
     one <- shiny::MockShinySession$new()
     two <- shiny::MockShinySession$new()
     # Session one defines "shared" with field `a`; session two defines "shared" with field `b`.
@@ -124,11 +124,11 @@ describe("production checks (strict CSP and multi-session R state)", {
     # Each session is checked against its own definition, not the other's.
     shiny::withReactiveDomain(one, {
       expect_no_error(tip_on(button(), template = "shared", record = list(a = 1L)))
-      expect_error(tip_on(button(), template = "shared", record = list(b = 1L)), class = "hovercraft_error_field")
+      expect_error(tip_on(button(), template = "shared", record = list(b = 1L)), class = "hc_error_field")
     })
     shiny::withReactiveDomain(two, {
       expect_no_error(tip_on(button(), template = "shared", record = list(b = 1L)))
-      expect_error(tip_on(button(), template = "shared", record = list(a = 1L)), class = "hovercraft_error_field")
+      expect_error(tip_on(button(), template = "shared", record = list(a = 1L)), class = "hc_error_field")
     })
     # A template defined outside a session (the page's UI) is known to every session, which may replace it for itself.
     tip_define(page_wide = tip_template(tip_text("{{ x }}")))
@@ -141,11 +141,11 @@ describe("production checks (strict CSP and multi-session R state)", {
     )
     shiny::withReactiveDomain(
       one,
-      expect_error(tip_on(button(), template = "page_wide", record = list(x = 1L)), class = "hovercraft_error_field")
+      expect_error(tip_on(button(), template = "page_wide", record = list(x = 1L)), class = "hc_error_field")
     )
     shiny::withReactiveDomain(two, expect_no_error(tip_on(button(), template = "page_wide", record = list(x = 1L))))
     # The page-wide registry did not take the sessions' definitions.
-    expect_identical(names(tip_known()), "page_wide")
+    expect_identical(names(known_templates()), "page_wide")
   })
 })
 
@@ -155,8 +155,7 @@ describe("scale", {
     tags_list <- lapply(seq_len(500L), function(i) {
       tip_on(htmltools::tags$button(id = paste0("b", i), paste("Btn", i)), paste("Tip", i))
     })
-    expect_length(tags_list, 500L)
-    expect_identical(htmltools::tagGetAttribute(tags_list[[500L]], tip_names()$attribute), "Tip 500")
+    expect_identical(htmltools::tagGetAttribute(tags_list[[500L]], engine_names()$attribute), "Tip 500")
   })
 
   it("handles 10,000 rows through tip_table() with DT", {
@@ -168,15 +167,13 @@ describe("scale", {
       wins = seq_len(n) %% 50L,
       note = ifelse(seq_len(n) %% 3L == 0L, NA_character_, paste0("Note ", seq_len(n)))
     )
-    elapsed <- system.time({
-      tbl <- tip_table(
-        DT::datatable(big, rownames = FALSE),
-        rows = "**{{ team }}**: {{ wins | number:0 }} wins",
-        cells = c(note = "Note: {{ note }}")
-      )
-    })[["elapsed"]]
+    # A smoke run: ten thousand rows go through without an error and come back as the table they went in as.
+    tbl <- tip_table(
+      DT::datatable(big, rownames = FALSE),
+      rows = "**{{ team }}**: {{ wins | number:0 }} wins",
+      cells = c(note = "Note: {{ note }}")
+    )
     expect_s3_class(tbl, "datatables")
-    expect_true(is.finite(elapsed))
   })
 
   it("handles 10,000 rows through tip_table() with reactable", {
@@ -188,14 +185,12 @@ describe("scale", {
       wins = seq_len(n) %% 50L,
       note = ifelse(seq_len(n) %% 3L == 0L, NA_character_, paste0("Note ", seq_len(n)))
     )
-    elapsed <- system.time({
-      tbl <- tip_table(
-        reactable::reactable(big),
-        rows = "**{{ team }}**: {{ wins | number:0 }} wins",
-        cells = c(note = "Note: {{ note }}")
-      )
-    })[["elapsed"]]
+    # A smoke run: ten thousand rows go through without an error and come back as the table they went in as.
+    tbl <- tip_table(
+      reactable::reactable(big),
+      rows = "**{{ team }}**: {{ wins | number:0 }} wins",
+      cells = c(note = "Note: {{ note }}")
+    )
     expect_s3_class(tbl, "reactable")
-    expect_true(is.finite(elapsed))
   })
 })

@@ -10,12 +10,13 @@ describe("the bench's input scenarios", {
 
   # Presses and releases a mouse button at a point; `clicks = 2` is the second click of a double click.
   press_button <- function(page, at, button, clicks = 1L) {
+    page$front()
     for (type in c("mousePressed", "mouseReleased")) {
       page$session$Input$dispatchMouseEvent(type = type, x = at[[1]], y = at[[2]], button = button, clickCount = clicks)
     }
   }
   pins_open <- function(page) {
-    page$evaluate(sprintf("document.querySelectorAll('.%s-pin:not([hidden])').length", tip_names()$css))
+    page$evaluate(sprintf("document.querySelectorAll('.%s-pin:not([hidden])').length", engine_names()$css))
   }
 
   it("closes a tip with Escape before the modal or the menu it sits in, and a later Escape closes those (HC-028)", {
@@ -28,7 +29,7 @@ describe("the bench's input scenarios", {
     expect_true(page$wait_until("document.activeElement?.id === 'inp_modal_field'"))
     expect_true(bench_wait_tips(page, "The field's tip"))
     page$press("Escape", wait = 0)
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", tip_names()$css)))
+    expect_true(page$wait_until(bench_none_open()))
     expect_true(page$evaluate("document.querySelector('.modal.show') !== null"))
     expect_identical(page$evaluate("document.activeElement.id"), "inp_modal_field")
     page$press("Escape", wait = 0)
@@ -40,7 +41,7 @@ describe("the bench's input scenarios", {
     expect_true(page$wait_until(menu_open))
     expect_identical(page$hover("#inp-near-menu"), "Open me over the menu")
     page$press("Escape", wait = 0)
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", tip_names()$css)))
+    expect_true(page$wait_until(bench_none_open()))
     expect_true(page$evaluate(menu_open))
     page$press("Escape", wait = 0)
     expect_true(page$wait_until(paste0("!", menu_open)))
@@ -54,7 +55,7 @@ describe("the bench's input scenarios", {
     # next hover with no pin button, #102's CI). Tests cover the inputs hovercraft handles.
     since <- page$mark()
     expect_identical(page$hover("#inp-travel"), "Move onto me and my button")
-    pin <- page$centre(".hovercraft-pin-strip-pin")
+    pin <- page$centre(".hc-tip-handle")
     page$mouse(pin[[1]], pin[[2]])
     press_button(page, pin, "left")
     press_button(page, pin, "left", clicks = 2L)
@@ -77,6 +78,7 @@ describe("the bench's input scenarios", {
     inside <- c(tip$left + 14, tip$top + 14)
     outside <- c(min(tip$right + 120, 880), min(tip$bottom + 120, 680))
     since <- page$mark()
+    page$front()
     page$session$Input$dispatchMouseEvent(
       type = "mousePressed",
       x = inside[[1]],
@@ -86,6 +88,7 @@ describe("the bench's input scenarios", {
       clickCount = 1L
     )
     for (step in 1:5) {
+      page$front()
       page$session$Input$dispatchMouseEvent(
         type = "mouseMoved",
         x = inside[[1]] + (outside[[1]] - inside[[1]]) * step / 5,
@@ -94,6 +97,7 @@ describe("the bench's input scenarios", {
         buttons = 1L
       )
     }
+    page$front()
     page$session$Input$dispatchMouseEvent(
       type = "mouseReleased",
       x = outside[[1]],
@@ -118,14 +122,22 @@ describe("the bench's input scenarios", {
     page$press("p", wait = 0)
     expect_true(bench_wait_tips(page, "Tip 1"))
     expect_true("Tip 3" %in% page$hover("#inp-key-3"))
-    page$session$Input$dispatchMouseEvent(type = "mouseMoved", x = -20, y = -20)
+    page$mouse(-20, -20)
     expect_true(bench_wait_tips(page, "Tip 1"))
     expect_true(bench_tips(page)$pinned)
 
     # A resize with the pointer still: a hint that stays is the one for the item under the pointer.
     expect_true("Tip 3" %in% page$hover("#inp-key-3"))
     page$resize(700, 600)
-    page$hold(0.6) # the engine's close delay, for a hint whose item moved from under the pointer
+    # A hint whose item moved from under the pointer closes after the engine's close delay: wait until any hint left is
+    # the one for the item still under it.
+    expect_true(page$wait_until(sprintf(
+      "(() => { const hints = [...document.querySelectorAll('.%1$s')]
+          .filter((t) => !t.hidden && !t.classList.contains('%1$s-pin'));
+        return hints.length === 0 || (hints.length === 1 && hints[0].textContent.replace(/^\\u00d7/, '') === 'Tip 3' &&
+          document.getElementById('inp-key-3').matches(':hover')); })()",
+      engine_names()$css
+    )))
     tips <- bench_tips(page)
     hint <- tips$text[!tips$pinned]
     hovered <- page$evaluate("document.getElementById('inp-key-3').matches(':hover')")
@@ -145,6 +157,7 @@ describe("the bench's input scenarios", {
     }
     tap("#inp-touch")
     expect_true(bench_wait_tips(page, "A tap shows me"))
+    page$front()
     page$session$Input$synthesizeScrollGesture(
       x = 450,
       y = 500,
@@ -154,7 +167,7 @@ describe("the bench's input scenarios", {
     )
     page$settle()
     # The finger landing away from the item is a tap away: the hint closes, none is left over empty space.
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", tip_names()$css)))
+    expect_true(page$wait_until(bench_none_open()))
 
     expect_true(bench_close_tips(page))
 
@@ -166,7 +179,7 @@ describe("the bench's input scenarios", {
     page$hold(0.5) # the first tap must not open the long form too: nothing happening has no signal
     expect_identical(bench_tips(page)$text, "Click me for the long form")
     tap("#inp-click")
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", tip_names()$css)))
+    expect_true(page$wait_until(bench_none_open()))
     page$touch_off()
     expect_bench_clean(page)
   })

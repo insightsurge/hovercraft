@@ -67,8 +67,8 @@ describe("server calls on the tips of a table in a Shiny app", {
     },
     scores = scores
   )
-  page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  page <- local_page(app$url, environment(), warnings = TRUE)
+  css <- engine_names()$css
   open_text <- sprintf("document.querySelector('.%s:not([hidden])')?.textContent", css)
   # Asks the server for one call, as the page would by setting an input.
   call <- function(fn, table, row = NULL, column = NULL, text = NULL) {
@@ -82,7 +82,7 @@ describe("server calls on the tips of a table in a Shiny app", {
   wait_shows <- function(words) {
     page$wait_until(sprintf("%s === %s", open_text, jsonlite::toJSON(words, auto_unbox = TRUE)))
   }
-  open_id <- "document.querySelector('[data-hovercraft-tip-open]')?.getAttribute('data-hovercraft-tip-id')"
+  open_id <- with_attrs("document.querySelector('[<attr:open>]')?.getAttribute('<attr:id>')")
   has_rows <- function(table) {
     page$wait_until(sprintf(
       "document.querySelectorAll('#%s tbody tr, #%s .rt-tbody [role=row]').length >= 2",
@@ -119,7 +119,7 @@ describe("server calls on the tips of a table in a Shiny app", {
     expect_identical(page$evaluate(open_id), "dtc/row/4")
     # The tip belongs to the first row on screen now: the open tag is the first row of the body.
     expect_true(page$evaluate(
-      "document.querySelector('[data-hovercraft-tip-open]') === document.querySelector('#dtc tbody tr')"
+      with_attrs("document.querySelector('[<attr:open>]') === document.querySelector('#dtc tbody tr')")
     ))
   })
 
@@ -142,11 +142,16 @@ describe("server calls on the tips of a table in a Shiny app", {
     expect_identical(page$evaluate(open_id), "dts/row/4")
     # Row 5 (Voles) is on the second page, which has no element yet: the page says so on its console, opens nothing,
     # and the session goes on.
-    page$evaluate(
-      "window.notes = []; const warn = console.warn; console.warn = (...a) => { window.notes.push(a.join(' ')); warn(...a); }; 0"
-    )
+    page$evaluate("0")
+    before <- length(page$warnings())
     call("show", "dts", row = 5)
-    expect_true(page$wait_until("window.notes.some((x) => x.includes('dts/row/5'))"))
+    expect_true(wait_polls(
+      function() {
+        page$evaluate("0")
+        any(grepl("dts/row/5", page$warnings()[seq_along(page$warnings()) > before], fixed = TRUE))
+      },
+      browser_wait()
+    ))
     expect_identical(page$evaluate(open_id), "dts/row/4")
     expect_true(page$wait_connected())
   })
@@ -171,7 +176,7 @@ describe("server calls on the tips of a table in a Shiny app", {
     ))
     # The layer marks reactable's reused rows a moment after the sort: wait for row 4's tip id to sit on Lynx's row.
     expect_true(page$wait_until(
-      "document.querySelector('[data-hovercraft-tip-id=\"rt/row/4\"]')?.textContent.startsWith('Lynx')"
+      with_attrs("document.querySelector('[<attr:id>=\"rt/row/4\"]')?.textContent.startsWith('Lynx')")
     ))
     call("show", "rt", row = 4)
     expect_true(wait_shows("Lynx: 9 wins"))
@@ -181,9 +186,9 @@ describe("server calls on the tips of a table in a Shiny app", {
 
   it("does not carry the text of tip_update(row = ) to another row when reactable reuses its nodes", {
     call("update", "rt", row = 1, text = "X")
-    expect_true(page$wait_until("document.querySelector('#rt [data-hovercraft-tip=\"X\"]') !== null"))
+    expect_true(page$wait_until(with_attrs("document.querySelector('#rt [<attr:tip>=\"X\"]') !== null")))
     expect_identical(
-      page$evaluate("document.querySelector('#rt [data-hovercraft-tip=\"X\"]').getAttribute('data-hovercraft-tip-id')"),
+      page$evaluate(with_attrs("document.querySelector('#rt [<attr:tip>=\"X\"]').getAttribute('<attr:id>')")),
       "rt/row/1"
     )
     # Sorting the other way gives the nodes other rows; the text goes with row 1, not with the node.
@@ -191,9 +196,15 @@ describe("server calls on the tips of a table in a Shiny app", {
     expect_true(page$wait_until(
       "document.querySelector('#rt .rt-tbody [role=row] [role=cell]')?.textContent.startsWith('Voles')"
     ))
-    page$hold(0.5) # the layer marks the reused rows a moment after the sort
+    # The layer marks the reused rows a moment after the sort: wait for the row that now holds Voles to carry Voles's own
+    # tip id, which is the layer having gone over the rows.
+    expect_true(page$wait_until(
+      with_attrs("document.querySelector('[<attr:id>=\"rt/row/5\"]')?.textContent.startsWith('Voles')")
+    ))
     owners <- page$evaluate(
-      "JSON.stringify([...document.querySelectorAll('#rt [data-hovercraft-tip=\"X\"]')].map((n) => n.getAttribute('data-hovercraft-tip-id')))"
+      with_attrs(
+        "JSON.stringify([...document.querySelectorAll('#rt [<attr:tip>=\"X\"]')].map((n) => n.getAttribute('<attr:id>')))"
+      )
     )
     expect_true(all(jsonlite::fromJSON(owners) == "rt/row/1"))
   })

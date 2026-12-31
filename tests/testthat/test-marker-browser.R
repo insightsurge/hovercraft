@@ -53,7 +53,7 @@ describe("an underline's line follows the tip preset", {
     marker_page,
     c(
       list(dir),
-      lapply(c(tip_preset_names(), "none"), function(name) word(paste0("p-", name), preset = name)),
+      lapply(c(preset_names(), "none"), function(name) word(paste0("p-", name), preset = name)),
       list(
         word("plain"),
         word("dotted", tip_marker("underline", line = "dotted"), preset = "lively"),
@@ -72,9 +72,14 @@ describe("an underline's line follows the tip preset", {
       dense = "dotted",
       modern = "dashed",
       editorial = "dashed",
-      lively = "wavy"
+      lively = "wavy",
+      bubble = "dotted",
+      contrast = "dotted",
+      hud = "dotted",
+      swiss = "dotted",
+      terminal = "dotted"
     )
-    expect_setequal(c(tip_preset_names(), "none"), names(want))
+    expect_setequal(c(preset_names(), "none"), names(want))
     for (name in names(want)) {
       expect_identical(looks(drawn(page, paste0("p-", name))), unname(want[[name]]), info = name)
     }
@@ -107,7 +112,7 @@ describe("the preset is read from the page, and the nearest one wins", {
     dir,
     preset = "lively",
     word("page-wide"),
-    tags$div(id = "inner", `data-hovercraft-tip-preset` = "sober", word("nested")),
+    tags$div(id = "inner", !!!attr_args(preset = "sober"), word("nested")),
     word("own", preset = "modern"),
     name = "lively.html"
   )
@@ -115,7 +120,7 @@ describe("the preset is read from the page, and the nearest one wins", {
   expect_true(page$wait_until("document.getElementById('own') !== null"))
 
   it("follows the page preset the style layer writes on the page", {
-    expect_identical(page$evaluate("document.documentElement.getAttribute('data-hovercraft-tip-preset')"), "lively")
+    expect_identical(page$evaluate(with_attrs("document.documentElement.getAttribute('<attr:preset>')")), "lively")
     expect_identical(looks(drawn(page, "page-wide")), "wavy")
   })
 
@@ -257,7 +262,7 @@ describe("a marker moves nothing", {
 describe("the pointer", {
   dir <- withr::local_tempdir()
   pinned <- suppressWarnings(tip_on(tags$span(id = "pinned", "Pin", tabindex = "0"), "Tip", marker = "underline"))
-  pinned <- htmltools::tagAppendAttributes(pinned, `data-hovercraft-tip-pin` = "")
+  pinned <- htmltools::tagAppendAttributes(pinned, !!!attr_args(pin = ""))
   path <- marker_page(
     dir,
     word("hint"),
@@ -392,7 +397,7 @@ describe("a marked tag is highlighted while its tip is open", {
   )
   page <- local_page(path, environment())
   expect_true(page$wait_until("document.getElementById('w-none') !== null"))
-  open_attr <- tip_attribute("open")
+  open_attr <- engine_attribute("open")
   state <- function(id) {
     jsonlite::fromJSON(page$evaluate(sprintf(
       paste0(

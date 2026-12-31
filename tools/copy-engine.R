@@ -1,4 +1,5 @@
-# Copies the hovercraft tip engine into inst/engine/ and records what it copied. Local and gitignored: the package creator runs it.
+# Copies the hovercraft tip engine into inst/engine/ and records what it copied.
+# The package creator runs it; it is not part of the built package.
 #
 #   Rscript tools/copy-engine.R <path to the engine's checkout>      (or set ENGINE_DIR)
 #   ENGINE_BRANCH=main-interim Rscript tools/copy-engine.R <path>    (default branch: main)
@@ -10,9 +11,9 @@
 # ever given), and tip.json (the engine's page contract: attributes, events, placements, under this package's names),
 # tip.sha256 and the shared placeholder cases into inst/engine/, and the engine's presets/ folder (when it has one) into
 # inst/engine/presets/; the preset files are held to tip.sha256 and the old-name check like the other three. It writes
-# inst/engine/engine.json: version, commit, branch, files, sha256, the names the built engine uses and its tooltip
-# rules (read from the schema). engine.json stays outside www/, so a rendered page never holds where the engine came
-# from. Files under inst/engine/ are never edited by hand: run this again instead. A release is copied from main; the
+# inst/engine/engine.json, the record of the copy: version, commit, branch, files, sha256 and the names the built engine
+# uses. The rules R follows are in tip.json, the engine's page contract, and nowhere else. engine.json stays outside
+# www/, so a rendered page never holds where the engine came from. Files under inst/engine/ are never edited by hand: run this again instead. A release is copied from main; the
 # release test fails when engine.json says otherwise. After every copy, run the tests: test-engine.R checks that the
 # engine still has every name this package relies on.
 
@@ -20,8 +21,8 @@ args <- commandArgs(trailingOnly = TRUE)
 source_dir <- if (length(args) >= 1L) args[[1]] else Sys.getenv("ENGINE_DIR", unset = "")
 branch <- Sys.getenv("ENGINE_BRANCH", unset = "main")
 # The names the engine is built under: the prefix of its attribute and CSS variables, its CSS class prefix, its
-# JavaScript global and its product name.
-engine_names <- list(prefix = "hovercraft", css = "hc", who = "Hovercraft", product = "hovercraft")
+# JavaScript global and its product name. short_attrs drops "tip-" from the engine's attributes (#451).
+engine_names <- list(prefix = "hc", css = "hc", who = "Hovercraft", product = "hovercraft", short_attrs = TRUE)
 stop_if <- function(bad, ...) if (bad) stop(paste0(...), call. = FALSE)
 stop_if(!nzchar(source_dir), "Give the path to the engine's checkout as the first argument, or set ENGINE_DIR.")
 source_dir <- normalizePath(source_dir, mustWork = FALSE)
@@ -32,15 +33,12 @@ stop_if(!requireNamespace("jsonlite", quietly = TRUE), "The jsonlite package is 
 
 at <- function(...) file.path(source_dir, ...)
 git <- function(...) system2("git", c("-C", shQuote(source_dir), ...), stdout = TRUE, stderr = FALSE)
-for (needed in c(
-  "kit/tip/tip.js",
-  "kit/tip/tip.css",
-  "kit/tip/tip.json",
-  "kit/tip/tip.sha256",
-  "tools/build_tip.py",
-  "tools/tests/fixtures/tooltip/placeholders.json",
-  "library/page-tree.schema.json"
-)) {
+paths_file <- file.path(root, "tools", "engine-paths.txt")
+stop_if(!file.exists(paths_file), "tools/engine-paths.txt is missing.")
+engine_paths <- trimws(readLines(paths_file, warn = FALSE))
+engine_paths <- engine_paths[nzchar(engine_paths) & !startsWith(engine_paths, "#")]
+# presets/ is optional (copied when the checkout has one), so only the other paths are required.
+for (needed in setdiff(engine_paths, "kit/tip/presets")) {
   stop_if(!file.exists(at(needed)), "The checkout has no ", needed, ".")
 }
 stop_if(length(git("status", "--porcelain")) > 0L, "The checkout has uncommitted changes; commit or stash them first.")
@@ -88,13 +86,14 @@ for (name in checked) {
 # The names the checkout's own build carries: what must not be left in a renamed one.
 grab <- function(pattern, lines) {
   lines <- paste(lines, collapse = " ")
-  hit <- regmatches(lines, regexec(pattern, lines))
+  hit <- regmatches(lines, regexec(pattern, lines, perl = TRUE))
   hit <- hit[lengths(hit) > 0L]
   stop_if(length(hit) == 0L, "tip.js has no line like ", pattern)
   hit[[1]][-1L]
 }
-# The engine writes this object on one line or one key a line, so the lines are joined before the match.
-names_pattern <- "const TIP_NAMES = Object\\.freeze\\(\\{ *attr: '([^']+)', *css: '([^']+)', *who: '([^']+)'"
+# The engine writes this object on one line or one key a line, so the lines are joined before the match; a build with
+# short_attrs adds an attrPrefix key after attr.
+names_pattern <- "const TIP_NAMES = Object\\.freeze\\(\\{ *attr: '([^']+)', *(?:attrPrefix: '[^']+', *)?css: '([^']+)', *who: '([^']+)'"
 was <- grab(names_pattern, readLines(at("kit/tip/tip.js"), warn = FALSE))
 old_prefix <- sub("^data-(.+)-tip$", "\\1", was[[1]])
 old_css <- paste0(sub("-tip$", "", was[[2]]), "-")
@@ -145,20 +144,15 @@ for (name in c("tip.js", "tip.css", "tip.json", preset_files(build))) {
 
 js <- readLines(file.path(build, "tip.js"), warn = FALSE)
 version <- grab("const VERSION = '([^']+)';", js)
+stop_if(
+  isTRUE(engine_names$short_attrs) && !any(grepl("attrPrefix:", js, fixed = TRUE)),
+  "The built tip.js has no attrPrefix, so the engine ignored short_attrs; its build is too old."
+)
 names_line <- grab(names_pattern, js)
 # The prefix of the engine's CSS variables and attributes: the attribute is data-<prefix>-tip.
 stop_if(!grepl("^data-.+-tip$", names_line[[1]]), "The attribute name ", names_line[[1]], " is not data-<prefix>-tip.")
 prefix <- sub("^data-(.+)-tip$", "\\1", names_line[[1]])
 stop_if(!identical(prefix, engine_names$prefix), "The built prefix ", prefix, " is not the one asked for.")
-schema <- jsonlite::read_json(at("library/page-tree.schema.json"))
-# Only the data goes into engine.json, not the prose that explains it.
-strip_prose <- function(x) {
-  if (!is.list(x)) {
-    return(x)
-  }
-  keep <- if (is.null(names(x))) seq_along(x) else !names(x) %in% c("description", "about")
-  lapply(x[keep], strip_prose)
-}
 
 dest <- file.path(root, "inst", "engine")
 unlink(dest, recursive = TRUE)
@@ -193,16 +187,15 @@ record <- list(
   branch = branch,
   files = as.list(recorded),
   sha256 = stats::setNames(lapply(recorded, function(name) sha256(file.path(dest, name))), recorded),
+  # A hash of each core input the tip is built from: when these differ between two copies, the core under
+  # the tip moved; when only the version or the tip's files differ, only the tip changed. Older engines have none.
+  core_inputs = jsonlite::read_json(file.path(build, "tip.json"))$core_inputs,
   names = list(
     attribute = names_line[[1]],
     css = names_line[[2]],
     global = names_line[[3]],
     prefix = prefix,
     product = engine_names$product
-  ),
-  rules = list(
-    tooltip = strip_prose(schema$rules$tooltip),
-    names = list(pattern = schema$names$pattern, r_reserved = schema$names$r_reserved)
   )
 )
 jsonlite::write_json(record, file.path(dest, "engine.json"), auto_unbox = TRUE, pretty = TRUE, digits = NA)

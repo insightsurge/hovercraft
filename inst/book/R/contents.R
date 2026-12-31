@@ -51,7 +51,7 @@ book_contents <- list(
       covers = list(
         tip_template = c("head", "body", "foot"),
         tip_title = "text",
-        tip_text = "text",
+        tip_text = c("text", "size"),
         tip_badge = c("text", "status"),
         tip_fields = character(),
         tip_define = character(),
@@ -90,7 +90,7 @@ book_contents <- list(
       "A short tip, with more on request",
       covers = list(
         tip_on = c("tag", "text", "more", "pin", "id", "events"),
-        tip_more = c("content", "on")
+        tip_more = c("content", "on", "cue")
       )
     ),
     book_section(
@@ -113,26 +113,63 @@ book_contents <- list(
     book_section(
       "words",
       "The tip's built-in words (Copy, Close, More)",
-      covers = list(use_hovercraft = "labels", tip_on = "labels")
+      covers = list(use_hovercraft = "labels", tip_on = "labels", tip_toolbar = "icons")
     )
   ),
   book_part(
     "Look",
-    "How tips look: presets, size, your own colours and the marks that show a tip is there.",
+    "How tips look: presets, size, your own colours, each part of a tip and the marks that show a tip is there.",
     book_section(
       "looks",
       "Preset looks for the whole page",
       covers = list(
         tip_presets = character(),
         use_hovercraft = "style",
-        tip_style = c("preset", "motion"),
-        tip_on = "style"
+        tip_style = c("preset", "join", "pulse", "motion", "theme"),
+        tip_theme = "pulse",
+        tip_motion = c("enter", "exit", "speed", "across", "delay"),
+        tip_on = c("style", "pulse")
+      )
+    ),
+    book_section(
+      "presets",
+      "The presets, as a hint and pinned",
+      covers = list(
+        tip_on = c("style", "template", "record", "pin", "placement"),
+        tip_style = c("preset", "max_width", "pin_width")
       )
     ),
     book_section(
       "size",
       "Size and spacing",
-      covers = list(tip_style = c("gap", "max_width", "pin_width", "class"), tip_on = c("style", "more"))
+      covers = list(tip_style = c("gap", "max_width", "pin_width", "more_height", "class"), tip_on = c("style", "more"))
+    ),
+    book_section(
+      "toolbar",
+      "The buttons area: offset, chip and corners",
+      covers = list(
+        tip_style = c("preset", "toolbar"),
+        tip_toolbar = c("offset", "chip", "rounded"),
+        tip_on = c("style", "pin", "id", "events")
+      )
+    ),
+    book_section(
+      "join",
+      "How a tip joins its item: type, size, anchor and colour",
+      covers = list(
+        tip_style = "join",
+        tip_join = c("type", "size", "anchor", "colour", "color"),
+        tip_on = c("style", "id", "events")
+      )
+    ),
+    book_section(
+      "shape",
+      "The shape of the tip box",
+      covers = list(
+        tip_style = c("preset", "shape"),
+        tip_shape = c("type", "intensity", "colour", "color"),
+        tip_on = c("style", "pin", "id", "events")
+      )
     ),
     book_section(
       "colours",
@@ -140,9 +177,52 @@ book_contents <- list(
       covers = list(tip_theme = c("light", "dark", "mode"), tip_style = "theme", tip_on = "style")
     ),
     book_section(
+      "parts",
+      "Style each part of a tip",
+      covers = list(
+        tip_title = c("text", "kicker", "meta", "icon"),
+        tip_base = c(
+          "fill",
+          "colour",
+          "border",
+          "family",
+          "size",
+          "border_width",
+          "radius",
+          "shadow",
+          "padding",
+          "padding_x",
+          "inset_shadow",
+          "muted",
+          "link",
+          "accent",
+          "focus",
+          "color"
+        ),
+        tip_font = c("family", "size", "weight", "colour", "style", "case", "tracking", "lineheight", "color"),
+        tip_box = c("fill", "colour", "border", "radius", "padding", "bleed", "font", "color"),
+        tip_theme = c(
+          "base",
+          "heading",
+          "kicker",
+          "meta",
+          "title",
+          "text",
+          "badge",
+          "label",
+          "value",
+          "code",
+          "output",
+          "foot",
+          "more",
+          "buttons"
+        )
+      )
+    ),
+    book_section(
       "markers",
       "Markers: showing that a tag has a tip",
-      covers = list(tip_on = "marker", tip_marker = c("type", "line", "icon"))
+      covers = list(tip_on = c("marker", "focusable"), tip_marker = c("type", "line", "icon"))
     )
   ),
   book_part(
@@ -178,7 +258,8 @@ book_contents <- list(
       "tables",
       "Tips on table rows, cells and headers",
       covers = list(
-        tip_table = c("widget", "rows", "cells", "headers", "style", "placement", "marker", "id")
+        tip_table = c("widget", "rows", "cells", "headers", "style", "placement", "marker", "id"),
+        tip_spec = "pulse"
       )
     ),
     book_section(

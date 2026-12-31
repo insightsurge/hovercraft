@@ -2,11 +2,80 @@
   "format": 1,
   "name": "dense",
   "label": "Dense analyst",
-  "about": "Off-white paper, a dark edge and a tight shadow, small type, a slower wait. For table-heavy analysis.",
-  "radius": 2,
+  "about": "Compact padding, teal uppercase labels and monospaced values on off-white paper, with a slower wait. For table-heavy analysis.",
+  "radius": 3,
   "font": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
   "size": 0.95,
   "delay": 350,
-  "light": { "bg": "#FBFAF4", "ink": "#141A20", "line": "#1C2530", "code_bg": "#ECEBE2", "shadow": "0 1px 0 rgba(20, 26, 32, 0.08), 0 6px 14px -6px rgba(20, 26, 32, 0.45)" },
-  "dark": { "bg": "#1A2129", "ink": "#E8EDF2", "line": "#6C7E90", "code_bg": "#10151A", "shadow": "0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 16px -6px rgba(0, 0, 0, 0.8)" }
+  "space": 5,
+  "join": "none",
+  "motion": { "enter": "fade", "speed": "fast" },
+  "light": {
+    "bg": "#FBFAF4",
+    "ink": "#141A20",
+    "line": "#1C2530",
+    "code_bg": "#E6F4F1",
+    "shadow": "0 1px 0 rgba(20, 26, 32, 0.08), 0 6px 14px -6px rgba(20, 26, 32, 0.45)"
+  },
+  "dark": {
+    "bg": "#1A2129",
+    "ink": "#E8EDF2",
+    "line": "#6C7E90",
+    "code_bg": "#12302C",
+    "shadow": "0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 16px -6px rgba(0, 0, 0, 0.8)"
+  },
+  "blocks": {
+    "kicker": {
+      "size": "0.78em",
+      "weight": 700,
+      "case": "uppercase",
+      "tracking": 0.06,
+      "light": { "ink": "#0F766E" },
+      "dark": { "ink": "#5EEAD4" }
+    },
+    "title": {
+      "size": "1em",
+      "weight": 700
+    },
+    "meta": {
+      "font": "ui-monospace, Menlo, monospace",
+      "size": "0.85em"
+    },
+    "text": {
+      "size": "0.95em"
+    },
+    "label": {
+      "size": 12,
+      "weight": 700,
+      "case": "uppercase",
+      "tracking": 0.06,
+      "light": { "ink": "#0F766E" },
+      "dark": { "ink": "#5EEAD4" }
+    },
+    "value": {
+      "font": "ui-monospace, Menlo, monospace",
+      "size": "0.95em",
+      "weight": 600
+    },
+    "badge": {
+      "radius": 2,
+      "size": "0.78em",
+      "weight": 700,
+      "case": "uppercase",
+      "tracking": 0.06,
+      "light": { "ink": "#0F766E" },
+      "dark": { "ink": "#5EEAD4" }
+    },
+    "code": {
+      "size": 12,
+      "radius": 2
+    },
+    "output": {
+      "pad": 4,
+      "radius": 2
+    },
+    "buttons": {
+      "radius": 2
+    }
+  }
 }

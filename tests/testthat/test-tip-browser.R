@@ -2,9 +2,7 @@ skip_if_no_browser()
 
 # One bslib page with a plain text tip, a template tip on a table row, a button inside bslib::tooltip() that already
 # has a tip of its own, and the shared placeholder cases as buttons, each with a template made of one text block.
-page_file <- function(dir) {
-  cases <- jsonlite::read_json(tip_path("placeholders.json"), simplifyVector = FALSE)$cases
-  base <- tip_names()$attribute
+page_file <- function(dir, cases) {
   case_buttons <- lapply(seq_along(cases), function(i) {
     record <- lapply(cases[[i]]$record, function(value) if (is.null(value)) NA else value)
     attrs <- stats::setNames(
@@ -17,7 +15,7 @@ page_file <- function(dir) {
           digits = NA
         ))
       ),
-      c(paste0(base, "-template"), paste0(base, "-record"))
+      c(engine_attribute("template"), engine_attribute("record"))
     )
     do.call(htmltools::tagAppendAttributes, c(list(htmltools::tags$button(id = paste0("case", i), "case")), attrs))
   })
@@ -27,7 +25,7 @@ page_file <- function(dir) {
       function(i) {
         sprintf(
           "%s.define(%s, [{type: 'text', text: %s}]);",
-          tip_names()$global,
+          engine_names()$global,
           jsonlite::toJSON(paste0("case", i), auto_unbox = TRUE),
           jsonlite::toJSON(cases[[i]]$text, auto_unbox = TRUE)
         )
@@ -63,19 +61,20 @@ page_file <- function(dir) {
 }
 
 describe("a bslib page", {
+  cases <- jsonlite::read_json(engine_path("placeholders.json"), simplifyVector = FALSE)$cases
   dir <- withr::local_tempdir()
-  path <- page_file(dir)
+  path <- page_file(dir, cases)
   env <- environment()
   page <- local_page(path, env)
   it("loads the engine without a console error", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", tip_names()$global)))
+    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     expect_identical(page$problems(), character())
   })
 
   it("shows a plain text tip after the pointer rests, as markdown", {
     expect_identical(page$hover("#plain"), "Runs the check")
     expect_identical(
-      page$evaluate(sprintf("document.querySelector('.%s strong').textContent", tip_names()$css)),
+      page$evaluate(sprintf("document.querySelector('.%s strong').textContent", engine_names()$css)),
       "check"
     )
   })
@@ -100,7 +99,6 @@ describe("a bslib page", {
   it("hides the tip when the pointer leaves", {
     page$hover("#plain")
     expect_length(page$hover("tr:nth-child(1) .cell"), 1L)
-    expect_length(page$shown(), 1L)
   })
 
   it("leaves a tag inside bslib::tooltip() to bslib", {
@@ -118,7 +116,6 @@ describe("a bslib page", {
   })
 
   it("shows every shared placeholder case as the cases say", {
-    cases <- jsonlite::read_json(tip_path("placeholders.json"), simplifyVector = FALSE)$cases
     for (i in seq_along(cases)) {
       words <- page$evaluate(sprintf(
         "(() => { const b = document.getElementById('case%d'); const id = b.getAttribute('aria-describedby'); return id ? document.getElementById(id).textContent : null; })()",

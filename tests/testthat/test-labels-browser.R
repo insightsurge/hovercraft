@@ -2,7 +2,7 @@ skip_if_no_browser()
 
 # labels = on use_hovercraft() and tip_on(): the words the tip shows itself change on the page, on one tip and on
 # what is inside a tagged scope, and the nearest words win, key by key. The words of the engine ("Close", "More when
-# pinned") and of hovercraft's own scripts ("Pin this tip", "More", "Less") are one set of keys.
+# pinned") and of hovercraft's own script ("More", "Less") are one set of keys.
 describe("labels = changes the words a tip shows itself", {
   app <- start_app(function() {
     row <- function(id, label) {
@@ -99,7 +99,7 @@ describe("labels = changes the words a tip shows itself", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint_box <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
   pinned_box <- sprintf(".%s.%s-pin:not([hidden])", css, css)
   # What the reader meets on an item: the name of the pin button and the cue under the short tip, with the keyboard on
@@ -108,10 +108,12 @@ describe("labels = changes the words a tip shows itself", {
     page$evaluate("document.activeElement?.blur()")
     page$evaluate(sprintf("document.getElementById('%s').focus(); 0", id))
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint_box)))
-    expect_true(page$wait_until("document.querySelector('.hovercraft-pin-strip-pin') !== null"))
+    expect_true(page$wait_until(
+      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') !== null"
+    ))
     page$settle()
     hint <- jsonlite::fromJSON(page$evaluate(sprintf(
-      "JSON.stringify({ pin: document.querySelector('.hovercraft-pin-strip-pin').getAttribute('aria-label'), cue: document.querySelector('%s .%s-cue')?.textContent ?? '' })",
+      "JSON.stringify({ pin: document.querySelector('.hc-tip-handle').getAttribute('aria-label'), cue: document.querySelector('%s .%s-cue')?.textContent ?? '' })",
       hint_box,
       css
     )))
@@ -131,14 +133,14 @@ describe("labels = changes the words a tip shows itself", {
   button <- function(id) {
     page$evaluate("document.activeElement?.blur()")
     page$evaluate(sprintf("document.getElementById('%s').focus(); 0", id))
-    expect_true(page$wait_until("document.querySelector('.hovercraft-more-strip-button') !== null"))
+    expect_true(page$wait_until("document.querySelector('.hc-more-strip-button') !== null"))
     page$settle()
-    before <- page$evaluate("document.querySelector('.hovercraft-more-strip-button').textContent")
+    before <- page$evaluate("document.querySelector('.hc-more-strip-button').textContent")
     page$press("m", wait = 0)
     expect_true(page$wait_until(
-      "document.querySelector('.hovercraft-more-strip-button')?.getAttribute('aria-expanded') === 'true'"
+      "document.querySelector('.hc-more-strip-button')?.getAttribute('aria-expanded') === 'true'"
     ))
-    after <- page$evaluate("document.querySelector('.hovercraft-more-strip-button').textContent")
+    after <- page$evaluate("document.querySelector('.hc-more-strip-button').textContent")
     page$press("Escape", wait = 0)
     page$evaluate("document.activeElement?.blur()")
     expect_true(page$wait_closed())
@@ -206,7 +208,7 @@ describe("labels = changes the words a tip shows itself", {
   })
 
   it("changes the reason's lead-in of a disabled control, on the control's own words or the page's", {
-    wrapper <- function(id) sprintf("document.getElementById('%s').closest('.%s')", id, tip_disabled_class())
+    wrapper <- function(id) sprintf("document.getElementById('%s').closest('.%s')", id, disabled_class())
     for (case in list(
       list(id = "run", words = "Nicht verfuegbar (control): Pick data first"),
       list(id = "run_page", words = "Nicht verfuegbar (page): Pick data first")

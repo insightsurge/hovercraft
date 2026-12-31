@@ -50,7 +50,7 @@
       tip_table(dt(), rows = 1)
     Condition
       Error in `tip_table()`:
-      ! `rows` must be a string or a `tip_template()`, not a number.
+      ! `rows` must be a string, HTML or a `tip_template()`, not a number.
       i Give the words of the tip, with `{{ column }}` to read a value of the row.
 
 ---
@@ -86,7 +86,7 @@
       tip_spec(1)
     Condition
       Error in `tip_spec()`:
-      ! `content` must be a string or a `tip_template()`, not a number.
+      ! `content` must be a string, HTML or a `tip_template()`, not a number.
       i Give the words of the tip, or `NA` for no tip.
 
 ---
@@ -223,7 +223,7 @@
     Condition
       Error in `tip_table()`:
       ! `style` is "nope", which is not a preset.
-      i The presets are "dense", "editorial", "lively", "modern", "sober", "none". Did you mean "dense" or "modern" or "sober" or "none"?
+      i The presets are "bubble", "contrast", "dense", "editorial", "hud", "lively", "modern", "sober", "swiss", "terminal", "none". Did you mean "dense" or "modern" or "sober" or "none"?
 
 ---
 
@@ -234,4 +234,13 @@
       ! `style` is not inline CSS: "color: red".
       i It takes nothing (`NULL`), a preset name from `tip_presets()`, a `tip_style()`, or one part of a style such as a `tip_theme()`.
       i Use `tip_theme()` for colours, the corner and the font, and `tip_style(class = )` for your own CSS.
+
+# the engine_attribute() errors / name the unknown key and list the contract's keys
+
+    Code
+      engine_attribute("text")
+    Condition
+      Error in `engine_attribute()`:
+      ! `key` must be one of the engine's attribute keys, not "text".
+      i Known keys: <the contract's keys>
 

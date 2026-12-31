@@ -18,7 +18,9 @@ tip_on(
   when_disabled = NULL,
   more = NULL,
   pin = NULL,
-  labels = NULL
+  pulse = FALSE,
+  labels = NULL,
+  focusable = FALSE
 )
 }
 \arguments{
@@ -27,14 +29,17 @@ list of tags, a tag list or text stops with an error. To tip a tab, put the tip 
 give the tab a \code{value}: \code{nav_panel(title = tip_on(span("Data"), "..."), value = "data")}. Without \code{value}, bslib
 writes the tag's HTML into the tab's value.}
 
-\item{text}{One string of markdown (strong, emphasis, code, links, short
-lists), or \code{NULL}. It is shown as written: build it with \code{\link[=paste0]{paste0()}} or \code{\link[=sprintf]{sprintf()}}. \code{NA} and \code{""} count as
-none: the tag comes back without a tip. When \code{record} is given, the \code{{{ field }}} placeholders in the text are
-filled from it (as in a template, with one filter at most, \code{number:n} or \code{percent:n}), also when \code{template} is the
-name of a defined template, which is then not used; when \code{template} is a \code{\link[=tip_template]{tip_template()}}, the text is plain
-words and its braces stay as written, since the text beats the template. Without a record, braces stay as
-written. Words with placeholders give the tag no \code{aria-label},
-because they depend on the record.}
+\item{text}{One string of markdown (strong, emphasis, code, links, short lists), HTML you mark yourself
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} (a tag such as \code{tags$b("Saved")}, a tag list or \code{htmltools::HTML()} text,
+drawn as given: see "HTML" in \code{\link[=tip_text]{tip_text()}}, and never wrap a reader's input or data in \code{HTML()}), or \code{NULL}. A
+string is shown as written: build it with \code{\link[=paste0]{paste0()}} or \code{\link[=sprintf]{sprintf()}}. \code{NA} and \code{""} count as none: the tag comes
+back without a tip. When \code{record} is given, the \code{{{ field }}} placeholders in the text are filled from it (as in a
+template, with one filter at most, \code{number:n} or \code{percent:n}), also when \code{template} is the name of a defined
+template, which is then not used; when \code{template} is a \code{\link[=tip_template]{tip_template()}}, the text is plain words and its braces
+stay as written, since the text beats the template. Without a record, braces stay as written. Words with
+placeholders give the tag no \code{aria-label}, because they depend on the record. HTML is always a template of its own,
+so it beats \code{template} too; its placeholders are filled from \code{record} in the text between its tags, and need a
+record that holds them. HTML gives the tag no \code{aria-label}.}
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 
@@ -51,11 +56,11 @@ so choose them with \code{data[i, c("label", "n")]}.}
 
 \item{style}{A style object is \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}.
 How this tag's tip looks, or \code{NULL} (the default) to take the page's. A preset name from \code{\link[=tip_presets]{tip_presets()}}
-(\code{"none"} clears a preset set above), a \code{\link[=tip_style]{tip_style()}}, or one part of a style: a \code{\link[=tip_theme]{tip_theme()}} or a
-\code{\link[bslib:bs_theme]{bslib::bs_theme()}}. The tag's style beats the page's, and a value set nearer wins, value by value. A list is not
-taken, and neither is a string that holds \code{:} or \verb{;} (\code{style} takes no CSS); see \code{\link[=tip_style]{tip_style()}}. A list of CSS
-variables (\code{tip_style(theme = list("--x" = ...))}) is for the whole page, so on one tag it stops with an error:
-give it to \code{\link[=use_hovercraft]{use_hovercraft()}}, or use the roles of \code{\link[=tip_theme]{tip_theme()}}.}
+(\code{"none"} clears a preset set above), a \code{\link[=tip_style]{tip_style()}}, or one part of a style: a \code{\link[=tip_theme]{tip_theme()}}, a \code{\link[=tip_motion]{tip_motion()}},
+a \code{\link[=tip_toolbar]{tip_toolbar()}}, a \code{\link[=tip_join]{tip_join()}} or a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}. The tag's style beats the page's, and a value set
+nearer wins, value by value. A list is not taken, and neither is a string that holds \code{:} or \verb{;} (\code{style} takes no
+CSS); see \code{\link[=tip_style]{tip_style()}}. A list of CSS variables (\code{tip_style(theme = list("--x" = ...))}) is for the whole page, so
+on one tag it stops with an error: give it to \code{\link[=use_hovercraft]{use_hovercraft()}}, or use \code{\link[=tip_theme]{tip_theme()}}.}
 
 \item{placement}{Where the tip opens: \code{"auto"}, \code{"top"}, \code{"bottom"}, \code{"left"} or
 \code{"right"}, or \code{NULL} (the default) for the page's choice, which is \code{"auto"} unless a tagged ancestor sets a side. A
@@ -133,15 +138,15 @@ the cells of a \code{d-grid} keep their width. Not covered: a control that is a 
 put the tip on the group instead, and do not give a control in a group a reason. A proposed fix is a reason
 that needs no wrapper, which asks the hovercraft tip engine for a keyboard stop of its own.}
 
-\item{more}{A \code{\link[=tip_more]{tip_more()}} is \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}.
-Extra content for the long form of the tip, or \code{NULL} (the default)
-for none: words (markdown, optionally with \code{{{ field }}} placeholders filled from \code{record}), a \code{\link[=tip_template]{tip_template()}}, or
-a \code{\link[=tip_more]{tip_more()}} that also says when the long form shows. \code{NA} and \code{""} count as none. Words and a template are the
-same as \code{tip_more()} with its default: the tip is short, and a "More" button in it (and the M key) opens the long
-form in the same tip, with no pin and no \code{id}. See \code{\link[=tip_more]{tip_more()}} for \code{"hover"}, \code{"pin"}, \code{"click"} (a click on the
-item opens it; not on a control), \code{pin = TRUE} (the button pins the tip too), \code{as} and \code{where} (a text link, and
-the side the control sits on) and the buttons' words; with \code{"pin"} or \code{pin = TRUE} the tag must be able to pin and
-have an \code{id} (either \verb{id =} or the tag's own HTML \code{id}), otherwise \code{tip_on()} stops with an error.}
+\item{more}{A \code{\link[=tip_more]{tip_more()}} is \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}. Extra content for the long form of the tip, or
+\code{NULL} (the default) for none: words (markdown, optionally with \code{{{ field }}} placeholders filled from \code{record}),
+HTML as in \code{text}, a \code{\link[=tip_template]{tip_template()}}, or a \code{\link[=tip_more]{tip_more()}} that also says when the long form shows. \code{NA} and \code{""}
+count as none. Words and a template are the same as \code{tip_more()} with its default: the tip is short, and a "More"
+button in it (and the M key) opens the long form in the same tip, with no pin and no \code{id}. See \code{\link[=tip_more]{tip_more()}} for
+\code{"hover"}, \code{"pin"}, \code{"click"} (a click on the item opens it; not on a control), \code{pin = TRUE} (the button pins the
+tip too), \code{as} and \code{where} (a text link, and the side the control sits on) and the buttons' words; with \code{"pin"} or
+\code{pin = TRUE} the tag must be able to pin and have an \code{id} (either \verb{id =} or the tag's own HTML \code{id}), otherwise
+\code{tip_on()} stops with an error.}
 
 \item{pin}{Whether a reader can keep this tip open, one at a time: \code{NULL} (the
 default) or \code{FALSE} for a tip that only shows on hover or focus (\code{FALSE} is "never", whatever a level above says),
@@ -158,18 +163,18 @@ elsewhere), and a code block with \code{tip_code(copy = TRUE)} shows its Copy bu
 not a link, a submit or reset button, an \code{input}, \code{select}, \code{textarea}, \code{summary}, \code{label} or editable tag;
 put the tip on a \verb{<div>} or \verb{<span>} around it.
 
-The pin button is drawn over the corner of the tip as a separate element, so a screen reader still gets a tip
-that it only reads; the first block of the tip keeps room for it, so a one-sentence tip has the button at the
-end of its line. The pin key is \code{P}, which the tagged item announces as \code{aria-keyshortcuts}: it pins the tagged
-item while the focus is on the item or inside it, or while the pointer rests on it, and does nothing while the
-focus is in a field or while neither holds. When the focus is on one item and the pointer rests on another, the
-key pins the item under the pointer, the tip the reader sees, not an item around it; an item that is pinned and
-holds the focus keeps the key. A tip that a tap or \code{tip_show()} opened does not take the key from the pointer.
-The key works from a hover, so a page switches it off for every reader with \code{use_hovercraft(keys = FALSE)};
-there is no switch for one reader. A screen reader that is in browse mode may take the letter for its own
-navigation, so check the key with the screen reader you support. \code{Escape} closes a pinned tip; with the focus in
-a field of the tip, or in a list open there, the first \code{Escape} is the field's and the second closes the tip (a
-date picker or a \code{pickerInput()} list keeps \code{Escape} for itself: close the tip from its button). Pointer, keyboard
+The pin button sits in the tip's top corner, for a pointer or a tap: the hint itself is one a screen reader only
+reads, so the keyboard uses the pin key. The first block of the tip keeps room for the button, so a one-sentence
+tip has it at the end of its line, and a theme's \code{buttons} block styles it (see \code{\link[=tip_theme]{tip_theme()}}). The pin key is
+\code{P}, which the tagged item announces as \code{aria-keyshortcuts}: it pins the tagged
+item while the focus is on the item or inside it, or while the pointer rests on it or on its open hint, and does
+nothing while the focus is in a field or while neither holds. When the focus is on one item and the pointer rests
+on another, the key pins the item under the pointer, the tip the reader sees, not an item around it; an item that
+is pinned and holds the focus keeps the key. A tip that a tap or \code{tip_show()} opened does not take the key from the
+pointer. The key works from a hover, so a page switches it off for every reader with \code{use_hovercraft(keys = FALSE)}; there is no switch for one reader. A screen reader that is in browse mode may take the letter for its own
+navigation, so check the key with the screen reader you support. \code{Escape} closes a pinned tip; with the focus in a
+field of the tip, or in a list open there, the first \code{Escape} is the field's and the second closes the tip (a date
+picker or a \code{pickerInput()} list keeps \code{Escape} for itself: close the tip from its button). Pointer, keyboard
 and tap are tested in Chrome only.
 
 A tip that holds a Shiny output (\code{\link[=tip_output]{tip_output()}}) is there to be used, and a click in a tip that is not pinned
@@ -179,10 +184,25 @@ second, and the click that follows lands in a pinned tip; \verb{input$<id>_pin} 
 place. A tip that holds an output with \code{pin = NULL} warns once: give it \code{pin = TRUE}, or \code{pin = FALSE} if the
 output is only to look at.}
 
+\item{pulse}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} \code{TRUE} draws a soft glow around this item, to say its tip
+is worth seeing;
+\code{FALSE} (the default) draws none. One of the looks \code{"glow"}, \code{"ring"}, \code{"halo"}, \code{"dot"} or \code{"underline"} turns
+the pulse on with that look (see the section on the pulse in \code{\link[=tip_style]{tip_style()}}). The glow is in the \code{pulse}
+colour of the item's tip theme, else its accent colour, else the accent of the nearest preset that has one, else
+Bootstrap's primary colour, and its times follow the \code{speed} of \code{\link[=tip_motion]{tip_motion()}}. Several items that
+glow start one after another. When the item's tip opens, by a pointer, the keyboard or the app, that item's glow
+stops; the next time the app opens, every glow starts again, and nothing is kept between visits. An item the app
+draws again in the same visit stays quiet if it has a tip \code{id} or an \code{id} of its own. A reader who asks for less
+motion sees the look held still, and under forced colours it is an outline or a mark in the system's highlight
+colour. While an item glows, the glow and the halo replace its own shadow and CSS animation, the ring replaces its
+own outline (a focus outline too), and the dot and underline draw on its \verb{::before}, where they overlap a corner
+marker and show nothing on an image or an input. It follows the page's \code{data-bs-theme}, or the system's setting
+where there is none; a part of the page with another theme inside it still takes the page's.}
+
 \item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} The words the tip shows itself, such as "Copy", "Close", "More"
 and the pin button's name, for this tag's tip and every tip inside the tag, or \code{NULL} (the default) to take the
 page's words (see \code{\link[=use_hovercraft]{use_hovercraft()}}). A named character vector, such as \code{c(close = "Dismiss")}; a word left out
-keeps its built-in one. The keys, with their built-in words, are \code{copy} (\code{Copy}), \code{copied} (\code{Copied}), \code{copy_failed} (\verb{Copy failed}), \code{close} (\code{Close}), \code{not_available} (\verb{Not available:}), \code{pinned} (\verb{\{label\}: details pinned. Tab to reach them.}), \code{code_line} (\code{code: {first}}), \code{code_line_empty} (\verb{code, 1 line}), \code{code_lines} (\verb{code, \{n\} lines, starting \{first\}}), \code{code_lines_empty} (\verb{code, \{n\} lines}), \code{more} (\code{More}), \code{more_pinned} (\verb{More when pinned}), \code{less} (\code{Less}), \code{pin} (\verb{Pin this tip}). Four keys take
+keeps its built-in one. The keys, with their built-in words, are \code{copy} (\code{Copy}), \code{copied} (\code{Copied}), \code{copy_failed} (\verb{Copy failed}), \code{close} (\code{Close}), \code{pin} (\code{Pin}), \code{not_available} (\verb{Not available:}), \code{pinned} (\verb{\{label\}: details pinned. Tab to reach them.}), \code{code_line} (\code{code: {first}}), \code{code_line_empty} (\verb{code, 1 line}), \code{code_lines} (\verb{code, \{n\} lines, starting \{first\}}), \code{code_lines_empty} (\verb{code, \{n\} lines}), \code{more} (\code{More}), \code{more_pinned} (\verb{More when pinned}), \code{less} (\code{Less}). Four keys take
 placeholders, which the page fills in: \code{pinned} takes \code{{label}} (the name of the item), \code{code_line} takes \code{{first}}
 (the first line of the code) and \code{code_lines} and \code{code_lines_empty} take \code{{n}} (the number of lines; \code{code_lines}
 takes \code{{first}} too); other braces stay as written. An unknown key, an empty or blank word, or a value that is not
@@ -193,6 +213,15 @@ The words go with the tag, so \code{labels} needs a tip on the call (\code{text}
 \code{tip_on()} on the tag replaces them with its own. With \code{when_disabled}, they are also on the wrapper, so
 "Not available:" changes while the control is off. For a \code{\link[=tip_table]{tip_table()}}, give the words to \code{\link[=use_hovercraft]{use_hovercraft()}}: a
 table is marked by its own script, and only a tag that has a tip of its own can carry \code{labels} around it.}
+
+\item{focusable}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} \code{TRUE} or \code{FALSE} (the default). \code{TRUE} makes a tag with
+nothing focusable in it a tab stop, with \code{tabindex = "0"}, so the keyboard reaches its tip; a tag that can already
+take focus, or holds one that can, is left as it is. A screen reader says what a tab stop is from its role and its
+name, so \code{tip_on()} warns once (class \code{hc_warning_focus}) about a tag it makes a tab stop with no \code{role} or
+no name: give it a role, such as \code{role = "button"}, and words inside it, an \code{aria-label} or an \code{aria-labelledby}. A
+button role with no words takes its name from a plain-text tip, as a button does. \code{focusable} does nothing with
+\code{when_disabled}, whose wrapper is the tab stop. The \code{tabindex} stays on the tag when a later \code{tip_on()} replaces or
+removes the tip. A table's rows and cells are reached with the arrow keys instead; see \code{\link[=tip_table]{tip_table()}}.}
 }
 \value{
 The tag, with the tip's attributes and the engine's dependency added; with a marker, its attributes,
@@ -208,9 +237,9 @@ in a plain Shiny page and in output made later with \code{renderUI()}. A tag ins
 \details{
 A tip shows on keyboard focus as well as on a pointer, so a tag that cannot take focus (a table row, a \code{div}) gives a
 keyboard user no way to the tip. \code{tip_on()} looks at the tag and at everything inside it, so the \code{div} that Shiny
-puts around an input is fine: the input takes focus. It warns once about a tag with nothing focusable in it, and
-never adds a \code{tabindex} itself, because a table of 3,000 rows would become 3,000 Tab stops: give the tags worth a
-stop \code{tabindex = "0"}, or put the tip on a button or a link.
+puts around an input is fine: the input takes focus. It warns once about a tag with nothing focusable in it. It
+adds a \code{tabindex} only when asked with \code{focusable = TRUE}, because a table of 3,000 rows would become 3,000 Tab
+stops: give the tags worth a stop \code{focusable = TRUE} or \code{tabindex = "0"}, or put the tip on a button or a link.
 
 A button with no visible words, such as one that holds only an icon, has no name for a screen reader. When it also
 has no \code{aria-label} or \code{aria-labelledby} of its own, and the tip is plain \code{text}, \code{tip_on()} gives it an
@@ -225,11 +254,11 @@ name that has not been defined is left to the page, which says so once in the br
 
 A second \code{tip_on()} on a tag that already has a tip replaces the old tip whole: its words, look, \code{id}, \code{events},
 \code{pin} and \code{when_disabled} all go, and the new call's arguments are the tip. When the old tip had an \code{id}, \code{events}
-or a pin and the new call gives none of them, it warns once, with the class \code{hovercraft_warning_retip}, so a wrapper
+or a pin and the new call gives none of them, it warns once, with the class \code{hc_warning_retip}, so a wrapper
 that tips a tag again on purpose can silence it with \code{suppressWarnings(classes = )}.
 
 A tag that already has a \code{title} attribute keeps it, and the browser then shows its own tooltip beside the tip.
-\code{tip_on()} warns once, with the class \code{hovercraft_warning_title}, and says to remove the \code{title}; it does not
+\code{tip_on()} warns once, with the class \code{hc_warning_title}, and says to remove the \code{title}; it does not
 remove it itself, because on an icon it may be the only name.
 }
 \section{Stable and experimental}{
@@ -240,7 +269,8 @@ is a preset name, and \code{max_pins} of \code{\link[=use_hovercraft]{use_hoverc
 What the long form's button looks like and the keys beyond the pin's are not part of that promise: the look and
 place of the "More" button, the M key and the \code{keys} argument of \code{\link[=use_hovercraft]{use_hovercraft()}} are
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}, like \code{events} and the fields of the inputs it turns on, \code{when_disabled},
-\code{marker}, a \code{style} that is a \code{\link[=tip_style]{tip_style()}}, a \code{\link[=tip_theme]{tip_theme()}} or a bslib theme, and a \code{\link[=tip_more]{tip_more()}}. They may change.
+\code{marker}, \code{focusable}, a \code{style} that is a \code{\link[=tip_style]{tip_style()}}, a \code{\link[=tip_theme]{tip_theme()}} or a bslib theme, and a \code{\link[=tip_more]{tip_more()}}. They
+may change.
 }
 
 \section{Known limits}{
@@ -331,18 +361,24 @@ tip_on(htmltools::tags$button(htmltools::tags$i(class = "icon-gear")), "Open the
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
+\code{\link[=tip_join]{tip_join()}},
 \code{\link[=tip_marker]{tip_marker()}},
 \code{\link[=tip_more]{tip_more()}},
+\code{\link[=tip_motion]{tip_motion()}},
 \code{\link[=tip_output]{tip_output()}},
 \code{\link[=tip_presets]{tip_presets()}},
 \code{\link{tip_server}},
+\code{\link[=tip_shape]{tip_shape()}},
 \code{\link[=tip_spec]{tip_spec()}},
 \code{\link[=tip_style]{tip_style()}},
 \code{\link[=tip_table]{tip_table()}},
 \code{\link[=tip_template]{tip_template()}},
 \code{\link[=tip_theme]{tip_theme()}},
+\code{\link[=tip_toolbar]{tip_toolbar()}},
 \code{\link[=use_hovercraft]{use_hovercraft()}}
 }
 \concept{tooltips}

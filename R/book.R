@@ -27,8 +27,9 @@ book_interactive <- function() interactive()
 #'
 #' @param section The section to open on, or `NULL` (the default) for the first: one of `"start"`, `"placement"`,
 #'   `"templates"`, `"disabled"`, `"pins"`, `"pin_limits"`, `"more"`, `"more_button"`, `"inputs"`, `"words"`,
-#'   `"looks"`, `"size"`, `"colours"`, `"markers"`, `"server"`, `"output"`, `"tables"`, `"columns"`, `"table_pins"`,
-#'   `"in_place"` or `"table_server"`.
+#'   `"looks"`, `"presets"`, `"size"`, `"toolbar"`, `"join"`, `"shape"`, `"colours"`, `"parts"`, `"markers"`,
+#'   `"server"`, `"output"`, `"tables"`, `"columns"`,
+#'   `"table_pins"`, `"in_place"` or `"table_server"`.
 #' @param ... Must be empty. It makes a misspelt argument an error.
 #' @param checklist `TRUE` to open with the checklist on; `FALSE` (the default) to open without it.
 #' @param run `TRUE` (the default) to run the app, which needs an interactive R session; `FALSE` to return it.
@@ -40,15 +41,11 @@ book_interactive <- function() interactive()
 #' app <- hovercraft_book(section = "pins", run = FALSE)
 #' inherits(app, "shiny.appobj")
 hovercraft_book <- function(section = NULL, ..., checklist = FALSE, run = TRUE) {
-  tip_check_dots(..., args = c("section", "checklist", "run"))
+  check_dots(...)
   ids <- book_section_ids()
-  tip_arg(
-    checkmate::check_choice(section, ids, null.ok = TRUE),
-    "section",
-    paste0("Give one of ", paste0("\"", ids, "\"", collapse = ", "), ", or {.code NULL}.")
-  )
-  tip_arg_flag(checklist, "checklist")
-  tip_arg_flag(run, "run")
+  check_one_of(section, ids, "section", rlang::current_env())
+  arg_flag(checklist, "checklist")
+  arg_flag(run, "run")
   rlang::check_installed(c("shiny", "bslib"), reason = "to open hovercraft book.")
   app <- shiny::shinyAppDir(system.file("book", package = "hovercraft", mustWork = TRUE))
   # Every page request carries the choices in its address, as a link would, so a reload opens the same way; an
@@ -70,12 +67,12 @@ hovercraft_book <- function(section = NULL, ..., checklist = FALSE, run = TRUE) 
     return(app)
   }
   if (!book_interactive()) {
-    tip_abort(
+    hc_abort(
       c(
         "{.fn hovercraft_book} runs the app only in an interactive R session.",
         i = "Use {.code hovercraft_book(run = FALSE)} to get the app without running it."
       ),
-      class = "hovercraft_error_book"
+      class = "hc_error_book"
     )
   }
   shiny::runApp(app)

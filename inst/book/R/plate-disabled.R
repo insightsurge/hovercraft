@@ -29,7 +29,7 @@ disabled_code <- function(settings) {
           paste0("send_report <- ", send),
           "",
           "# A second tip_on() replaces the whole tip, the reason included. Without an id or events it also warns,",
-          "# with the class hovercraft_warning_retip, so the new call gives them again",
+          "# with the class hc_warning_retip, so the new call gives them again",
           code_call(
             "tip_on",
             "send_report",

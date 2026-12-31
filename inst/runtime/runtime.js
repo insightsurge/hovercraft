@@ -1,21 +1,27 @@
 // hovercraft's start script, on top of the hovercraft tip engine; it never changes the engine. It attaches the engine to the page,
 // starts the Shiny layer and runs the operations the page carries as data: defining a template, parking an output, setting
-// the page's preset. Nothing here is inline: R gives the names in a <meta name="hovercraft-config">, and the operations in
-// <meta name="hovercraft-ops"> or <script type="application/json" data-hovercraft-ops>, which a browser does not run, so a
+// the page's preset. Nothing here is inline: R gives the names in a <meta name="hc-config">, and the operations in
+// <meta name="hc-ops"> or <script type="application/json" data-hc-ops>, which a browser does not run, so a
 // strict Content-Security-Policy (`script-src 'self'; style-src 'self'`) allows the page.
 (() => {
-  if (window.HovercraftRuntime) return;
-  // A <meta>'s content is base64 of JSON (see tip_meta_value() in R/runtime.R).
+  if (window.Hovercraft?.runtime) return;
+  if (typeof window.Hovercraft?.register !== 'function') {
+    console.warn(
+      'hovercraft: the runtime script needs the hovercraft tip engine loaded before it, and it was not, so the script is left out.',
+    );
+    return;
+  }
+  // A <meta>'s content is base64 of JSON (see meta_value() in R/runtime.R).
   const decode = (content) =>
     JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0))));
   const config = (() => {
-    const meta = document.querySelector('meta[name="hovercraft-config"]');
+    const meta = document.querySelector('meta[name="hc-config"]');
     return meta ? decode(meta.content) : null;
   })();
   if (!config) return;
 
   const engine = window[config.global];
-  const layer = () => window[`${config.global}Shiny`];
+  const layer = () => engine?.shiny;
 
   // How many pins stay open. The engine reads one number from the page's root; the layer counts the rest. `app` is the
   // app's limit (`use_hovercraft(max_pins =)`, the first one that is given holds), `own` the tables with a count of their
@@ -59,7 +65,7 @@
   // is a list of keys ("P M", or a page's own "Alt+R P"). When a key is off, only its token goes, from every tip's item, and
   // the attribute goes when no token is left. The letters are those the pin and More scripts are configured with (their
   // <meta> may arrive after this script, so they are read when needed); a page without that config has the built-in ones.
-  const KEY_CONFIG = { pin: ['p', 'hovercraft-pin-config'], more: ['m', 'hovercraft-more-config'] };
+  const KEY_CONFIG = { pin: ['p', 'hc-pin-config'], more: ['m', 'hc-more-config'] };
   const letterOf = (name) => {
     const [builtIn, meta] = KEY_CONFIG[name];
     const found = document.querySelector(`meta[name="${meta}"]`);
@@ -89,6 +95,8 @@
   // The pin listener is registered before the Shiny layer's, so a pin that goes past its pool's limit has closed the
   // oldest one before the layer hears of the new pin: `_pinned` is never over the limit.
   engine?.attach(document);
+  // The pin button in a hint's corner: the engine draws it, for every item that can pin, once the page asks.
+  engine?.tooltip?.({ tooltip_pin_handle: true }, root);
   layer()?.start(config);
 
   // The words the page shows itself. A scope (the page's root, or a tag that `tip_on(labels = )` marked) holds its words as
@@ -113,6 +121,52 @@
     return keysOfEngine;
   };
   const labelsApplied = new WeakMap();
+  // A scope's icons, as HTML by button, in an attribute of their own: the engine takes them all, the nearest scope
+  // winning, so they need no sorting here.
+  const iconsAttribute = config.attributes.icons;
+  const readIcons = (node) => {
+    try {
+      const icons = JSON.parse(node.getAttribute?.(iconsAttribute) ?? 'null');
+      return icons && typeof icons === 'object' && !Array.isArray(icons) ? icons : null;
+    } catch {
+      return null;
+    }
+  };
+  const iconsApplied = new WeakMap();
+  const applyIcons = (node) => {
+    const text = node.getAttribute(iconsAttribute);
+    // The attribute taken off takes its icons off too.
+    if (text === null) {
+      if (iconsApplied.delete(node)) engine.tooltip({ tooltip_icons: null }, node);
+      return;
+    }
+    const icons = readIcons(node);
+    if (!icons || iconsApplied.get(node) === text) return;
+    iconsApplied.set(node, text);
+    engine.tooltip({ tooltip_icons: icons }, node);
+  };
+  // A scope's motion, by the engine's keys, in an attribute like the icons': the parts CSS cannot carry.
+  const motionAttribute = config.attributes.motion;
+  const readMotion = (node) => {
+    try {
+      const motion = JSON.parse(node.getAttribute?.(motionAttribute) ?? 'null');
+      return motion && typeof motion === 'object' && !Array.isArray(motion) ? motion : null;
+    } catch {
+      return null;
+    }
+  };
+  const motionApplied = new WeakMap();
+  const applyMotion = (node) => {
+    const text = node.getAttribute(motionAttribute);
+    if (text === null) {
+      if (motionApplied.delete(node)) engine.tooltip({ tooltip_motion: null }, node);
+      return;
+    }
+    const motion = readMotion(node);
+    if (!motion || motionApplied.get(node) === text) return;
+    motionApplied.set(node, text);
+    engine.tooltip({ tooltip_motion: motion }, node);
+  };
   const applyLabels = (node) => {
     const text = node.getAttribute(labelsAttribute);
     const words = readLabels(node);
@@ -135,6 +189,9 @@
     }
     return out;
   };
+  // Added to the engine's global here, before the first scan and before the observer and the DOMContentLoaded listener
+  // below, so a second load of this script stops at the guard above and installs nothing twice.
+  window.Hovercraft.register('runtime', Object.freeze({ version: config.global, labels }));
 
   const cssDone = new Set();
   const addCss = (text) => {
@@ -192,14 +249,25 @@
       root.setAttribute(labelsAttribute, JSON.stringify({ ...readLabels(root), ...op.labels }));
       applyLabels(root);
     },
+    // The page's icons: merged into the root's, a later icon over an earlier one.
+    icons: (op) => {
+      root.setAttribute(iconsAttribute, JSON.stringify({ ...readIcons(root), ...op.icons }));
+      applyIcons(root);
+    },
+    // The page's motion: merged into the root's, a later part over an earlier one.
+    motion: (op) => {
+      root.setAttribute(motionAttribute, JSON.stringify({ ...readMotion(root), ...op.motion }));
+      applyMotion(root);
+    },
     // The page's own style: attributes on the page's root, which the engine reads before its settings.
     page: (op) => {
+      for (const name of op.clear ?? []) document.documentElement.removeAttribute(name);
       for (const [name, value] of Object.entries(op.attributes ?? {}))
         document.documentElement.setAttribute(name, value);
     },
   };
 
-  const SOURCES = 'meta[name="hovercraft-ops"], script[type="application/json"][data-hovercraft-ops]';
+  const SOURCES = 'meta[name="hc-ops"], script[type="application/json"][data-hc-ops]';
   const done = new WeakSet();
   // One element's operations, once. A malformed block is one the page's author wrote by hand: say so, and go on.
   const read = (element) => {
@@ -219,6 +287,10 @@
     for (const element of node.querySelectorAll(SOURCES)) read(element);
     if (node.hasAttribute(labelsAttribute)) applyLabels(node);
     for (const element of node.querySelectorAll(`[${labelsAttribute}]`)) applyLabels(element);
+    if (node.hasAttribute(iconsAttribute)) applyIcons(node);
+    for (const element of node.querySelectorAll(`[${iconsAttribute}]`)) applyIcons(element);
+    if (node.hasAttribute(motionAttribute)) applyMotion(node);
+    for (const element of node.querySelectorAll(`[${motionAttribute}]`)) applyMotion(element);
   };
 
   // What is in the page now, what the parser adds, and what Shiny adds later (a dependency's <meta> in the head, a
@@ -228,16 +300,17 @@
   // attribute is watched too.
   new MutationObserver((records) => {
     for (const record of records) {
-      if (record.type === 'attributes') stripKeys(record.target);
+      // A table's script writes a row's attributes after the row is drawn.
+      if (record.attributeName === iconsAttribute) applyIcons(record.target);
+      else if (record.attributeName === motionAttribute) applyMotion(record.target);
+      else if (record.type === 'attributes') stripKeys(record.target);
       for (const node of record.addedNodes) scan(node);
     }
   }).observe(document.documentElement, {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['aria-keyshortcuts'],
+    attributeFilter: ['aria-keyshortcuts', iconsAttribute, motionAttribute],
   });
   document.addEventListener('DOMContentLoaded', () => scan(document.documentElement));
-
-  window.HovercraftRuntime = Object.freeze({ version: config.global, labels });
 })();

@@ -9,9 +9,9 @@
 \alias{tip_code}
 \title{Blocks for a tip's template}
 \usage{
-tip_title(text)
+tip_title(text, kicker = NULL, meta = NULL, icon = NULL)
 
-tip_text(text)
+tip_text(text, size = NULL)
 
 tip_badge(text, status = NULL)
 
@@ -20,8 +20,29 @@ tip_fields(...)
 tip_code(field, language = NULL, copy = FALSE)
 }
 \arguments{
-\item{text}{One string, with placeholders if you like. In \code{tip_text()} it is markdown (strong, emphasis, code,
-links, short lists), and a value put in by a placeholder is never read as markdown.}
+\item{text}{One string, with placeholders if you like, or HTML you mark yourself (see "HTML" below). In \code{tip_text()}
+a string is markdown (strong, emphasis, code, links, short lists), and a value put in by a placeholder is never
+read as markdown.}
+
+\item{kicker, meta}{One string each, plain words with placeholders if you like, or \code{NULL} (the default). \code{kicker} is a
+small line above the title, such as the area a figure belongs to, and \code{meta} a small line under it, such as when it
+was updated. Both are drawn quieter than the title; \code{\link[=tip_theme]{tip_theme()}} styles them by their names. Neither goes beside a
+\code{text} given as HTML.}
+
+\item{icon}{An icon shown before the title, as \code{tip_toolbar(icons = )} takes icons: an icon tag such as
+\code{bsicons::bs_icon("graph-up")} or \code{fontawesome::fa()}, or HTML/SVG markup; \code{FALSE} for no title icon (overriding
+the icon of a preset such as \code{"terminal"}); or \code{NULL} (the default) to leave what the preset, page or tag gives.
+The hovercraft tip engine takes the title icon on the tip's tag rather than inside the title block, so R lifts it
+onto the tag when a template is used in \code{\link[=tip_on]{tip_on()}}, \code{\link[=tip_define]{tip_define()}} (when defined before use) or \code{\link[=tip_table]{tip_table()}}.
+The icon is left out, without a warning, in a template used for a \code{more} tip, in \code{tip_update()}, and in
+\code{tip_on(template = "name")} when \code{tip_define()} runs after it. Only one \code{tip_title()} in a template may set
+\code{icon}. An icon is drawn as given: never build one from a reader's
+input. Not taken beside a \code{text} given as HTML.}
+
+\item{size}{The size of one block of text beside the others: \code{"large"} for a headline number, \code{"small"} for fine
+print, or \code{NULL} (the default) for the usual size. How big each one is comes from the preset or theme, whose title
+and meta sizes they follow; no words are drawn smaller than 12 pixels. The weight and colour stay the block's own.
+It works for a \code{text} given as HTML too.}
 
 \item{status}{What the badge says about its item, or \code{NULL} for a plain badge: one of \code{"success"}, \code{"warning"},
 \code{"danger"} or \code{"info"}, the words bslib uses, or a placeholder such as \code{"{{ tone }}"} filled from the record. Any
@@ -32,7 +53,8 @@ block written as a plain list, \code{list(type = "badge", text = "a", tone = "in
 \code{tone}, with the same rule.}
 
 \item{...}{Named strings for \code{tip_fields()}: each name is a label (plain text) and each value a string that may hold
-placeholders, as in \code{tip_fields(Records = "{{ records | number:0 }}")}.}
+placeholders, as in \code{tip_fields(Records = "{{ records | number:0 }}")}. Labels and values are plain words, never
+HTML.}
 
 \item{field}{One string: the name of the record field that holds the code. The code is shown as text, never run,
 and never filled in by placeholders.}
@@ -49,34 +71,76 @@ copy is done the older way), and says "Copied" or "Copy failed" beside the butto
 A block, to give to \code{\link[=tip_template]{tip_template()}}.
 }
 \description{
-The parts a template is made of. \code{tip_title()} is the first line, \code{tip_text()} a paragraph of markdown,
+The parts a template is made of. \code{tip_title()} is the first line, with a small line above and below it if you like,
+\code{tip_text()} a paragraph of markdown,
 \code{tip_badge()} a short label, \code{tip_fields()} a list of label and value pairs, and \code{tip_code()} a piece of code shown
 as text. Text and values may hold placeholders, \code{{{ field }}} or \code{{{ field | number:2 }}}, filled from the record of
 the item the tip belongs to. A placeholder names one field, matched exactly (dots and spaces allowed), and takes one
 filter at most: \code{number} (digits after the point, rounded as R does) or \code{percent} (the value times 100, then digits,
 then a percent sign). A value that is missing or blank shows a dash. There is no way to write a literal \verb{\{\{} yet.
 }
+\section{HTML}{
+
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+\code{tip_text()}, \code{tip_title()} and \code{tip_badge()} also take HTML you mark yourself: a tag such as \code{tags$b("Saved")}, a
+tag list, or \code{htmltools::HTML()} text. It is drawn as HTML, in the look of the block, so the page's theme styles it,
+and in a hint as in a pinned tip. A plain string stays markdown. The dependencies of the tags (a style sheet they
+need) reach the page with the tip, from \code{\link[=tip_on]{tip_on()}}, \code{\link[=tip_define]{tip_define()}}, \code{\link[=tip_table]{tip_table()}} and \code{\link[=tip_update]{tip_update()}}; as for any
+Shiny output, a dependency whose name is already on the page keeps the version loaded first. Content for the page
+head (\code{tags$head()}, \code{singleton()}) is not put in a tip, and warns.
+
+\strong{HTML is drawn as you give it.} Only the values a record fills through \code{{{ field }}} are escaped. Never wrap what
+a reader typed (\code{input$x}) or a value from data in \code{HTML()}, or \code{paste0()} it into a tag: give it as a record value
+instead, filled through a placeholder.
+
+Placeholders in HTML are filled from the record in the text between the tags only, and as text: a value that holds
+\verb{<script>} or \verb{<img>} shows those characters, and nothing in it runs. HTML with placeholders needs a \code{record} that
+holds their fields, as a template does; without one it stops with an error. A placeholder inside an attribute, such
+as \code{href = "/teams/{{ team }}"}, is not filled and warns; the text of \verb{<script>}, \verb{<style>} and \verb{<textarea>} is not
+filled either. A \verb{<script>} in your HTML does not run; an \code{onclick} you write does, as it would anywhere on the page.
+Shiny inputs and outputs in the HTML are not bound: a live output in a tip is \code{\link[=tip_output]{tip_output()}}.
+
+\code{tip_title()} given HTML takes the look of a title, the heading's band included where a preset or theme draws one,
+while the tip's heading for a screen reader still comes from a plain title. A badge whose text is HTML takes a fixed
+\code{status}. In a hint, links and buttons in the HTML cannot be reached: pin the tip to use them. HTML words give a tag
+no \code{aria-label}, as a template does: a button with no words of its own needs one you write. As a plain list, the
+block is \code{list(type = "html", html = "<b>{{ team }}</b>", as = "text")}, with \code{as} one of \code{"text"}, \code{"title"} and
+\code{"badge"}.
+}
+
 \examples{
 tip_title("{{ label }}")
+tip_title("{{ label }}", kicker = "{{ area }}", meta = "Updated {{ updated }}")
+tip_title("{{ label }}", icon = htmltools::tags$span("*"))
+tip_title("{{ label }}", icon = FALSE)
 tip_text("**{{ differences | number:0 }}** differences")
+tip_text("{{ orders | number:0 }}", size = "large")
+tip_text("Counts paid orders only.", size = "small")
+tip_text(htmltools::tags$b("{{ label }}", style = "color: teal"))
 tip_badge("{{ status }}", status = "warning")
 tip_fields(Records = "{{ records | number:0 }}", Files = "{{ files }}")
 tip_code("sql", language = "sql")
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
+\code{\link[=tip_base]{tip_base()}},
 \code{\link[=tip_define]{tip_define()}},
+\code{\link[=tip_join]{tip_join()}},
 \code{\link[=tip_marker]{tip_marker()}},
 \code{\link[=tip_more]{tip_more()}},
+\code{\link[=tip_motion]{tip_motion()}},
 \code{\link[=tip_on]{tip_on()}},
 \code{\link[=tip_output]{tip_output()}},
 \code{\link[=tip_presets]{tip_presets()}},
 \code{\link{tip_server}},
+\code{\link[=tip_shape]{tip_shape()}},
 \code{\link[=tip_spec]{tip_spec()}},
 \code{\link[=tip_style]{tip_style()}},
 \code{\link[=tip_table]{tip_table()}},
 \code{\link[=tip_template]{tip_template()}},
 \code{\link[=tip_theme]{tip_theme()}},
+\code{\link[=tip_toolbar]{tip_toolbar()}},
 \code{\link[=use_hovercraft]{use_hovercraft()}}
 }
 \concept{tooltips}

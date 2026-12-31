@@ -1,0 +1,79 @@
+{
+  "format": 1,
+  "name": "hud",
+  "label": "HUD",
+  "about": "Bevelled corner, leader line and monospace uppercase kicker in drafting ice or radar navy. For telemetry and CAD views.",
+  "radius": 0,
+  "line_width": 1.5,
+  "font": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+  "size": 0.96,
+  "delay": 300,
+  "space": 9,
+  "space_x": 15,
+  "gap": 0,
+  "join": "leader",
+  "join_anchor": "start",
+  "shape": "cut",
+  "motion": { "enter": "slide", "speed": "fast" },
+  "buttons_offset": 3,
+  "buttons_chip": true,
+  "buttons_shape": "square",
+  "icons": {
+    "close": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>"
+  },
+  "light": {
+    "bg": "#EDF5FA",
+    "ink": "#092234",
+    "line": "#5893B8",
+    "shadow": "0 4px 8px rgba(9, 34, 52, 0.14)",
+    "muted": "#335973",
+    "link": "#005F99",
+    "accent": "#005F99",
+    "focus": "#005F99",
+    "join_colour": "#005F99"
+  },
+  "dark": {
+    "bg": "#09141F",
+    "ink": "#DCF4FF",
+    "line": "#336789",
+    "shadow": "0 4px 8px rgba(0, 0, 0, 0.5)",
+    "muted": "#82B3CC",
+    "link": "#38BDF8",
+    "accent": "#38BDF8",
+    "focus": "#38BDF8",
+    "join_colour": "#38BDF8"
+  },
+  "blocks": {
+    "kicker": {
+      "font": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+      "size": "0.72em",
+      "case": "uppercase"
+    },
+    "title": {
+      "size": "1.04em",
+      "weight": 700,
+      "lineheight": 1.4
+    },
+    "text": {
+      "lineheight": 1.4
+    },
+    "label": {
+      "size": 12,
+      "weight": 600,
+      "lineheight": 1.4
+    },
+    "value": {
+      "size": 12,
+      "lineheight": 1.4
+    },
+    "code": {
+      "radius": 0
+    },
+    "buttons": {
+      "radius": 0
+    },
+    "more": {
+      "radius": 0
+    }
+  }
+}

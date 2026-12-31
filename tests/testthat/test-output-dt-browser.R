@@ -25,12 +25,12 @@ describe("a DT table in a floating tip", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   pin <- sprintf(".%s-pin:not([hidden])", css)
   # Pins the item's tip with its pin button and waits until DT has drawn its rows in it.
   pin_with_table <- function(id) {
     page$hover(paste0("#", id))
-    page$click_now(".hovercraft-pin-strip-pin", until = sprintf("document.querySelector('%s') !== null", pin))
+    page$click_now(".hc-tip-handle", until = sprintf("document.querySelector('%s') !== null", pin))
     expect_true(page$wait_until(sprintf("document.querySelector('%s table.dataTable tbody tr td') !== null", pin)))
     page$settle()
   }

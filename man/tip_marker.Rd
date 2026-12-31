@@ -18,7 +18,7 @@ tip preset in use. \code{"wavy"} is a long gentle wave in the text's own colour,
 \code{NULL} (the default) for the built-in one. It is added to the tag as a child that a screen reader skips.}
 }
 \value{
-A \code{hovercraft_marker} object, to give as \verb{marker =} to \code{\link[=tip_on]{tip_on()}}, \code{\link[=tip_table]{tip_table()}} or \code{\link[=tip_spec]{tip_spec()}}. Its
+A \code{hc_marker} object, to give as \verb{marker =} to \code{\link[=tip_on]{tip_on()}}, \code{\link[=tip_table]{tip_table()}} or \code{\link[=tip_spec]{tip_spec()}}. Its
 fields are internal; pass the object on.
 }
 \description{
@@ -31,8 +31,8 @@ an underline or to give your own icon.
 
 \itemize{
 \item \code{"underline"} draws a line under the tag's words. It takes no room, so nothing moves. The line follows the tip
-preset in use (see \code{\link[=tip_style]{tip_style()}}): dotted for \code{"none"}, \code{"sober"} and \code{"dense"}, dashed for \code{"modern"} and
-\code{"editorial"}, and a long gentle wave for \code{"lively"}. Choose one with \code{line}.
+preset in use (see \code{\link[=tip_style]{tip_style()}}): dashed for \code{"modern"} and \code{"editorial"}, a long gentle wave for \code{"lively"}, and
+dotted for \code{"none"} and every other preset. Choose one with \code{line}.
 \item \code{"icon"} adds a small icon after the words: a circle with an \code{i}, or the icon you give. It takes a little room.
 \item \code{"corner"} draws a small triangle in the top corner of the tag, as a spreadsheet does for a note. It takes no room
 and suits a table cell or a card; on a single word it can look like a stray mark, so prefer \code{"underline"} there.
@@ -76,18 +76,24 @@ tip_on(
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
+\code{\link[=tip_join]{tip_join()}},
 \code{\link[=tip_more]{tip_more()}},
+\code{\link[=tip_motion]{tip_motion()}},
 \code{\link[=tip_on]{tip_on()}},
 \code{\link[=tip_output]{tip_output()}},
 \code{\link[=tip_presets]{tip_presets()}},
 \code{\link{tip_server}},
+\code{\link[=tip_shape]{tip_shape()}},
 \code{\link[=tip_spec]{tip_spec()}},
 \code{\link[=tip_style]{tip_style()}},
 \code{\link[=tip_table]{tip_table()}},
 \code{\link[=tip_template]{tip_template()}},
 \code{\link[=tip_theme]{tip_theme()}},
+\code{\link[=tip_toolbar]{tip_toolbar()}},
 \code{\link[=use_hovercraft]{use_hovercraft()}}
 }
 \concept{tooltips}

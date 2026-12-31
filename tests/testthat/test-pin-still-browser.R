@@ -31,10 +31,10 @@ describe("a row tip pinned under a pointer that stays", {
     teams = teams
   )
   page <- local_page(app$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   hint_js <- sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') !== null", css)
-  row <- function(n) sprintf("#teams tbody tr[data-hovercraft-tip-id=\"teams/row/%d\"]", n)
-  more <- ".hovercraft-more-strip-hint button"
+  row <- function(n) sprintf(with_attrs("#teams tbody tr[<attr:id>=\"teams/row/%d\"]"), n)
+  more <- ".hc-more-strip-hint button"
 
   it("starts", {
     expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
@@ -49,8 +49,8 @@ describe("a row tip pinned under a pointer that stays", {
     # The button lies over a row below the pinned one: the case this guards.
     under <- page$evaluate(sprintf(
       paste0(
-        "document.elementsFromPoint(%f, %f).map((e) => e.closest('tr[data-hovercraft-tip-id]'))",
-        ".find(Boolean)?.getAttribute('data-hovercraft-tip-id') ?? ''"
+        with_attrs("document.elementsFromPoint(%f, %f).map((e) => e.closest('tr[<attr:id>]'))"),
+        with_attrs(".find(Boolean)?.getAttribute('<attr:id>') ?? ''")
       ),
       at[[1]],
       at[[2]]

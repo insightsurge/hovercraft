@@ -262,22 +262,22 @@ ui <- bslib::page_fluid(
   example(
     "rt",
     "reactable with tip_table()",
-    "#rt [role=row][data-hovercraft-tip-template]",
-    "#rt [role=cell][data-hovercraft-tip-template]",
+    paste0("#rt [role=row][", engine_attribute("template"), "]"),
+    paste0("#rt [role=cell][", engine_attribute("template"), "]"),
     reactable::reactableOutput("rt", height = "auto")
   ),
   example(
     "rt_cell",
     "reactable with tip_on() in a cell function (no tip_table(), like reactable's tippy cookbook example)",
-    "#rt_cell [role=columnheader] span[data-hovercraft-tip]",
-    "#rt_cell [role=cell] span[data-hovercraft-tip-template]",
+    paste0("#rt_cell [role=columnheader] span[", engine_attribute("tip"), "]"),
+    paste0("#rt_cell [role=cell] span[", engine_attribute("template"), "]"),
     reactable::reactableOutput("rt_cell", height = "auto")
   ),
   example(
     "dt_html",
     "DT with tip_on() as HTML in a column (no tip_table())",
     "#dt_html tbody tr:first-child",
-    "#dt_html tbody span[data-hovercraft-tip-template]",
+    paste0("#dt_html tbody span[", engine_attribute("template"), "]"),
     DT::DTOutput("dt_html", height = "auto", fill = FALSE)
   ),
   bslib::card(

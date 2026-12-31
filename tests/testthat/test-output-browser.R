@@ -191,14 +191,11 @@ describe("tip_output() in a live Shiny app", {
   )
   url <- app$url
   page <- local_page(url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
 
   close_tip <- function() {
     page$press("Escape", wait = 0)
-    # Best effort, as it was: after the Retry that gets no answer (the test "goes back to an error") the tip stays open
-    # on Escape, and the next tests go on with it. A wait that fails here would hide nothing new, but the limit makes it
-    # slow, so it is not an assertion. Reported on the pull request.
-    page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", css))
+    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", css)))
   }
 
   it("starts and connects", {
@@ -353,7 +350,7 @@ describe("tip_output() in a live Shiny app", {
 # The ways a live output goes wrong in ordinary use: a tag that comes after the tip that names it, a Retry that the
 # server never reads, one output shared by several items, and a pin that another item's hint takes the output from.
 describe("tip_output() in ordinary use", {
-  pin_attr <- tip_attribute("pin")
+  pin_attr <- engine_attribute("pin")
   # While this file exists, the render of the shared output waits: the test holds the "loading" state as long as it needs
   # and then deletes the file, instead of catching a state that lasts a fixed 0.4 s (#175).
   hold_file <- tempfile("hold-render-")
@@ -416,14 +413,11 @@ describe("tip_output() in ordinary use", {
     hold_file = hold_file
   )
   page <- local_page(made$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   state_of <- "document.querySelector('.hc-tip:not([hidden]) .hc-output')?.dataset.state"
   close_tip <- function() {
     page$press("Escape", wait = 0)
-    # Best effort, as it was: after the Retry that gets no answer (the test "goes back to an error") the tip stays open
-    # on Escape, and the next tests go on with it. A wait that fails here would hide nothing new, but the limit makes it
-    # slow, so it is not an assertion. Reported on the pull request.
-    page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", css))
+    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", css)))
   }
 
   it("starts and connects", {
@@ -504,6 +498,11 @@ describe("tip_output() in ordinary use", {
       fixed = TRUE
     )
     expect_true(page$evaluate("!document.querySelector('.hc-tip:not([hidden]) .hc-output-retry').hidden"))
+    # The first Escape closes the hint of "btn_quiet". The pin the test before left open (Item A's) stays, and a second
+    # Escape closes it.
+    page$press("Escape", wait = 0)
+    expect_true(page$wait_closed())
+    expect_true(page$wait_pinned())
     close_tip()
   })
 
@@ -534,13 +533,13 @@ describe("tip_output() in a tip_table() template, in a live Shiny app", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(made$url, environment())
-  css <- tip_names()$css
+  css <- engine_names()$css
   shown <- function(id, text) {
     sprintf("document.querySelector('.hc-tip:not([hidden]) #%s')?.textContent === '%s'", id, text)
   }
 
   it("parks the output at load and shows it in a DT row's tip", {
-    expect_true(page$wait_until("document.querySelectorAll('#dt tbody tr[data-hovercraft-tip-template]').length === 2"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('#dt tbody tr[<attr:template>]').length === 2")))
     expect_true(page$wait_until("Boolean(document.querySelector('.hc-output-park #row_out'))"))
     page$hover("#dt tbody tr:first-child td:first-child")
     expect_true(page$wait_until(shown("row_out", "row-output-ready")))
@@ -549,7 +548,7 @@ describe("tip_output() in a tip_table() template, in a live Shiny app", {
   })
 
   it("parks the output at load and shows it in a reactable row's tip", {
-    expect_true(page$wait_until("document.querySelectorAll('#rt [data-hovercraft-tip-template]').length >= 2"))
+    expect_true(page$wait_until(with_attrs("document.querySelectorAll('#rt [<attr:template>]').length >= 2")))
     expect_true(page$wait_until("Boolean(document.querySelector('.hc-output-park #rt_row_out'))"))
     page$hover("#rt .rt-tbody .rt-tr:first-child .rt-td:first-child")
     expect_true(page$wait_until(shown("rt_row_out", "rt-output-ready")))
@@ -559,5 +558,59 @@ describe("tip_output() in a tip_table() template, in a live Shiny app", {
 
   it("leaves the console without errors", {
     expect_identical(page$problems(), character())
+  })
+})
+
+# The ring of Retry follows the tip, as the rings of the tip's own buttons do (#505): the contrast preset's 3 px and its
+# colour, and 2 px in the words' colour in a preset that sets neither.
+describe("the focus ring of Retry in a tip", {
+  app <- start_app(function() {
+    item <- function(preset) {
+      tip_on(
+        htmltools::tags$div(preset, id = preset, tabindex = "0"),
+        template = tip_template(tip_output(paste0("fails_", preset))),
+        id = paste0(preset, "_tip"),
+        pin = TRUE,
+        style = preset
+      )
+    }
+    ui <- bslib::page_fluid(
+      use_hovercraft(),
+      item("contrast"),
+      item("sober"),
+      shiny::textOutput("fails_contrast"),
+      shiny::textOutput("fails_sober")
+    )
+    shiny::shinyApp(ui, function(input, output, session) {
+      output$fails_contrast <- shiny::renderText(stop("no data"))
+      output$fails_sober <- shiny::renderText(stop("no data"))
+    })
+  })
+  page <- local_page(app$url, environment())
+
+  it("is as wide as the preset says, in the preset's colour", {
+    expect_true(page$wait_connected())
+    rings <- lapply(c(contrast = "contrast", sober = "sober"), function(preset) {
+      page$pin_key(paste0("#", preset))
+      expect_true(page$wait_pinned())
+      retry <- "document.querySelector('.hc-tip-pin:not([hidden]) .hc-output-retry')"
+      expect_true(page$wait_until(sprintf("!!%s && %1$s.getClientRects().length > 0", retry)))
+      # A key was the last input, so a focus set by the script shows its ring.
+      got <- jsonlite::fromJSON(page$evaluate(sprintf(
+        paste0(
+          "(() => { const b = %s; b.focus(); const s = getComputedStyle(b);",
+          " return JSON.stringify({ width: s.outlineWidth, ring: s.outlineColor, words: s.color }); })()"
+        ),
+        retry
+      )))
+      page$evaluate("window.Hovercraft.close(); 0")
+      expect_true(page$wait_unpinned())
+      got
+    })
+    expect_identical(rings$contrast$width, "3px")
+    focus <- grDevices::col2rgb(preset_file("contrast")$light$focus)
+    expect_identical(rings$contrast$ring, sprintf("rgb(%s)", paste(focus, collapse = ", ")))
+    expect_identical(rings$sober$width, "2px")
+    expect_identical(rings$sober$ring, rings$sober$words)
   })
 })

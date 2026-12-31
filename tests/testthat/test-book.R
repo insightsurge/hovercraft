@@ -5,17 +5,19 @@
 
 # Building the page runs the book's code, whose tip_define() calls register templates in this R process; forget them
 # when this file ends, so a later test file starts with none.
-withr::defer(tip_reset())
+withr::defer(reset_templates())
+# Load the book once for the file; none of the tests below modify it.
+book <- load_book()
 
 describe("hovercraft_book()", {
   it("checks its arguments, with the package's own error class", {
-    expect_error(hovercraft_book(section = "nope", run = FALSE), class = "hovercraft_error_argument")
-    expect_error(hovercraft_book(section = c("start", "pins"), run = FALSE), class = "hovercraft_error_argument")
-    expect_error(hovercraft_book(section = 1, run = FALSE), class = "hovercraft_error_argument")
-    expect_error(hovercraft_book(checklist = NA, run = FALSE), class = "hovercraft_error_argument")
-    expect_error(hovercraft_book(run = "no"), class = "hovercraft_error_argument")
-    expect_error(hovercraft_book("pins", TRUE), class = "hovercraft_error_argument")
-    expect_error(hovercraft_book(chekclist = TRUE, run = FALSE), "must be empty", class = "hovercraft_error_argument")
+    expect_error(hovercraft_book(section = "nope", run = FALSE), class = "hc_error_argument")
+    expect_error(hovercraft_book(section = c("start", "pins"), run = FALSE), class = "hc_error_argument")
+    expect_error(hovercraft_book(section = 1, run = FALSE), class = "hc_error_argument")
+    expect_error(hovercraft_book(checklist = NA, run = FALSE), class = "hc_error_argument")
+    expect_error(hovercraft_book(run = "no"), class = "hc_error_argument")
+    expect_error(hovercraft_book("pins", TRUE), class = "hc_error_argument")
+    expect_error(hovercraft_book(chekclist = TRUE, run = FALSE), "must be empty", class = "hc_error_argument")
   })
 
   it("returns the app with run = FALSE, and puts the section and the checklist in the first page's address", {
@@ -43,7 +45,7 @@ describe("hovercraft_book()", {
     skip_if_not_installed("shiny")
     skip_if_not_installed("bslib")
     local_mocked_bindings(book_interactive = function() FALSE)
-    expect_error(hovercraft_book(), "interactive R session", class = "hovercraft_error_book")
+    expect_error(hovercraft_book(), "interactive R session", class = "hc_error_book")
     local_mocked_bindings(book_interactive = function() TRUE)
     local_mocked_bindings(runApp = function(appDir, ...) inherits(appDir, "shiny.appobj"), .package = "shiny")
     expect_true(hovercraft_book())
@@ -51,8 +53,6 @@ describe("hovercraft_book()", {
 })
 
 describe("the book's files", {
-  book <- load_book()
-
   it("all parse, and the app's sections are the ones hovercraft_book() takes, each in a part", {
     folder <- system.file("book", package = "hovercraft")
     files <- c(file.path(folder, "app.R"), list.files(file.path(folder, "R"), full.names = TRUE))
@@ -129,7 +129,6 @@ describe("the book's files", {
 describe("what each section's code uses", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
-  book <- load_book()
   ids <- book$book_sections$id
 
   it("names in its words, as code, each argument it shows only in words", {
@@ -156,7 +155,6 @@ describe("what each section's code uses", {
 describe("the book's page", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
-  book <- load_book()
   page <- as.character(htmltools::renderTags(book$book_page(book$book_query(list())))$html)
 
   it("has one of each id, headings in order and no inline script or style", {
@@ -202,7 +200,6 @@ describe("the book's page", {
 describe("the page-wide settings a section reloads the page with", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
-  book <- load_book()
 
   it("takes max_pins and keys from the address, only values it offers, and passes them to use_hovercraft()", {
     query <- book$book_query(list(QUERY_STRING = "?max_pins=3&keys=no_pin"))
@@ -211,8 +208,8 @@ describe("the page-wide settings a section reloads the page with", {
     expect_identical(odd[c("max_pins", "keys")], list(max_pins = "1", keys = "all"))
     deps <- htmltools::findDependencies(book$book_page(query))
     names <- vapply(deps, function(d) d$name, "")
-    expect_true("hovercraft-max-pins-3" %in% names)
-    expect_true("hovercraft-keys-pin" %in% names)
+    expect_true("hc-max-pins-3" %in% names)
+    expect_true("hc-keys-pin" %in% names)
   })
 
   it("turns each keys choice into the value use_hovercraft() takes", {
@@ -236,7 +233,6 @@ describe("the page-wide settings a section reloads the page with", {
 })
 
 describe("the code each section shows", {
-  book <- load_book()
   exports <- book$book_exports()
 
   it("runs the title's tip from the code the margin shows", {
@@ -244,22 +240,22 @@ describe("the code each section shows", {
     expect_null(result$error)
     expect_identical(result$warnings, character())
     hero <- as.character(htmltools::renderTags(result$ui)$html)
-    expect_match(hero, paste0(tip_names()$attribute, "-id=\"hero\""), fixed = TRUE)
-    expect_match(hero, paste0(tip_names()$attribute, "-preset=\"editorial\""), fixed = TRUE)
+    expect_match(hero, paste0(engine_attribute("id"), "=\"hero\""), fixed = TRUE)
+    expect_match(hero, paste0(engine_attribute("preset"), "=\"editorial\""), fixed = TRUE)
   })
 
   it("puts each choice in the code, and the code makes the figure that is on screen", {
-    attribute <- tip_names()$attribute
     code <- book$placement_code(list(side = "top"))
     expect_match(code, "placement = \"top\"", fixed = TRUE)
     html <- as.character(htmltools::renderTags(book$run_code(code, exports)$ui)$html)
-    expect_match(html, paste0(attribute, "-placement=\"top\""), fixed = TRUE)
+    expect_match(html, paste0(engine_attribute("placement"), "=\"top\""), fixed = TRUE)
     pins <- book$pins_code(list(copy = "off"))
     expect_no_match(pins, "copy = TRUE", fixed = TRUE)
     expect_match(book$pins_code(list(copy = "on")), "copy = TRUE", fixed = TRUE)
   })
 
   it("gives the default code for a value the section does not offer", {
+    skip_if_not_installed("shiny")
     hostile <- "x\"); system(\"id\"); \""
     for (id in book$book_sections$id) {
       make <- get0(paste0(id, "_code"), envir = book, mode = "function")
@@ -292,7 +288,7 @@ describe("the code each section shows", {
   })
 
   it("does not run code that leans on something outside the exports", {
-    expect_match(book$run_code("tip_contract()", exports)$error, "tip_contract")
+    expect_match(book$run_code("engine_contract()", exports)$error, "engine_contract")
   })
 
   it("skips library(hovercraft), and keeps an error as a message", {
@@ -336,8 +332,6 @@ describe("the code each section shows", {
 })
 
 describe("the test steps and their proofs", {
-  book <- load_book()
-
   it("tick on the reader's own event, and never on the page's or on a tag drawn again", {
     pinned <- book$on_pin("col_wait_min")
     expect_true(pinned$test(list(state = "pinned", by = "reader"), list()))
@@ -413,8 +407,6 @@ describe("the test steps and their proofs", {
 })
 
 describe("the words of a step", {
-  book <- load_book()
-
   it("turn backticks into code and stars into italics, escape the rest, and add no space before punctuation", {
     expect_identical(
       as.character(book$inline_code("Pin *North*: `input$x_pin` <arrives>.")),
@@ -424,8 +416,6 @@ describe("the words of a step", {
 })
 
 describe("the inputs log", {
-  book <- load_book()
-
   it("prints a value as R would", {
     expect_identical(
       book$r_value(list(state = "pinned", ok = TRUE, n = 2, reason = NULL)),

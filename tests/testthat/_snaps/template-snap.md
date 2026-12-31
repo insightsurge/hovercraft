@@ -13,7 +13,7 @@
     Condition
       Error in `tip_template()`:
       ! Block 2 is not a block.
-      i Make one with `tip_title()`, `tip_text()`, `tip_badge()`, `tip_fields()` or `tip_code()`.
+      i Make one with `tip_title()`, `tip_text()`, `tip_badge()`, `tip_fields()` or `tip_code()`, or give HTML such as `tags$b()`.
 
 ---
 
@@ -21,7 +21,7 @@
       tip_template(list(type = "blink"))
     Condition
       Error in `tip_template()`:
-      ! Block 1 has the type "blink", which is not a block. The types are "title", "text", "badge", "fields", and "code".
+      ! Block 1 has the type "blink", which is not a block. The types are "title", "text", "html", "badge", "fields", and "code".
 
 ---
 
@@ -37,7 +37,7 @@
       tip_template(list(type = "text", text = "x", colour = "red"))
     Condition
       Error in `tip_template()`:
-      ! Block 1 has fields a "text" block does not take: "colour". It takes "text".
+      ! Block 1 has fields a "text" block does not take: "colour". It takes "text" and "size".
 
 # the template errors / say what a template name may be
 

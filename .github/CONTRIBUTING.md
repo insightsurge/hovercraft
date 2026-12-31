@@ -64,9 +64,9 @@ air format .           # R code style
 - The spelling check reads `Language: en-GB` in `DESCRIPTION`, so it expects British spelling. For American spelling
   (color, license), change it to `en-US`.
 - To run the same checks CI runs, including style, docs in sync and spelling, use launchR's quality gate
-  (<https://launch-r.web.app/SKILL.md>), from the package root: mode `lint` before a commit, `fast` before a push,
-  `tests` when you touched `R/` or `tests/`, and `full` before the pull request. Send its output to a file and read the
-  PASS, FAIL and SKIP lines.
+  (<https://launch-r.web.app/SKILL.md>), from the package root: mode `lint` before a commit, `fast` and
+  `tests --filter <name>` (the test files of what you changed) before the pull request. A big pull request needs the
+  whole `tests` mode; `full` is for a release. Send its output to a file and read the PASS, FAIL and SKIP lines.
 - A failing check on a pull request is read from its log in the Checks tab. Fix the first failure and push again.
 
 ## Code in short
@@ -124,8 +124,8 @@ book in the same pull request, and a test fails until it does.
 - **The index** lists the parts and opens only the part being read; a click on a part's title goes to its first
   section. Its search box matches each section's number, title, part and the functions and arguments it shows (its
   `covers` in `contents.R`), written into the page by the server, and opens every part with a match.
-- **App code** calls other packages as `pkg::fn()`, and nothing in it writes an attribute or class name of the tip
-  engine: they come from the engine's `tip.json`.
+- **App code** calls other packages as `pkg::fn()`, and nothing in it writes an attribute or class name of hovercraft
+  tip engine: they come from the engine's `tip.json`.
 - **Tests:** `tests/testthat/test-book.R` (the launcher, the page, every export and argument covered, the proofs),
   `test-book-extended.R` (every section's code and figure for every combination of its choices; CRAN skips it) and
   `test-book-browser.R` (the app in Chrome).
@@ -149,6 +149,29 @@ says how to run it and which settings its address takes.
   `test-leak-browser.R` (the last two use the bench's tabs `updates` and `leaks`, which have no scenarios); and one `test-bench-<tab>-browser.R`
   per scenario tab, each scenario's test ending with `expect_bench_clean()` (`helper-bench-scenarios.R`). A scenario's
   `tests` column in `scenarios.csv` names the file that covers it.
+
+## Recipes on the website
+
+The website's Recipes gallery (`vignettes/articles/recipes/`) holds short, complete apps, one feature each. It is on the
+website only: `vignettes/articles/` is not in the built package. One recipe is four files:
+
+- a record in `_recipes.dcf` (title, category, tags, summary, the oldest version it runs with, its book section, the
+  picture in words, and `live`); the gallery's cards, search and category chips are built from this list, and the
+  categories are the ones `recipe_categories` in `_recipes.R` lists;
+- its page `<id>.Rmd`, a copy of `_template.Rmd` (the problem, the picture, the app, how it works, the book);
+- its app `apps/<id>.R`, which the page shows as it is;
+- its pictures `figures/<id>.png` and `figures/<id>-dark.png`, made by running that app: add the reader's steps to the
+  recipes part of `tools/make-figures.R` and run `Rscript tools/make-figures.R <id>`. Run
+  `Rscript tools/make-figures.R recipes` for every recipe when a tip's look changes.
+
+A recipe whose tips need no server is `live: yes`: its app keeps the tags with tips in `demo` (the page is
+`bslib::page_fluid(demo)`), and its page shows those tags, so the reader tries the real tips there. Other recipes show
+their pictures. `tests/testthat/test-recipes.R` checks that the list, pages, apps, pictures and the picture script
+agree.
+
+`_pkgdown.yml` lists every page in the folder by itself. A recipe says "Needs hovercraft x.y.z": the version where the
+feature it shows first shipped, from `NEWS.md`, checked by running the app on that version. When a newer feature or
+argument does the job better, update the recipe and its version.
 
 ## NEWS.md
 

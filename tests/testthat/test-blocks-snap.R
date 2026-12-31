@@ -13,4 +13,10 @@ describe("the block errors", {
   it("warn about a placeholder in a label", {
     expect_snapshot(tip_fields(`{{ a }}` = "b"))
   })
+  it("say what tip_title(icon = ) takes and why two title icons fail", {
+    star <- htmltools::tags$span("*")
+    expect_snapshot(tip_title("a", icon = "graph-up"), error = TRUE)
+    expect_snapshot(tip_title("a", icon = htmltools::HTML("")), error = TRUE)
+    expect_snapshot(tip_template(tip_title("a", icon = star), tip_title("b", icon = FALSE)), error = TRUE)
+  })
 })

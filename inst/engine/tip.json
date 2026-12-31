@@ -1,32 +1,35 @@
 {
   "product": "hovercraft",
-  "version": "0.60.0",
+  "version": "0.67.1",
   "global": "Hovercraft",
-  "prefix": "hovercraft",
+  "prefix": "hc",
   "css": "hc",
   "attributes": {
-    "tip": "data-hovercraft-tip",
-    "template": "data-hovercraft-tip-template",
-    "record": "data-hovercraft-tip-record",
-    "reason": "data-hovercraft-tip-reason",
-    "pin": "data-hovercraft-tip-pin",
-    "id": "data-hovercraft-tip-id",
-    "kind": "data-hovercraft-tip-kind",
-    "placement": "data-hovercraft-tip-placement",
-    "preset": "data-hovercraft-tip-preset",
-    "arrow": "data-hovercraft-tip-arrow",
-    "class": "data-hovercraft-tip-class",
-    "open": "data-hovercraft-tip-open",
-    "anchor": "data-hovercraft-tip-anchor",
-    "part": "data-hovercraft-tip-part",
-    "pins": "data-hovercraft-tip-pins",
-    "more": "data-hovercraft-tip-more",
-    "more_template": "data-hovercraft-tip-more-template",
-    "more_on": "data-hovercraft-tip-more-on",
-    "more_cue": "data-hovercraft-tip-more-cue"
+    "tip": "data-hc-tip",
+    "template": "data-hc-template",
+    "record": "data-hc-record",
+    "reason": "data-hc-reason",
+    "pin": "data-hc-pin",
+    "id": "data-hc-id",
+    "kind": "data-hc-kind",
+    "placement": "data-hc-placement",
+    "preset": "data-hc-preset",
+    "arrow": "data-hc-arrow",
+    "join": "data-hc-join",
+    "class": "data-hc-class",
+    "open": "data-hc-open",
+    "anchor": "data-hc-anchor",
+    "part": "data-hc-part",
+    "pins": "data-hc-pins",
+    "more": "data-hc-more",
+    "more_template": "data-hc-more-template",
+    "more_on": "data-hc-more-on",
+    "more_cue": "data-hc-more-cue",
+    "pin_handle": "data-hc-pin-handle",
+    "set": "data-hc-set"
   },
   "host": {
-    "attribute": "data-hovercraft-host"
+    "attribute": "data-hc-host"
   },
   "kind": {
     "default": "element",
@@ -40,6 +43,16 @@
       "bottom",
       "left",
       "right"
+    ]
+  },
+  "join": {
+    "default": "arrow",
+    "values": [
+      "arrow",
+      "none",
+      "line",
+      "leader",
+      "curve"
     ]
   },
   "class": {
@@ -68,12 +81,61 @@
       "default": "icon"
     }
   },
+  "motion": {
+    "keys": {
+      "enter": {
+        "values": [
+          "fade",
+          "slide",
+          "rise",
+          "scale",
+          "pop",
+          "none"
+        ],
+        "default": "fade"
+      },
+      "exit": {
+        "values": [
+          "mirror",
+          "fade",
+          "none"
+        ],
+        "default": "mirror"
+      },
+      "speed": {
+        "values": [
+          "fast",
+          "normal",
+          "slow"
+        ],
+        "default": "normal"
+      },
+      "move": {
+        "values": [
+          "jump",
+          "glide"
+        ],
+        "default": "jump"
+      }
+    },
+    "defaults": {
+      "enter": "fade",
+      "exit": "mirror",
+      "speed": "normal",
+      "move": "jump"
+    }
+  },
   "presets": [
+    "bubble",
+    "contrast",
     "dense",
     "editorial",
+    "hud",
     "lively",
     "modern",
-    "sober"
+    "sober",
+    "swiss",
+    "terminal"
   ],
   "presets_none": "none",
   "presets_fields": {
@@ -114,14 +176,71 @@
         "required": true,
         "min": 0,
         "max": 16,
+        "by_shape": {
+          "card": {
+            "min": 0,
+            "max": 16
+          },
+          "cut": {
+            "min": 0,
+            "max": 16
+          },
+          "pill": {
+            "min": 0,
+            "max": 16
+          },
+          "block": {
+            "min": 0,
+            "max": 16
+          },
+          "edge": {
+            "min": 0,
+            "max": 16
+          }
+        },
+        "depends_on": "shape",
         "maps_to": "radius",
-        "about": "The corner in px. 16 at most: a pill clips a two-line tip's text at the corners."
+        "group": "box",
+        "channels": [
+          "preset",
+          "css"
+        ],
+        "about": "The corner in px, held to the range of the preset's shape (by_shape; a preset with no shape is a card): 0 to 16 for every shipped shape, since a larger corner clips a two-line tip's text. A new shape's row may allow more. min and max are written from the table."
+      },
+      "line_width": {
+        "type": "theme",
+        "prop": "line-width",
+        "required": false,
+        "maps_to": "line-width",
+        "group": "theme",
+        "channels": [
+          "preset",
+          "css"
+        ],
+        "about": "Experimental. The width of the tip's edge in px. Left out: the shape's own (1 px, the block 2 px). Limits: rules.tip_theme.props.line-width, with its preset cap."
+      },
+      "focus_width": {
+        "type": "theme",
+        "prop": "focus-width",
+        "required": false,
+        "maps_to": "focus-width",
+        "group": "theme",
+        "channels": [
+          "preset",
+          "css"
+        ],
+        "about": "The width of the focus ring on a tip's buttons and links in px. Left out: the page's own (--hc-focus-width, 2 px). Limits: rules.tip_theme.props.focus-width, with its preset cap."
       },
       "font": {
         "type": "font",
         "required": false,
         "pattern": "^[A-Za-z0-9 ,.'\"-]+$",
         "maps_to": "font",
+        "group": "box",
+        "channels": [
+          "preset",
+          "css"
+        ],
         "about": "A CSS font-family stack of system and generic families; no web font is loaded. Left out: the page's body font."
       },
       "size": {
@@ -131,6 +250,11 @@
         "max": 1.15,
         "default": 1,
         "maps_to": "size",
+        "group": "box",
+        "channels": [
+          "preset",
+          "css"
+        ],
         "about": "A multiplier of the page's label size, never below 12 px."
       },
       "delay": {
@@ -140,16 +264,31 @@
         "max": 800,
         "default": 300,
         "maps_to": "delay",
+        "group": "box",
+        "channels": [
+          "preset",
+          "css"
+        ],
         "about": "Milliseconds a pointer or focus rests before a hint shows. A disabled item's reason stays immediate."
       },
       "light": {
         "type": "mode",
         "required": true,
+        "group": "theme",
+        "channels": [
+          "preset",
+          "css"
+        ],
         "about": "The colours and shadow when the item's mode is light."
       },
       "dark": {
         "type": "mode",
         "required": true,
+        "group": "theme",
+        "channels": [
+          "preset",
+          "css"
+        ],
         "about": "The colours and shadow when the item's mode is dark."
       },
       "arrow": {
@@ -157,7 +296,116 @@
         "required": false,
         "default": true,
         "maps_to": "arrow",
+        "group": "join",
+        "channels": [
+          "preset",
+          "attribute",
+          "option"
+        ],
         "about": "Whether a tip in this look has an arrow (a card-style look may turn it off). Left out: on. A true here changes nothing; a false turns it off for the items the preset dresses, even where the page asks for an arrow."
+      },
+      "join": {
+        "type": "enum",
+        "required": false,
+        "values": [
+          "arrow",
+          "none",
+          "line",
+          "leader",
+          "curve"
+        ],
+        "default": "arrow",
+        "maps_to": "join",
+        "group": "join",
+        "channels": [
+          "preset",
+          "attribute",
+          "option"
+        ],
+        "about": "How a tip in this look joins its item: arrow (the default rotated square), none (gap only), line (straight segment), leader (elbow with a dot on the item) or curve (soft cubic S)."
+      },
+      "join_size": {
+        "type": "number",
+        "required": false,
+        "min": 1,
+        "max": 12,
+        "by_join": {
+          "arrow": {
+            "min": 8,
+            "max": 12,
+            "whole": true,
+            "default": 8
+          },
+          "line": {
+            "min": 1,
+            "max": 4,
+            "whole": false,
+            "default": 1.25
+          },
+          "leader": {
+            "min": 1,
+            "max": 4,
+            "whole": false,
+            "default": 1.25
+          },
+          "curve": {
+            "min": 1,
+            "max": 4,
+            "whole": false,
+            "default": 1.25
+          }
+        },
+        "depends_on": "join",
+        "notes": {
+          "misfit": "a {kind} join",
+          "unsized": "the join is {kind}"
+        },
+        "maps_to": "join-size",
+        "group": "join",
+        "channels": [
+          "preset",
+          "setting"
+        ],
+        "whole": false,
+        "out_of_range": "default",
+        "say": "a number or Npx: 8 to 12 (whole) for an arrow, 1 to 4 for a line, leader or curve",
+        "about": "The size of the join in px: the side of the arrow's square, a whole number from 8 (the default) to 12, or the stroke of a line, leader or curve, from 1 to 4 and decimals allowed (the default is 1.25); the number must fit the preset's join, and a join of none has no size. Also a page and tag setting: the CSS variable --hc-tip-join-size (a number or Npx; the nearest value wins, a setting beats a preset on the same element, also on <html>; a size that does not fit the join drawn is ignored with a console note)."
+      },
+      "join_anchor": {
+        "type": "enum",
+        "required": false,
+        "values": [
+          "center",
+          "start",
+          "end",
+          "auto"
+        ],
+        "default": "center",
+        "maps_to": "join-anchor",
+        "group": "join",
+        "channels": [
+          "preset",
+          "setting"
+        ],
+        "about": "Where along the item's facing edge the join lands: center (the default), start or end (a short way in from that end of the edge, the right edge being the start in right-to-left), or auto (where the pointer entered the item, kept once the tip is pinned; a key, a tap or the host puts it at the centre). Also a page and tag setting: the CSS variable --hc-tip-join-anchor (center, start, end or auto, lower case; the nearest value wins, a setting beats a preset on the same element, also on <html>)."
+      },
+      "pulse": {
+        "type": "enum",
+        "required": false,
+        "values": [
+          "glow",
+          "ring",
+          "halo",
+          "dot",
+          "underline"
+        ],
+        "default": "glow",
+        "maps_to": "pulse",
+        "group": "motion",
+        "channels": [
+          "preset"
+        ],
+        "about": "How the pulse of an item in this look is drawn; the pulse itself is turned on per item."
       },
       "gap": {
         "type": "integer",
@@ -166,7 +414,16 @@
         "max": 24,
         "default": 6,
         "maps_to": "gap",
-        "about": "Px between item and tip; with an arrow, five px more for its point."
+        "group": "box",
+        "channels": [
+          "preset",
+          "setting"
+        ],
+        "whole": false,
+        "out_of_range": "clamp",
+        "grammar": "css_length",
+        "say": "a number of px, bare or Npx",
+        "about": "Px between item and tip; with an arrow, five px more for its point. Also a page and tag setting: the CSS variable --hc-tip-gap (a number of px, bare or Npx, held to 0 to 24; the nearest value wins, a setting beats a preset on the same element, also on <html>; a text that is no number of px is ignored with a console note)."
       },
       "max_width": {
         "type": "integer",
@@ -175,6 +432,11 @@
         "max": 640,
         "default": 320,
         "maps_to": "max-width",
+        "group": "box",
+        "channels": [
+          "preset",
+          "css"
+        ],
         "about": "Maximum width of a hint in px; still capped at the window less sixteen px."
       },
       "pin_width": {
@@ -184,18 +446,257 @@
         "max": 720,
         "default": 420,
         "maps_to": "pin-width",
+        "group": "box",
+        "channels": [
+          "preset",
+          "css"
+        ],
         "about": "Maximum width of a pinned tip in px (and the fixed width of a tip with a host slot or row group); capped at the window less sixteen px."
       },
+      "more_height": {
+        "type": "integer",
+        "required": false,
+        "min": 120,
+        "max": 960,
+        "maps_to": "more-max-height",
+        "group": "box",
+        "channels": [
+          "preset",
+          "css"
+        ],
+        "about": "The most the long form of a hover hint takes in height, in px, before it scrolls; a tip never outgrows the window, and a pinned tip scrolls as a whole. Left out: the page's --hc-tip-more-max-height, else the smaller of half the window and 20rem."
+      },
       "motion": {
-        "type": "enum",
+        "type": "motion",
         "required": false,
         "values": [
           "fade",
           "slide",
           "none"
         ],
+        "keys": {
+          "enter": {
+            "values": [
+              "fade",
+              "slide",
+              "rise",
+              "scale",
+              "pop",
+              "none"
+            ],
+            "default": "fade"
+          },
+          "exit": {
+            "values": [
+              "mirror",
+              "fade",
+              "none"
+            ],
+            "default": "mirror"
+          },
+          "speed": {
+            "values": [
+              "fast",
+              "normal",
+              "slow"
+            ],
+            "default": "normal"
+          },
+          "move": {
+            "values": [
+              "jump",
+              "glide"
+            ],
+            "default": "jump"
+          }
+        },
         "maps_to": "motion",
-        "about": "How a tip enters: fade, slide (four px from its side while fading), or none. Left out keeps each build's own default."
+        "group": "motion",
+        "channels": [
+          "preset",
+          "css",
+          "option"
+        ],
+        "about": "How a tip arrives, moves and leaves: a word (fade, slide or none, which sets enter) or an object { enter, exit, speed, move } (enter: fade, slide, rise, scale, pop, none; exit: mirror, fade, none; speed: fast, normal, slow; move: jump, glide). Left out keeps the defaults (fade, mirror, normal, jump)."
+      },
+      "buttons_offset": {
+        "type": "integer",
+        "required": false,
+        "min": -16,
+        "max": 8,
+        "default": 3,
+        "maps_to": "buttons-offset",
+        "group": "buttons",
+        "channels": [
+          "preset",
+          "setting"
+        ],
+        "whole": true,
+        "out_of_range": "refuse",
+        "say": "a whole number of px from -16 to 8",
+        "about": "How far the button area sits in from the tip's top and end edges, in px. Below 0 it sits over the edge (half outside at about minus half a button), and a floating tip keeps that much more room from the window's top and end edges. Also a page and tag setting: the CSS variable --hc-tip-buttons-offset (a whole number of px, bare or Npx, -16 to 8, nothing else; the nearest value wins, a setting beats a preset on the same element, also on <html>)."
+      },
+      "buttons_chip": {
+        "type": "boolean",
+        "required": false,
+        "default": false,
+        "maps_to": "buttons-chip",
+        "group": "buttons",
+        "channels": [
+          "preset",
+          "setting"
+        ],
+        "about": "A small fill, edge and shadow behind the button area in the tip's own colours, so buttons over the edge read against the page. Its words are the tip's ink on its fill, the pair ink/bg checks. Also a page and tag setting: the CSS variable --hc-tip-buttons-chip (1 or 0 only; the nearest value wins, a setting beats a preset on the same element, also on <html>, and 0 switches a preset's chip off)."
+      },
+      "buttons_shape": {
+        "type": "enum",
+        "required": false,
+        "values": [
+          "square",
+          "round"
+        ],
+        "default": "square",
+        "maps_to": "buttons-shape",
+        "group": "buttons",
+        "channels": [
+          "preset",
+          "setting"
+        ],
+        "about": "The corners of the buttons in the button area: square (the page's small corner) or round. Also a page and tag setting: the CSS variable --hc-tip-buttons-shape (square or round, lower case; the nearest value wins, a setting beats a preset on the same element, also on <html>, and square switches a preset's round off)."
+      },
+      "shape": {
+        "type": "enum",
+        "required": false,
+        "values": [
+          "card",
+          "cut",
+          "pill",
+          "block",
+          "edge"
+        ],
+        "default": "card",
+        "maps_to": "shape",
+        "group": "shape",
+        "channels": [
+          "preset",
+          "setting"
+        ],
+        "about": "How the tip box itself is drawn: card (the default rounded box), cut (the corner nearest the item bevelled, rounded where the browser has no corner-shape), pill (fully rounded; a pinned tip's corner is capped at 24 px; the arrow only above or below a wide tip, else a line), block (a 2 px edge and a hard offset shadow, 4 px in the edge's colour) or edge (a 4 px accent bar on the start edge, from --hc-tip-accent, and a small triangle on the edge that faces the item; no arrow). A phone's sheet keeps the card. Also a page and tag setting: the CSS variable --hc-tip-shape (one of the five words, lower case; the nearest value wins, a setting beats a preset on the same element, also on <html>). Its one measure is shape_size (the block's offset, the cut's bevel, the edge's bar, the pill's padding) and its colour shape_colour in light and dark."
+      },
+      "shape_size": {
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 24,
+        "by_shape": {
+          "block": {
+            "min": 0,
+            "max": 12,
+            "default": 4
+          },
+          "cut": {
+            "min": 4,
+            "max": 24,
+            "default": 12
+          },
+          "edge": {
+            "min": 2,
+            "max": 12,
+            "default": 4
+          },
+          "pill": {
+            "min": 0,
+            "max": 24,
+            "default": 12
+          }
+        },
+        "depends_on": "shape",
+        "notes": {
+          "misfit": "a {kind}",
+          "unsized": "a {kind} has no size"
+        },
+        "maps_to": "shape-size",
+        "group": "shape",
+        "channels": [
+          "preset",
+          "setting"
+        ],
+        "whole": false,
+        "out_of_range": "default",
+        "say": "a number or Npx: 0 to 12 for a block, 4 to 24 for a cut, 2 to 12 for an edge, 0 to 24 for a pill",
+        "about": "Experimental. The shape's own measure in px, read by the shape drawn: the block's hard shadow offset (0 to 12, default 4), the cut's bevel (4 to 24, default 12), the edge shape's bar (2 to 12, default 4), the pill's extra inline padding (0 to 24, default 12); a card has none, and the number must fit the preset's shape. Also a page and tag setting: the CSS variable --hc-tip-shape-size (a number or Npx; the nearest value wins, a setting beats a preset on the same element, also on <html>; a size that does not fit the shape drawn is ignored with a console note)."
+      },
+      "icons": {
+        "type": "icons",
+        "required": false,
+        "max_length": 4000,
+        "forbidden": [
+          {
+            "pattern": "<\\s*script\\b",
+            "about": "a script element"
+          },
+          {
+            "pattern": "\\son[a-z]+\\s*=",
+            "about": "an on... handler attribute"
+          },
+          {
+            "pattern": "javascript:",
+            "about": "a javascript: link"
+          }
+        ],
+        "maps_to": "icons",
+        "group": "icons",
+        "channels": [
+          "preset",
+          "option"
+        ],
+        "about": "The tip's icons, as tooltip_icons: { pin, close, more, title } (the keys of rules.tooltip.icons), each a markup string drawn aria-hidden. Counted at the element that names the preset, key by key: a tooltip_icons there or nearer wins, one farther out loses; left out, the engine's own. A preset file is shared data: no script, no on... attribute, no javascript: link, 4000 characters at most."
+      },
+      "font_size": {
+        "type": "theme",
+        "prop": "font-size",
+        "required": false,
+        "maps_to": "font-size",
+        "group": "theme",
+        "channels": [
+          "preset",
+          "css"
+        ],
+        "about": "The base text size as a length: a bare number is px; it wins over size, the multiplier. Limits: rules.tip_theme.props.font-size."
+      },
+      "space": {
+        "type": "theme",
+        "prop": "space",
+        "required": false,
+        "maps_to": "space",
+        "group": "theme",
+        "channels": [
+          "preset",
+          "css"
+        ],
+        "about": "The tip's padding on every side. Limits: rules.tip_theme.props.space, with its preset cap."
+      },
+      "space_x": {
+        "type": "theme",
+        "prop": "space-x",
+        "required": false,
+        "maps_to": "space-x",
+        "group": "theme",
+        "channels": [
+          "preset",
+          "css"
+        ],
+        "about": "Experimental. The tip's inline padding (start and end), apart from space, which stays its block padding. Left out: space. Limits: rules.tip_theme.props.space-x, with its preset cap."
+      },
+      "blocks": {
+        "type": "blocks",
+        "required": false,
+        "group": "theme",
+        "channels": [
+          "preset",
+          "css"
+        ],
+        "about": "The look of each block: an object per block of rules.tip_theme.blocks, holding that block's suffixes (with _ for -), its colours (bg, ink, line) in light and dark objects (a dark left out is the light one). Each value is held to rules.tip_theme.props, preset caps included; the words of each block are checked on the fill behind them in both modes."
       }
     },
     "mode_keys": {
@@ -233,7 +734,60 @@
           "url("
         ],
         "maps_to": "shadow",
-        "about": "A box-shadow, or none. Left out in dark: light's."
+        "about": "A box-shadow, or none; inset layers go in inset_shadow. Left out in dark: light's."
+      },
+      "inset_shadow": {
+        "type": "shadow",
+        "required": false,
+        "max_layers": 3,
+        "pattern": "^[A-Za-z0-9 ,.()#%_-]+$",
+        "forbidden": [
+          "url("
+        ],
+        "each_layer": "inset",
+        "maps_to": "inset-shadow",
+        "about": "Inset box-shadow layers only (every layer says inset; at most three), drawn inside the box's edge together with the shadow and with whatever the shape draws (the block's hard shadow stays). Left out in dark: light's; left out in both: no inset shadow and the tip draws as before. A tip drawn in place keeps it and drops the outer shadow; forced colours draw neither. Limits: the arrow is drawn over an inset ring (a gap in the ring under the arrow), and a bleeding heading band covers the ring along its edges."
+      },
+      "muted": {
+        "type": "colour",
+        "required": false,
+        "maps_to": "muted",
+        "pair": "shared/bg",
+        "about": "The quiet words (kicker, meta, labels, the foot). Left out: the ink mixed over the fill."
+      },
+      "link": {
+        "type": "colour",
+        "required": false,
+        "maps_to": "link",
+        "pair": "shared/bg",
+        "about": "Links in a tip's words. Left out: the words' colour."
+      },
+      "accent": {
+        "type": "colour",
+        "required": false,
+        "maps_to": "accent",
+        "pair": "shared/bg",
+        "about": "The buttons' and More's words and icons. Left out: the words' colour."
+      },
+      "focus": {
+        "type": "colour",
+        "required": false,
+        "maps_to": "focus",
+        "pair": "focus/bg",
+        "about": "A control's focus ring. Left out: the ink."
+      },
+      "join_colour": {
+        "type": "colour",
+        "required": false,
+        "maps_to": "join-colour",
+        "pair": "join_colour/bg",
+        "about": "Experimental. The join's colour: a line's, leader's or curve's stroke and the leader's dot, and the arrow's edge. Left out: the edge (line)."
+      },
+      "shape_colour": {
+        "type": "colour",
+        "required": false,
+        "maps_to": "shape-colour",
+        "about": "Experimental. The shape's own colour: the block's hard shadow, the edge shape's bar and triangle. Not checked for contrast (decoration beside the checked edge). Left out: the edge (block), the accent, else the edge (edge shape)."
       }
     },
     "contrast": {
@@ -259,9 +813,358 @@
           "pair": "line/bg",
           "needs": 3,
           "about": "The pinned tip's border, a non-text mark."
+        },
+        {
+          "pair": "block/fill",
+          "needs": 4.5,
+          "about": "A block's words on the fill behind them: its ink, else (a line inside the heading) the heading's ink, else the shared colour it falls to, else the tip's ink, on its own fill, else the heading's for a line inside the heading, else the tip's (code: code_bg or the assumed one). Measured when the preset sets one of the two."
+        },
+        {
+          "pair": "shared/bg",
+          "needs": 4.5,
+          "about": "muted, link and accent on the tip's fill, when set."
+        },
+        {
+          "pair": "focus/bg",
+          "needs": 3,
+          "about": "The focus ring (focus) on the tip's fill, when set; a dark that leaves it out takes light's."
+        },
+        {
+          "pair": "block-line/fill",
+          "needs": 3,
+          "about": "A block's edge (line) on what the block sits on: the tip's fill, or the heading's band for the buttons over a bleeding heading."
+        },
+        {
+          "pair": "join_colour/bg",
+          "needs": 3,
+          "about": "The join (join_colour) on the tip's fill, when set, as the edge is; a dark that leaves it out takes light's."
+        },
+        {
+          "pair": "title-icon/fill",
+          "needs": 3,
+          "about": "The title's icon (icons.title), when set: the accent, else the title's words, on the heading's fill, else the tip's."
         }
       ]
     }
+  },
+  "theme": {
+    "kinds": {
+      "font": [
+        "ink",
+        "font",
+        "size",
+        "weight",
+        "style",
+        "case",
+        "tracking",
+        "lineheight"
+      ],
+      "rect": [
+        "bg",
+        "ink",
+        "line",
+        "radius",
+        "pad",
+        "font",
+        "size",
+        "weight",
+        "style",
+        "case",
+        "tracking",
+        "lineheight"
+      ]
+    },
+    "props": {
+      "bg": {
+        "type": "colour"
+      },
+      "ink": {
+        "type": "colour"
+      },
+      "line": {
+        "type": "colour"
+      },
+      "muted": {
+        "type": "colour"
+      },
+      "link": {
+        "type": "colour"
+      },
+      "accent": {
+        "type": "colour"
+      },
+      "focus": {
+        "type": "colour"
+      },
+      "join-colour": {
+        "type": "colour"
+      },
+      "shape-colour": {
+        "type": "colour"
+      },
+      "font": {
+        "type": "font"
+      },
+      "size": {
+        "type": "size",
+        "bare": "px",
+        "units": [
+          "px",
+          "em",
+          "rem"
+        ],
+        "px": [
+          12,
+          40
+        ],
+        "relative": [
+          0.5,
+          3
+        ],
+        "floor_px": 12
+      },
+      "font-size": {
+        "type": "size",
+        "bare": "px",
+        "units": [
+          "px",
+          "em",
+          "rem"
+        ],
+        "px": [
+          12,
+          40
+        ],
+        "relative": [
+          0.5,
+          3
+        ],
+        "floor_px": 12
+      },
+      "weight": {
+        "type": "weight",
+        "min": 100,
+        "max": 900,
+        "step": 100,
+        "words": [
+          "normal",
+          "bold"
+        ]
+      },
+      "style": {
+        "type": "word",
+        "words": [
+          "normal",
+          "italic"
+        ]
+      },
+      "case": {
+        "type": "word",
+        "words": [
+          "uppercase",
+          "lowercase",
+          "capitalize",
+          "none"
+        ]
+      },
+      "tracking": {
+        "type": "number",
+        "bare": "em",
+        "min": -0.05,
+        "max": 0.3
+      },
+      "lineheight": {
+        "type": "number",
+        "min": 1,
+        "max": 2
+      },
+      "radius": {
+        "type": "length",
+        "bare": "px",
+        "units": [
+          "px",
+          "em",
+          "rem"
+        ],
+        "min": 0,
+        "preset_max_px": 16
+      },
+      "line-width": {
+        "type": "length",
+        "bare": "px",
+        "units": [
+          "px",
+          "em",
+          "rem"
+        ],
+        "min": 0,
+        "preset_max_px": 4
+      },
+      "focus-width": {
+        "type": "length",
+        "bare": "px",
+        "units": [
+          "px"
+        ],
+        "min": 2,
+        "preset_max_px": 4
+      },
+      "pad": {
+        "type": "length",
+        "bare": "px",
+        "units": [
+          "px",
+          "em",
+          "rem"
+        ],
+        "min": 0,
+        "preset_max_px": 32
+      },
+      "space": {
+        "type": "length",
+        "bare": "px",
+        "units": [
+          "px",
+          "em",
+          "rem"
+        ],
+        "min": 0,
+        "preset_max_px": 32
+      },
+      "space-x": {
+        "type": "length",
+        "bare": "px",
+        "units": [
+          "px",
+          "em",
+          "rem"
+        ],
+        "min": 0,
+        "preset_max_px": 32
+      },
+      "shadow": {
+        "type": "shadow"
+      },
+      "inset-shadow": {
+        "type": "shadow"
+      },
+      "bleed": {
+        "type": "boolean",
+        "written": [
+          "0",
+          "1"
+        ]
+      }
+    },
+    "base": [
+      "bg",
+      "ink",
+      "line",
+      "font",
+      "font-size",
+      "radius",
+      "line-width",
+      "shadow",
+      "space",
+      "space-x",
+      "muted",
+      "link",
+      "accent",
+      "focus",
+      "join-colour",
+      "shape-colour",
+      "inset-shadow",
+      "focus-width"
+    ],
+    "blocks": {
+      "heading": {
+        "kind": "rect",
+        "extra": [
+          "bleed"
+        ],
+        "drawn_by": "engine"
+      },
+      "kicker": {
+        "kind": "font",
+        "drawn_by": "engine",
+        "ink_falls_to": "muted",
+        "inside": "heading"
+      },
+      "title": {
+        "kind": "font",
+        "drawn_by": "engine",
+        "inside": "heading"
+      },
+      "meta": {
+        "kind": "font",
+        "drawn_by": "engine",
+        "ink_falls_to": "muted",
+        "inside": "heading"
+      },
+      "text": {
+        "kind": "font",
+        "drawn_by": "engine"
+      },
+      "badge": {
+        "kind": "rect",
+        "drawn_by": "engine"
+      },
+      "label": {
+        "kind": "font",
+        "drawn_by": "engine",
+        "ink_falls_to": "muted"
+      },
+      "value": {
+        "kind": "font",
+        "drawn_by": "engine"
+      },
+      "code": {
+        "kind": "rect",
+        "drawn_by": "engine"
+      },
+      "output": {
+        "kind": "rect",
+        "drawn_by": "host"
+      },
+      "foot": {
+        "kind": "font",
+        "drawn_by": "host",
+        "ink_falls_to": "muted"
+      },
+      "more": {
+        "kind": "rect",
+        "drawn_by": "host",
+        "ink_falls_to": "accent"
+      },
+      "buttons": {
+        "kind": "rect",
+        "drawn_by": "engine",
+        "ink_falls_to": "accent"
+      }
+    },
+    "colours": [
+      "bg",
+      "ink",
+      "line"
+    ],
+    "reserved": [
+      "delay",
+      "gap",
+      "motion",
+      "layer",
+      "max-width",
+      "pin-width",
+      "more-max-height",
+      "cue",
+      "size",
+      "buttons-offset",
+      "buttons-chip",
+      "buttons-shape",
+      "shape",
+      "join-size",
+      "join-anchor",
+      "shape-size"
+    ]
   },
   "refused": [
     "a[href]",
@@ -274,9 +1177,1112 @@
     "label",
     "[contenteditable]:not([contenteditable=\"false\"])"
   ],
+  "parts": {
+    "motion": {
+      "enter": {
+        "fade": {
+          "ms": 120,
+          "tier": "s",
+          "ease": "out",
+          "travel": 0,
+          "scale": 1,
+          "css": true
+        },
+        "slide": {
+          "ms": 120,
+          "tier": "s",
+          "ease": "out",
+          "travel": 4,
+          "scale": 1,
+          "css": true
+        },
+        "rise": {
+          "ms": 160,
+          "tier": "m",
+          "ease": "emphasized",
+          "travel": 10,
+          "scale": 1
+        },
+        "scale": {
+          "ms": 140,
+          "tier": "s",
+          "ease": "emphasized",
+          "travel": 0,
+          "scale": 0.95
+        },
+        "pop": {
+          "ms": 240,
+          "tier": "l",
+          "ease": "spring",
+          "travel": 6,
+          "scale": 0.88
+        }
+      },
+      "speeds": {
+        "fast": 0.6,
+        "normal": 1,
+        "slow": 1.8
+      },
+      "css_words": [
+        "fade",
+        "slide",
+        "none"
+      ],
+      "exit": {
+        "fade": {
+          "ms": 90,
+          "tier": "s",
+          "ease": "out"
+        },
+        "mirror": {
+          "follows_enter": true,
+          "ratio": 0.7
+        }
+      },
+      "move": {
+        "glide": {
+          "ms": 170,
+          "tier": "m",
+          "ease": "emphasized",
+          "grace": 300
+        }
+      },
+      "grow": {
+        "ms": 200,
+        "tier": "m",
+        "ease": "emphasized"
+      },
+      "reduced": {
+        "ms": 80,
+        "ease": "linear"
+      },
+      "curves": {
+        "out": "cubic-bezier(0, 0, 0.2, 1)",
+        "emphasized": "cubic-bezier(0.2, 0, 0, 1)",
+        "spring": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+      },
+      "frame": {
+        "fields": {
+          "opacity": {
+            "min": 0,
+            "max": 1,
+            "rest": 1
+          },
+          "travel": {
+            "min": -48,
+            "max": 48,
+            "rest": 0
+          },
+          "scale": {
+            "min": 0,
+            "max": 2,
+            "rest": 1
+          },
+          "scale_along": {
+            "min": 0,
+            "max": 2,
+            "rest": 1
+          },
+          "scale_across": {
+            "min": 0,
+            "max": 2,
+            "rest": 1
+          },
+          "turn": {
+            "min": -180,
+            "max": 180,
+            "rest": 0
+          },
+          "fold": {
+            "min": -90,
+            "max": 90,
+            "rest": 0
+          },
+          "reveal": {
+            "min": 0,
+            "max": 1,
+            "rest": 1
+          },
+          "blur": {
+            "min": 0,
+            "max": 16,
+            "rest": 0
+          }
+        },
+        "offset": {
+          "min": 0,
+          "max": 1
+        },
+        "easing": {
+          "from": "curves"
+        },
+        "origins": [
+          "near",
+          "centre",
+          "corner"
+        ],
+        "perspective": 600
+      }
+    },
+    "pins": {
+      "min": 1,
+      "max": 10,
+      "default": 1
+    },
+    "shape": {
+      "card": {
+        "out": 0,
+        "narrow": {},
+        "fall": {
+          "overlay": [
+            "arrow"
+          ]
+        },
+        "marks": [],
+        "plain_on": []
+      },
+      "cut": {
+        "out": 0,
+        "narrow": {},
+        "fall": {
+          "overlay": [
+            "arrow"
+          ]
+        },
+        "marks": [
+          "cut"
+        ],
+        "plain_on": [
+          "sheet",
+          "in"
+        ]
+      },
+      "pill": {
+        "out": 0,
+        "narrow": {},
+        "fall": {
+          "overlay": [
+            "arrow"
+          ],
+          "box": [
+            "line",
+            "none"
+          ]
+        },
+        "marks": [],
+        "plain_on": [
+          "sheet",
+          "in"
+        ]
+      },
+      "block": {
+        "out": 0,
+        "narrow": {},
+        "fall": {
+          "overlay": [
+            "arrow"
+          ]
+        },
+        "marks": [],
+        "plain_on": [
+          "sheet",
+          "in"
+        ]
+      },
+      "edge": {
+        "out": 5,
+        "narrow": {
+          "box": "none"
+        },
+        "fall": {
+          "overlay": [
+            "none"
+          ]
+        },
+        "marks": [
+          "face"
+        ],
+        "plain_on": [
+          "sheet",
+          "in"
+        ]
+      }
+    },
+    "join": {
+      "arrow": {
+        "drawn_by": "box",
+        "room": 5,
+        "least_gap": 0
+      },
+      "none": {
+        "drawn_by": "gap",
+        "room": 0,
+        "least_gap": 0
+      },
+      "line": {
+        "drawn_by": "overlay",
+        "room": 18,
+        "least_gap": 12
+      },
+      "leader": {
+        "drawn_by": "overlay",
+        "room": 18,
+        "least_gap": 12
+      },
+      "curve": {
+        "drawn_by": "overlay",
+        "room": 18,
+        "least_gap": 12
+      }
+    },
+    "block": {
+      "title": {
+        "fields": {
+          "text": {
+            "type": "string",
+            "required": true
+          },
+          "kicker": {
+            "type": "string",
+            "required": false
+          },
+          "meta": {
+            "type": "string",
+            "required": false
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "head",
+        "name_field": "text",
+        "elements": [
+          "heading",
+          "kicker",
+          "title",
+          "meta"
+        ]
+      },
+      "text": {
+        "fields": {
+          "text": {
+            "type": "string",
+            "required": true
+          },
+          "size": {
+            "type": "enum",
+            "required": false,
+            "values": [
+              "small",
+              "large"
+            ]
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "body",
+        "pressable": "by_content",
+        "elements": [
+          "text"
+        ]
+      },
+      "html": {
+        "fields": {
+          "html": {
+            "type": "string",
+            "required": true
+          },
+          "as": {
+            "type": "enum",
+            "required": false,
+            "values": [
+              "text",
+              "title",
+              "badge"
+            ],
+            "default": "text",
+            "tags": {
+              "text": "div",
+              "title": "div",
+              "badge": "span"
+            }
+          },
+          "tone": {
+            "type": "string",
+            "required": false
+          },
+          "size": {
+            "type": "enum",
+            "required": false,
+            "values": [
+              "small",
+              "large"
+            ]
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "body",
+        "pressable": "by_content",
+        "elements": [
+          "text",
+          "title",
+          "badge",
+          "heading"
+        ]
+      },
+      "badge": {
+        "fields": {
+          "text": {
+            "type": "string",
+            "required": true
+          },
+          "tone": {
+            "type": "string",
+            "required": false
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "body",
+        "elements": [
+          "badge"
+        ]
+      },
+      "fields": {
+        "fields": {
+          "fields": {
+            "type": "list",
+            "required": true,
+            "min": 1,
+            "fields": {
+              "label": {
+                "type": "string",
+                "required": true
+              },
+              "value": {
+                "type": "scalar",
+                "required": true
+              }
+            }
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "body",
+        "elements": [
+          "label",
+          "value"
+        ]
+      },
+      "code": {
+        "fields": {
+          "field": {
+            "type": "string",
+            "required": true
+          },
+          "language": {
+            "type": "string",
+            "required": false
+          },
+          "copy": {
+            "type": "boolean",
+            "required": false
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "body",
+        "needs_pin": [
+          "copy"
+        ],
+        "elements": [
+          "code"
+        ]
+      },
+      "group": {
+        "fields": {
+          "id": {
+            "type": "string",
+            "required": true
+          },
+          "direction": {
+            "type": "enum",
+            "required": false,
+            "values": [
+              "row",
+              "column"
+            ],
+            "default": "column"
+          },
+          "columns": {
+            "type": "integer",
+            "required": false,
+            "min": 2,
+            "max": 4
+          },
+          "gap": {
+            "type": "enum",
+            "required": false,
+            "values": [
+              "s",
+              "m",
+              "l"
+            ]
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "body",
+        "holds": true,
+        "elements": []
+      },
+      "host": {
+        "fields": {
+          "id": {
+            "type": "string",
+            "required": true
+          },
+          "height": {
+            "type": "length",
+            "required": false
+          },
+          "parent": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "region": "body",
+        "keeps_node": true,
+        "slot": true,
+        "needs_pin_block": true,
+        "elements": []
+      }
+    }
+  },
+  "settings": {
+    "join_size": {
+      "name": "--hc-tip-join-size",
+      "group": "join",
+      "channels": [
+        "preset",
+        "setting"
+      ],
+      "type": "number",
+      "min": 1,
+      "max": 12,
+      "whole": false,
+      "out_of_range": "default",
+      "by_join": {
+        "arrow": {
+          "min": 8,
+          "max": 12,
+          "whole": true,
+          "default": 8
+        },
+        "line": {
+          "min": 1,
+          "max": 4,
+          "whole": false,
+          "default": 1.25
+        },
+        "leader": {
+          "min": 1,
+          "max": 4,
+          "whole": false,
+          "default": 1.25
+        },
+        "curve": {
+          "min": 1,
+          "max": 4,
+          "whole": false,
+          "default": 1.25
+        }
+      },
+      "depends_on": "join"
+    },
+    "join_anchor": {
+      "name": "--hc-tip-join-anchor",
+      "group": "join",
+      "channels": [
+        "preset",
+        "setting"
+      ],
+      "type": "enum",
+      "values": [
+        "center",
+        "start",
+        "end",
+        "auto"
+      ],
+      "default": "center"
+    },
+    "gap": {
+      "name": "--hc-tip-gap",
+      "group": "box",
+      "channels": [
+        "preset",
+        "setting"
+      ],
+      "type": "number",
+      "min": 0,
+      "max": 24,
+      "whole": false,
+      "out_of_range": "clamp",
+      "grammar": "css_length",
+      "default": 6
+    },
+    "buttons_offset": {
+      "name": "--hc-tip-buttons-offset",
+      "group": "buttons",
+      "channels": [
+        "preset",
+        "setting"
+      ],
+      "type": "integer",
+      "min": -16,
+      "max": 8,
+      "whole": true,
+      "out_of_range": "refuse",
+      "default": 3
+    },
+    "buttons_chip": {
+      "name": "--hc-tip-buttons-chip",
+      "group": "buttons",
+      "channels": [
+        "preset",
+        "setting"
+      ],
+      "type": "boolean",
+      "default": false
+    },
+    "buttons_shape": {
+      "name": "--hc-tip-buttons-shape",
+      "group": "buttons",
+      "channels": [
+        "preset",
+        "setting"
+      ],
+      "type": "enum",
+      "values": [
+        "square",
+        "round"
+      ],
+      "default": "square"
+    },
+    "shape": {
+      "name": "--hc-tip-shape",
+      "group": "shape",
+      "channels": [
+        "preset",
+        "setting"
+      ],
+      "type": "enum",
+      "values": [
+        "card",
+        "cut",
+        "pill",
+        "block",
+        "edge"
+      ],
+      "default": "card"
+    },
+    "shape_size": {
+      "name": "--hc-tip-shape-size",
+      "group": "shape",
+      "channels": [
+        "preset",
+        "setting"
+      ],
+      "type": "number",
+      "min": 0,
+      "max": 24,
+      "whole": false,
+      "out_of_range": "default",
+      "by_shape": {
+        "block": {
+          "min": 0,
+          "max": 12,
+          "default": 4
+        },
+        "cut": {
+          "min": 4,
+          "max": 24,
+          "default": 12
+        },
+        "edge": {
+          "min": 2,
+          "max": 12,
+          "default": 4
+        },
+        "pill": {
+          "min": 0,
+          "max": 24,
+          "default": 12
+        }
+      },
+      "depends_on": "shape"
+    }
+  },
+  "groups": [
+    "shape",
+    "box",
+    "join",
+    "motion",
+    "buttons",
+    "icons",
+    "theme"
+  ],
+  "channels": {
+    "preset": "a key of a preset file",
+    "css": "a CSS variable --<prefix>-tip-<maps_to> that the item hands its box: counted as declared where it differs from the element above the preset's",
+    "setting": "a page and tag setting, a CSS variable --<prefix>-tip-<maps_to> read through the engine's settings table: a value set inline on the tag counts though it equals the page's, and one on <html> counts beside a page-wide preset",
+    "attribute": "a data-<prefix>-tip-<word> attribute on an element",
+    "option": "a tooltip({ tooltip_<word> }) option"
+  },
+  "out_of_range": {
+    "clamp": "the setting reader holds a number outside min and max to the nearest end",
+    "refuse": "the setting reader ignores a number outside min and max, with one console note",
+    "default": "the setting reader ignores a number outside min and max, with one console note; inside them the drawn part holds it to its own range (by_join, by_shape) and falls to that part's default"
+  },
+  "grammars": {
+    "css_length": "a number as a CSS length reads: a sign, a point with digits on either side (5., .5) and px in any case"
+  },
+  "placeholder": {
+    "open": "{{",
+    "close": "}}",
+    "filter": "|",
+    "arg": ":",
+    "empty": "–"
+  },
+  "filters": {
+    "number": {
+      "arg": "integer",
+      "arg_required": false,
+      "arg_pattern": "^[0-9]+$",
+      "min": 0,
+      "max": 100
+    },
+    "percent": {
+      "arg": "integer",
+      "arg_required": false,
+      "arg_pattern": "^[0-9]+$",
+      "min": 0,
+      "max": 100
+    }
+  },
+  "filters_later": [
+    "date",
+    "default"
+  ],
+  "blocks": {
+    "title": {
+      "fields": {
+        "text": {
+          "type": "string",
+          "required": true
+        },
+        "kicker": {
+          "type": "string",
+          "required": false
+        },
+        "meta": {
+          "type": "string",
+          "required": false
+        },
+        "parent": {
+          "type": "string",
+          "required": false
+        }
+      },
+      "region": "head",
+      "name_field": "text",
+      "elements": [
+        "heading",
+        "kicker",
+        "title",
+        "meta"
+      ],
+      "placeholders": [
+        "text",
+        "kicker",
+        "meta"
+      ]
+    },
+    "text": {
+      "fields": {
+        "text": {
+          "type": "string",
+          "required": true
+        },
+        "size": {
+          "type": "enum",
+          "required": false,
+          "values": [
+            "small",
+            "large"
+          ]
+        },
+        "parent": {
+          "type": "string",
+          "required": false
+        }
+      },
+      "region": "body",
+      "elements": [
+        "text"
+      ],
+      "pressable": "by_content",
+      "placeholders": [
+        "text"
+      ]
+    },
+    "html": {
+      "fields": {
+        "html": {
+          "type": "string",
+          "required": true
+        },
+        "as": {
+          "type": "enum",
+          "required": false,
+          "values": [
+            "text",
+            "title",
+            "badge"
+          ],
+          "default": "text",
+          "tags": {
+            "text": "div",
+            "title": "div",
+            "badge": "span"
+          }
+        },
+        "tone": {
+          "type": "string",
+          "required": false
+        },
+        "size": {
+          "type": "enum",
+          "required": false,
+          "values": [
+            "small",
+            "large"
+          ]
+        },
+        "parent": {
+          "type": "string",
+          "required": false
+        }
+      },
+      "region": "body",
+      "elements": [
+        "text",
+        "title",
+        "badge",
+        "heading"
+      ],
+      "pressable": "by_content",
+      "placeholders": [
+        "html"
+      ],
+      "placeholders_in_text_only": true,
+      "unfilled_in": [
+        "script",
+        "style",
+        "textarea",
+        "title",
+        "noscript",
+        "template"
+      ]
+    },
+    "badge": {
+      "fields": {
+        "text": {
+          "type": "string",
+          "required": true
+        },
+        "tone": {
+          "type": "string",
+          "required": false
+        },
+        "parent": {
+          "type": "string",
+          "required": false
+        }
+      },
+      "region": "body",
+      "elements": [
+        "badge"
+      ],
+      "placeholders": [
+        "text",
+        "tone"
+      ]
+    },
+    "fields": {
+      "fields": {
+        "fields": {
+          "type": "list",
+          "required": true,
+          "min": 1,
+          "fields": {
+            "label": {
+              "type": "string",
+              "required": true
+            },
+            "value": {
+              "type": "scalar",
+              "required": true
+            }
+          }
+        },
+        "parent": {
+          "type": "string",
+          "required": false
+        }
+      },
+      "region": "body",
+      "elements": [
+        "label",
+        "value"
+      ],
+      "placeholders": [
+        "fields.value"
+      ],
+      "plain_text": [
+        "fields.label"
+      ]
+    },
+    "code": {
+      "fields": {
+        "field": {
+          "type": "string",
+          "required": true
+        },
+        "language": {
+          "type": "string",
+          "required": false
+        },
+        "copy": {
+          "type": "boolean",
+          "required": false
+        },
+        "parent": {
+          "type": "string",
+          "required": false
+        }
+      },
+      "region": "body",
+      "elements": [
+        "code"
+      ],
+      "names_fields": [
+        "field"
+      ],
+      "needs_pin": [
+        "copy"
+      ]
+    },
+    "group": {
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true
+        },
+        "direction": {
+          "type": "enum",
+          "required": false,
+          "values": [
+            "row",
+            "column"
+          ],
+          "default": "column"
+        },
+        "columns": {
+          "type": "integer",
+          "required": false,
+          "min": 2,
+          "max": 4
+        },
+        "gap": {
+          "type": "enum",
+          "required": false,
+          "values": [
+            "s",
+            "m",
+            "l"
+          ]
+        },
+        "parent": {
+          "type": "string",
+          "required": false
+        }
+      },
+      "region": "body",
+      "holds": true,
+      "elements": []
+    },
+    "host": {
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true
+        },
+        "height": {
+          "type": "length",
+          "required": false
+        },
+        "parent": {
+          "type": "string",
+          "required": false
+        }
+      },
+      "region": "body",
+      "keeps_node": true,
+      "slot": true,
+      "elements": [],
+      "needs_pin_block": true
+    }
+  },
+  "blocks_later": [
+    "rows",
+    "steps",
+    "spark",
+    "actions",
+    "visual"
+  ],
+  "blocks_held": [
+    "part",
+    "widget",
+    "compare",
+    "need"
+  ],
+  "block_flags": {
+    "region": {
+      "values": [
+        "head",
+        "body"
+      ],
+      "default": "body",
+      "note": "where a block is drawn: the first top-level block with region head is the tip's heading (drawn and read first); every other block keeps the template's order"
+    },
+    "name_field": {
+      "type": "string",
+      "note": "for a block with the region head: the field whose words name the tip (the pin's accessible name) and that a description leaves out when it only repeats the item's name; a head block with none is named by what it says (its flatten words)"
+    },
+    "holds": {
+      "type": "boolean",
+      "note": "the block is a group: other blocks name it in parent and draw inside it"
+    },
+    "keeps_node": {
+      "type": "boolean",
+      "note": "the block's id names a node the page keeps through a redraw: its id is used once among the blocks of its type, a redraw that keeps the id keeps the node and calls renew(record, id, kind, mode, block, ctx), and render returns a mount (a node with none is drawn again); a block of the engine's own host type is also a slot (below)"
+    },
+    "slot": {
+      "type": "boolean",
+      "note": "the engine's own host block only: the block's id is a host slot, listed in the tip event's slots and bound by the handler the page gives host()"
+    },
+    "needs_pin": {
+      "type": "list",
+      "note": "fields that, set to true, need a pinned tip (Copy)"
+    },
+    "needs_pin_block": {
+      "type": "boolean",
+      "note": "the block is left out of a hint and drawn in a pin"
+    },
+    "pressable": {
+      "values": [
+        "always",
+        "by_content"
+      ],
+      "note": "a hint leaves out what a reader can press only in a pin: always means the block can be pressed, by_content means the block says so from its own data (a link in text, a control in html: a door block gives the test as pressable_by(block))"
+    },
+    "elements": {
+      "type": "list",
+      "note": "the theme elements (rules.tip_theme.blocks) the block draws; a node of the block carries the class of an element it names, never another's"
+    },
+    "width": {
+      "values": [
+        "auto",
+        "wide",
+        "fit"
+      ],
+      "default": "auto",
+      "note": "whether the block makes the tip wide: auto draws the wide tip when the block mounts (a chart), wide draws it whenever the block draws a node, mounting or not, fit never makes it wide, so a mounting block (a sparkline, a dot) draws inside the tip's own width; a group of blocks in a row still makes it wide"
+    }
+  },
+  "tones": [
+    "success",
+    "warning",
+    "danger",
+    "info"
+  ],
+  "labels": {
+    "defaults": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "copy_failed": "Copy failed",
+      "close": "Close",
+      "pin": "Pin",
+      "not_available": "Not available:",
+      "pinned": "{label}: details pinned. Tab to reach them.",
+      "code_line": "code: {first}",
+      "code_line_empty": "code, 1 line",
+      "code_lines": "code, {n} lines, starting {first}",
+      "code_lines_empty": "code, {n} lines",
+      "more": "More",
+      "more_pinned": "More when pinned"
+    }
+  },
+  "icons": {
+    "keys": [
+      "pin",
+      "close",
+      "more",
+      "title"
+    ]
+  },
+  "open": {
+    "values": [
+      "hint",
+      "pin"
+    ]
+  },
+  "engine_fields": [
+    "tip_index",
+    "tip_id"
+  ],
+  "names": {
+    "pattern": "^[a-z][a-z0-9_]*$",
+    "r_reserved": [
+      "if",
+      "else",
+      "repeat",
+      "while",
+      "function",
+      "for",
+      "next",
+      "break",
+      "in"
+    ]
+  },
   "events": {
     "tip": {
-      "name": "hovercraft:tip",
+      "name": "hc:tip",
       "fields": {
         "state": {
           "type": "enum",
@@ -347,7 +2353,7 @@
       }
     },
     "copy": {
-      "name": "hovercraft:copy",
+      "name": "hc:copy",
       "fields": {
         "id": {
           "type": "id",
@@ -387,7 +2393,7 @@
       }
     },
     "hint": {
-      "name": "hovercraft:hint",
+      "name": "hc:hint",
       "fields": {
         "state": {
           "type": "enum",
@@ -449,5 +2455,10 @@
         }
       }
     }
+  },
+  "core_inputs": {
+    "number_format": "64fbf8ae79a78f3f6fccac838402df5ff106e9fb87241ea90c3aa9eaa5095aa9",
+    "markdown": "48ca7b3435ce08077f581cd9670fabfeb7da17ea7ab229cb74907ae26868ce8c",
+    "preset_rules": "4c78d00314a0ee4693d1ba612a01243a1c116841d6324f6a6ebeca3e3501ce0e"
   }
 }

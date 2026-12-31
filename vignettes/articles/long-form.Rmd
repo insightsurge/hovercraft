@@ -45,6 +45,19 @@ tip_on(
 )
 ```
 
+A hint whose long form waits for a pin says so in a small line under its words, "More when pinned". When your own words
+already say it, `cue = FALSE` leaves the line out (needs hovercraft 0.2.0):
+
+```{r}
+tip_on(
+  htmltools::tags$span("ADLB", tabindex = "0"),
+  "Laboratory data. Pin for the details.",
+  more = tip_more("One row per subject, test and visit.", on = "pin", cue = FALSE),
+  pin = TRUE,
+  id = "adlb"
+)
+```
+
 ## The button
 
 These apply only with the default `on = "button"`; with another moment they stop with an error.
@@ -52,6 +65,8 @@ These apply only with the default `on = "button"`; with another moment they stop
 - `label =` changes the words: one string for "More", or `c(more = "Show all", less = "Show less")`.
 - `as = "link"` draws an italic text link in place of a button, and `where = "start"` or `"end"` puts the control on the
   side you choose. A link sits at the start by default, a button at the end.
+- `where = "top"` puts More in the tip's top corner as an icon button, beside the pin button (beside Close in a pinned
+  tip). It cannot be a link.
 - `pin = TRUE` makes the button pin the tip too, so the long form stays when the pointer leaves. It needs a tip that can
   pin: `pin = TRUE` and an `id` on the tag, or `rows = tip_spec(pin = TRUE)` and an `id` on `tip_table()`.
 
@@ -67,6 +82,21 @@ tip_on(
   ),
   pin = TRUE,
   id = "adae"
+)
+```
+
+## How tall it grows
+
+The long form of a hint scrolls once it is 20 rem tall (320 pixels at the browser's usual text size), or half the window
+if that is less. `tip_style(more_height = )` sets another height, a whole number of pixels from 120 to 960, for a page, a
+table or one tag (needs hovercraft 0.2.0). A hint still stays inside the window, and a pinned tip scrolls as a whole.
+
+```{r}
+tip_on(
+  htmltools::tags$span("ADVS", tabindex = "0"),
+  "Vital signs",
+  more = "One row per subject, test and visit, with the method of every measurement.",
+  style = tip_style(more_height = 480)
 )
 ```
 

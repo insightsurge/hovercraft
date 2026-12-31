@@ -1,0 +1,47 @@
+---
+title: "A chart drawn only while the tip is open"
+description: >
+  A plot in a tip that Shiny draws when the tip opens and throws away when it closes, one plot for two buttons.
+---
+
+```{r, include = FALSE}
+source("_recipes.R")
+id <- "live-chart"
+```
+
+```{r, echo = FALSE}
+recipe_needs(id)
+```
+
+## The problem
+
+Each clinic's button shows a small chart of its visits in its tip. By default the chart, once drawn, is kept in the
+page, hidden, while its tip is closed. Here the chart should go when the tip closes and be drawn again, fresh, the next
+time a tip opens.
+
+```{r, echo = FALSE}
+recipe_show(id)
+```
+
+## The app
+
+```{r, eval = FALSE, code = recipe_code(id)}
+```
+
+## How it works
+
+The template holds `tip_output("trend_plot", keep_alive = FALSE)`. Until a tip first opens, the output waits out of
+sight in the page, with either setting. The difference is what happens when the tip closes:
+
+- `keep_alive = TRUE`, the default, parks the drawn output in a hidden holder. Opening the tip again shows it at once,
+  and it is drawn again only if something it reads has changed. This suits a form whose inputs must keep their values.
+- `keep_alive = FALSE` unbinds the output and removes it from the page; the next open builds it again, and Shiny draws
+  the plot again.
+
+Both buttons share one plot. `events = "hint"` sends `input$north_hint` and `input$south_hint` when a tip
+shows, and the server keeps the open clinic in a `reactiveVal()` that the plot reads. The tips do not pin
+(`pin = FALSE`): the chart is only to look at.
+
+## See also
+
+`r recipe_book(id)`

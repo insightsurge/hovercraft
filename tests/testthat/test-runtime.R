@@ -3,6 +3,8 @@ skip_if_not_installed("withr")
 # Every dependency this package makes must work in another R process than the one that made it: R Markdown and Quarto
 # cache a chunk's dependencies, and Shiny's `bindCache()` can replay them from a cache that outlives the process.
 describe("the dependencies of a tag", {
+  reset_templates()
+  withr::defer(reset_templates())
   build <- function() {
     list(
       tip_on(
@@ -16,7 +18,7 @@ describe("the dependencies of a tag", {
       ),
       tip_on(htmltools::tags$button("Off", disabled = NA), "Off", when_disabled = "why"),
       tip_define(card = tip_template(tip_text("{{ a }}"))),
-      htmltools::tags$div(use_hovercraft(style = tip_style("sober", theme = list("--hovercraft-tip-bg" = "#1b3a6b"))))
+      htmltools::tags$div(use_hovercraft(style = tip_style("sober", theme = list("--hc-tip-bg" = "#1b3a6b"))))
     )
   }
   all_deps <- function(x) htmltools::resolveDependencies(htmltools::findDependencies(x))

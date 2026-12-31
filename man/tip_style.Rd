@@ -9,10 +9,15 @@ tip_style(
   ...,
   theme = NULL,
   class = NULL,
+  shape = NULL,
+  join = NULL,
+  pulse = NULL,
   motion = NULL,
   gap = NULL,
   max_width = NULL,
-  pin_width = NULL
+  pin_width = NULL,
+  more_height = NULL,
+  toolbar = NULL
 )
 }
 \arguments{
@@ -21,14 +26,30 @@ inherit. A string with \code{:} or \verb{;} is not a preset: \code{style} is not
 
 \item{...}{Must be empty. It makes a misspelt argument an error.}
 
-\item{theme}{A \code{\link[=tip_theme]{tip_theme()}}, a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}, a named list of roles (\code{list(bg = "#1b3a6b")}), a named list of
-CSS variables, or \code{NULL} (the default).}
+\item{theme}{A \code{\link[=tip_theme]{tip_theme()}} (roles, base and blocks), a \code{\link[bslib:bs_theme]{bslib::bs_theme()}}, a named list of roles
+(\code{list(bg = "#1b3a6b")}), a named list of CSS variables, or \code{NULL} (the default).}
 
 \item{class}{Class names for the tip box, \code{""} to clear an inherited class, or \code{NULL} (the default) to inherit. See
 the section on the class.}
 
-\item{motion}{How a tip enters: \code{"fade"}, \code{"slide"} or \code{"none"}, or \code{NULL} (the default) to inherit. A page that sets
-no motion has none. See the section on size and motion.}
+\item{shape}{How the tip box itself is drawn, or \code{NULL} (the default) to inherit: \code{"card"} (the default rounded
+box), \code{"cut"}, \code{"pill"}, \code{"offset"} or \code{"edge"}, or a \code{\link[=tip_shape]{tip_shape()}} for its intensity and colour. See the section
+on the shape.}
+
+\item{join}{How a tip joins its item (an arrow, unless the preset says otherwise): \code{"arrow"}, \code{"line"}, \code{"leader"},
+\code{"curve"} or \code{"none"}; a \code{\link[=tip_join]{tip_join()}} for its size, anchor and colour too; or \code{NULL} (the default) to inherit. See
+the section on size and motion.}
+
+\item{pulse}{How the pulse of an item is drawn, or \code{NULL} (the default) to inherit: \code{"glow"} (the default
+look, a soft glow),
+\code{"ring"} (a ring that grows out and fades), \code{"halo"} (a filled band that grows out and fades), \code{"dot"} (a dot at
+the item's top end) or \code{"underline"} (a bright stretch along its lower edge). It turns nothing on: an item has a
+pulse by \code{pulse = TRUE} in \code{\link[=tip_on]{tip_on()}} or \code{\link[=tip_spec]{tip_spec()}}. The nearest look wins: an item's own word, then the style
+or the preset that carries a look on the element nearest the item (a style beats a preset on one element); the
+preset \code{"none"} and a preset with no look say nothing, so a farther look stays. See the section on the pulse.}
+
+\item{motion}{How a tip moves: a word for how it enters, or a \code{\link[=tip_motion]{tip_motion()}}, or \code{NULL} (the default) to inherit. A
+page that sets no motion fades its tips in and out, unless its preset enters another way.}
 
 \item{gap}{The space between the tag and the tip, in pixels: a whole number from 0 to 24, or \code{NULL} (the default) to
 inherit.}
@@ -38,25 +59,56 @@ inherit. It is also kept inside the window.}
 
 \item{pin_width}{The widest a pinned tip grows, in pixels: a whole number from 240 to 720, or \code{NULL} (the default) to
 inherit.}
+
+\item{more_height}{How tall the long form of a hint (\code{\link[=tip_more]{tip_more()}}) grows before it scrolls, in pixels: a whole number
+from 120 to 960, or \code{NULL} (the default) to inherit. With nothing set it is 20 rem (320 pixels at the browser's
+usual text size) or half the window, whichever is less. A hint is also kept inside the window, and a pinned tip
+scrolls as a whole, so this does not change it.}
+
+\item{toolbar}{The look of the buttons area, a \code{\link[=tip_toolbar]{tip_toolbar()}} (its offset, chip, rounded corners and icons), or
+\code{NULL} (the default) to inherit. See the section on the buttons area.}
 }
 \value{
-A \code{hovercraft_style} object, to give as \verb{style =} to \code{\link[=tip_on]{tip_on()}} or \code{\link[=use_hovercraft]{use_hovercraft()}}. Its fields are
+A \code{hc_style} object, to give as \verb{style =} to \code{\link[=tip_on]{tip_on()}} or \code{\link[=use_hovercraft]{use_hovercraft()}}. Its fields are
 internal; pass the object on.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner and font), a class
-on the tip box, and how it enters and how big it is. Give the result as \verb{style =} to \code{\link[=tip_on]{tip_on()}} for one tag, or to
-\code{\link[=use_hovercraft]{use_hovercraft()}} for the whole page.
-A part left out is left alone: it is inherited from the page, or from the page's own bslib variables.
+Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner, font and each part
+of a tip), the shape of the tip box, how it joins its item, the look of its buttons area, a class on the tip box,
+and how it enters and how big it is. Give the
+result as \verb{style =} to \code{\link[=tip_on]{tip_on()}} for one tag, to \code{\link[=tip_table]{tip_table()}} or \code{\link[=tip_spec]{tip_spec()}}, or to \code{\link[=use_hovercraft]{use_hovercraft()}} for the
+whole page.
+A preset is a look to edit: give it with the theme and toolbar you want changed, as in
+\code{tip_style("modern", theme = tip_theme(heading = tip_box(fill = "#b91c1c")))}, and it keeps the rest.
+A preset was drawn as a whole. What you add on top of it, such as a shape, a join or a colour, is not checked against
+it, and can give a result its author did not plan, better or worse. Try the mix before you ship it.
+A part left out is left alone: it is inherited from the page, or from the page's own bslib variables. A style for
+every page of an app can also be set once, with \code{options(hovercraft.style = )}; see \link{hovercraft-options}.
 }
 \details{
-A value set nearer the tip wins: a tag's \code{style} beats the page's. A theme is merged role by role, so a tag that sets
-only \code{bg} keeps the page's \code{text}. A preset is replaced as a whole by the nearer one, and \code{"none"} clears an
-inherited preset. A theme beats a preset set at the same place or further out, role by role, so
-\code{tip_style("sober", theme = ...)} is sober with those roles changed; a preset set nearer the tip than a theme beats
-that theme.
+A value set nearer the tip wins: a tag's \code{style} beats the page's. A theme is merged value by value, so a tag that
+sets only \code{bg} keeps the page's \code{text}, and a block it leaves out keeps the page's. A preset is replaced as a whole
+by the nearer one, and \code{"none"} clears an inherited preset. A theme beats a preset set at the same place or further
+out, value by value, so \code{tip_style("sober", theme = ...)} is sober with those values changed; a preset set nearer
+the tip than a theme beats that theme.
+
+A theme given with a preset is checked for contrast against that preset: a role the theme leaves out, such as the
+fill or the code background, is taken from the preset, and so are its \code{muted}, \code{link}, \code{accent} and \code{focus} colours,
+which are measured on the fill the theme gives. The warning names the ones to give in \code{tip_theme(base = tip_base())}.
+A theme made beforehand and kept in a variable was already checked against the default tip of bslib when it was made.
+A preset set for the whole page in \code{\link[=use_hovercraft]{use_hovercraft()}} is not known to a tag's theme, which is checked against the
+default of bslib.
 }
+\section{High contrast}{
+
+The preset \code{"contrast"} is for readers with low vision and for a projector: black on white, or white on black in
+dark mode, with a 2 pixel edge, bold labels, a 3 pixel focus ring and no shadow. Its own words are at 7:1 or more on
+its fill, light and dark, the enhanced level of the web's accessibility guidelines. A theme given with it is checked
+at 4.5:1, as with any preset, and the colours of a \code{\link[=tip_badge]{tip_badge()}} with a \code{status} are the page's. When a reader's
+system forces its own colours, those win over every preset. Give it to the whole page, \code{use_hovercraft(style = "contrast")}, or to one tag.
+}
+
 \section{The class}{
 
 \code{class} puts class names on the tip box, so your own CSS can restyle it. Give class names as a vector
@@ -69,34 +121,88 @@ with a line in its console. The nearest class wins as a whole and the classes ar
 
 \section{Size and motion}{
 
-\code{motion} is how a tip enters: \code{"fade"}, \code{"slide"} (it moves four pixels from its side while it fades) or \code{"none"}.
-\code{gap} is the space between the tag and the tip, \code{max_width} the widest a hint grows, and \code{pin_width} the widest a
-pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
-engine's page contract, so a value outside one stops with an error that names it. A tip is also kept inside the
-window.
+\code{motion} is how a tip moves: a word for how it enters (\code{"fade"}, \code{"slide"}, \code{"rise"}, \code{"scale"}, \code{"pop"} or
+\code{"none"}), or a \code{\link[=tip_motion]{tip_motion()}} with its exit, speed, what happens between two items and the delay. \code{join}
+is how a tip joins its item: \code{"arrow"} (the default, unless the preset says otherwise), \code{"line"},
+\code{"leader"} (an elbow with a dot on the item), \code{"curve"} or \code{"none"}; a \code{\link[=tip_join]{tip_join()}} adds its size, where along
+the item it lands, and its colour. A table row's tip opens at the pointer and draws no join; the tips of cells and
+headers draw one.
+\code{gap} is the space between the tag and the tip, \code{max_width} the widest a hint grows, \code{pin_width} the widest a
+pinned tip grows, and \code{more_height} how tall the long form of a hint grows, all in pixels and all whole numbers. R
+checks them against the ranges in the hovercraft tip engine's page contract, so a value outside one stops with an
+error that names it. A tip is also kept inside the window.
 
 They are written the way a theme is, on the page or on one tag, and a value set nearer the tip wins, one value at a
-time: a tag that sets only \code{gap} keeps the page's \code{motion}. They apply with a preset or without one.
-A reader's reduced-motion setting always wins over \code{"fade"} and \code{"slide"}; the hovercraft tip engine does this, and
-nothing here switches it off.
+time: a tag that sets only \code{gap} keeps the page's \code{motion}, and \code{motion} merges part by part. They apply with a
+preset or without one.
+A reader's reduced-motion setting always wins over every entrance but \code{"none"}, leaving only a very short fade; the
+hovercraft tip engine does this, and nothing here switches it off.
 
-There is no \code{delay} argument: the hovercraft tip engine reads the delay before a hint shows only from the file of a
-preset.
+A preset has a delay of its own, which \code{tip_motion(delay = )} changes.
+}
+
+\section{The shape}{
+
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+\code{shape} says how the tip box itself is drawn: \code{"card"} (the default, a rounded box), \code{"cut"} (the corner nearest the
+item cut at 45 degrees; a larger rounded corner in a browser that cannot cut one), \code{"pill"} (fully rounded ends; a
+pinned tip's corner is held to 24 pixels; the arrow only above or below a wide tip, else a line), \code{"offset"} (a thick
+edge and a hard offset shadow) or \code{"edge"} (a bar in the accent colour on the start edge, and a small triangle on
+the edge that faces the item instead of an arrow). Give a \code{\link[=tip_shape]{tip_shape()}} to set its intensity or colour too. A preset
+may carry a shape, and a shape given with it changes only that, as \code{gap} does; a preset given in \code{\link[=use_hovercraft]{use_hovercraft()}}
+replaces the shape that \code{options(hovercraft.style = )} gives. On a phone, where a pinned tip is a sheet at the
+bottom, and in a tip drawn in place, the box stays a card.
+}
+
+\section{The buttons area}{
+
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+\code{toolbar} is a \code{\link[=tip_toolbar]{tip_toolbar()}}: how far the buttons area (the pin button, Close and More) sits in from the tip's
+edges, whether a chip sits behind it, whether its buttons are round, and their icons. The values a preset sets for
+these are changed one at a time, as \code{gap} is. A \code{\link[=tip_toolbar]{tip_toolbar()}} given alone as \verb{style =} means the same as
+\code{tip_style(toolbar = )}.
+}
+
+\section{The pulse}{
+
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+\code{pulse} chooses how the glow around an item is drawn; the items that glow are those given \code{pulse = TRUE} (or a
+look) in \code{\link[=tip_on]{tip_on()}} and \code{\link[=tip_spec]{tip_spec()}}. Every look holds still under reduced motion, and under forced colours is
+an outline or a mark in the system's highlight colour. The \code{"dot"} and \code{"underline"} looks draw on the item's
+\verb{::before}, so an item that already uses it for something else, such as the sort arrows of a table header,
+should keep to \code{"glow"}, \code{"ring"} or \code{"halo"}. A preset can carry a look of its own, the engine's preset files
+taking a \code{pulse} key; no preset of the package carries one yet. The nearest look wins: an item's own word,
+then a style's \code{pulse} or the look of a preset, on the element nearest the item; a style beats a preset on one
+element.
+
+The colour of the glow is the \code{pulse} role of the theme (\code{tip_theme(pulse = c(light = "#c026d3", dark = "#f0abfc"))}, or one colour for both modes: \code{tip_theme(pulse = "#c026d3")}), else the accent colour of the theme or
+the preset, else Bootstrap's primary colour. The speed of every look is the \code{speed} of \code{\link[=tip_motion]{tip_motion()}}: \code{"fast"}
+makes each look take 0.6 of the time it takes by default, \code{"slow"} 1.8 times as long, and \code{"normal"} (the default)
+leaves it. Neither the colour nor the speed is a part of \verb{pulse =}: both come through the style's \code{theme} and
+\code{motion}, so a tag, a page and \code{options(hovercraft.style)} all give them, the nearest value winning. A \code{delay} in
+\code{\link[=tip_motion]{tip_motion()}} does not reach the pulse, whose own stagger spaces items that start together. A reader who asks for
+less motion sees the pulse held still, at any speed.
 }
 
 \section{Themes on one tag}{
 
-A theme given to a tag sets the roles \code{bg}, \code{text}, \code{border}, \code{code_bg}, \code{radius}, \code{shadow} and \code{font}. CSS variables
-given as a list of names that start with \verb{--} reach the tip only from the page, not from a tag, because a tip is
-drawn away from its tag.
+A theme given to a tag sets whatever a \code{\link[=tip_theme]{tip_theme()}} sets: the roles \code{bg}, \code{text}, \code{border}, \code{code_bg}, \code{pulse},
+\code{radius}, \code{shadow} and \code{font}, and the base and blocks given with \code{\link[=tip_base]{tip_base()}}, \code{\link[=tip_font]{tip_font()}} and \code{\link[=tip_box]{tip_box()}}. CSS
+variables given as a list of names that start with \verb{--} reach the tip only from the page, not from a tag, because a
+tip is drawn away from its tag.
 }
 
 \examples{
 tip_style("sober")
+tip_style("contrast") # for low vision and projectors
 tip_style("sober", theme = tip_theme(light = list(bg = "#1b3a6b", text = "#ffffff")))
 tip_style(class = "wide")
 tip_style(class = "") # clears a class set above
 tip_style("sober", motion = "slide", max_width = 280)
+tip_style(more_height = 480) # room for a long form
+tip_style("modern", shape = "pill")
+tip_style("modern", toolbar = tip_toolbar(offset = -12, chip = TRUE, rounded = TRUE))
+tip_style(join = tip_join("curve", size = 2.5, anchor = "start"))
 use_hovercraft(style = tip_style(motion = "fade", gap = 10))
 tip_on(
   htmltools::tags$button("Run"),
@@ -106,18 +212,24 @@ tip_on(
 }
 \seealso{
 Other tooltips:
+\code{\link{hovercraft-options}},
+\code{\link[=tip_base]{tip_base()}},
 \code{\link{tip_blocks}},
 \code{\link[=tip_define]{tip_define()}},
+\code{\link[=tip_join]{tip_join()}},
 \code{\link[=tip_marker]{tip_marker()}},
 \code{\link[=tip_more]{tip_more()}},
+\code{\link[=tip_motion]{tip_motion()}},
 \code{\link[=tip_on]{tip_on()}},
 \code{\link[=tip_output]{tip_output()}},
 \code{\link[=tip_presets]{tip_presets()}},
 \code{\link{tip_server}},
+\code{\link[=tip_shape]{tip_shape()}},
 \code{\link[=tip_spec]{tip_spec()}},
 \code{\link[=tip_table]{tip_table()}},
 \code{\link[=tip_template]{tip_template()}},
 \code{\link[=tip_theme]{tip_theme()}},
+\code{\link[=tip_toolbar]{tip_toolbar()}},
 \code{\link[=use_hovercraft]{use_hovercraft()}}
 }
 \concept{tooltips}

@@ -43,7 +43,7 @@ run_code <- function(code, exports = book_exports()) {
         }
       },
       warning = function(w) {
-        if (!inherits(w, "hovercraft_warning_template")) {
+        if (!inherits(w, "hc_warning_template")) {
           state$warnings <- c(state$warnings, conditionMessage(w))
         }
         invokeRestart("muffleWarning")

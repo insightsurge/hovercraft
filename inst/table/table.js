@@ -5,6 +5,14 @@
 // data (`DT::replaceData()`, `reactable::updateReactable()`) keeps tips that follow the data. Nothing here is the
 // engine's own state.
 (() => {
+  if (window.Hovercraft?.table) return;
+  if (typeof window.Hovercraft?.register !== 'function') {
+    console.warn(
+      'hovercraft: the table script needs the hovercraft tip engine loaded before it, and it was not, so the script is left out.',
+    );
+    return;
+  }
+
   // `spec` is { attrs: { name: value }, record: name of the record attribute, needs: [fields the tip reads] }; `record`
   // is the row's JSON, or null. A tip whose own fields are all blank in this record (an NA cell) has no tip.
   const blank = (spec, record) => {
@@ -198,7 +206,7 @@
   // inside a panel belongs to a table the panel holds (a DT with `scrollX` in the long form), never to the row's table:
   // sizing the panel by its own content would shrink it to nothing.
   const own = (p, selector) =>
-    [...p.root.querySelectorAll(selector)].find((box) => !box.closest('[data-hovercraft-panel]')) ?? null;
+    [...p.root.querySelectorAll(selector)].find((box) => !box.closest('[data-hc-panel]')) ?? null;
   const scrollerOf = (p) =>
     p.kind === 'dt'
       ? (own(p, '.dataTables_scrollBody') ?? own(p, '.dataTables_wrapper') ?? p.root)
@@ -257,10 +265,10 @@
     const holder = doc.createElement(dt ? 'tr' : 'div');
     const cell = doc.createElement(dt ? 'td' : 'div');
     const box = doc.createElement('div');
-    holder.className = 'hovercraft-panel';
-    holder.setAttribute('data-hovercraft-panel', '');
-    cell.className = 'hovercraft-panel-cell';
-    box.className = 'hovercraft-panel-box';
+    holder.className = 'hc-panel';
+    holder.setAttribute('data-hc-panel', '');
+    cell.className = 'hc-panel-cell';
+    box.className = 'hc-panel-box';
     if (!dt) {
       holder.setAttribute('role', 'row');
       cell.setAttribute('role', 'cell');
@@ -291,13 +299,18 @@
         if (p.holder.isConnected && !box.contains(document.activeElement)) p.hadFocus = false;
       });
     });
-    // DT listens on its table for a press on a row (it selects rows on `mousedown`) and for a click on a cell
-    // (`cell_clicked`), and would take the panel for one of its rows, so these stop at the panel's row. A widget in the
-    // panel that listens on the page still needs the press: selectize closes its list, and keeps the focus while an
-    // option is picked, by a jQuery handler on `document`. The press is handed to the jQuery handlers outside the table.
+    // DT listens on its table for a press on a row (it selects rows on `mousedown`), for a click on a cell
+    // (`cell_clicked`) and for a double click (an editable cell), and would take the panel for one of its rows, so these
+    // stop at the panel's row. The page still needs them: selectize closes its list, and keeps the focus while an option
+    // is picked, by a jQuery handler on `document`, and an app's own buttons often answer through a handler it delegates
+    // there (`$(document).on('click', '.my-button', ...)`). Each is handed to the jQuery handlers outside the table.
     if (dt) {
-      for (const type of ['click', 'mousedown', 'dblclick']) holder.addEventListener(type, (e) => e.stopPropagation());
-      holder.addEventListener('mousedown', (e) => passOn(e, p.root));
+      for (const type of ['click', 'mousedown', 'dblclick']) {
+        holder.addEventListener(type, (e) => {
+          e.stopPropagation();
+          passOn(e, p.root);
+        });
+      }
     }
     return p;
   };
@@ -386,7 +399,7 @@
     if (!cfg?.panel) {
       // The table is drawn again without a panel: what it had made goes.
       panelTables.delete(el);
-      jq?.(el).off('.hovercraftPanel');
+      jq?.(el).off('.hcPanel');
       return;
     }
     panelCfg = cfg.panel;
@@ -399,8 +412,8 @@
     // made (the table may come after this hook) and the next render of the same element replaces it.
     if (jq) {
       jq(el)
-        .off('.hovercraftPanel')
-        .on('draw.dt.hovercraftPanel column-visibility.dt.hovercraftPanel', () => syncPanels(el, cfg.panel.id));
+        .off('.hcPanel')
+        .on('draw.dt.hcPanel column-visibility.dt.hcPanel', () => syncPanels(el, cfg.panel.id));
     }
   };
 
@@ -449,18 +462,18 @@
     };
   };
 
-  // A template name stands for its blocks (R builds the name from them), so a name that is already defined is left alone:
-  // DT asks for the templates before it draws (see `tip_table_dt()`), and the widget's render hook asks again.
+  // A template name stands for its blocks (R builds the name from them), so a name that is already defined is left
+  // alone: DT asks for the templates before it draws (see `table_dt()`), and the widget's render hook asks again.
+  // A name is kept only once the hovercraft tip engine took it, so a call made before the engine loads is made again.
   const defined = new Map();
   const define = (defines, desc, park, open) => {
     if (desc) descClass = desc;
     if (open) [openAttribute, pinnedValue] = [open.attribute, open.pinned];
     for (const [name, blocks] of Object.entries(defines ?? {})) {
       if (defined.get(name) === blocks) continue;
-      window.Hovercraft?.define(name, JSON.parse(blocks));
-      defined.set(name, blocks);
+      if (window.Hovercraft?.define(name, JSON.parse(blocks))) defined.set(name, blocks);
     }
-    for (const id of park ?? []) window.HovercraftShiny?.park(id);
+    for (const id of park ?? []) window.Hovercraft?.shiny?.park(id);
   };
 
   // DT: the row and cell callbacks R writes into the table's options call `mark` with the row's data; the header cells
@@ -483,9 +496,9 @@
   };
   const rowClass = (rowInfo, fields) => {
     if (!rowInfo || rowInfo.aggregated) return '';
-    const own = `hovercraft-row-${rowInfo.index}`;
+    const own = `hc-row-${rowInfo.index}`;
     if (!fields?.length) return own;
-    return `${own} hovercraft-rec-${toBase64Url(recordFrom(fields, (field) => rowInfo.values?.[field]))}`;
+    return `${own} hc-rec-${toBase64Url(recordFrom(fields, (field) => rowInfo.values?.[field]))}`;
   };
 
   // reactable keeps no row data in the page, so R puts a class on each row, cell and header cell (its own `rowClass`,
@@ -495,31 +508,29 @@
   const reactable = (el, cfg) => {
     // The record a row's class holds, or null: a cell reads its row's.
     const recordOf = (node) => {
-      const row = node.matches('[class*="hovercraft-rec-"]') ? node : node.closest('[class*="hovercraft-rec-"]');
-      const hit = /(?:^|\s)hovercraft-rec-([A-Za-z0-9_-]+)(?:\s|$)/.exec(row?.getAttribute('class') ?? '');
+      const row = node.matches('[class*="hc-rec-"]') ? node : node.closest('[class*="hc-rec-"]');
+      const hit = /(?:^|\s)hc-rec-([A-Za-z0-9_-]+)(?:\s|$)/.exec(row?.getAttribute('class') ?? '');
       return hit ? fromBase64Url(hit[1]) : null;
     };
-    const pick = (node, prefix) => {
-      const hit = new RegExp(`(?:^|\\s)hovercraft-${prefix}-(\\d+)(?:-(\\d+))?(?:\\s|$)`).exec(
-        node.getAttribute('class') ?? '',
-      );
+    const pick = (node, stem) => {
+      const hit = new RegExp(`(?:^|\\s)${stem}(\\d+)(?:-(\\d+))?(?:\\s|$)`).exec(node.getAttribute('class') ?? '');
       return hit ? [Number(hit[1]), hit[2] === undefined ? null : Number(hit[2])] : null;
     };
     const apply = () => {
       let changed = false;
-      for (const node of el.querySelectorAll('[class*="hovercraft-row-"]')) {
-        const at = pick(node, 'row');
+      for (const node of el.querySelectorAll('[class*="hc-row-"]')) {
+        const at = pick(node, 'hc-row-');
         if (at && cfg.rows) changed = mark(node, cfg.rows, recordOf(node), at[0] + 1) || changed;
       }
-      for (const node of el.querySelectorAll('[class*="hovercraft-cell-"]')) {
-        const at = pick(node, 'cell');
+      for (const node of el.querySelectorAll(`[class*="${cfg.classes.cell}"]`)) {
+        const at = pick(node, cfg.classes.cell);
         const spec = at && cfg.cells[at[0]];
         if (spec) changed = mark(node, spec, recordOf(node), at[1] + 1) || changed;
       }
       // reactable puts `headerClassName` on the filter cell under the header too (`filterable = TRUE`); the tip belongs to
       // the header cell only, so the filter box stays free for the reader to use and nothing is described twice.
-      for (const node of el.querySelectorAll('[class*="hovercraft-head-"]:not(.rt-td-filter)')) {
-        const at = pick(node, 'head');
+      for (const node of el.querySelectorAll(`[class*="${cfg.classes.head}"]:not(.rt-td-filter)`)) {
+        const at = pick(node, cfg.classes.head);
         const spec = at && cfg.headers[at[0]];
         if (spec) changed = mark(node, spec, null, null) || changed;
       }
@@ -638,21 +649,24 @@
     settle();
   };
 
-  window.HovercraftTable = Object.freeze({
-    mark,
-    define,
-    claim,
-    panels: panelsInit,
-    panelFor,
-    opensInPlace,
-    dropPanel,
-    // For the tests: how many observers of a table's width are alive.
-    stats: () => ({ observers: scrollers.size, panels: panels.size }),
-    headers,
-    reactable,
-    keyboard,
-    dtRecord,
-    dtRow,
-    rowClass,
-  });
+  window.Hovercraft.register(
+    'table',
+    Object.freeze({
+      mark,
+      define,
+      claim,
+      panels: panelsInit,
+      panelFor,
+      opensInPlace,
+      dropPanel,
+      // For the tests: how many observers of a table's width are alive.
+      stats: () => ({ observers: scrollers.size, panels: panels.size }),
+      headers,
+      reactable,
+      keyboard,
+      dtRecord,
+      dtRow,
+      rowClass,
+    }),
+  );
 })();
