@@ -91,6 +91,7 @@ describe("a selectize and a delegated handler in a DT row card shown in place", 
   it("takes a pick, single and multiple, and leaves DT's single selection alone", {
     page$click_at(sprintf("%s td", row_css("one", 3)))
     page$wait_reported("one_rows_selected", "JSON.stringify([].concat(v)) === '[3]'")
+    page$wait_reported("one_cell_clicked", "v && v.row === 3")
     clicked <- page$reported("one_cell_clicked")
     # The pointer rests on row 3, whose hint opens after the engine's 300 ms delay (no signal says the timer has run
     # out). The card must still open on row 1, as it does on a slow runner, where this delay is spent on the round trip.

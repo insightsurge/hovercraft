@@ -197,7 +197,7 @@ describe("the More button on a tag", {
     expect_gt(after$bottom, short$bottom + 20)
     expect_lte(abs(after$left - short$left), 1)
     # The hint's own input said it was shown once, and the growth sent nothing.
-    expect_identical(page$reported("go_tip_hint")$state, "shown")
+    page$wait_reported("go_tip_hint", "v.state === 'shown'")
     expect_identical(page$evaluate("window.hints"), 0L)
     expect_identical(page$problems(), character())
   })
@@ -214,7 +214,7 @@ describe("the More button on a tag", {
     expect_lt(after$height, before$height - 20)
     expect_identical(after$side, "below")
     expect_lte(abs(after$top - before$top), 1)
-    expect_identical(page$reported("go_tip_hint")$state, "shown")
+    page$wait_reported("go_tip_hint", "v.state === 'shown'")
     expect_identical(page$evaluate("window.hints"), 0L)
   })
 
@@ -403,7 +403,7 @@ describe("the More button on a tag", {
     page$press("p", wait = 0)
     page$wait_pinned()
     page$wait_for(strip_button)
-    expect_identical(page$reported("pn_tip_pin")$state, "pinned")
+    page$wait_reported("pn_tip_pin", "v.state === 'pinned'")
     expect_no_match(box_of("<pin>")$text, "long form of the pinned")
     expect_identical(button_text(), "More")
     page$press_more()
