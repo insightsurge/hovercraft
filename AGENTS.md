@@ -5,8 +5,10 @@ in from one record, such as a table row. R builds the tags and writes data attri
 vendored under `inst/engine/`, does the showing. The package is young, and its files may still move.
 
 Rules for everyone who works here, person or AI, are in `.agents/rules/`; `.claude/rules` is a link to that folder, so
-edit a rule there. Some tools give their AI the matching file. If yours has not, read the file for your area
-in full before starting, and before creating a file in `R/`, `tests/`, `inst/` or `.github/`.
+edit a rule there. Some tools give their AI the matching file. If yours has not, read the file for your area in full
+before starting, and before creating a file in `R/`, `tests/`, `inst/` or `.github/`. A rule file's header serves two
+tools: `paths:` is for Claude; `trigger:` is for Antigravity, `always_on` or `model_decision`, whose `description:`
+says when to read the file (it does not load or list one with `glob`).
 
 | Area | Rule file |
 | --- | --- |

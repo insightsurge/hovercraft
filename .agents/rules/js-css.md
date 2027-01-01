@@ -1,5 +1,5 @@
 ---
-description: "Read before changing JavaScript or CSS in inst/ or in the test bench, and before running tools/copy-engine.R"
+description: "Read before changing JavaScript or CSS in inst/ or the test bench, or running tools/copy-engine.R"
 trigger: model_decision
 paths:
   - "inst/**"

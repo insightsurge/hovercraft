@@ -84,7 +84,7 @@ local_page <- function(
   page$emulate("prefers-reduced-motion", "no-preference")
 
   if (!is.null(init)) {
-    session$Page$addScriptToEvaluateOnNewDocument(source = init)
+    session$Page$addScriptToEvaluateOnNewDocument(source = with_attrs(init))
   }
   address <- if (grepl("^https?://", html_file)) html_file else paste0("file://", normalizePath(html_file))
   went <- session$Page$navigate(address)

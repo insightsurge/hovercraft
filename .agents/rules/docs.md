@@ -1,5 +1,5 @@
 ---
-description: "Read before changing a help page (roxygen in R/, man/), README.md, NEWS.md, an article in vignettes/ or _pkgdown.yml"
+description: "Read before changing a help page (roxygen, man/), README.md, NEWS.md, an article or _pkgdown.yml"
 trigger: model_decision
 paths:
   - "man/**"

@@ -51,7 +51,7 @@ describe("the More button with several pinned tips", {
   # when its neighbour grows, on the next frame).
   is_now <- function(page, id, long, button) {
     page$wait_until(sprintf(
-      "JSON.parse(%s).some((b) => b.short === '%s' && b.long === %s && b.buttons.length === 1 && b.buttons[0] === '%s')",
+      "%s.some((b) => b.short === '%s' && b.long === %s && b.buttons.length === 1 && b.buttons[0] === '%s')",
       boxes_js,
       id,
       tolower(as.character(long)),
@@ -82,14 +82,14 @@ describe("the More button with several pinned tips", {
     }
     # One grows; the other stays short, and each button says what its own tip is.
     press(page, "one")
-    page$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.short === 'one' && b.long)"))
+    page$wait_until(paste0(boxes_js, ".some((b) => b.short === 'one' && b.long)"))
     expect_true(is_now(page, "one", TRUE, "Less"))
     expect_true(is_now(page, "two", FALSE, "More"))
     # The second grows too, then the first shrinks while the second stays.
     press(page, "two")
-    page$wait_until(paste0("JSON.parse(", boxes_js, ").every((b) => b.long)"))
+    page$wait_until(paste0(boxes_js, ".every((b) => b.long)"))
     press(page, "one")
-    page$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.short === 'one' && !b.long)"))
+    page$wait_until(paste0(boxes_js, ".some((b) => b.short === 'one' && !b.long)"))
     expect_true(is_now(page, "one", FALSE, "More"))
     expect_true(is_now(page, "two", TRUE, "Less"))
     # Both pins are still open, the page said nothing was wrong.
@@ -143,15 +143,15 @@ describe("the More button with several pinned tips", {
     }
     focus_box("two")
     page$press("m", wait = 0)
-    page$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.short === 'two' && b.long)"))
+    page$wait_until(paste0(boxes_js, ".some((b) => b.short === 'two' && b.long)"))
     got <- state(page)
     expect_false(got$one$long)
     focus_box("one")
     page$press("m", wait = 0)
-    page$wait_until(paste0("JSON.parse(", boxes_js, ").every((b) => b.long)"))
+    page$wait_until(paste0(boxes_js, ".every((b) => b.long)"))
     focus_box("two")
     page$press("m", wait = 0)
-    page$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.short === 'two' && !b.long)"))
+    page$wait_until(paste0(boxes_js, ".some((b) => b.short === 'two' && !b.long)"))
     expect_true(state(page)$one$long)
   })
 

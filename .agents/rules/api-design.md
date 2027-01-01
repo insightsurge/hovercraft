@@ -1,5 +1,5 @@
 ---
-description: "Read before changing a public argument, a preset or a default in R/, or a section of the book in inst/book/"
+description: "Read before changing a public argument, a preset or a default in R/, or the book (inst/book/)"
 trigger: model_decision
 paths:
   - "R/**/*.R"
