@@ -53,13 +53,12 @@ describe("a theme's more block and accent on the More button", {
 
   it("keeps the tip's own words on a tag with no theme", {
     page$hover("#plain")
-    tip_ink <- page$style(sprintf(".%s:not([hidden])", engine_names()$css), "color")
+    tip_ink <- page$style("<tip>", "color")
     expect_true(ink_is(tip_ink))
     expect_identical(look()$radius, "4px")
     # The strip sits outside the box, so it is given the tip's typeface and size, not the page's.
     fonts <- page$read(sprintf(
-      "[getComputedStyle(document.querySelector('.%s:not([hidden])')).fontFamily, getComputedStyle(%s.parentNode).fontFamily]",
-      engine_names()$css,
+      "[getComputedStyle(document.querySelector('<tip>')).fontFamily, getComputedStyle(%s.parentNode).fontFamily]",
       button
     ))
     expect_identical(fonts[[2]], fonts[[1]])
@@ -99,15 +98,14 @@ block_app <- function(themed) {
 
 # The computed style of the open tip, its foot and its output.
 block_look <- function(page) {
-  page$read(sprintf(
-    "(() => { const tip = document.querySelector('.%s:not([hidden])'); const pick = (node) => { const s = getComputedStyle(node); return { ink: s.color, bg: s.backgroundColor, size: s.fontSize, weight: s.fontWeight, style: s.fontStyle, textCase: s.textTransform, tracking: s.letterSpacing, pad: s.paddingTop, edge: s.borderTopWidth, edgeInk: s.borderTopColor, radius: s.borderTopLeftRadius }; }; return { tip: pick(tip), foot: pick(tip.querySelector('.hc-slot-divider + .hc-tip-group')), output: pick(tip.querySelector('.hc-output')) }; })()",
-    engine_names()$css
-  ))
+  page$read(
+    "(() => { const tip = document.querySelector('<tip>'); const pick = (node) => { const s = getComputedStyle(node); return { ink: s.color, bg: s.backgroundColor, size: s.fontSize, weight: s.fontWeight, style: s.fontStyle, textCase: s.textTransform, tracking: s.letterSpacing, pad: s.paddingTop, edge: s.borderTopWidth, edgeInk: s.borderTopColor, radius: s.borderTopLeftRadius }; }; return { tip: pick(tip), foot: pick(tip.querySelector('.hc-slot-divider + .hc-tip-group')), output: pick(tip.querySelector('.hc-output')) }; })()"
+  )
 }
 
 block_open <- function(page) {
   page$hover("#go")
-  page$wait_for(sprintf(".%s:not([hidden]) .hc-output #note", engine_names()$css))
+  page$wait_for("<tip> .hc-output #note")
 }
 
 describe("a theme's foot and output blocks", {
@@ -202,14 +200,14 @@ describe("a theme's blocks beside the text block, a status badge and More", {
 
   it("draws the foot's words in the foot block, not the text block", {
     page$hover("#go")
-    got <- look(sprintf(".%s:not([hidden]) .hc-slot-divider + .hc-tip-group .%s-text", css, css))
+    got <- look(sprintf("<tip> .hc-slot-divider + .hc-tip-group .%s-text", css))
     expect_identical(c(got$ink, got$size), c("rgb(15, 118, 110)", "13px"))
   })
 
   it("keeps the badge block's colours on a badge with a status, in dark mode too", {
     page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark')")
     page$hover("#go")
-    got <- look(sprintf(".%s:not([hidden]) .%s-badge", css, css))
+    got <- look(sprintf("<tip> .%s-badge", css))
     expect_identical(c(got$ink, got$bg), c("rgb(59, 7, 100)", "rgb(245, 208, 254)"))
   })
 

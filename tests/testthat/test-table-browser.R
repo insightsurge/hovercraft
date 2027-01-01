@@ -85,7 +85,7 @@ describe("tip_table(id =) in a browser, on a DT table", {
     expect_false(anyDuplicated(got) > 0L)
     expect_true(all(startsWith(got, "mod1-league_tips")))
     expect_true(page$evaluate(
-      with_attrs("document.querySelector('thead th[<attr:id>]').textContent.startsWith('wins')")
+      "document.querySelector('thead th[<attr:id>]').textContent.startsWith('wins')"
     ))
   })
 
@@ -127,7 +127,7 @@ describe("tip_table(id =) in a browser, on a reactable table", {
     expect_identical(page$hover(".rt-tbody [role=cell]:nth-child(1)"), "Voles: 1 wins")
     ends <- function(n) {
       page$wait_until(sprintf(
-        with_attrs("document.querySelector('%s')?.getAttribute('<attr:id>')?.endsWith('/%s')"),
+        "document.querySelector('%s')?.getAttribute('<attr:id>')?.endsWith('/%s')",
         row,
         n
       ))
@@ -144,22 +144,22 @@ describe("tip_table(id =) in a browser, on a reactable table", {
     # Sorted by wins, three pages of two: Voles (note NA) and Hares; Foxes (NA) and Owls; Lynx. React reuses the elements.
     cell <- function(n) sprintf(".rt-tbody .rt-tr-group:nth-child(%d) [role=cell]:nth-child(3)", n)
     has <- function(selector) {
-      page$evaluate(sprintf(with_attrs("document.querySelector('%s').hasAttribute('<attr:id>')"), selector))
+      page$evaluate(sprintf("document.querySelector('%s').hasAttribute('<attr:id>')", selector))
     }
     page$evaluate("[...document.querySelectorAll('button')].find((b) => /previous/i.test(b.textContent)).click()")
     page$wait_text(".rt-tbody .rt-td", like = "^Voles")
     page$wait_until(
-      with_attrs("document.querySelectorAll('.rt-tbody [role=cell][<attr:id>]').length > 0")
+      "document.querySelectorAll('.rt-tbody [role=cell][<attr:id>]').length > 0"
     )
     expect_false(has(cell(1)))
     page$wait_until(sprintf(
-      with_attrs("document.querySelector('%s')?.getAttribute('<attr:id>')?.endsWith('cell/3/3')"),
+      "document.querySelector('%s')?.getAttribute('<attr:id>')?.endsWith('cell/3/3')",
       cell(2)
     ))
     page$evaluate("[...document.querySelectorAll('button')].find((b) => /next/i.test(b.textContent)).click()")
     page$wait_text(".rt-tbody .rt-td", like = "^Foxes")
     page$wait_until(sprintf(
-      with_attrs("document.querySelector('%s')?.getAttribute('<attr:id>')?.endsWith('cell/1/3')"),
+      "document.querySelector('%s')?.getAttribute('<attr:id>')?.endsWith('cell/1/3')",
       cell(2)
     ))
     expect_false(has(cell(1)))
@@ -205,7 +205,7 @@ describe("tip_table() anchors a cell's and a header cell's tip on its text, in a
   it("points at the number in a right-aligned DT cell and at the text of its header", {
     # The DT page opened first and sits behind the reactable one: Chrome draws no frame there, and the table layer marks
     # its cells on a frame (a macOS run never saw the marks). Bring it to the front before waiting for them.
-    dt_page$wait_until(with_attrs("document.querySelectorAll('tbody td[<attr:anchor>]').length === 2"))
+    dt_page$wait_count("tbody td[<attr:anchor>]", 2)
     dt_page$hover("tbody tr:first-child td:nth-child(2)")
     expect_true(closer_to_text(text_and_tip(dt_page, "tbody tr:first-child td:nth-child(2)")))
     dt_page$hover("thead th:nth-child(2)")
@@ -275,12 +275,8 @@ describe("a cell's placement in a browser", {
 
 # Keyboard reach: the table has one tab stop, and the arrow keys move between its tagged rows, cells and header cells;
 # the engine shows a tip for whatever takes focus from the keyboard.
-owned_stops <- with_attrs(
-  "document.querySelectorAll('tbody [<attr:kind>][tabindex=\"0\"], .rt-tbody [<attr:kind>][tabindex=\"0\"]').length"
-)
-described <- with_attrs(
-  "[...document.querySelectorAll('[<attr:template>]')].every((n) => (n.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean).some((id) => document.getElementById(id)))"
-)
+owned_stops <- "document.querySelectorAll('tbody [<attr:kind>][tabindex=\"0\"], .rt-tbody [<attr:kind>][tabindex=\"0\"]').length"
+described <- "[...document.querySelectorAll('[<attr:template>]')].every((n) => (n.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean).some((id) => document.getElementById(id)))"
 focus <- function(page, selector) {
   # Let go of the tip a tag held before: it would still be on show when the next one is asked for, and be read as it.
   page$blur()
@@ -327,7 +323,7 @@ describe("tip_table() with the keyboard, on a DT table", {
 
   it("leaves the arrow keys alone on an element that is not one of its stops", {
     page$focus(".dataTables_paginate a, .dt-paging button")
-    expect_identical(page$evaluate(with_attrs("document.activeElement.matches('[<attr:kind>]')")), FALSE)
+    expect_identical(page$evaluate("document.activeElement.matches('[<attr:kind>]')"), FALSE)
     expect_length(page$press("ArrowDown"), 0L) # the key must open nothing: nothing happening has no signal
   })
 
@@ -434,7 +430,7 @@ wide_tips <- function(widget) {
 }
 dt_ready <- function(page, extra = "true") {
   page$wait_until(sprintf(
-    with_attrs("document.querySelectorAll('tbody tr[<attr:template>]').length > 5 && %s"),
+    "document.querySelectorAll('tbody tr[<attr:template>]').length > 5 && %s",
     extra
   ))
 }
@@ -524,18 +520,18 @@ describe("tip_table() descriptions on a reactable table that reuses its rows", {
   page <- local_page(file)
   # Each row's description must be its own tip, and a cell without a tip must have none (React moves rows' content
   # into the elements it already has, which kept the old row's description when the engine's text was left in place).
-  described_by <- "JSON.stringify([...document.querySelectorAll('.rt-tbody [role=row]')].map((row) => {
+  described_by <- "[...document.querySelectorAll('.rt-tbody [role=row]')].map((row) => {
     const said = (n) => (n.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean).map((id) => document.getElementById(id)?.textContent);
     const cell = row.querySelector('[role=cell]:nth-child(3)');
     return [row.querySelector('[role=cell]').childNodes[0].textContent, said(row), said(cell)];
-  }))"
+  })"
 
   it("keeps a description with the row and the cell it describes after a sort", {
     page$wait_count("[role=row][aria-describedby]", 5, at_least = TRUE)
     page$evaluate("document.querySelectorAll('.rt-th')[1].click()")
     page$wait_text(".rt-tbody .rt-td", like = "^Voles")
     page$settle()
-    got <- jsonlite::fromJSON(page$evaluate(described_by), simplifyVector = FALSE)
+    got <- page$read(described_by, simplify = FALSE)
     expect_length(got, 5L)
     for (row in got) {
       expect_match(row[[2]][[1]], paste0("^", row[[1]], ": "))
@@ -609,12 +605,10 @@ describe("tip_table(id =) and the keyboard with DT's copies of the header", {
   with_id <- function(widget) {
     tip_table(widget, rows = rows, cells = c(note = "Note: {{ note }}"), headers = c(wins = "Games won"), id = "t")
   }
-  duplicated_ids <- with_attrs(
-    "JSON.stringify((() => {
+  duplicated_ids <- "(() => {
     const ids = [...document.querySelectorAll('[<attr:id>]')].map((n) => n.getAttribute('<attr:id>'));
     return [...new Set(ids.filter((x, i) => ids.indexOf(x) !== i))];
-  })())"
-  )
+  })()"
 
   it("skips the collapsed header copy of scrollX, and gives only a header's copy the header's id", {
     file <- save_page(
@@ -624,10 +618,10 @@ describe("tip_table(id =) and the keyboard with DT's copies of the header", {
     dt_ready(page)
     page$evaluate("$('.dataTables_scrollBody table').DataTable().order([1, 'desc']).draw(); 0")
     page$wait_until(
-      with_attrs("document.querySelector('.dataTables_scrollBody tbody tr:first-child')?.hasAttribute('<attr:id>')")
+      "document.querySelector('.dataTables_scrollBody tbody tr:first-child')?.hasAttribute('<attr:id>')"
     )
     page$settle()
-    expect_identical(jsonlite::fromJSON(page$evaluate(duplicated_ids)), "t/header/2")
+    expect_identical(page$read(duplicated_ids), "t/header/2")
     focus(page, ".dataTables_scrollBody tbody tr:first-child")
     page$press("ArrowUp", wait = 0)
     page$wait_shown("Games won")
@@ -649,7 +643,7 @@ describe("tip_table(id =) and the keyboard with DT's copies of the header", {
     dt_ready(page)
     page$evaluate("document.body.style.minHeight = '3000px'; window.scrollTo(0, 400); 0")
     page$wait_for(".fixedHeader-floating")
-    expect_identical(jsonlite::fromJSON(page$evaluate(duplicated_ids)), "t/header/2")
+    expect_identical(page$read(duplicated_ids), "t/header/2")
   })
 })
 
@@ -679,7 +673,7 @@ describe("tip_table(marker =) in a browser", {
 
   it("draws a triangle on a DT cell and header cell, and leaves the sort arrows", {
     # Opened before the reactable page, so behind it: the layer marks cells on a frame, and Chrome draws none there.
-    dt_page$wait_until("document.querySelectorAll('tbody td[data-hc-marker]').length === 2")
+    dt_page$wait_count("tbody td[data-hc-marker]", 2)
     for (selector in c("tbody tr:first-child td:nth-child(2)", "thead th:nth-child(2)")) {
       got <- corner(dt_page, selector)
       expect_match(got$image, "linear-gradient", fixed = TRUE)
@@ -769,7 +763,7 @@ describe("tip_table() on a DT table with a header of more than one row, in a bro
 # A filter box under a header (#86): the header cell has the tip, the filter cell under it has none. reactable puts a
 # column's `headerClassName` on both, and the layer used to mark both, so the header's tip opened over the filter box.
 describe("tip_table() with a filter row, in a browser", {
-  tipped <- with_attrs("[<attr:template>], [<attr:kind>], [aria-describedby]")
+  tipped <- "[<attr:template>], [<attr:kind>], [aria-describedby]"
   # How many of the elements the selector names hold a tip, a tip kind or a description.
   count <- function(page, selector) {
     page$evaluate(sprintf(

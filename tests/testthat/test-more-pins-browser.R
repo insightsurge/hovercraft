@@ -22,23 +22,23 @@ describe("the More button with several pinned tips", {
     "  const buttons = [...document.querySelectorAll('.hc-more-strip-button')];",
     "  const inside = (b, r) => { const q = b.getBoundingClientRect(); const x = q.left + q.width / 2; const y = q.top + q.height / 2;",
     "    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };",
-    "  return JSON.stringify([...document.querySelectorAll('.hc-tip-pin:not([hidden])')].map((box) => {",
+    "  return [...document.querySelectorAll('<pin>')].map((box) => {",
     "    const r = box.getBoundingClientRect();",
     "    return { short: box.textContent.match(/Short (one|two|hov)/)?.[1] ?? null, long: box.textContent.includes('LONG'),",
     "      buttons: buttons.filter((b) => inside(b, r)).map((b) => b.textContent) };",
-    "  }));",
+    "  });",
     "})()"
   )
   # What each pinned box says and the buttons that sit on it, by the item it is for.
   state <- function(page) {
-    got <- jsonlite::fromJSON(page$evaluate(boxes_js), simplifyVector = FALSE)
+    got <- page$read(boxes_js, simplify = FALSE)
     stats::setNames(got, vapply(got, function(x) x$short %||% "?", ""))
   }
   # Presses the button that sits on the box of this item.
   press <- function(page, id) {
     page$evaluate(sprintf(
       paste(
-        "(() => { const box = [...document.querySelectorAll('.hc-tip-pin:not([hidden])')].find((b) => b.textContent.includes('Short %s'));",
+        "(() => { const box = [...document.querySelectorAll('<pin>')].find((b) => b.textContent.includes('Short %s'));",
         "const r = box.getBoundingClientRect();",
         "const btn = [...document.querySelectorAll('.hc-more-strip-button')].find((b) => { const q = b.getBoundingClientRect();",
         "  const x = q.left + q.width / 2; const y = q.top + q.height / 2; return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });",
@@ -121,7 +121,7 @@ describe("the More button with several pinned tips", {
       "[...document.querySelectorAll('.hc-more-strip-button')].find((b) => !b.closest('.hc-tip-pin') && b.getBoundingClientRect().left > 600).click(); 0"
     )
     page$wait_until(
-      "[...document.querySelectorAll('.hc-tip:not(.hc-tip-pin):not([hidden])')].some((b) => b.textContent.includes('LONG'))"
+      "[...document.querySelectorAll('<hint>')].some((b) => b.textContent.includes('LONG'))"
     )
     got <- state(page)
     expect_false(got$one$long)
@@ -137,7 +137,7 @@ describe("the More button with several pinned tips", {
     page$wait_count(".hc-more-strip-button", 2)
     focus_box <- function(id) {
       page$evaluate(sprintf(
-        "[...document.querySelectorAll('.hc-tip-pin:not([hidden])')].find((b) => b.textContent.includes('Short %s')).focus(); 0",
+        "[...document.querySelectorAll('<pin>')].find((b) => b.textContent.includes('Short %s')).focus(); 0",
         id
       ))
     }
@@ -178,7 +178,7 @@ describe("the More button with several pinned tips", {
     expect_length(page$hover("#one"), 1L)
     expect_false(taken())
     page$hold(0.3) # the key must not toggle the hint: nothing happening has no signal
-    expect_false(page$evaluate("document.querySelector('.hc-tip:not([hidden])').textContent.includes('LONG')"))
+    expect_false(page$evaluate("document.querySelector('<tip>').textContent.includes('LONG')"))
   })
 
   it("draws a hint's More button above the pinned tip's, which the hint covers, whatever the page order", {
@@ -196,8 +196,8 @@ describe("the More button with several pinned tips", {
     # tip's button, which lies under the hint's box, the hint and not the pinned button.
     probe_js <- paste(
       "(() => {",
-      "  const hint = document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden])');",
-      "  const pinned = document.querySelector('.hc-tip.hc-tip-pin:not([hidden])');",
+      "  const hint = document.querySelector('<hint>');",
+      "  const pinned = document.querySelector('<pin>');",
       "  const hintButton = document.querySelector('.hc-more-strip-hint .hc-more-strip-button');",
       "  const pinButton = document.querySelector('.hc-more-strip:not(.hc-more-strip-hint) .hc-more-strip-button');",
       "  const centre = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };",
@@ -208,7 +208,7 @@ describe("the More button with several pinned tips", {
       "  const inside = (c, r) => c[0] > r.left && c[0] < r.right && c[1] > r.top && c[1] < r.bottom;",
       "  const mid = [(left + right) / 2, (top + bottom) / 2];",
       "  const overHint = at(mid); const overHintButton = at(centre(hintButton)); const overPinButton = at(centre(pinButton));",
-      "  return JSON.stringify({",
+      "  return {",
       "    overlap: [right - left, bottom - top],",
       "    pin_button_under_hint: inside(centre(pinButton), h),",
       "    mid_in_hint: !!overHint?.closest('.hc-tip:not(.hc-tip-pin)') || !!overHint?.closest('.hc-more-strip-hint'),",
@@ -218,10 +218,10 @@ describe("the More button with several pinned tips", {
       "    z: { hint: +getComputedStyle(hint).zIndex, pinned: +getComputedStyle(pinned).zIndex,",
       "      hintButton: +getComputedStyle(hintButton.closest('.hc-more-strip')).zIndex,",
       "      pinButton: +getComputedStyle(pinButton.closest('.hc-more-strip')).zIndex }",
-      "  });",
+      "  };",
       "})()"
     )
-    probe <- function() jsonlite::fromJSON(page$evaluate(probe_js))
+    probe <- function() page$read(probe_js)
     check <- function(got) {
       expect_gt(got$overlap[[1]], 10)
       expect_gt(got$overlap[[2]], 10)

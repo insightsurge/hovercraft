@@ -59,29 +59,23 @@ describe("the bench's theme scenarios", {
     page$resize(900, 1800)
     page$scroll_to("#theme-font")
     page$hover("#theme-font")
-    hint_size <- page$evaluate(sprintf(
-      "parseFloat(getComputedStyle(document.querySelector('.%s:not([hidden])')).fontSize)",
-      engine_names()$css
-    ))
+    hint_size <- page$evaluate("parseFloat(getComputedStyle(document.querySelector('<tip>')).fontSize)")
     expect_gt(hint_size, 16)
     page$press("p", wait = 0)
     page$wait_pinned()
     page$click_now(".hc-more-strip-button")
-    page$wait_text(pin_css(), "A long form in large text.")
+    page$wait_text("<pin>", "A long form in large text.")
     page$settle()
     # The close button sits clear of every line of words.
     clear <- page$evaluate(sprintf(
-      "(() => { const t = document.querySelector('.%1$s-pin:not([hidden])');
-        const c = t.querySelector('.%1$s-close').getBoundingClientRect();
-        return [...t.querySelectorAll('p')].every((p) => { const r = document.createRange(); r.selectNodeContents(p);
-          return [...r.getClientRects()].every((q) => q.right <= c.left || c.right <= q.left || q.bottom <= c.top || c.bottom <= q.top); }); })()",
+      "(() => { const t = document.querySelector('<pin>');\n        const c = t.querySelector('.%s-close').getBoundingClientRect();\n        return [...t.querySelectorAll('p')].every((p) => { const r = document.createRange(); r.selectNodeContents(p);\n          return [...r.getClientRects()].every((q) => q.right <= c.left || c.right <= q.left || q.bottom <= c.top || c.bottom <= q.top); }); })()",
       engine_names()$css
     ))
     expect_true(clear)
 
     page$hover("#theme-dark")
     page$press("p", wait = 0)
-    page$wait_count(pin_css(), 2)
+    page$wait_count("<pin>", 2)
     page$settle()
     tips <- bench_tips(page)
     expect_true(all(tips$drawn))

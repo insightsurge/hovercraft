@@ -113,14 +113,14 @@ describe("server calls and the hint input in a Shiny app", {
 
   it("opens a tip from the server, and says so in the hint input as the host's command", {
     page$click_now("#show")
-    page$wait_for(sprintf(".%s:not([hidden])", engine_names()$css))
+    page$wait_for("<tip>")
     expect_identical(page$shown(), "Runs the check")
     page$wait_text("#seen", like = "^shown host command")
   })
 
   it("changes the words of the open tip from the server", {
     page$click_now("#update")
-    page$wait_text(sprintf(".%s:not([hidden])", engine_names()$css), is = "Now changed")
+    page$wait_text("<tip>", is = "Now changed")
   })
 
   it("closes the tip from the server, with the host as the reason", {
@@ -147,16 +147,13 @@ describe("server calls and the hint input in a Shiny app", {
 
   it("works inside a module, with the id as the module's own", {
     page$click_now("#m-mod_show")
-    page$wait_until(sprintf(
-      "[...document.querySelectorAll('.%s:not([hidden])')].some((t) => t.textContent === 'Module tip')",
-      engine_names()$css
-    ))
+    page$wait_until("[...document.querySelectorAll('<tip>')].some((t) => t.textContent === 'Module tip')")
     page$wait_text("#m-mod_seen", like = "^shown host command")
   })
 
   it("keeps the hint of another tag open when tip_hide() names a tag that is pinned", {
     page$click("#pin_a", wait = 0)
-    page$wait_for(sprintf(".%s:not([hidden])", engine_names()$css))
+    page$wait_for("<tip>")
     expect_identical(
       page$attr("#pin_a", engine_contract()$attributes$open),
       "pin"
@@ -197,24 +194,23 @@ describe("server calls and the hint input in a Shiny app", {
 
   it("applies a placement given to a closed tip the next time it opens", {
     side <- function() {
-      page$evaluate(sprintf(
-        "(() => { const t = document.querySelector('.%s:not([hidden])'); const b = document.getElementById('run').getBoundingClientRect(); const r = t.getBoundingClientRect(); return r.left >= b.right ? 'right' : 'other'; })()",
-        engine_names()$css
-      ))
+      page$evaluate(
+        "(() => { const t = document.querySelector('<tip>'); const b = document.getElementById('run').getBoundingClientRect(); const r = t.getBoundingClientRect(); return r.left >= b.right ? 'right' : 'other'; })()"
+      )
     }
     page$hover("#run")
     expect_identical(side(), "other")
     page$hover("#quiet")
     page$click_now(
       "#place",
-      until = with_attrs("document.getElementById('run').getAttribute('<attr:placement>') === 'right'")
+      until = "document.getElementById('run').getAttribute('<attr:placement>') === 'right'"
     )
     page$hover("#run")
     expect_identical(side(), "right")
   })
 
   it("takes the words away from the server, so the tag has no tip", {
-    page$click_now("#clear", until = with_attrs("!document.getElementById('run').hasAttribute('<attr:tip>')"))
+    page$click_now("#clear", until = "!document.getElementById('run').hasAttribute('<attr:tip>')")
     page$hover("#quiet")
     page$hover("#run", opens = FALSE)
     page$wait_closed()
@@ -223,17 +219,17 @@ describe("server calls and the hint input in a Shiny app", {
 
   it("shows the tip of a tag that renderUI() draws in the same observer as the call", {
     page$click_now("#redraw")
-    page$wait_text(sprintf(".%s:not([hidden])", engine_names()$css), is = "Late tip 1")
+    page$wait_text("<tip>", is = "Late tip 1")
     # And once more: the new tag is drawn each time, and each call reaches the new one.
     page$click_now("#redraw")
-    page$wait_text(sprintf(".%s:not([hidden])", engine_names()$css), is = "Late tip 2")
+    page$wait_text("<tip>", is = "Late tip 2")
   })
 
   it("changes a tip to a template that comes with the call, drawn from the record that comes with it", {
     page$click_now("#tpl_go")
     # The call is sent after its flush: wait for the tag to hold the template before the pointer rests on it.
     page$wait_until(
-      with_attrs("document.getElementById('tplb').closest('[<attr:template>]') !== null")
+      "document.getElementById('tplb').closest('[<attr:template>]') !== null"
     )
     shown <- page$hover("#tplb")
     expect_match(paste(shown, collapse = " "), "Hi Ada")

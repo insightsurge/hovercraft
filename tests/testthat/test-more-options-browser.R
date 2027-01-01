@@ -57,12 +57,12 @@ describe("tip_more() options for opening the long form", {
     expect_no_match(paste(page$shown(), collapse = " "), "LONG")
     expect_identical(buttons(page), 0L)
     page$click("#one", wait = 0)
-    page$wait_text(hint_css(), "LONG")
+    page$wait_text("<hint>", "LONG")
     expect_identical(buttons(page), 0L)
     click_again(page, "#one")
-    page$wait_until(sprintf("!document.querySelector('%s')?.textContent.includes('LONG')", hint_css()))
+    page$wait_until("!document.querySelector('<hint>')?.textContent.includes('LONG')")
     page$hold(0.3) # a click must pin nothing: nothing happening has no signal
-    expect_false(page$evaluate(sprintf("document.querySelector('%s') !== null", pin_css())))
+    expect_false(page$evaluate("document.querySelector('<pin>') !== null"))
     expect_identical(state_of(page, "one"), "hint")
   })
 
@@ -70,11 +70,11 @@ describe("tip_more() options for opening the long form", {
     page <- local_page(page_file(use_hovercraft(), span("one", 60, 60, on = "click")))
     expect_identical(page$attr("#one", "aria-keyshortcuts"), "M")
     page$focus("#one")
-    page$wait_for(hint_css())
+    page$wait_for("<hint>")
     page$press("m", wait = 0)
-    page$wait_text(hint_css(), "LONG")
+    page$wait_text("<hint>", "LONG")
     page$press("m", wait = 0)
-    page$wait_until(sprintf("!document.querySelector('%s')?.textContent.includes('LONG')", hint_css()))
+    page$wait_until("!document.querySelector('<hint>')?.textContent.includes('LONG')")
   })
 
   it("opens a pinned click tip's long form on a click of the item, and that tip has no button to tab to", {
@@ -82,11 +82,11 @@ describe("tip_more() options for opening the long form", {
     page$pin("#one")
     page$wait_pinned()
     page$click("#one", wait = 0, opens = FALSE) # the tip is pinned: no hint opens
-    page$wait_text(pin_css(), "LONG")
+    page$wait_text("<pin>", "LONG")
     expect_identical(buttons(page), 0L)
     expect_identical(state_of(page, "one"), "pin")
     page$click("#one", wait = 0, opens = FALSE) # the tip is pinned: no hint opens
-    page$wait_until(sprintf("!document.querySelector('%s')?.textContent.includes('LONG')", pin_css()))
+    page$wait_until("!document.querySelector('<pin>')?.textContent.includes('LONG')")
     expect_identical(state_of(page, "one"), "pin")
   })
 
@@ -94,14 +94,14 @@ describe("tip_more() options for opening the long form", {
     page <- local_page(page_file(use_hovercraft(), button("one", 60, 60, pin = TRUE)))
     page$hover("#one")
     page$press_more()
-    page$wait_until(long_in(page, pin_css()))
+    page$wait_until(long_in(page, "<pin>"))
     expect_identical(state_of(page, "one"), "pin")
     expect_identical(page$text(".hc-more-strip-button"), "Less")
     page$press_more()
-    page$wait_until(sprintf("!%s", long_in(page, pin_css())))
+    page$wait_until(sprintf("!%s", long_in(page, "<pin>")))
     expect_identical(state_of(page, "one"), "pin")
     page$press_more()
-    page$wait_until(long_in(page, pin_css()))
+    page$wait_until(long_in(page, "<pin>"))
     expect_identical(page$count(sprintf("[%s=\"pin\"]", open_attr)), 1L)
   })
 
@@ -109,7 +109,7 @@ describe("tip_more() options for opening the long form", {
     page <- local_page(page_file(use_hovercraft(), button("one", 60, 60)))
     page$hover("#one")
     page$press_more()
-    page$wait_until(long_in(page, hint_css()))
+    page$wait_until(long_in(page, "<hint>"))
     page$hold(0.3) # the button must pin nothing: nothing happening has no signal
     expect_identical(state_of(page, "one"), "hint")
   })
@@ -125,20 +125,17 @@ describe("tip_more() options for opening the long form", {
   it("pins with the M key too when the tip says so", {
     page <- local_page(page_file(use_hovercraft(), button("one", 60, 60, pin = TRUE)))
     page$focus("#one")
-    page$wait_for(hint_css())
+    page$wait_for("<hint>")
     page$press("m", wait = 0)
-    page$wait_until(long_in(page, pin_css()))
+    page$wait_until(long_in(page, "<pin>"))
     expect_identical(state_of(page, "one"), "pin")
   })
 
   # Where the control sits in the tip: its distance from the tip's left and right edges, and how it looks.
   control <- function(page) {
-    page$read(sprintf(
-      "(() => { const box = document.querySelector('%s'); const b = document.querySelector('.hc-more-strip-button'); const r = box.getBoundingClientRect(); const q = b.getBoundingClientRect(); const s = getComputedStyle(b); const t = getComputedStyle(box);
-        return { from_left: q.left - r.left, from_right: r.right - q.right, bottom_gap: r.bottom - q.bottom, tag: b.tagName, words: b.textContent, expanded: b.getAttribute('aria-expanded'),
-          italic: s.fontStyle, underline: s.textDecorationLine, border: s.borderTopColor, colour: s.color, box_colour: t.color, tab: b.tabIndex, height: q.height }; })()",
-      hint_css()
-    ))
+    page$read(
+      "(() => { const box = document.querySelector('<hint>'); const b = document.querySelector('.hc-more-strip-button'); const r = box.getBoundingClientRect(); const q = b.getBoundingClientRect(); const s = getComputedStyle(b); const t = getComputedStyle(box);\n        return { from_left: q.left - r.left, from_right: r.right - q.right, bottom_gap: r.bottom - q.bottom, tag: b.tagName, words: b.textContent, expanded: b.getAttribute('aria-expanded'),\n          italic: s.fontStyle, underline: s.textDecorationLine, border: s.borderTopColor, colour: s.color, box_colour: t.color, tab: b.tabIndex, height: q.height }; })()"
+    )
   }
   show <- function(page, id = "one") {
     page$hover(sprintf("#%s", id))
@@ -163,7 +160,7 @@ describe("tip_more() options for opening the long form", {
     expect_gt(got$from_right, got$from_left + 10)
     expect_gte(got$height, 24)
     page$press_more()
-    page$wait_until(long_in(page, hint_css()))
+    page$wait_until(long_in(page, "<hint>"))
     expect_identical(page$text(".hc-more-strip-button"), "Less")
     expect_identical(control(page)$expanded, "true")
     # The M key does the same as the click, and the item announces it.
@@ -224,11 +221,11 @@ describe("tip_more() options for opening the long form", {
     page$wait_for(".hc-more-strip-button")
     expect_identical(page$evaluate("document.querySelector('.hc-more-strip-button').tabIndex"), 0L)
     expect_identical(page$evaluate("document.querySelector('.hc-more-strip-button').tagName"), "BUTTON")
-    page$focus(pin_css())
+    page$focus("<pin>")
     page$press("m", wait = 0)
-    page$wait_until(long_in(page, pin_css()))
+    page$wait_until(long_in(page, "<pin>"))
     page$press("m", wait = 0)
-    page$wait_until(sprintf("!%s", long_in(page, pin_css())))
+    page$wait_until(sprintf("!%s", long_in(page, "<pin>")))
   })
 })
 
@@ -253,15 +250,9 @@ describe("the More link in a row's panel", {
         shiny::div(style = "max-width: 360px", DT::DTOutput("start"), DT::DTOutput("end"), DT::DTOutput("corner"))
       )
       server <- function(input, output, session) {
-        dt <- function(rows, id) {
-          DT::renderDT(
-            tip_table(DT::datatable(scores, rownames = FALSE, options = list(dom = "t")), rows = rows, id = id),
-            server = FALSE
-          )
-        }
-        output$start <- dt(spec(as = "link"), "start")
-        output$end <- dt(spec(as = "link", where = "end"), "end")
-        output$corner <- dt(spec(), "corner")
+        output$start <- tipped_dt(scores, spec(as = "link"), "start")
+        output$end <- tipped_dt(scores, spec(as = "link", where = "end"), "end")
+        output$corner <- tipped_dt(scores, spec(), "corner")
       }
       shiny::shinyApp(ui, server)
     },

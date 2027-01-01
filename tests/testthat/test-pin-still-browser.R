@@ -30,9 +30,8 @@ describe("a row tip pinned under a pointer that stays", {
     },
     teams = teams
   )
-  css <- engine_names()$css
-  hint_js <- sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') !== null", css)
-  row <- function(n) sprintf(with_attrs("#teams tbody tr[<attr:id>=\"teams/row/%d\"]"), n)
+  hint_js <- "document.querySelector('<hint>') !== null"
+  row <- function(n) sprintf("#teams tbody tr[<attr:id>=\"teams/row/%d\"]", n)
   more <- ".hc-more-strip-hint button"
 
   page$wait_for(row(6))
@@ -44,8 +43,8 @@ describe("a row tip pinned under a pointer that stays", {
     # The button lies over a row below the pinned one: the case this guards.
     under <- page$evaluate(sprintf(
       paste0(
-        with_attrs("document.elementsFromPoint(%f, %f).map((e) => e.closest('tr[<attr:id>]'))"),
-        with_attrs(".find(Boolean)?.getAttribute('<attr:id>') ?? ''")
+        "document.elementsFromPoint(%f, %f).map((e) => e.closest('tr[<attr:id>]'))",
+        ".find(Boolean)?.getAttribute('<attr:id>') ?? ''"
       ),
       at[[1]],
       at[[2]]

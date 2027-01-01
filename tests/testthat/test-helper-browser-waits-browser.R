@@ -162,6 +162,94 @@ describe("the browser helpers' start-up", {
   })
 })
 
+# Every browser test rests on these: a reader that gives the wrong thing, or a wait that says yes too early, would make
+# tests pass that should not.
+describe("the page's readers and named waits", {
+  page <- local_page(
+    page_file(
+      use_hovercraft(),
+      place(
+        tip_on(htmltools::tags$button("Tipped", id = "tipped"), "A tip", id = "t1", pin = TRUE),
+        "left: 40px; top: 40px;"
+      ),
+      place(htmltools::tags$button("Plain", id = "plain", class = "b", `data-n` = "1"), "left: 40px; top: 200px;"),
+      place(htmltools::tags$button("Other", id = "other", class = "b", `data-n` = "2"), "left: 40px; top: 260px;"),
+      place(htmltools::tags$div(id = "cover", style = "width: 200px; height: 40px"), "left: 40px; top: 255px;")
+    ),
+    warnings = TRUE
+  )
+
+  it("read the text, attributes, styles and box of an element, and every match of a selector", {
+    expect_identical(page$text("#plain"), "Plain")
+    expect_identical(page$attr("#plain", "data-n"), "1")
+    expect_null(page$attr("#plain", "data-none"))
+    expect_identical(page$attrs(".b", "data-n"), c("1", "2"))
+    expect_identical(page$count(".b"), 2L)
+    expect_identical(page$style("#cover", "height"), "40px")
+    expect_identical(page$style("#cover", c(wide = "width", high = "height")), list(wide = "200px", high = "40px"))
+    expect_equal(page$rect("#cover")[c("left", "top", "width")], list(left = 40, top = 255, width = 200))
+    expect_equal(page$centre("#cover"), c(140, 275))
+    expect_error(page$text("#missing"), "TypeError")
+  })
+
+  it("tell the hint, the pin and any tip on show apart", {
+    page$hover("#tipped")
+    expect_identical(c(page$count("<tip>"), page$count("<hint>"), page$count("<pin>")), c(1L, 1L, 0L))
+    expect_identical(page$pinned(), character())
+    page$pin(item_css("t1"))
+    page$wait_pins("t1")
+    expect_identical(page$count("<pin>"), 1L)
+    page$reset()
+    expect_identical(page$count("<tip>"), 0L)
+    expect_identical(page$pinned(), character())
+  })
+
+  it("fail when what they wait for does not come", {
+    withr::local_options(hovercraft.browser_wait = 0.3)
+    never <- list(
+      function() page$wait_for("#missing"),
+      function() page$wait_gone("#plain"),
+      function() page$wait_count(".b", 1),
+      function() page$wait_count(".b", 3, at_least = TRUE),
+      function() page$wait_text("#plain", "Plane"),
+      function() page$wait_text("#plain", is = "Plai"),
+      function() page$wait_text("#plain", like = "^lain"),
+      function() page$wait_text("#missing", "Plain"),
+      function() page$wait_attr("#plain", "data-n", "2"),
+      function() page$wait_attr("#plain", "data-n", NULL),
+      function() page$wait_open(),
+      function() page$wait_pinned(),
+      function() page$wait_pin_button(),
+      function() page$wait_shown("A tip"),
+      function() page$wait_pins("t1")
+    )
+    for (wait in never) {
+      expect_error(wait(), "this never held in the page", fixed = TRUE)
+    }
+    expect_error(page$wait_warned("no such words"), "logged no warning with", fixed = TRUE)
+  })
+
+  it("count as an expectation where the test waits, and not where a helper does", {
+    counted <- function(code) {
+      n <- 0L
+      withCallingHandlers(code, expectation_success = function(cond) n <<- n + 1L)
+      n
+    }
+    expect_identical(counted(page$wait_text("#plain", like = "^Pl")), 1L)
+    expect_identical(counted(page$wait_for("#missing", seconds = 0.1, fail = FALSE)), 0L)
+    expect_identical(counted(page$hover("#tipped")), 0L)
+    expect_identical(counted(page$reset()), 0L)
+  })
+
+  it("press the mouse only once the middle of the element is free", {
+    withr::local_options(hovercraft.browser_wait = 0.5)
+    expect_error(page$click_at("#other"), "The middle of #other did not come to rest in view", fixed = TRUE)
+    page$evaluate("document.getElementById('cover').remove(); 0")
+    page$evaluate("document.getElementById('other').addEventListener('mousedown', () => { window.pressed = true; }); 0")
+    page$click_at("#other", until = "window.pressed === true")
+  })
+})
+
 # The helpers that act on a field or on the console.
 describe("the browser helpers' keys, typing, console and log", {
   page <- local_page(

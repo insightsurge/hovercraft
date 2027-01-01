@@ -25,7 +25,7 @@ describe("the bench's layering scenarios", {
     expect_identical(bench_tips(page)$text, "A's tip")
     expect_false(bench_tips(page)$on_top)
     expect_true(page$evaluate(
-      "(() => { const t = document.querySelector('.hc-tip-pin:not([hidden])'); const r = t.getBoundingClientRect();
+      "(() => { const t = document.querySelector('<pin>'); const r = t.getBoundingClientRect();
         return t.contains(document.elementFromPoint(r.right - 8, r.top + 8)) === false; })()"
     ))
 

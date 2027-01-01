@@ -52,12 +52,11 @@ describe("Tab in a pinned tip", {
   it("reaches a frame, a video's controls and a shadow root's button, in order, and comes back", {
     page$pin_key("#item")
     page$wait_pinned()
-    page$wait_for(sprintf("%s #b2", pin_css()))
-    page$evaluate(sprintf(
-      "document.querySelector('%s #host').attachShadow({ mode: 'open' }).innerHTML = '<button id=\"sb\">In a shadow root</button>'; 0",
-      pin_css()
-    ))
-    page$focus(sprintf("%s .%s-close", pin_css(), css))
+    page$wait_for("<pin> #b2")
+    page$evaluate(
+      "document.querySelector('<pin> #host').attachShadow({ mode: 'open' }).innerHTML = '<button id=\"sb\">In a shadow root</button>'; 0"
+    )
+    page$focus(sprintf("<pin> .%s-close", css))
     page$wait_until(sprintf("document.activeElement?.classList.contains('%s-close')", css))
     forth <- walk("b2")
     expect_identical(forth, c("b1", "frame", "vid", "sb", "b2"), label = paste("Tab reached", toString(forth)))

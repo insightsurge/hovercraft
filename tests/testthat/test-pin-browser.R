@@ -166,10 +166,9 @@ describe("pins in a Shiny app", {
   strip <- ".hc-tip-handle"
   # The first line of the hint's words, as a rectangle, and the second line's top (or NA): where the button must not be.
   lines <- function() {
-    page$read(sprintf(
-      "(() => { const hint = document.querySelector('%s'); const rows = new Map(); const walk = document.createTreeWalker(hint, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) { const range = document.createRange(); range.selectNodeContents(n); for (const r of range.getClientRects()) { const key = Math.round(r.top); const row = rows.get(key) ?? { left: Infinity, right: 0 }; row.left = Math.min(row.left, r.left); row.right = Math.max(row.right, r.right); rows.set(key, row); } } const tops = [...rows.keys()].sort((a, b) => a - b); return { first_left: rows.get(tops[0]).left, first_right: rows.get(tops[0]).right, second_top: tops[1] ?? null, second_right: tops[1] === undefined ? null : rows.get(tops[1]).right, count: tops.length }; })()",
-      hint_css()
-    ))
+    page$read(
+      "(() => { const hint = document.querySelector('<hint>'); const rows = new Map(); const walk = document.createTreeWalker(hint, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) { const range = document.createRange(); range.selectNodeContents(n); for (const r of range.getClientRects()) { const key = Math.round(r.top); const row = rows.get(key) ?? { left: Infinity, right: 0 }; row.left = Math.min(row.left, r.left); row.right = Math.max(row.right, r.right); rows.set(key, row); } } const tops = [...rows.keys()].sort((a, b) => a - b); return { first_left: rows.get(tops[0]).left, first_right: rows.get(tops[0]).right, second_top: tops[1] ?? null, second_right: tops[1] === undefined ? null : rows.get(tops[1]).right, count: tops.length }; })()"
+    )
   }
   # Closes the pinned tip with Escape and waits until it is gone.
   close_pin <- function() {
@@ -181,12 +180,12 @@ describe("pins in a Shiny app", {
     page$let_go()
     page$hover("#row_c")
     expect_true(page$evaluate(
-      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') === null"
+      "document.querySelector('<hint> .hc-tip-handle') === null"
     ))
     page$let_go()
     expect_identical(page$hover("#row_a"), "Row A says something short.")
     page$wait_pin_button()
-    hint <- page$rect(hint_css())
+    hint <- page$rect("<hint>")
     button <- page$rect(strip)
     expect_gte(button$left, hint$left)
     expect_lte(button$right, hint$right)
@@ -213,9 +212,9 @@ describe("pins in a Shiny app", {
     )
     # The pinned tip keeps the engine's own close button; the pin button belongs to the hint.
     expect_true(page$evaluate(
-      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') === null"
+      "document.querySelector('<hint> .hc-tip-handle') === null"
     ))
-    expect_true(page$evaluate(sprintf("document.querySelector('%s .%s-close') !== null", pin_css(), css)))
+    expect_true(page$evaluate(sprintf("document.querySelector('<pin> .%s-close') !== null", css)))
     page$press("Escape", wait = 0)
     page$wait_text("#seen_a", like = "\"state\":\"closed\"")
   })
@@ -224,13 +223,13 @@ describe("pins in a Shiny app", {
     page$let_go()
     page$focus("#row_c")
     page$press("p", wait = 0.6) # the key must pin nothing: nothing happening has no signal
-    expect_true(page$evaluate(sprintf("document.querySelector('%s') === null", pin_css())))
+    expect_true(page$evaluate("document.querySelector('<pin>') === null"))
     page$focus("#field")
     page$press("p", wait = 0.6) # the key must pin nothing: nothing happening has no signal
-    expect_true(page$evaluate(sprintf("document.querySelector('%s') === null", pin_css())))
+    expect_true(page$evaluate("document.querySelector('<pin>') === null"))
     page$blur()
     page$press("p", wait = 0.6) # the key must pin nothing: nothing happening has no signal
-    expect_true(page$evaluate(sprintf("document.querySelector('%s') === null", pin_css())))
+    expect_true(page$evaluate("document.querySelector('<pin>') === null"))
     page$focus("#row_a")
     page$press("p", wait = 0)
     page$wait_pinned()
@@ -270,7 +269,7 @@ describe("pins in a Shiny app", {
     # The pinned tip grows out of the hint (200 ms), and its Copy button is there from the start: a box read while it
     # grows moves before the click lands, and on a slow runner the click missed it and copied nothing. Wait until the
     # tip is at rest and the button is what lies under its own middle.
-    copy <- sprintf("%s .%s-copy", pin_css(), css)
+    copy <- sprintf("<pin> .%s-copy", css)
     page$wait_until(sprintf(
       paste(
         "(() => { const b = document.querySelector('%s'); const c = b?.querySelector('.%s-copy'); if (!c) return false;",
@@ -278,7 +277,7 @@ describe("pins in a Shiny app", {
         "const r = c.getBoundingClientRect(); return document.elementFromPoint((r.left + r.right) / 2,",
         "(r.top + r.bottom) / 2) === c; })()"
       ),
-      pin_css(),
+      "<pin>",
       css
     ))
     page$click_at(copy)
@@ -307,13 +306,13 @@ describe("pins in a Shiny app", {
     page$wait_pin_button()
     page$point_at(strip)
     page$hold(0.4) # the hint must stay open past the engine's close delay
-    expect_true(page$evaluate(sprintf("document.querySelector('%s') !== null", hint_css())))
+    expect_true(page$evaluate("document.querySelector('<hint>') !== null"))
     page$mouse(690, 520, FALSE)
     page$wait_text(
       "#seen_a",
       like = "\"hint\":\"hidden\",\"hint_by\":\"reader\",\"hint_reason\":\"leave\""
     )
-    page$wait_gone(hint_css(".hc-tip-handle"))
+    page$wait_gone("<hint> .hc-tip-handle")
   })
 
   it("keeps a hint that the server asked to show open when the pointer passes over the button", {
@@ -325,7 +324,7 @@ describe("pins in a Shiny app", {
     page$hold(0.3) # the pointer rests on the button for a moment, as a reader's does
     page$mouse(690, 520, FALSE)
     page$hold(0.5) # then leaves it: the hint must still be open after the engine's close delay (100 ms)
-    expect_true(page$evaluate(sprintf("document.querySelector('%s') !== null", hint_css())))
+    expect_true(page$evaluate("document.querySelector('<hint>') !== null"))
     page$wait_text("#seen_a", like = "\"hint\":\"shown\",\"hint_by\":\"host\"")
     page$press("Escape", wait = 0)
     page$wait_closed()
@@ -336,7 +335,7 @@ describe("pins in a Shiny app", {
     page$evaluate("document.documentElement.dir = 'rtl'")
     page$hover("#row_d")
     page$wait_pin_button()
-    hint <- page$rect(hint_css())
+    hint <- page$rect("<hint>")
     button <- page$rect(strip)
     expect_lt(button$left - hint$left, 8)
     expect_gt(lines()$first_left, button$right - 1)

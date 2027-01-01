@@ -59,43 +59,39 @@ describe("template slots, module-safe names and dynamic badge status in a browse
 
     shiny::shinyApp(ui, function(input, output, session) {})
   })
-  css <- engine_names()$css
 
   it("keeps distinct templates for two copies of one Shiny module and renders head, body and foot slots", {
     page$hover("#m1-btn")
-    page$wait_for(sprintf(".%s:not([hidden])", css))
-    m1_text <- page$text(sprintf(".%s:not([hidden])", css))
+    page$wait_for("<tip>")
+    m1_text <- page$text("<tip>")
     expect_match(m1_text, "Module One: Module One item", fixed = TRUE)
     expect_match(m1_text, "Footer from copy one", fixed = TRUE)
     expect_identical(
-      page$evaluate(sprintf("document.querySelector('.%s:not([hidden]) .hc-tip-badge')?.dataset.tone", css)),
+      page$evaluate("document.querySelector('<tip> .hc-tip-badge')?.dataset.tone"),
       "success"
     )
     expect_true(page$evaluate(
-      sprintf("document.querySelector('.%s:not([hidden]) .hc-slot-divider') !== null", css)
+      "document.querySelector('<tip> .hc-slot-divider') !== null"
     ))
 
     page$hover("#m2-btn")
-    page$wait_text(sprintf(".%s:not([hidden])", css), "Module Two: Module Two item")
-    m2_text <- page$text(sprintf(".%s:not([hidden])", css))
+    page$wait_text("<tip>", "Module Two: Module Two item")
+    m2_text <- page$text("<tip>")
     expect_match(m2_text, "Footer from copy two", fixed = TRUE)
     expect_identical(
-      page$evaluate(sprintf("document.querySelector('.%s:not([hidden]) .hc-tip-badge')?.dataset.tone", css)),
+      page$evaluate("document.querySelector('<tip> .hc-tip-badge')?.dataset.tone"),
       "danger"
     )
   })
 
   it("colours a badge from a record placeholder for valid statuses and leaves unknown values plain", {
     page$hover("#warn_btn")
-    page$wait_until(sprintf(
-      "document.querySelector('.%s:not([hidden]) .hc-tip-badge')?.dataset.tone === 'warning'",
-      css
-    ))
+    page$wait_until("document.querySelector('<tip> .hc-tip-badge')?.dataset.tone === 'warning'")
 
     page$hover("#plain_btn")
-    page$wait_text(sprintf(".%s:not([hidden])", css), "Neutral")
+    page$wait_text("<tip>", "Neutral")
     expect_true(page$evaluate(
-      sprintf("document.querySelector('.%s:not([hidden]) .hc-tip-badge')?.dataset.tone === undefined", css)
+      "document.querySelector('<tip> .hc-tip-badge')?.dataset.tone === undefined"
     ))
   })
 })

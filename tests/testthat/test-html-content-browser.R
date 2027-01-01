@@ -57,9 +57,9 @@ describe("author HTML in a tip", {
 
   it("draws HTML in the look of a title and loads the tags' stylesheet", {
     expect_match(page$hover("#styled"), "Run 4Coloured", fixed = TRUE)
-    expect_true(page$evaluate(sprintf("document.querySelector('.%1$s:not([hidden]) .%1$s-title i') !== null", css)))
+    expect_true(page$evaluate(sprintf("document.querySelector('<tip> .%s-title i') !== null", css)))
     expect_identical(
-      page$style(sprintf(".%s:not([hidden]) .hc-demo-dep", css), "color"),
+      page$style("<tip> .hc-demo-dep", "color"),
       "rgb(1, 2, 3)"
     )
     expect_identical(page$problems(), character())
@@ -118,8 +118,7 @@ describe("author HTML sent by tip_update()", {
   })
   # Records, at the moment the tag takes its new template, whether the stylesheet has loaded: the page must load the
   # dependencies before it changes the tip.
-  watch <- with_attrs(
-    "window.hcLoadedFirst = [];
+  watch <- "window.hcLoadedFirst = [];
     new MutationObserver((records) => {
       for (const r of records) {
         if (r.attributeName === '<attr:template>') {
@@ -127,7 +126,6 @@ describe("author HTML sent by tip_update()", {
         }
       }
     }).observe(document.documentElement, { subtree: true, attributes: true }); 0"
-  )
 
   it("draws the new HTML with its stylesheet, loaded before the tip changes", {
     page$wait_connected()
@@ -136,7 +134,7 @@ describe("author HTML sent by tip_update()", {
     page$wait_until("[...document.styleSheets].some((s) => (s.href ?? '').includes('late.css'))")
     expect_identical(page$hover("#run"), "Late")
     expect_identical(
-      page$style(sprintf(".%s:not([hidden]) .hc-late-dep", engine_names()$css), "color"),
+      page$style("<tip> .hc-late-dep", "color"),
       "rgb(4, 5, 6)"
     )
     expect_true(all(page$read("window.hcLoadedFirst")))
@@ -152,7 +150,7 @@ describe("author HTML sent by tip_update()", {
     page$hold(0.7)
     expect_false(page$evaluate("[...document.styleSheets].some((s) => (s.href ?? '').includes('newer.css'))"))
     expect_identical(
-      page$style(sprintf(".%s:not([hidden]) .hc-late-dep", engine_names()$css), "color"),
+      page$style("<tip> .hc-late-dep", "color"),
       "rgb(4, 5, 6)"
     )
     expect_identical(page$problems(), character())

@@ -52,25 +52,19 @@ describe("tip_table() follows the data when the table is updated", {
   }
   first_cell <- function(table) sprintf("#%s tbody tr:first-child td:first-child", table)
   note_cell <- function(table) sprintf("#%s tbody tr:first-child td:nth-child(3)", table)
-  first_starts <- function(table, text) {
-    sprintf("document.querySelector('#%s tbody td')?.textContent?.startsWith('%s')", table, text)
-  }
   draw <- function(table, call) page$evaluate(sprintf("$('#%s table').DataTable().%s.draw(false); 0", table, call))
 
   for (table in c("updates_follow_dt_server", "updates_follow_dt_client")) {
-    expect_true(
-      page$wait_count(sprintf("#%s tbody tr", table), 3),
-      info = table
-    )
+    page$wait_count(sprintf("#%s tbody tr", table), 3)
   }
   page$wait_count("#updates_follow_rt .rt-tbody [role=row]", 3)
 
   it("follows DT::replaceData() with the user's own data frame while a sort is active, in server mode", {
     draw("updates_follow_dt_server", "order([1, 'desc'])")
-    page$wait_until(first_starts("updates_follow_dt_server", "Lynx"))
+    page$wait_text(sprintf("#%s tbody td", "updates_follow_dt_server"), like = paste0("^", "Lynx"))
     page$click_now("#updates_follow_replace")
     # Still sorted by wins, high to low: Kites (15) leads the new data.
-    page$wait_until(first_starts("updates_follow_dt_server", "Kites"))
+    page$wait_text(sprintf("#%s tbody td", "updates_follow_dt_server"), like = paste0("^", "Kites"))
     expect_identical(hover_in_view(first_cell("updates_follow_dt_server")), "Kites: 15 wins")
     expect_identical(hover_in_view(note_cell("updates_follow_dt_server")), "Note: n4")
     expect_identical(id_of("#updates_follow_dt_server tbody tr:first-child"), "updates_follow_dts/row/4")
@@ -79,7 +73,7 @@ describe("tip_table() follows the data when the table is updated", {
   it("keeps following the new data after a change of page, in server mode", {
     draw("updates_follow_dt_server", "page(1)")
     # By wins, high to low: Kites, Zürich ✓, Hawks | Wrens, Extra.
-    page$wait_until(first_starts("updates_follow_dt_server", "Wrens"))
+    page$wait_text(sprintf("#%s tbody td", "updates_follow_dt_server"), like = paste0("^", "Wrens"))
     expect_identical(hover_in_view(first_cell("updates_follow_dt_server")), "Wrens: 4 wins")
     expect_identical(id_of("#updates_follow_dt_server tbody tr:first-child"), "updates_follow_dts/row/3")
   })
@@ -87,7 +81,7 @@ describe("tip_table() follows the data when the table is updated", {
   it("gives a DT cell that holds NA no tip after the update, in server mode", {
     draw("updates_follow_dt_server", "order([0, 'asc']).page(1)")
     # Sorted by team: Extra, Hawks, Kites | Wrens (note NA), Zürich ✓.
-    page$wait_until(first_starts("updates_follow_dt_server", "Wrens"))
+    page$wait_text(sprintf("#%s tbody td", "updates_follow_dt_server"), like = paste0("^", "Wrens"))
     template <- "document.querySelector('#updates_follow_dt_server tbody tr:nth-child(%d)').children[2].hasAttribute('%s')"
     expect_false(page$evaluate(sprintf(template, 1L, engine_attribute("template"))))
     expect_true(page$evaluate(sprintf(template, 2L, engine_attribute("template"))))
@@ -175,16 +169,10 @@ describe("tip_table() leaves DT's inputs as they are without it", {
       ))
     }
   }
-  first_starts <- function(table, text) {
-    sprintf("document.querySelector('#%s tbody td')?.textContent?.startsWith('%s')", table, text)
-  }
   hover_in_view <- page$hover_in_view
 
   for (table in c("updates_inputs_dts", "updates_inputs_dtp", "updates_inputs_dtsn", "updates_inputs_dtpn")) {
-    expect_true(
-      page$wait_count(sprintf("#%s tbody tr", table), 3),
-      info = table
-    )
+    page$wait_count(sprintf("#%s tbody tr", table), 3)
   }
 
   it("reports the same inputs and the same columns before any action", {
@@ -211,7 +199,7 @@ describe("tip_table() leaves DT's inputs as they are without it", {
     # Still sorted by wins: Kites (15), Zürich ✓ (12), Hawks (8) | Wrens (4), Extra (3); row 2 selected by the app.
     wait_for("updates_inputs_report", cols = 3, page_rows = "4,1,2", selected = "2")
     wait_for("updates_inputs_report_names", cols = 4, page_rows = "4,1,2", selected = "2")
-    page$wait_until(first_starts("updates_inputs_dts", "Kites"))
+    page$wait_text(sprintf("#%s tbody td", "updates_inputs_dts"), like = paste0("^", "Kites"))
     expect_identical(hover_in_view("#updates_inputs_dts tbody tr:first-child td:first-child"), "Kites: 15 wins")
     expect_identical(hover_in_view("#updates_inputs_dtsn tbody tr:first-child td:nth-child(2)"), "Kites: 15 wins")
   })
@@ -221,7 +209,7 @@ describe("tip_table() leaves DT's inputs as they are without it", {
     wait_for("updates_inputs_report", cols = 3, page_rows = "3,5", selected = "2")
     page$click_now("#updates_inputs_replace_again")
     # The page stays the second one, the new names show, and the selection is cleared.
-    page$wait_until(first_starts("updates_inputs_dts", "N-Wrens"))
+    page$wait_text(sprintf("#%s tbody td", "updates_inputs_dts"), like = paste0("^", "N-Wrens"))
     wait_for("updates_inputs_report", cols = 3, page_rows = "3,5")
     wait_for("updates_inputs_report_names", cols = 4, page_rows = "3,5")
     expect_identical(hover_in_view("#updates_inputs_dts tbody tr:first-child td:first-child"), "N-Wrens: 4 wins")
@@ -245,10 +233,7 @@ describe("tip_table() shows the values of the data, not DT's escaping of them", 
     page$hover_in_view(selector)
   }
   check <- function(id, names = FALSE) {
-    expect_true(
-      page$wait_count(sprintf("#%s tbody tr[<attr:template>]", id), 5),
-      info = id
-    )
+    page$wait_count(sprintf("#%s tbody tr[<attr:template>]", id), 5)
     for (i in seq_along(expected)) {
       expect_identical(tip_of(id, i, names), expected[[i]], info = paste(id, i))
     }

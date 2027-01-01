@@ -1,9 +1,5 @@
 skip_if_no_browser("DT")
 
-# hovercraft book in Chrome, one session from start to end: real pointer and keys, the server's answers, the ticks,
-# the look of the page, Copy right after a change, the search, the checklist, and a phone's layout.
-# A tip by its id, whether a section's step is ticked, and whether a section's log holds these words.
-tip <- function(id) sprintf("[%s=\"%s\"]", engine_attribute("id"), id)
 ticked <- function(plate, i) {
   sprintf("!!document.querySelector('[data-steps=\"%s\"] > li[data-i=\"%d\"].ck-done')", plate, i)
 }
@@ -45,8 +41,8 @@ describe("hovercraft book in a browser", {
 
   it("logs a real hint and ticks the step it proves", {
     # The figures are drawn by the server a moment after the page.
-    page$wait_for(tip("visits"))
-    expect_length(page$hover(tip("visits")), 1L)
+    page$wait_for(item_css("visits"))
+    expect_length(page$hover(item_css("visits")), 1L)
     page$wait_until(logged("start", "input$visits_hint"))
     page$wait_until(ticked("start", 2L))
     expect_match(page$text("#start .ck-said"), "ticked itself")
@@ -54,7 +50,7 @@ describe("hovercraft book in a browser", {
 
   it("opens the title's tip in its own look, and logs it", {
     page$evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
-    expect_length(page$hover(tip("hero")), 1L)
+    expect_length(page$hover(item_css("hero")), 1L)
     page$wait_until(logged("start", "input$hero_hint"))
     page$wait_until(ticked("start", 0L))
     page$mouse(5, 5)
@@ -111,13 +107,13 @@ describe("hovercraft book in a browser", {
 
   it("draws a plot in a pinned tip, keeps it when the tip closes, and says so", {
     page$scroll_to("#output")
-    page$focus(tip("region_north"))
+    page$focus(item_css("region_north"))
     page$press("p", wait = 0)
     page$wait_until(logged("output", "drawn for North"))
     page$wait_until(ticked("output", 0L))
     page$press("Escape", wait = 0)
     page$wait_unpinned()
-    page$focus(tip("region_north"))
+    page$focus(item_css("region_north"))
     page$press("p", wait = 0)
     page$wait_until(logged("output", "kept for North"))
     page$wait_until(ticked("output", 1L))
@@ -139,26 +135,26 @@ describe("hovercraft book in a browser", {
     ))
     count <- function(words) sprintf("window.bookSeen.filter((v) => v.includes('%s')).length", words)
     # Coast first, so North's plot is drawn anew when North is pinned.
-    page$focus(tip("region_coast"))
+    page$focus(item_css("region_coast"))
     page$press("p", wait = 0)
     page$wait_until(sprintf("%s > 0", count("drawn for Coast")))
     page$press("Escape", wait = 0)
     page$wait_unpinned()
     drawn_before <- page$evaluate(count("drawn for North"))
     kept_before <- page$evaluate(count("kept for North"))
-    page$focus(tip("region_north"))
+    page$focus(item_css("region_north"))
     page$press("p", wait = 0)
     page$wait_until(sprintf("%s > %d", count("drawn for North"), drawn_before))
     page$press("Escape", wait = 0)
     page$wait_unpinned()
     coast_before <- page$evaluate(count("drawn for Coast"))
     # Pinning Coast draws the shared plot for Coast; pinning North again must draw it again, not keep it.
-    page$focus(tip("region_coast"))
+    page$focus(item_css("region_coast"))
     page$press("p", wait = 0)
     page$wait_until(sprintf("%s > %d", count("drawn for Coast"), coast_before))
     page$press("Escape", wait = 0)
     page$wait_unpinned()
-    page$focus(tip("region_north"))
+    page$focus(item_css("region_north"))
     page$press("p", wait = 0)
     page$wait_until(sprintf("%s > %d", count("drawn for North"), drawn_before + 1L))
     page$hold(2) # North must not be drawn again: nothing happening has no signal
@@ -169,10 +165,10 @@ describe("hovercraft book in a browser", {
     # the truth about North when it is pinned again: drawn, or kept, never both and never neither.
     drawn_now <- page$evaluate(count("drawn for North"))
     kept_now <- page$evaluate(count("kept for North"))
-    page$hover(tip("region_coast"))
+    page$hover(item_css("region_coast"))
     page$hold(1) # Shiny may or may not draw the plot for Coast: either way, let it decide before moving on
     page$mouse(5, 5)
-    page$focus(tip("region_north"))
+    page$focus(item_css("region_north"))
     page$press("p", wait = 0)
     page$wait_until(sprintf(
       "%s > %d || %s > %d",
@@ -208,7 +204,7 @@ describe("hovercraft book in a browser", {
         page$wait_until(sprintf("document.documentElement.getAttribute('data-bs-theme') === '%s'", scheme))
         for (id in book_section_ids()) {
           page$scroll_to(paste0("#", id))
-          expect_true(page$wait_until(figure(id)), info = paste(id, width, scheme))
+          page$wait_until(figure(id))
           expect_lte(page$evaluate("document.documentElement.scrollWidth"), width)
         }
       }
@@ -220,7 +216,7 @@ describe("hovercraft book in a browser", {
 
   it("does not tick a step when the page pins a tip again", {
     page$scroll_to("#pins")
-    page$focus(tip("col_wait_min"))
+    page$focus(item_css("col_wait_min"))
     page$press("p", wait = 0)
     page$wait_until(ticked("pins", 1L))
     # A new look closes the pinned tip and pins it again, both by the page: no close step ticks.
@@ -237,7 +233,7 @@ describe("hovercraft book in a browser", {
   it("opens a tip from the server, and the hint input says the host did it", {
     page$scroll_to("#server")
     # A hint the pointer opens and closes is not the step "stays open until Hide, Escape or another tip".
-    page$hover(tip("onboarding"))
+    page$hover(item_css("onboarding"))
     page$mouse(5, 5)
     page$wait_until(logged("server", "\"leave\""))
     expect_false(page$evaluate(ticked("server", 1L)))
@@ -321,7 +317,7 @@ describe("hovercraft book in a browser", {
 describe("hovercraft book's newer sections in a browser", {
   page <- local_app(function() hovercraft_book(run = FALSE))
   page$resize(1440, 900)
-  shown <- sprintf("document.querySelector('.%s:not([hidden])')", engine_names()$css)
+  shown <- "document.querySelector('<tip>')"
   # The More control is drawn beside the tip's box, not in it: its words are the button's text.
   control <- "document.querySelector('.hc-more-strip:not([hidden]) .hc-more-strip-button')"
   says <- function(words) sprintf("(%s?.textContent ?? '').includes(%s)", control, js_value(words))
@@ -368,7 +364,7 @@ describe("hovercraft book's newer sections in a browser", {
 
   it("grows a tip in place with More, says Less, and takes the words chosen (The More button)", {
     page$scroll_to("#more_button")
-    page$focus(tip("more_button_open"))
+    page$focus(item_css("more_button_open"))
     page$wait_open()
     page$wait_until(says("More"))
     page$press("m", wait = 0)
@@ -382,7 +378,7 @@ describe("hovercraft book's newer sections in a browser", {
       "document.querySelector('[data-code=\"more_button\"]').dataset.raw.includes(%s)",
       js_value("label =")
     ))
-    page$focus(tip("more_button_open"))
+    page$focus(item_css("more_button_open"))
     page$wait_until(says("Show all"))
     page$press("Escape", wait = 0)
     page$blur()
@@ -396,8 +392,8 @@ describe("hovercraft book's newer sections in a browser", {
       "document.querySelector('[data-code=\"words\"]').dataset.raw.includes(%s)",
       js_value("Dismiss")
     ))
-    page$wait_for(tip("words_wait_min"))
-    page$focus(tip("words_wait_min"))
+    page$wait_for(item_css("words_wait_min"))
+    page$focus(item_css("words_wait_min"))
     page$press("p", wait = 0)
     page$wait_until(logged("words", "input$words_wait_min_pin"))
     # The close button says its word to a screen reader, as its name.
@@ -408,7 +404,7 @@ describe("hovercraft book's newer sections in a browser", {
     page$press("Escape", wait = 0)
     page$wait_unpinned()
     page$blur()
-    page$focus(tip("words_region"))
+    page$focus(item_css("words_region"))
     page$wait_open()
     page$wait_until(says("More"))
     page$blur()
@@ -423,8 +419,8 @@ describe("hovercraft book's newer sections in a browser", {
     page$wait_until(ready)
     expect_true(page$evaluate("document.querySelector('#pin_limits_pins input[value=\"3\"]').checked"))
     for (id in c("pin_limits_visit_date", "pin_limits_region")) {
-      page$wait_for(tip(id))
-      page$focus(tip(id))
+      page$wait_for(item_css(id))
+      page$focus(item_css(id))
       page$press("p", wait = 0)
       page$wait_until(sprintf("%s === true", value(paste0(id, "_pinned"))))
     }

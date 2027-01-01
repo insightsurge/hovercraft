@@ -120,7 +120,7 @@ describe("the preset is read from the page, and the nearest one wins", {
   page$wait_for("#own")
 
   it("follows the page preset the style layer writes on the page", {
-    expect_identical(page$evaluate(with_attrs("document.documentElement.getAttribute('<attr:preset>')")), "lively")
+    expect_identical(page$evaluate("document.documentElement.getAttribute('<attr:preset>')"), "lively")
     expect_identical(looks(drawn(page, "page-wide")), "wavy")
   })
 
@@ -374,15 +374,12 @@ describe("a marked tag is highlighted while its tip is open", {
       expect_identical(got$open, "hint", info = id)
       expect_match(got$fill, "^rgba\\(127, 127, 127", info = id)
       page$hover("#elsewhere", opens = FALSE)
-      expect_true(
-        page$wait_until(sprintf(
-          "(() => { const e = document.getElementById('%s'); return e.getAttribute('%s') === null && getComputedStyle(e).backgroundColor === '%s'; })()",
-          id,
-          open_attr,
-          transparent
-        )),
-        info = id
-      )
+      page$wait_until(sprintf(
+        "(() => { const e = document.getElementById('%s'); return e.getAttribute('%s') === null && getComputedStyle(e).backgroundColor === '%s'; })()",
+        id,
+        open_attr,
+        transparent
+      ))
       expect_identical(state(id)$fill, transparent, info = id)
       expect_null(state(id)$open, info = id)
     }

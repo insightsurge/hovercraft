@@ -82,9 +82,9 @@ describe("the inputs of tip_table() in a Shiny app", {
   }
   rows_in <- function(id, type = "dt") {
     if (type == "dt") {
-      sprintf(with_attrs("#%s tbody tr[<attr:id>]"), id)
+      sprintf("#%s tbody tr[<attr:id>]", id)
     } else {
-      sprintf(with_attrs("#%s [role=row][<attr:id>]"), id)
+      sprintf("#%s [role=row][<attr:id>]", id)
     }
   }
 
@@ -173,23 +173,15 @@ describe("the inputs of tip_table() in a Shiny app", {
     # The sort has landed when the rows carry the addresses of their new places, not only their new text: Voles (data
     # row 5) first, and the Hares row (data row 3) with its own address. Then the page is left to settle (#175).
     page$wait_until(
-      with_attrs(
-        "(() => { const first = document.querySelector('#rt [role=row][<attr:id>]'); return first.textContent.trim().startsWith('Voles') && first.getAttribute('<attr:id>') === 'rt/row/5'; })()"
-      )
+      "(() => { const first = document.querySelector('#rt [role=row][<attr:id>]'); return first.textContent.trim().startsWith('Voles') && first.getAttribute('<attr:id>') === 'rt/row/5'; })()"
     )
     page$wait_until(sprintf(
-      with_attrs("%s?.getAttribute('<attr:id>') === 'rt/row/3'"),
+      "%s?.getAttribute('<attr:id>') === 'rt/row/3'",
       row_of(rows_in("rt", "rt"), "Hares")
     ))
     page$settle()
     pin_row(rows_in("rt", "rt"), "Hares")
-    expect_true(
-      page$wait_reported("rt_pin", "v.state === 'pinned'"),
-      info = paste(
-        "the last rt_pin input:",
-        js_value(page$reported("rt_pin"))
-      )
-    )
+    page$wait_reported("rt_pin", "v.state === 'pinned'")
     got <- page$reported("rt_pin")
     expect_identical(got$row, 3L)
     expect_identical(got$target, "row")
@@ -202,7 +194,7 @@ describe("the inputs of tip_table() in a Shiny app", {
   it("sends a hint input for the table too, with the same address", {
     page$evaluate("window.Hovercraft.hide(); 0")
     # Foxes is data row 2, wherever the table has put it on the screen.
-    page$hover(with_attrs("#dtc tbody tr[<attr:id>='dtc/row/2'] td:nth-child(1)"))
+    page$hover("#dtc tbody tr[<attr:id>='dtc/row/2'] td:nth-child(1)")
     page$wait_reported("dtc_hint", "v.state === 'shown'")
     got <- page$reported("dtc_hint")
     expect_identical(got$target, "row")
@@ -214,8 +206,8 @@ describe("the inputs of tip_table() in a Shiny app", {
   })
 
   it("lists several pins oldest first, and removes the one that was closed", {
-    page$evaluate(with_attrs("document.documentElement.setAttribute('<attr:pins>', '3'); 0"))
-    withr::defer(page$evaluate(with_attrs("document.documentElement.removeAttribute('<attr:pins>'); 0")))
+    page$evaluate("document.documentElement.setAttribute('<attr:pins>', '3'); 0")
+    withr::defer(page$evaluate("document.documentElement.removeAttribute('<attr:pins>'); 0"))
     # The table was sorted by wins, descending: pin the data rows in the order 2, 1, 3.
     for (i in 1:3) {
       pin_row(rows_in("dtc"), c("Foxes", "Owls", "Hares")[[i]])
@@ -237,8 +229,8 @@ describe("the inputs of tip_table() in a Shiny app", {
 
   it("closes only the pin of a row that is given another data row, when several pins are allowed", {
     page$wait_count(rows_in("rt2", "rt"), 3)
-    page$evaluate(with_attrs("document.documentElement.setAttribute('<attr:pins>', '3'); 0"))
-    withr::defer(page$evaluate(with_attrs("document.documentElement.removeAttribute('<attr:pins>'); 0")))
+    page$evaluate("document.documentElement.setAttribute('<attr:pins>', '3'); 0")
+    withr::defer(page$evaluate("document.documentElement.removeAttribute('<attr:pins>'); 0"))
     pin_row(rows_in("rt2", "rt"), "A")
     page$wait_reported("rt2_pinned", "v.length === 1")
     pin_row(rows_in("rt2", "rt"), "B")
@@ -248,13 +240,11 @@ describe("the inputs of tip_table() in a Shiny app", {
     # header would be a click away, which closes every pin): the table script re-marks the element, and that closes the
     # pin made for the old row. The pin of the second row stays.
     page$evaluate(sprintf(
-      with_attrs(
-        "(() => {
+      "(() => {
         const el = %s;
         const id = { attribute: '<attr:id>', base: 'rt2', target: 'row' };
         Hovercraft.table.mark(el, { attrs: {}, record: '<attr:record>', needs: [], id }, null, 3);
-      })()"
-      ),
+      })()",
       row_of(rows_in("rt2", "rt"), "A")
     ))
     page$wait_reported("rt2_pinned", "v.length === 1")
@@ -271,10 +261,10 @@ describe("the inputs of tip_table() in a Shiny app", {
   it("keeps the list of pins true when Shiny draws the table again while a row is pinned", {
     pin_row(rows_in("dtc"), "Owls")
     page$wait_reported("dtc_pinned", "v.length === 1")
-    page$evaluate(with_attrs("window.oldRow = document.querySelector('[<attr:open>=pin]'); 0"))
+    page$evaluate("window.oldRow = document.querySelector('[<attr:open>=pin]'); 0")
     page$evaluate("Shiny.setInputValue('rerender', Date.now(), { priority: 'event' })")
     page$wait_until("window.oldRow.isConnected === false")
-    page$wait_until(with_attrs("document.querySelector('[<attr:open>=pin]')?.isConnected === true"))
+    page$wait_until("document.querySelector('[<attr:open>=pin]')?.isConnected === true")
     page$settle()
     # What the server believes is pinned is what the page holds: the same count, the same row.
     held <- page$pinned()
@@ -295,11 +285,11 @@ describe("the inputs of tip_table() in a Shiny app", {
       list(scope = rows_in("m-rt", "rt"), input = "m-rtips", team = "Owls", row = 1L)
     )) {
       pin_row(case$scope, case$team)
-      expect_true(page$wait_reported(paste0(case$input, "_pin"), "v.state === 'pinned'"), info = case$input)
+      page$wait_reported(paste0(case$input, "_pin"), "v.state === 'pinned'")
       expect_identical(page$reported(paste0(case$input, "_pin"))$row, case$row, info = case$input)
       expect_identical(page$reported(paste0(case$input, "_pinned"))[[1]]$row, case$row, info = case$input)
       page$close_all()
-      expect_true(page$wait_reported(paste0(case$input, "_pinned"), "v.length === 0"), info = case$input)
+      page$wait_reported(paste0(case$input, "_pinned"), "v.length === 0")
     }
     # No input of the plain, un-prefixed name was made: the prefix was added in the module's own render function.
     for (name in c("tips_pin", "tips_srv_pin", "rtips_pin")) {

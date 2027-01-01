@@ -126,14 +126,14 @@ describe("the More button on a tag", {
     long_words = long_words
   )
   strip_button <- ".hc-more-strip-button"
-  box_of <- function(selector = hint_css()) {
+  box_of <- function(selector = "<hint>") {
     page$read(sprintf(
       "(() => { const t = document.querySelector(%s); if (!t) return null; const r = t.getBoundingClientRect(); return ({ side: t.dataset.side, top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height, text: t.textContent }); })()",
       js_value(selector)
     ))
   }
   # The JavaScript that says the tip `selector` names (the hint by default) has, or has not, these words in it.
-  has_words <- function(words, has = TRUE, selector = hint_css()) {
+  has_words <- function(words, has = TRUE, selector = "<hint>") {
     sprintf(
       "document.querySelector(%s)?.textContent.includes(%s) === %s",
       js_value(selector),
@@ -141,7 +141,7 @@ describe("the More button on a tag", {
       tolower(has)
     )
   }
-  wait_words <- function(words, has = TRUE, selector = hint_css()) page$wait_until(has_words(words, has, selector))
+  wait_words <- function(words, has = TRUE, selector = "<hint>") page$wait_until(has_words(words, has, selector))
   # The JavaScript that says the button's `aria-expanded` is true (the long form is open) or false.
   is_expanded <- function(open = TRUE) {
     sprintf("document.querySelector('%s').getAttribute('aria-expanded') === '%s'", strip_button, tolower(open))
@@ -162,7 +162,7 @@ describe("the More button on a tag", {
       "M"
     )
     expect_identical(
-      page$evaluate(with_attrs("document.getElementById('go').closest('[<attr:more>]') === null")),
+      page$evaluate("document.getElementById('go').closest('[<attr:more>]') === null"),
       TRUE
     )
   })
@@ -244,7 +244,7 @@ describe("the More button on a tag", {
     expect_lte(long$bottom, 700 + 1)
     # It is capped to the room it has, and scrolls, instead of flipping to the other side.
     expect_identical(
-      page$evaluate(sprintf("(document.querySelector('%s').dataset.cap ?? '') === 'true'", hint_css())),
+      page$evaluate("(document.querySelector('<hint>').dataset.cap ?? '') === 'true'"),
       TRUE
     )
     # It scrolls instead of flipping to the other side.
@@ -271,7 +271,7 @@ describe("the More button on a tag", {
 
   it("opens and closes the long form with the M key while the focus is on the item", {
     page$focus("#go")
-    page$wait_for(hint_css())
+    page$wait_for("<hint>")
     # The key is taken: nothing else on the page acts on it too (a table's own keys, a browser's quick find).
     page$evaluate(
       "window.addEventListener('keydown', (e) => { window.__taken = e.defaultPrevented; }, { once: true }); 0"
@@ -293,10 +293,10 @@ describe("the More button on a tag", {
     page$pin_key("#pb")
     page$wait_pinned()
     page$press("m", wait = 0)
-    wait_words("The long form of the second pin.", selector = pin_css())
+    wait_words("The long form of the second pin.", selector = "<pin>")
     page$evaluate("document.getElementById('pb').replaceWith(window.__again); 0")
     page$hold(0.6) # the pin must not close or go back to its short form
-    wait_words("The long form of the second pin.", selector = pin_css())
+    wait_words("The long form of the second pin.", selector = "<pin>")
     expect_identical(
       page$evaluate(
         "[...document.querySelectorAll('.hc-more-strip button')].filter((b) => b.getClientRects().length).map((b) => b.textContent).join()"
@@ -335,12 +335,11 @@ describe("the More button on a tag", {
 
   it("opens the long form with the M key while the pointer rests on the open hint and not on the item", {
     wait_hint("#go")
-    at <- page$centre(hint_css())
+    at <- page$centre("<hint>")
     page$mouse(at[[1]], at[[2]])
-    page$wait_until(sprintf(
-      "document.querySelector('%s').matches(':hover') && !document.getElementById('go').matches(':hover')",
-      hint_css()
-    ))
+    page$wait_until(
+      "document.querySelector('<hint>').matches(':hover') && !document.getElementById('go').matches(':hover')"
+    )
     page$press("m", wait = 0)
     wait_words("business hours")
     expect_identical(button_text(), "Less")
@@ -366,7 +365,7 @@ describe("the More button on a tag", {
 
   it("does not take the M key inside a text field, where a letter is a letter", {
     page$focus("#txt")
-    page$wait_for(hint_css())
+    page$wait_for("<hint>")
     # A key that the layer took would be prevented: in a field the letter goes through to the field.
     prevented <- page$evaluate(
       "(() => { const e = new KeyboardEvent('keydown', { key: 'm', bubbles: true, cancelable: true }); document.activeElement.dispatchEvent(e); return e.defaultPrevented; })()"
@@ -379,7 +378,7 @@ describe("the More button on a tag", {
 
   it("takes the M key on a check box, which takes no letters, and holds it down toggles once", {
     page$focus("#ck")
-    page$wait_for(hint_css())
+    page$wait_for("<hint>")
     page$press("m", wait = 0)
     wait_words("Long check words")
     # A key held down sends repeats: they do not toggle again.
@@ -405,20 +404,17 @@ describe("the More button on a tag", {
     page$wait_pinned()
     page$wait_for(strip_button)
     expect_identical(page$reported("pn_tip_pin")$state, "pinned")
-    expect_no_match(box_of(pin_css())$text, "long form of the pinned")
+    expect_no_match(box_of("<pin>")$text, "long form of the pinned")
     expect_identical(button_text(), "More")
     page$press_more()
-    page$wait_text(pin_css(), "long form of the pinned")
+    page$wait_text("<pin>", "long form of the pinned")
     page$wait_reported("pn_tip_pin", "v.state === 'updated'")
     expect_identical(button_text(), "Less")
     # The pin is still there, drawn again, not closed.
-    expect_false(is.null(box_of(pin_css())))
+    expect_false(is.null(box_of("<pin>")))
     page$press_more()
-    page$wait_until(sprintf(
-      "!document.querySelector('%s').textContent.includes('long form of the pinned')",
-      pin_css()
-    ))
-    expect_false(is.null(box_of(pin_css())))
+    page$wait_until("!document.querySelector('<pin>').textContent.includes('long form of the pinned')")
+    expect_false(is.null(box_of("<pin>")))
     page$press("Escape", wait = 0)
     page$wait_reported("pn_tip_pin", "v.state === 'closed'")
     expect_identical(page$problems(), character())
@@ -429,17 +425,17 @@ describe("the More button on a tag", {
     page$press("p", wait = 0)
     page$wait_pinned()
     page$wait_for(strip_button)
-    has_long <- function() box_of(pin_css())$text |> grepl("long form of the pinned", x = _, fixed = TRUE)
-    wait_long_pinned <- function(has = TRUE) wait_words("long form of the pinned", has, pin_css())
+    has_long <- function() box_of("<pin>")$text |> grepl("long form of the pinned", x = _, fixed = TRUE)
+    wait_long_pinned <- function(has = TRUE) wait_words("long form of the pinned", has, "<pin>")
     expect_false(has_long())
     page$press("m", wait = 0)
     wait_long_pinned()
     page$press("m", wait = 0)
     wait_long_pinned(FALSE)
     # The reader tabs into the pinned tip: the key works from there too.
-    page$focus(pin_css())
+    page$focus("<pin>")
     expect_identical(
-      page$evaluate(sprintf("document.querySelector('%s').contains(document.activeElement)", pin_css())),
+      page$evaluate("document.querySelector('<pin>').contains(document.activeElement)"),
       TRUE
     )
     page$press("m", wait = 0)
@@ -461,9 +457,9 @@ describe("the More button on a tag", {
     page$wait_count(strip_button, 2)
     page$focus("#pb")
     page$press("m", wait = 0)
-    wait_words("long form of the second pin", selector = pin_css())
+    wait_words("long form of the second pin", selector = "<pin>")
     page$press("m", wait = 0)
-    wait_words("long form of the second pin", has = FALSE, selector = pin_css())
+    wait_words("long form of the second pin", has = FALSE, selector = "<pin>")
     # The hint of "go" and the pin are both open: each Escape closes one of them.
     page$press("Escape", wait = 0)
     page$settle(0.1)
@@ -477,10 +473,7 @@ describe("the More button on a tag", {
     page$focus("#pn")
     page$press("p", wait = 0)
     page$wait_for(strip_button)
-    last_stop <- sprintf(
-      "(() => { const l = [...document.querySelector('%s').querySelectorAll('button, a[href]')]; return l[l.length - 1]; })()",
-      pin_css()
-    )
+    last_stop <- "(() => { const l = [...document.querySelector('<pin>').querySelectorAll('button, a[href]')]; return l[l.length - 1]; })()"
     page$evaluate(sprintf("%s.focus()", last_stop))
     page$press("Tab", wait = 0)
     page$wait_until(sprintf("document.activeElement === document.querySelector('%s')", strip_button))
@@ -488,7 +481,7 @@ describe("the More button on a tag", {
     page$evaluate("document.activeElement.click(); 0")
     page$wait_attr(strip_button, "aria-expanded", "true")
     expect_identical(expanded(), "true")
-    page$wait_text(pin_css(), "long form of the pinned")
+    page$wait_text("<pin>", "long form of the pinned")
     # Focus is still on the button, which says Less now; Shift+Tab goes back into the tip.
     expect_identical(
       page$evaluate(sprintf("document.activeElement === document.querySelector('%s')", strip_button)),
@@ -500,7 +493,7 @@ describe("the More button on a tag", {
     )
     page$settle()
     expect_identical(
-      page$evaluate(sprintf("document.querySelector('%s').contains(document.activeElement)", pin_css())),
+      page$evaluate("document.querySelector('<pin>').contains(document.activeElement)"),
       TRUE
     )
     page$press("Escape", wait = 0)
@@ -511,12 +504,12 @@ describe("the More button on a tag", {
     page$focus("#pn")
     page$press("p", wait = 0)
     page$wait_for(strip_button)
-    hairlines <- function() page$count(sprintf("%s .hc-long-first", pin_css()))
+    hairlines <- function() page$count("<pin> .hc-long-first")
     expect_identical(hairlines(), 0L)
     page$press_more()
-    page$wait_count(sprintf("%s .hc-long-first", pin_css()), 1)
+    page$wait_count("<pin> .hc-long-first", 1)
     page$press_more()
-    page$wait_count(sprintf("%s .hc-long-first", pin_css()), 0)
+    page$wait_count("<pin> .hc-long-first", 0)
     page$press("Escape", wait = 0)
     page$wait_unpinned()
   })
@@ -555,7 +548,7 @@ describe("the More button on a tag", {
     page$press("p", wait = 0)
     page$wait_for(strip_button)
     page$press_more()
-    page$wait_text(pin_css(), "Hello from the output")
+    page$wait_text("<pin>", "Hello from the output")
     page$press_more()
     page$press("Escape", wait = 0)
     page$wait_unpinned()
@@ -590,7 +583,7 @@ describe("the More button in a DT and a reactable table", {
     scores = scores
   )
   strip_button <- ".hc-more-strip-button"
-  text <- function() page$evaluate(sprintf("document.querySelector('%s')?.textContent ?? ''", hint_css()))
+  text <- function() page$evaluate("document.querySelector('<hint>')?.textContent ?? ''")
 
   it("starts and draws the tables with the long form held, not shown", {
     page$wait_count("#dt tbody td[<attr:id>]", 2)
@@ -619,16 +612,12 @@ describe("the More button in a DT and a reactable table", {
         expect_no_match(text(), case$long, fixed = TRUE)
         at <- page$centre(strip_button)
         page$mouse(at[[1]], at[[2]], click = TRUE)
-        page$wait_text(hint_css(), case$long)
+        page$wait_text("<hint>", case$long)
         page$settle()
         expect_match(text(), case$long, fixed = TRUE)
         at <- page$centre(strip_button)
         page$mouse(at[[1]], at[[2]], click = TRUE)
-        page$wait_until(sprintf(
-          "!document.querySelector('%s')?.textContent.includes('%s')",
-          hint_css(),
-          case$long
-        ))
+        page$wait_until(sprintf("!document.querySelector('<hint>')?.textContent.includes('%s')", case$long))
         page$settle()
         expect_false(identical(text(), ""))
         page$mouse(5, 5, FALSE)
@@ -641,8 +630,8 @@ describe("the More button in a DT and a reactable table", {
     page$mouse(5, 5, FALSE)
     page$wait_closed()
     page$focus("#dt tbody tr:first-child td:first-child")
-    page$wait_for(hint_css())
-    long_js <- sprintf("document.querySelector('%s')?.textContent.includes('Won last four games away')", hint_css())
+    page$wait_for("<hint>")
+    long_js <- "document.querySelector('<hint>')?.textContent.includes('Won last four games away')"
     page$press("m", wait = 0)
     page$wait_until(long_js)
     page$press("m", wait = 0)
@@ -676,10 +665,7 @@ describe("the More button on a page whose only long form comes from renderUI()",
     page$hover("#dy")
     page$wait_text(strip_button, is = "More")
     page$click_now(strip_button)
-    page$wait_until(sprintf(
-      "(document.querySelector('.%s:not([hidden])')?.textContent ?? '').includes('Long dynamic words.')",
-      engine_names()$css
-    ))
+    page$wait_until("(document.querySelector('<tip>')?.textContent ?? '').includes('Long dynamic words.')")
     page$wait_text(strip_button, is = "Less")
     expect_identical(page$problems(), character())
   })
@@ -697,14 +683,11 @@ describe("the More button as its tip closes", {
   it("leaves with the tip's exit, not before it", {
     page$hover("#go")
     page$wait_for(".hc-more-strip-button")
-    page$evaluate(sprintf(
-      paste0(
-        "window.__gone = null; const box = document.querySelector('.%s:not([hidden])');",
-        " new MutationObserver(() => { const b = document.querySelector('.hc-more-strip-button');",
-        " if (window.__gone === null && (!b || !b.checkVisibility())) window.__gone = box.hasAttribute('data-leaving'); })",
-        ".observe(document.body, { subtree: true, childList: true, attributes: true }); 0"
-      ),
-      engine_names()$css
+    page$evaluate(paste0(
+      "window.__gone = null; const box = document.querySelector('<tip>');",
+      " new MutationObserver(() => { const b = document.querySelector('.hc-more-strip-button');",
+      " if (window.__gone === null && (!b || !b.checkVisibility())) window.__gone = box.hasAttribute('data-leaving'); })",
+      ".observe(document.body, { subtree: true, childList: true, attributes: true }); 0"
     ))
     page$press("Escape", wait = 0)
     page$wait_until("window.__gone !== null")

@@ -45,15 +45,15 @@ describe("a pinned tip whose short form holds a tip_output()", {
   # Hovers the item until its hint shows the output, and gives the hint's place.
   open_hint <- function() {
     page$hover("#two")
-    page$wait_text(hint_css(), "drawn by the server")
-    page$rect(hint_css())
+    page$wait_text("<hint>", "drawn by the server")
+    page$rect("<hint>")
   }
   # The pinned box starts where the hint was, and is not pushed to the window's edge.
   expect_in_place <- function(before, how) {
-    page$wait_text(pin_css(), "drawn by the server")
+    page$wait_text("<pin>", "drawn by the server")
     # The engine places the pin again once Shiny has drawn the output in it (a resize about 55 ms later): read it after.
     page$settle()
-    after <- page$rect(pin_css())
+    after <- page$rect("<pin>")
     expect_lte(
       abs(after$left - before$left),
       1,
@@ -76,7 +76,7 @@ describe("a pinned tip whose short form holds a tip_output()", {
 
   it("stays where the hint was when pinned by resting in it", {
     before <- open_hint()
-    spot <- page$centre(hint_css())
+    spot <- page$centre("<hint>")
     page$mouse(spot[[1]], spot[[2]])
     page$wait_pinned()
     expect_in_place(before, "rest")
@@ -88,12 +88,12 @@ describe("a pinned tip whose short form holds a tip_output()", {
     page$press("p", wait = 0)
     page$wait_pinned()
     page$settle()
-    before <- page$rect(pin_css())
+    before <- page$rect("<pin>")
     item <- page$rect("#three")
     expect_gt(before$width, item$width, label = paste("pin width", before$width, "item width", item$width))
     page$evaluate("window.dispatchEvent(new Event('resize')); 0")
     page$settle()
-    after <- page$rect(pin_css())
+    after <- page$rect("<pin>")
     expect_lte(abs(after$left - before$left), 1, label = paste("left before", before$left, "after", after$left))
     expect_lte(abs(after$top - before$top), 1, label = paste("top before", before$top, "after", after$top))
     page$close_all()

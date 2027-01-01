@@ -49,14 +49,9 @@ describe("tips on a page whose own JavaScript changes it", {
     page$click_now("#js-move")
     page$wait_until("document.getElementById('js-mov-btn')?.parentElement?.id === 'js-box-b'")
     expect_identical(page$hover_in_view("#js-mov-btn"), "The moving button's tip")
-    tip_beside <- page$evaluate(sprintf(
-      "(() => {
-        const tip = document.querySelector('.%s:not([hidden])')?.getBoundingClientRect();
-        const item = document.getElementById('js-mov-btn').getBoundingClientRect();
-        return !!tip && Math.abs((tip.left + tip.right) / 2 - (item.left + item.right) / 2) < item.width + tip.width;
-      })()",
-      engine_names()$css
-    ))
+    tip_beside <- page$evaluate(
+      "(() => {\n        const tip = document.querySelector('<tip>')?.getBoundingClientRect();\n        const item = document.getElementById('js-mov-btn').getBoundingClientRect();\n        return !!tip && Math.abs((tip.left + tip.right) / 2 - (item.left + item.right) / 2) < item.width + tip.width;\n      })()"
+    )
     expect_true(tip_beside)
     page$click_now("#js-replace")
     page$wait_until(exists_js("js-rep-btn"))

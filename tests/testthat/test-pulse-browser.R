@@ -12,6 +12,8 @@ pulse_item <- function(id, top, ..., style = NULL) {
     sprintf("top: %dpx; left: 300px;", top)
   )
 }
+# The look of an item's pulse, as the page's script wrote it.
+pulse_shape <- function(page, id) page$attr(paste0("#", id), "data-hc-pulse-shape")
 pulse_state <- function(page, id) {
   page$evaluate(sprintf(
     "document.getElementById('%s').hasAttribute(%s) ? 'seen' : document.getElementById('%s').getAttribute(%s)",
@@ -220,10 +222,7 @@ describe("each look of the pulse", {
   it("moves, each in its own way", {
     page$wait_until("document.getElementById('ring').getAnimations().length > 0")
     for (look in looks) {
-      expect_true(
-        page$wait_until(sprintf("document.getElementById('%s').getAnimations({ subtree: true }).length > 0", look)),
-        info = look
-      )
+      page$wait_until(sprintf("document.getElementById('%s').getAnimations({ subtree: true }).length > 0", look))
     }
     expect_match(style_of("ring")$animation, "ring", fixed = TRUE)
     expect_match(style_of("halo")$animation, "halo", fixed = TRUE)
@@ -269,14 +268,11 @@ describe("the look from a style", {
     pulse_item("off", 300L)
   )
   page <- local_page(path)
-  shape <- function(id) {
-    page$attr(sprintf("#%s", id), "data-hc-pulse-shape")
-  }
 
   it("is the page's, the tag's over it, and the item's own over both; a style turns nothing on", {
     page$wait_attr("#page", "data-hc-pulse-shape", "halo")
-    expect_identical(shape("tag"), "dot")
-    expect_identical(shape("own"), "underline")
+    expect_identical(pulse_shape(page, "tag"), "dot")
+    expect_identical(pulse_shape(page, "own"), "underline")
     expect_false(page$evaluate("document.getElementById('off').hasAttribute('data-hc-pulse-shape')"))
   })
 })
@@ -294,19 +290,16 @@ describe("the look a preset carries", {
     item("sober", 380L, style = "sober")
   )
   page <- local_page(path)
-  shape <- function(id) {
-    page$attr(sprintf("#%s", id), "data-hc-pulse-shape")
-  }
 
   it("is the nearest element's: the page's preset, a tag's preset over it, a style over a preset", {
     page$wait_attr("#page", "data-hc-pulse-shape", "ring")
-    expect_identical(shape("tag"), "dot")
-    expect_identical(shape("own"), "underline")
+    expect_identical(pulse_shape(page, "tag"), "dot")
+    expect_identical(pulse_shape(page, "own"), "underline")
   })
 
   it("says nothing for a preset that carries none, or none, and the walk goes on to the page's", {
-    expect_identical(shape("none"), "ring")
-    expect_identical(shape("sober"), "ring")
+    expect_identical(pulse_shape(page, "none"), "ring")
+    expect_identical(pulse_shape(page, "sober"), "ring")
   })
 })
 
@@ -329,13 +322,10 @@ describe("the nearest look across presets and styles", {
     wrap("own", "lively", 220L)
   )
   page <- local_page(path)
-  shape <- function(id) {
-    page$attr(sprintf("#%s", id), "data-hc-pulse-shape")
-  }
 
   it("takes a preset on an ancestor over the page's style, and the page's style where the preset carries none", {
     page$wait_attr("#under_lively", "data-hc-pulse-shape", "dot")
-    expect_identical(shape("under_sober"), "halo")
+    expect_identical(pulse_shape(page, "under_sober"), "halo")
   })
 
   it("follows a preset that changes later", {

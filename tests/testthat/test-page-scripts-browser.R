@@ -85,15 +85,15 @@ describe("the page scripts on a static page", {
     page$hover("#lg")
     page$wait_count(".hc-more-strip-button", 1)
     page$click_now(".hc-more-strip-button")
-    page$wait_text(hint_css(), "Long form words")
+    page$wait_text("<hint>", "Long form words")
     # The pointer leaves; as soon as the engine has closed the hint, the page shows it again (its button still fades).
     page$mouse(890, 690)
     page$wait_attr("#lg", "<attr:open>", NULL)
     page$evaluate("window.Hovercraft.show(document.getElementById('lg')); 0")
-    page$wait_text(hint_css(), "Short words")
+    page$wait_text("<hint>", "Short words")
     expect_identical(
       page$evaluate(
-        "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden])').textContent.includes('Long form words')"
+        "document.querySelector('<hint>').textContent.includes('Long form words')"
       ),
       FALSE
     )
@@ -120,15 +120,15 @@ describe("the page scripts on a static page", {
     page$wait_count(".hc-more-strip-button", 2)
     # The button that sits on the box of the first (older) pin takes the focus.
     page$evaluate(
-      "(() => { const box = [...document.querySelectorAll('.hc-tip-pin:not([hidden])')].find((b) => b.textContent.includes('Short one')); const r = box.getBoundingClientRect(); [...document.querySelectorAll('.hc-more-strip-button')].find((b) => { const q = b.getBoundingClientRect(); return q.left >= r.left && q.right <= r.right && q.top >= r.top && q.bottom <= r.bottom; }).focus(); })()"
+      "(() => { const box = [...document.querySelectorAll('<pin>')].find((b) => b.textContent.includes('Short one')); const r = box.getBoundingClientRect(); [...document.querySelectorAll('.hc-more-strip-button')].find((b) => { const q = b.getBoundingClientRect(); return q.left >= r.left && q.right <= r.right && q.top >= r.top && q.bottom <= r.bottom; }).focus(); })()"
     )
     page$press("Escape", wait = 0)
-    page$wait_count(pin_css(), 1)
-    page$wait_text(pin_css(), "Short two")
+    page$wait_count("<pin>", 1)
+    page$wait_text("<pin>", "Short two")
     # The first pin is closed: the item is not pinned. (The focus goes back to it, which may show its hint, so the item
     # can carry the hint's mark a moment later; the test used to read it before that.)
     expect_identical(
-      page$evaluate(with_attrs("document.getElementById('one').getAttribute('<attr:open>') === 'pin'")),
+      page$evaluate("document.getElementById('one').getAttribute('<attr:open>') === 'pin'"),
       FALSE
     )
   })
@@ -151,7 +151,7 @@ describe("the page scripts on a static page", {
     )
     page$resize(375, 700)
     page$pin("#sh")
-    page$wait_for(".hc-tip-pin[data-side=\"sheet\"]:not([hidden])")
+    page$wait_for("<pin>[data-side=sheet]")
     page$wait_count(".hc-more-strip-button", 1)
     # The button starts below the last text of the sheet.
     page$wait_until(
@@ -175,7 +175,7 @@ describe("the page scripts on a static page", {
     # Straight onto the neighbour, the pointer never leaving the page's items for long.
     to <- page$centre("#pl")
     page$mouse(to[[1]], to[[2]])
-    page$wait_text(hint_css(), "Plain words")
+    page$wait_text("<hint>", "Plain words")
     # The button of the first hint stays no longer than the hint, not for the 600 ms it lingers when a hint fades.
     expect_identical(page$count(".hc-more-strip-button"), 0L)
   })
@@ -249,7 +249,7 @@ describe("the page scripts in a Shiny app", {
     page = list(warnings = TRUE)
   )
   not_defined <- function() grep("not defined", page$warnings(), value = TRUE)
-  open_pins <- "[...document.querySelectorAll('.hc-tip-pin:not([hidden])')]"
+  open_pins <- "[...document.querySelectorAll('<pin>')]"
 
   page$wait_count("#dt tbody tr[<attr:id>]", 3)
 
@@ -298,11 +298,11 @@ describe("the page scripts in a Shiny app", {
   it("puts a table row's More button on the row's own box when its pool closes an older row", {
     # The table's pool allows one row; the app's allows two. Row 1, then the plain tag, then row 2: row 1 closes while
     # row 2 opens, and the button of row 2 must land on row 2's box, not on the plain tag's.
-    page$pin_key(with_attrs("#dt tbody tr[<attr:id>=\"dt/row/1\"]"))
+    page$pin_key("#dt tbody tr[<attr:id>=\"dt/row/1\"]")
     page$wait_until(sprintf("%s.some((b) => b.textContent.includes('Owls'))", open_pins))
     page$pin("#pl")
     page$wait_until(sprintf("%s.some((b) => b.textContent.includes('Plain pinned'))", open_pins))
-    page$pin_key(with_attrs("#dt tbody tr[<attr:id>=\"dt/row/2\"]"))
+    page$pin_key("#dt tbody tr[<attr:id>=\"dt/row/2\"]")
     page$wait_until(sprintf(
       "%s.some((b) => b.textContent.includes('Foxes')) && !%s.some((b) => b.textContent.includes('Owls'))",
       open_pins,
@@ -321,7 +321,7 @@ describe("the page scripts in a Shiny app", {
   })
 
   it("gives the More button of an in-place panel the colours of the panel's box", {
-    page$pin_key(with_attrs("#dtp tbody tr[<attr:id>=\"dtp/row/1\"]"))
+    page$pin_key("#dtp tbody tr[<attr:id>=\"dtp/row/1\"]")
     page$wait_for("#dtp [data-hc-panel] .hc-more-strip-button")
     colours <- "
       (() => {

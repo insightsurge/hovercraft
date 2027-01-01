@@ -65,8 +65,7 @@ describe("server calls on the tips of a table in a Shiny app", {
     scores = scores,
     page = list(warnings = TRUE)
   )
-  css <- engine_names()$css
-  open_text <- sprintf("document.querySelector('.%s:not([hidden])')?.textContent", css)
+  open_text <- "document.querySelector('<tip>')?.textContent"
   # Asks the server for one call, as the page would by setting an input.
   call <- function(fn, table, row = NULL, column = NULL, text = NULL) {
     payload <- list(fn = fn, table = table, row = row, column = column, text = text)
@@ -79,7 +78,7 @@ describe("server calls on the tips of a table in a Shiny app", {
   wait_shows <- function(words) {
     page$wait_until(sprintf("%s === %s", open_text, js_value(words)))
   }
-  open_id <- with_attrs("document.querySelector('[<attr:open>]')?.getAttribute('<attr:id>')")
+  open_id <- "document.querySelector('[<attr:open>]')?.getAttribute('<attr:id>')"
   has_rows <- function(table) {
     page$wait_count(sprintf("#%s tbody tr, #%s .rt-tbody [role=row]", table, table), 2, at_least = TRUE)
   }
@@ -109,7 +108,7 @@ describe("server calls on the tips of a table in a Shiny app", {
     expect_identical(page$evaluate(open_id), "dtc/row/4")
     # The tip belongs to the first row on screen now: the open tag is the first row of the body.
     expect_true(page$evaluate(
-      with_attrs("document.querySelector('[<attr:open>]') === document.querySelector('#dtc tbody tr')")
+      "document.querySelector('[<attr:open>]') === document.querySelector('#dtc tbody tr')"
     ))
   })
 

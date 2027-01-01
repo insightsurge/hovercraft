@@ -109,7 +109,7 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
     page$evaluate(sprintf("Shiny.setInputValue('%s', %s, { priority: 'event' })", id, value))
   }
   rows_dt <- function(id) sprintf("#%s tbody tr:nth-child(%d)", id, 1:3)
-  rt_row <- function(n) sprintf(with_attrs("#rt [role=row][<attr:id>='rt/row/%d']"), n)
+  rt_row <- function(n) sprintf("#rt [role=row][<attr:id>='rt/row/%d']", n)
 
   it("starts and draws every table with its rows ready to pin", {
     page$wait_connected()
@@ -122,7 +122,7 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
     page$reset()
     pin_by_handle(rows_dt("dtc")[[2]])
     expect_identical(page$pinned(), "dtc/row/2")
-    expect_true(page$evaluate(sprintf("document.querySelector('%s').textContent.includes('Foxes')", pin_css())))
+    expect_true(page$evaluate("document.querySelector('<pin>').textContent.includes('Foxes')"))
     page$wait_reported("dtc_pin", "v === 'pinned'")
     expect_true(page$evaluate("document.querySelector('#dtc tbody tr.selected') === null"))
     # The reader's own pin: by the reader, with a click on the handle.
@@ -154,7 +154,7 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
         page$scroll_to(row)
         page$hover(row)
         page$wait_pin_button()
-        before <- page$rect(hint_css())
+        before <- page$rect("<hint>")
         if (by == "handle") {
           page$click_at(strip)
         } else {
@@ -162,7 +162,7 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
         }
         page$wait_pinned()
         page$settle()
-        after <- page$rect(pin_css())
+        after <- page$rect("<pin>")
         # In pixels, one at most: a half-pixel layout rounds either way.
         expect_lte(abs(after$left - before$left), 1, label = paste(kind, by, "left"))
         expect_lte(abs(after$top - before$top), 1, label = paste(kind, by, "top"))
@@ -211,12 +211,12 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
     page$reset()
     pin_by_handle(rows_dt("dtc")[[1]])
     expect_identical(page$pinned(), "dtc/row/1")
-    page$evaluate(with_attrs("window.oldRow = document.querySelector('[<attr:open>=pin]'); 0"))
+    page$evaluate("window.oldRow = document.querySelector('[<attr:open>=pin]'); 0")
     poke("rerender")
     page$wait_until("window.oldRow.isConnected === false")
-    page$wait_text(pin_css(), "Owls")
+    page$wait_text("<pin>", "Owls")
     expect_identical(page$pinned(), "dtc/row/1")
-    expect_true(page$evaluate(with_attrs("document.querySelector('[<attr:open>=pin]').isConnected")))
+    expect_true(page$evaluate("document.querySelector('[<attr:open>=pin]').isConnected"))
     page$press("Escape", wait = 0)
     page$wait_pins()
     pin_by_handle(rows_dt("dtc")[[2]])
@@ -234,7 +234,7 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
     # Owls (data row 1) is now the second row on the page, and it still holds the pin.
     page$wait_attr("#dtc tbody tr:nth-child(2)", "<attr:open>", "pin")
     expect_identical(page$pinned(), "dtc/row/1")
-    expect_true(page$evaluate(sprintf("document.querySelector('%s').textContent.includes('Owls')", pin_css())))
+    expect_true(page$evaluate("document.querySelector('<pin>').textContent.includes('Owls')"))
     page$evaluate("$('#dtc table').DataTable().search('Voles').draw(); 0")
     page$wait_gone("[<attr:open>=pin]")
     page$wait_reported("dtc_pin", "v === 'closed'")
@@ -261,10 +261,9 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
     expect_true(page$evaluate("document.querySelector('#rt .rt-tr.-selected, #rt [aria-selected=true]') === null"))
     # The server moves the table to its second page: React keeps the row nodes and gives them other rows, which must
     # not show under the pin made for the row it was.
-    page$evaluate(sprintf(
-      "window.sawRow5 = false; new MutationObserver(() => { const box = document.querySelector('%s'); if (box && box.textContent.includes('Voles')) window.sawRow5 = true; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); 0",
-      pin_css()
-    ))
+    page$evaluate(
+      "window.sawRow5 = false; new MutationObserver(() => { const box = document.querySelector('<pin>'); if (box && box.textContent.includes('Voles')) window.sawRow5 = true; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); 0"
+    )
     poke("page_to", "2")
     page$wait_for("#rt [role=row][<attr:id>=\"rt/row/5\"]")
     page$wait_reported("rt_pin", "v === 'closed'")
@@ -287,10 +286,10 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
     page$reset()
     pin_by_handle(rt_row(1))
     expect_identical(page$pinned(), "rt/row/1")
-    expect_true(page$evaluate(sprintf("document.querySelector('%s').textContent.includes('Owls')", pin_css())))
+    expect_true(page$evaluate("document.querySelector('<pin>').textContent.includes('Owls')"))
     poke("fresh")
     page$wait_text("#rt", "Lynx")
-    page$wait_text(pin_css(), "Lynx")
+    page$wait_text("<pin>", "Lynx")
     expect_identical(page$pinned(), "rt/row/1")
     page$press("Escape", wait = 0)
     page$wait_pins()
@@ -302,7 +301,7 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
     expect_identical(page$pinned(), "dts/row/2")
     poke("replace")
     page$wait_text("#dts", "Lynx")
-    page$wait_text(pin_css(), "Voles")
+    page$wait_text("<pin>", "Voles")
     expect_identical(page$pinned(), "dts/row/2")
     page$press("Escape", wait = 0)
     page$wait_pins()
@@ -315,7 +314,7 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
     page$wait_for("#dts tbody tr:nth-child(2)[<attr:id>]")
     row <- page$attr("#dts tbody tr:nth-child(2)", "<attr:id>")
     team <- page$evaluate(
-      with_attrs("JSON.parse(document.querySelector('#dts tbody tr:nth-child(2)').getAttribute('<attr:record>')).team")
+      "JSON.parse(document.querySelector('#dts tbody tr:nth-child(2)').getAttribute('<attr:record>')).team"
     )
     pin_by_handle(rows_dt("dts")[[2]])
     expect_identical(page$pinned(), row)
@@ -323,7 +322,7 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
     page$wait_text("#dts tbody tr:nth-child(1)", like = sprintf("^%s", team))
     page$wait_attr("#dts tbody tr:nth-child(1)", "<attr:open>", "pin")
     expect_identical(page$pinned(), row)
-    expect_true(page$evaluate(sprintf("document.querySelector('%s').textContent.includes('%s')", pin_css(), team)))
+    expect_true(page$evaluate(sprintf("document.querySelector('<pin>').textContent.includes('%s')", team)))
     page$press("Escape", wait = 0)
     page$wait_pins()
   })
@@ -346,10 +345,10 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
       "Object.defineProperty(window, 'isSecureContext', { value: false }); window.copyFired = 0; document.addEventListener('copy', () => { window.copyFired += 1; }, true)"
     )
     pin_by_handle(rows_dt("dtq")[[1]])
-    page$wait_for(sprintf("%s .%s-copy", pin_css(), css))
-    page$wait_text(pin_css(), "7 wins this season")
+    page$wait_for(sprintf("<pin> .%s-copy", css))
+    page$wait_text("<pin>", "7 wins this season")
     page$settle(0.5)
-    page$click_at(sprintf("%s .%s-copy", pin_css(), css))
+    page$click_at(sprintf("<pin> .%s-copy", css))
     page$wait_reported("dtq_copy", "v === 'sql'")
     # The copy input has the row's address too, with the copy's own fields.
     expect_identical(
@@ -369,9 +368,9 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
       page$scroll_to(row)
       box <- page$rect(row)
       page$touch_tap(box$left + 20, (box$top + box$bottom) / 2)
-      page$wait_for(hint_css())
+      page$wait_for("<hint>")
       page$wait_pin_button()
-      expect_true(page$evaluate(sprintf("document.querySelector('%s') === null", pin_css())))
+      expect_true(page$evaluate("document.querySelector('<pin>') === null"))
       button <- page$rect(strip)
       page$touch_tap((button$left + button$right) / 2, (button$top + button$bottom) / 2)
       page$wait_pinned()
@@ -421,7 +420,7 @@ describe("tip_spec(pin = TRUE) for the rows in a Shiny app", {
       expect_lte(page$rect(hint_sel)$right, 375)
       page$click_at(strip)
       page$wait_pinned()
-      expect_lte(page$rect(pin_css())$right, 375)
+      expect_lte(page$rect("<pin>")$right, 375)
       page$press("Escape", wait = 0)
       page$wait_pins()
     }

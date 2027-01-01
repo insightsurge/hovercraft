@@ -7,17 +7,6 @@ describe("several pins in a Shiny app", {
   page <- local_app(
     function(scores) {
       rows <- function(...) tip_spec("**{{ team }}**: {{ wins | number:0 }} wins", pin = TRUE, events = "pin")
-      dt <- function(id, ...) {
-        DT::renderDT(
-          tip_table(
-            DT::datatable(scores, rownames = FALSE, options = list(pageLength = 6)),
-            rows = rows(),
-            id = id,
-            ...
-          ),
-          server = FALSE
-        )
-      }
       tag <- function(id) tip_on(shiny::actionButton(id, id), paste("Tag", id), id = id, pin = TRUE)
       ui <- bslib::page_fluid(
         use_hovercraft(max_pins = 3),
@@ -54,8 +43,8 @@ describe("several pins in a Shiny app", {
         shiny::textOutput("seen_a")
       )
       server <- function(input, output, session) {
-        output$t <- dt("t", max_pins = 1)
-        output$t2 <- dt("t2", max_pins = 2)
+        output$t <- tipped_dt(scores, rows(), "t", max_pins = 1)
+        output$t2 <- tipped_dt(scores, rows(), "t2", max_pins = 2)
         shiny::moduleServer("m", function(input, output, session) {
           output$mt <- DT::renderDT(
             tip_table(
@@ -67,9 +56,9 @@ describe("several pins in a Shiny app", {
             server = FALSE
           )
         })
-        output$a <- dt("a")
-        output$b <- dt("b", max_pins = 2)
-        output$c <- dt("c", max_pins = 1)
+        output$a <- tipped_dt(scores, rows(), "a")
+        output$b <- tipped_dt(scores, rows(), "b", max_pins = 2)
+        output$c <- tipped_dt(scores, rows(), "c", max_pins = 1)
         output$r <- reactable::renderReactable(
           tip_table(reactable::reactable(scores, defaultPageSize = 6), rows = rows(), id = "r", max_pins = 2)
         )
@@ -88,27 +77,11 @@ describe("several pins in a Shiny app", {
     },
     scores = scores
   )
-  id_attribute <- engine_attribute("id")
-  # Pins an item by the engine's own door, as the pin key and the pin button do.
-  pin <- function(id) {
-    page$evaluate(sprintf(
-      paste0(
-        "(() => { const n = document.querySelector('[%s=\"%s\"]') ?? document.getElementById('%s'); ",
-        "return window.Hovercraft.pin(n, { by: 'reader', via: 'key' }); })()"
-      ),
-      id_attribute,
-      id,
-      id
-    ))
-  }
 
   it("starts and connects, with the page's limit of three", {
     page$wait_connected()
     for (table in c("a", "b", "c", "r")) {
-      expect_true(
-        page$wait_for(sprintf("[%s^=\"%s/row/\"]", id_attribute, table)),
-        info = table
-      )
+      page$wait_for(sprintf("[<attr:id>^=\"%s/row/\"]", table))
     }
     expect_identical(
       page$attr("html", engine_contract()$attributes$pins),
@@ -117,24 +90,24 @@ describe("several pins in a Shiny app", {
   })
 
   it("keeps the app's limit for tags and for a table with no count of its own, and closes the oldest", {
-    pin("x")
-    pin("y")
-    pin("a/row/1")
+    page$pin(item_css("x"))
+    page$pin(item_css("y"))
+    page$pin(item_css("a/row/1"))
     page$wait_pins(c("x", "y", "a/row/1"))
-    pin("a/row/2")
+    page$pin(item_css("a/row/2"))
     page$wait_pins(c("y", "a/row/1", "a/row/2"))
     # `_pinned` lists the table's rows, oldest first, with the pin that closed gone.
     page$wait_text("#seen_a", is = "1,2")
-    pin("a/row/3")
+    page$pin(item_css("a/row/3"))
     page$wait_pins(c("a/row/1", "a/row/2", "a/row/3"))
     page$wait_text("#seen_a", is = "1,2,3")
   })
 
   it("gives a table its own count, closing that table's oldest and no other", {
-    pin("b/row/1")
-    pin("b/row/2")
+    page$pin(item_css("b/row/1"))
+    page$pin(item_css("b/row/2"))
     page$wait_pins(c("a/row/1", "a/row/2", "a/row/3", "b/row/1", "b/row/2"))
-    pin("b/row/3")
+    page$pin(item_css("b/row/3"))
     page$wait_pins(c("a/row/1", "a/row/2", "a/row/3", "b/row/2", "b/row/3"))
   })
 
@@ -142,12 +115,12 @@ describe("several pins in a Shiny app", {
     page$close_all()
     page$evaluate("Shiny.setInputValue('unmodal', 1, { priority: 'event' }); 0")
     page$wait_gone(".modal.show")
-    pin("s1")
-    pin("s2")
+    page$pin(item_css("s1"))
+    page$pin(item_css("s2"))
     page$wait_pins(c("s1", "s2"))
     moved <- "[...document.querySelectorAll('.hc-output-moved')].filter((n) => !n.hidden && n.offsetParent !== null).map((n) => n.textContent)"
     page$wait_until(sprintf("JSON.stringify(%s) === '[\"Shown in another tip.\"]'", moved))
-    page$wait_count(pin_css("#shared_out"), 1)
+    page$wait_count("<pin> #shared_out", 1)
   })
 
   it("reports a pin that a table's own count closes as the engine's limit does, and never lists too many", {
@@ -159,9 +132,9 @@ describe("several pins in a Shiny app", {
       "  if (e.name.startsWith('b_pinned')) window.seen.pinned.push(e.value.length);",
       "}); 0"
     ))
-    pin("b/row/1")
-    pin("b/row/2")
-    pin("b/row/3")
+    page$pin(item_css("b/row/1"))
+    page$pin(item_css("b/row/2"))
+    page$pin(item_css("b/row/3"))
     page$wait_pins(c("b/row/2", "b/row/3"))
     page$wait_until("window.seen.pin.some((v) => v.state === 'closed')")
     closed <- page$read("window.seen.pin.filter((v) => v.state === 'closed')[0]")
@@ -174,14 +147,14 @@ describe("several pins in a Shiny app", {
 
   it("keeps tables whose ids start alike apart, and counts a table in a module with its plain id", {
     page$close_all()
-    pin("t/row/1")
-    pin("t2/row/1")
-    pin("t2/row/2")
+    page$pin(item_css("t/row/1"))
+    page$pin(item_css("t2/row/1"))
+    page$pin(item_css("t2/row/2"))
     page$wait_pins(c("t/row/1", "t2/row/1", "t2/row/2"))
-    pin("t/row/2")
+    page$pin(item_css("t/row/2"))
     page$wait_pins(c("t/row/2", "t2/row/1", "t2/row/2"))
-    pin("m-tips/row/1")
-    pin("m-tips/row/2")
+    page$pin(item_css("m-tips/row/1"))
+    page$pin(item_css("m-tips/row/2"))
     page$wait_pins(c("t/row/2", "t2/row/1", "t2/row/2", "m-tips/row/2"))
   })
 })
@@ -198,7 +171,7 @@ describe("the page's pin settings", {
   }
   pin_attribute <- engine_contract()$attributes$pins
   open_count <- function(page) {
-    page$count(sprintf("[%s=\"pin\"]", engine_contract()$attributes$open))
+    page$count("[<attr:open>=pin]")
   }
 
   it("warns on the console for a second, different number of pins and keeps the first", {
@@ -248,7 +221,7 @@ describe("the page's pin settings", {
     page <- local_page(page_file(use_hovercraft(), pinnable("one")))
     expect_length(page$hover("#one"), 1L)
     page$press("p", wait = 0)
-    page$wait_count(sprintf("[%s=\"pin\"]", engine_contract()$attributes$open), 1)
+    page$wait_count("[<attr:open>=pin]", 1)
   })
 
   # A synthetic key press at the element that holds the focus, also inside a shadow root: was it taken (prevented)?
@@ -303,16 +276,16 @@ describe("the page's pin settings", {
     page$mouse(5, 5, FALSE)
     page$focus("#two")
     page$press("p", wait = 0)
-    page$wait_count(sprintf("[%s=\"pin\"]", engine_contract()$attributes$open), 1)
+    page$wait_count("[<attr:open>=pin]", 1)
     expect_identical(page$pinned(), "two")
     page$press("Escape", wait = 0)
-    page$wait_count(sprintf("[%s=\"pin\"]", engine_contract()$attributes$open), 0)
+    page$wait_count("[<attr:open>=pin]", 0)
     # A tip that the page opens (tip_show() does it) is not under the pointer: the key stays with the focused item.
     page$mouse(5, 5, FALSE)
     page$evaluate("document.getElementById('two').focus(); window.Hovercraft.show(document.getElementById('one')); 0")
-    page$wait_for(hint_css())
+    page$wait_for("<hint>")
     page$press("p", wait = 0)
-    page$wait_count(sprintf("[%s=\"pin\"]", engine_contract()$attributes$open), 1)
+    page$wait_count("[<attr:open>=pin]", 1)
     expect_identical(page$pinned(), "two")
   })
 
@@ -321,7 +294,7 @@ describe("the page's pin settings", {
     page$focus("#one")
     expect_length(page$hover("#two"), 1L)
     page$press("p", wait = 0)
-    page$wait_count(sprintf("[%s=\"pin\"]", engine_contract()$attributes$open), 1)
+    page$wait_count("[<attr:open>=pin]", 1)
     # The first press closed the hint; the auto-repeat of the held key must not fall back to the focused item.
     expect_false(taken(page, repeated = TRUE))
     page$hold(0.3) # a repeat must pin nothing: nothing happening has no signal
@@ -354,7 +327,7 @@ describe("the page's pin settings", {
     expect_length(page$hover("#one"), 1L)
     expect_identical(page$evaluate("document.activeElement.id"), "ck")
     expect_true(taken(page))
-    page$wait_count(sprintf("[%s=\"pin\"]", engine_contract()$attributes$open), 1)
+    page$wait_count("[<attr:open>=pin]", 1)
   })
 
   it("pins the item whose hint is on show when the focus is on another, and none when that hint cannot pin", {
@@ -363,10 +336,10 @@ describe("the page's pin settings", {
     page$focus("#one")
     expect_length(page$hover("#two"), 1L)
     page$press("p", wait = 0)
-    page$wait_count(sprintf("[%s=\"pin\"]", engine_contract()$attributes$open), 1)
+    page$wait_count("[<attr:open>=pin]", 1)
     expect_identical(page$pinned(), "two")
     page$press("Escape", wait = 0)
-    page$wait_count(sprintf("[%s=\"pin\"]", engine_contract()$attributes$open), 0)
+    page$wait_count("[<attr:open>=pin]", 0)
     page$focus("#one")
     expect_length(page$hover("#plain"), 1L)
     page$press("p")
@@ -378,7 +351,7 @@ describe("the page's pin settings", {
     page <- local_page(page_file(use_hovercraft(keys = c(more = FALSE)), pinnable("one")))
     page$focus("#one")
     page$press("p", wait = 0)
-    page$wait_count(sprintf("[%s=\"pin\"]", engine_contract()$attributes$open), 1)
+    page$wait_count("[<attr:open>=pin]", 1)
     skip <- local_page(page_file(use_hovercraft(keys = c(pin = FALSE)), pinnable("one")))
     skip$evaluate("document.getElementById('one').focus(); 0")
     skip$press("p", wait = 0.6) # the pin key is off: nothing happening has no signal

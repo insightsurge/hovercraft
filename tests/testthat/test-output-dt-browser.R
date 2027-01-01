@@ -27,24 +27,23 @@ describe("a DT table in a floating tip", {
   # Pins the item's tip with its pin button and waits until DT has drawn its rows in it.
   pin_with_table <- function(id) {
     page$hover(paste0("#", id))
-    page$click_now(".hc-tip-handle", until = sprintf("document.querySelector('%s') !== null", pin_css()))
-    page$wait_for(sprintf("%s table.dataTable tbody tr td", pin_css()))
+    page$click_now(".hc-tip-handle", until = "document.querySelector('<pin>') !== null")
+    page$wait_for("<pin> table.dataTable tbody tr td")
     page$settle()
   }
   # Each part's box, as left, top, right, bottom.
   box <- function(selector) {
     page$evaluate(sprintf(
       "(() => { const r = document.querySelector(%s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })()",
-      js_value(paste(pin_css(), selector))
+      js_value(paste("<pin>", selector))
     ))
   }
 
   it("keeps the search box, the pager and the table inside the tip", {
     pin_with_table("paged")
-    tip <- unlist(page$evaluate(sprintf(
-      "(() => { const p = document.querySelector('%s'); const r = p.getBoundingClientRect(); return [r.left, r.right]; })()",
-      pin_css()
-    )))
+    tip <- unlist(page$evaluate(
+      "(() => { const p = document.querySelector('<pin>'); const r = p.getBoundingClientRect(); return [r.left, r.right]; })()"
+    ))
     search <- unlist(box(".dataTables_filter input"))
     pager <- unlist(box(".dataTables_paginate"))
     info <- unlist(box(".dataTables_info"))
@@ -53,19 +52,17 @@ describe("a DT table in a floating tip", {
     expect_lte(pager[[3]], tip[[2]])
     # The pager does not run over the info line: below it, or beside it.
     expect_true(pager[[2]] >= info[[4]] - 1 || pager[[1]] >= info[[3]] - 1)
-    expect_true(page$evaluate(sprintf(
-      "(() => { const p = document.querySelector('%s'); return p.scrollWidth <= p.clientWidth + 1; })()",
-      pin_css()
-    )))
+    expect_true(page$evaluate(
+      "(() => { const p = document.querySelector('<pin>'); return p.scrollWidth <= p.clientWidth + 1; })()"
+    ))
     page$close_all()
   })
 
   it("lets a scrollX table scroll sideways, with columns wider than a letter and headers on one line", {
     pin_with_table("wide")
-    scroll <- page$evaluate(sprintf(
-      "(() => { const b = document.querySelector('%s .dataTables_scrollBody'); return [b.clientWidth, b.scrollWidth]; })()",
-      pin_css()
-    ))
+    scroll <- page$evaluate(
+      "(() => { const b = document.querySelector('<pin> .dataTables_scrollBody'); return [b.clientWidth, b.scrollWidth]; })()"
+    )
     expect_gt(scroll[[2]], scroll[[1]])
     cell <- unlist(box(".dataTables_scrollBody tbody tr td:nth-child(2)"))
     expect_gt(cell[[3]] - cell[[1]], 30)
@@ -75,7 +72,7 @@ describe("a DT table in a floating tip", {
         " const r = document.createRange(); r.selectNodeContents(th);",
         " return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; })"
       ),
-      pin_css()
+      "<pin>"
     ))
     expect_true(all(unlist(lines) <= 1L))
     page$close_all()

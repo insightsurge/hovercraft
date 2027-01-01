@@ -6,9 +6,6 @@ skip_if_no_bench()
 # tested: they reach hovercraft as a window resize, which the HC-011 test covers.
 describe("the bench's placement scenarios", {
   bench <- start_bench(environment())
-  # The tip's class and the pinned tip's class, from the engine's names.
-  tip_css <- paste0(".", engine_names()$css)
-  pin_css <- paste0(tip_css, "-pin")
 
   # Is every tip drawn (or every pinned one) inside a window of this size, with no sideways page scroll? A tip whose item
   # has scrolled out of the window is hidden, and the engine does not place it in the window.
@@ -34,7 +31,7 @@ describe("the bench's placement scenarios", {
     bench_wait_tips(page, "A hint, a pin and a long form")
     page$click_now(".hc-more-strip-button")
     page$settle()
-    page$wait_text(sprintf("%s:not([hidden])", pin_css), "Line 10")
+    page$wait_text("<pin>", "Line 10")
     expect_true(in_view(page, 900, 700))
     # Off its item here too (#166): the long form is capped and scrolls, and the item stays visible.
     long_form <- bench_tips(page)
@@ -51,10 +48,7 @@ describe("the bench's placement scenarios", {
     word <- strrep("Unbroken", 63L)
     expect_identical(page$hover("#place-word"), word)
     expect_true(in_view(page, 900, 700))
-    wraps <- sprintf(
-      "(() => { const t = document.querySelector('%s:not([hidden])'); return t.scrollWidth <= t.clientWidth; })()",
-      tip_css
-    )
+    wraps <- "(() => { const t = document.querySelector('<tip>'); return t.scrollWidth <= t.clientWidth; })()"
     expect_true(page$evaluate(wraps))
     page$press("p", wait = 0)
     bench_wait_tips(page, word)
@@ -68,16 +62,15 @@ describe("the bench's placement scenarios", {
     page$wait_pinned()
     page$click_now(".hc-more-strip-button")
     page$settle()
-    page$wait_text(sprintf("%s:not([hidden])", pin_css), "Line 60")
+    page$wait_text("<pin>", "Line 60")
     expect_true(in_view(page, 900, 700))
     # The long form scrolls inside the tip, so its last line can be reached.
-    expect_true(page$evaluate(sprintf(
-      "(() => { const t = document.querySelector('%s:not([hidden])');
+    expect_true(page$evaluate(
+      "(() => { const t = document.querySelector('<pin>');
         const s = [t, ...t.querySelectorAll('*')].find((n) => n.scrollHeight > n.clientHeight + 1 &&
           ['auto', 'scroll'].includes(getComputedStyle(n).overflowY));
-        return s !== undefined; })()",
-      pin_css
-    )))
+        return s !== undefined; })()"
+    ))
     expect_bench_clean(page)
   })
 })

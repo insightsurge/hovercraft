@@ -61,7 +61,7 @@ for (case in seq_len(nrow(cases))) {
   to <- cases$to[[case]]
   describe(paste("a row's tip output in a", kind, "table placed in the UI, opened", to), {
     page <- park_app(kind, if (to == "in_place") "in_place")
-    row <- with_attrs("[<attr:id>=\"teams/row/1\"]")
+    row <- "[<attr:id>=\"teams/row/1\"]"
 
     page$wait_for(row)
 

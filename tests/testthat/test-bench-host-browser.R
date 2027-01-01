@@ -33,10 +33,9 @@ describe("the bench's Shiny host scenarios", {
     expect_true(tips$on_top[tips$text == "Pinned with its own words"])
     page$focus("#host-words-own")
     page$press("p", wait = 0)
-    page$wait_until(sprintf(
-      "[...document.querySelectorAll('.%s-pin:not([hidden])')].some((t) => t.textContent.includes('Pinned with its own words'))",
-      engine_names()$css
-    ))
+    page$wait_until(
+      "[...document.querySelectorAll('<pin>')].some((t) => t.textContent.includes('Pinned with its own words'))"
+    )
     expect_bench_clean(page)
     expect_length(Filter(function(row) identical(row$kind, "warn"), page$log(0)), 0L)
   })

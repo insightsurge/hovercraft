@@ -139,12 +139,32 @@ describe("the browser test files", {
   # reason in the pull request: a new setting is a row in test-looks-browser.R, not a test.
   browser_test_limit <- 530L
 
+  # What a helper already does: a pattern over the code of a file (its comments left out) and what to write instead.
+  by_hand <- c(
+    "expect_true\\(\\s*\\w+\\$wait_" = "the wait on its own: it fails by itself",
+    "wait_until\\(\\s*\"!*document\\.(querySelector|getElementById)\\('[^']*'\\)( [!=]== null)?\"" = "wait_for() or wait_gone()",
+    "wait_until\\(\\s*\"document\\.querySelectorAll\\('[^']*'\\)\\.length (===|>=) \\d+\"" = "wait_count()",
+    "(hc-tip|%s|-pin)\\S*:not\\(\\[hidden\\]\\)" = "<tip>, <hint> or <pin> for the tips on show",
+    "with_attrs\\(" = "<attr:id> as it is: the page fills it in",
+    "fromJSON\\(\\s*\\w+\\$evaluate\\(" = "read()",
+    "Hovercraft\\.close\\(\\)" = "close_all()",
+    "Hovercraft\\.pin\\(document\\.\\w+\\('[^']*'\\), \\{ by: 'reader', via: 'key'" = "pin()",
+    "evaluate\\(\\s*\"document\\.activeElement\\??\\.blur\\(\\)(; 0)?\"" = "blur()",
+    "scrollIntoView" = "scroll_to()"
+  )
+
   # What the lines of one file break, as "file:line: what".
   broken_rules <- function(lines, file = "test-x-browser.R") {
     found <- function(at, what) if (length(at)) sprintf("%s:%d: %s", file, at, what)
     code <- sub("^\\s*#.*$", "", lines)
     commented <- grepl("#", lines, fixed = TRUE) | c(FALSE, grepl("#", utils::head(lines, -1L), fixed = TRUE))
     says_nothing <- "^\\s*it\\(\"(starts( and connects)?|has no console error|leaves the console without errors)\""
+    whole <- paste(code, collapse = "\n")
+    repeated <- lapply(names(by_hand), function(pattern) {
+      at <- gregexpr(pattern, whole, perl = TRUE)[[1]]
+      before <- vapply(at[at > 0L], function(last) substr(whole, 1L, last), "")
+      found(lengths(regmatches(before, gregexpr("\n", before))) + 1L, paste("use", by_hand[[pattern]]))
+    })
     c(
       if (!any(grepl("^skip_if_no_browser\\(", lines))) paste0(file, ": starts without skip_if_no_browser()"),
       found(grep("performance\\.now|system\\.time\\(", code), "measures the machine's time"),
@@ -153,8 +173,29 @@ describe("the browser test files", {
         which(grepl("real_time = TRUE", code, fixed = TRUE) & !commented),
         "real time with no comment that says why"
       ),
-      found(grep(says_nothing, code), "every page already checks that it loads and logs no error")
+      found(grep(says_nothing, code), "every page already checks that it loads and logs no error"),
+      unlist(repeated)
     )
+  }
+
+  # Every function the code gives a name, as its code: `c("file: name()" = "x + 1")`.
+  named_functions <- function(lines, file) {
+    got <- character()
+    walk <- function(x) {
+      if (!is.call(x)) {
+        return(invisible())
+      }
+      if (identical(x[[1]], quote(`<-`)) && is.call(x[[3]]) && identical(x[[3]][[1]], quote(`function`))) {
+        got[[paste0(file, ": ", deparse(x[[2]])[[1]], "()")]] <<- paste(
+          c(names(x[[3]][[2]]), deparse(x[[3]][[3]])),
+          collapse = "\n"
+        )
+      }
+      lapply(as.list(x), function(part) if (!missing(part)) walk(part))
+      invisible()
+    }
+    lapply(as.list(parse(text = lines, keep.source = FALSE)), walk)
+    got
   }
 
   it("keep the rules a script can read, and stay under the limit on their number", {
@@ -167,6 +208,17 @@ describe("the browser test files", {
     broken <- unlist(Map(broken_rules, lines, basename(files)), use.names = FALSE)
     expect_identical(broken %||% character(), character())
     expect_lte(sum(grepl("^\\s*it\\(", unlist(lines))), browser_test_limit)
+  })
+
+  it("name no function that another browser test file has too: it goes in the helpers", {
+    files <- list.files(test_path("."), "^test-.*-browser[.]R$", full.names = TRUE)
+    skip_if(length(files) == 0L, "the test files are not here")
+    made <- unlist(unname(Map(
+      function(file) named_functions(readLines(file, encoding = "UTF-8"), basename(file)),
+      files
+    )))
+    twice <- made[made %in% made[duplicated(made)]]
+    expect_identical(unname(split(names(twice), twice)), list())
   })
 
   it("are told where they break one", {
@@ -186,5 +238,22 @@ describe("the browser test files", {
         "test-x-browser.R:1: every page already checks that it loads and logs no error"
       )
     )
+    lines <- c(
+      "skip_if_no_browser()",
+      "expect_true(page$wait_open())",
+      "page$wait_until(",
+      "  \"document.getElementById('a') !== null\"",
+      ")",
+      "page$text(\".hc-tip-pin:not([hidden])\")"
+    )
+    expect_identical(
+      broken_rules(lines),
+      c(
+        "test-x-browser.R:2: use the wait on its own: it fails by itself",
+        "test-x-browser.R:3: use wait_for() or wait_gone()",
+        "test-x-browser.R:6: use <tip>, <hint> or <pin> for the tips on show"
+      )
+    )
+    expect_identical(named_functions("a <- function(x) x + 1", "f"), c("f: a()" = "x\nx + 1"))
   })
 })

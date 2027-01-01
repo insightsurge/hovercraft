@@ -77,7 +77,7 @@ leak_shim <- "
       mutation_observers: alive('MutationObserver'),
       resize_observers: alive('ResizeObserver'),
       listeners: listeners.filter((e) => !e.once && !e.signal?.aborted && inPage(e.target)).length,
-      strips: document.querySelectorAll('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle, .hc-more-strip').length,
+      strips: document.querySelectorAll('<hint> .hc-tip-handle, .hc-more-strip').length,
       parked: document.querySelectorAll('body > .hc-output-park > *').length,
       duplicate_ids: duplicates(),
       panels: window.Hovercraft?.table?.stats().panels ?? 0,
@@ -106,7 +106,7 @@ describe("a host that Shiny draws again or removes", {
   redraw <- function(input, ready, hover = NULL) {
     for (i in seq_len(leak_draws)) {
       set_input(input, i)
-      expect_true(page$wait_until(sprintf(ready, i)), info = paste(input, "draw", i))
+      page$wait_until(sprintf(ready, i))
       if (!is.null(hover)) page$hover(hover)
     }
   }
@@ -220,7 +220,7 @@ describe("a host that Shiny draws again or removes", {
     expect_lt(page$evaluate("window.writes"), 5L)
     # The words are the last draw's, not the first's and not an earlier one's: the same as a table drawn once with them.
     fresh <- local_page(bench_url(app, "leaks", list(max_pins = 2, rt = leak_draws + 1L)))
-    fresh$wait_until("document.querySelector('#leaks_rt [class*=\"hc-row-\"]') !== null")
+    fresh$wait_for("#leaks_rt [class*=\"hc-row-\"]")
     fresh$wait_until(sprintf(
       "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.hasAttribute('%s') === true",
       engine_attribute("template")
@@ -340,16 +340,16 @@ describe("a host that Shiny draws again or removes", {
     before <- held_stats()
     pin_item("leaks_pkf_btn")
     pin_item("leaks_pkf_btn2")
-    page$wait_count(pin_css(), 2)
-    page$wait_for(pin_css("#leaks_pkf_out"))
+    page$wait_count("<pin>", 2)
+    page$wait_for("<pin> #leaks_pkf_out")
     set_input("leaks_pkf_go", 2L)
     page$wait_until("document.getElementById('leaks_pkf_out')?.dataset.v === '2'")
     page$wait_count("[id=\"leaks_pkf_out\"]", 1)
     expect_true(bound_once("leaks_pkf_out"))
     # The box that holds the output closes first (the newest pin), and the other takes it.
     page$evaluate("window.Hovercraft.close(document.getElementById('leaks_pkf_btn2')); 0")
-    page$wait_count(pin_css(), 1)
-    page$wait_text(pin_css("#leaks_pkf_out"), is = "Answer pkf")
+    page$wait_count("<pin>", 1)
+    page$wait_text("<pin> #leaks_pkf_out", is = "Answer pkf")
     expect_identical(count_id("leaks_pkf_out"), 1L)
     expect_true(bound_once("leaks_pkf_out"))
     page$evaluate("window.Hovercraft.close(document.getElementById('leaks_pkf_btn')); 0")
@@ -366,7 +366,7 @@ describe("a host that Shiny draws again or removes", {
     page$wait_for("#leaks_dtp tbody tr[<attr:id>]")
     cycle <- function(i) {
       # As a keyboard reader does: the row takes focus (the table gives it a tab stop a frame after it is drawn), then P.
-      row <- with_attrs("#leaks_dtp tbody tr[<attr:id>]")
+      row <- "#leaks_dtp tbody tr[<attr:id>]"
       page$wait_until(sprintf("document.querySelector('%s')?.hasAttribute('tabindex') === true", row))
       page$focus(row)
       page$press("p", wait = 0)

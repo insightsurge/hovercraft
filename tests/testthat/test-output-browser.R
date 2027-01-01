@@ -1,5 +1,11 @@
 skip_if_no_browser()
 
+# Closes the tip on show with Escape, as a reader does.
+close_tip <- function(page) {
+  page$press("Escape", wait = 0)
+  page$wait_gone("<tip>")
+}
+
 # End-to-end Shiny browser tests for tip_output(output, keep_alive = TRUE):
 # - plot, DT and reactable outputs rendered inside tips
 # - keep_alive = TRUE parks the output (no recomputation on reopen; refreshes when inputs change while parked)
@@ -189,19 +195,13 @@ describe("tip_output() in a live Shiny app", {
     has_spin = has_spin,
     has_promises = has_promises
   )
-  css <- engine_names()$css
-
-  close_tip <- function() {
-    page$press("Escape", wait = 0)
-    page$wait_gone(sprintf(".%s:not([hidden])", css))
-  }
 
   it("renders a plot inside a tip", {
     page$hover("#btn_plot")
     page$wait_until(
-      "Boolean(document.querySelector('.hc-tip:not([hidden]) #plot_out img')?.getAttribute('src'))"
+      "Boolean(document.querySelector('<tip> #plot_out img')?.getAttribute('src'))"
     )
-    close_tip()
+    close_tip(page)
   })
 
   it("renders a DT table inside a tip", {
@@ -209,63 +209,63 @@ describe("tip_output() in a live Shiny app", {
     page$hover("#btn_dt")
     # The rows come after the table itself: DT asks the server for them once it is drawn.
     page$wait_until(
-      "!!document.querySelector('.hc-tip:not([hidden]) #dt_out table')?.textContent.includes('Owls')"
+      "!!document.querySelector('<tip> #dt_out table')?.textContent.includes('Owls')"
     )
-    close_tip()
+    close_tip(page)
   })
 
   it("renders a reactable table inside a tip", {
     skip_if_not(has_rt, "reactable not installed")
     page$hover("#btn_rt")
     page$wait_until(
-      "!!document.querySelector('.hc-tip:not([hidden]) #rt_out .ReactTable')?.textContent.includes('Foxes')"
+      "!!document.querySelector('<tip> #rt_out .ReactTable')?.textContent.includes('Foxes')"
     )
-    close_tip()
+    close_tip(page)
   })
 
   it("keep_alive = TRUE parks the output without recomputing on reopen, and refreshes when inputs change while parked", {
     page$hover("#btn_alive")
-    page$wait_text(".hc-tip:not([hidden]) #alive_out", is = "alive-v1-n1")
-    close_tip()
+    page$wait_text("<tip> #alive_out", is = "alive-v1-n1")
+    close_tip(page)
     # Parked in hidden holder, still bound.
     expect_true(page$evaluate("Boolean(document.querySelector('.hc-output-park[hidden] #alive_out'))"))
     # Reopen without input change: still n1 (not recomputed).
     page$hover("#btn_alive")
-    page$wait_text(".hc-tip:not([hidden]) #alive_out", is = "alive-v1-n1")
-    close_tip()
+    page$wait_text("<tip> #alive_out", is = "alive-v1-n1")
+    close_tip(page)
     # Change reactive input while parked, then reopen: must refresh to v2!
     page$click_now("#bump")
     page$settle()
     page$hover("#btn_alive")
-    page$wait_text(".hc-tip:not([hidden]) #alive_out", is = "alive-v2-n2")
-    close_tip()
+    page$wait_text("<tip> #alive_out", is = "alive-v2-n2")
+    close_tip(page)
   })
 
   it("keep_alive = FALSE unbinds and removes the output from the DOM on close", {
     page$hover("#btn_dead")
-    page$wait_text(".hc-tip:not([hidden]) #dead_out", is = "dead-n1")
-    close_tip()
+    page$wait_text("<tip> #dead_out", is = "dead-n1")
+    close_tip(page)
     expect_true(page$evaluate("document.getElementById('dead_out') === null"))
     expect_true(page$evaluate("window.Shiny.shinyapp.$bindings['dead_out'] === undefined"))
     # Reopen: shell is restored and bound again.
     page$hover("#btn_dead")
     page$wait_until(
-      "Boolean(document.querySelector('.hc-tip:not([hidden]) #dead_out')?.textContent?.startsWith('dead-n'))"
+      "Boolean(document.querySelector('<tip> #dead_out')?.textContent?.startsWith('dead-n'))"
     )
-    close_tip()
+    close_tip(page)
   })
 
   it("does not clash with shinycssloaders::withSpinner()", {
     skip_if_not(has_spin, "shinycssloaders not installed")
     page$hover("#btn_spin")
     page$wait_until(
-      "document.querySelector('.hc-tip:not([hidden]) .hc-output')?.dataset.hasLoader === 'true'"
+      "document.querySelector('<tip> .hc-output')?.dataset.hasLoader === 'true'"
     )
     expect_true(page$evaluate(
-      "Boolean(document.querySelector('.hc-tip:not([hidden]) .shiny-spinner-output-container'))"
+      "Boolean(document.querySelector('<tip> .shiny-spinner-output-container'))"
     ))
-    page$wait_text(".hc-tip:not([hidden]) #spin_out", is = "spin-ready")
-    close_tip()
+    page$wait_text("<tip> #spin_out", is = "spin-ready")
+    close_tip(page)
   })
 
   it("shows loading state during an async render, then shows the result", {
@@ -275,49 +275,49 @@ describe("tip_output() in a live Shiny app", {
       "window.__states = []; new MutationObserver((all) => { for (const m of all) if (m.target.matches?.('.hc-output')) window.__states.push(m.target.dataset.state); }).observe(document.body, { subtree: true, attributeFilter: ['data-state'] }); 0"
     )
     page$hover("#btn_async")
-    page$wait_text(".hc-tip:not([hidden]) #async_out", is = "async-done")
+    page$wait_text("<tip> #async_out", is = "async-done")
     expect_identical(
-      page$evaluate("document.querySelector('.hc-tip:not([hidden]) .hc-output')?.dataset.state"),
+      page$evaluate("document.querySelector('<tip> .hc-output')?.dataset.state"),
       "ready"
     )
     expect_true("loading" %in% unlist(page$read("window.__states")))
-    close_tip()
+    close_tip(page)
   })
 
   it("shows an error state with a Retry button that re-runs and recovers", {
     page$hover("#btn_err")
     page$wait_until(
-      "document.querySelector('.hc-tip:not([hidden]) .hc-output')?.dataset.state === 'error'"
+      "document.querySelector('<tip> .hc-output')?.dataset.state === 'error'"
     )
     expect_true(page$evaluate(
-      "!document.querySelector('.hc-tip:not([hidden]) .hc-output-error').hidden"
+      "!document.querySelector('<tip> .hc-output-error').hidden"
     ))
     # Click Retry inside the open tip.
-    page$click_now(".hc-tip:not([hidden]) .hc-output-retry")
-    page$wait_text(".hc-tip:not([hidden]) #err_out", is = "recovered-try-2")
+    page$click_now("<tip> .hc-output-retry")
+    page$wait_text("<tip> #err_out", is = "recovered-try-2")
     expect_identical(
-      page$evaluate("document.querySelector('.hc-tip:not([hidden]) .hc-output')?.dataset.state"),
+      page$evaluate("document.querySelector('<tip> .hc-output')?.dataset.state"),
       "ready"
     )
-    close_tip()
+    close_tip(page)
   })
 
   it("shows an empty state when the output returns empty content", {
     page$hover("#btn_empty")
     page$wait_until(
-      "document.querySelector('.hc-tip:not([hidden]) .hc-output')?.dataset.state === 'empty'"
+      "document.querySelector('<tip> .hc-output')?.dataset.state === 'empty'"
     )
     expect_true(page$evaluate(
-      "!document.querySelector('.hc-tip:not([hidden]) .hc-output-empty').hidden"
+      "!document.querySelector('<tip> .hc-output-empty').hidden"
     ))
-    close_tip()
+    close_tip(page)
   })
 
   it("works with bindCache() on both renderUI(tip_on()) and outputs inside tip_output()", {
     page$wait_for("#btn_cache")
     page$hover("#btn_cache")
-    page$wait_text(".hc-tip:not([hidden]) #cached_out", is = "cached-n1")
-    close_tip()
+    page$wait_text("<tip> #cached_out", is = "cached-n1")
+    close_tip(page)
   })
 })
 
@@ -387,59 +387,54 @@ describe("tip_output() in ordinary use", {
     hold_file = hold_file
   )
   page <- local_page(made$url)
-  css <- engine_names()$css
-  state_of <- "document.querySelector('.hc-tip:not([hidden]) .hc-output')?.dataset.state"
-  close_tip <- function() {
-    page$press("Escape", wait = 0)
-    page$wait_gone(sprintf(".%s:not([hidden])", css))
-  }
+  state_of <- "document.querySelector('<tip> .hc-output')?.dataset.state"
 
   it("parks an output whose tag comes after the tip that names it, before any tip has opened", {
     page$wait_until("Boolean(document.querySelector('.hc-output-park #solo_out'))")
     expect_true(page$evaluate("document.querySelector('body > #solo_out, .container-fluid > #solo_out') === null"))
     page$hover("#btn_solo")
-    page$wait_text(".hc-tip:not([hidden]) #solo_out", is = "solo-ready")
-    close_tip()
+    page$wait_text("<tip> #solo_out", is = "solo-ready")
+    close_tip(page)
   })
 
   it("does not show one item's content under another item, and then shows the new item's", {
     page$hover("#btn_a")
-    page$wait_text(".hc-tip:not([hidden]) #shared_out", is = "shows-item-A")
-    close_tip()
+    page$wait_text("<tip> #shared_out", is = "shows-item-A")
+    close_tip(page)
     file.create(hold_file)
     withr::defer(unlink(hold_file))
     page$hover("#btn_b")
     # While the server works for item B (it waits for the test to delete the hold file), the box does not show item A's text.
     page$wait_until(paste0(state_of, " === 'loading'"))
     expect_identical(
-      page$evaluate("document.querySelector('.hc-tip:not([hidden]) .hc-output').dataset.stale"),
+      page$evaluate("document.querySelector('<tip> .hc-output').dataset.stale"),
       "true"
     )
     expect_identical(
-      page$style(".hc-tip:not([hidden]) .hc-output-host", "visibility"),
+      page$style("<tip> .hc-output-host", "visibility"),
       "hidden"
     )
     unlink(hold_file)
-    page$wait_text(".hc-tip:not([hidden]) #shared_out", is = "shows-item-B")
+    page$wait_text("<tip> #shared_out", is = "shows-item-B")
     expect_identical(page$evaluate(state_of), "ready")
-    close_tip()
+    close_tip(page)
   })
 
   it("leaves a pinned tip its output when another item's hint takes it, and gives it back", {
     page$click("#btn_a", wait = 0)
-    page$wait_count(pin_css("#shared_out"), 1)
+    page$wait_count("<pin> #shared_out", 1)
     page$hover("#btn_b")
-    page$wait_count(hint_css("#shared_out"), 1)
+    page$wait_count("<hint> #shared_out", 1)
     # The pinned tip says where its output went instead of staying empty.
     expect_identical(
-      page$evaluate("document.querySelector('.hc-tip-pin:not([hidden]) .hc-output').dataset.state"),
+      page$evaluate("document.querySelector('<pin> .hc-output').dataset.state"),
       "moved"
     )
     # The hint closes: the output goes back to the pin that is still open, not to the park.
     page$hover("#btn_solo")
-    page$wait_count(pin_css("#shared_out"), 1)
+    page$wait_count("<pin> #shared_out", 1)
     expect_identical(
-      page$evaluate("document.querySelector('.hc-tip-pin:not([hidden]) .hc-output').dataset.state"),
+      page$evaluate("document.querySelector('<pin> .hc-output').dataset.state"),
       "ready"
     )
     # The first Escape closes the hint of "btn_solo" and leaves the pin: the next test starts from that.
@@ -450,22 +445,22 @@ describe("tip_output() in ordinary use", {
   it("goes back to an error with a clear message when the server does not answer Retry", {
     page$hover("#btn_quiet")
     page$wait_until(paste0(state_of, " === 'error'"))
-    page$click_now(".hc-tip:not([hidden]) .hc-output-retry")
+    page$click_now("<tip> .hc-output-retry")
     page$wait_until(paste0(state_of, " === 'loading'"))
     # Nothing re-runs the render, so the tip must not stay on "Loading…".
     page$wait_until(paste0(state_of, " === 'error'"))
     expect_match(
-      page$text(".hc-tip:not([hidden]) .hc-output-error-msg"),
+      page$text("<tip> .hc-output-error-msg"),
       "did not run this output again",
       fixed = TRUE
     )
-    expect_true(page$evaluate("!document.querySelector('.hc-tip:not([hidden]) .hc-output-retry').hidden"))
+    expect_true(page$evaluate("!document.querySelector('<tip> .hc-output-retry').hidden"))
     # The first Escape closes the hint of "btn_quiet". The pin the test before left open (Item A's) stays, and a second
     # Escape closes it.
     page$press("Escape", wait = 0)
     page$wait_closed()
     page$wait_pinned()
-    close_tip()
+    close_tip(page)
   })
 })
 
@@ -491,9 +486,8 @@ describe("tip_output() in a tip_table() template, in a live Shiny app", {
     shiny::shinyApp(ui, server)
   })
   page <- local_page(made$url)
-  css <- engine_names()$css
   shown <- function(id, text) {
-    sprintf("document.querySelector('.hc-tip:not([hidden]) #%s')?.textContent === '%s'", id, text)
+    sprintf("document.querySelector('<tip> #%s')?.textContent === '%s'", id, text)
   }
 
   it("parks the output at load and shows it in a DT row's tip", {
@@ -546,7 +540,7 @@ describe("the focus ring of Retry in a tip", {
     rings <- lapply(c(contrast = "contrast", sober = "sober"), function(preset) {
       page$pin_key(paste0("#", preset))
       page$wait_pinned()
-      retry <- "document.querySelector('.hc-tip-pin:not([hidden]) .hc-output-retry')"
+      retry <- "document.querySelector('<pin> .hc-output-retry')"
       page$wait_until(sprintf("!!%s && %1$s.getClientRects().length > 0", retry))
       # A key was the last input, so a focus set by the script shows its ring.
       got <- page$read(sprintf(

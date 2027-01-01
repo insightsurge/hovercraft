@@ -98,21 +98,9 @@ describe("tip_on(more = tip_more(on = )) and tip_spec(more = tip_more(on = )) in
 
   it("shows short form with cue on hover, then expands smoothly on pin without covering control or stealing focus", {
     page$hover("#pin_btn")
-    page$wait_for(hint_css())
+    page$wait_for("<hint>")
     short_info <- page$read(sprintf(
-      "(() => {
-        const t = document.querySelector('.%s:not(.%s-pin):not([hidden])');
-        const r = t.getBoundingClientRect();
-        const cs = getComputedStyle(t);
-        return {
-          text: t.textContent,
-          hasCue: Boolean(t.querySelector('.%s-cue')),
-          height: r.height,
-          font: cs.fontFamily
-        };
-      })()",
-      css,
-      css,
+      "(() => {\n        const t = document.querySelector('<hint>');\n        const r = t.getBoundingClientRect();\n        const cs = getComputedStyle(t);\n        return {\n          text: t.textContent,\n          hasCue: Boolean(t.querySelector('.%s-cue')),\n          height: r.height,\n          font: cs.fontFamily\n        };\n      })()",
       css
     ))
     expect_match(short_info$text, "Adverse events summary", fixed = TRUE)
@@ -122,33 +110,13 @@ describe("tip_on(more = tip_more(on = )) and tip_spec(more = tip_more(on = )) in
     # Focus the button first so we verify keyboard focus stays on #pin_btn when pinning.
     page$focus("#pin_btn")
     page$click("#pin_btn", wait = 0)
-    page$wait_text(pin_css(), "Biostats")
+    page$wait_text("<pin>", "Biostats")
     # Wait for growth animation to settle.
-    page$wait_until(sprintf(
-      "document.querySelector('.%s.%s-pin:not([hidden])')?.getAnimations?.().length === 0",
-      css,
-      css
-    ))
+    page$wait_until("document.querySelector('<pin>')?.getAnimations?.().length === 0")
 
-    pin_info <- page$read(sprintf(
-      "(() => {
-        const b = document.getElementById('pin_btn').getBoundingClientRect();
-        const t = document.querySelector('.%s.%s-pin:not([hidden])');
-        const r = t.getBoundingClientRect();
-        const cs = getComputedStyle(t);
-        const overlaps = !(r.right <= b.left || r.left >= b.right || r.bottom <= b.top || r.top >= b.bottom);
-        return {
-          text: t.textContent,
-          height: r.height,
-          font: cs.fontFamily,
-          hasArrow: t.hasAttribute('data-arrow'),
-          overlaps: overlaps,
-          activeId: document.activeElement?.id ?? ''
-        };
-      })()",
-      css,
-      css
-    ))
+    pin_info <- page$read(
+      "(() => {\n        const b = document.getElementById('pin_btn').getBoundingClientRect();\n        const t = document.querySelector('<pin>');\n        const r = t.getBoundingClientRect();\n        const cs = getComputedStyle(t);\n        const overlaps = !(r.right <= b.left || r.left >= b.right || r.bottom <= b.top || r.top >= b.bottom);\n        return {\n          text: t.textContent,\n          height: r.height,\n          font: cs.fontFamily,\n          hasArrow: t.hasAttribute('data-arrow'),\n          overlaps: overlaps,\n          activeId: document.activeElement?.id ?? ''\n        };\n      })()"
+    )
     expect_match(pin_info$text, "Biostats", fixed = TRUE)
     expect_match(pin_info$text, "Updated: Today", fixed = TRUE)
     expect_gt(pin_info$height, short_info$height)
@@ -169,7 +137,7 @@ describe("tip_on(more = tip_more(on = )) and tip_spec(more = tip_more(on = )) in
     )
     page$resize(375, 700)
     slid <- "window.__moves.some((m) => m.startsWith('sheet') && m.includes('translateY(16px)'))"
-    sheet <- sprintf("document.querySelector('.%1$s.%1$s-pin[data-side=\"sheet\"]:not([hidden])') !== null", css)
+    sheet <- "document.querySelector('<pin>[data-side=sheet]') !== null"
     for (motion in c("no-preference", "reduce")) {
       page$emulate("prefers-reduced-motion", motion)
       page$evaluate("window.__moves = []; 0")
@@ -184,18 +152,9 @@ describe("tip_on(more = tip_more(on = )) and tip_spec(more = tip_more(on = )) in
 
   it("shows short and long form together on hover with tip_more(on = 'hover'), with matching typography", {
     page$hover("#hover_btn")
-    page$wait_for(sprintf(".%s:not([hidden]) .%s-more", css, css))
+    page$wait_for(sprintf("<tip> .%s-more", css))
     info <- page$read(sprintf(
-      "(() => {
-        const t = document.querySelector('.%s:not([hidden])');
-        const m = t.querySelector('.%s-more');
-        return {
-          text: t.textContent,
-          tipFont: getComputedStyle(t).fontFamily,
-          moreFont: getComputedStyle(m).fontFamily
-        };
-      })()",
-      css,
+      "(() => {\n        const t = document.querySelector('<tip>');\n        const m = t.querySelector('.%s-more');\n        return {\n          text: t.textContent,\n          tipFont: getComputedStyle(t).fontFamily,\n          moreFont: getComputedStyle(m).fontFamily\n        };\n      })()",
       css
     ))
     expect_match(info$text, "Short hover summary", fixed = TRUE)

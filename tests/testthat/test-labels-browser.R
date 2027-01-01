@@ -104,17 +104,16 @@ describe("labels = changes the words a tip shows itself", {
   met <- function(id) {
     page$blur()
     page$focus(sprintf("#%s", id))
-    page$wait_for(hint_css())
+    page$wait_for("<hint>")
     page$wait_pin_button()
     page$settle()
     hint <- page$read(sprintf(
-      "{ pin: document.querySelector('.hc-tip-handle').getAttribute('aria-label'), cue: document.querySelector('%s .%s-cue')?.textContent ?? '' }",
-      hint_css(),
+      "{ pin: document.querySelector('.hc-tip-handle').getAttribute('aria-label'), cue: document.querySelector('<hint> .%s-cue')?.textContent ?? '' }",
       css
     ))
     page$press("p", wait = 0)
     page$wait_pinned()
-    close <- page$attr(sprintf("%s .%s-close", pin_css(), css), "aria-label")
+    close <- page$attr(sprintf("<pin> .%s-close", css), "aria-label")
     page$press("Escape", wait = 0)
     page$wait_unpinned()
     page$blur()
@@ -147,10 +146,10 @@ describe("labels = changes the words a tip shows itself", {
   it("changes the words of the Copy button and of what it says after a copy, ok or not", {
     page$blur()
     page$focus("#r_code")
-    page$wait_for(hint_css())
+    page$wait_for("<hint>")
     page$press("p", wait = 0)
-    copy_button <- sprintf("%s .%s-copy", pin_css(), css)
-    status <- sprintf("%s .%s-status", pin_css(), css)
+    copy_button <- sprintf("<pin> .%s-copy", css)
+    status <- sprintf("<pin> .%s-status", css)
     page$wait_for(copy_button)
     expect_identical(page$text(copy_button), "Kopieren (page)")
     # A browser page cannot always reach the clipboard: both outcomes are made here, so each word is read.
@@ -168,13 +167,12 @@ describe("labels = changes the words a tip shows itself", {
   })
 
   it("changes the reason's lead-in of a disabled control, on the control's own words or the page's", {
-    wrapper <- function(id) sprintf("document.getElementById('%s').closest('.%s')", id, disabled_class())
     for (case in list(
       list(id = "run", words = "Nicht verfuegbar (control): Pick data first"),
       list(id = "run_page", words = "Nicht verfuegbar (page): Pick data first")
     )) {
       page$blur()
-      page$evaluate(sprintf("%s.focus(); 0", wrapper(case$id)))
+      page$focus(wrapper_css(case$id))
       page$wait_open()
       expect_identical(page$shown(), case$words)
       page$press("Escape", wait = 0)

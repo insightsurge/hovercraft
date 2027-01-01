@@ -60,7 +60,7 @@ bench_tip_events <- function(page, since = 0) {
 
 # The script that is true once no tip is on show, for `page$wait_until()`.
 bench_none_open <- function() {
-  sprintf("document.querySelector('.%s:not([hidden])') === null", engine_names()$css)
+  "document.querySelector('<tip>') === null"
 }
 
 # How many tip boxes are in the page, shown or hidden: the engine keeps its boxes, and a count that grows with each tip
@@ -72,8 +72,7 @@ bench_tip_nodes <- function(page) {
 # Presses Escape until no tip is on show, as a reader closes them one by one (closing a pin hands the focus back to its
 # item, which may show that item's hint again), a few times at most; true once none is on show.
 bench_close_tips <- function(page) {
-  css <- engine_names()$css
-  open <- sprintf("document.querySelector('.%s:not([hidden])') !== null", css)
+  open <- "document.querySelector('<tip>') !== null"
   for (i in 1:4) {
     if (!isTRUE(page$evaluate(open))) {
       break

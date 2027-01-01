@@ -7,9 +7,8 @@ skip_if_no_bench()
 describe("the bench's table scenarios", {
   bench <- start_bench(environment())
 
-  css <- engine_names()$css
   # No pin on show (a hint may open where the resting pointer lands once the layout changes; that is not this step's).
-  no_pin <- sprintf("document.querySelector('.%s-pin:not([hidden])') === null", css)
+  no_pin <- "document.querySelector('<pin>') === null"
   widths <- function(page, id) {
     page$evaluate(sprintf(
       "JSON.stringify([...document.querySelectorAll('#%s thead th')].map((t) => Math.round(t.getBoundingClientRect().width)))",
@@ -110,15 +109,9 @@ describe("the bench's table scenarios", {
     # space or over a row it is not for.
     wait_honest <- function() {
       page$hold(0.6) # the engine's open and close delay, after the rows moved under a still pointer
-      page$evaluate(sprintf(
-        "(() => { const hint = document.querySelector('.%s:not(.%s-pin):not([hidden])');
-          if (!hint) return true;
-          const row = document.querySelector('#tbl_scroll tbody tr:hover');
-          const site = row?.querySelector('td').textContent.match(/^Site \\d+/)?.[0];
-          return site !== undefined && hint.textContent.startsWith(site + ' '); })()",
-        css,
-        css
-      ))
+      page$evaluate(
+        "(() => { const hint = document.querySelector('<hint>');\n          if (!hint) return true;\n          const row = document.querySelector('#tbl_scroll tbody tr:hover');\n          const site = row?.querySelector('td').textContent.match(/^Site \\d+/)?.[0];\n          return site !== undefined && hint.textContent.startsWith(site + ' '); })()"
+      )
     }
     since <- page$mark()
     page$hover("#tbl_scroll tbody tr:nth-child(2) td:nth-child(1)")

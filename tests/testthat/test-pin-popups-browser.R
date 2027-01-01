@@ -55,8 +55,7 @@ describe("a selectize list moved to <body> from a pinned tip", {
     at <- page$centre(option)
     # The option lies over the pinned tip, so the test measures the layer and not a list past the tip's edge.
     over_tip <- sprintf(
-      "(() => { const r = document.querySelector('.%s-pin:not([hidden])').getBoundingClientRect(); return %f > r.left && %f < r.right && %f > r.top && %f < r.bottom; })()",
-      css,
+      "(() => { const r = document.querySelector('<pin>').getBoundingClientRect(); return %f > r.left && %f < r.right && %f > r.top && %f < r.bottom; })()",
       at[[1]],
       at[[1]],
       at[[2]],
@@ -70,11 +69,11 @@ describe("a selectize list moved to <body> from a pinned tip", {
     # The pick must leave the tip pinned: a click in the list is not a click outside the tip. Hold past the engine's
     # close on an outside click, which no signal reports when it does not happen.
     page$hold(0.7)
-    expect_true(page$evaluate(sprintf("document.querySelector('.%s-pin:not([hidden])') !== null", css)))
+    expect_true(page$evaluate("document.querySelector('<pin>') !== null"))
   })
 
   it("keeps the tip pinned on a click in the list that is not a pick", {
-    pinned <- sprintf("document.querySelector('.%s-pin:not([hidden])') !== null", css)
+    pinned <- "document.querySelector('<pin>') !== null"
     page$wait_until(pinned)
     page$focus("#g-selectized")
     header <- "body > .selectize-dropdown .optgroup-header"
@@ -91,8 +90,8 @@ describe("a selectize list moved to <body> from a pinned tip", {
   })
 
   it("puts the lists back in the page's layer once no tip is pinned", {
-    pinned <- sprintf("document.querySelector('.%s-pin:not([hidden])') !== null", css)
-    page$click_now(sprintf(".%s-pin:not([hidden]) .%s-close", css, css), until = sprintf("!(%s)", pinned))
+    pinned <- "document.querySelector('<pin>') !== null"
+    page$click_now(sprintf("<pin> .%s-close", css), until = sprintf("!(%s)", pinned))
     # A closed pin stays in the page, hidden: only an open one lifts the lists.
     layer <- "getComputedStyle(document.querySelector('body > .selectize-dropdown')).zIndex"
     page$wait_until(sprintf("%s !== '1104'", layer))

@@ -133,7 +133,7 @@ describe("a page under a strict Content-Security-Policy", {
     )
     page$hover("#plain")
     expect_identical(
-      page$style(hint_css(), "borderRadius"),
+      page$style("<hint>", "borderRadius"),
       "11px"
     )
   })
@@ -141,7 +141,7 @@ describe("a page under a strict Content-Security-Policy", {
   it("applies a tag's own style", {
     page$hover("#looked")
     expect_identical(
-      page$style(hint_css(), "borderRadius"),
+      page$style("<hint>", "borderRadius"),
       "13px"
     )
   })
@@ -149,8 +149,7 @@ describe("a page under a strict Content-Security-Policy", {
   it("draws a template defined by tip_define(), with the badge's status colours", {
     expect_match(paste(page$hover("#card"), collapse = " "), "Query.*ok.*Rows: 3")
     expect_true(page$evaluate(sprintf(
-      "getComputedStyle(document.querySelector('%s .%s-badge')).backgroundColor !== 'rgba(0, 0, 0, 0)'",
-      hint_css(),
+      "getComputedStyle(document.querySelector('<hint> .%s-badge')).backgroundColor !== 'rgba(0, 0, 0, 0)'",
       css
     )))
   })
@@ -254,7 +253,6 @@ describe("a Shiny page under a strict Content-Security-Policy", {
   plain$wait_connected()
   baseline <- violations(plain)
   page <- local_page(url, init = watch)
-  css <- engine_names()$css
 
   it("adds no violation to what a page without a tip reports", {
     page$wait_until("window.Hovercraft?.runtime !== undefined")
@@ -270,7 +268,7 @@ describe("a Shiny page under a strict Content-Security-Policy", {
     page$mouse(5, 5, FALSE)
     page$wait_closed()
     page$click_now("#show")
-    page$wait_for(hint_css())
+    page$wait_for("<hint>")
     page$wait_pin_button()
     # A hint the server asked for stays until it is closed.
     page$press("Escape", wait = 0)
@@ -279,7 +277,7 @@ describe("a Shiny page under a strict Content-Security-Policy", {
 
   hint_text <- function() page$shown()
   radius <- function() {
-    page$style(hint_css(), "borderRadius")
+    page$style("<hint>", "borderRadius")
   }
 
   it("draws a template, a theme and a long form that arrive through renderUI() after the page has loaded", {

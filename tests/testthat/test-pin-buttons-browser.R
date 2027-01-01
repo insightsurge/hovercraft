@@ -50,7 +50,7 @@ describe("the buttons in a tip's corner", {
   )
   page <- local_page(file)
   css <- engine_names()$css
-  handle <- sprintf("%s .%s-handle", hint_css(), css)
+  handle <- sprintf("<hint> .%s-handle", css)
   slot_more <- ".hc-more-slot"
   # The class names of the slot's buttons, in order.
   slot_of <- function(box) {
@@ -69,27 +69,23 @@ describe("the buttons in a tip's corner", {
     expect_identical(page$attr(handle, "aria-label"), "Pin")
     expect_identical(page$attr(handle, "tabindex"), "-1")
     expect_identical(page$count(".hc-pin-strip"), 0L)
-    page$click_at(handle, sprintf("document.querySelector('%s') !== null", pin_css()))
-    expect_identical(slot_of(pin_css()), sprintf("%s-close", css))
+    page$click_at(handle, "document.querySelector('<pin>') !== null")
+    expect_identical(slot_of("<pin>"), sprintf("%s-close", css))
   })
 
   it("pins with the P key while the pointer rests on the open hint and not on the item", {
     page$reset()
     page$hover("#a")
-    page$wait_for(hint_css())
+    page$wait_for("<hint>")
     # The pointer goes onto the hint, as a reader does to read it, or as a tip that slides in lands under a still pointer.
-    at <- page$centre(hint_css())
+    at <- page$centre("<hint>")
     page$mouse(at[[1]], at[[2]])
-    page$wait_until(sprintf(
-      "document.querySelector('%s').matches(':hover') && !document.getElementById('a').matches(':hover')",
-      hint_css()
-    ))
+    page$wait_until(
+      "document.querySelector('<hint>').matches(':hover') && !document.getElementById('a').matches(':hover')"
+    )
     page$press("p", wait = 0)
     page$wait_pinned()
-    expect_true(page$evaluate(sprintf(
-      "document.querySelector('%s').textContent.includes('Plain pin says')",
-      pin_css()
-    )))
+    expect_true(page$evaluate("document.querySelector('<pin>').textContent.includes('Plain pin says')"))
   })
 
   it("keeps More at the bottom by default, in the hint and the pin, and out of the corner", {
@@ -97,42 +93,42 @@ describe("the buttons in a tip's corner", {
     page$hover("#d")
     page$wait_for(".hc-more-strip-hint:not([hidden])")
     expect_identical(page$count(slot_more), 0L)
-    expect_identical(slot_of(hint_css()), sprintf("%s-handle", css))
-    page$click_at(handle, sprintf("document.querySelector('%s') !== null", pin_css()))
+    expect_identical(slot_of("<hint>"), sprintf("%s-handle", css))
+    page$click_at(handle, "document.querySelector('<pin>') !== null")
     page$wait_for(".hc-more-strip:not([hidden])")
-    expect_identical(slot_of(pin_css()), sprintf("%s-close", css))
+    expect_identical(slot_of("<pin>"), sprintf("%s-close", css))
   })
 
   it("puts More in the corner with where = \"top\", the same count in the hint and the pin", {
     page$reset()
     page$hover("#e")
-    page$wait_for(sprintf("%s %s", hint_css(), slot_more))
-    expect_identical(slot_of(hint_css()), sprintf("hc-more-slot %s-handle", css))
-    expect_identical(page$attr(paste(hint_css(), slot_more), "aria-label"), "More")
-    expect_identical(page$attr(paste(hint_css(), slot_more), "aria-expanded"), "false")
+    page$wait_for(sprintf("<hint> %s", slot_more))
+    expect_identical(slot_of("<hint>"), sprintf("hc-more-slot %s-handle", css))
+    expect_identical(page$attr(paste("<hint>", slot_more), "aria-label"), "More")
+    expect_identical(page$attr(paste("<hint>", slot_more), "aria-expanded"), "false")
     expect_identical(page$evaluate("document.querySelector('.hc-more-strip:not([hidden])') === null"), TRUE)
-    expect_identical(page$attr(hint_css(), "data-buttons"), "corner")
+    expect_identical(page$attr("<hint>", "data-buttons"), "corner")
     long <- "Long words for the top."
     shows <- function(box, has = "true") {
       sprintf("document.querySelector('%s')?.textContent.includes('%s') === %s", box, long, has)
     }
-    page$click_at(paste(hint_css(), slot_more), shows(hint_css()))
-    expect_identical(page$attr(paste(hint_css(), slot_more), "aria-label"), "Less")
-    expect_identical(page$attr(paste(hint_css(), slot_more), "aria-expanded"), "true")
-    page$click_at(handle, shows(pin_css()))
-    expect_identical(slot_of(pin_css()), sprintf("hc-more-slot %s-close", css))
+    page$click_at(paste("<hint>", slot_more), shows("<hint>"))
+    expect_identical(page$attr(paste("<hint>", slot_more), "aria-label"), "Less")
+    expect_identical(page$attr(paste("<hint>", slot_more), "aria-expanded"), "true")
+    page$click_at(handle, shows("<pin>"))
+    expect_identical(slot_of("<pin>"), sprintf("hc-more-slot %s-close", css))
     expect_identical(page$count(".hc-more-strip:not([hidden])"), 0L)
-    page$click_at(paste(pin_css(), slot_more), shows(pin_css(), "false"))
-    expect_identical(page$attr(paste(pin_css(), slot_more), "aria-label"), "More")
+    page$click_at(paste("<pin>", slot_more), shows("<pin>", "false"))
+    expect_identical(page$attr(paste("<pin>", slot_more), "aria-label"), "More")
   })
 
   it("keeps the keyboard focus on More in a pinned tip when the tip is drawn again", {
     page$reset()
     page$focus("#e")
-    page$wait_for(hint_css())
+    page$wait_for("<hint>")
     page$press("p", wait = 0)
     page$wait_pinned()
-    page$focus(sprintf("%s %s", pin_css(), slot_more))
+    page$focus(sprintf("<pin> %s", slot_more))
     # The M key, not Enter: the helper's key press gives a button no click of its own.
     page$press("m", wait = 0)
     page$wait_until(sprintf(
@@ -156,9 +152,9 @@ describe("the buttons in a tip's corner", {
   it("colours the top More by the theme's more block", {
     page$reset()
     page$hover("#h")
-    page$wait_for(sprintf("%s %s", hint_css(), slot_more))
+    page$wait_for(sprintf("<hint> %s", slot_more))
     expect_identical(
-      page$style(sprintf("%s %s", hint_css(), slot_more), "color"),
+      page$style(sprintf("<hint> %s", slot_more), "color"),
       "rgb(29, 78, 216)"
     )
   })
@@ -166,7 +162,7 @@ describe("the buttons in a tip's corner", {
   it("reaches the top More with Tab in a pinned tip", {
     page$reset()
     page$focus("#e")
-    page$wait_for(hint_css())
+    page$wait_for("<hint>")
     page$press("p", wait = 0)
     page$wait_pinned()
     on_more <- "document.activeElement?.classList.contains('hc-more-slot')"
@@ -195,13 +191,13 @@ describe("the buttons in a tip's corner", {
   it("changes the fill of the top More under the pointer", {
     page$reset()
     page$hover("#e")
-    page$wait_for(sprintf("%s %s", hint_css(), slot_more))
+    page$wait_for(sprintf("<hint> %s", slot_more))
     fill <- function() {
       page$settle()
-      page$style(sprintf("%s %s", hint_css(), slot_more), "backgroundColor")
+      page$style(sprintf("<hint> %s", slot_more), "backgroundColor")
     }
     resting <- fill()
-    at <- page$centre(paste(hint_css(), slot_more))
+    at <- page$centre(paste("<hint>", slot_more))
     page$mouse(at[[1]], at[[2]])
     expect_false(identical(fill(), resting))
   })
@@ -209,12 +205,12 @@ describe("the buttons in a tip's corner", {
   it("goes by Tab through a field of the long form before it reaches More at the bottom", {
     page$reset()
     page$focus("#i")
-    page$wait_for(hint_css())
+    page$wait_for("<hint>")
     page$press("p", wait = 0)
     page$wait_pinned()
     page$press("m", wait = 0)
-    page$wait_for(sprintf("%s #typed", pin_css()))
-    page$focus(sprintf("%s .%s-close", pin_css(), css))
+    page$wait_for("<pin> #typed")
+    page$focus(sprintf("<pin> .%s-close", css))
     at <- "document.activeElement.id || document.activeElement.className.split(' ')[0]"
     step <- function(shift = FALSE) {
       page$evaluate("window.hcFrom = document.activeElement; 0")

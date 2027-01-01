@@ -33,7 +33,7 @@ describe("tip_table() in a Shiny app, DT in server mode", {
   it("gives the rows ids from a namespaced id, and the ids follow the data row after a sort and a page", {
     page$wait_count("#mod1-dt tbody tr[<attr:id>]", 2)
     expect_identical(
-      page$attrs(with_attrs("#mod1-dt tbody tr[<attr:id>]"), "<attr:id>")[1:2],
+      page$attrs("#mod1-dt tbody tr[<attr:id>]", "<attr:id>")[1:2],
       c("mod1-tips/row/1", "mod1-tips/row/2")
     )
     expect_identical(page$hover("#mod1-dt tbody tr:first-child td:first-child"), "Owls: 7 wins")
@@ -57,7 +57,7 @@ describe("tip_table() in a Shiny app, DT in server mode", {
   it("gives a reactable table in the module ids too", {
     page$wait_count("#mod1-rt [role=row][<attr:id>]", 2, at_least = TRUE)
     expect_identical(
-      page$attrs(with_attrs("#mod1-rt [role=row][<attr:id>]"), "<attr:id>")[1:2],
+      page$attrs("#mod1-rt [role=row][<attr:id>]", "<attr:id>")[1:2],
       c("mod1-tips/row/1", "mod1-tips/row/2")
     )
     expect_identical(page$problems(), character())

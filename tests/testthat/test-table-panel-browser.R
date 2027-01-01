@@ -108,9 +108,9 @@ describe("a row's pinned tip drawn in place", {
     page$wait_pinned()
     expect_true(after_row(row_css("dtc", 3)))
     expect_identical(page$evaluate("document.querySelector('[data-hc-panel]').tagName"), "TR")
-    expect_identical(page$attr(pin_css(), "role"), "region")
-    expect_identical(page$evaluate(sprintf("document.querySelector('%s').dataset.side", pin_css())), "in")
-    expect_match(page$text(pin_css()), "Hares")
+    expect_identical(page$attr("<pin>", "role"), "region")
+    expect_identical(page$evaluate("document.querySelector('<pin>').dataset.side"), "in")
+    expect_match(page$text("<pin>"), "Hares")
     expect_identical(
       page$attr(row_css("dtc", 3), "aria-expanded"),
       "true"
@@ -129,7 +129,7 @@ describe("a row's pinned tip drawn in place", {
     ))
     expect_identical(page$count("[data-hc-panel]"), 1L)
     expect_identical(page$pinned(), "dtc/row/3")
-    expect_match(page$text(pin_css()), "Hares")
+    expect_match(page$text("<pin>"), "Hares")
     expect_identical(length(page$reported("dtc_pinned")), 1L)
     expect_identical(page$reported("dtc_pin")$state, "pinned")
   })
@@ -142,7 +142,7 @@ describe("a row's pinned tip drawn in place", {
     page$evaluate("$('#dtc table').DataTable().column(1).visible(true); 0")
     page$wait_until("document.querySelector('[data-hc-panel] td').colSpan === 2")
     # The reader is in the panel; the table sorts; the focus is still in the panel, not on the page.
-    page$focus(pin_css())
+    page$focus("<pin>")
     expect_identical(
       page$evaluate("document.querySelector('[data-hc-panel]').contains(document.activeElement)"),
       TRUE
@@ -158,7 +158,7 @@ describe("a row's pinned tip drawn in place", {
 
   it("leaves DT's own inputs alone for a click inside the panel, and does not close for a click away", {
     expect_null(page$reported("dtc_rows_selected"))
-    page$click_now(pin_css())
+    page$click_now("<pin>")
     page$click_now("[data-hc-panel] td")
     page$evaluate(
       "document.querySelector('[data-hc-panel] td').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); 0"
@@ -187,8 +187,8 @@ describe("a row's pinned tip drawn in place", {
       "static"
     )
     page$click_now(strip)
-    page$wait_text(pin_css(), "long form of Hares")
-    page$wait_text(pin_css(), "Live output text")
+    page$wait_text("<pin>", "long form of Hares")
+    page$wait_text("<pin>", "Live output text")
     expect_identical(
       page$attr(strip, "aria-expanded"),
       "true"
@@ -251,9 +251,7 @@ describe("a row's pinned tip drawn in place", {
     poke("replace")
     page$wait_text("#dts", "Lynx")
     page$wait_until(sprintf(
-      with_attrs(
-        "document.querySelector('[<attr:id>=\"%s\"]')?.nextElementSibling?.hasAttribute('data-hc-panel') === true"
-      ),
+      "document.querySelector('[<attr:id>=\"%s\"]')?.nextElementSibling?.hasAttribute('data-hc-panel') === true",
       first_id
     ))
     expect_identical(page$count("#dts [data-hc-panel]"), 1L)
@@ -266,7 +264,7 @@ describe("a row's pinned tip drawn in place", {
     page$pin_key(row_css("dtc", 2))
     page$wait_reported("dtc_pin", "v.state === 'pinned'")
     page$click_now("[data-hc-panel] .hc-more-strip-in button")
-    page$wait_text(pin_css(), "Live output text")
+    page$wait_text("<pin>", "Live output text")
     page$evaluate(sprintf("window.oldRow = document.querySelector('%s'); 0", row_css("dtc", 2)))
     poke("rerender")
     page$wait_until("window.oldRow.isConnected === false")
@@ -279,7 +277,7 @@ describe("a row's pinned tip drawn in place", {
     # The new row keeps the long form the old one had (#232): no second press of More, and the output in it is bound
     # and shows its text.
     page$wait_text("[data-hc-panel] .hc-more-strip-in button", is = "Less")
-    page$wait_text(pin_css(), "Live output text")
+    page$wait_text("<pin>", "Live output text")
     expect_identical(
       page$count("[data-hc-panel] .shiny-bound-output"),
       1L
@@ -354,7 +352,7 @@ describe("a row's pinned tip drawn in place", {
       page$attr(row_css("rt", 2), "aria-expanded"),
       "true"
     )
-    expect_identical(page$attr(pin_css(), "role"), "region")
+    expect_identical(page$attr("<pin>", "role"), "region")
     # The widget's own selection is as it was: nothing is selected.
     expect_identical(page$text("#rsel"), "selected: ")
     # The same after a click inside the panel.
@@ -370,7 +368,7 @@ describe("a row's pinned tip drawn in place", {
       page$pin_key(row_css("rt", 1))
       page$wait_pinned()
       page$click_now("#rt [data-hc-panel] .hc-more-strip-in button")
-      page$wait_text(pin_css(), "Live output text")
+      page$wait_text("<pin>", "Live output text")
       page$close_all()
     }
   })
@@ -392,9 +390,9 @@ describe("a row's pinned tip drawn in place", {
   it("keeps a reactable panel on the same row number when the table is given new data, with the new values", {
     page$pin_key(row_css("rt", 1))
     page$wait_reported("rt_pin", "v.state === 'pinned'")
-    expect_match(page$text(pin_css()), "Owls")
+    expect_match(page$text("<pin>"), "Owls")
     poke("fresh")
-    page$wait_text(pin_css(), "Lynx")
+    page$wait_text("<pin>", "Lynx")
     expect_true(after_row(row_css("rt", 1)))
     expect_identical(page$count("#rt [data-hc-panel]"), 1L)
     expect_identical(page$pinned(), "rt/row/1")
@@ -406,19 +404,18 @@ describe("a row's pinned tip drawn in place", {
     page$pin_key(row_css("dtc", 1))
     page$wait_reported("dtc_pin", "v.state === 'pinned'")
     page$viewport(375, 700)
-    page$wait_until(sprintf("document.querySelector('%s').getBoundingClientRect().right <= 376", pin_css()))
+    page$wait_until("document.querySelector('<pin>').getBoundingClientRect().right <= 376")
     # The page does not scroll sideways because of the panel, and the panel is not wider than the table's visible part.
     expect_identical(page$evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), TRUE)
     expect_identical(
-      page$evaluate(sprintf(
-        "document.querySelector('%s').closest('.hc-panel-box').getBoundingClientRect().width <= document.querySelector('#dtc .dataTables_wrapper').clientWidth + 1",
-        pin_css()
-      )),
+      page$evaluate(
+        "document.querySelector('<pin>').closest('.hc-panel-box').getBoundingClientRect().width <= document.querySelector('#dtc .dataTables_wrapper').clientWidth + 1"
+      ),
       TRUE
     )
     page$viewport(900, 700)
     background <- function() {
-      page$style(pin_css(), "backgroundColor")
+      page$style("<pin>", "backgroundColor")
     }
     light <- background()
     page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark'); 0")
@@ -475,12 +472,10 @@ describe("a row's pinned tip drawn in place", {
     # What the pin button does, without aiming at a button that follows the hint: the table layer makes the panel for the
     # row whose hint is open, and the engine draws the pinned tip into it.
     page$evaluate(
-      with_attrs(
-        "(() => { const row = document.querySelector('#dtp [<attr:open>=hint]'); Hovercraft.pin(row, { by: 'reader', via: 'click', into: Hovercraft.table.panelFor(row) }); })()"
-      )
+      "(() => { const row = document.querySelector('#dtp [<attr:open>=hint]'); Hovercraft.pin(row, { by: 'reader', via: 'click', into: Hovercraft.table.panelFor(row) }); })()"
     )
     # The hint that was pinned (whichever row the pointer rested on) shows its long form at once, in its panel.
-    page$wait_text(pin_css(), "The long form of")
+    page$wait_text("<pin>", "The long form of")
     page$settle()
     expect_identical(page$count("#dtp [data-hc-panel]"), 1L)
     expect_match(page$pinned(), "^dtp/row/")
@@ -491,7 +486,7 @@ describe("a row's pinned tip drawn in place", {
 
   it("gives the More button to the box of its own pin, also when a floating pin was opened first", {
     page$pin_key("#fl")
-    page$wait_count(pin_css(), 1)
+    page$wait_count("<pin>", 1)
     page$pin_key(row_css("dtc", 4))
     page$wait_reported("dtc_pin", "v.state === 'pinned'")
     page$wait_count("[data-hc-panel] .hc-more-strip-in", 1)
@@ -510,7 +505,7 @@ describe("a row's pinned tip drawn in place", {
     page$pin_key(row_css("dtc", 3))
     page$wait_count("[data-hc-panel] .hc-more-strip-in button", 1)
     page$click_now("[data-hc-panel] .hc-more-strip-in button")
-    page$wait_text(pin_css(), "The long form of")
+    page$wait_text("<pin>", "The long form of")
     for (order in c("asc", "desc")) {
       # The pointer rests on another row, whose hint closes in the middle of the draw: that event is where a button of ours
       # was once taken for the one of a row that had gone.
@@ -549,7 +544,7 @@ describe("a row's pinned tip drawn in place", {
   it("keeps the focus of a reader who left the panel out of it, and takes a reader who was in it back to the row", {
     page$pin_key(row_css("dtc", 3))
     page$wait_reported("dtc_pin", "v.state === 'pinned'")
-    page$focus(pin_css())
+    page$focus("<pin>")
     # The reader clicks an empty part of the page: focus is on the page, and a sort does not pull it back into the panel.
     page$mouse(5, 5, click = TRUE)
     page$wait_until("document.activeElement === document.body")
@@ -568,7 +563,7 @@ describe("a row's pinned tip drawn in place", {
       TRUE
     )
     # The pin closes with focus inside: focus goes to the row, not to the page.
-    page$focus(pin_css())
+    page$focus("<pin>")
     page$evaluate(sprintf("Hovercraft.close(document.querySelector('%s')); 0", row_css("dtc", 3)))
     page$wait_count("[data-hc-panel]", 0)
     page$wait_until(sprintf("document.activeElement === document.querySelector('%s')", row_css("dtc", 3)))
@@ -627,21 +622,15 @@ describe("the buttons of a row's panel", {
         )
       )
       server <- function(input, output, session) {
-        dt <- function(rows, id) {
-          DT::renderDT(
-            tip_table(DT::datatable(scores, rownames = FALSE, options = list(dom = "t")), rows = rows, id = id),
-            server = FALSE
-          )
-        }
         rt <- function(rows, id) {
           reactable::renderReactable(tip_table(reactable::reactable(scores), rows = rows, id = id))
         }
-        output$dt <- dt(plain(), "dt")
-        output$dtt <- dt(titled(), "dtt")
+        output$dt <- tipped_dt(scores, plain(), "dt")
+        output$dtt <- tipped_dt(scores, titled(), "dtt")
         output$rt <- rt(plain(), "rt")
         output$rtt <- rt(titled(), "rtt")
         top <- tip_spec("{{ team }}", pin = TRUE, to = "in_place", more = tip_more(long, where = "top"))
-        output$topped <- dt(top, "topped")
+        output$topped <- tipped_dt(scores, top, "topped")
       }
       shiny::shinyApp(ui, server)
     },
@@ -721,7 +710,7 @@ describe("the buttons of a row's panel", {
 
   it("draws More in the corner at Close's size", {
     withr::defer(page$close_all())
-    page$pin_key(with_attrs("#topped tbody tr[<attr:id>=\"topped/row/2\"]"))
+    page$pin_key("#topped tbody tr[<attr:id>=\"topped/row/2\"]")
     page$wait_for("#topped [data-hc-panel] .hc-more-slot")
     page$settle()
     sizes <- page$evaluate(
@@ -739,7 +728,7 @@ describe("the buttons of a row's panel", {
       # scrolling (it sat above the window at -13 px) was never under the pointer.
       page$hover_in_view(row_css(id, 2))
       page$wait_pin_button()
-      at <- page$centre(hint_css(".hc-tip-handle"))
+      at <- page$centre("<hint> .hc-tip-handle")
       page$mouse(at[[1]], at[[2]], click = TRUE)
       page$wait_for(sprintf("#%s [data-hc-panel] .hc-tip[data-side=\"in\"]", id))
     })

@@ -84,12 +84,11 @@ rgb_of <- function(hex) paste0("rgb(", paste(grDevices::col2rgb(hex), collapse =
 
 # What each spec reads in the open hint, as one named vector.
 drawn <- function(page, pinned = FALSE) {
-  css <- engine_names()$css
   # A pinned tip has Close where the hint has the pin handle, and its own box.
   specs <- lapply(block_specs, function(s) {
     list(select = if (pinned) sub("hc-tip-handle", "hc-tip-close", s$select, fixed = TRUE) else s$select, prop = s$prop)
   })
-  box <- if (pinned) pin_css() else hint_css()
+  box <- if (pinned) "<pin>" else "<hint>"
   got <- page$read(sprintf(
     paste0(
       "(() => { const box = document.querySelector('%s');",
@@ -125,12 +124,12 @@ check_modes <- function(page, open, pin = FALSE) {
     page$mouse(1, 1)
     expect_true(bench_close_tips(page))
     open()
-    page$wait_for(hint_css(".hc-tip-code pre"))
+    page$wait_for("<hint> .hc-tip-code pre")
     expect_identical(drawn(page), expected(mode), label = paste("the drawn blocks,", mode))
     if (pin) {
       page$press("p", wait = 0)
       page$wait_pinned()
-      page$wait_for(pin_css(".hc-tip-code pre"))
+      page$wait_for("<pin> .hc-tip-code pre")
       page$settle()
       expect_identical(drawn(page, pinned = TRUE), expected(mode), label = paste("the pinned blocks,", mode))
       page$press("Escape", wait = 0)
@@ -248,29 +247,27 @@ looks_drawn <- function(page, rows) {
   page$evaluate(sprintf(
     "window.__looks = null; (async () => {
       const readers = %s; const out = {}; const moves = [];
-      const open = () => document.querySelector('.%2$s:not(.%2$s-pin):not([hidden])');
+      const open = () => document.querySelector('<hint>');
       const until = async (test) => { while (!test()) await new Promise((next) => setTimeout(next, 20)); };
       const animate = Element.prototype.animate;
       Element.prototype.animate = function (frames, options) {
         moves.push(JSON.stringify(frames)); return animate.call(this, frames, options);
       };
-      for (const { id, read, prop } of %3$s) {
+      for (const { id, read, prop } of %s) {
         const item = document.getElementById(id); moves.length = 0;
         await until(() => window.Hovercraft?.show(item));
-        await until(() => open() && item.getAttribute('%4$s') === 'hint' && !document.querySelector('[data-join-drawing]'));
+        await until(() => open() && item.getAttribute('<attr:open>') === 'hint' && !document.querySelector('[data-join-drawing]'));
         await until(() => open().getAnimations().every((a) => a.playState !== 'running'));
         out[id] = readers[read](open(), prop, item, moves);
         window.Hovercraft.hide(); await until(() => !open());
       }
-      Element.prototype.animate = animate; window.__looks = JSON.stringify(out);
+      Element.prototype.animate = animate; window.__looks = out;
     })(); 0",
     look_readers,
-    engine_names()$css,
-    js_value(specs),
-    engine_attribute("open")
+    js_value(specs)
   ))
   page$wait_until("window.__looks !== null")
-  jsonlite::fromJSON(page$evaluate("window.__looks"))
+  page$read("window.__looks")
 }
 
 expect_looks <- function(page, rows) {
@@ -403,7 +400,7 @@ describe("a style given to a table", {
   drawn_by <- function(n) {
     page$hover(cell(n))
     page$evaluate(
-      "(() => { const b = document.querySelector('.hc-tip:not([hidden])'); return [b.classList.contains('table'), b.classList.contains('column'), !!document.querySelector('.hc-tip-join')].join(' '); })()"
+      "(() => { const b = document.querySelector('<tip>'); return [b.classList.contains('table'), b.classList.contains('column'), !!document.querySelector('.hc-tip-join')].join(' '); })()"
     )
   }
 

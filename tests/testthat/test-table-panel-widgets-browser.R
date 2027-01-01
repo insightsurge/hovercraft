@@ -167,7 +167,7 @@ describe("a scrollX DT in a DT row card shown in place", {
     },
     teams = teams
   )
-  row <- with_attrs("#teams tbody tr[<attr:id>=\"teams/row/1\"]")
+  row <- "#teams tbody tr[<attr:id>=\"teams/row/1\"]"
   inner <- "[data-hc-panel] .dataTables_scrollBody"
 
   page$wait_for(row)

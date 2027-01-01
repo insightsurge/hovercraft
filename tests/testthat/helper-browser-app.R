@@ -44,13 +44,25 @@ seen_inputs <- function(input, pattern, value = identity) {
   })
 }
 
-# The functions above an app under test may call: it runs in a background R process, where these files are not loaded.
-app_kit <- c("team_scores", "focusable", "seen_inputs")
+# A control that is off when the page is built.
+turned_off <- function(control) htmltools::tagAppendAttributes(control, disabled = "disabled")
 
-# The selector of the `n`-th data row of a tipped table (DT or reactable) in the output `id`, by the tip id the row has.
-row_css <- function(id, n) {
-  with_attrs(sprintf("#%1$s :is(tbody tr, [role=row])[<attr:id>=\"%1$s/row/%2$d\"]", id, as.integer(n)))
+# `data` as a DT output with row tips, drawn in the browser (`server = FALSE`), so the page has every row.
+tipped_dt <- function(data, rows, id, ..., options = list(dom = "t")) {
+  DT::renderDT(
+    tip_table(DT::datatable(data, rownames = FALSE, options = options), rows = rows, id = id, ...),
+    server = FALSE
+  )
 }
+
+# The functions above an app under test may call: it runs in a background R process, where these files are not loaded.
+app_kit <- c("team_scores", "focusable", "seen_inputs", "turned_off", "tipped_dt")
+
+# The selectors of an item by its tip's `id`, of the `n`-th data row of a tipped table (DT or reactable) in the output
+# `id`, and of the wrapper `when_disabled` puts round the control with this id.
+item_css <- function(id) sprintf("[<attr:id>=\"%s\"]", id)
+row_css <- function(id, n) sprintf("#%1$s :is(tbody tr, [role=row])[<attr:id>=\"%1$s/row/%2$d\"]", id, as.integer(n))
+wrapper_css <- function(id) sprintf(".%s:has(#%s)", disabled_class(), id)
 
 # Polls `check()` every `poll` seconds until it is true on `holds` polls in a row, and says so; false when `seconds`
 # pass first. For what only R can see (a process, a file, the console's warnings): what a page shows is for

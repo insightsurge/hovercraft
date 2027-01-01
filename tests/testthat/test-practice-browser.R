@@ -25,7 +25,7 @@ describe("Shiny practices in a running app", {
     page$wait_text("#ins_seen", like = "^shown reader")
     page$click_now("#ins_rm")
     page$wait_gone("#ins_btn")
-    page$wait_count(sprintf(".%s:not([hidden])", engine_names()$css), 0)
+    page$wait_count("<tip>", 0)
     page$wait_text("#ins_seen", like = "^hidden data")
   })
 
@@ -33,15 +33,15 @@ describe("Shiny practices in a running app", {
     expect_identical(page$hover("#mod_a-btn"), "Alpha: Alpha")
     expect_identical(page$hover("#mod_b-btn"), "Beta: Beta")
     page$click_now("#mod_a-show")
-    page$wait_text(sprintf(".%s:not([hidden])", engine_names()$css), is = "Alpha: Alpha")
+    page$wait_text("<tip>", is = "Alpha: Alpha")
     expect_identical(page$hover("#outer-inner-btn"), "Nested: Nested")
     page$click_now("#outer-inner-show")
-    page$wait_text(sprintf(".%s:not([hidden])", engine_names()$css), is = "Nested: Nested")
+    page$wait_text("<tip>", is = "Nested: Nested")
     page$click_now("#add_dyn_mod")
     page$wait_for("#dyn_mod-btn")
     expect_identical(page$hover("#dyn_mod-btn"), "Dynamic: Dynamic")
     page$click_now("#dyn_mod-show")
-    page$wait_text(sprintf(".%s:not([hidden])", engine_names()$css), is = "Dynamic: Dynamic")
+    page$wait_text("<tip>", is = "Dynamic: Dynamic")
   })
 
   it("shows tips inside containers that start hidden (tab, accordion, conditionalPanel, collapsed sidebar)", {
@@ -80,17 +80,9 @@ describe("Shiny practices in a running app", {
     page$wait_for("#modal_btn")
     page$settle()
     expect_identical(page$hover("#modal_btn"), "Modal tip")
-    tip_above <- page$evaluate(sprintf(
-      "(() => {
-        const tip = document.querySelector('.%s:not([hidden])');
-        const modal = document.querySelector('.modal');
-        if (!tip || !modal) return false;
-        const tz = Number(getComputedStyle(tip).zIndex) || 0;
-        const mz = Number(getComputedStyle(modal).zIndex) || 0;
-        return tz >= mz && tip.getBoundingClientRect().height > 0;
-      })()",
-      engine_names()$css
-    ))
+    tip_above <- page$evaluate(
+      "(() => {\n        const tip = document.querySelector('<tip>');\n        const modal = document.querySelector('.modal');\n        if (!tip || !modal) return false;\n        const tz = Number(getComputedStyle(tip).zIndex) || 0;\n        const mz = Number(getComputedStyle(modal).zIndex) || 0;\n        return tz >= mz && tip.getBoundingClientRect().height > 0;\n      })()"
+    )
     expect_true(tip_above)
     page$click_now(".modal .btn-close, .modal [data-bs-dismiss=\"modal\"]")
     page$wait_gone("#modal_btn")
@@ -101,17 +93,9 @@ describe("Shiny practices in a running app", {
     page$wait_until("document.getElementById('fs_card')?.dataset.fullScreen === 'true'")
     page$settle()
     expect_identical(page$hover("#fs_btn"), "Card tip")
-    tip_above <- page$evaluate(sprintf(
-      "(() => {
-        const tip = document.querySelector('.%s:not([hidden])');
-        const card = document.getElementById('fs_card');
-        if (!tip || !card) return false;
-        const tz = Number(getComputedStyle(tip).zIndex) || 0;
-        const cz = Number(getComputedStyle(card).zIndex) || 0;
-        return tz >= cz && tip.getBoundingClientRect().height > 0;
-      })()",
-      engine_names()$css
-    ))
+    tip_above <- page$evaluate(
+      "(() => {\n        const tip = document.querySelector('<tip>');\n        const card = document.getElementById('fs_card');\n        if (!tip || !card) return false;\n        const tz = Number(getComputedStyle(tip).zIndex) || 0;\n        const cz = Number(getComputedStyle(card).zIndex) || 0;\n        return tz >= cz && tip.getBoundingClientRect().height > 0;\n      })()"
+    )
     expect_true(tip_above)
     page$click_now(".bslib-full-screen-exit")
     page$wait_until("document.getElementById('fs_card')?.dataset.fullScreen !== 'true'")
@@ -138,14 +122,14 @@ describe("Shiny practices in a running app", {
     expect_identical(page$hover_in_view("#dyn_tab_btn"), "Dynamic tab tip")
     page$click_now("#rm_tab")
     page$wait_gone("#dyn_tab_btn")
-    page$wait_count(sprintf(".%s:not([hidden])", engine_names()$css), 0)
+    page$wait_count("<tip>", 0)
   })
 
   it("serves identical bindCache() renderUI() markup across two sessions and isolates server calls", {
     page2 <- local_page(bench_url(bench, "practice"))
     page2$wait_connected()
     page$wait_for("#cached_btn")
-    page2$wait_until("document.getElementById('cached_btn') !== null")
+    page2$wait_for("#cached_btn")
 
     # Compare the server-rendered cached markup (strip client-side engine aria-describedby and .hc-tip-desc).
     server_html <- function(p) {
@@ -167,7 +151,7 @@ describe("Shiny practices in a running app", {
     page2$press("Escape", wait = 0)
     page2$wait_shown()
     page$click_now("#iso_show")
-    page$wait_text(sprintf(".%s:not([hidden])", engine_names()$css), is = "Isolated tip")
+    page$wait_text("<tip>", is = "Isolated tip")
     page2$hold(0.3) # nothing may open in the other page: no signal for that
     expect_length(page2$shown(), 0L)
     expect_identical(page2$problems(), character())
@@ -182,10 +166,9 @@ describe("Shiny practices in a running app", {
       "document.getElementById('f')?.contentDocument?.getElementById('iso_btn') !== null"
     )
     outer$evaluate("document.getElementById('f').contentDocument.getElementById('iso_show').click()")
-    outer$wait_until(sprintf(
-      "document.getElementById('f')?.contentDocument?.querySelector('.%s:not([hidden])')?.textContent === 'Isolated tip'",
-      engine_names()$css
-    ))
+    outer$wait_until(
+      "document.getElementById('f')?.contentDocument?.querySelector('<tip>')?.textContent === 'Isolated tip'"
+    )
     expect_identical(outer$problems(), character())
   })
 })

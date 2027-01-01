@@ -3,7 +3,8 @@
 #   page_reads()     what the page says now: `evaluate()`, `read()`, `text()`, `count()`, `rect()`, `shown()`, ...
 #   page_waits()     until the page says so: `wait_until()` and the named waits, `settle()`, `hold()`
 #   page_actions()   what a reader does: `hover()`, `press()`, `click_now()`, `focus()`, `pin()`, ...
-# A function takes a CSS selector, in which `<attr:id>` stands for the engine's attribute name (`with_attrs()`).
+# In every selector and script, `<attr:id>` stands for the engine's attribute name, and `<tip>`, `<hint>` and `<pin>` for
+# the tip, the hint and the pinned tip on show (`with_attrs()`).
 # Something that more than one file needs goes in one of the layers, never into a test file.
 
 # The page's clock runs this many times faster than the wall's, so no test waits for a real delay (the hint's 300 ms, a
@@ -30,19 +31,7 @@ js_value <- function(x) {
 
 # The JavaScript that finds the element a selector names.
 js_find <- function(selector, all = FALSE) {
-  sprintf("document.querySelector%s(%s)", if (all) "All" else "", js_value(with_attrs(selector)))
-}
-
-# The selectors of the tips on show: a hint, a pin, or either. `inside` narrows it to something in them:
-# `hint_css(".hc-tip-handle")`.
-hint_css <- function(inside = NULL) {
-  paste(c(sprintf(".%1$s:not(.%1$s-pin):not([hidden])", engine_names()$css), inside), collapse = " ")
-}
-pin_css <- function(inside = NULL) {
-  paste(c(sprintf(".%s-pin:not([hidden])", engine_names()$css), inside), collapse = " ")
-}
-tip_css <- function(inside = NULL) {
-  paste(c(sprintf(".%s:not([hidden])", engine_names()$css), inside), collapse = " ")
+  sprintf("document.querySelector%s(%s)", if (all) "All" else "", js_value(selector))
 }
 
 # Opens a page (an HTML file or a URL) in a new tab of the shared Chrome. The tab is closed when the calling test ends,
@@ -149,6 +138,7 @@ page_reads <- function(session) {
   # Runs the JavaScript `js` in the page and gives its value. A script that throws fails the test with the page's own
   # error: read as nothing, it would show up later as a missing value with no cause (`fromJSON(NULL)`, a NULL match).
   evaluate <- function(js) {
+    js <- with_attrs(js)
     answer <- session$Runtime$evaluate(js, returnByValue = TRUE)
     if (!is.null(answer$exceptionDetails)) {
       thrown <- answer$exceptionDetails$exception$description %||% answer$exceptionDetails$text
@@ -163,14 +153,14 @@ page_reads <- function(session) {
   count <- function(selector) evaluate(paste0(js_find(selector, all = TRUE), ".length"))
   text <- function(selector) evaluate(paste0(js_find(selector), ".textContent"))
   attr <- function(selector, name) {
-    evaluate(sprintf("%s.getAttribute(%s)", js_find(selector), js_value(with_attrs(name))))
+    evaluate(sprintf("%s.getAttribute(%s)", js_find(selector), js_value(name)))
   }
   # The same attribute of every element the selector matches, in page order.
   attrs <- function(selector, name) {
     as.character(read(sprintf(
       "[...%s].map((n) => n.getAttribute(%s))",
       js_find(selector, all = TRUE),
-      js_value(with_attrs(name))
+      js_value(name)
     )))
   }
   # Computed styles, by their names in JavaScript: one as a string, `style("#a", c(ink = "color", bg =
@@ -227,12 +217,12 @@ pinned_js <- function() {
   sprintf(
     "[...%s].map((n) => n.getAttribute(%s) ?? n.id).sort()",
     js_find("[<attr:open>=pin]", all = TRUE),
-    js_value(engine_attribute("id"))
+    js_value("<attr:id>")
   )
 }
 
 shown_js <- function() {
-  sprintf("[...%s].map((t) => t.textContent)", js_find(tip_css(), all = TRUE))
+  sprintf("[...%s].map((t) => t.textContent)", js_find("<tip>", all = TRUE))
 }
 
 # Waits. Each one returns as soon as the page says so and fails the test, naming what it waited for, when the shared
@@ -245,6 +235,7 @@ page_waits <- function(session, page) {
   # The page looks by itself, every 10 ms: one question to Chrome a second instead of one for each look. An answer that
   # never comes (the page was left or reloaded meanwhile) counts as not yet.
   wait_until <- function(js, seconds = browser_wait(), fail = TRUE, counts = fail) {
+    js <- with_attrs(js)
     started <- Sys.time()
     waited <- function() as.numeric(Sys.time() - started, units = "secs")
     repeat {
@@ -312,16 +303,16 @@ page_waits <- function(session, page) {
   }
   # The element has this value in an attribute; NULL for no such attribute.
   wait_attr <- function(selector, name, value) {
-    wait_until(sprintf("%s.getAttribute(%s) === %s", js_find(selector), js_value(with_attrs(name)), js_value(value)))
+    wait_until(sprintf("%s.getAttribute(%s) === %s", js_find(selector), js_value(name), js_value(value)))
   }
 
   # A tip is on show (a hint or a pin), no hint is (a pin stays), a pin is, or none is.
-  wait_open <- function() wait_for(tip_css())
-  wait_closed <- function() wait_gone(hint_css())
-  wait_pinned <- function() wait_for(pin_css())
-  wait_unpinned <- function() wait_gone(pin_css())
+  wait_open <- function() wait_for("<tip>")
+  wait_closed <- function() wait_gone("<hint>")
+  wait_pinned <- function() wait_for("<pin>")
+  wait_unpinned <- function() wait_gone("<pin>")
   # The hint on show has its Pin button.
-  wait_pin_button <- function() wait_for(hint_css(".hc-tip-handle"))
+  wait_pin_button <- function() wait_for("<hint> .hc-tip-handle")
   # The tips on show have exactly these words, in page order: `wait_shown("Owls: 7 wins")`, or `wait_shown()` for none.
   wait_shown <- function(texts = character()) {
     wait_until(sprintf("JSON.stringify(%s) === JSON.stringify(%s)", shown_js(), js_value(I(as.character(texts)))))
@@ -503,7 +494,7 @@ page_actions <- function(session, page) {
     mouse(890, 690)
     # The engine's close delay, for the tip the pointer leaves: wait until no hint is on show, for the delay at most (a
     # hint that stays, such as one a focus holds open, gives no signal).
-    page$wait_gone(hint_css(), seconds = 0.2, fail = FALSE)
+    page$wait_gone("<hint>", seconds = 0.2, fail = FALSE)
     # A page still drawing (a table, a figure) moves the element under the pointer: aim once it has stopped.
     page$wait_until(at_rest(selector), fail = FALSE)
     aim <- function() {
@@ -532,7 +523,7 @@ page_actions <- function(session, page) {
         engine_attribute("open"),
         at[[1]],
         at[[2]],
-        js_find(hint_css())
+        js_find("<hint>")
       )
     }
     # And it has stopped moving: a test that measures the tip after `hover()` reads where it rests. A tip with a join
@@ -702,7 +693,7 @@ page_actions <- function(session, page) {
   # Closes every tip from a script, and waits until no pin is on show and no table row has one's panel under it.
   close_all <- function() {
     page$evaluate(sprintf("window.%s.close(); 0", engine_names()$global))
-    page$wait_gone(paste0(pin_css(), ", [data-hc-panel]"), counts = FALSE)
+    page$wait_gone("<pin>, [data-hc-panel]", counts = FALSE)
     invisible()
   }
   # Scrolls the element to the middle of the window and waits until the page is quiet (`settle = FALSE` for one whose
@@ -719,7 +710,7 @@ page_actions <- function(session, page) {
   let_go <- function() {
     page$evaluate("document.activeElement?.blur(); window.scrollTo({ top: 0, left: 0, behavior: 'instant' })")
     mouse(5, 5)
-    page$wait_until(paste(js_find(hint_css()), "=== null"), counts = FALSE)
+    page$wait_until(paste(js_find("<hint>"), "=== null"), counts = FALSE)
     # The engine's own open and close delays, for the item the pointer just left: no signal says they have run out.
     page$hold(0.4)
   }
