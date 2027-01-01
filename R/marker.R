@@ -407,11 +407,12 @@ marker_apply <- function(tag, marker, call) {
   }
   if (identical(marker$type, "icon") && !is.null(marker$icon)) {
     tag <- marker_set(tag, marker_attribute_name("icon"), "custom")
-    # One string with a word joiner in front, so the icon stays on the line of the last word and no space is written
-    # between them; the icon's own dependencies move to the tag.
+    # One string with a word joiner in front, so the icon stays on the line of the last word. htmltools would
+    # write a line break between a tag's words and this string, a space where the browser may start a new line:
+    # `.noWS` leaves it out. The icon's own dependencies move to the tag.
     icon <- htmltools::tags$span(class = marker_class("icon"), `aria-hidden` = "true", marker$icon)
     rendered <- htmltools::renderTags(icon)
-    joined <- htmltools::HTML(paste0("&#8288;", rendered$html))
+    joined <- htmltools::HTML(paste0("&#8288;", rendered$html), .noWS = "before")
     tag <- if (is_box) {
       marker_in_title(tag, function(title) htmltools::tagAppendChild(title, joined))
     } else {
