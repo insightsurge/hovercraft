@@ -27,11 +27,6 @@ describe("More on a hint whose long form holds an output", {
   pinned_js <- sprintf("document.querySelector('.%s-pin:not([hidden])') !== null", css)
   hint_more <- ".hc-more-strip-hint button"
 
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-  })
-
   it("pins the tip, and a click on a control in the long form keeps it", {
     page$hover("#live")
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint_more)))
@@ -99,11 +94,6 @@ describe("A hint that holds an output, with the pointer resting in it", {
     spot <- page$centre(hint)
     page$mouse(spot[[1]], spot[[2]])
   }
-
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-  })
 
   it("pins on the hint's side, and a click on a control in it is kept", {
     page$hover("#rest")
@@ -204,11 +194,6 @@ describe("A DT row tip that holds an output, with the pointer resting in its hin
     spot <- page$centre(hint)
     page$mouse(spot[[1]], spot[[2]])
   }
-
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-  })
 
   it("pins a floating row tip, and a click on its control is kept", {
     page$hover_in_view(dt_row("float", 1))

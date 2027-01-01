@@ -66,8 +66,4 @@ describe("Tab in a pinned tip", {
     back <- walk("b1", shift = TRUE)
     expect_identical(back, c("sb", "vid", "frame", "b1"), label = paste("Shift+Tab reached", toString(back)))
   })
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
-  })
 })

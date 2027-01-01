@@ -33,7 +33,6 @@ mouse_on <- function(page, selector, clicks = 1L) {
   page$mouse(now$at[[1]], now$at[[2]], click = TRUE, clicks = clicks)
 }
 
-
 # A selectize list in a DT row card shown in place takes a pick from the mouse (#231). The card's row keeps DT from
 # seeing a press in the card (DT selects rows on mousedown), and hands the press to the page's jQuery handlers, where
 # selectize listens for it. The picks are made with real mouse presses; DT's own selection must not move. A click on a
@@ -148,11 +147,7 @@ describe("a selectize and a delegated handler in a DT row card shown in place", 
     mouse_on(page, option)
   }
 
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", dt_row("many", 3))))
-  })
+  expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", dt_row("many", 3))))
 
   it("takes a pick, single and multiple, and leaves DT's single selection alone", {
     mouse_on(page, sprintf("%s td", dt_row("one", 3)))
@@ -237,11 +232,7 @@ describe("a scrollX DT in a DT row card shown in place", {
   row <- with_attrs("#teams tbody tr[<attr:id>=\"teams/row/1\"]")
   inner <- "[data-hc-panel] .dataTables_scrollBody"
 
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", row)))
-  })
+  expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", row)))
 
   it("is as wide as the row's table, and the table it holds scrolls sideways", {
     page$pin_key(row)

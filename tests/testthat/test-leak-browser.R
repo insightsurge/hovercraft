@@ -148,18 +148,14 @@ describe("a host that Shiny draws again or removes", {
     ))
   }
 
-  it("starts and connects", {
-    expect_true(app$proc$is_alive())
-    expect_true(page$wait_connected())
-    expect_true(page$wait_until("document.getElementById('leaks_ru_btn') !== null"))
-    expect_true(page$wait_until("document.querySelector('#leaks_dt td') !== null"))
-    expect_true(page$wait_until("document.querySelector('#leaks_rt .rt-td') !== null"))
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.hasAttribute('%s') === true",
-      engine_attribute("template")
-    )))
-    first_template <<- row_template(page)
-  })
+  expect_true(page$wait_until("document.getElementById('leaks_ru_btn') !== null"))
+  expect_true(page$wait_until("document.querySelector('#leaks_dt td') !== null"))
+  expect_true(page$wait_until("document.querySelector('#leaks_rt .rt-td') !== null"))
+  expect_true(page$wait_until(sprintf(
+    "document.querySelector('#leaks_rt [class*=\"hc-row-\"]')?.hasAttribute('%s') === true",
+    engine_attribute("template")
+  )))
+  first_template <<- row_template(page)
 
   it("keeps the counts of a tagged item that renderUI() draws 10 times", {
     page$hover("#leaks_ru_btn")
@@ -230,7 +226,7 @@ describe("a host that Shiny draws again or removes", {
     )))
     page$settle(1)
     page$evaluate("window.writes = 0; 0")
-    page$hold(0.4)
+    page$hold(0.4) # a watcher that writes the old words back would do so again and again
     expect_lt(page$evaluate("window.writes"), 5L)
     # The words are the last draw's, not the first's and not an earlier one's: the same as a table drawn once with them.
     fresh <- local_page(bench_url(app, "leaks", list(max_pins = 2, rt = leak_draws + 1L)), environment())
@@ -404,9 +400,5 @@ describe("a host that Shiny draws again or removes", {
       cycle(i)
     }
     expect_no_growth(before, snapshot())
-  })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
   })
 })

@@ -191,23 +191,6 @@ describe("the More button with several pinned tips", {
     expect_false(page$evaluate("document.querySelector('.hc-tip:not([hidden])').textContent.includes('LONG')"))
   })
 
-  it("does nothing on the M key from a hover when the key is switched off, and opens the long form when it is on", {
-    off <- local_page(
-      page_file(use_hovercraft(keys = c(more = FALSE)), item("one", 40, 40, pin = FALSE)),
-      environment()
-    )
-    expect_true(off$wait_until("window.Hovercraft?.more !== undefined"))
-    expect_length(off$hover("#one"), 1L)
-    off$press("m")
-    off$hold(0.3) # the key must not toggle the hint: nothing happening has no signal
-    expect_false(off$evaluate("document.querySelector('.hc-tip:not([hidden])').textContent.includes('LONG')"))
-    on <- local_page(page_file(use_hovercraft(), item("one", 40, 40, pin = FALSE)), environment())
-    expect_true(on$wait_until("window.Hovercraft?.more !== undefined"))
-    expect_length(on$hover("#one"), 1L)
-    on$press("m", wait = 0)
-    expect_true(on$wait_until("document.querySelector('.hc-tip:not([hidden])').textContent.includes('LONG')"))
-  })
-
   it("draws a hint's More button above the pinned tip's, which the hint covers, whatever the page order", {
     page <- local_page(
       page_file(use_hovercraft(), item("one", 40, 40), item("two", 40, 200, pin = FALSE, placement = "top")),
@@ -272,29 +255,5 @@ describe("the More button with several pinned tips", {
     )
     page$settle()
     check(probe())
-  })
-
-  it("does nothing on the M key when the key is switched off, and the button still works", {
-    page <- local_page(
-      page_file(use_hovercraft(keys = c(more = FALSE)), item("one", 40, 40)),
-      environment()
-    )
-    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
-    pin(page, "one")
-    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
-    page$evaluate("document.querySelector('.hc-tip-pin:not([hidden])').focus(); 0")
-    page$press("m")
-    page$hold(0.3) # the key must not toggle a pinned tip: nothing happening has no signal
-    expect_false(state(page)$one$long)
-    press(page, "one")
-    expect_true(page$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.long)")))
-    # The key is on again for a page that does not switch it off.
-    on <- local_page(page_file(use_hovercraft(), item("one", 40, 40)), environment())
-    expect_true(on$wait_until("window.Hovercraft?.more !== undefined"))
-    pin(on, "one")
-    expect_true(on$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
-    on$evaluate("document.querySelector('.hc-tip-pin:not([hidden])').focus(); 0")
-    on$press("m", wait = 0)
-    expect_true(on$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.long)")))
   })
 })

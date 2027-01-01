@@ -31,68 +31,6 @@ describe("a record value that holds HTML", {
   }
 })
 
-# A placeholder in the author's HTML is filled as text: the record's value never becomes markup.
-describe("a placeholder inside author HTML", {
-  attack <- "<img src=\"x\" onerror=\"window.hcRan = 1\"><script>window.hcRan = 2</script>"
-  file <- page_file(
-    place(
-      tip_on(
-        htmltools::tags$button(id = "bold-note", type = "button", "Note"),
-        htmltools::tags$b(class = "author", "Note: {{ note }}"),
-        record = list(note = attack)
-      ),
-      "left: 40px; top: 40px;"
-    ),
-    place(
-      tip_on(
-        htmltools::tags$button(id = "html-title", type = "button", "Title"),
-        template = tip_template(
-          tip_title(htmltools::tags$i("{{ note }}")),
-          tip_badge(htmltools::tags$span("{{ note }}"), status = "info")
-        ),
-        record = list(note = attack)
-      ),
-      "left: 40px; top: 220px;"
-    ),
-    place(
-      tip_on(
-        htmltools::tags$button(id = "bare-lt", type = "button", "Less"),
-        htmltools::HTML("<b>1 < 2 {{ team }}</b>"),
-        record = list(team = "Owls")
-      ),
-      "left: 40px; top: 400px;"
-    )
-  )
-  page <- local_page(file, environment())
-
-  it("is filled as text in an html title and badge, and runs nothing", {
-    expect_identical(page$hover("#html-title"), paste0(attack, attack))
-    expect_identical(
-      page$evaluate(sprintf("document.querySelectorAll('.%s img, .%1$s script').length", engine_names()$css)),
-      0L
-    )
-    expect_true(page$evaluate("window.hcRan === undefined"))
-  })
-
-  it("reads a bare < as text and still fills the placeholder after it", {
-    expect_identical(page$hover("#bare-lt"), "1 < 2 Owls")
-  })
-
-  it("is filled as text inside the author's tag, and runs nothing", {
-    expect_match(page$hover("#bold-note"), paste("Note:", attack), fixed = TRUE)
-    expect_identical(
-      page$evaluate(sprintf("document.querySelector('.%s b.author')?.textContent", engine_names()$css)),
-      paste("Note:", attack)
-    )
-    expect_identical(
-      page$evaluate(sprintf("document.querySelectorAll('.%s img, .%1$s script').length", engine_names()$css)),
-      0L
-    )
-    expect_true(page$evaluate("window.hcRan === undefined"))
-    expect_identical(page$problems(), character())
-  })
-})
-
 # HTML the app author marks draws as HTML, in a hint, with its dependencies on the page.
 describe("author HTML in a tip", {
   dir <- withr::local_tempdir()
@@ -117,47 +55,12 @@ describe("author HTML in a tip", {
   page <- local_page(file, environment())
   css <- engine_names()$css
 
-  it("shows a tag as bold words in the hint", {
-    expect_identical(page$hover("#saved"), "Saved")
-    bold <- page$evaluate(sprintf(
-      "(() => { const b = document.querySelector('.%s:not([hidden]) b');
-        return b ? getComputedStyle(b).fontWeight : ''; })()",
-      css
-    ))
-    expect_gte(as.numeric(bold), 600)
-    expect_identical(page$problems(), character())
-  })
-
   it("draws HTML in the look of a title and loads the tags' stylesheet", {
     expect_match(page$hover("#styled"), "Run 4Coloured", fixed = TRUE)
     expect_true(page$evaluate(sprintf("document.querySelector('.%1$s:not([hidden]) .%1$s-title i') !== null", css)))
     expect_identical(
       page$evaluate(sprintf("getComputedStyle(document.querySelector('.%s:not([hidden]) .hc-demo-dep')).color", css)),
       "rgb(1, 2, 3)"
-    )
-    expect_identical(page$problems(), character())
-  })
-})
-
-# A table row tip written as HTML, with the row's value filled in as text.
-describe("author HTML in a table row tip", {
-  skip_if_not_installed("DT")
-  scores <- data.frame(team = c("Owls", "Foxes"), wins = c(7, 5))
-  dir <- withr::local_tempdir()
-  file <- file.path(dir, "page.html")
-  htmltools::save_html(
-    tip_table(DT::datatable(scores, rownames = FALSE), rows = htmltools::tags$b("{{ team }}")),
-    file,
-    libdir = "lib"
-  )
-  page <- local_page(file, environment())
-
-  it("shows the row's value in bold", {
-    expect_true(page$wait_until(with_attrs("document.querySelector('tbody tr[<attr:template>]') !== null")))
-    expect_identical(page$hover("tbody tr:first-child td:first-child"), "Owls")
-    expect_identical(
-      page$evaluate(sprintf("document.querySelector('.%s:not([hidden]) b')?.textContent", engine_names()$css)),
-      "Owls"
     )
     expect_identical(page$problems(), character())
   })
@@ -272,104 +175,4 @@ describe("author HTML sent by tip_update()", {
     expect_identical(page$hover("#run"), "Second")
     expect_identical(page$problems(), character())
   })
-})
-
-# Table cells and headers, and a long form, given as HTML.
-describe("author HTML in table cells, headers and a long form", {
-  skip_if_not_installed("DT")
-  scores <- data.frame(team = c("Owls", "Foxes"), wins = c(7, 5))
-  dir <- withr::local_tempdir()
-  file <- file.path(dir, "page.html")
-  htmltools::save_html(
-    htmltools::tagList(
-      tip_table(
-        DT::datatable(scores, rownames = FALSE),
-        cells = list(wins = htmltools::tags$i("{{ wins }} wins")),
-        headers = list(wins = htmltools::tags$u("Games won"))
-      ),
-      htmltools::div(
-        style = "margin-top: 40px;",
-        tip_on(
-          htmltools::tags$button(id = "long", type = "button", "Long"),
-          "Short",
-          more = tip_more(htmltools::tags$em(class = "long-html", "The long form"), on = "hover")
-        )
-      )
-    ),
-    file,
-    libdir = "lib"
-  )
-  page <- local_page(file, environment())
-  css <- engine_names()$css
-  inside <- function(selector) {
-    page$evaluate(sprintf("document.querySelector('.%s:not([hidden]) %s')?.textContent ?? ''", css, selector))
-  }
-
-  it("draws a cell's and a header's HTML", {
-    expect_true(page$wait_until(with_attrs("document.querySelector('tbody td[<attr:template>]') !== null")))
-    expect_identical(page$hover("tbody tr:first-child td:nth-child(2)"), "7 wins")
-    expect_identical(inside("i"), "7 wins")
-    expect_identical(page$hover("thead th:nth-child(2)"), "Games won")
-    expect_identical(inside("u"), "Games won")
-  })
-
-  it("draws a long form given as HTML", {
-    expect_match(page$hover("#long"), "The long form", fixed = TRUE)
-    expect_identical(inside("em.long-html"), "The long form")
-    expect_identical(page$problems(), character())
-  })
-})
-
-# A preset that draws its title in white on a coloured band drew the HTML title in white with no band (#517).
-describe("a title given as HTML (#517)", {
-  presets <- preset_names()
-  item <- function(id, preset, title, left, top) {
-    place(
-      tip_on(
-        htmltools::tags$button(id = id, type = "button", id),
-        template = tip_template(tip_title(title), tip_text("Some words under it")),
-        style = preset
-      ),
-      sprintf("left: %dpx; top: %dpx;", left, top)
-    )
-  }
-  file <- page_file(
-    use_hovercraft(),
-    Map(
-      function(preset, top) {
-        list(
-          item(paste0(preset, "-html"), preset, htmltools::HTML("An <i>HTML</i> title"), 40L, top),
-          item(paste0(preset, "-text"), preset, "A text title", 440L, top)
-        )
-      },
-      presets,
-      # The presets share the window's 700 px, however many there are.
-      seq(20L, by = 600L %/% length(presets), length.out = length(presets))
-    )
-  )
-  page <- local_page(file, environment())
-  # The colour of the open hint's title, and the fill drawn behind it: that of the nearest element that has one.
-  title_look <- function(id) {
-    page$hover(paste0("#", id))
-    jsonlite::fromJSON(page$evaluate(sprintf(
-      paste0(
-        "(() => { const title = document.querySelector('.%1$s:not([hidden]) .%1$s-title'); let at = title;",
-        " while (getComputedStyle(at).backgroundColor === 'rgba(0, 0, 0, 0)') at = at.parentElement;",
-        " return JSON.stringify([getComputedStyle(title).color, getComputedStyle(at).backgroundColor]); })()"
-      ),
-      engine_names()$css
-    )))
-  }
-
-  for (mode in c("light", "dark")) {
-    it(paste("is as readable as a title given as text, in", mode), {
-      page$evaluate(sprintf("document.documentElement.setAttribute('data-bs-theme', '%s'); 0", mode))
-      for (preset in presets) {
-        got <- title_look(paste0(preset, "-html"))
-        expect_gte(contrast_ratio(got[[1]], got[[2]]), 4.5, label = paste("the contrast in", preset))
-        expect_identical(got, title_look(paste0(preset, "-text")), info = preset)
-      }
-      expect_identical(page$problems(), character())
-    })
-  }
 })

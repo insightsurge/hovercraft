@@ -36,11 +36,7 @@ describe("a row tip pinned under a pointer that stays", {
   row <- function(n) sprintf(with_attrs("#teams tbody tr[<attr:id>=\"teams/row/%d\"]"), n)
   more <- ".hc-more-strip-hint button"
 
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", row(6))))
-  })
+  expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", row(6))))
 
   it("opens no other row's hint while the pointer rests where More was", {
     page$hover(row(1))

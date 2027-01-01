@@ -73,11 +73,6 @@ describe("the state labels of a tip output", {
     expect_true(page$wait_unpinned())
   }
 
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-  })
-
   it("shows a keep_alive = FALSE output again with no Loading label when its tip opens a second time", {
     open_long("#again", "drawn")
     expect_true(page$wait_until(slot_js("drawn", "o.dataset.state === 'ready' && !shows('.hc-output-loading')")))

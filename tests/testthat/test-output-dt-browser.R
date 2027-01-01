@@ -46,11 +46,6 @@ describe("a DT table in a floating tip", {
     ))
   }
 
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-  })
-
   it("keeps the search box, the pager and the table inside the tip", {
     pin_with_table("paged")
     tip <- unlist(page$evaluate(sprintf(

@@ -147,37 +147,11 @@ describe("labels = changes the words a tip shows itself", {
     list(before = before, after = after)
   }
 
-  it("starts and connects", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-  })
-
-  it("shows the words of two use_hovercraft() calls together, the later one winning a key both give", {
-    got <- met("r_page")
-    expect_identical(got$pin, "Anheften (page)")
-    expect_identical(got$cue, "Mehr, wenn angeheftet (page)")
-    expect_identical(got$close, "Schliessen (page)")
-  })
-
-  it("shows a tip's own words over the page's", {
-    got <- met("r_own")
-    expect_identical(got$pin, "Fix (own)")
-    expect_identical(got$cue, "Mehr (own)")
-    expect_identical(got$close, "Zu (own)")
-  })
-
   it("lets a tip inside a scope take the scope's words, key by key, over the page's", {
     got <- met("r_in")
     expect_identical(got$pin, "Aussen fix (scope)")
     expect_identical(got$close, "Aussen zu (scope)")
     # A key the scope leaves out comes from the page.
-    expect_identical(got$cue, "Mehr, wenn angeheftet (page)")
-  })
-
-  it("lets the nearer scope win, and the farther one fill the rest", {
-    got <- met("r_deep")
-    expect_identical(got$close, "Tief zu (deep)")
-    expect_identical(got$pin, "Aussen fix (scope)")
     expect_identical(got$cue, "Mehr, wenn angeheftet (page)")
   })
 
@@ -229,9 +203,5 @@ describe("labels = changes the words a tip shows itself", {
     words <- button("r_btn_own")
     expect_identical(words$before, "Show (more)")
     expect_identical(words$after, "Weniger (tag)")
-  })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
   })
 })

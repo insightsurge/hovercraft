@@ -198,11 +198,6 @@ describe("tip_output() in a live Shiny app", {
     expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", css)))
   }
 
-  it("starts and connects", {
-    expect_true(app$proc$is_alive())
-    expect_true(page$wait_connected())
-  })
-
   it("renders a plot inside a tip", {
     page$hover("#btn_plot")
     expect_true(page$wait_until(
@@ -288,10 +283,11 @@ describe("tip_output() in a live Shiny app", {
 
   it("shows loading state during an async render, then shows the result", {
     skip_if_not(has_promises, "promises/later not installed")
+    # The state is short: it is recorded as it happens.
+    page$evaluate(
+      "window.__states = []; new MutationObserver((all) => { for (const m of all) if (m.target.matches?.('.hc-output')) window.__states.push(m.target.dataset.state); }).observe(document.body, { subtree: true, attributeFilter: ['data-state'] }); 0"
+    )
     page$hover("#btn_async")
-    expect_true(page$wait_until(
-      "document.querySelector('.hc-tip:not([hidden]) .hc-output')?.dataset.state === 'loading' || document.querySelector('.hc-tip:not([hidden]) #async_out')?.textContent === 'async-done'"
-    ))
     expect_true(page$wait_until(
       "document.querySelector('.hc-tip:not([hidden]) #async_out')?.textContent === 'async-done'"
     ))
@@ -299,6 +295,7 @@ describe("tip_output() in a live Shiny app", {
       page$evaluate("document.querySelector('.hc-tip:not([hidden]) .hc-output')?.dataset.state"),
       "ready"
     )
+    expect_true("loading" %in% unlist(jsonlite::fromJSON(page$evaluate("JSON.stringify(window.__states)"))))
     close_tip()
   })
 
@@ -340,10 +337,6 @@ describe("tip_output() in a live Shiny app", {
       "document.querySelector('.hc-tip:not([hidden]) #cached_out')?.textContent === 'cached-n1'"
     ))
     close_tip()
-  })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
   })
 })
 
@@ -419,10 +412,6 @@ describe("tip_output() in ordinary use", {
     page$press("Escape", wait = 0)
     expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') === null", css)))
   }
-
-  it("starts and connects", {
-    expect_true(page$wait_connected())
-  })
 
   it("parks an output whose tag comes after the tip that names it, before any tip has opened", {
     expect_true(page$wait_until("Boolean(document.querySelector('.hc-output-park #solo_out'))"))
@@ -505,10 +494,6 @@ describe("tip_output() in ordinary use", {
     expect_true(page$wait_pinned())
     close_tip()
   })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
-  })
 })
 
 # A tip_output() in a tip_table() template: the output tag is in the page's UI, the table's own script parks it.
@@ -554,10 +539,6 @@ describe("tip_output() in a tip_table() template, in a live Shiny app", {
     expect_true(page$wait_until(shown("rt_row_out", "rt-output-ready")))
     page$press("Escape", wait = 0)
     expect_true(page$wait_closed())
-  })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
   })
 })
 

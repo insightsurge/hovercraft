@@ -130,6 +130,15 @@ describe("the icons of a tip's buttons", {
 
   # A preset is a look to edit, not to take or leave: a theme and toolbar given with its name replace what they say, and
   # the preset keeps the rest.
+  it("draws the icons of an item that is added to the page later", {
+    page <- local_page(page_of(use_hovercraft()), environment())
+    page$evaluate(
+      "const late = document.getElementById('b').cloneNode(true); late.id = 'late'; late.style.cssText = 'position: absolute; top: 300px; left: 300px; width: 8rem'; document.body.append(late); 0"
+    )
+    open(page, "late")
+    expect_identical(drawn(page, hint, handle), "tag-pin|Pin|true")
+  })
+
   it("edits a preset value by value with theme = and toolbar =", {
     card <- tip_template(
       head = tip_title("Median wait", kicker = "Desk"),

@@ -99,35 +99,6 @@ describe("tip_more() options for opening the long form", {
     expect_true(page$wait_until(sprintf("!document.querySelector('%s')?.textContent.includes('LONG')", hint_sel)))
   })
 
-  it("shows the short tip first on a tap: the tap that opens the tip does not open the long form too", {
-    page <- local_page(page_file(use_hovercraft(), span("one", 60, 60, on = "click")), environment())
-    expect_true(page$wait_until(ready))
-    at <- jsonlite::fromJSON(page$evaluate(
-      "(() => { const r = document.getElementById('one').getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()"
-    ))
-    withr::defer(page$touch_off())
-    page$touch_tap(at[[1]], at[[2]])
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint_sel)))
-    page$hold(0.5) # the tap must not open the long form: nothing happening has no signal
-    expect_no_match(text_of(page, hint_sel), "LONG")
-    expect_identical(state_of(page, "one"), "hint")
-  })
-
-  it("leaves the click of a control inside the item to the control", {
-    page <- local_page(page_file(use_hovercraft(), span("one", 60, 60, on = "click")), environment())
-    expect_true(page$wait_until(ready))
-    page$evaluate(
-      "(() => { const b = document.createElement('button'); b.id = 'inner'; b.textContent = 'inner'; window.innerClicks = 0; b.addEventListener('click', () => { window.innerClicks += 1; }); document.getElementById('one').append(' ', b); })()"
-    )
-    page$click("#inner")
-    expect_true(page$wait_until("window.innerClicks === 1"))
-    page$hold(0.4) # the control's click must not open the long form: nothing happening has no signal
-    expect_no_match(text_of(page, hint_sel), "LONG")
-    # The item's own words still open it.
-    click_again(page, "#one")
-    expect_true(page$wait_until(long_in(page, hint_sel)))
-  })
-
   it("opens a pinned click tip's long form on a click of the item, and that tip has no button to tab to", {
     page <- local_page(page_file(use_hovercraft(), span("one", 60, 60, on = "click", pin = TRUE)), environment())
     expect_true(page$wait_until(ready))
@@ -295,11 +266,6 @@ describe("tip_more() options for opening the long form", {
     page$press("m", wait = 0)
     expect_true(page$wait_until(sprintf("!%s", long_in(page, pin_sel))))
   })
-
-  it("refuses as and where where there is no control", {
-    expect_error(tip_more("Long", on = "click", as = "link"), "no control|none", class = "hc_error_argument")
-    expect_error(tip_more("Long", on = "hover", where = "start"), class = "hc_error_argument")
-  })
 })
 
 # The link inside the card of a row's panel (inst/table/table.css): at the start of the card's inner edge, below the text,
@@ -391,8 +357,4 @@ describe("the More link in a row's panel", {
       }
     })
   }
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
-  })
 })

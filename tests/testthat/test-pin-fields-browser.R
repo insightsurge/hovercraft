@@ -44,11 +44,6 @@ describe("Escape in a field of a pinned tip", {
     )
   }
 
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-  })
-
   it("keeps the tip on the first Escape in a text field, and closes it on the second", {
     open_form()
     page$evaluate("document.getElementById('t').focus(); 0")
@@ -176,11 +171,6 @@ describe("Tab through the form fields of a pinned tip", {
     expect_true(page$wait_unpinned())
   }
 
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-  })
-
   it("visits every field of a long form opened on the pin, in order, and Shift+Tab comes back", {
     long_form("plain", c("p_a", "p_c", "p_r", "p_s", "p_d", "p_go"))
   })
@@ -208,10 +198,6 @@ describe("Tab through the form fields of a pinned tip", {
       label = paste("Shift+Tab reached", toString(back))
     )
     close_pin()
-  })
-
-  it("leaves nothing on the console", {
-    expect_identical(page$problems(), character())
   })
 })
 
@@ -263,11 +249,6 @@ describe("Tab through the form fields of a row's card", {
       character(1)
     )
   }
-
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-  })
 
   it("visits every field of a long form opened in the card, and Shift+Tab comes back", {
     row <- "#dt tbody tr:nth-child(2)"

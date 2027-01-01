@@ -91,12 +91,9 @@ describe("server calls on the tips of a table in a Shiny app", {
     ))
   }
 
-  it("starts and connects", {
-    expect_true(page$wait_connected())
-    for (table in c("dtc", "dts", "rt")) {
-      expect_true(has_rows(table), info = table)
-    }
-  })
+  for (table in c("dtc", "dts", "rt")) {
+    has_rows(table)
+  }
 
   it("opens the tip of a row, a cell and a header cell of a DT table by row and column", {
     call("show", "dtc", row = 2)

@@ -64,11 +64,7 @@ for (case in seq_len(nrow(cases))) {
     page <- local_page(app$url, environment())
     row <- with_attrs("[<attr:id>=\"teams/row/1\"]")
 
-    it("starts", {
-      expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-      expect_true(page$wait_connected())
-      expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", row)))
-    })
+    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", row)))
 
     it("parks the output before Shiny binds it, and computes it once its tip opens, not before", {
       # Shiny's first flush has drawn the output on show: the tip's output, had it run then, has reported it too.
@@ -83,10 +79,6 @@ for (case in seq_len(nrow(cases))) {
       page$settle()
       expect_identical(page$evaluate("window.runs"), 1L)
       if (to == "in_place") expect_true(page$evaluate("!!document.querySelector('[data-hc-panel] #detail')"))
-    })
-
-    it("has no console error", {
-      expect_identical(page$problems(), character())
     })
   })
 }

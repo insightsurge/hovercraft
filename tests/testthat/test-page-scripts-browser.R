@@ -294,10 +294,7 @@ describe("the page scripts in a Shiny app", {
     expect_true(page$wait_until(sprintf("%s.length === 0", open_pins)))
   }
 
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_until(with_attrs("document.querySelectorAll('#dt tbody tr[<attr:id>]').length === 3")))
-  })
+  expect_true(page$wait_until(with_attrs("document.querySelectorAll('#dt tbody tr[<attr:id>]').length === 3")))
 
   it("does not say a template is not defined when renderUI() draws a tag with an inline template", {
     expect_identical(not_defined(), character())

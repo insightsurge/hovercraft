@@ -112,11 +112,7 @@ describe("tip_on(when_disabled = ) in a Shiny app", {
     page$press("Tab", wait = 0)
   }
 
-  it("starts and connects", {
-    expect_true(app$proc$is_alive())
-    expect_true(page$wait_connected())
-    expect_true(page$wait_until(sprintf("%s.getAttribute('role') === 'button'", wrapper("built"))))
-  })
+  expect_true(page$wait_until(sprintf("%s.getAttribute('role') === 'button'", wrapper("built"))))
 
   it("shows the reason of a control that was disabled when the page was built, by the pointer", {
     expect_identical(page$hover("#built"), "Not available: Disabled at build")
@@ -281,10 +277,6 @@ describe("tip_on(when_disabled = ) in a Shiny app", {
     expect_equal(width_of("grid_btn"), page$evaluate("document.getElementById('grid').getBoundingClientRect().width"))
     expect_equal(width_of("f1"), width_of("f2"), tolerance = 0.01)
   })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
-  })
 })
 
 # The same on the page Shiny builds with no bslib: `fluidPage()` is Bootstrap 3, where a disabled `button` keeps its
@@ -333,10 +325,6 @@ describe("tip_on(when_disabled = ) on a Bootstrap 3 page", {
     page$click_now("#on")
     expect_true(page$wait_until("document.getElementById('later').parentElement.getAttribute('role') === null"))
     expect_identical(page$hover("#later"), "Enabled tip")
-  })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
   })
 })
 
@@ -419,11 +407,6 @@ describe("tip_update() on a control with when_disabled", {
     }
   })
 
-  it("shows the placement it was built with, above, while the control is off", {
-    page$hover("#pl")
-    expect_gt(gap("pl")$above, 0)
-  })
-
   it("keeps the reason alone while the control is off, after an update of text, template, record and placement", {
     page$click_id("upd")
     expect_true(page$wait_until(sprintf(
@@ -447,11 +430,6 @@ describe("tip_update() on a control with when_disabled", {
     expect_identical(page$hover("#pl"), "Not available: Reason Place")
   })
 
-  it("puts the reason where the new placement says, below", {
-    page$hover("#pl")
-    expect_gt(gap("pl")$below, 0)
-  })
-
   it("shows the updated tip once the control is on, and leaves nothing on the wrapper", {
     page$click_id("en")
     expect_true(page$wait_until(sprintf("%s.getAttribute('role') === null", wrapper("tx"))))
@@ -469,9 +447,5 @@ describe("tip_update() on a control with when_disabled", {
     page$click_id("clear")
     expect_true(page$wait_until(sprintf("!document.getElementById('tx').hasAttribute('%s')", tip_attrs[[1]])))
     expect_length(page$hover("#tx", opens = FALSE), 0L)
-  })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
   })
 })

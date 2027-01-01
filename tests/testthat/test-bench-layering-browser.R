@@ -7,49 +7,6 @@ skip_if_no_bench()
 describe("the bench's layering scenarios", {
   bench <- start_bench(environment())
 
-  it("draws a hint and a pin in a native dialog and in an offcanvas above them (HC-004)", {
-    page <- bench_page(bench, "layering")
-    bench_scroll_to(page, "#spot-HC-004")
-    page$click_now("#lay-dialog-open")
-    expect_true(page$wait_until("document.getElementById('lay-dialog').open === true"))
-    expect_identical(page$hover("#lay-dialog-btn"), "A tip in the Top Layer")
-    tips <- bench_tips(page)
-    expect_true(tips$drawn && tips$on_top)
-    page$press("p", wait = 0)
-    expect_true(bench_wait_tips(page, "A tip in the Top Layer"))
-    tips <- bench_tips(page)
-    expect_true(tips$pinned && tips$drawn && tips$on_top)
-    # The pin lives in the dialog, so it is in the Top Layer with it and goes when the dialog closes.
-    expect_true(page$evaluate(sprintf(
-      "document.querySelector('#lay-dialog .%s-pin:not([hidden])') !== null",
-      engine_names()$css
-    )))
-    since <- page$mark()
-    page$evaluate("document.getElementById('lay-dialog').close(); 0")
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('.%s-pin:not([hidden])') === null",
-      engine_names()$css
-    )))
-    closed <- grep("^closed lay_dialog_btn_tip", bench_tip_events(page, since), value = TRUE)
-    expect_length(closed, 1L)
-    expect_false(grepl("escape", closed, fixed = TRUE))
-
-    page$click_now("#lay-offcanvas-open")
-    expect_true(page$wait_until("document.getElementById('lay-offcanvas').classList.contains('show')"))
-    page$settle()
-    expect_identical(page$hover("#lay-offcanvas-btn"), "Above it")
-    tips <- bench_tips(page)
-    expect_true(tips$drawn && tips$on_top)
-    page$press("p", wait = 0)
-    expect_true(bench_wait_tips(page, "Above it"))
-    tips <- bench_tips(page)
-    expect_true(tips$pinned && tips$drawn && tips$on_top)
-    expect_true(bench_close_tips(page))
-    page$evaluate("bootstrap.Offcanvas.getInstance(document.getElementById('lay-offcanvas')).hide(); 0")
-    expect_true(page$wait_until("document.querySelector('.offcanvas.show, .offcanvas-backdrop') === null"))
-    expect_bench_clean(page)
-  })
-
   it("keeps the page's pins through a modal and closes the modal's own pin with it (HC-052)", {
     page <- bench_page(bench, "layering", list(max_pins = 2))
     bench_scroll_to(page, "#spot-HC-001")

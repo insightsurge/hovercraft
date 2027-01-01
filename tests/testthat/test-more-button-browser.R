@@ -299,13 +299,52 @@ describe("the More button on a tag", {
   it("opens and closes the long form with the M key while the focus is on the item", {
     page$evaluate("document.getElementById('go').focus()")
     expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint_sel)))
+    # The key is taken: nothing else on the page acts on it too (a table's own keys, a browser's quick find).
+    page$evaluate(
+      "window.addEventListener('keydown', (e) => { window.__taken = e.defaultPrevented; }, { once: true }); 0"
+    )
     page$press("m", wait = 0)
     expect_true(wait_words("business hours"))
+    expect_true(page$evaluate("window.__taken"))
     expect_identical(button_text(), "Less")
     page$press("m", wait = 0)
     expect_true(wait_words("business hours", has = FALSE))
     expect_identical(button_text(), "More")
     expect_identical(page$evaluate("document.activeElement.id"), "go")
+    rest()
+  })
+
+  it("keeps the long form and its button when a pinned item is drawn again", {
+    # What a renderUI() sends: the same item on a new element, with nothing of the page's state on it.
+    page$evaluate("window.__again = document.getElementById('pb').cloneNode(true); 0")
+    page$pin_key("#pb")
+    expect_true(page$wait_pinned())
+    page$press("m", wait = 0)
+    expect_true(wait_words("The long form of the second pin.", selector = pin_sel))
+    page$evaluate("document.getElementById('pb').replaceWith(window.__again); 0")
+    page$hold(0.6) # the pin must not close or go back to its short form
+    expect_true(wait_words("The long form of the second pin.", selector = pin_sel))
+    expect_identical(
+      page$evaluate(
+        "[...document.querySelectorAll('.hc-more-strip button')].filter((b) => b.getClientRects().length).map((b) => b.textContent).join()"
+      ),
+      "Less"
+    )
+    page$press("Escape", wait = 0)
+    expect_true(page$wait_unpinned())
+    rest()
+  })
+
+  it("draws the button above a tip inside a native dialog, which the browser keeps on top", {
+    page$evaluate(
+      "const d = document.createElement('dialog'); d.id = 'dlg'; d.style.cssText = 'width: 500px; height: 300px';
+      d.append(document.getElementById('lb').cloneNode(true)); d.firstChild.id = 'in_dlg'; document.body.append(d); d.showModal(); 0"
+    )
+    page$hover("#in_dlg")
+    expect_true(page$wait_until(
+      "(() => { const b = document.querySelector('.hc-more-strip-hint button'); if (!b) return false; const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })()"
+    ))
+    page$evaluate("document.getElementById('dlg').close(); document.getElementById('dlg').remove(); 0")
     rest()
   })
 
@@ -384,14 +423,6 @@ describe("the More button on a tag", {
     expect_identical(button_text(), "Show all")
     press_button(until = is_expanded())
     expect_identical(button_text(), "Show less")
-    rest()
-  })
-
-  it("draws no button when the long form is on hover", {
-    page$hover("#hv")
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint_sel)))
-    expect_match(box_of()$text, "Long hover words")
-    expect_identical(page$evaluate(sprintf("document.querySelector('%s') === null", strip_button)), TRUE)
     rest()
   })
 
@@ -553,6 +584,8 @@ describe("the More button on a tag", {
     expect_match(box_of()$text, "Long dynamic words")
     page$evaluate("Shiny.setInputValue('hide', true, { priority: 'event' })")
     expect_true(page$wait_until("document.getElementById('dy') === null"))
+    # The item below may have moved under the pointer, and its own tip has a button: only one with no item may not stay.
+    page$mouse(1, 1)
     expect_true(page$wait_until(sprintf("document.querySelector('%s') === null", strip_button)))
     expect_identical(page$problems(), character())
   })
@@ -675,10 +708,6 @@ describe("the More button in a DT and a reactable table", {
       "document.activeElement === document.querySelector('#dt tbody tr:nth-child(2) td:first-child')"
     ))
     page$evaluate("document.activeElement.blur()")
-  })
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
   })
 })
 

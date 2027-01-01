@@ -14,10 +14,6 @@ describe("a Shiny app where only renderUI() brings the engine", {
   url <- app$url
   page <- local_page(url, environment())
 
-  it("starts", {
-    expect_true(app$proc$is_alive())
-  })
-
   it("shows the tip on a tag that renderUI() drew, with no console error", {
     expect_true(page$wait_until("document.getElementById('later') !== null"))
     expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))

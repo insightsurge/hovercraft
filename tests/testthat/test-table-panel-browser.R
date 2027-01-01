@@ -644,10 +644,6 @@ describe("a row's pinned tip drawn in place", {
     )
     close_all()
   })
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
-  })
 })
 
 # The More/Less button and the close x of a panel look part of the card: the button inside the card at its bottom-right,
@@ -826,8 +822,4 @@ describe("the buttons of a row's panel", {
       )))
     })
   }
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
-  })
 })

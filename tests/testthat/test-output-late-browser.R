@@ -22,11 +22,7 @@ describe("an output that arrives after its tip opened", {
   # The region is cleared or drawn by the input, as a server would: a click on a button outside a pin would close it.
   toggle <- function(n) page$evaluate(sprintf("Shiny.setInputValue('toggle', %d, { priority: 'event' }); 0", n))
 
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-    expect_true(page$wait_until("document.getElementById('answer') !== null"))
-  })
+  expect_true(page$wait_until("document.getElementById('answer') !== null"))
 
   it("moves the output into the pinned tip when its region draws it", {
     toggle(1L)

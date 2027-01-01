@@ -42,10 +42,6 @@ describe("tip_table() in a Shiny app, DT in server mode", {
     ))
   }
 
-  it("starts", {
-    expect_true(app$proc$is_alive())
-  })
-
   it("gives the rows ids from a namespaced id, and the ids follow the data row after a sort and a page", {
     expect_true(page$wait_until(with_attrs("document.querySelectorAll('#mod1-dt tbody tr[<attr:id>]').length === 2")))
     expect_identical(

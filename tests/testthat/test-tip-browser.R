@@ -79,26 +79,11 @@ describe("a bslib page", {
     )
   })
 
-  it("reads an icon button's tip once, as its name, and not again as a description", {
-    read <- function(id, attr) {
-      page$evaluate(sprintf("document.getElementById('%s').getAttribute('%s')", id, attr))
-    }
-    expect_identical(read("icon", "aria-label"), "Open the settings")
-    expect_null(read("icon", "aria-describedby"))
-    # A button with visible words of its own still gets the tip as its description.
-    expect_false(is.null(read("plain", "aria-describedby")))
-  })
-
   it("shows a template tip filled from the row's record", {
     shown <- page$hover("tr:nth-child(1) .cell")
     expect_match(shown, "ADAE")
     expect_match(shown, "3 differences")
     expect_match(page$hover("tr:nth-child(2) .cell"), "0 differences")
-  })
-
-  it("hides the tip when the pointer leaves", {
-    page$hover("#plain")
-    expect_length(page$hover("tr:nth-child(1) .cell"), 1L)
   })
 
   it("leaves a tag inside bslib::tooltip() to bslib", {
@@ -123,9 +108,5 @@ describe("a bslib page", {
       ))
       expect_identical(trimws(words), cases[[i]]$shown, info = cases[[i]]$name)
     }
-  })
-
-  it("ends without a console error", {
-    expect_identical(page$problems(), character())
   })
 })

@@ -38,11 +38,6 @@ describe("a selectize list moved to <body> from a pinned tip", {
   css <- engine_names()$css
   list_js <- "(() => { const d = document.querySelector('body > .selectize-dropdown'); return !!d && getComputedStyle(d).display !== 'none'; })()"
 
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-  })
-
   it("shows the list above the pinned tip and takes a pick with the mouse", {
     page$pin_key("#item")
     expect_true(page$wait_pinned())

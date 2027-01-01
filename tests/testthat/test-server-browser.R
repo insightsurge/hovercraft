@@ -112,11 +112,6 @@ describe("server calls and the hint input in a Shiny app", {
   }
   idle_since <- function(count) sprintf("window.hcIdle > %d", count)
 
-  it("starts and connects", {
-    expect_true(app$proc$is_alive())
-    expect_true(page$wait_connected())
-  })
-
   it("opens a tip from the server, and says so in the hint input as the host's command", {
     page$click_id("show")
     expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') !== null", engine_names()$css)))
@@ -228,10 +223,6 @@ describe("server calls and the hint input in a Shiny app", {
     page$hover("#run", opens = FALSE)
     expect_true(page$wait_closed())
     expect_length(page$shown(), 0L)
-  })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
   })
 
   it("shows the tip of a tag that renderUI() draws in the same observer as the call", {

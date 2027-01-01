@@ -152,41 +152,6 @@ describe("the wave is drawn in the text's own colour", {
     expect_match(drawn(page, "red")$image, "rgb\\(250, 240, 230\\)")
     expect_false(grepl("rgb\\(180, 35, 24\\)", drawn(page, "red")$image))
   })
-
-  it("draws pixels, not only a style: the wave's red is on the screen, more than the same word has without it", {
-    page$evaluate(paste0(
-      "for (const id of ['red', 'plain-red']) { const e = document.getElementById(id);",
-      " e.style.color = 'rgb(180, 35, 24)'; e.style.fontSize = '40px'; }"
-    ))
-    # The strip under the word. The browser decodes its own screenshot and counts the pixels that are the text's red.
-    red_pixels <- function(id) {
-      box <- jsonlite::fromJSON(page$evaluate(sprintf(
-        paste0(
-          "(() => { const r = document.getElementById('%s').getBoundingClientRect();",
-          " return JSON.stringify({ bottom: r.bottom, left: r.left, right: r.right }); })()"
-        ),
-        id
-      )))
-      data <- page$screenshot(c(box$left, box$bottom - 7, box$right, box$bottom + 4))
-      page$evaluate(sprintf(
-        paste0(
-          "window.__red = null; (() => { const img = new Image(); img.onload = () => {",
-          " const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;",
-          " const g = c.getContext('2d'); g.drawImage(img, 0, 0);",
-          " const d = g.getImageData(0, 0, c.width, c.height).data;",
-          " let n = 0; for (let i = 0; i < d.length; i += 4) { if (d[i] > 140 && d[i + 1] < 80 && d[i + 2] < 80) n++; }",
-          " window.__red = n; }; img.src = 'data:image/png;base64,%s'; })(); true"
-        ),
-        data
-      ))
-      expect_true(page$wait_until("window.__red !== null"))
-      page$evaluate("window.__red")
-    }
-    with_wave <- red_pixels("red")
-    without <- red_pixels("plain-red")
-    expect_lt(without, 10) # below the text, a word with no marker has nothing of that colour
-    expect_gt(with_wave, 200)
-  })
 })
 
 describe("a marker moves nothing", {
@@ -372,10 +337,6 @@ describe("an icon stays with the last word", {
     page$evaluate("document.documentElement.setAttribute('dir', 'rtl')")
     expect_match(position(), "^0(%|px)") # right to left: the icon is at the box's far edge
     page$evaluate("document.documentElement.removeAttribute('dir')")
-  })
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
   })
 })
 

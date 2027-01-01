@@ -46,7 +46,7 @@ describe("the browser helpers' waits", {
     )
     expect_error(page$evaluate("document.querySelector('#missing').textContent"), "TypeError")
     withr::local_options(hovercraft.browser_wait = 1)
-    expect_false(page$wait_until("document.querySelector('#missing').textContent === 'x'"))
+    expect_error(page$wait_until("document.querySelector('#missing').textContent === 'x'"), "never held", fixed = TRUE)
   })
 
   it("fails a page that keeps changing, naming where it changed", {
@@ -55,7 +55,11 @@ describe("the browser helpers' waits", {
       "window.ticker = setInterval(() => { document.getElementById('plain').dataset.n = Date.now(); }, 20); 0"
     )
     withr::defer(page$evaluate("clearInterval(window.ticker); 0"))
-    expect_error(page$settle(), "did not go quiet within 1 s: the page kept changing at button#plain", fixed = TRUE)
+    # The limit is a second of the wall's clock, not of the page's faster one.
+    took <- system.time(
+      expect_error(page$settle(), "did not go quiet within 1 s: the page kept changing at button#plain", fixed = TRUE)
+    )
+    expect_gte(took[["elapsed"]], 1)
   })
 
   it("keeps every emulated feature when one more is set", {
@@ -116,16 +120,6 @@ describe("the browser helpers' start-up", {
     expect_length(held, 1L)
   })
 
-  it("brings a page's tab to the front before acting on it, when a second page hid it", {
-    first <- local_page(page_file(place(tip_on(htmltools::tags$button("One", id = "one"), "First tip"), "left: 40px;")))
-    second <- local_page(page_file(htmltools::tags$p("Second")))
-    # Chrome updates a tab's visibility a moment after the second one opens: wait for it, not read it.
-    expect_true(first$wait_until("document.visibilityState === 'hidden'"))
-    expect_identical(first$hover("#one"), "First tip")
-    expect_identical(first$evaluate("document.visibilityState"), "visible")
-    expect_true(second$wait_until("document.visibilityState === 'hidden'"))
-  })
-
   it("fails a page that does not load, naming the address", {
     # A port nothing listens on: taken from the system, then freed.
     port <- browser_port()
@@ -165,7 +159,7 @@ describe("the browser helpers' start-up", {
   })
 })
 
-# The helpers that act on a field or on the console, and the wait log written beside them.
+# The helpers that act on a field or on the console.
 describe("the browser helpers' keys, typing, console and log", {
   page <- local_page(
     page_file(
@@ -214,30 +208,5 @@ describe("the browser helpers' keys, typing, console and log", {
     withr::local_options(hovercraft.browser_wait = 1)
     page$evaluate("document.getElementById('locked').focus(); 0")
     expect_error(page$type("x"), "typed x", fixed = TRUE)
-  })
-
-  it("hands out front(), which brings a tab hidden by another one back", {
-    other <- local_page(page_file(htmltools::tags$p("Other")))
-    expect_true(page$wait_until("document.visibilityState === 'hidden'"))
-    page$front()
-    expect_true(page$wait_until("document.visibilityState === 'visible'"))
-    expect_true(other$wait_until("document.visibilityState === 'hidden'"))
-  })
-
-  it("logs a hold, a settle, a wait over a second and a wait that ran out, when a log file is named", {
-    log <- withr::local_tempfile()
-    withr::local_envvar(HOVERCRAFT_TEST_WAIT_LOG = log)
-    page$front()
-    page$hold(0.01) # logged as a hold, whatever it waits for
-    page$settle()
-    page$evaluate("setTimeout(() => { window.late = true; }, 1300); 0")
-    expect_true(page$wait_until("window.late === true")) # a signal that comes after a second: logged
-    expect_true(page$wait_until("true")) # one that comes at once: not logged
-    withr::local_options(hovercraft.browser_wait = 1)
-    expect_false(page$wait_until("false"))
-    lines <- strsplit(readLines(log), "\t", fixed = TRUE)
-    expect_identical(vapply(lines, `[[`, "", 2L), c("hold", "settle", "wait", "timeout"))
-    expect_true(all(grepl("^test-helper-browser-waits-browser\\.R:[0-9]+$", vapply(lines, `[[`, "", 3L))))
-    expect_gt(as.numeric(lines[[3]][[1]]), 1)
   })
 })

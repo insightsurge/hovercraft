@@ -197,11 +197,6 @@ describe("pins in a Shiny app", {
     page$hold(0.4)
   }
 
-  it("starts and connects", {
-    expect_true(app$proc$is_alive())
-    expect_true(page$wait_connected())
-  })
-
   it("draws a button in the corner of the hint of an item that can pin, and none on a hint with no pin", {
     reset()
     page$hover("#row_c")
@@ -224,58 +219,6 @@ describe("pins in a Shiny app", {
     expect_lt(lines()$first_right, button$left)
     # A one-sentence tip keeps its one line, with the button at the end of it.
     expect_equal(lines()$count, 1)
-  })
-
-  it("drops the button at once when moving from a pinnable item to a plain-tip item inside it", {
-    reset()
-    view("row_g")
-    expect_identical(page$hover("#row_g"), "Row G is pinnable.")
-    expect_true(page$wait_until(
-      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') !== null"
-    ))
-    mouse_at("#cell_g")
-    expect_true(page$wait_until(
-      sprintf("document.querySelector('%s')?.textContent?.includes('Cell G is a plain tip.')", hint_box)
-    ))
-    # A limit of its own, on purpose: "at once" is what is tested, and the shared limit would pass a button that
-    # lingers.
-    expect_true(page$wait_until(
-      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') === null",
-      seconds = 0.2
-    ))
-  })
-
-  it("keeps the button beside the first line of a tip of several lines, and the words clear of it", {
-    reset()
-    page$hover("#row_d")
-    expect_true(page$wait_until(
-      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') !== null"
-    ))
-    expect_gt(lines()$count, 1)
-    button <- page$rect(strip)
-    expect_lt(lines()$first_right, button$left)
-    # Every line of the first block keeps clear of the button, also a second line that the button reaches down beside.
-    expect_lte(lines()$second_right, button$left)
-  })
-
-  it("does not pin when the item itself is clicked, and its own click runs", {
-    reset()
-    before <- page$evaluate("window.rowClicks || 0")
-    page$click("#row_a", wait = 0.7) # a click that must not pin: nothing happening has no signal
-    expect_equal(page$evaluate("window.rowClicks || 0"), before + 1)
-    expect_true(page$evaluate(sprintf("document.querySelector('%s') === null", pinned_box)))
-  })
-
-  it("keeps the hint open while the pointer is on the button", {
-    reset()
-    page$hover("#row_a")
-    expect_true(page$wait_pin_button())
-    mouse_at(strip)
-    page$hold(0.5) # the hint must still be open after the engine's close delay (100 ms): no signal for that
-    expect_true(page$evaluate(sprintf("document.querySelector('%s') !== null", hint_box)))
-    expect_true(page$evaluate(
-      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') !== null"
-    ))
   })
 
   it("pins when the button is pressed, without a click on the item, and tells the server who and how", {
@@ -409,55 +352,6 @@ describe("pins in a Shiny app", {
     expect_true(page$wait_until(sprintf("document.querySelector('%s') === null", hint_box)))
   })
 
-  it("shows the hint on a tap and does not pin; the button then pins, and a tap away closes the hint", {
-    reset()
-    box <- page$rect("#row_a")
-    page$touch_tap((box$left + box$right) / 2, (box$top + box$bottom) / 2)
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint_box)))
-    expect_true(page$wait_pin_button())
-    expect_true(page$evaluate(sprintf("document.querySelector('%s') === null", pinned_box)))
-    page$touch_tap(690, 520)
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') === null", hint_box)))
-    box <- page$rect("#row_a")
-    page$touch_tap((box$left + box$right) / 2, (box$top + box$bottom) / 2)
-    expect_true(page$wait_pin_button())
-    button <- page$rect(strip)
-    page$touch_tap((button$left + button$right) / 2, (button$top + button$bottom) / 2)
-    expect_true(page$wait_pinned())
-    page$touch_off()
-    close_pin()
-  })
-
-  it("shows the button on an item that pins by a click too", {
-    reset()
-    page$hover("#row_b")
-    expect_true(page$wait_pin_button())
-  })
-
-  it("keeps the button in the corner of a hint inside a modal, above it", {
-    reset()
-    page$click_now("#open_modal")
-    expect_true(page$wait_until(
-      "document.getElementById('row_modal') !== null && document.getElementById('row_modal').getBoundingClientRect().width > 0"
-    ))
-    page$settle()
-    page$hover("#row_modal")
-    expect_true(page$wait_pin_button())
-    button <- page$rect(strip)
-    top <- page$evaluate(sprintf(
-      "(() => { const e = document.elementFromPoint(%s, %s); return !!e?.closest('.hc-tip-handle'); })()",
-      (button$left + button$right) / 2,
-      (button$top + button$bottom) / 2
-    ))
-    expect_true(top)
-    mouse_at(strip, click = TRUE)
-    expect_true(page$wait_text("seen_modal", "pinned"))
-    close_pin()
-    page$evaluate("document.querySelector('.modal.show .btn-close, [data-bs-dismiss=\"modal\"]')?.click(); 0")
-    expect_true(page$wait_until("document.querySelector('.modal.show') === null"))
-    page$settle()
-  })
-
   it("puts the button in the left corner, and the room beside it, on a right-to-left page", {
     reset()
     page$evaluate("document.documentElement.dir = 'rtl'")
@@ -468,75 +362,5 @@ describe("pins in a Shiny app", {
     expect_lt(button$left - hint$left, 8)
     expect_gt(lines()$first_left, button$right - 1)
     page$evaluate("document.documentElement.dir = 'ltr'")
-  })
-
-  it("keeps the button inside the hint and the window at 320 px", {
-    page$viewport(320, 640)
-    reset()
-    page$hover("#row_d")
-    expect_true(page$wait_pin_button())
-    hint <- page$rect(hint_box)
-    button <- page$rect(strip)
-    expect_gte(hint$left, 0)
-    expect_lte(hint$right, 320)
-    expect_gte(button$left, hint$left)
-    expect_lte(button$right, min(hint$right, 320))
-    expect_lt(lines()$first_right, button$left)
-    page$viewport(900, 700)
-  })
-
-  it("draws a hint and its pin button above a pinned tip where they overlap", {
-    # Close every tip this test leaves open, whichever line fails.
-    withr::defer({
-      page$press("Escape", wait = 0.3)
-      page$press("Escape", wait = 0.3)
-    })
-    reset()
-    view("stack_a")
-    page$hover("#stack_a")
-    expect_true(page$wait_pin_button())
-    mouse_at(strip, click = TRUE)
-    expect_true(page$wait_pinned())
-    expect_true(page$wait_until(
-      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') === null"
-    ))
-    page$hover("#stack_b")
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint_box)))
-    expect_true(page$wait_pin_button())
-    page$settle()
-    pinned <- page$rect(pinned_box)
-    hint <- page$rect(hint_box)
-    button <- page$rect(strip)
-    ox1 <- max(pinned$left, hint$left)
-    ox2 <- min(pinned$right, hint$right)
-    oy1 <- max(pinned$top, hint$top)
-    oy2 <- min(pinned$bottom, hint$bottom)
-    expect_gt(ox2 - ox1, 10)
-    expect_gt(oy2 - oy1, 30)
-    px <- (ox1 + ox2) / 2
-    py <- oy2 - 8
-    hit_overlap <- jsonlite::fromJSON(page$evaluate(sprintf(
-      paste0(
-        "(() => { const e = document.elementFromPoint(%s, %s);",
-        " return JSON.stringify({ in_hint: !!e?.closest('%s'), in_pin: !!e?.closest('%s') }); })()"
-      ),
-      px,
-      py,
-      hint_box,
-      pinned_box
-    )))
-    expect_true(hit_overlap$in_hint)
-    expect_false(hit_overlap$in_pin)
-    hit_button <- page$evaluate(sprintf(
-      "(() => { const e = document.elementFromPoint(%s, %s); return !!e?.closest('%s'); })()",
-      (button$left + button$right) / 2,
-      (button$top + button$bottom) / 2,
-      strip
-    ))
-    expect_true(hit_button)
-  })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
   })
 })

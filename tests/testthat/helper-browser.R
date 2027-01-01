@@ -113,6 +113,8 @@ chrome_start <- function() {
           args = c(
             chromote::default_chrome_args(),
             "--disable-backgrounding-occluded-windows",
+            "--disable-background-timer-throttling",
+            "--disable-renderer-backgrounding",
             paste0("--user-data-dir=", profile)
           )
         )
@@ -131,67 +133,63 @@ chrome_close <- function(browser) {
   invisible()
 }
 
-# A log of where a run spends its time, off unless the environment variable HOVERCRAFT_TEST_WAIT_LOG names a file. It
-# gets one line, tab-separated, for each wait that took more than a second or failed ("wait", "timeout"), each `hold()`
-# and each `settle()`: the seconds, the kind, and the test file and line that asked: the outermost call in a `test-*.R`
-# file on the stack that is not `describe()`, `it()` or `test_that()` themselves (their line is the same for every wait of
-# the block), so a wait made inside a helper is charged to the line of the test that called it.
-wait_log <- function(seconds, kind, calls = sys.calls()) {
-  file <- Sys.getenv("HOVERCRAFT_TEST_WAIT_LOG")
-  if (!nzchar(file)) {
-    return(invisible())
-  }
-  where <- "(no test file on the stack)"
-  for (call in calls) {
-    ref <- attr(call, "srcref")
-    name <- if (is.null(ref)) "" else basename(attr(ref, "srcfile")$filename %||% "")
-    # A call of a function value (do.call(), a test runner) has no name at its head.
-    caller <- if (is.symbol(call[[1]])) as.character(call[[1]]) else ""
-    # testthat's own `test-files.R` is on the stack too, with its lines when testthat keeps its source: only a file of
-    # this folder counts.
-    ours <- grepl("^test-.*\\.R$", name) && file.exists(testthat::test_path(name))
-    if (ours && !caller %in% c("describe", "it", "test_that")) {
-      where <- paste0(name, ":", ref[[1]])
-      break
-    }
-  }
-  cat(sprintf("%.2f\t%s\t%s\n", seconds, kind, where), file = file, append = TRUE)
-  invisible()
-}
-
 # Polls `check()` every `poll` seconds until it is true on `holds` polls in a row, and says so; false when `seconds`
 # pass first. The answer is what the polls saw, never a fresh look after the loop: a page that is true for one poll and
 # changes before a last check would otherwise fail a test at once ("waited 0.1 s of 30 s", #128), and a condition that
 # flickers true while the page is still changing would pass before the page has settled. The short pause is the polling
-# interval, not a fixed wait. `log = FALSE` keeps a wait out of the wait log: one that runs out by design is no finding.
-wait_polls <- function(check, seconds, poll = 0.05, holds = 2L, log = TRUE) {
-  started <- Sys.time()
-  deadline <- started + seconds
+# interval, not a fixed wait.
+wait_polls <- function(check, seconds, poll = 0.05, holds = 2L) {
+  deadline <- Sys.time() + seconds
   run <- 0L
   repeat {
     run <- if (isTRUE(check())) run + 1L else 0L
-    took <- as.numeric(Sys.time() - started, units = "secs")
     if (run >= holds) {
-      if (log && took > 1) {
-        wait_log(took, "wait")
-      }
       return(TRUE)
     }
     if (Sys.time() >= deadline) {
-      if (log) {
-        wait_log(took, "timeout")
-      }
       return(FALSE)
     }
     Sys.sleep(poll)
   }
 }
 
+# The page's clock runs this many times faster than the wall's, so no test waits for a real delay (the hint's 300 ms, a
+# fade, a glide). It also takes a slow machine out of the result: a test that only passes when its next step comes
+# before one of the engine's timers fails here every time, not once in twenty runs on a busy runner.
+page_clock <- 10
+
+# Makes every `setTimeout()` of a page run on that clock. Timers keep their order, which is what `page$hold()` rests on.
+# What a helper waits for outside the page (Shiny's server, a limit) is on the wall's clock: `testWallTimeout()`.
+fast_timers <- function(rate) {
+  sprintf(
+    paste0(
+      "(() => { const wall = window.setTimeout; window.testWallTimeout = (run, ms) => wall(run, ms);",
+      " window.setTimeout = (run, ms, ...rest) => wall(run, (Number(ms) || 0) / %s, ...rest); })()"
+    ),
+    rate
+  )
+}
+
 # Opens a page (an HTML file or a URL) in a new tab of the shared Chrome and gives a small set of helpers. The tab is
 # closed when the calling test ends, pass or fail. `warnings = TRUE` records the console's warnings too, which
 # `page$warnings()` returns (`page$problems()` has the errors, whatever this says).
-local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = FALSE) {
+local_page <- function(
+  html_file,
+  env = parent.frame(),
+  init = NULL,
+  warnings = FALSE,
+  real_time = FALSE,
+  connects = TRUE
+) {
   session <- chromote::ChromoteSession$new(parent = test_browser(), width = 900, height = 700)
+  # Every tab counts as focused and on show, also one behind another: Chrome stops the frames of a hidden tab.
+  session$Emulation$setFocusEmulationEnabled(enabled = TRUE)
+  session$Page$enable()
+  if (!real_time) {
+    session$Animation$enable()
+    session$Animation$setPlaybackRate(playbackRate = page_clock)
+    session$Page$addScriptToEvaluateOnNewDocument(source = fast_timers(page_clock))
+  }
   # Motion is on by default, whatever the machine says: the macOS and Windows CI runners ask for reduced motion, and
   # the engine honours it, so no tip would animate there. Tests of the reduced case set it with `emulate()`. Chrome
   # replaces the whole list on every call, so `emulate()` sends every feature set so far, not only the new one.
@@ -206,10 +204,23 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
     tryCatch(if (session$parent$is_active()) session$close(), error = function(e) NULL),
     envir = env
   )
+  # Every page ends with a clean console: an error or a script that threw, which the test did not read itself with
+  # `page$problems()`, fails the test that opened the page.
+  withr::defer(
+    if (length(problems) > read) {
+      stop(
+        "The page logged errors: ",
+        paste(problems[seq(read + 1L, length(problems))], collapse = " | "),
+        call. = FALSE
+      )
+    },
+    envir = env
+  )
   # Leave the page first, so a page with a live connection (Shiny) is not cut off while its tab is closing.
   withr::defer(tryCatch(session$Page$navigate("about:blank", wait_ = TRUE), error = function(e) NULL), envir = env)
 
   problems <- character()
+  read <- 0L
   warned <- character()
   session$Runtime$enable()
   session$Runtime$consoleAPICalled(callback = function(event) {
@@ -229,7 +240,6 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   })
   # A script that runs in every document before the page's own, to catch what happens while it loads.
   if (!is.null(init)) {
-    session$Page$enable()
     session$Page$addScriptToEvaluateOnNewDocument(source = init)
   }
   address <- if (grepl("^https?://", html_file)) html_file else paste0("file://", normalizePath(html_file))
@@ -255,26 +265,58 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
     answer <- session$Runtime$evaluate(js, returnByValue = TRUE)
     if (is.null(answer$exceptionDetails)) answer$result$value
   }
-  # A tab behind another one is hidden: Chrome pauses its animation frames and slows its timers, so the engine does not
-  # place a tip and the page never goes quiet. Every helper that acts on the page or waits for it to settle first brings
-  # its tab to the front (#244: a test that opened a second page timed out driving the first).
-  front <- function() {
-    if (!identical(evaluate_or_null("document.visibilityState"), "visible")) {
-      session$Page$bringToFront()
+  # Waits until the JavaScript `js` is true in the page on two looks in a row, and fails the test, naming the condition,
+  # when `seconds` (the shared limit by default) pass first: no test goes on as if a signal had come. With `fail = FALSE`
+  # it answers FALSE instead.
+  # The page looks by itself, every 10 ms: one question to Chrome a second instead of one for each look. An answer that
+  # never comes (the page was left or reloaded meanwhile) counts as not yet.
+  wait_until <- function(js, seconds = browser_wait(), fail = TRUE) {
+    started <- Sys.time()
+    waited <- function() as.numeric(Sys.time() - started, units = "secs")
+    repeat {
+      look <- sprintf(
+        paste0(
+          "new Promise((done) => { const end = performance.now() + %d; let held = 0;",
+          " const look = () => { let now = false; try { now = (%s) === true; } catch { now = false; }",
+          " held = now ? held + 1 : 0; if (held === 2) done(true); else if (performance.now() > end) done(false);",
+          " else (window.testWallTimeout ?? window.setTimeout)(look, 10); }; look(); })"
+        ),
+        as.integer(1000 * max(0.02, min(1, seconds - waited()))),
+        js
+      )
+      held <- tryCatch(
+        session$Runtime$evaluate(look, awaitPromise = TRUE, returnByValue = TRUE, timeout_ = browser_wait() + 10),
+        error = function(e) NULL
+      )
+      if (
+        !is.null(held$exceptionDetails) && grepl("SyntaxError", held$exceptionDetails$exception$description %||% "")
+      ) {
+        cli::cli_abort("The page cannot read this condition: {.code {js}}.")
+      }
+      if (isTRUE(held$result$value)) {
+        return(TRUE)
+      }
+      if (waited() >= seconds) {
+        if (fail) {
+          cli::cli_abort("Waited {seconds} s and this never held in the page: {.code {js}}.")
+        }
+        return(FALSE)
+      }
+      if (is.null(held$result$value)) Sys.sleep(0.05) # the page is between two documents
     }
-    invisible()
   }
-  # Waits until the JavaScript `js` is true in the page on two polls in a row; false when `seconds` (the shared limit by
-  # default) pass first. See `wait_polls()`.
-  wait_until <- function(js, seconds = browser_wait()) {
-    wait_polls(function() evaluate_or_null(js), seconds)
+  # Nothing is read from a page whose scripts are still loading.
+  wait_until("document.readyState === 'complete'")
+  # A Shiny page is ready once it has connected: no test needs to say so.
+  if (connects && grepl("^https?://", address)) {
+    wait_until("!window.Shiny || window.Shiny.shinyapp?.isConnected?.() === true")
   }
   # The `until =` of an action: waits until the JavaScript `until` is true in the page and fails the test, naming the
   # action and the expression, when it never is. A test that acts and then reads must wait for the change it caused:
   # `settle()` is not that signal, it only says nothing changed for a moment, and a change that starts late (a Shiny
   # round trip, the engine's timer) is not yet under way when it looks.
   wait_after <- function(action, until) {
-    if (!wait_until(until)) {
+    if (!wait_until(until, fail = FALSE)) {
       cli::cli_abort("{action}: {until} did not hold within {browser_wait()} s.")
     }
     invisible()
@@ -284,11 +326,10 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   # the line), and no DT table is loading and the window has stopped scrolling.
   # Use it where a test acted on the page (a redraw, a scroll, a re-sort) and must not read it before the change has
   # landed. A page that never goes quiet within the shared limit fails the test, saying what kept it busy.
-  settle <- function(quiet = 0.25) {
-    started <- Sys.time()
-    front()
+  settle <- function(quiet = 0.1) {
     js <- sprintf(
       "new Promise((resolve) => {
+        const after = window.testWallTimeout ?? window.setTimeout;
         let timer;
         let why = 'nothing';
         const name = (n) => n?.nodeType === 1 ? n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') +
@@ -312,10 +353,10 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
           const busyNow = busy();
           if (busyNow || now !== where) { why = busyNow ?? 'the window was scrolling'; where = now; arm(); } else done(true);
         };
-        const arm = () => { clearTimeout(timer); timer = setTimeout(check, %d); };
+        const arm = () => { clearTimeout(timer); timer = after(check, %d); };
         const observer = new MutationObserver((changes) => { why = 'the page kept changing at ' + name(changes[0].target); arm(); });
         observer.observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
-        const limit = setTimeout(() => done(false), %d);
+        const limit = after(() => done(false), %d);
         arm();
       })",
       as.integer(quiet * 1000),
@@ -323,7 +364,6 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
     )
     answer <- session$Runtime$evaluate(js, awaitPromise = TRUE, returnByValue = TRUE, timeout_ = browser_wait() + 10)
     quiet_now <- answer$result$value
-    wait_log(as.numeric(Sys.time() - started, units = "secs"), "settle")
     if (!isTRUE(quiet_now$ok)) {
       cli::cli_abort(
         "The page did not go quiet within {browser_wait()} s: {quiet_now$why %||% 'no answer from the page'}."
@@ -337,7 +377,6 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   # a JavaScript expression the test waits for after the click (the change the click causes); it fails when it never
   # holds.
   click_now <- function(selector, until = NULL) {
-    front()
     found <- evaluate(sprintf(
       "(() => { const node = document.querySelector(%s); if (node) node.click(); return node !== null; })()",
       jsonlite::toJSON(selector, auto_unbox = TRUE)
@@ -359,8 +398,8 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
     wait_until(sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') === null", engine_names()$css))
   }
   # Waits until Shiny has connected to its server.
-  wait_connected <- function() {
-    wait_until("window.Shiny?.shinyapp?.isConnected?.() === true")
+  wait_connected <- function(fail = TRUE) {
+    wait_until("window.Shiny?.shinyapp?.isConnected?.() === true", fail = fail)
   }
   # Waits until the hint on show has its Pin button.
   wait_pin_button <- function() {
@@ -409,9 +448,11 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   # for.
   hold <- function(seconds) {
     if (seconds > 0) {
-      wait_log(seconds, "hold")
+      session$Runtime$evaluate(
+        sprintf("new Promise((done) => setTimeout(done, %d))", as.integer(seconds * 1000)),
+        awaitPromise = TRUE
+      )
     }
-    Sys.sleep(seconds)
     invisible()
   }
   # Where the pointer goes to rest on the element `selector` names. It waits (the shared limit) for the element to be in
@@ -420,7 +461,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   box_of <- function(selector) {
     wait_until(
       sprintf("document.querySelector(%s) !== null", jsonlite::toJSON(selector, auto_unbox = TRUE)),
-      browser_wait()
+      fail = FALSE
     )
     box <- evaluate(sprintf(
       "(() => { const n = document.querySelector(%s); if (!n) return null; const r = n.getBoundingClientRect(); return JSON.stringify([r.x + 10, r.y + r.height / 2]); })()",
@@ -437,34 +478,50 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   # open (a tag with no tip, a disabled tip, a check that nothing opens): the engine's open delay is held, and the tips
   # on show are read.
   hover <- function(selector, opens = TRUE) {
-    front()
     hint_js <- sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') !== null", engine_names()$css)
     session$Input$dispatchMouseEvent(type = "mouseMoved", x = 890, y = 690)
     # The engine's close delay, for the tip the pointer leaves: wait until no hint is on show, for the delay at most (a
-    # hint that stays, such as one a focus holds open, gives no signal). This is the one wait with a limit of its own, and
-    # it runs out on most hovers by design, so the wait log leaves it out.
-    wait_polls(function() !isTRUE(evaluate(hint_js)), 0.2, poll = 0.02, holds = 1L, log = FALSE)
-    # The box is read after that wait, as late as it can be, so the pointer goes where the element is now.
-    box <- box_of(selector)
-    session$Input$dispatchMouseEvent(type = "mouseMoved", x = box[[1]] - 2, y = box[[2]])
-    session$Input$dispatchMouseEvent(type = "mouseMoved", x = box[[1]], y = box[[2]])
+    # hint that stays, such as one a focus holds open, gives no signal).
+    wait_until(sprintf("!(%s)", hint_js), 0.2, fail = FALSE)
+    # A page still drawing (a table, a figure) moves the element under the pointer: aim once it has stopped.
+    json <- jsonlite::toJSON(selector, auto_unbox = TRUE)
+    wait_until(
+      sprintf(
+        paste0(
+          "(() => { const r = document.querySelector(%s)?.getBoundingClientRect(); if (!r) return false;",
+          " const at = [r.left, r.top, r.width, r.height].join(); const still = window.__aim === at;",
+          " window.__aim = at; return still; })()"
+        ),
+        json
+      ),
+      fail = FALSE
+    )
+    aim <- function() {
+      box <- box_of(selector)
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = box[[1]] - 2, y = box[[2]])
+      session$Input$dispatchMouseEvent(type = "mouseMoved", x = box[[1]], y = box[[2]])
+      box
+    }
+    box <- aim()
     if (opens) {
       # The engine marks the tipped element, or the one that holds it (a table row), with its open kind: the hint on
       # show is this element's own when that mark says "hint" on it or an element around it. Read from the element the
       # selector names (the one under the pointer can be another, such as a table's scrolling layer), or from the one
       # under the pointer.
       open_attribute <- engine_attribute("open")
-      own_js <- sprintf(
-        paste0(
-          "(() => { const own = (n) => n?.closest('[%2$s]')?.getAttribute('%2$s') === 'hint';",
-          " return (own(document.querySelector(%1$s)) || own(document.elementFromPoint(%3$f, %4$f))) && %5$s; })()"
-        ),
-        jsonlite::toJSON(selector, auto_unbox = TRUE),
-        open_attribute,
-        box[[1]],
-        box[[2]],
-        hint_js
-      )
+      own_js <- function(box) {
+        sprintf(
+          paste0(
+            "(() => { const own = (n) => n?.closest('[%2$s]')?.getAttribute('%2$s') === 'hint';",
+            " return (own(document.querySelector(%1$s)) || own(document.elementFromPoint(%3$f, %4$f))) && %5$s; })()"
+          ),
+          json,
+          open_attribute,
+          box[[1]],
+          box[[2]],
+          hint_js
+        )
+      }
       # And it has stopped moving: a test that measures the tip after `hover()` reads where it rests. A tip with a join
       # line draws the line first and starts its own entrance only when the line's animation reports it has finished,
       # which happens on the next frame the page draws. Between the two nothing is running, and on a slow runner that
@@ -476,14 +533,19 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
         "a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity)"
       )
       seconds <- browser_wait()
-      opened <- wait_polls(
-        function() isTRUE(evaluate(own_js)) && isTRUE(evaluate(still_js)),
-        seconds,
-        poll = 0.02,
-        holds = 2L
-      )
+      until <- Sys.time() + seconds
+      repeat {
+        opened <- wait_until(sprintf("(%s) && (%s)", own_js(box), still_js), 1, fail = FALSE)
+        if (opened || Sys.time() > until) {
+          break
+        }
+        # The page moved the element away from the pointer (never a tip that is late): point at it again, as a reader does.
+        if (!identical(box_of(selector), box)) {
+          box <- aim()
+        }
+      }
       if (!opened) {
-        why <- if (isTRUE(evaluate(own_js))) "its hint was still moving" else "no hint of its own showed"
+        why <- if (isTRUE(evaluate(own_js(box)))) "its hint was still moving" else "no hint of its own showed"
         # Where the pointer was and what was under it: a page that moved after the box was read shows here.
         under <- evaluate(sprintf(
           paste0(
@@ -528,7 +590,6 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   # test waits for instead of holding (it fails when it never holds), or `wait = 0` where the test goes on to wait for
   # a signal itself (`wait_open()`, `wait_closed()`, `wait_until()`).
   press <- function(key, ctrl = FALSE, wait = 0.6, until = NULL, shift = FALSE) {
-    front()
     codes <- c(
       Tab = 9,
       Enter = 13,
@@ -567,7 +628,6 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   # Types text into the focused field, as a keyboard's text does: the page gets its input events. It waits until the
   # field holds the text; what the page does with it (a search, a filtered list) is for the test to wait for.
   type <- function(text) {
-    front()
     session$Input$insertText(text = text)
     wait_after(
       sprintf("typed %s", text),
@@ -612,7 +672,7 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
       json,
       engine_names()$css
     )
-    if (!wait_until(in_view)) {
+    if (!wait_until(in_view, fail = FALSE)) {
       cli::cli_abort("{selector} did not come to rest in view within {browser_wait()} s.")
     }
     settle(0.1)
@@ -622,7 +682,6 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   # it, so the focus is tried until the element holds it (a button or a link takes it at once); the test fails, naming
   # the selector, when it never does. Where the test goes on to wait for the pin.
   pin_key <- function(selector) {
-    front()
     wait_after(
       sprintf("focused %s for the pin key", selector),
       sprintf(
@@ -664,7 +723,6 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   }
   # Moves the pointer to a point in the page and, with `click = TRUE`, presses and releases the left button there.
   mouse <- function(x, y, click = FALSE, clicks = 1L) {
-    front()
     session$Input$dispatchMouseEvent(type = "mouseMoved", x = x, y = y)
     if (click) {
       # `clicks = 2` is a double click: the second press counts 2, and the page gets two clicks and a dblclick.
@@ -679,7 +737,6 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   # A finger tap at a point, with touch emulation on for the tap only: the page gets touch pointer events, then the
   # click.
   touch_tap <- function(x, y) {
-    front()
     session$Emulation$setTouchEmulationEnabled(enabled = TRUE)
     session$Input$dispatchTouchEvent(type = "touchStart", touchPoints = list(list(x = x, y = y)))
     session$Input$dispatchTouchEvent(type = "touchEnd", touchPoints = list())
@@ -692,7 +749,6 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
   # Sets the window's size, as a phone has it: `viewport(320, 640)`; `viewport(900, 700)` puts it back. It returns when
   # the page has that size; the page's own reaction (a tip placed again) is for the test to wait for.
   viewport <- function(width, height) {
-    front()
     session$Emulation$setDeviceMetricsOverride(width = width, height = height, deviceScaleFactor = 1, mobile = FALSE)
     wait_after(
       sprintf("resized to %s x %s", width, height),
@@ -734,13 +790,14 @@ local_page <- function(html_file, env = parent.frame(), init = NULL, warnings = 
     type = type,
     shown = shown,
     screenshot = screenshot,
-    problems = function() problems,
+    problems = function() {
+      read <<- length(problems)
+      problems
+    },
     # The console's warnings, recorded only for a page opened with `warnings = TRUE`.
     warnings = function() warned,
     # The tab's chromote session, for input the helpers above do not cover (other mouse buttons, touch gestures).
-    session = session,
-    # Brings the tab to the front: a test that sends raw input through `session` calls it first.
-    front = front
+    session = session
   )
 }
 

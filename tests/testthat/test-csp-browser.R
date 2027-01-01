@@ -117,7 +117,7 @@ describe("a page under a strict Content-Security-Policy", {
   page <- local_page(made$url, environment(), init = watch)
   css <- engine_names()$css
   hint <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
-  it("starts", {
+  it("loads, with the style sheet of the page in place", {
     expect_true(made$up, info = made$error())
     expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     # The page's own extra.css (`.page { width: 400px }`) can arrive after the scripts: every width read below needs it.
@@ -269,11 +269,6 @@ describe("a Shiny page under a strict Content-Security-Policy", {
   baseline <- violations(plain)
   page <- local_page(url, environment(), init = watch)
   css <- engine_names()$css
-
-  it("starts and connects", {
-    expect_true(app$proc$is_alive())
-    expect_true(page$wait_connected())
-  })
 
   it("adds no violation to what a page without a tip reports", {
     expect_true(page$wait_until("window.Hovercraft?.runtime !== undefined"))

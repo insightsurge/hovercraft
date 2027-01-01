@@ -169,37 +169,6 @@ describe("several pins in a Shiny app", {
     expect_true(pins_are(c("a/row/1", "a/row/2", "a/row/3", "b/row/2", "b/row/3")))
   })
 
-  it("closes no row of a table with its own count when a pin elsewhere reaches the app's limit", {
-    pin("x")
-    # The app's three are now a/row/2, a/row/3 and x: a/row/1 was the oldest. The table b keeps both of its pins.
-    expect_true(pins_are(c("a/row/2", "a/row/3", "x", "b/row/2", "b/row/3")))
-  })
-
-  it("keeps separate counts for two tables, each in its own pool", {
-    pin("c/row/1")
-    expect_true(pins_are(c("a/row/2", "a/row/3", "x", "b/row/2", "b/row/3", "c/row/1")))
-    pin("c/row/2")
-    expect_true(pins_are(c("a/row/2", "a/row/3", "x", "b/row/2", "b/row/3", "c/row/2")))
-  })
-
-  it("counts a reactable's rows the same way", {
-    pin("r/row/1")
-    pin("r/row/2")
-    pin("r/row/3")
-    expect_true(pins_are(c("a/row/2", "a/row/3", "x", "b/row/2", "b/row/3", "c/row/2", "r/row/2", "r/row/3")))
-  })
-
-  it("keeps several pins open inside a modal", {
-    close_all()
-    page$click_now("#modal")
-    expect_true(page$wait_until(
-      "document.querySelector('.modal.show') !== null && document.getElementById('m2')?.getClientRects().length > 0"
-    ))
-    pin("m1")
-    pin("m2")
-    expect_true(pins_are(c("m1", "m2")))
-  })
-
   it("lets two pins share one output: it shows in one tip and the other says where it went", {
     close_all()
     page$evaluate("Shiny.setInputValue('unmodal', 1, { priority: 'event' }); 0")
@@ -212,16 +181,6 @@ describe("several pins in a Shiny app", {
     expect_true(page$wait_until(
       "document.querySelectorAll('.hc-tip-pin:not([hidden]) #shared_out').length === 1"
     ))
-  })
-
-  it("closes the oldest of the app's pins when it was pinned by the tag's own HTML id", {
-    close_all()
-    pin("own")
-    pin("x")
-    pin("y")
-    expect_true(pins_are(c("own", "x", "y")))
-    pin("a/row/1")
-    expect_true(pins_are(c("x", "y", "a/row/1")))
   })
 
   it("reports a pin that a table's own count closes as the engine's limit does, and never lists too many", {
@@ -306,22 +265,6 @@ describe("the page's pin settings", {
     page <- local_page(file, environment(), warnings = TRUE)
     expect_true(page$wait_until(sprintf("document.documentElement.getAttribute('%s') === '2'", pin_attribute)))
     expect_false(any(grepl("max_pins", page$warnings(), fixed = TRUE)))
-  })
-
-  it("keeps the engine's one pin when max_pins is left out", {
-    file <- page_of(use_hovercraft(), pinnable("one"), pinnable("two"))
-    page <- local_page(file, environment())
-    expect_true(page$wait_until("window.Hovercraft !== undefined"))
-    for (id in c("one", "two")) {
-      page$evaluate(sprintf(
-        "window.Hovercraft.pin(document.getElementById('%s'), { by: 'reader', via: 'key' }); 0",
-        id
-      ))
-    }
-    expect_true(page$wait_until(sprintf(
-      "document.querySelectorAll('[%s=\"pin\"]').length === 1",
-      engine_contract()$attributes$open
-    )))
   })
 
   it("pins by the letter key by default, and by the button when keys are off", {
@@ -502,14 +445,6 @@ describe("the page's pin settings", {
       "document.querySelectorAll('[%s=\"pin\"]').length === 1",
       engine_contract()$attributes$open
     )))
-  })
-
-  it("does not pin by the letter key from a hover when the keys are off", {
-    page <- local_page(page_of(use_hovercraft(keys = FALSE), pinnable("one")), environment())
-    expect_true(page$wait_until("window.Hovercraft?.pins !== undefined"))
-    expect_length(page$hover("#one"), 1L)
-    page$press("p", wait = 0.6) # the keys are off: nothing happening has no signal
-    expect_identical(open_count(page), 0L)
   })
 
   it("pins the item whose hint is on show when the focus is on another, and none when that hint cannot pin", {

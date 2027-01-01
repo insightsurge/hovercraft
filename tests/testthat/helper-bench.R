@@ -41,7 +41,7 @@ bench_log_rows <- function(json) {
 # A page that never connects fails here, with the bench's own error output, not later as a missing element.
 bench_page <- function(bench, only = NULL, query = list(), env = parent.frame()) {
   page <- local_page(bench_url(bench, only, query), env)
-  if (!page$wait_connected()) {
+  if (!page$wait_connected(fail = FALSE)) {
     cli::cli_abort(c("The bench page {.url {bench_url(bench, only, query)}} did not connect to Shiny.", bench$report()))
   }
   log <- function(since = 0) {

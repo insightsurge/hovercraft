@@ -31,6 +31,9 @@ How to contribute is in `.github/CONTRIBUTING.md`; launchR's checks: <https://la
   name, values, default or behaviour) also updates hovercraft book (`inst/book/`, opened by `hovercraft_book()`) in
   the same pull request; `test-book.R` fails while an export or argument is in no section. How the book is built:
   "The book" in `.github/CONTRIBUTING.md`.
+- **A browser test is the last choice:** a plain test first, a row in `test-looks-browser.R` for a setting, and a
+  browser test only for what hovercraft's own scripts, Shiny or a table widget do on a page
+  (`.claude/rules/tests-browser.md`).
 - Change only what the task needs. Ask before adding a dependency, changing a check or deleting a file.
 - Keep secrets, private data and machine paths out of code, tests, examples and commits.
 - Report what you ran and what it printed, failures and skipped steps included.

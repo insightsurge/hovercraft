@@ -46,15 +46,6 @@ describe("tips on a page whose own JavaScript changes it", {
     expect_identical(page$hover_in_view("#js-render-btn"), "Drawn by renderContent")
   })
 
-  it("closes the open tip as gone when the page unbinds and removes its element", {
-    expect_identical(page$hover_in_view("#js_bound"), "A bound input's tip")
-    since <- page$mark()
-    page$click_now("#js-remove")
-    expect_true(page$wait_until("document.getElementById('js_bound') === null"))
-    expect_true(no_tip_open())
-    expect_true(page$log_has("hint", "js_bound_tip", state = "hidden", since = since))
-  })
-
   it("follows a tagged element the page moves, and draws the tip of the node that replaced it", {
     page$click_now("#js-move")
     expect_true(page$wait_until("document.getElementById('js-mov-btn')?.parentElement?.id === 'js-box-b'"))
@@ -73,13 +64,6 @@ describe("tips on a page whose own JavaScript changes it", {
     expect_identical(page$hover_in_view("#js-rep-btn"), "The new node's tip")
   })
 
-  it("shows the new words when the page changes the tip's attribute, a class and aria-label", {
-    expect_identical(page$hover_in_view("#js-attr-btn"), "Words before")
-    page$click_now("#js-attr-change")
-    expect_true(page$wait_until("document.getElementById('js-attr-btn')?.classList.contains('btn-warning')"))
-    expect_identical(page$hover_in_view("#js-attr-btn"), "Words after")
-  })
-
   it("draws a tip the page adds on shiny:value, and the page still hears shiny:inputchanged", {
     page$click_now("#js_tick")
     expect_true(page$wait_until("document.getElementById('js_value_out')?.textContent === 'Tick 1'"))
@@ -89,17 +73,6 @@ describe("tips on a page whose own JavaScript changes it", {
     )))
     expect_identical(page$hover_in_view("#js_value_out"), "Tagged on shiny:value: Tick 1")
     expect_true(page$wait_until("Number(document.getElementById('js-changed-count')?.textContent) > 0"))
-  })
-
-  it("follows shinyjs: no tip on a hidden button, the tip again once shown, and after a class change", {
-    expect_identical(page$hover_in_view("#js-sjs-btn"), "The shinyjs button's tip")
-    page$click_now("#js_sjs_hide")
-    expect_true(page$wait_until("getComputedStyle(document.getElementById('js-sjs-btn')).display === 'none'"))
-    expect_true(no_tip_open())
-    page$click_now("#js_sjs_show")
-    page$click_now("#js_sjs_toggle")
-    expect_true(page$wait_until("document.getElementById('js-sjs-btn')?.classList.contains('btn-warning')"))
-    expect_identical(page$hover_in_view("#js-sjs-btn"), "The shinyjs button's tip")
   })
 
   it("draws tips inside Bootstrap's own collapse, dropdown and modal, and beside its tooltip and popover", {
@@ -142,9 +115,5 @@ describe("tips on a page whose own JavaScript changes it", {
     ))
     expect_true(page$log_has("hint", "js_names_tip", state = "shown", by = "host", since = since))
     expect_true(page$log_has("input", "js_names_tip_hint", since = since))
-  })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
   })
 })

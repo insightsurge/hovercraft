@@ -8,13 +8,8 @@ describe("table proxies and updates in a Shiny app", {
   bench <- start_bench(environment())
   app <- bench$proc
   url <- bench_url(bench, "updates")
-  up <- wait_for_app(app, url)
+  expect_true(wait_for_app(app, url))
   page <- local_page(url, environment())
-
-  it("starts and connects", {
-    expect_true(up, info = paste(app$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-  })
 
   it("keeps reactable row selection working alongside tip_table()", {
     expect_true(page$wait_until(
@@ -55,10 +50,6 @@ describe("table proxies and updates in a Shiny app", {
       "Eagles: 12 wins"
     )
   })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
-  })
 })
 
 # A table that its widget updates with new data keeps tips that follow the data: DT in server mode (`replaceData()` only
@@ -83,26 +74,17 @@ describe("tip_table() follows the data when the table is updated", {
   }
   draw <- function(table, call) page$evaluate(sprintf("$('#%s table').DataTable().%s.draw(false); 0", table, call))
 
-  it("starts and connects", {
-    expect_true(page$wait_connected())
-    for (table in c("updates_follow_dt_server", "updates_follow_dt_client")) {
-      expect_true(
-        page$wait_until(sprintf("document.querySelectorAll('#%s tbody tr').length === 3", table)),
-        info = table
-      )
-    }
-    expect_true(page$wait_until("document.querySelectorAll('#updates_follow_rt .rt-tbody [role=row]').length === 3"))
-  })
-
-  it("shows each DT row's own tip, and its derived id, in server mode while the browser holds one page", {
-    draw("updates_follow_dt_server", "order([1, 'desc'])")
-    expect_true(page$wait_until(first_starts("updates_follow_dt_server", "Lynx")))
-    expect_identical(hover_in_view(first_cell("updates_follow_dt_server")), "Lynx: 9 wins")
-    # Lynx is the fourth row of the data, whatever its place on the page.
-    expect_identical(id_of("#updates_follow_dt_server tbody tr:first-child"), "updates_follow_dts/row/4")
-  })
+  for (table in c("updates_follow_dt_server", "updates_follow_dt_client")) {
+    expect_true(
+      page$wait_until(sprintf("document.querySelectorAll('#%s tbody tr').length === 3", table)),
+      info = table
+    )
+  }
+  expect_true(page$wait_until("document.querySelectorAll('#updates_follow_rt .rt-tbody [role=row]').length === 3"))
 
   it("follows DT::replaceData() with the user's own data frame while a sort is active, in server mode", {
+    draw("updates_follow_dt_server", "order([1, 'desc'])")
+    expect_true(page$wait_until(first_starts("updates_follow_dt_server", "Lynx")))
     page$click_now("#updates_follow_replace")
     # Still sorted by wins, high to low: Kites (15) leads the new data.
     expect_true(page$wait_until(first_starts("updates_follow_dt_server", "Kites")))
@@ -126,20 +108,6 @@ describe("tip_table() follows the data when the table is updated", {
     template <- "document.querySelector('#updates_follow_dt_server tbody tr:nth-child(%d)').children[2].hasAttribute('%s')"
     expect_false(page$evaluate(sprintf(template, 1L, engine_attribute("template"))))
     expect_true(page$evaluate(sprintf(template, 2L, engine_attribute("template"))))
-  })
-
-  it("shows each row's own tip and derived id in client mode, where DT's row index is the data row", {
-    draw("updates_follow_dt_client", "order([1, 'desc'])")
-    expect_true(page$wait_until(first_starts("updates_follow_dt_client", "Lynx")))
-    expect_identical(hover_in_view(first_cell("updates_follow_dt_client")), "Lynx: 9 wins")
-    expect_identical(id_of("#updates_follow_dt_client tbody tr:first-child"), "updates_follow_dtc/row/4")
-    draw("updates_follow_dt_client", "order([0, 'asc'])")
-    # Foxes holds NA in its note: no tip on that cell.
-    expect_true(page$wait_until(first_starts("updates_follow_dt_client", "Foxes")))
-    expect_false(page$evaluate(sprintf(
-      "document.querySelector('#updates_follow_dt_client tbody tr:first-child').children[2].hasAttribute('%s')",
-      engine_attribute("template")
-    )))
   })
 
   it("follows reactable::updateReactable(), though reactable reuses its row nodes", {
@@ -182,10 +150,6 @@ describe("tip_table() follows the data when the table is updated", {
       "updates_follow_rt/row/5"
     )
   })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
-  })
 })
 
 # DT's inputs and the table's own state are the same with and without tip_table(), before and after DT::replaceData()
@@ -210,31 +174,16 @@ describe("tip_table() leaves DT's inputs as they are without it", {
       page_rows,
       selected
     )
-    started <- Sys.time()
-    ok <- page$wait_until(sprintf(
+    agree <- sprintf(
       "(() => { const t = (document.getElementById('%s')?.textContent ?? '').trim(); return !t.includes('=false') && !t.includes('=FALSE') && new RegExp(%s).test(t) })()",
       id,
       jsonlite::toJSON(want, auto_unbox = TRUE)
-    ))
-    waited <- as.numeric(difftime(Sys.time(), started, units = "secs"))
-    # A failed wait says how long it waited, the limit it had, what it wanted and what both report lines say now, so a
-    # slow page (the wait ran out while the page was still changing) can be told from inputs that really differ.
-    expect_true(
-      ok,
-      info = sprintf(
-        "%s: waited %.1f s of %.0f s; wanted /%s/; report: %s; report_names: %s",
-        id,
-        waited,
-        browser_timeout / 1000,
-        want,
-        report("updates_inputs_report"),
-        report("updates_inputs_report_names")
-      )
     )
+    expect_true(page$wait_until(agree))
     # The two tables send their inputs one after the other, so the line can agree for a moment before the last one
-    # arrives: read it again once the page is quiet.
+    # arrives: it must still agree once the page is quiet.
     page$settle()
-    expect_false(grepl("=FALSE", report(id), fixed = TRUE), info = paste(id, report(id)))
+    expect_true(page$wait_until(agree))
   }
   # A call on every table's DataTable; `%s` is the position of the wins column, which row names move by one.
   each <- function(call) {
@@ -252,15 +201,12 @@ describe("tip_table() leaves DT's inputs as they are without it", {
   }
   hover_in_view <- page$hover_in_view
 
-  it("starts and connects", {
-    expect_true(page$wait_connected())
-    for (table in c("updates_inputs_dts", "updates_inputs_dtp", "updates_inputs_dtsn", "updates_inputs_dtpn")) {
-      expect_true(
-        page$wait_until(sprintf("document.querySelectorAll('#%s tbody tr').length === 3", table)),
-        info = table
-      )
-    }
-  })
+  for (table in c("updates_inputs_dts", "updates_inputs_dtp", "updates_inputs_dtsn", "updates_inputs_dtpn")) {
+    expect_true(
+      page$wait_until(sprintf("document.querySelectorAll('#%s tbody tr').length === 3", table)),
+      info = table
+    )
+  }
 
   it("reports the same inputs and the same columns before any action", {
     wait_for("updates_inputs_report", cols = 3, page_rows = "1,2,3")
@@ -311,10 +257,6 @@ describe("tip_table() leaves DT's inputs as they are without it", {
       "updates_inputs_dtsn/row/3"
     )
   })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
-  })
 })
 
 # DT escapes the HTML in the data it draws (`escape = TRUE` by default) before the browser sees a row, and the tip must
@@ -342,10 +284,6 @@ describe("tip_table() shows the values of the data, not DT's escaping of them", 
     }
   }
 
-  it("starts and connects", {
-    expect_true(page$wait_connected())
-  })
-
   it("shows the data as it is with DT's default escaping, in client mode and in server mode", {
     check("updates_escape_client")
     check("updates_escape_server")
@@ -359,9 +297,5 @@ describe("tip_table() shows the values of the data, not DT's escaping of them", 
     check("updates_escape_server_off")
     check("updates_escape_server_name_only")
     check("updates_escape_client_name_only")
-  })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
   })
 })

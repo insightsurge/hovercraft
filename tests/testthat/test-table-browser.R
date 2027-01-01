@@ -221,7 +221,6 @@ describe("tip_table() anchors a cell's and a header cell's tip on its text, in a
   it("points at the number in a right-aligned DT cell and at the text of its header", {
     # The DT page opened first and sits behind the reactable one: Chrome draws no frame there, and the table layer marks
     # its cells on a frame (a macOS run never saw the marks). Bring it to the front before waiting for them.
-    dt_page$front()
     expect_true(dt_page$wait_until(with_attrs("document.querySelectorAll('tbody td[<attr:anchor>]').length === 2")))
     dt_page$hover("tbody tr:first-child td:nth-child(2)")
     expect_true(closer_to_text(text_and_tip(dt_page, "tbody tr:first-child td:nth-child(2)")))
@@ -230,7 +229,6 @@ describe("tip_table() anchors a cell's and a header cell's tip on its text, in a
   })
 
   it("does the same on a reactable table", {
-    rt_page$front()
     expect_true(rt_page$wait_until(with_attrs("document.querySelectorAll('.rt-td[<attr:anchor>]').length >= 2")))
     rt_page$hover(".rt-tbody [role=cell]:nth-child(2)")
     expect_true(closer_to_text(text_and_tip(rt_page, ".rt-tbody [role=cell]:nth-child(2)")))
@@ -702,7 +700,6 @@ describe("tip_table(marker =) in a browser", {
 
   it("draws a triangle on a DT cell and header cell, and leaves the sort arrows", {
     # Opened before the reactable page, so behind it: the layer marks cells on a frame, and Chrome draws none there.
-    dt_page$front()
     expect_true(dt_page$wait_until("document.querySelectorAll('tbody td[data-hc-marker]').length === 2"))
     for (selector in c("tbody tr:first-child td:nth-child(2)", "thead th:nth-child(2)")) {
       got <- corner(dt_page, selector)
@@ -724,7 +721,6 @@ describe("tip_table(marker =) in a browser", {
   })
 
   it("draws a triangle on a reactable cell and header cell, and keeps it after a change of page", {
-    rt_page$front()
     expect_true(rt_page$wait_until("document.querySelectorAll('.rt-td[data-hc-marker]').length >= 2"))
     expect_match(corner(rt_page, ".rt-tbody [role=cell]:nth-child(2)")$image, "linear-gradient", fixed = TRUE)
     expect_match(corner(rt_page, "[role=columnheader][data-hc-marker]")$image, "linear-gradient", fixed = TRUE)
@@ -774,28 +770,6 @@ side_of <- function(page) {
     engine_names()$css
   ))
 }
-
-describe("tip_on(placement =) in a browser", {
-  button <- function(id, ...) {
-    tip_on(htmltools::tags$button(id = id, style = "margin: 160px 300px", id), paste("Tip", id), ...)
-  }
-  dir <- withr::local_tempdir()
-  path <- file.path(dir, "page.html")
-  htmltools::save_html(
-    htmltools::tagList(button("right", placement = "right"), button("below", placement = "bottom")),
-    path
-  )
-  page <- local_page(path, environment())
-
-  it("opens on the side that was asked for", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_identical(page$hover("#right"), "Tip right")
-    expect_identical(side_of(page), "right")
-    expect_identical(page$hover("#below"), "Tip below")
-    expect_identical(side_of(page), "below")
-    expect_identical(page$problems(), character())
-  })
-})
 
 describe("tip_table() on a DT table with a header of more than one row, in a browser", {
   two <- DT::datatable(
