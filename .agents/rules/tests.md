@@ -1,3 +1,8 @@
+---
+description: "How tests are written, and what is worth one"
+trigger: always_on
+---
+
 # Tests
 
 How the tests run, the test kinds and the browser helpers: `tests/README.md`. The rules, each with what checks it:

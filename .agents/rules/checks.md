@@ -1,3 +1,8 @@
+---
+description: "The quality gate, CI and releases: what to run before a commit or a pull request"
+trigger: always_on
+---
+
 # Checks
 
 - **The pass mark is CRAN's:** R CMD check with 0 errors, 0 warnings and 0 notes. On top of that: style (Air, lintr,

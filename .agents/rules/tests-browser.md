@@ -1,4 +1,7 @@
 ---
+description: "Browser tests: what gets one, and how it is written"
+trigger: glob
+globs: "tests/**"
 paths:
   - "tests/**"
 ---

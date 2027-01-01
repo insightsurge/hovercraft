@@ -1,4 +1,7 @@
 ---
+description: "Public arguments, presets and compatibility of the exported functions"
+trigger: glob
+globs: "R/**/*.R,inst/book/**"
 paths:
   - "R/**/*.R"
   - "inst/book/**"

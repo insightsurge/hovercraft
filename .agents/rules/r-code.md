@@ -1,4 +1,7 @@
 ---
+description: "R code in R/ and tools/"
+trigger: glob
+globs: "R/**/*.R,tools/**/*.R"
 paths:
   - "R/**/*.R"
   - "tools/**/*.R"

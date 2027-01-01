@@ -1,4 +1,7 @@
 ---
+description: "What a release needs"
+trigger: glob
+globs: "tools/check-release.R,DESCRIPTION"
 paths:
   - "tools/check-release.R"
   - "DESCRIPTION"

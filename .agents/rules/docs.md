@@ -1,4 +1,7 @@
 ---
+description: "Help pages, README, NEWS and articles"
+trigger: glob
+globs: "man/**,README.md,NEWS.md,vignettes/**,_pkgdown.yml,R/**/*.R"
 paths:
   - "man/**"
   - "README.md"

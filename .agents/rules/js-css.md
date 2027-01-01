@@ -1,4 +1,7 @@
 ---
+description: "JavaScript and CSS in inst/, and the vendored engine"
+trigger: glob
+globs: "inst/**,tests/testthat/apps/testbench/www/**,tools/copy-engine.R"
 paths:
   - "inst/**"
   - "tests/testthat/apps/testbench/www/**"

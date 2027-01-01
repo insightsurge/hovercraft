@@ -132,7 +132,7 @@ describe("the test bench's helpers", {
   })
 })
 
-# The rules of .claude/rules/tests-browser.md that a script can read. Each one stands for a kind of test that failed on
+# The rules of .agents/rules/tests-browser.md that a script can read. Each one stands for a kind of test that failed on
 # one machine and not on another, or said nothing (#479).
 describe("the browser test files", {
   # Every `it()` opens a page or drives one, so the number of them is the time a run takes. Raise this only with the
