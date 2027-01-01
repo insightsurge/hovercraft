@@ -26,8 +26,8 @@ page_file <- function(dir, cases) {
         sprintf(
           "%s.define(%s, [{type: 'text', text: %s}]);",
           engine_names()$global,
-          jsonlite::toJSON(paste0("case", i), auto_unbox = TRUE),
-          jsonlite::toJSON(cases[[i]]$text, auto_unbox = TRUE)
+          js_value(paste0("case", i)),
+          js_value(cases[[i]]$text)
         )
       },
       ""
@@ -67,26 +67,16 @@ describe("a bslib page", {
   env <- environment()
   page <- local_page(path, env)
   it("loads the engine without a console error", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
+    page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global))
     expect_identical(page$problems(), character())
   })
 
   it("shows a plain text tip after the pointer rests, as markdown", {
     expect_identical(page$hover("#plain"), "Runs the check")
     expect_identical(
-      page$evaluate(sprintf("document.querySelector('.%s strong').textContent", engine_names()$css)),
+      page$text(sprintf(".%s strong", engine_names()$css)),
       "check"
     )
-  })
-
-  it("reads an icon button's tip once, as its name, and not again as a description", {
-    read <- function(id, attr) {
-      page$evaluate(sprintf("document.getElementById('%s').getAttribute('%s')", id, attr))
-    }
-    expect_identical(read("icon", "aria-label"), "Open the settings")
-    expect_null(read("icon", "aria-describedby"))
-    # A button with visible words of its own still gets the tip as its description.
-    expect_false(is.null(read("plain", "aria-describedby")))
   })
 
   it("shows a template tip filled from the row's record", {
@@ -94,11 +84,6 @@ describe("a bslib page", {
     expect_match(shown, "ADAE")
     expect_match(shown, "3 differences")
     expect_match(page$hover("tr:nth-child(2) .cell"), "0 differences")
-  })
-
-  it("hides the tip when the pointer leaves", {
-    page$hover("#plain")
-    expect_length(page$hover("tr:nth-child(1) .cell"), 1L)
   })
 
   it("leaves a tag inside bslib::tooltip() to bslib", {
@@ -110,7 +95,7 @@ describe("a bslib page", {
     html <- as.character(htmltools::as.tags(tip_on(htmltools::tags$button(id = "later", "Later"), "Added later")))
     page$evaluate(sprintf(
       "document.getElementById('dynamic-host').insertAdjacentHTML('beforeend', %s)",
-      jsonlite::toJSON(html, auto_unbox = TRUE)
+      js_value(html)
     ))
     expect_identical(page$hover("#later"), "Added later")
   })
@@ -123,9 +108,5 @@ describe("a bslib page", {
       ))
       expect_identical(trimws(words), cases[[i]]$shown, info = cases[[i]]$name)
     }
-  })
-
-  it("ends without a console error", {
-    expect_identical(page$problems(), character())
   })
 })

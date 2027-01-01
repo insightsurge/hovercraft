@@ -129,6 +129,14 @@ describe("tip_on(marker =)", {
     expect_match(html, "&#8288;<span class=\"hc-marker-icon\"", fixed = TRUE)
   })
 
+  it("writes no space between the last word and a custom icon, where a browser could start a new line", {
+    icon <- "&#8288;<span class=\"hc-marker-icon\""
+    words <- htmltools::tags$span(tabindex = "0", "the last word")
+    expect_match(as.character(marked(words, htmltools::tags$b("?"))), paste0("the last word", icon), fixed = TRUE)
+    inside <- htmltools::tags$span(tabindex = "0", "the", htmltools::tags$b("last word"))
+    expect_match(as.character(marked(inside, htmltools::tags$b("?"))), paste0("last word</b>", icon), fixed = TRUE)
+  })
+
   it("takes a bare tag as the icon, and the built-in icon draws no child", {
     expect_identical(
       as.character(marked(span(), htmltools::tags$b("?"))),
@@ -197,7 +205,7 @@ describe("tip_on(marker =)", {
     expect_false(grepl("hc-marker-text\">14.8%", html, fixed = TRUE))
     expect_identical(attr_of(under, marker_attribute("text")), "words")
     icon <- as.character(marked(box(), htmltools::tags$b("?")))
-    expect_match(icon, "Flagged\\s*&#8288;<span class=\"hc-marker-icon\"")
+    expect_match(icon, "Flagged&#8288;<span class=\"hc-marker-icon\"", fixed = TRUE)
     expect_match(icon, "</span>\\s*</p>")
     builtin <- marked(box(), "icon")
     expect_false(grepl("hc-marker-icon", as.character(builtin), fixed = TRUE))

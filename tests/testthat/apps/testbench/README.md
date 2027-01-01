@@ -56,4 +56,5 @@ same lines are in `window.benchLog` for the browser's console and for the tests.
 the spots match; `test-bench-browser.R`, `test-bench-js-browser.R`, `test-practice-browser.R`,
 `test-practice-table-browser.R` and `test-leak-browser.R` drive it in Chrome, and
 the scenarios are tested tab by tab in `test-bench-<tab>-browser.R` (helpers in `helper-bench-scenarios.R`). The `tests`
-column of `scenarios.csv` names the file for each scenario.
+column of `scenarios.csv` names the file for each scenario, or says `engine` where the hovercraft tip engine's own tests
+cover it and no test here repeats it.

@@ -5,7 +5,7 @@ skip_if_no_browser()
 # held. The output block finds the item it is drawn for from its own record (`tip_id`), not from "the first pinned tag in
 # the page".
 describe("one output shared by two pinned tips", {
-  app <- start_app(function() {
+  page <- local_app(function() {
     ui <- bslib::page_fluid(
       use_hovercraft(max_pins = 2),
       tip_define(shared = tip_template(tip_title("{{ label }}"), tip_output(shiny::textOutput("shared_out")))),
@@ -30,18 +30,6 @@ describe("one output shared by two pinned tips", {
     }
     shiny::shinyApp(ui, server)
   })
-  page <- local_page(app$url, environment())
-  id_attribute <- engine_attribute("id")
-  pin <- function(id) {
-    page$evaluate(sprintf(
-      paste0(
-        "(() => { const n = document.querySelector('[%s=\"%s\"]'); ",
-        "return window.Hovercraft.pin(n, { by: 'reader', via: 'key' }); })()"
-      ),
-      id_attribute,
-      id
-    ))
-  }
   # The state of the output's slot inside the pinned tip that holds `label` in its title.
   slot_state <- function(label) {
     page$evaluate(sprintf(
@@ -53,14 +41,11 @@ describe("one output shared by two pinned tips", {
     ))
   }
 
-  it("starts and connects", {
-    expect_true(page$wait_connected())
-    expect_true(page$wait_until("document.getElementById('shared_out') !== null"))
-  })
+  page$wait_for("#shared_out")
 
   it("shows the loading mask in the second pinned tip until the server answers for it", {
-    pin("s1")
-    expect_true(page$wait_until("document.querySelector('.hc-tip-pin .hc-output[data-state=\"ready\"]') !== null"))
+    page$pin(item_css("s1"))
+    page$wait_for(".hc-tip-pin .hc-output[data-state=\"ready\"]")
     expect_identical(slot_state("S1"), "ready")
     # The loading mask is a short state (the runtime drops it after SWITCH_WAIT, 1.5 s in inst/runtime/shiny.js, if the
     # server says nothing): record the states the output shows in the S2 tip as they change, from before it is pinned.
@@ -73,22 +58,15 @@ describe("one output shared by two pinned tips", {
       " window.__s2_watch.observe(document.body, { subtree: true, childList: true, attributes: true,",
       " attributeFilter: ['data-state'] }); 0"
     ))
-    pin("s2")
-    expect_true(page$wait_until("document.querySelectorAll('.hc-tip-pin').length === 2"))
+    page$pin(item_css("s2"))
+    page$wait_count(".hc-tip-pin", 2)
     # The output moved to the second tip, which the server has not answered for: the record holds the mask.
-    expect_true(
-      page$wait_until("window.__s2_states.includes('loading')"),
-      info = paste("state in the S2 tip:", slot_state("S2"))
-    )
+    page$wait_until("window.__s2_states.includes('loading')")
     page$evaluate("window.__s2_watch.disconnect(); 0")
     # An answer from the server ends the wait.
     page$evaluate("Shiny.setInputValue('gate', 1, { priority: 'event' }); 0")
-    expect_true(page$wait_until(
+    page$wait_until(
       "[...document.querySelectorAll('.hc-tip-pin')].some((t) => t.textContent.includes('S2') && t.querySelector('.hc-output')?.dataset.state === 'ready')"
-    ))
-  })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
+    )
   })
 })

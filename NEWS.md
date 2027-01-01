@@ -1,5 +1,7 @@
 # hovercraft (development version)
 
+* A custom icon of `tip_marker("icon", icon = )` stays on the line of the last word at every width. A line break in the tag's HTML let it move to a line of its own, as the built-in icon never did.
+
 This version is about looks and content: more presets, a style you can build part by part, and tips that hold HTML. Much of it is experimental and may still change; each help page says which parts.
 
 ## Looks

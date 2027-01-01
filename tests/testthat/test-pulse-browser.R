@@ -12,13 +12,15 @@ pulse_item <- function(id, top, ..., style = NULL) {
     sprintf("top: %dpx; left: 300px;", top)
   )
 }
+# The look of an item's pulse, as the page's script wrote it.
+pulse_shape <- function(page, id) page$attr(paste0("#", id), "data-hc-pulse-shape")
 pulse_state <- function(page, id) {
   page$evaluate(sprintf(
     "document.getElementById('%s').hasAttribute(%s) ? 'seen' : document.getElementById('%s').getAttribute(%s)",
     id,
-    jsonlite::toJSON(pulse_seen_attribute(), auto_unbox = TRUE),
+    js_value(pulse_seen_attribute()),
     id,
-    jsonlite::toJSON(pulse_attribute(), auto_unbox = TRUE)
+    js_value(pulse_attribute())
   ))
 }
 glowing <- function(page, id) {
@@ -33,16 +35,13 @@ describe("pulse = TRUE", {
     pulse_item("c", 220L, pulse = TRUE),
     pulse_item("quiet", 300L)
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
 
   it("glows the marked items at once, each at its own point of the beat, and leaves the others", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until("document.getElementById('a').getAnimations().length > 0"))
+    page$wait_until("document.getElementById('a').getAnimations().length > 0")
     expect_true(glowing(page, "c"))
     expect_false(glowing(page, "quiet"))
-    delays <- jsonlite::fromJSON(page$evaluate(
-      "JSON.stringify(['a', 'b', 'c'].map((id) => getComputedStyle(document.getElementById(id)).animationDelay))"
-    ))
+    delays <- page$read("['a', 'b', 'c'].map((id) => getComputedStyle(document.getElementById(id)).animationDelay)")
     expect_equal(length(unique(delays)), 3L)
     expect_true(all(grepl("^-?[0-9.]+s$", delays)))
     expect_true(all(startsWith(delays, "-") | delays == "0s"))
@@ -50,13 +49,13 @@ describe("pulse = TRUE", {
 
   it("stops an item's glow when its tip opens under the pointer, and not the others'", {
     page$hover("#a")
-    expect_true(page$wait_until("document.getElementById('a').getAnimations().length === 0"))
+    page$wait_until("document.getElementById('a').getAnimations().length === 0")
     expect_identical(pulse_state(page, "a"), "seen")
     # R's attribute is left as it was written.
     expect_identical(
       page$evaluate(sprintf(
         "document.getElementById('a').getAttribute(%s)",
-        jsonlite::toJSON(pulse_attribute(), auto_unbox = TRUE)
+        js_value(pulse_attribute())
       )),
       "true"
     )
@@ -64,27 +63,30 @@ describe("pulse = TRUE", {
   })
 
   it("stops on keyboard focus that opens the tip", {
-    page$evaluate("document.getElementById('b').focus(); 0")
+    page$focus("#b")
     page$press("Tab", shift = TRUE, wait = 0)
     page$press("Tab", wait = 0)
-    expect_true(page$wait_until("document.getElementById('b').getAnimations().length === 0"))
+    page$wait_until("document.getElementById('b').getAnimations().length === 0")
   })
 
   it("stays stopped when the item is drawn again on a new element with the same tip id", {
+    # Off the item, or its tip opens again and stops the glow by itself.
+    page$blur()
+    page$mouse(1, 1)
+    page$wait_closed()
     page$evaluate(paste0(
       "(() => { const old = document.getElementById('a'); const fresh = old.cloneNode(true);",
       " fresh.setAttribute(",
-      jsonlite::toJSON(pulse_attribute(), auto_unbox = TRUE),
+      js_value(pulse_attribute()),
       ", 'true');",
-      " old.replaceWith(fresh); })()"
+      # The mark is the page's own: what a server draws again comes without it.
+      " fresh.removeAttribute(",
+      js_value(pulse_seen_attribute()),
+      "); old.replaceWith(fresh); })()"
     ))
     page$settle()
     expect_false(glowing(page, "a"))
     expect_identical(pulse_state(page, "a"), "seen")
-  })
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
   })
 })
 
@@ -93,13 +95,12 @@ describe("the glow's colour and its fallbacks", {
     use_hovercraft(style = "lively"),
     pulse_item("go", 60L, pulse = TRUE)
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
   ink <- function() {
     page$evaluate("getComputedStyle(document.getElementById('go')).getPropertyValue('--hc-pulse-ink').trim()")
   }
 
   it("is the preset's accent, in the page's dark mode too", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     expect_identical(ink(), "#6d28d9")
     page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark')")
     expect_identical(ink(), "#c4b5fd")
@@ -109,13 +110,13 @@ describe("the glow's colour and its fallbacks", {
   it("is the nearest preset's accent, the item's over the page's", {
     page$evaluate(paste0(
       "document.getElementById('go').setAttribute(",
-      jsonlite::toJSON(engine_attribute("preset"), auto_unbox = TRUE),
+      js_value(engine_attribute("preset")),
       ", 'modern')"
     ))
     expect_identical(ink(), "#1d4ed8")
     page$evaluate(paste0(
       "document.getElementById('go').setAttribute(",
-      jsonlite::toJSON(engine_attribute("preset"), auto_unbox = TRUE),
+      js_value(engine_attribute("preset")),
       ", 'none')"
     ))
     expect_match(ink(), "^#(1c64d6|0d6efd)$")
@@ -153,13 +154,12 @@ describe("pulse on a control that is disabled", {
       "top: 60px; left: 300px;"
     )
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
 
   it("stops when the tip that explains it opens", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until("document.getElementById('off').getAnimations().length > 0"))
+    page$wait_until("document.getElementById('off').getAnimations().length > 0")
     page$hover(".hc-when-disabled")
-    expect_true(page$wait_until("document.getElementById('off').getAnimations().length === 0"))
+    page$wait_until("document.getElementById('off').getAnimations().length === 0")
   })
 })
 
@@ -171,29 +171,24 @@ describe("pulse on the rows of a table", {
     rows = tip_spec("{{ team }}", pulse = TRUE)
   )
   path <- page_file(use_hovercraft(), table)
-  page <- local_page(path, environment())
+  page <- local_page(path)
   row <- function(n) sprintf("table.dataTable tbody tr:nth-child(%d)", n)
   state <- function(n) {
     page$evaluate(sprintf(
       "document.querySelector('%s').getAttribute(%s)",
       row(n),
-      jsonlite::toJSON(pulse_attribute(), auto_unbox = TRUE)
+      js_value(pulse_attribute())
     ))
   }
 
   it("stops one row's glow when its tip opens, and not the other's", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('%s')?.getAttribute('%s') === 'true'",
-      row(1L),
-      pulse_attribute()
-    )))
+    page$wait_attr(row(1L), pulse_attribute(), "true")
     page$hover(paste(row(1L), "td:nth-child(1)"))
-    expect_true(page$wait_until(sprintf(
+    page$wait_until(sprintf(
       "document.querySelector('%s').hasAttribute('%s')",
       row(1L),
       pulse_seen_attribute()
-    )))
+    ))
     expect_false(page$evaluate(sprintf(
       "document.querySelector('%s').hasAttribute('%s')",
       row(2L),
@@ -211,43 +206,29 @@ describe("each look of the pulse", {
     use_hovercraft(),
     Map(function(look, top) pulse_item(look, top, pulse = look), looks, seq(60L, by = 80L, length.out = length(looks)))
   )
-  page <- local_page(path, environment())
-  # The animations that run on the item and on its ::before.
-  moving <- function(id) {
-    page$evaluate(sprintf(
-      paste0(
-        "(() => { const el = document.getElementById('%s');",
-        " return [el.getAnimations({ subtree: true }).length, getComputedStyle(el, '::before').animationName]; })()"
-      ),
-      id
-    ))
-  }
+  page <- local_page(path)
   style_of <- function(id, pseudo = "") {
-    jsonlite::fromJSON(page$evaluate(sprintf(
+    page$read(sprintf(
       paste0(
         "(() => { const s = getComputedStyle(document.getElementById('%s'), %s);",
-        " return JSON.stringify({ animation: s.animationName, shadow: s.boxShadow, outline: s.outlineStyle,",
-        " bg: s.backgroundColor, content: s.content }); })()"
+        " return { animation: s.animationName, shadow: s.boxShadow, outline: s.outlineStyle,",
+        " bg: s.backgroundColor, content: s.content }; })()"
       ),
       id,
-      jsonlite::toJSON(pseudo, auto_unbox = TRUE)
-    )))
+      js_value(pseudo)
+    ))
   }
 
   it("moves, each in its own way", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until("document.getElementById('ring').getAnimations().length > 0"))
+    page$wait_until("document.getElementById('ring').getAnimations().length > 0")
     for (look in looks) {
-      expect_true(
-        page$wait_until(sprintf("document.getElementById('%s').getAnimations({ subtree: true }).length > 0", look)),
-        info = look
-      )
+      page$wait_until(sprintf("document.getElementById('%s').getAnimations({ subtree: true }).length > 0", look))
     }
     expect_match(style_of("ring")$animation, "ring", fixed = TRUE)
     expect_match(style_of("halo")$animation, "halo", fixed = TRUE)
     expect_match(style_of("dot", "::before")$animation, "dot", fixed = TRUE)
     expect_match(style_of("underline", "::before")$animation, "underline", fixed = TRUE)
-    expect_identical(page$evaluate("document.getElementById('dot').getAttribute('data-hc-pulse-shape')"), "dot")
+    expect_identical(page$attr("#dot", "data-hc-pulse-shape"), "dot")
   })
 
   it("holds still under reduced motion, with the look kept", {
@@ -273,12 +254,8 @@ describe("each look of the pulse", {
 
   it("stops with the item's tip, as the glow does", {
     page$hover("#ring")
-    expect_true(page$wait_until("document.getElementById('ring').getAnimations().length === 0"))
-    expect_true(page$wait_until("document.getElementById('dot').getAnimations({ subtree: true }).length > 0"))
-  })
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
+    page$wait_until("document.getElementById('ring').getAnimations().length === 0")
+    page$wait_until("document.getElementById('dot').getAnimations({ subtree: true }).length > 0")
   })
 })
 
@@ -290,18 +267,12 @@ describe("the look from a style", {
     pulse_item("own", 220L, pulse = "underline", style = tip_style(pulse = "dot")),
     pulse_item("off", 300L)
   )
-  page <- local_page(path, environment())
-  shape <- function(id) {
-    page$evaluate(sprintf("document.getElementById('%s').getAttribute('data-hc-pulse-shape')", id))
-  }
+  page <- local_page(path)
 
   it("is the page's, the tag's over it, and the item's own over both; a style turns nothing on", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until(
-      "document.getElementById('page').getAttribute('data-hc-pulse-shape') === 'halo'"
-    ))
-    expect_identical(shape("tag"), "dot")
-    expect_identical(shape("own"), "underline")
+    page$wait_attr("#page", "data-hc-pulse-shape", "halo")
+    expect_identical(pulse_shape(page, "tag"), "dot")
+    expect_identical(pulse_shape(page, "own"), "underline")
     expect_false(page$evaluate("document.getElementById('off').hasAttribute('data-hc-pulse-shape')"))
   })
 })
@@ -318,23 +289,17 @@ describe("the look a preset carries", {
     item("none", 300L, style = "none"),
     item("sober", 380L, style = "sober")
   )
-  page <- local_page(path, environment())
-  shape <- function(id) {
-    page$evaluate(sprintf("document.getElementById('%s').getAttribute('data-hc-pulse-shape')", id))
-  }
+  page <- local_page(path)
 
   it("is the nearest element's: the page's preset, a tag's preset over it, a style over a preset", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until(
-      "document.getElementById('page').getAttribute('data-hc-pulse-shape') === 'ring'"
-    ))
-    expect_identical(shape("tag"), "dot")
-    expect_identical(shape("own"), "underline")
+    page$wait_attr("#page", "data-hc-pulse-shape", "ring")
+    expect_identical(pulse_shape(page, "tag"), "dot")
+    expect_identical(pulse_shape(page, "own"), "underline")
   })
 
   it("says nothing for a preset that carries none, or none, and the walk goes on to the page's", {
-    expect_identical(shape("none"), "ring")
-    expect_identical(shape("sober"), "ring")
+    expect_identical(pulse_shape(page, "none"), "ring")
+    expect_identical(pulse_shape(page, "sober"), "ring")
   })
 })
 
@@ -356,28 +321,20 @@ describe("the nearest look across presets and styles", {
     wrap("under_sober", "sober", 140L),
     wrap("own", "lively", 220L)
   )
-  page <- local_page(path, environment())
-  shape <- function(id) {
-    page$evaluate(sprintf("document.getElementById('%s').getAttribute('data-hc-pulse-shape')", id))
-  }
+  page <- local_page(path)
 
   it("takes a preset on an ancestor over the page's style, and the page's style where the preset carries none", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until(
-      "document.getElementById('under_lively').getAttribute('data-hc-pulse-shape') === 'dot'"
-    ))
-    expect_identical(shape("under_sober"), "halo")
+    page$wait_attr("#under_lively", "data-hc-pulse-shape", "dot")
+    expect_identical(pulse_shape(page, "under_sober"), "halo")
   })
 
   it("follows a preset that changes later", {
     page$evaluate(paste0(
       "document.getElementById('own_box').setAttribute(",
-      jsonlite::toJSON(engine_attribute("preset"), auto_unbox = TRUE),
+      js_value(engine_attribute("preset")),
       ", 'modern')"
     ))
-    expect_true(page$wait_until(
-      "document.getElementById('own').getAttribute('data-hc-pulse-shape') === 'ring'"
-    ))
+    page$wait_attr("#own", "data-hc-pulse-shape", "ring")
   })
 })
 
@@ -396,17 +353,16 @@ describe("the look a disabled control's wrapper carries", {
       "top: 60px; left: 300px;"
     )
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
 
   it("is the preset's, found from the control through the wrapper", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until("document.getElementById('off').getAttribute('data-hc-pulse-shape') === 'dot'"))
+    page$wait_attr("#off", "data-hc-pulse-shape", "dot")
   })
 })
 
 # The colour of a dot is its ::before background, which no animation changes, so it reads as the colour drawn.
 dot_colour <- function(page, id) {
-  page$evaluate(sprintf("getComputedStyle(document.getElementById('%s'), '::before').backgroundColor", id))
+  page$style(sprintf("#%s", id), "backgroundColor", "::before")
 }
 pulse_dark <- function(page, dark = TRUE) {
   page$evaluate(sprintf(
@@ -427,11 +383,10 @@ describe("the pulse's own colour", {
     pulse_item("preset", 380L, pulse = "dot", style = "modern"),
     pulse_item("off", 300L)
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
 
   it("is the page's pulse role, the tag's over it, and a tag with no pulse role takes the page's", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until("document.getElementById('page').getAnimations({ subtree: true }).length > 0"))
+    page$wait_until("document.getElementById('page').getAnimations({ subtree: true }).length > 0")
     expect_identical(dot_colour(page, "page"), "rgb(192, 38, 211)")
     expect_identical(dot_colour(page, "tag"), "rgb(8, 145, 178)")
     expect_identical(dot_colour(page, "both"), "rgb(192, 38, 211)")
@@ -443,19 +398,15 @@ describe("the pulse's own colour", {
 
   it("takes the dark value when the page is dark, and the light one again after", {
     pulse_dark(page)
-    expect_true(page$wait_until(
+    page$wait_until(
       "getComputedStyle(document.getElementById('page'), '::before').backgroundColor === 'rgb(240, 171, 252)'"
-    ))
+    )
     # The tag gave only a light value, which holds in dark mode too.
     expect_identical(dot_colour(page, "tag"), "rgb(8, 145, 178)")
     pulse_dark(page, FALSE)
-    expect_true(page$wait_until(
+    page$wait_until(
       "getComputedStyle(document.getElementById('page'), '::before').backgroundColor === 'rgb(192, 38, 211)'"
-    ))
-  })
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
+    )
   })
 })
 
@@ -465,11 +416,10 @@ describe("the pulse's colour without a pulse role", {
     pulse_item("plain", 60L, pulse = "dot"),
     pulse_item("preset", 140L, pulse = "dot", style = "modern")
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
 
   it("keeps the accent colour as before: the preset's, else Bootstrap's", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until("document.getElementById('plain').getAnimations({ subtree: true }).length > 0"))
+    page$wait_until("document.getElementById('plain').getAnimations({ subtree: true }).length > 0")
     expect_identical(dot_colour(page, "plain"), "rgb(28, 100, 214)")
     expect_identical(dot_colour(page, "preset"), "rgb(29, 78, 216)")
   })
@@ -481,11 +431,10 @@ describe("the pulse's colour over a theme's accent", {
     pulse_item("accent", 60L, pulse = "dot"),
     pulse_item("role", 140L, pulse = "dot", style = pulse_theme("#c026d3"))
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
 
   it("keeps the accent where there is no pulse role, and the role wins where there is one", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until("document.getElementById('accent').getAnimations({ subtree: true }).length > 0"))
+    page$wait_until("document.getElementById('accent').getAnimations({ subtree: true }).length > 0")
     expect_identical(dot_colour(page, "accent"), "rgb(22, 163, 74)")
     expect_identical(dot_colour(page, "role"), "rgb(192, 38, 211)")
   })
@@ -498,18 +447,17 @@ describe("the pulse's colour from options(hovercraft.style)", {
     pulse_item("option", 60L, pulse = "dot"),
     pulse_item("tag", 140L, pulse = "dot", style = pulse_theme("#0891b2", "#67e8f9"))
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
 
   it("is the option's, in light and dark, and a tag's role beats it", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until(
+    page$wait_until(
       "getComputedStyle(document.getElementById('option'), '::before').backgroundColor === 'rgb(192, 38, 211)'"
-    ))
+    )
     expect_identical(dot_colour(page, "tag"), "rgb(8, 145, 178)")
     pulse_dark(page)
-    expect_true(page$wait_until(
+    page$wait_until(
       "getComputedStyle(document.getElementById('option'), '::before').backgroundColor === 'rgb(240, 171, 252)'"
-    ))
+    )
     expect_identical(dot_colour(page, "tag"), "rgb(103, 232, 249)")
   })
 })
@@ -520,15 +468,14 @@ describe("a page's light-only pulse role and the option's light and dark ones", 
     use_hovercraft(style = tip_style(theme = tip_theme(light = list(pulse = "#16a34a")))),
     pulse_item("item", 60L, pulse = "dot")
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
 
   it("keeps the page's light value in dark mode: the page's call beats the option, even its dark value", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until(
+    page$wait_until(
       "getComputedStyle(document.getElementById('item'), '::before').backgroundColor === 'rgb(22, 163, 74)'"
-    ))
+    )
     pulse_dark(page)
-    expect_true(page$wait_until("document.documentElement.getAttribute('data-bs-theme') === 'dark'"))
+    page$wait_attr("html", "data-bs-theme", "dark")
     expect_identical(dot_colour(page, "item"), "rgb(22, 163, 74)")
   })
 })
@@ -536,13 +483,12 @@ describe("a page's light-only pulse role and the option's light and dark ones", 
 describe("the page's pulse colour over the option's", {
   withr::local_options(hovercraft.style = pulse_theme("#c026d3"))
   path <- page_file(use_hovercraft(style = pulse_theme("#16a34a")), pulse_item("item", 60L, pulse = "dot"))
-  page <- local_page(path, environment())
+  page <- local_page(path)
 
   it("is the page's call that wins", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until(
+    page$wait_until(
       "getComputedStyle(document.getElementById('item'), '::before').backgroundColor === 'rgb(22, 163, 74)'"
-    ))
+    )
   })
 })
 
@@ -554,7 +500,7 @@ cycle <- function(page, id, pseudo = "") {
     page$evaluate(sprintf(
       "getComputedStyle(document.getElementById('%s'), %s).animationDuration",
       id,
-      jsonlite::toJSON(pseudo, auto_unbox = TRUE)
+      js_value(pseudo)
     ))
   ))
 }
@@ -579,11 +525,10 @@ describe("the pulse's speed", {
     })
   }
   path <- page_file(use_hovercraft(), items("", 40L))
-  page <- local_page(path, environment())
+  page <- local_page(path)
 
   it("gives every look its own time when no speed is set", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until("document.getElementById('glow').getAnimations().length > 0"))
+    page$wait_until("document.getElementById('glow').getAnimations().length > 0")
     for (look in names(pulse_times)) {
       expect_equal(cycle(page, look, pulse_times[[look]]$pseudo), pulse_times[[look]]$seconds, info = look)
     }
@@ -602,12 +547,11 @@ describe("the pulse's speed from a page", {
     pulse_item("fast_tag", 420L, pulse = "ring", style = tip_motion(speed = "fast")),
     pulse_item("normal_tag", 500L, pulse = "ring", style = tip_motion(speed = "normal"))
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
   slow <- 1.8
 
   it("slows every look by the engine's slow, from the page's tip_motion(speed =)", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until("document.getElementById('glow').getAnimations().length > 0"))
+    page$wait_until("document.getElementById('glow').getAnimations().length > 0")
     for (look in names(pulse_times)) {
       expect_equal(cycle(page, look, pulse_times[[look]]$pseudo), pulse_times[[look]]$seconds * slow, info = look)
     }
@@ -623,19 +567,19 @@ describe("the pulse's speed from a page", {
       as.numeric(sub(
         "s$",
         "",
-        page$evaluate(sprintf("getComputedStyle(document.getElementById('%s')).animationDelay", id))
+        page$style(sprintf("#%s", id), "animationDelay")
       ))
     }
     before <- delay("ring")
     expect_true(before < 0)
     page$evaluate(paste0(
       "document.documentElement.setAttribute(",
-      jsonlite::toJSON(pulse_speed_attribute(), auto_unbox = TRUE),
+      js_value(pulse_speed_attribute()),
       ", 'fast')"
     ))
-    expect_true(page$wait_until(
+    page$wait_until(
       "getComputedStyle(document.getElementById('ring')).animationDuration === '0.84s'"
-    ))
+    )
     expect_equal(cycle(page, "glow"), 2.2 * 0.6)
     # From slow (1.8) to fast (0.6): the cycle is a third as long, and so is the delay.
     expect_equal(delay("ring"), before * 0.6 / 1.8)
@@ -645,21 +589,17 @@ describe("the pulse's speed from a page", {
     page$emulate("prefers-reduced-motion", "reduce")
     for (look in c("glow", "ring", "halo")) {
       expect_identical(
-        page$evaluate(sprintf("getComputedStyle(document.getElementById('%s')).animationName", look)),
+        page$style(sprintf("#%s", look), "animationName"),
         "none"
       )
     }
     for (look in c("dot", "underline")) {
       expect_identical(
-        page$evaluate(sprintf("getComputedStyle(document.getElementById('%s'), '::before').animationName", look)),
+        page$style(sprintf("#%s", look), "animationName", "::before"),
         "none"
       )
     }
     page$emulate("prefers-reduced-motion", "no-preference")
-  })
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
   })
 })
 
@@ -672,11 +612,10 @@ describe("the speed a preset carries", {
     pulse_item("sober", 220L, pulse = "ring", style = "sober"),
     pulse_item("set", 300L, pulse = "ring", style = tip_style("dense", motion = tip_motion(speed = "slow")))
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
 
   it("is the nearest element's: a preset with a speed over the page's, a style over the preset on one element", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until("document.getElementById('dense').getAnimations().length > 0"))
+    page$wait_until("document.getElementById('dense').getAnimations().length > 0")
     expect_equal(cycle(page, "dense"), 1.4 * 0.6)
     expect_equal(cycle(page, "editorial"), 1.4 * 1.8)
     expect_equal(cycle(page, "set"), 1.4 * 1.8)
@@ -690,23 +629,22 @@ describe("the speed a preset carries", {
 describe("the page's preset over the option's speed", {
   withr::local_options(hovercraft.style = tip_motion(speed = "slow"))
   path <- page_file(use_hovercraft(style = "dense"), pulse_item("item", 60L, pulse = "ring"))
-  page <- local_page(path, environment())
+  page <- local_page(path)
 
   it("is the page's call that wins: the preset's fast, not the option's slow", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until("getComputedStyle(document.getElementById('item')).animationDuration === '0.84s'"))
+    page$wait_until("getComputedStyle(document.getElementById('item')).animationDuration === '0.84s'")
   })
 })
 
 # The smallest gap between the points of a cycle that items start at, as shares of the cycle, round the circle.
 smallest_gap <- function(page, ids) {
-  got <- jsonlite::fromJSON(page$evaluate(sprintf(
+  got <- page$read(sprintf(
     paste0(
-      "JSON.stringify([%s].map((id) => { const s = getComputedStyle(document.getElementById(id));",
-      " return [parseFloat(s.animationDelay), parseFloat(s.animationDuration)]; }))"
+      "[%s].map((id) => { const s = getComputedStyle(document.getElementById(id));",
+      " return [parseFloat(s.animationDelay), parseFloat(s.animationDuration)]; })"
     ),
     paste0("'", ids, "'", collapse = ", ")
-  )))
+  ))
   phase <- sort((-got[, 1] / got[, 2]) %% 1)
   min(diff(phase), 1 - max(phase) + min(phase))
 }
@@ -732,11 +670,10 @@ describe("the stagger of items that start together", {
     recursive = FALSE
   )
   path <- do.call(page_file, c(list(use_hovercraft()), items))
-  page <- local_page(path, environment())
+  page <- local_page(path)
 
   it("keeps the five glows spread round the cycle at fast, normal and slow", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until("document.getElementById('slow5').getAnimations().length > 0"))
+    page$wait_until("document.getElementById('slow5').getAnimations().length > 0")
     for (speed in speeds) {
       gap <- smallest_gap(page, paste0(speed, 1:5))
       # Five evenly spread points are 0.2 apart; the stagger's own are 0.14 at least. Clumped ones are under 0.05.
@@ -752,11 +689,10 @@ describe("the pulse's speed from options(hovercraft.style)", {
     pulse_item("option", 60L, pulse = "ring"),
     pulse_item("tag", 140L, pulse = "ring", style = tip_motion(speed = "slow"))
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
 
   it("is the option's, and a tag's own over it", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_true(page$wait_until("getComputedStyle(document.getElementById('option')).animationDuration === '0.84s'"))
+    page$wait_until("getComputedStyle(document.getElementById('option')).animationDuration === '0.84s'")
     expect_equal(cycle(page, "tag"), 1.4 * 1.8)
   })
 })

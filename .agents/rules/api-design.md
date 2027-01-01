@@ -1,4 +1,6 @@
 ---
+description: "Read before changing a public argument, a preset or a default in R/, or the book (inst/book/)"
+trigger: model_decision
 paths:
   - "R/**/*.R"
   - "inst/book/**"
@@ -23,7 +25,7 @@ checks it.
 
 - **A preset is a starting look.** Every part a preset sets can be changed with `tip_style(<preset>, ...)` one value at
   a time; what is left out stays the preset's. A new look part comes with a preset key in the engine, a `tip_style()`
-  argument and a browser test that it edits a preset. `test-style-browser.R`.
+  argument and a row in `test-looks-browser.R` that it reaches the drawn tip.
 - **The nearest value wins, value by value.** A tag beats its page, the page beats `options(hovercraft.style)`, and a
   setting beats a preset on the same element; a preset on a nearer element beats a setting farther out. Named lists
   (`labels`, `icons`, motion's parts) merge key by key. A test per part.

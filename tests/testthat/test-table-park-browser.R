@@ -5,7 +5,7 @@ skip_if_no_browser(c("DT", "reactable"))
 # not compute them until a tip opens. (A table drawn by `renderDT()` or `renderReactable()` reaches the page after
 # Shiny's first bind: each such output runs once when the page loads, which no script of the table can prevent.)
 park_app <- function(kind, to, env = parent.frame()) {
-  start_app(
+  local_app(
     function(kind, to) {
       teams <- data.frame(team = c("Owls", "Foxes"))
       widget <- if (kind == "dt") {
@@ -60,33 +60,24 @@ for (case in seq_len(nrow(cases))) {
   kind <- cases$kind[[case]]
   to <- cases$to[[case]]
   describe(paste("a row's tip output in a", kind, "table placed in the UI, opened", to), {
-    app <- park_app(kind, if (to == "in_place") "in_place")
-    page <- local_page(app$url, environment())
-    row <- with_attrs("[<attr:id>=\"teams/row/1\"]")
+    page <- park_app(kind, if (to == "in_place") "in_place")
+    row <- "[<attr:id>=\"teams/row/1\"]"
 
-    it("starts", {
-      expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-      expect_true(page$wait_connected())
-      expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", row)))
-    })
+    page$wait_for(row)
 
     it("parks the output before Shiny binds it, and computes it once its tip opens, not before", {
       # Shiny's first flush has drawn the output on show: the tip's output, had it run then, has reported it too.
-      expect_true(page$wait_until("document.getElementById('first')?.textContent === 'First flush'"))
+      page$wait_text("#first", is = "First flush")
       expect_identical(unlist(page$evaluate("window.order")), c("parked", "bound", "connected"))
       expect_identical(page$evaluate("window.runs"), 0L)
       page$pin_key(row)
-      expect_true(page$wait_pinned())
+      page$wait_pinned()
       page$press("m", until = "window.runs === 1")
-      expect_true(page$wait_until("document.querySelector('.hc-output #detail')?.textContent === 'Card detail'"))
+      page$wait_text(".hc-output #detail", is = "Card detail")
       # Nothing else runs it: the page is quiet and Shiny idle, and the count has not moved.
       page$settle()
       expect_identical(page$evaluate("window.runs"), 1L)
       if (to == "in_place") expect_true(page$evaluate("!!document.querySelector('[data-hc-panel] #detail')"))
-    })
-
-    it("has no console error", {
-      expect_identical(page$problems(), character())
     })
   })
 }

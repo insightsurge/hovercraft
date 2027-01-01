@@ -1,4 +1,6 @@
 ---
+description: "Read before a release, and before changing tools/check-release.R or DESCRIPTION"
+trigger: model_decision
 paths:
   - "tools/check-release.R"
   - "DESCRIPTION"

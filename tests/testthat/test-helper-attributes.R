@@ -10,6 +10,17 @@ describe("with_attrs()", {
     )
   })
 
+  it("fills in the selector of the hint, the pin and any tip on show", {
+    css <- engine_names()$css
+    expect_identical(
+      with_attrs(c("<pin> .x", "<hint>, <tip>")),
+      c(
+        sprintf(".%s-pin:not([hidden]) .x", css),
+        sprintf(".%1$s:not(.%1$s-pin):not([hidden]), .%1$s:not([hidden])", css)
+      )
+    )
+  })
+
   it("leaves text without a marker as it is", {
     expect_identical(with_attrs("document.body"), "document.body")
   })

@@ -148,7 +148,7 @@ says how to run it and which settings its address takes.
   (every tab in Chrome), `test-bench-js-browser.R`, `test-practice-browser.R`, `test-practice-table-browser.R` and
   `test-leak-browser.R` (the last two use the bench's tabs `updates` and `leaks`, which have no scenarios); and one `test-bench-<tab>-browser.R`
   per scenario tab, each scenario's test ending with `expect_bench_clean()` (`helper-bench-scenarios.R`). A scenario's
-  `tests` column in `scenarios.csv` names the file that covers it.
+  `tests` column in `scenarios.csv` names the file that covers it, or says `engine` where the engine's own tests do.
 
 ## Recipes on the website
 

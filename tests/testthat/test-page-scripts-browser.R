@@ -3,21 +3,16 @@ skip_if_no_browser()
 # The page scripts of the interim branch (hovercraft #149): the key announcements as a list of keys, and a More button
 # that does not stay on a plain hint. Static pages, no Shiny.
 describe("the page scripts on a static page", {
-  keys_of <- function(page, id) {
-    page$evaluate(sprintf("document.getElementById('%s').getAttribute('aria-keyshortcuts')", id))
-  }
-
   it("takes the pin key out of a list of keys and leaves the others", {
     page <- local_page(
       page_file(
         use_hovercraft(keys = c(pin = FALSE)),
         tip_on(htmltools::tags$button("Both", id = "both"), "Text", more = "Long", pin = TRUE, id = "both"),
         tip_on(htmltools::tags$button("Pin", id = "pin_only"), "Text", pin = TRUE, id = "pin_only")
-      ),
-      environment()
+      )
     )
-    expect_true(page$wait_until("document.getElementById('both').getAttribute('aria-keyshortcuts') === 'M'"))
-    expect_true(page$wait_until("document.getElementById('pin_only').getAttribute('aria-keyshortcuts') === null"))
+    page$wait_attr("#both", "aria-keyshortcuts", "M")
+    page$wait_attr("#pin_only", "aria-keyshortcuts", NULL)
   })
 
   it("takes the M key out of a list of keys, and the attribute goes when no key is left", {
@@ -26,11 +21,10 @@ describe("the page scripts on a static page", {
         use_hovercraft(keys = c(more = FALSE)),
         tip_on(htmltools::tags$button("Both", id = "both"), "Text", more = "Long", pin = TRUE, id = "both"),
         tip_on(htmltools::tags$button("More", id = "more_only"), "Text", more = "Long", id = "more_only")
-      ),
-      environment()
+      )
     )
-    expect_true(page$wait_until("document.getElementById('both').getAttribute('aria-keyshortcuts') === 'P'"))
-    expect_true(page$wait_until("document.getElementById('more_only').getAttribute('aria-keyshortcuts') === null"))
+    page$wait_attr("#both", "aria-keyshortcuts", "P")
+    page$wait_attr("#more_only", "aria-keyshortcuts", NULL)
   })
 
   it("leaves a key of the page's own, and takes the pin key out of a list it shares with one", {
@@ -38,17 +32,15 @@ describe("the page scripts on a static page", {
       page_file(
         use_hovercraft(keys = c(pin = FALSE)),
         tip_on(htmltools::tags$button("Own", id = "own"), "Text", pin = TRUE, id = "own")
-      ),
-      environment()
+      )
     )
-    expect_true(page$wait_until("window.Hovercraft?.runtime !== undefined"))
-    expect_true(page$wait_until("document.getElementById('own').getAttribute('aria-keyshortcuts') === null"))
+    page$wait_attr("#own", "aria-keyshortcuts", NULL)
     # The page gives the item a key of its own next to the pin key: the attribute is watched, and only P goes.
     page$evaluate("document.getElementById('own').setAttribute('aria-keyshortcuts', 'Alt+R P'); 0")
-    expect_true(page$wait_until("document.getElementById('own').getAttribute('aria-keyshortcuts') === 'Alt+R'"))
+    page$wait_attr("#own", "aria-keyshortcuts", "Alt+R")
     # A key of the page's own that is no hovercraft key stays whole.
     page$evaluate("document.getElementById('own').setAttribute('aria-keyshortcuts', 'Alt+R'); 0")
-    expect_true(page$wait_until("document.getElementById('own').getAttribute('aria-keyshortcuts') === 'Alt+R'"))
+    page$wait_attr("#own", "aria-keyshortcuts", "Alt+R")
   })
 
   it("takes the keys off an item that is inserted later", {
@@ -56,17 +48,16 @@ describe("the page scripts on a static page", {
       page_file(
         use_hovercraft(keys = FALSE),
         tip_on(htmltools::tags$button("First", id = "first"), "Text", more = "Long", pin = TRUE, id = "first")
-      ),
-      environment()
+      )
     )
-    expect_true(page$wait_until("document.getElementById('first').getAttribute('aria-keyshortcuts') === null"))
+    page$wait_attr("#first", "aria-keyshortcuts", NULL)
     page$evaluate(sprintf(
       "(() => { const b = document.createElement('button'); b.id = 'late'; b.setAttribute('%s', 'Late'); b.setAttribute('%s', ''); b.setAttribute('%s', 'late'); b.setAttribute('aria-keyshortcuts', 'P M'); document.body.append(b); })()",
       engine_attribute("tip"),
       engine_attribute("pin"),
       engine_attribute("id")
     ))
-    expect_true(page$wait_until("document.getElementById('late').getAttribute('aria-keyshortcuts') === null"))
+    page$wait_attr("#late", "aria-keyshortcuts", NULL)
   })
 
   it("takes the M key out of an item that has More and no tip id or pin", {
@@ -75,11 +66,9 @@ describe("the page scripts on a static page", {
         page_file(
           use_hovercraft(keys = keys),
           tip_on(htmltools::tags$button("Bare", id = "bare"), "Text", more = "Long")
-        ),
-        environment()
+        )
       )
-      expect_true(page$wait_until("window.Hovercraft?.runtime !== undefined"))
-      expect_true(page$wait_until("document.getElementById('bare').getAttribute('aria-keyshortcuts') === null"))
+      page$wait_attr("#bare", "aria-keyshortcuts", NULL)
     }
   })
 
@@ -91,30 +80,24 @@ describe("the page scripts on a static page", {
           tip_on(htmltools::tags$button("Long", id = "lg"), "Short words", more = "Long form words", id = "lg"),
           "left: 60px; top: 100px;"
         )
-      ),
-      environment()
+      )
     )
-    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     page$hover("#lg")
-    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
-    page$evaluate("document.querySelector('.hc-more-strip-button').click(); 0")
-    expect_true(page$wait_until(
-      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden])')?.textContent.includes('Long form words') === true"
-    ))
+    page$wait_count(".hc-more-strip-button", 1)
+    page$click_now(".hc-more-strip-button")
+    page$wait_text("<hint>", "Long form words")
     # The pointer leaves; as soon as the engine has closed the hint, the page shows it again (its button still fades).
     page$mouse(890, 690)
-    expect_true(page$wait_until(with_attrs("document.getElementById('lg').getAttribute('<attr:open>') === null")))
+    page$wait_attr("#lg", "<attr:open>", NULL)
     page$evaluate("window.Hovercraft.show(document.getElementById('lg')); 0")
-    expect_true(page$wait_until(
-      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden])')?.textContent.includes('Short words') === true"
-    ))
+    page$wait_text("<hint>", "Short words")
     expect_identical(
       page$evaluate(
-        "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden])').textContent.includes('Long form words')"
+        "document.querySelector('<hint>').textContent.includes('Long form words')"
       ),
       FALSE
     )
-    expect_identical(page$evaluate("document.querySelector('.hc-more-strip-button').textContent"), "More")
+    expect_identical(page$text(".hc-more-strip-button"), "More")
   })
 
   it("closes the pin whose More button has the focus on Escape, not the newest pin", {
@@ -129,30 +112,23 @@ describe("the page scripts on a static page", {
           tip_on(htmltools::tags$button("Two", id = "two"), "Short two", more = "Long two", id = "two", pin = TRUE),
           "left: 400px; top: 60px;"
         )
-      ),
-      environment()
+      )
     )
-    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     for (id in c("one", "two")) {
-      page$evaluate(sprintf(
-        "window.Hovercraft.pin(document.getElementById('%s'), { by: 'reader', via: 'key' }); 0",
-        id
-      ))
+      page$pin(sprintf("#%s", id))
     }
-    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 2"))
+    page$wait_count(".hc-more-strip-button", 2)
     # The button that sits on the box of the first (older) pin takes the focus.
     page$evaluate(
-      "(() => { const box = [...document.querySelectorAll('.hc-tip-pin:not([hidden])')].find((b) => b.textContent.includes('Short one')); const r = box.getBoundingClientRect(); [...document.querySelectorAll('.hc-more-strip-button')].find((b) => { const q = b.getBoundingClientRect(); return q.left >= r.left && q.right <= r.right && q.top >= r.top && q.bottom <= r.bottom; }).focus(); })()"
+      "(() => { const box = [...document.querySelectorAll('<pin>')].find((b) => b.textContent.includes('Short one')); const r = box.getBoundingClientRect(); [...document.querySelectorAll('.hc-more-strip-button')].find((b) => { const q = b.getBoundingClientRect(); return q.left >= r.left && q.right <= r.right && q.top >= r.top && q.bottom <= r.bottom; }).focus(); })()"
     )
     page$press("Escape", wait = 0)
-    expect_true(page$wait_until("document.querySelectorAll('.hc-tip-pin:not([hidden])').length === 1"))
-    expect_true(page$wait_until(
-      "document.querySelector('.hc-tip-pin:not([hidden])').textContent.includes('Short two')"
-    ))
+    page$wait_count("<pin>", 1)
+    page$wait_text("<pin>", "Short two")
     # The first pin is closed: the item is not pinned. (The focus goes back to it, which may show its hint, so the item
     # can carry the hint's mark a moment later; the test used to read it before that.)
     expect_identical(
-      page$evaluate(with_attrs("document.getElementById('one').getAttribute('<attr:open>') === 'pin'")),
+      page$evaluate("document.getElementById('one').getAttribute('<attr:open>') === 'pin'"),
       FALSE
     )
   })
@@ -171,18 +147,16 @@ describe("the page scripts on a static page", {
           ),
           "left: 20px; top: 100px;"
         )
-      ),
-      environment()
+      )
     )
-    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     page$resize(375, 700)
-    page$evaluate("window.Hovercraft.pin(document.getElementById('sh'), { by: 'reader', via: 'key' }); 0")
-    expect_true(page$wait_until("document.querySelector('.hc-tip-pin[data-side=\"sheet\"]:not([hidden])') !== null"))
-    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
+    page$pin("#sh")
+    page$wait_for("<pin>[data-side=sheet]")
+    page$wait_count(".hc-more-strip-button", 1)
     # The button starts below the last text of the sheet.
-    expect_true(page$wait_until(
+    page$wait_until(
       "(() => { const box = document.querySelector('.hc-tip-pin[data-side=\"sheet\"]'); const texts = box.querySelectorAll('.hc-tip-text'); const b = document.querySelector('.hc-more-strip-button').getBoundingClientRect(); return b.top >= texts[texts.length - 1].getBoundingClientRect().bottom; })()"
-    ))
+    )
   })
 
   it("closes the More button of a hint at once when the next hint has no long form", {
@@ -194,26 +168,16 @@ describe("the page scripts on a static page", {
           "left: 60px; top: 100px;"
         ),
         place(tip_on(htmltools::tags$button("Plain", id = "pl"), "Plain words", id = "pl"), "left: 200px; top: 100px;")
-      ),
-      environment()
+      )
     )
-    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
-    centre <- function(id) {
-      jsonlite::fromJSON(page$evaluate(sprintf(
-        "(() => { const r = document.getElementById('%s').getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()",
-        id
-      )))
-    }
     page$hover("#lg")
-    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
+    page$wait_count(".hc-more-strip-button", 1)
     # Straight onto the neighbour, the pointer never leaving the page's items for long.
-    to <- centre("pl")
+    to <- page$centre("#pl")
     page$mouse(to[[1]], to[[2]])
-    expect_true(page$wait_until(
-      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden])')?.textContent.includes('Plain words') === true"
-    ))
+    page$wait_text("<hint>", "Plain words")
     # The button of the first hint stays no longer than the hint, not for the 600 ms it lingers when a hint fades.
-    expect_identical(page$evaluate("document.querySelectorAll('.hc-more-strip-button').length"), 0L)
+    expect_identical(page$count(".hc-more-strip-button"), 0L)
   })
 })
 
@@ -226,8 +190,8 @@ describe("the page scripts in a Shiny app", {
   skip_if_not_installed("pkgload")
   skip_if_not_installed("bslib")
   skip_if_not_installed("DT")
-  scores <- data.frame(team = c("Owls", "Foxes", "Hares"), wins = c(7, 5, 2))
-  app <- start_app(
+  scores <- team_scores(3)
+  page <- local_app(
     function(scores) {
       ui <- bslib::page_fluid(
         use_hovercraft(max_pins = 2),
@@ -281,28 +245,18 @@ describe("the page scripts in a Shiny app", {
       }
       shiny::shinyApp(ui, server)
     },
-    scores = scores
+    scores = scores,
+    page = list(warnings = TRUE)
   )
-  page <- local_page(app$url, environment(), warnings = TRUE)
   not_defined <- function() grep("not defined", page$warnings(), value = TRUE)
-  open_pins <- "[...document.querySelectorAll('.hc-tip-pin:not([hidden])')]"
-  pin_tag <- function(id) {
-    page$evaluate(sprintf("window.Hovercraft.pin(document.getElementById('%s'), { by: 'reader', via: 'key' }); 0", id))
-  }
-  close_all <- function() {
-    page$evaluate("window.Hovercraft.close(); 0")
-    expect_true(page$wait_until(sprintf("%s.length === 0", open_pins)))
-  }
+  open_pins <- "[...document.querySelectorAll('<pin>')]"
 
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_until(with_attrs("document.querySelectorAll('#dt tbody tr[<attr:id>]').length === 3")))
-  })
+  page$wait_count("#dt tbody tr[<attr:id>]", 3)
 
   it("does not say a template is not defined when renderUI() draws a tag with an inline template", {
     expect_identical(not_defined(), character())
     page$click_now("#draw")
-    expect_true(page$wait_until("document.getElementById('late_item') !== null"))
+    page$wait_for("#late_item")
     page$settle()
     expect_identical(not_defined(), character())
   })
@@ -310,50 +264,50 @@ describe("the page scripts in a Shiny app", {
   it("gives the wrapper of a disabled input the tip id and events of the tagged element", {
     page$evaluate("document.getElementById('tx').disabled = true; 0")
     wrapper <- sprintf("document.getElementById('tx').closest('.%s')", disabled_class())
-    expect_true(page$wait_until(sprintf("%s.getAttribute('%s') === 'x_tip'", wrapper, engine_attribute("id"))))
+    page$wait_until(sprintf("%s.getAttribute('%s') === 'x_tip'", wrapper, engine_attribute("id")))
     expect_identical(
       page$evaluate(sprintf("%s.getAttribute('%s')", wrapper, shiny_attribute())),
       "hint"
     )
     # The hint input is the tip's own, by the tip id the page gave.
     page$hover(sprintf(".%s", disabled_class()))
-    expect_true(page$wait_until("document.getElementById('hint_seen').textContent.includes('shown')"))
+    page$wait_text("#hint_seen", "shown")
     page$evaluate("document.getElementById('tx').disabled = false; 0")
   })
 
   it("sends Shift+Tab from More to the tip's last visible control", {
-    pin_tag("out")
-    expect_true(page$wait_until(sprintf(
+    page$pin("#out")
+    page$wait_until(sprintf(
       "%s.some((b) => b.textContent.includes('the docs')) && document.querySelectorAll('.hc-more-strip-button').length === 1",
       open_pins
-    )))
+    ))
     # The output's Retry button is in the box, hidden: it is no tab stop.
     expect_identical(
       page$evaluate("document.querySelector('.hc-tip-pin .hc-output-retry')?.closest('[hidden]') !== null"),
       TRUE
     )
     # Back from More to the link, not to a button nobody can see (the Retry button is the last of the tip's buttons).
-    page$evaluate("document.querySelector('.hc-more-strip-button').focus(); 0")
+    page$focus(".hc-more-strip-button")
     page$evaluate(
       "document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true })); 0"
     )
-    expect_true(page$wait_until("document.activeElement?.matches('.hc-tip-pin a[href]')"))
-    close_all()
+    page$wait_until("document.activeElement?.matches('.hc-tip-pin a[href]')")
+    page$close_all()
   })
 
   it("puts a table row's More button on the row's own box when its pool closes an older row", {
     # The table's pool allows one row; the app's allows two. Row 1, then the plain tag, then row 2: row 1 closes while
     # row 2 opens, and the button of row 2 must land on row 2's box, not on the plain tag's.
-    page$pin_key(with_attrs("#dt tbody tr[<attr:id>=\"dt/row/1\"]"))
-    expect_true(page$wait_until(sprintf("%s.some((b) => b.textContent.includes('Owls'))", open_pins)))
-    pin_tag("pl")
-    expect_true(page$wait_until(sprintf("%s.some((b) => b.textContent.includes('Plain pinned'))", open_pins)))
-    page$pin_key(with_attrs("#dt tbody tr[<attr:id>=\"dt/row/2\"]"))
-    expect_true(page$wait_until(sprintf(
+    page$pin_key("#dt tbody tr[<attr:id>=\"dt/row/1\"]")
+    page$wait_until(sprintf("%s.some((b) => b.textContent.includes('Owls'))", open_pins))
+    page$pin("#pl")
+    page$wait_until(sprintf("%s.some((b) => b.textContent.includes('Plain pinned'))", open_pins))
+    page$pin_key("#dt tbody tr[<attr:id>=\"dt/row/2\"]")
+    page$wait_until(sprintf(
       "%s.some((b) => b.textContent.includes('Foxes')) && !%s.some((b) => b.textContent.includes('Owls'))",
       open_pins,
       open_pins
-    )))
+    ))
     on_box <- paste0(
       "(text) => { const box = ",
       open_pins,
@@ -361,27 +315,25 @@ describe("the page scripts in a Shiny app", {
       " return [...document.querySelectorAll('.hc-more-strip-button')].filter((b) => { const q = b.getBoundingClientRect();",
       " const x = q.left + q.width / 2; const y = q.top + q.height / 2; return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }).length; }"
     )
-    expect_true(page$wait_until(sprintf("(%s)('Foxes') === 1", on_box)))
+    page$wait_until(sprintf("(%s)('Foxes') === 1", on_box))
     expect_identical(page$evaluate(sprintf("(%s)('Plain pinned')", on_box)), 0L)
-    close_all()
+    page$close_all()
   })
 
   it("gives the More button of an in-place panel the colours of the panel's box", {
-    page$pin_key(with_attrs("#dtp tbody tr[<attr:id>=\"dtp/row/1\"]"))
-    expect_true(page$wait_until(
-      "document.querySelector('#dtp [data-hc-panel] .hc-more-strip-button') !== null"
-    ))
+    page$pin_key("#dtp tbody tr[<attr:id>=\"dtp/row/1\"]")
+    page$wait_for("#dtp [data-hc-panel] .hc-more-strip-button")
     colours <- "
       (() => {
         const box = document.querySelector('#dtp [data-hc-panel] .hc-tip');
         const button = document.querySelector('#dtp [data-hc-panel] .hc-more-strip-button');
         return JSON.stringify([getComputedStyle(box).color, getComputedStyle(box).backgroundColor, getComputedStyle(button).color, getComputedStyle(button).backgroundColor]);
       })()"
-    expect_true(page$wait_until(sprintf(
+    page$wait_until(sprintf(
       "(() => { const c = JSON.parse(%s); return c[0] === c[2] && c[1] === c[3]; })()",
       colours
-    )))
-    close_all()
+    ))
+    page$close_all()
   })
 })
 
@@ -406,10 +358,9 @@ describe("a layer's script", {
         htmltools::tags$meta(name = "hc-config", content = meta_value(runtime_config())),
         scripts
       ),
-      environment(),
       warnings = TRUE
     )
-    expect_true(page$wait_until("document.readyState === 'complete'"))
+    page$wait_until("document.readyState === 'complete'")
     expect_identical(page$evaluate("window.Hovercraft === undefined"), TRUE)
     said <- page$warnings()
     expect_length(said, length(layers))
@@ -428,12 +379,11 @@ describe("a layer's script", {
         use_hovercraft(),
         tip_on(htmltools::tags$button(id = "one", "One"), "Text", pin = TRUE, more = "Long", id = "one")
       ),
-      environment(),
       init = count_observers
     )
-    expect_true(page$wait_until(
+    page$wait_until(
       "document.readyState === 'complete' && ['runtime', 'pins', 'more'].every((m) => window.Hovercraft?.[m] !== undefined)"
-    ))
+    )
     page$evaluate("window.first = { runtime: Hovercraft.runtime, pins: Hovercraft.pins, more: Hovercraft.more }; 0")
     before <- page$evaluate("window.observing")
     for (path in c("runtime/runtime.js", "pin/pin.js", "more/more.js")) {
@@ -442,7 +392,7 @@ describe("a layer's script", {
         script_of(path)
       ))
     }
-    expect_true(page$wait_until("window.loaded === 3"))
+    page$wait_until("window.loaded === 3")
     # Without a guard `register()` throws on the second copy before it can add an observer, so the count would not move:
     # `page$problems()` at the end is what fails then, and the count shows no layer installed anything twice.
     expect_identical(page$evaluate("window.observing"), before)

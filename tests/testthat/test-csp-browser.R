@@ -12,22 +12,16 @@ watch <- paste(
   "window.violations.push(e.violatedDirective + ' ' + e.blockedURI + ' ' + (e.sample || ''));",
   "});"
 )
-violations <- function(page) jsonlite::fromJSON(page$evaluate("JSON.stringify(window.violations ?? [])"))
+violations <- function(page) page$read("window.violations ?? []")
 
 # Serves a page built by `build()` (a function that returns the page's tags, run in the server process) from a folder
 # with the policy as a header, and gives back the URL. As `start_app()` does, the server picks its own port, tries
 # another when that one was taken, and prints the address it listens on, so the test reads only its own server; one that
 # does not start fails here with its error output.
 serve_page <- function(build, policy = csp, env = parent.frame()) {
-  path <- find.package("hovercraft")
   site <- withr::local_tempdir(.local_envir = env)
-  app <- callr::r_bg(
-    function(path, site, build, csp) {
-      if (dir.exists(file.path(path, "inst"))) {
-        pkgload::load_all(path, quiet = TRUE)
-      } else {
-        library(hovercraft)
-      }
+  server <- start_server(
+    function(site, build, csp) {
       writeLines(
         c(".page { width: 400px; } .w-50 { width: 50%; } .w-100 { width: 100%; }"),
         file.path(site, "extra.css")
@@ -51,16 +45,10 @@ serve_page <- function(build, policy = csp, env = parent.frame()) {
         httpuv::service(100)
       }
     },
-    args = list(path = path, site = site, build = build, csp = policy),
-    supervise = TRUE
+    args = list(site = site, build = build, csp = policy),
+    env = env
   )
-  withr::defer(app$kill(), envir = env)
-  output <- app_output(app)
-  url <- wait_listening(app, output)
-  if (is.null(url) || !wait_for_app(app, url)) {
-    cli::cli_abort(c("The page server did not start.", output$report()))
-  }
-  list(url = paste0(url, "/"), up = TRUE, error = function() paste(output$lines(), collapse = "\n"))
+  paste0(server$url, "/")
 }
 
 describe("a page under a strict Content-Security-Policy", {
@@ -114,25 +102,23 @@ describe("a page under a strict Content-Security-Policy", {
         )
       )
   })
-  page <- local_page(made$url, environment(), init = watch)
+  page <- local_page(made, init = watch)
   css <- engine_names()$css
-  hint <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
-  it("starts", {
-    expect_true(made$up, info = made$error())
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
+  it("loads, with the style sheet of the page in place", {
+    page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global))
     # The page's own extra.css (`.page { width: 400px }`) can arrive after the scripts: every width read below needs it.
-    expect_true(page$wait_until("document.querySelector('.page').getBoundingClientRect().width === 400"))
+    page$wait_until("document.querySelector('.page').getBoundingClientRect().width === 400")
   })
 
   it("catches a violation when there is one: an inline style added by hand is reported once", {
     page$evaluate("document.head.insertAdjacentHTML('beforeend', '<style>.x { color: red }</style>'); 0")
-    expect_true(page$wait_until("window.violations.length === 1"))
+    page$wait_until("window.violations.length === 1")
     expect_match(violations(page), "^style-src-elem inline")
     page$evaluate("window.violations = []; document.head.lastElementChild.remove(); 0")
   })
 
   it("reports no violation of the policy", {
-    expect_true(page$wait_until("window.Hovercraft?.runtime !== undefined"))
+    page$wait_until("window.Hovercraft?.runtime !== undefined")
     expect_length(violations(page), 0L)
   })
 
@@ -142,12 +128,12 @@ describe("a page under a strict Content-Security-Policy", {
 
   it("applies the page's style: its preset, and a theme as CSS", {
     expect_identical(
-      page$evaluate(sprintf("document.documentElement.getAttribute('%s')", engine_attribute("preset"))),
+      page$attr("html", engine_attribute("preset")),
       "dense"
     )
     page$hover("#plain")
     expect_identical(
-      page$evaluate(sprintf("getComputedStyle(document.querySelector('%s')).borderRadius", hint)),
+      page$style("<hint>", "borderRadius"),
       "11px"
     )
   })
@@ -155,7 +141,7 @@ describe("a page under a strict Content-Security-Policy", {
   it("applies a tag's own style", {
     page$hover("#looked")
     expect_identical(
-      page$evaluate(sprintf("getComputedStyle(document.querySelector('%s')).borderRadius", hint)),
+      page$style("<hint>", "borderRadius"),
       "13px"
     )
   })
@@ -163,8 +149,7 @@ describe("a page under a strict Content-Security-Policy", {
   it("draws a template defined by tip_define(), with the badge's status colours", {
     expect_match(paste(page$hover("#card"), collapse = " "), "Query.*ok.*Rows: 3")
     expect_true(page$evaluate(sprintf(
-      "getComputedStyle(document.querySelector('%s .%s-badge')).backgroundColor !== 'rgba(0, 0, 0, 0)'",
-      hint,
+      "getComputedStyle(document.querySelector('<hint> .%s-badge')).backgroundColor !== 'rgba(0, 0, 0, 0)'",
       css
     )))
   })
@@ -175,7 +160,7 @@ describe("a page under a strict Content-Security-Policy", {
 
   it("draws the pin button, which is the pin layer's own script and style", {
     page$hover("#pinnable")
-    expect_true(page$wait_pin_button())
+    page$wait_pin_button()
   })
 
   it("keeps the width a disabled control had, and shows its reason", {
@@ -188,8 +173,8 @@ describe("a page under a strict Content-Security-Policy", {
 
   it("applies a layout that was written in a style attribute and blocked, from data, to the wrapper and the control", {
     page$hover("#wide")
-    expect_true(page$wait_until("document.getElementById('wide').parentElement.getBoundingClientRect().width === 200"))
-    expect_equal(page$evaluate("document.getElementById('wide').getBoundingClientRect().width"), 200)
+    page$wait_until("document.getElementById('wide').parentElement.getBoundingClientRect().width === 200")
+    expect_equal(page$rect("#wide")$width, 200)
     expect_length(violations(page), 0L)
   })
 
@@ -264,51 +249,41 @@ describe("a Shiny page under a strict Content-Security-Policy", {
   )
   url <- paste0(app$url, "/")
   # What Shiny alone reports under the policy, to hold the page with tips to.
-  plain <- local_page(paste0(url, "?plain"), environment(), init = watch)
-  expect_true(plain$wait_connected())
+  plain <- local_page(paste0(url, "?plain"), init = watch)
+  plain$wait_connected()
   baseline <- violations(plain)
-  page <- local_page(url, environment(), init = watch)
-  css <- engine_names()$css
-
-  it("starts and connects", {
-    expect_true(app$proc$is_alive())
-    expect_true(page$wait_connected())
-  })
+  page <- local_page(url, init = watch)
 
   it("adds no violation to what a page without a tip reports", {
-    expect_true(page$wait_until("window.Hovercraft?.runtime !== undefined"))
+    page$wait_until("window.Hovercraft?.runtime !== undefined")
     expect_identical(violations(page), baseline)
   })
 
   it("shows the hint and sends the hint input, which is the Shiny layer", {
     expect_identical(page$hover("#run"), "Runs the check")
-    expect_true(page$wait_until("/shown/.test(document.getElementById('seen').textContent)"))
+    page$wait_until("/shown/.test(document.getElementById('seen').textContent)")
   })
 
   it("shows a tip when the server asks, and draws the pin button", {
     page$mouse(5, 5, FALSE)
-    expect_true(page$wait_closed())
+    page$wait_closed()
     page$click_now("#show")
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not(.%s-pin):not([hidden])') !== null", css, css)))
-    expect_true(page$wait_pin_button())
+    page$wait_for("<hint>")
+    page$wait_pin_button()
     # A hint the server asked for stays until it is closed.
     page$press("Escape", wait = 0)
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not(.%s-pin):not([hidden])') === null", css, css)))
+    page$wait_closed()
   })
 
   hint_text <- function() page$shown()
   radius <- function() {
-    page$evaluate(sprintf(
-      "getComputedStyle(document.querySelector('.%s:not(.%s-pin):not([hidden])')).borderRadius",
-      css,
-      css
-    ))
+    page$style("<hint>", "borderRadius")
   }
 
   it("draws a template, a theme and a long form that arrive through renderUI() after the page has loaded", {
     page$mouse(5, 5, FALSE)
     page$click_now("#late")
-    expect_true(page$wait_until("document.getElementById('rendered_btn') !== null"))
+    page$wait_for("#rendered_btn")
     expect_match(paste(page$hover("#rendered_btn"), collapse = " "), "rendered.*Late: 7")
     expect_identical(radius(), "15px")
     expect_match(paste(hint_text(), collapse = " "), "long form of rendered")
@@ -317,9 +292,9 @@ describe("a Shiny page under a strict Content-Security-Policy", {
 
   it("draws them when they arrive through insertUI() too", {
     page$mouse(5, 5, FALSE)
-    expect_true(page$wait_closed())
+    page$wait_closed()
     page$click_now("#insert")
-    expect_true(page$wait_until("document.getElementById('inserted_btn') !== null"))
+    page$wait_for("#inserted_btn")
     expect_match(paste(page$hover("#inserted_btn"), collapse = " "), "inserted.*Late: 7")
     expect_identical(radius(), "17px")
     expect_match(paste(hint_text(), collapse = " "), "long form of inserted")
@@ -347,13 +322,13 @@ describe("the icons drawn from data: images, under a policy with default-src", {
   # Hovers each tag that draws an icon, and gives back what the browser reported.
   reported <- function(policy) {
     made <- serve_page(build, policy = policy, env = parent.frame())
-    page <- local_page(made$url, parent.frame(), init = watch)
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
+    page <- local_page(made, parent.frame(), init = watch)
+    page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global))
     # The last hover is on the tag that is pinnable, so the pin button is on screen when the wait looks for it.
     for (id in c("marked", "off", "pinnable")) {
       page$hover(paste0("#", id))
     }
-    expect_true(page$wait_pin_button())
+    page$wait_pin_button()
     page$hover("#off")
     list(violations = violations(page), page = page)
   }

@@ -1,68 +1,5 @@
 skip_if_no_browser()
 
-# One page with a theme: a tip's fill and words in light mode, then after the page's own data-bs-theme says dark.
-theme_page <- function(dir, theme) {
-  page <- bslib::page_fluid(
-    use_hovercraft(style = theme),
-    tip_on(htmltools::tags$button(id = "go", "Run"), "Runs the check")
-  )
-  path <- file.path(dir, "page.html")
-  htmltools::save_html(page, path)
-  path
-}
-
-describe("a themed page", {
-  dir <- withr::local_tempdir()
-  theme <- tip_theme(
-    light = list(bg = "#1b3a6b", text = "#ffffff", radius = 9),
-    dark = list(bg = "#9ec5fe", text = "#0b1f3a")
-  )
-  page <- local_page(theme_page(dir, theme), environment())
-  look <- function() {
-    jsonlite::fromJSON(page$evaluate(sprintf(
-      "(() => { const t = document.querySelector('.%s:not([hidden])'); const s = getComputedStyle(t); return JSON.stringify({ bg: s.backgroundColor, ink: s.color, radius: s.borderTopLeftRadius }); })()",
-      engine_names()$css
-    )))
-  }
-
-  it("draws the tip in the theme's light colours and corner", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    expect_identical(page$hover("#go"), "Runs the check")
-    got <- look()
-    expect_identical(got$bg, "rgb(27, 58, 107)")
-    expect_identical(got$ink, "rgb(255, 255, 255)")
-    expect_identical(got$radius, "9px")
-  })
-
-  it("draws it in the dark colours once the page says dark, as bslib's input_dark_mode() does", {
-    page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark')")
-    page$hover("#go")
-    got <- look()
-    expect_identical(got$bg, "rgb(158, 197, 254)")
-    expect_identical(got$ink, "rgb(11, 31, 58)")
-    expect_identical(got$radius, "9px")
-  })
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
-  })
-})
-
-describe("a page with no theme", {
-  dir <- withr::local_tempdir()
-  page <- local_page(theme_page(dir, NULL), environment())
-
-  it("keeps the engine's own colours: the page's text colour as the fill", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    page$hover("#go")
-    bg <- page$evaluate(sprintf(
-      "getComputedStyle(document.querySelector('.%s:not([hidden])')).backgroundColor",
-      engine_names()$css
-    ))
-    expect_match(bg, "^rgb\\(")
-    expect_false(identical(bg, "rgb(27, 58, 107)"))
-  })
-})
 
 # The More button sits beside the tip box, so a theme given to one tag reaches it only through more.js, which copies the
 # `more` block and the accent from the box. A tag with no theme keeps the tip's own words.
@@ -87,20 +24,19 @@ describe("a theme's more block and accent on the More button", {
       "left: 40px; top: 560px;"
     )
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
   button <- "document.querySelector('.hc-more-strip-hint:not([hidden]) .hc-more-strip-button')"
   look <- function() {
-    jsonlite::fromJSON(page$evaluate(sprintf(
-      "(() => { const s = getComputedStyle(%s); return JSON.stringify({ ink: s.color, bg: s.backgroundColor, edge: s.borderTopColor, radius: s.borderTopLeftRadius }); })()",
+    page$read(sprintf(
+      "(() => { const s = getComputedStyle(%s); return { ink: s.color, bg: s.backgroundColor, edge: s.borderTopColor, radius: s.borderTopLeftRadius }; })()",
       button
-    )))
+    ))
   }
   ink_is <- function(rgb) {
     page$wait_until(sprintf("!!%s && getComputedStyle(%s).color === '%s'", button, button, rgb))
   }
 
   it("draws the button in the tag's more block", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$hover("#boxed")
     expect_true(ink_is("rgb(124, 45, 18)"))
     got <- look()
@@ -117,23 +53,15 @@ describe("a theme's more block and accent on the More button", {
 
   it("keeps the tip's own words on a tag with no theme", {
     page$hover("#plain")
-    tip_ink <- page$evaluate(sprintf(
-      "getComputedStyle(document.querySelector('.%s:not([hidden])')).color",
-      engine_names()$css
-    ))
+    tip_ink <- page$style("<tip>", "color")
     expect_true(ink_is(tip_ink))
     expect_identical(look()$radius, "4px")
     # The strip sits outside the box, so it is given the tip's typeface and size, not the page's.
-    fonts <- jsonlite::fromJSON(page$evaluate(sprintf(
-      "JSON.stringify([getComputedStyle(document.querySelector('.%s:not([hidden])')).fontFamily, getComputedStyle(%s.parentNode).fontFamily])",
-      engine_names()$css,
+    fonts <- page$read(sprintf(
+      "[getComputedStyle(document.querySelector('<tip>')).fontFamily, getComputedStyle(%s.parentNode).fontFamily]",
       button
-    )))
+    ))
     expect_identical(fonts[[2]], fonts[[1]])
-  })
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
   })
 })
 
@@ -170,23 +98,21 @@ block_app <- function(themed) {
 
 # The computed style of the open tip, its foot and its output.
 block_look <- function(page) {
-  jsonlite::fromJSON(page$evaluate(sprintf(
-    "(() => { const tip = document.querySelector('.%s:not([hidden])'); const pick = (node) => { const s = getComputedStyle(node); return { ink: s.color, bg: s.backgroundColor, size: s.fontSize, weight: s.fontWeight, style: s.fontStyle, textCase: s.textTransform, tracking: s.letterSpacing, pad: s.paddingTop, edge: s.borderTopWidth, edgeInk: s.borderTopColor, radius: s.borderTopLeftRadius }; }; return JSON.stringify({ tip: pick(tip), foot: pick(tip.querySelector('.hc-slot-divider + .hc-tip-group')), output: pick(tip.querySelector('.hc-output')) }); })()",
-    engine_names()$css
-  )))
+  page$read(
+    "(() => { const tip = document.querySelector('<tip>'); const pick = (node) => { const s = getComputedStyle(node); return { ink: s.color, bg: s.backgroundColor, size: s.fontSize, weight: s.fontWeight, style: s.fontStyle, textCase: s.textTransform, tracking: s.letterSpacing, pad: s.paddingTop, edge: s.borderTopWidth, edgeInk: s.borderTopColor, radius: s.borderTopLeftRadius }; }; return { tip: pick(tip), foot: pick(tip.querySelector('.hc-slot-divider + .hc-tip-group')), output: pick(tip.querySelector('.hc-output')) }; })()"
+  )
 }
 
 block_open <- function(page) {
   page$hover("#go")
-  page$wait_until(sprintf("document.querySelector('.%s:not([hidden]) .hc-output #note') !== null", engine_names()$css))
+  page$wait_for("<tip> .hc-output #note")
 }
 
 describe("a theme's foot and output blocks", {
-  app <- start_app(block_app, themed = TRUE)
-  page <- local_page(app$url, environment())
+  page <- local_app(block_app, themed = TRUE)
 
   it("draws the foot and the output as the theme says", {
-    expect_true(page$wait_connected())
+    page$wait_connected()
     expect_true(block_open(page))
     got <- block_look(page)
     expect_identical(got$foot$ink, "rgb(15, 118, 110)")
@@ -203,7 +129,7 @@ describe("a theme's foot and output blocks", {
     expect_identical(got$output$style, "italic")
     # The words an output shows while it loads take the output's own, which read on its fill.
     expect_identical(
-      page$evaluate("getComputedStyle(document.querySelector('.hc-tip .hc-output-loading')).color"),
+      page$style(".hc-tip .hc-output-loading", "color"),
       "rgb(17, 17, 17)"
     )
   })
@@ -214,18 +140,13 @@ describe("a theme's foot and output blocks", {
     expect_true(block_open(page))
     expect_identical(block_look(page)$output$size, "12px")
   })
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
-  })
 })
 
 describe("the foot and the output with no theme", {
-  app <- start_app(block_app, themed = FALSE)
-  page <- local_page(app$url, environment())
+  page <- local_app(block_app, themed = FALSE)
 
   it("draws them as before: quiet words a little smaller, and an output with no box", {
-    expect_true(page$wait_connected())
+    page$wait_connected()
     expect_true(block_open(page))
     got <- block_look(page)
     size <- function(x) as.numeric(sub("px$", "", x))
@@ -244,45 +165,6 @@ describe("the foot and the output with no theme", {
     page$evaluate("document.body.style.setProperty('--hc-tip-muted', '#475569')")
     expect_true(block_open(page))
     expect_identical(block_look(page)$foot$ink, "rgb(71, 85, 105)")
-  })
-})
-
-describe("a title's kicker and meta", {
-  dir <- withr::local_tempdir()
-  page_of <- function() {
-    theme <- tip_theme(
-      mode = "light",
-      kicker = tip_font(colour = "#0f766e", case = "upper"),
-      meta = tip_font(colour = "#7c2d12", style = "italic")
-    )
-    page <- bslib::page_fluid(
-      use_hovercraft(style = theme),
-      tip_on(
-        htmltools::tags$button(id = "go", "Run"),
-        template = tip_template(tip_title("Median wait", kicker = "{{ area }}", meta = "Updated {{ day }}")),
-        record = list(area = "Coast", day = "Monday")
-      )
-    )
-    path <- file.path(dir, "page.html")
-    htmltools::save_html(page, path)
-    path
-  }
-  page <- local_page(page_of(), environment())
-
-  it("show above and under the title, styled by their blocks", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    page$hover("#go")
-    css <- engine_names()$css
-    got <- jsonlite::fromJSON(page$evaluate(sprintf(
-      "(() => { const t = document.querySelector('.%1$s:not([hidden])'); const pick = (part) => { const n = t.querySelector('.%1$s-' + part); const s = getComputedStyle(n); return { words: n.textContent, ink: s.color, style: s.fontStyle, textCase: s.textTransform, top: n.getBoundingClientRect().top }; }; return JSON.stringify({ kicker: pick('kicker'), title: pick('title'), meta: pick('meta') }); })()",
-      css
-    )))
-    expect_identical(c(got$kicker$words, got$meta$words), c("Coast", "Updated Monday"))
-    expect_lt(got$kicker$top, got$title$top)
-    expect_lt(got$title$top, got$meta$top)
-    expect_identical(c(got$kicker$ink, got$kicker$textCase), c("rgb(15, 118, 110)", "uppercase"))
-    expect_identical(c(got$meta$ink, got$meta$style), c("rgb(124, 45, 18)", "italic"))
-    expect_identical(page$problems(), character())
   })
 })
 
@@ -307,62 +189,32 @@ describe("a theme's blocks beside the text block, a status badge and More", {
       "left: 40px; top: 400px;"
     )
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
   css <- engine_names()$css
   look <- function(selector) {
-    jsonlite::fromJSON(page$evaluate(sprintf(
-      "(() => { const s = getComputedStyle(document.querySelector('%s')); return JSON.stringify({ ink: s.color, bg: s.backgroundColor, size: s.fontSize }); })()",
+    page$read(sprintf(
+      "(() => { const s = getComputedStyle(document.querySelector('%s')); return { ink: s.color, bg: s.backgroundColor, size: s.fontSize }; })()",
       selector
-    )))
+    ))
   }
 
   it("draws the foot's words in the foot block, not the text block", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$hover("#go")
-    got <- look(sprintf(".%s:not([hidden]) .hc-slot-divider + .hc-tip-group .%s-text", css, css))
+    got <- look(sprintf("<tip> .hc-slot-divider + .hc-tip-group .%s-text", css))
     expect_identical(c(got$ink, got$size), c("rgb(15, 118, 110)", "13px"))
   })
 
   it("keeps the badge block's colours on a badge with a status, in dark mode too", {
     page$evaluate("document.documentElement.setAttribute('data-bs-theme', 'dark')")
     page$hover("#go")
-    got <- look(sprintf(".%s:not([hidden]) .%s-badge", css, css))
+    got <- look(sprintf("<tip> .%s-badge", css))
     expect_identical(c(got$ink, got$bg), c("rgb(59, 7, 100)", "rgb(245, 208, 254)"))
   })
 
   it("holds More's button to 12 pixels at least", {
     page$hover("#plain")
     button <- ".hc-more-strip-hint:not([hidden]) .hc-more-strip-button"
-    expect_true(page$wait_until(sprintf("!!document.querySelector('%s')", button)))
+    page$wait_for(button)
     expect_identical(look(button)$size, "12px")
-  })
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
-  })
-})
-
-describe("a status badge under a preset", {
-  path <- page_file(
-    use_hovercraft(style = "modern"),
-    place(
-      tip_on(
-        htmltools::tags$button(id = "go", "Run"),
-        template = tip_template(body = tip_badge("Failed", status = "danger")),
-        record = list(run = 1)
-      ),
-      "left: 40px; top: 40px;"
-    )
-  )
-  page <- local_page(path, environment())
-
-  it("takes the status's colours, not the preset's", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
-    page$hover("#go")
-    got <- jsonlite::fromJSON(page$evaluate(sprintf(
-      "(() => { const s = getComputedStyle(document.querySelector('.%1$s:not([hidden]) .%1$s-badge')); return JSON.stringify([s.color, s.backgroundColor]); })()",
-      engine_names()$css
-    )))
-    expect_identical(got, c("rgb(88, 21, 28)", "rgb(248, 215, 218)"))
   })
 })

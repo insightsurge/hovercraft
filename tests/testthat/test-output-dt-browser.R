@@ -3,9 +3,9 @@ skip_if_no_browser("DT")
 # A DT table in a pinned floating tip, at a window wider than Bootstrap's `md` break (#259): DT's search box and pager
 # stay inside the tip, the tip does not scroll sideways, headers keep their words, and a `scrollX` table scrolls.
 describe("a DT table in a floating tip", {
-  app <- start_app(function() {
+  page <- local_app(function() {
     item <- function(id) {
-      htmltools::tags$div(id, id = id, tabindex = "0", class = "p-2 border", style = "width: 10rem")
+      focusable(id, id, width = "10rem")
     }
     ui <- bslib::page_fluid(
       htmltools::tags$div(
@@ -24,39 +24,26 @@ describe("a DT table in a floating tip", {
     }
     shiny::shinyApp(ui, server)
   })
-  page <- local_page(app$url, environment())
-  css <- engine_names()$css
-  pin <- sprintf(".%s-pin:not([hidden])", css)
   # Pins the item's tip with its pin button and waits until DT has drawn its rows in it.
   pin_with_table <- function(id) {
     page$hover(paste0("#", id))
-    page$click_now(".hc-tip-handle", until = sprintf("document.querySelector('%s') !== null", pin))
-    expect_true(page$wait_until(sprintf("document.querySelector('%s table.dataTable tbody tr td') !== null", pin)))
+    page$click_now(".hc-tip-handle", until = "document.querySelector('<pin>') !== null")
+    page$wait_for("<pin> table.dataTable tbody tr td")
     page$settle()
-  }
-  close_pin <- function() {
-    page$evaluate("window.Hovercraft.close(); 0")
-    expect_true(page$wait_unpinned())
   }
   # Each part's box, as left, top, right, bottom.
   box <- function(selector) {
     page$evaluate(sprintf(
       "(() => { const r = document.querySelector(%s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })()",
-      jsonlite::toJSON(paste(pin, selector), auto_unbox = TRUE)
+      js_value(paste("<pin>", selector))
     ))
   }
 
-  it("starts", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-  })
-
   it("keeps the search box, the pager and the table inside the tip", {
     pin_with_table("paged")
-    tip <- unlist(page$evaluate(sprintf(
-      "(() => { const p = document.querySelector('%s'); const r = p.getBoundingClientRect(); return [r.left, r.right]; })()",
-      pin
-    )))
+    tip <- unlist(page$evaluate(
+      "(() => { const p = document.querySelector('<pin>'); const r = p.getBoundingClientRect(); return [r.left, r.right]; })()"
+    ))
     search <- unlist(box(".dataTables_filter input"))
     pager <- unlist(box(".dataTables_paginate"))
     info <- unlist(box(".dataTables_info"))
@@ -65,19 +52,17 @@ describe("a DT table in a floating tip", {
     expect_lte(pager[[3]], tip[[2]])
     # The pager does not run over the info line: below it, or beside it.
     expect_true(pager[[2]] >= info[[4]] - 1 || pager[[1]] >= info[[3]] - 1)
-    expect_true(page$evaluate(sprintf(
-      "(() => { const p = document.querySelector('%s'); return p.scrollWidth <= p.clientWidth + 1; })()",
-      pin
-    )))
-    close_pin()
+    expect_true(page$evaluate(
+      "(() => { const p = document.querySelector('<pin>'); return p.scrollWidth <= p.clientWidth + 1; })()"
+    ))
+    page$close_all()
   })
 
   it("lets a scrollX table scroll sideways, with columns wider than a letter and headers on one line", {
     pin_with_table("wide")
-    scroll <- page$evaluate(sprintf(
-      "(() => { const b = document.querySelector('%s .dataTables_scrollBody'); return [b.clientWidth, b.scrollWidth]; })()",
-      pin
-    ))
+    scroll <- page$evaluate(
+      "(() => { const b = document.querySelector('<pin> .dataTables_scrollBody'); return [b.clientWidth, b.scrollWidth]; })()"
+    )
     expect_gt(scroll[[2]], scroll[[1]])
     cell <- unlist(box(".dataTables_scrollBody tbody tr td:nth-child(2)"))
     expect_gt(cell[[3]] - cell[[1]], 30)
@@ -87,9 +72,9 @@ describe("a DT table in a floating tip", {
         " const r = document.createRange(); r.selectNodeContents(th);",
         " return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; })"
       ),
-      pin
+      "<pin>"
     ))
     expect_true(all(unlist(lines) <= 1L))
-    close_pin()
+    page$close_all()
   })
 })

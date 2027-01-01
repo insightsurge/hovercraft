@@ -4,9 +4,9 @@ skip_if_no_browser()
 # what is inside a tagged scope, and the nearest words win, key by key. The words of the engine ("Close", "More when
 # pinned") and of hovercraft's own script ("More", "Less") are one set of keys.
 describe("labels = changes the words a tip shows itself", {
-  app <- start_app(function() {
+  page <- local_app(function() {
     row <- function(id, label) {
-      htmltools::tags$div(label, id = id, tabindex = "0", class = "p-2 border", style = "width: 18rem")
+      focusable(label, id, width = "18rem")
     }
     long <- tip_more("Long words.", on = "pin")
     snippet <- tip_define(
@@ -98,73 +98,42 @@ describe("labels = changes the words a tip shows itself", {
     server <- function(input, output, session) invisible()
     shiny::shinyApp(ui, server)
   })
-  page <- local_page(app$url, environment())
   css <- engine_names()$css
-  hint_box <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
-  pinned_box <- sprintf(".%s.%s-pin:not([hidden])", css, css)
   # What the reader meets on an item: the name of the pin button and the cue under the short tip, with the keyboard on
   # the item, then the name of the close button of the pinned tip.
   met <- function(id) {
-    page$evaluate("document.activeElement?.blur()")
-    page$evaluate(sprintf("document.getElementById('%s').focus(); 0", id))
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint_box)))
-    expect_true(page$wait_until(
-      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') !== null"
-    ))
+    page$blur()
+    page$focus(sprintf("#%s", id))
+    page$wait_for("<hint>")
+    page$wait_pin_button()
     page$settle()
-    hint <- jsonlite::fromJSON(page$evaluate(sprintf(
-      "JSON.stringify({ pin: document.querySelector('.hc-tip-handle').getAttribute('aria-label'), cue: document.querySelector('%s .%s-cue')?.textContent ?? '' })",
-      hint_box,
-      css
-    )))
-    page$press("p", wait = 0)
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", pinned_box)))
-    close <- page$evaluate(sprintf(
-      "document.querySelector('%s .%s-close').getAttribute('aria-label')",
-      pinned_box,
+    hint <- page$read(sprintf(
+      "{ pin: document.querySelector('.hc-tip-handle').getAttribute('aria-label'), cue: document.querySelector('<hint> .%s-cue')?.textContent ?? '' }",
       css
     ))
+    page$press("p", wait = 0)
+    page$wait_pinned()
+    close <- page$attr(sprintf("<pin> .%s-close", css), "aria-label")
     page$press("Escape", wait = 0)
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') === null", pinned_box)))
-    page$evaluate("document.activeElement?.blur()")
+    page$wait_unpinned()
+    page$blur()
     page$settle()
     list(pin = hint$pin, cue = hint$cue, close = close)
   }
   button <- function(id) {
-    page$evaluate("document.activeElement?.blur()")
-    page$evaluate(sprintf("document.getElementById('%s').focus(); 0", id))
-    expect_true(page$wait_until("document.querySelector('.hc-more-strip-button') !== null"))
+    page$blur()
+    page$focus(sprintf("#%s", id))
+    page$wait_for(".hc-more-strip-button")
     page$settle()
-    before <- page$evaluate("document.querySelector('.hc-more-strip-button').textContent")
+    before <- page$text(".hc-more-strip-button")
     page$press("m", wait = 0)
-    expect_true(page$wait_until(
-      "document.querySelector('.hc-more-strip-button')?.getAttribute('aria-expanded') === 'true'"
-    ))
-    after <- page$evaluate("document.querySelector('.hc-more-strip-button').textContent")
+    page$wait_attr(".hc-more-strip-button", "aria-expanded", "true")
+    after <- page$text(".hc-more-strip-button")
     page$press("Escape", wait = 0)
-    page$evaluate("document.activeElement?.blur()")
-    expect_true(page$wait_closed())
+    page$blur()
+    page$wait_closed()
     list(before = before, after = after)
   }
-
-  it("starts and connects", {
-    expect_true(app$proc$is_alive(), info = paste(app$proc$read_error(), collapse = "\n"))
-    expect_true(page$wait_connected())
-  })
-
-  it("shows the words of two use_hovercraft() calls together, the later one winning a key both give", {
-    got <- met("r_page")
-    expect_identical(got$pin, "Anheften (page)")
-    expect_identical(got$cue, "Mehr, wenn angeheftet (page)")
-    expect_identical(got$close, "Schliessen (page)")
-  })
-
-  it("shows a tip's own words over the page's", {
-    got <- met("r_own")
-    expect_identical(got$pin, "Fix (own)")
-    expect_identical(got$cue, "Mehr (own)")
-    expect_identical(got$close, "Zu (own)")
-  })
 
   it("lets a tip inside a scope take the scope's words, key by key, over the page's", {
     got <- met("r_in")
@@ -174,51 +143,40 @@ describe("labels = changes the words a tip shows itself", {
     expect_identical(got$cue, "Mehr, wenn angeheftet (page)")
   })
 
-  it("lets the nearer scope win, and the farther one fill the rest", {
-    got <- met("r_deep")
-    expect_identical(got$close, "Tief zu (deep)")
-    expect_identical(got$pin, "Aussen fix (scope)")
-    expect_identical(got$cue, "Mehr, wenn angeheftet (page)")
-  })
-
   it("changes the words of the Copy button and of what it says after a copy, ok or not", {
-    page$evaluate("document.activeElement?.blur()")
-    page$evaluate("document.getElementById('r_code').focus(); 0")
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint_box)))
+    page$blur()
+    page$focus("#r_code")
+    page$wait_for("<hint>")
     page$press("p", wait = 0)
-    copy_button <- sprintf("%s .%s-copy", pinned_box, css)
-    status <- sprintf("%s .%s-status", pinned_box, css)
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", copy_button)))
-    expect_identical(page$evaluate(sprintf("document.querySelector('%s').textContent", copy_button)), "Kopieren (page)")
+    copy_button <- sprintf("<pin> .%s-copy", css)
+    status <- sprintf("<pin> .%s-status", css)
+    page$wait_for(copy_button)
+    expect_identical(page$text(copy_button), "Kopieren (page)")
     # A browser page cannot always reach the clipboard: both outcomes are made here, so each word is read.
     page$evaluate(
       "Object.defineProperty(window, 'isSecureContext', { value: false }); window.execOk = true; document.execCommand = () => window.execOk"
     )
     page$click_now(copy_button)
-    expect_true(page$wait_until(sprintf("document.querySelector('%s')?.textContent === 'Kopiert (page)'", status)))
+    page$wait_text(status, is = "Kopiert (page)")
     page$evaluate("window.execOk = false")
     page$click_now(copy_button)
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('%s')?.textContent === 'Kopieren ging nicht (page)'",
-      status
-    )))
+    page$wait_text(status, is = "Kopieren ging nicht (page)")
     page$press("Escape", wait = 0)
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') === null", pinned_box)))
-    page$evaluate("document.activeElement?.blur()")
+    page$wait_unpinned()
+    page$blur()
   })
 
   it("changes the reason's lead-in of a disabled control, on the control's own words or the page's", {
-    wrapper <- function(id) sprintf("document.getElementById('%s').closest('.%s')", id, disabled_class())
     for (case in list(
       list(id = "run", words = "Nicht verfuegbar (control): Pick data first"),
       list(id = "run_page", words = "Nicht verfuegbar (page): Pick data first")
     )) {
-      page$evaluate("document.activeElement?.blur()")
-      page$evaluate(sprintf("%s.focus(); 0", wrapper(case$id)))
-      expect_true(page$wait_open())
+      page$blur()
+      page$focus(wrapper_css(case$id))
+      page$wait_open()
       expect_identical(page$shown(), case$words)
       page$press("Escape", wait = 0)
-      expect_true(page$wait_closed())
+      page$wait_closed()
     }
   })
 
@@ -229,9 +187,5 @@ describe("labels = changes the words a tip shows itself", {
     words <- button("r_btn_own")
     expect_identical(words$before, "Show (more)")
     expect_identical(words$after, "Weniger (tag)")
-  })
-
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
   })
 })

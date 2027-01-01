@@ -1,25 +1,6 @@
 # Helpers for the browser tests of the bench's behaviour scenarios (test-bench-<tab>-browser.R): bring a spot into
 # view, read the tips on show and where they sit, and check that a scenario leaves the page clean (HC-077).
 
-# Scrolls the element `selector` names to the middle of the window and waits until the page is quiet.
-bench_scroll_to <- function(page, selector) {
-  page$evaluate(sprintf(
-    "document.querySelector(%s).scrollIntoView({ block: 'center', behavior: 'instant' }); 0",
-    jsonlite::toJSON(selector, auto_unbox = TRUE)
-  ))
-  page$settle()
-  invisible()
-}
-
-# The box of the element `selector` names, as a list of left, top, right and bottom in CSS pixels.
-bench_rect <- function(page, selector) {
-  jsonlite::fromJSON(page$evaluate(sprintf(
-    "(() => { const r = document.querySelector(%s).getBoundingClientRect();
-      return JSON.stringify({ left: r.left, top: r.top, right: r.right, bottom: r.bottom }); })()",
-    jsonlite::toJSON(selector, auto_unbox = TRUE)
-  )))
-}
-
 # Every tip on show, as a data frame: its words, whether it is pinned, its side (the engine's `data-side`, "sheet" for
 # a bottom sheet), its box, whether it is drawn (`visibility`), and whether it is the topmost thing at its own centre
 # (so nothing, a backdrop or a Top Layer included, covers it).
@@ -79,20 +60,19 @@ bench_tip_events <- function(page, since = 0) {
 
 # The script that is true once no tip is on show, for `page$wait_until()`.
 bench_none_open <- function() {
-  sprintf("document.querySelector('.%s:not([hidden])') === null", engine_names()$css)
+  "document.querySelector('<tip>') === null"
 }
 
 # How many tip boxes are in the page, shown or hidden: the engine keeps its boxes, and a count that grows with each tip
 # that opened is a leak.
 bench_tip_nodes <- function(page) {
-  page$evaluate(sprintf("document.querySelectorAll('.%s').length", engine_names()$css))
+  page$count(sprintf(".%s", engine_names()$css))
 }
 
 # Presses Escape until no tip is on show, as a reader closes them one by one (closing a pin hands the focus back to its
 # item, which may show that item's hint again), a few times at most; true once none is on show.
 bench_close_tips <- function(page) {
-  css <- engine_names()$css
-  open <- sprintf("document.querySelector('.%s:not([hidden])') !== null", css)
+  open <- "document.querySelector('<tip>') !== null"
   for (i in 1:4) {
     if (!isTRUE(page$evaluate(open))) {
       break
@@ -108,10 +88,10 @@ bench_close_tips <- function(page) {
 # listener.
 expect_bench_clean <- function(page) {
   expect_true(bench_close_tips(page))
-  body <- jsonlite::fromJSON(page$evaluate(
-    "JSON.stringify({ inert: document.body.inert || document.body.hasAttribute('inert'),
-      overflow: document.body.style.overflow })"
-  ))
+  body <- page$read(
+    "{ inert: document.body.inert || document.body.hasAttribute('inert'),
+      overflow: document.body.style.overflow }"
+  )
   expect_false(body$inert)
   expect_identical(body$overflow, "")
   expect_identical(page$problems(), character())

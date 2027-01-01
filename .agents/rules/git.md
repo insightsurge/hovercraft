@@ -1,3 +1,8 @@
+---
+description: "Issues, branches, commits and pull requests"
+trigger: always_on
+---
+
 # Branches, commits and pull requests
 
 - **Start with an issue,** opened with one of the issue forms: the goal and a "done when" checklist. One issue per

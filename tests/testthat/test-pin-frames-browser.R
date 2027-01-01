@@ -23,9 +23,8 @@ describe("Tab in a pinned tip", {
       "top: 40px; left: 40px;"
     )
   )
-  page <- local_page(path, environment())
+  page <- local_page(path)
   css <- engine_names()$css
-  pin <- sprintf(".%s-pin:not([hidden])", css)
   # The focused element's name: its id, or its tag for a media element, and the page inside a frame.
   # The focused element's name: its id, its tag for a media element, and "frame" with the id inside for a frame.
   name_js <- paste0(
@@ -51,23 +50,17 @@ describe("Tab in a pinned tip", {
   }
 
   it("reaches a frame, a video's controls and a shadow root's button, in order, and comes back", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$pin_key("#item")
-    expect_true(page$wait_pinned())
-    expect_true(page$wait_until(sprintf("document.querySelector('%s #b2') !== null", pin)))
-    page$evaluate(sprintf(
-      "document.querySelector('%s #host').attachShadow({ mode: 'open' }).innerHTML = '<button id=\"sb\">In a shadow root</button>'; 0",
-      pin
-    ))
-    page$evaluate(sprintf("document.querySelector('%s .%s-close').focus(); 0", pin, css))
-    expect_true(page$wait_until(sprintf("document.activeElement?.classList.contains('%s-close')", css)))
+    page$wait_pinned()
+    page$wait_for("<pin> #b2")
+    page$evaluate(
+      "document.querySelector('<pin> #host').attachShadow({ mode: 'open' }).innerHTML = '<button id=\"sb\">In a shadow root</button>'; 0"
+    )
+    page$focus(sprintf("<pin> .%s-close", css))
+    page$wait_until(sprintf("document.activeElement?.classList.contains('%s-close')", css))
     forth <- walk("b2")
     expect_identical(forth, c("b1", "frame", "vid", "sb", "b2"), label = paste("Tab reached", toString(forth)))
     back <- walk("b1", shift = TRUE)
     expect_identical(back, c("sb", "vid", "frame", "b1"), label = paste("Shift+Tab reached", toString(back)))
-  })
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
   })
 })

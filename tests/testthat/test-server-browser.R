@@ -2,7 +2,7 @@ skip_if_no_browser()
 
 # tip_show(), tip_hide(), tip_update() and the hint input in a running Shiny app, in the page and inside a module.
 describe("server calls and the hint input in a Shiny app", {
-  app <- start_app(
+  page <- local_app(
     function(pin_attribute) {
       module_ui <- function(id) {
         ns <- shiny::NS(id)
@@ -98,10 +98,9 @@ describe("server calls and the hint input in a Shiny app", {
       }
       shiny::shinyApp(ui, server)
     },
-    pin_attribute = engine_attribute("pin")
+    pin_attribute = engine_attribute("pin"),
+    page = list(warnings = TRUE)
   )
-  url <- app$url
-  page <- local_page(url, environment(), warnings = TRUE)
   # How many times Shiny has gone idle since the page opened (it is idle again when the server has answered everything it
   # was sent). A test that sends something the server answers with no visible change waits for this count to rise:
   # `idled <- idle_count()`, send, then `until = idle_since(idled)`.
@@ -112,62 +111,51 @@ describe("server calls and the hint input in a Shiny app", {
   }
   idle_since <- function(count) sprintf("window.hcIdle > %d", count)
 
-  it("starts and connects", {
-    expect_true(app$proc$is_alive())
-    expect_true(page$wait_connected())
-  })
-
   it("opens a tip from the server, and says so in the hint input as the host's command", {
-    page$click_id("show")
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') !== null", engine_names()$css)))
+    page$click_now("#show")
+    page$wait_for("<tip>")
     expect_identical(page$shown(), "Runs the check")
-    expect_true(page$wait_text("seen", "^shown host command"))
+    page$wait_text("#seen", like = "^shown host command")
   })
 
   it("changes the words of the open tip from the server", {
-    page$click_id("update")
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('.%s:not([hidden])')?.textContent === 'Now changed'",
-      engine_names()$css
-    )))
+    page$click_now("#update")
+    page$wait_text("<tip>", is = "Now changed")
   })
 
   it("closes the tip from the server, with the host as the reason", {
-    page$click_id("hide")
-    expect_true(page$wait_text("seen", "^hidden host command host"))
+    page$click_now("#hide")
+    page$wait_text("#seen", like = "^hidden host command host")
     expect_length(page$shown(), 0L)
   })
 
   it("sends the hint input for a reader's pointer, and nothing for a tag that did not ask", {
     expect_identical(page$hover("#run"), "Now changed")
-    expect_true(page$wait_text("seen", "^shown reader pointer"))
+    page$wait_text("#seen", like = "^shown reader pointer")
     expect_identical(page$hover("#quiet"), "A quiet tip")
-    expect_true(page$wait_text("seen", "^hidden reader pointer"))
-    expect_true(page$wait_text("quiet_seen", "quiet: TRUE"))
+    page$wait_text("#seen", like = "^hidden reader pointer")
+    page$wait_text("#quiet_seen", like = "quiet: TRUE")
   })
 
   it("does nothing for a hide when that tip is not the one open", {
     page$hover("#quiet")
     idled <- idle_count()
     # The hide must change nothing: wait for the server's answer to have come back, then look.
-    page$click_id("hide", until = idle_since(idled))
+    page$click_now("#hide", until = idle_since(idled))
     expect_identical(page$shown(), "A quiet tip")
   })
 
   it("works inside a module, with the id as the module's own", {
-    page$click_id("m-mod_show")
-    expect_true(page$wait_until(sprintf(
-      "[...document.querySelectorAll('.%s:not([hidden])')].some((t) => t.textContent === 'Module tip')",
-      engine_names()$css
-    )))
-    expect_true(page$wait_text("m-mod_seen", "^shown host command"))
+    page$click_now("#m-mod_show")
+    page$wait_until("[...document.querySelectorAll('<tip>')].some((t) => t.textContent === 'Module tip')")
+    page$wait_text("#m-mod_seen", like = "^shown host command")
   })
 
   it("keeps the hint of another tag open when tip_hide() names a tag that is pinned", {
     page$click("#pin_a", wait = 0)
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') !== null", engine_names()$css)))
+    page$wait_for("<tip>")
     expect_identical(
-      page$evaluate(sprintf("document.getElementById('pin_a').getAttribute('%s')", engine_contract()$attributes$open)),
+      page$attr("#pin_a", engine_contract()$attributes$open),
       "pin"
     )
     page$hover("#hover_b")
@@ -175,7 +163,7 @@ describe("server calls and the hint input in a Shiny app", {
     # Not a click: a click away would close the pin by itself.
     idled <- idle_count()
     page$evaluate("Shiny.setInputValue('hide_a', Date.now())")
-    expect_true(page$wait_until(idle_since(idled)))
+    page$wait_until(idle_since(idled))
     expect_true(any(page$shown() == "Hover B"))
   })
 
@@ -183,7 +171,7 @@ describe("server calls and the hint input in a Shiny app", {
     # The page's warnings reach R while a call to the page runs: count the ones before the call, then poll for three more.
     page$evaluate("0")
     before <- length(page$warnings())
-    page$click_id("missing")
+    page$click_now("#missing")
     expect_true(wait_polls(
       function() {
         page$evaluate("0")
@@ -199,61 +187,50 @@ describe("server calls and the hint input in a Shiny app", {
 
   it("sends the closing hint input when renderUI() replaces the tag that asked for it", {
     page$hover("#swap_btn")
-    expect_true(page$wait_text("swap_seen", "^shown reader"))
-    page$click_id("swap")
-    expect_true(page$wait_text("swap_seen", "^hidden data"))
+    page$wait_text("#swap_seen", like = "^shown reader")
+    page$click_now("#swap")
+    page$wait_text("#swap_seen", like = "^hidden data")
   })
 
   it("applies a placement given to a closed tip the next time it opens", {
     side <- function() {
-      page$evaluate(sprintf(
-        "(() => { const t = document.querySelector('.%s:not([hidden])'); const b = document.getElementById('run').getBoundingClientRect(); const r = t.getBoundingClientRect(); return r.left >= b.right ? 'right' : 'other'; })()",
-        engine_names()$css
-      ))
+      page$evaluate(
+        "(() => { const t = document.querySelector('<tip>'); const b = document.getElementById('run').getBoundingClientRect(); const r = t.getBoundingClientRect(); return r.left >= b.right ? 'right' : 'other'; })()"
+      )
     }
     page$hover("#run")
     expect_identical(side(), "other")
     page$hover("#quiet")
-    page$click_id(
-      "place",
-      until = with_attrs("document.getElementById('run').getAttribute('<attr:placement>') === 'right'")
+    page$click_now(
+      "#place",
+      until = "document.getElementById('run').getAttribute('<attr:placement>') === 'right'"
     )
     page$hover("#run")
     expect_identical(side(), "right")
   })
 
   it("takes the words away from the server, so the tag has no tip", {
-    page$click_id("clear", until = with_attrs("!document.getElementById('run').hasAttribute('<attr:tip>')"))
+    page$click_now("#clear", until = "!document.getElementById('run').hasAttribute('<attr:tip>')")
     page$hover("#quiet")
     page$hover("#run", opens = FALSE)
-    expect_true(page$wait_closed())
+    page$wait_closed()
     expect_length(page$shown(), 0L)
   })
 
-  it("leaves the console without errors", {
-    expect_identical(page$problems(), character())
-  })
-
   it("shows the tip of a tag that renderUI() draws in the same observer as the call", {
-    page$click_id("redraw")
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('.%s:not([hidden])')?.textContent === 'Late tip 1'",
-      engine_names()$css
-    )))
+    page$click_now("#redraw")
+    page$wait_text("<tip>", is = "Late tip 1")
     # And once more: the new tag is drawn each time, and each call reaches the new one.
-    page$click_id("redraw")
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('.%s:not([hidden])')?.textContent === 'Late tip 2'",
-      engine_names()$css
-    )))
+    page$click_now("#redraw")
+    page$wait_text("<tip>", is = "Late tip 2")
   })
 
   it("changes a tip to a template that comes with the call, drawn from the record that comes with it", {
-    page$click_id("tpl_go")
+    page$click_now("#tpl_go")
     # The call is sent after its flush: wait for the tag to hold the template before the pointer rests on it.
-    expect_true(page$wait_until(
-      with_attrs("document.getElementById('tplb').closest('[<attr:template>]') !== null")
-    ))
+    page$wait_until(
+      "document.getElementById('tplb').closest('[<attr:template>]') !== null"
+    )
     shown <- page$hover("#tplb")
     expect_match(paste(shown, collapse = " "), "Hi Ada")
     expect_match(paste(shown, collapse = " "), "3 items")

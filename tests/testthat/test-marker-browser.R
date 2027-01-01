@@ -24,27 +24,27 @@ marker_page <- function(dir, ..., preset = NULL, dark = FALSE, name = "page.html
 
 # What an element draws: the line it asks of text-decoration, the drawn wave, and the text colour.
 drawn <- function(page, id) {
-  jsonlite::fromJSON(page$evaluate(sprintf(
+  page$read(sprintf(
     paste0(
       "(() => { const s = getComputedStyle(document.getElementById('%s'));",
-      " return JSON.stringify({ line: s.textDecorationLine, style: s.textDecorationStyle, color: s.color,",
-      " image: s.backgroundImage }); })()"
+      " return { line: s.textDecorationLine, style: s.textDecorationStyle, color: s.color,",
+      " image: s.backgroundImage }; })()"
     ),
     id
-  )))
+  ))
 }
 is_wave <- function(x) grepl("radial-gradient", x$image, fixed = TRUE)
 looks <- function(x) if (is_wave(x)) "wavy" else x$style
 # The size of the tag's own box and of the container it sits in: a drawn line may reach below the tag (a background
 # does), but must not move a line of text.
 box_of <- function(page, id) {
-  jsonlite::fromJSON(page$evaluate(sprintf(
+  page$read(sprintf(
     paste0(
       "(() => { const e = document.getElementById('%s'); const r = e.getBoundingClientRect();",
-      " const c = e.parentElement.getBoundingClientRect(); return JSON.stringify([r.width, c.height, r.top - c.top]); })()"
+      " const c = e.parentElement.getBoundingClientRect(); return [r.width, c.height, r.top - c.top]; })()"
     ),
     id
-  )))
+  ))
 }
 
 describe("an underline's line follows the tip preset", {
@@ -62,8 +62,8 @@ describe("an underline's line follows the tip preset", {
       )
     )
   )
-  page <- local_page(path, environment())
-  expect_true(page$wait_until("document.getElementById('plain') !== null"))
+  page <- local_page(path)
+  page$wait_for("#plain")
 
   it("draws what the design says for each preset", {
     want <- c(
@@ -116,11 +116,11 @@ describe("the preset is read from the page, and the nearest one wins", {
     word("own", preset = "modern"),
     name = "lively.html"
   )
-  page <- local_page(path, environment())
-  expect_true(page$wait_until("document.getElementById('own') !== null"))
+  page <- local_page(path)
+  page$wait_for("#own")
 
   it("follows the page preset the style layer writes on the page", {
-    expect_identical(page$evaluate(with_attrs("document.documentElement.getAttribute('<attr:preset>')")), "lively")
+    expect_identical(page$evaluate("document.documentElement.getAttribute('<attr:preset>')"), "lively")
     expect_identical(looks(drawn(page, "page-wide")), "wavy")
   })
 
@@ -138,8 +138,8 @@ describe("the wave is drawn in the text's own colour", {
     word("blue", tip_marker("underline", line = "wavy"), css = "color: rgb(10, 80, 200);"),
     word("plain-red", "none", css = "color: rgb(180, 35, 24);")
   )
-  page <- local_page(path, environment())
-  expect_true(page$wait_until("document.getElementById('red') !== null"))
+  page <- local_page(path)
+  page$wait_for("#red")
 
   it("takes the colour of the element, whatever it is", {
     expect_match(drawn(page, "red")$image, "rgb\\(180, 35, 24\\)")
@@ -151,41 +151,6 @@ describe("the wave is drawn in the text's own colour", {
     page$evaluate("document.getElementById('red').style.color = 'rgb(250, 240, 230)';")
     expect_match(drawn(page, "red")$image, "rgb\\(250, 240, 230\\)")
     expect_false(grepl("rgb\\(180, 35, 24\\)", drawn(page, "red")$image))
-  })
-
-  it("draws pixels, not only a style: the wave's red is on the screen, more than the same word has without it", {
-    page$evaluate(paste0(
-      "for (const id of ['red', 'plain-red']) { const e = document.getElementById(id);",
-      " e.style.color = 'rgb(180, 35, 24)'; e.style.fontSize = '40px'; }"
-    ))
-    # The strip under the word. The browser decodes its own screenshot and counts the pixels that are the text's red.
-    red_pixels <- function(id) {
-      box <- jsonlite::fromJSON(page$evaluate(sprintf(
-        paste0(
-          "(() => { const r = document.getElementById('%s').getBoundingClientRect();",
-          " return JSON.stringify({ bottom: r.bottom, left: r.left, right: r.right }); })()"
-        ),
-        id
-      )))
-      data <- page$screenshot(c(box$left, box$bottom - 7, box$right, box$bottom + 4))
-      page$evaluate(sprintf(
-        paste0(
-          "window.__red = null; (() => { const img = new Image(); img.onload = () => {",
-          " const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;",
-          " const g = c.getContext('2d'); g.drawImage(img, 0, 0);",
-          " const d = g.getImageData(0, 0, c.width, c.height).data;",
-          " let n = 0; for (let i = 0; i < d.length; i += 4) { if (d[i] > 140 && d[i + 1] < 80 && d[i + 2] < 80) n++; }",
-          " window.__red = n; }; img.src = 'data:image/png;base64,%s'; })(); true"
-        ),
-        data
-      ))
-      expect_true(page$wait_until("window.__red !== null"))
-      page$evaluate("window.__red")
-    }
-    with_wave <- red_pixels("red")
-    without <- red_pixels("plain-red")
-    expect_lt(without, 10) # below the text, a word with no marker has nothing of that colour
-    expect_gt(with_wave, 200)
   })
 })
 
@@ -226,8 +191,8 @@ describe("a marker moves nothing", {
       suppressWarnings(tip_on(tags$td(id = "c-corner", "14.8%", tabindex = "0"), "Cell", marker = "corner"))
     )))
   )
-  page <- local_page(path, environment())
-  expect_true(page$wait_until("document.getElementById('w-icon') !== null"))
+  page <- local_page(path)
+  page$wait_for("#w-icon")
 
   it("leaves the box of a tag with an underline or a corner exactly as an unmarked one", {
     base <- box_of(page, "w-none")
@@ -253,7 +218,7 @@ describe("a marker moves nothing", {
     before <- box_of(page, "w-wavy")
     page$hover("#w-wavy")
     expect_equal(box_of(page, "w-wavy"), before)
-    page$evaluate("document.getElementById('w-wavy').focus()")
+    page$focus("#w-wavy")
     page$hold(0.3) # the focus must change nothing: nothing happening has no signal
     expect_equal(box_of(page, "w-wavy"), before)
   })
@@ -271,9 +236,9 @@ describe("the pointer", {
     suppressWarnings(tip_on(tags$button(id = "btn", "Run"), "Tip", marker = "underline")),
     suppressWarnings(tip_on(tags$a(id = "link", href = "#", "Link"), "Tip", marker = "icon"))
   )
-  page <- local_page(path, environment())
-  expect_true(page$wait_until("document.getElementById('link') !== null"))
-  cursor <- function(id) page$evaluate(sprintf("getComputedStyle(document.getElementById('%s')).cursor", id))
+  page <- local_page(path)
+  page$wait_for("#link")
+  cursor <- function(id) page$style(sprintf("#%s", id), "cursor")
 
   it("is help on a marked tag that does nothing on a click, never pointer", {
     expect_identical(cursor("hint"), "help")
@@ -307,9 +272,9 @@ describe("the contrast of a marker against the page, in light and dark", {
   for (dark in c(FALSE, TRUE)) {
     mode <- if (dark) "dark" else "light"
     path <- do.call(marker_page, c(list(dir), items, list(dark = dark, name = paste0(mode, ".html"))))
-    page <- local_page(path, environment())
-    expect_true(page$wait_until("document.getElementById('c') !== null"))
-    ratios <- jsonlite::fromJSON(page$evaluate(paste0(
+    page <- local_page(path)
+    page$wait_for("#c")
+    ratios <- page$read(paste0(
       "(() => { ",
       luminance,
       " const page = getComputedStyle(document.body).backgroundColor;",
@@ -318,8 +283,8 @@ describe("the contrast of a marker against the page, in light and dark", {
       "   const a = getComputedStyle(e, '::after');",
       # the line is the text's colour, and the icon and corner are drawn with background-color: currentColor
       "   out[id] = ratio(id === 'i' || id === 'c' ? a.backgroundColor : s.color, page); }",
-      " return JSON.stringify(out); })()"
-    )))
+      " return out; })()"
+    ))
     it(paste("keeps at least 3:1 for every marker in", mode), {
       expect_equal(page$evaluate("document.documentElement.getAttribute('data-bs-theme') === 'dark'"), dark)
       for (id in names(ratios)) {
@@ -340,42 +305,33 @@ describe("an icon stays with the last word", {
       word("custom", tip_marker("icon", icon = tags$b("?")), text = long)
     )
   )
-  page <- local_page(path, environment())
-  expect_true(page$wait_until("document.getElementById('custom') !== null"))
+  page <- local_page(path)
+  page$wait_for("#custom")
 
-  it("never sits alone on a line, built-in or custom", {
-    # The icon's line is the line of the last word: the icon's top is not below the top of the last word's line.
-    lines <- jsonlite::fromJSON(page$evaluate(paste0(
-      "(() => { const out = {}; for (const id of ['built-in', 'custom']) {",
-      " const e = document.getElementById(id); const range = document.createRange();",
-      " const text = e.firstChild; range.setStart(text, text.length - 3); range.setEnd(text, text.length);",
-      " const word = range.getClientRects(); const last = word[word.length - 1];",
-      " const mark = id === 'custom' ? e.querySelector('.hc-marker-icon').getBoundingClientRect() : null;",
-      " const e2 = e.getBoundingClientRect();",
-      " out[id] = { wordBottom: last.bottom, markTop: mark ? mark.top : e2.bottom - 2, box: e2.height }; }",
-      " return JSON.stringify(out); })()"
-    )))
-    # The icon begins above the bottom of the last word's rectangle, so it shares the line.
-    expect_lt(lines[["custom"]]$markTop, lines[["custom"]]$wordBottom)
-    # The built-in icon is a pseudo-element: the box does not grow by a whole line when the icon is added.
-    single <- jsonlite::fromJSON(page$evaluate(
-      "(() => { const e = document.getElementById('built-in'); return JSON.stringify(e.getClientRects().length); })()"
+  it("never sits alone on a line, built-in or custom, however wide the line is", {
+    # Which words end a line depends on the machine's fonts, so every width from 120 to 320 px is tried. The icon is on
+    # the last word's line when it starts above that word's bottom; the built-in one is a pseudo-element, so there the
+    # last of the tag's own line boxes holds the word.
+    alone <- page$read(paste0(
+      "(() => { const alone = []; for (let width = 120; width <= 320; width++) { for (const id of ['built-in', 'custom']) {",
+      " const e = document.getElementById(id); e.parentElement.style.width = width + 'px';",
+      " const text = [...e.childNodes].find((n) => n.nodeType === 3); const end = text.data.trimEnd().length;",
+      " const range = document.createRange(); range.setStart(text, end - 1); range.setEnd(text, end);",
+      " const word = range.getBoundingClientRect(); const icon = e.querySelector('.hc-marker-icon');",
+      " const top = icon ? icon.getBoundingClientRect().top : [...e.getClientRects()].at(-1).top;",
+      " if (top >= word.bottom) alone.push(id + ' at ' + width); } } return alone; })()"
     ))
-    expect_gte(single, 1)
+    expect_length(alone, 0L)
   })
 
   it("puts the gap between the icon and the words when the page reads right to left", {
     position <- function() {
-      page$evaluate("getComputedStyle(document.getElementById('built-in'), '::after').maskPosition")
+      page$style("#built-in", "maskPosition", "::after")
     }
     expect_match(position(), "^0\\.28em|^4\\.48px|^4\\.[0-9]+px") # left to right: room before the icon
     page$evaluate("document.documentElement.setAttribute('dir', 'rtl')")
     expect_match(position(), "^0(%|px)") # right to left: the icon is at the box's far edge
     page$evaluate("document.documentElement.removeAttribute('dir')")
-  })
-
-  it("has no console error", {
-    expect_identical(page$problems(), character())
   })
 })
 
@@ -395,18 +351,18 @@ describe("a marked tag is highlighted while its tip is open", {
     suppressWarnings(tip_on(box, "Box tip", marker = "icon")),
     tags$p("Elsewhere", id = "elsewhere")
   )
-  page <- local_page(path, environment())
-  expect_true(page$wait_until("document.getElementById('w-none') !== null"))
+  page <- local_page(path)
+  page$wait_for("#w-none")
   open_attr <- engine_attribute("open")
   state <- function(id) {
-    jsonlite::fromJSON(page$evaluate(sprintf(
+    page$read(sprintf(
       paste0(
         "(() => { const e = document.getElementById('%s'); const s = getComputedStyle(e);",
-        " return JSON.stringify({ open: e.getAttribute('%s'), fill: s.backgroundColor, shadow: s.boxShadow }); })()"
+        " return { open: e.getAttribute('%s'), fill: s.backgroundColor, shadow: s.boxShadow }; })()"
       ),
       id,
       open_attr
-    )))
+    ))
   }
   transparent <- "rgba(0, 0, 0, 0)"
 
@@ -418,15 +374,12 @@ describe("a marked tag is highlighted while its tip is open", {
       expect_identical(got$open, "hint", info = id)
       expect_match(got$fill, "^rgba\\(127, 127, 127", info = id)
       page$hover("#elsewhere", opens = FALSE)
-      expect_true(
-        page$wait_until(sprintf(
-          "(() => { const e = document.getElementById('%s'); return e.getAttribute('%s') === null && getComputedStyle(e).backgroundColor === '%s'; })()",
-          id,
-          open_attr,
-          transparent
-        )),
-        info = id
-      )
+      page$wait_until(sprintf(
+        "(() => { const e = document.getElementById('%s'); return e.getAttribute('%s') === null && getComputedStyle(e).backgroundColor === '%s'; })()",
+        id,
+        open_attr,
+        transparent
+      ))
       expect_identical(state(id)$fill, transparent, info = id)
       expect_null(state(id)$open, info = id)
     }

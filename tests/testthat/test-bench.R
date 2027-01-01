@@ -30,6 +30,7 @@ drawn_spots <- function(html) {
 
 describe("the test bench's scenario list", {
   it("lists HC-001 to HC-077 once each, each on a tab the bench has, with a known kind and coverage", {
+    here <- normalizePath(test_path("."))
     bench <- load_bench()
     scenarios <- bench$bench_scenarios()
     expect_identical(scenarios$id, sprintf("HC-%03d", 1:77))
@@ -37,6 +38,10 @@ describe("the test bench's scenario list", {
     expect_true(all(scenarios$kind %in% c("browser", "r-only", "human")))
     expect_true(all(scenarios$coverage %in% c("covered", "partly", "none")))
     expect_true(all(nzchar(scenarios$steps)))
+    # The file that tests a scenario is there, or the scenario is the engine's own to test ("engine").
+    files <- setdiff(unlist(strsplit(scenarios$tests[scenarios$kind == "browser"], " ")), c("", "engine"))
+    files <- grep("[.]R$", files, value = TRUE)
+    expect_identical(files[!file.exists(file.path(here, files))], character())
   })
 
   it("gives every scenario one spot, on the tab the list names", {

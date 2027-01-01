@@ -7,10 +7,8 @@ skip_if_no_bench()
 describe("the bench's table scenarios", {
   bench <- start_bench(environment())
 
-  css <- engine_names()$css
-  none_open <- bench_none_open()
   # No pin on show (a hint may open where the resting pointer lands once the layout changes; that is not this step's).
-  no_pin <- sprintf("document.querySelector('.%s-pin:not([hidden])') === null", css)
+  no_pin <- "document.querySelector('<pin>') === null"
   widths <- function(page, id) {
     page$evaluate(sprintf(
       "JSON.stringify([...document.querySelectorAll('#%s thead th')].map((t) => Math.round(t.getBoundingClientRect().width)))",
@@ -20,13 +18,13 @@ describe("the bench's table scenarios", {
 
   it("keeps one tip for a pinned row when the pointer comes back and rests, and P leaves it pinned (HC-020)", {
     page <- bench_page(bench, "tables")
-    expect_true(page$wait_until("document.querySelector('#tbl_client tbody tr') !== null"))
+    page$wait_for("#tbl_client tbody tr")
     page$settle()
     cell <- "#tbl_client tbody tr:nth-child(2) td:nth-child(1)"
-    bench_scroll_to(page, "#tbl_client tbody tr:nth-child(2)")
+    page$scroll_to("#tbl_client tbody tr:nth-child(2)")
     page$hover(cell)
     page$press("p", wait = 0)
-    expect_true(page$wait_pinned())
+    page$wait_pinned()
     pinned <- bench_tips(page)$text
     nodes <- bench_tip_nodes(page)
     since <- page$mark()
@@ -53,33 +51,33 @@ describe("the bench's table scenarios", {
       ))
       page$settle()
     }
-    bench_scroll_to(page, "#tbl_tabs")
+    page$scroll_to("#tbl_tabs")
     show_tab("table")
-    expect_true(page$wait_until("document.querySelector('#tbl_hidden tbody tr') !== null"))
+    page$wait_for("#tbl_hidden tbody tr")
     page$settle()
     first <- widths(page, "tbl_hidden")
-    bench_scroll_to(page, "#tbl_hidden tbody tr:nth-child(1)")
+    page$scroll_to("#tbl_hidden tbody tr:nth-child(1)")
     since <- page$mark()
     page$hover("#tbl_hidden tbody tr:nth-child(1) td:nth-child(1)")
     page$press("p", wait = 0)
-    expect_true(page$wait_pinned())
+    page$wait_pinned()
     show_tab("open")
-    expect_true(page$wait_until(no_pin))
+    page$wait_until(no_pin)
     expect_true("closed tbl_hidden/row/1 gone" %in% bench_tip_events(page, since))
     nodes <- bench_tip_nodes(page)
     show_tab("table")
-    expect_true(page$wait_until(no_pin))
+    page$wait_until(no_pin)
     expect_identical(widths(page, "tbl_hidden"), first)
     expect_lte(bench_tip_nodes(page), nodes)
 
     open_modal <- function(n) {
       page$evaluate(sprintf("Shiny.setInputValue('tbl_modal', %d, { priority: 'event' }); 0", n))
-      expect_true(page$wait_until("document.querySelector('.modal.show #tbl_in_modal tbody tr') !== null"))
+      page$wait_for(".modal.show #tbl_in_modal tbody tr")
       page$settle()
     }
     close_modal <- function() {
       page$evaluate("bootstrap.Modal.getInstance(document.getElementById('shiny-modal')).hide(); 0")
-      expect_true(page$wait_until("document.getElementById('shiny-modal') === null"))
+      page$wait_gone("#shiny-modal")
       page$settle()
     }
     open_modal(1L)
@@ -87,17 +85,15 @@ describe("the bench's table scenarios", {
     since <- page$mark()
     page$hover("#tbl_in_modal tbody tr:nth-child(1) td:nth-child(1)")
     page$press("p", wait = 0)
-    expect_true(page$wait_pinned())
+    page$wait_pinned()
     close_modal()
-    expect_true(page$wait_until(no_pin))
+    page$wait_until(no_pin)
     expect_true(any(startsWith(bench_tip_events(page, since), "closed tbl_in_modal/row/1")))
     open_modal(2L)
     expect_true(page$evaluate(no_pin))
     expect_identical(widths(page, "tbl_in_modal"), first)
     expect_identical(
-      page$evaluate(
-        "document.querySelectorAll('#tbl_in_modal tr.hc-panel-row, #tbl_in_modal .hc-panel').length"
-      ),
+      page$count("#tbl_in_modal tr.hc-panel-row, #tbl_in_modal .hc-panel"),
       0L
     )
     close_modal()
@@ -106,45 +102,39 @@ describe("the bench's table scenarios", {
 
   it("shows a hint only for the row under the pointer while the table is searched and scrolled (HC-048, partly)", {
     page <- bench_page(bench, "tables")
-    expect_true(page$wait_until("document.querySelector('#tbl_scroll tbody tr') !== null"))
+    page$wait_for("#tbl_scroll tbody tr")
     page$settle()
-    bench_scroll_to(page, "#tbl_scroll")
+    page$scroll_to("#tbl_scroll")
     # At rest, a hint on show is for the row under the pointer, and says that row's site: never a hint left over empty
     # space or over a row it is not for.
     wait_honest <- function() {
       page$hold(0.6) # the engine's open and close delay, after the rows moved under a still pointer
-      page$evaluate(sprintf(
-        "(() => { const hint = document.querySelector('.%s:not(.%s-pin):not([hidden])');
-          if (!hint) return true;
-          const row = document.querySelector('#tbl_scroll tbody tr:hover');
-          const site = row?.querySelector('td').textContent.match(/^Site \\d+/)?.[0];
-          return site !== undefined && hint.textContent.startsWith(site + ' '); })()",
-        css,
-        css
-      ))
+      page$evaluate(
+        "(() => { const hint = document.querySelector('<hint>');\n          if (!hint) return true;\n          const row = document.querySelector('#tbl_scroll tbody tr:hover');\n          const site = row?.querySelector('td').textContent.match(/^Site \\d+/)?.[0];\n          return site !== undefined && hint.textContent.startsWith(site + ' '); })()"
+      )
     }
     since <- page$mark()
     page$hover("#tbl_scroll tbody tr:nth-child(2) td:nth-child(1)")
     expect_match(bench_tips(page)$text, "^Site 02 ")
 
-    page$evaluate("document.querySelector('#tbl_scroll input[type=search]').focus(); 0")
+    page$focus("#tbl_scroll input[type=search]")
     page$type("Peru")
-    expect_true(page$wait_until("document.querySelectorAll('#tbl_scroll tbody tr').length === 10"))
+    page$wait_count("#tbl_scroll tbody tr", 10)
     page$settle()
-    expect_true(wait_honest())
+    wait_honest()
     expect_true(any(startsWith(bench_tip_events(page, since), "hidden tbl_scroll/row/2")))
 
     page$evaluate("$('#tbl_scroll table.dataTable').DataTable().search('').draw(); document.activeElement.blur(); 0")
-    expect_true(page$wait_until("document.querySelectorAll('#tbl_scroll tbody tr').length === 60"))
+    page$wait_count("#tbl_scroll tbody tr", 60)
     page$hover("#tbl_scroll tbody tr:nth-child(2) td:nth-child(1)")
     page$evaluate(
       "document.querySelector('#tbl_scroll .dataTables_scrollBody, #tbl_scroll .dt-scroll-body').scrollTop += 400; 0"
     )
     page$settle()
-    expect_true(wait_honest())
+    wait_honest()
     page$evaluate("window.scrollBy(0, 300); 0")
     page$settle()
-    expect_true(wait_honest())
+    wait_honest()
     expect_bench_clean(page)
   })
 })

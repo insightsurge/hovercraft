@@ -1,4 +1,6 @@
 ---
+description: "Read before changing R code in R/ or tools/"
+trigger: model_decision
 paths:
   - "R/**/*.R"
   - "tools/**/*.R"

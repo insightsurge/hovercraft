@@ -1,4 +1,6 @@
 ---
+description: "Read before changing a help page (roxygen, man/), README.md, NEWS.md, an article or _pkgdown.yml"
+trigger: model_decision
 paths:
   - "man/**"
   - "README.md"
