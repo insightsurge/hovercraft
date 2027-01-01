@@ -153,6 +153,8 @@ watch_animations <- function(page) {
 # Brings a tag into view with no tip left open from the last one. The pointer goes to the page's corner first, so the
 # scroll moves no tag under it, and any tip still open is closed: a long pinned tip can reach over the next tag (it does
 # with Linux's wider default font), and the click or hover would then land on the tip, not the tag (#183).
+# The focus leaves too: Escape on a pinned tip gives the focus back to its tag, whose hint then opens after the engine's
+# delay and stays while the focus does, so on a slow machine the wait below would never end.
 # The instant scroll has landed when it returns, so the page has nothing left to settle. What is still to happen is the
 # hint the pointer just left, which the engine closes on its own timer: the test waits for that signal. On a page whose
 # motion glides (`glides = TRUE`) there is one more thing: for the engine's glide grace after a hint closes, a tip that
@@ -161,6 +163,7 @@ watch_animations <- function(page) {
 ready_tag <- function(page, id, glides = FALSE) {
   hint_open <- sprintf("document.querySelector('.%1$s:not(.%1$s-pin):not([hidden])') !== null", engine_names()$css)
   was_open <- isTRUE(page$evaluate(hint_open))
+  page$evaluate("document.activeElement?.blur(); 0")
   page$mouse(1, 1)
   page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({block: 'center', behavior: 'instant'}); 0", id))
   expect_true(page$wait_until(sprintf("!(%s)", hint_open)))
