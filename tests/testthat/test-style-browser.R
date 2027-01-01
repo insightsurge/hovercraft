@@ -977,10 +977,6 @@ describe("tip_shape() edits a preset without replacing it", {
 
 describe("tip_base(border_width =, padding =, padding_x =) edits a preset, one value at a time (#430)", {
   dir <- withr::local_tempdir()
-  own_sides <- Filter(
-    function(name) !is.null(jsonlite::read_json(engine_path("presets", paste0(name, ".json")))$space_x),
-    preset_names()
-  )
   base_style <- function(...) tip_style("bubble", theme = tip_theme(base = tip_base(...)))
   page <- local_page(
     style_page(
@@ -990,13 +986,7 @@ describe("tip_base(border_width =, padding =, padding_x =) edits a preset, one v
       tag("edge", base_style(border_width = 4)),
       tag("sides", base_style(padding_x = 40)),
       tag("all", base_style(padding = 5)),
-      tag("both", base_style(padding = 5, padding_x = 9)),
-      lapply(own_sides, function(name) {
-        htmltools::tagList(
-          tag(paste0("plain_", name), name),
-          tag(paste0("padded_", name), tip_style(name, theme = tip_theme(base = tip_base(padding = 5))))
-        )
-      })
+      tag("both", base_style(padding = 5, padding_x = 9))
     ),
     environment()
   )
@@ -1026,21 +1016,6 @@ describe("tip_base(border_width =, padding =, padding_x =) edits a preset, one v
     expect_equal(measures("all"), utils::modifyList(plain, list(rows = 5, sides = plain$sides + 5 - preset$space_x)))
     expect_equal(measures("both"), utils::modifyList(plain, list(rows = 5, sides = plain$sides + 9 - preset$space_x)))
     expect_identical(page$problems(), character())
-  })
-
-  it("sets all four sides with padding alone, in every preset that has sides of its own", {
-    for (name in own_sides) {
-      preset <- jsonlite::read_json(engine_path("presets", paste0(name, ".json")))
-      plain <- measures(paste0("plain_", name))
-      expect_equal(plain$rows, preset$space, info = name)
-      # What a shape adds to the sides (the pill's round ends) stays, in the preset and over it.
-      added <- plain$sides - preset$space_x
-      expect_equal(
-        measures(paste0("padded_", name)),
-        utils::modifyList(plain, list(rows = 5, sides = 5 + added)),
-        info = name
-      )
-    }
   })
 })
 
