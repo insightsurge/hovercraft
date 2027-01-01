@@ -343,25 +343,20 @@ describe("an icon stays with the last word", {
   page <- local_page(path, environment())
   expect_true(page$wait_until("document.getElementById('custom') !== null"))
 
-  it("never sits alone on a line, built-in or custom", {
-    # The icon's line is the line of the last word: the icon's top is not below the top of the last word's line.
-    lines <- jsonlite::fromJSON(page$evaluate(paste0(
-      "(() => { const out = {}; for (const id of ['built-in', 'custom']) {",
-      " const e = document.getElementById(id); const range = document.createRange();",
-      " const text = e.firstChild; range.setStart(text, text.length - 3); range.setEnd(text, text.length);",
-      " const word = range.getClientRects(); const last = word[word.length - 1];",
-      " const mark = id === 'custom' ? e.querySelector('.hc-marker-icon').getBoundingClientRect() : null;",
-      " const e2 = e.getBoundingClientRect();",
-      " out[id] = { wordBottom: last.bottom, markTop: mark ? mark.top : e2.bottom - 2, box: e2.height }; }",
-      " return JSON.stringify(out); })()"
+  it("never sits alone on a line, built-in or custom, however wide the line is", {
+    # Which words end a line depends on the machine's fonts, so every width from 120 to 320 px is tried. The icon is on
+    # the last word's line when it starts above that word's bottom; the built-in one is a pseudo-element, so there the
+    # last of the tag's own line boxes holds the word.
+    alone <- jsonlite::fromJSON(page$evaluate(paste0(
+      "(() => { const alone = []; for (let width = 120; width <= 320; width++) { for (const id of ['built-in', 'custom']) {",
+      " const e = document.getElementById(id); e.parentElement.style.width = width + 'px';",
+      " const text = [...e.childNodes].find((n) => n.nodeType === 3); const end = text.data.trimEnd().length;",
+      " const range = document.createRange(); range.setStart(text, end - 1); range.setEnd(text, end);",
+      " const word = range.getBoundingClientRect(); const icon = e.querySelector('.hc-marker-icon');",
+      " const top = icon ? icon.getBoundingClientRect().top : [...e.getClientRects()].at(-1).top;",
+      " if (top >= word.bottom) alone.push(id + ' at ' + width); } } return JSON.stringify(alone); })()"
     )))
-    # The icon begins above the bottom of the last word's rectangle, so it shares the line.
-    expect_lt(lines[["custom"]]$markTop, lines[["custom"]]$wordBottom)
-    # The built-in icon is a pseudo-element: the box does not grow by a whole line when the icon is added.
-    single <- jsonlite::fromJSON(page$evaluate(
-      "(() => { const e = document.getElementById('built-in'); return JSON.stringify(e.getClientRects().length); })()"
-    ))
-    expect_gte(single, 1)
+    expect_length(alone, 0L)
   })
 
   it("puts the gap between the icon and the words when the page reads right to left", {
