@@ -209,10 +209,10 @@ describe("tip_output() in a live Shiny app", {
   it("renders a DT table inside a tip", {
     skip_if_not(has_dt, "DT not installed")
     page$hover("#btn_dt")
+    # The rows come after the table itself: DT asks the server for them once it is drawn.
     expect_true(page$wait_until(
-      "Boolean(document.querySelector('.hc-tip:not([hidden]) #dt_out table'))"
+      "!!document.querySelector('.hc-tip:not([hidden]) #dt_out table')?.textContent.includes('Owls')"
     ))
-    expect_match(page$evaluate("document.querySelector('.hc-tip:not([hidden]) #dt_out').textContent"), "Owls")
     close_tip()
   })
 
@@ -220,9 +220,8 @@ describe("tip_output() in a live Shiny app", {
     skip_if_not(has_rt, "reactable not installed")
     page$hover("#btn_rt")
     expect_true(page$wait_until(
-      "Boolean(document.querySelector('.hc-tip:not([hidden]) #rt_out .ReactTable'))"
+      "!!document.querySelector('.hc-tip:not([hidden]) #rt_out .ReactTable')?.textContent.includes('Foxes')"
     ))
-    expect_match(page$evaluate("document.querySelector('.hc-tip:not([hidden]) #rt_out').textContent"), "Foxes")
     close_tip()
   })
 

@@ -746,7 +746,9 @@ describe("the More button as its tip closes", {
     use_hovercraft(style = tip_style(motion = "slide")),
     place(tip_on(htmltools::tags$button(id = "go", "Run"), "Short", more = "Long words."), "left: 40px; top: 40px;")
   )
-  page <- local_page(path, environment())
+  # Real time: what goes first, the tip or its button, is a matter of a few frames, and the page's faster clock puts both
+  # into one.
+  page <- local_page(path, environment(), real_time = TRUE)
 
   it("leaves with the tip's exit, not before it", {
     expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
