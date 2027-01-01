@@ -28,8 +28,6 @@ describe("the icons of a tip's buttons", {
     )
   }
   css <- engine_names()$css
-  hint <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
-  pin <- sprintf(".%s.%s-pin:not([hidden])", css, css)
   drawn <- function(page, box, button) {
     page$evaluate(sprintf(
       "(() => { const b = document.querySelector('%s %s'); const n = b?.firstElementChild; return b ? (n?.getAttribute('class') || n?.localName || b.textContent) + '|' + b.getAttribute('aria-label') + '|' + (n?.getAttribute('aria-hidden') ?? '') : ''; })()",
@@ -39,19 +37,19 @@ describe("the icons of a tip's buttons", {
   }
   open <- function(page, id) {
     page$press("Escape", wait = 0)
-    expect_true(page$wait_unpinned())
-    page$evaluate("document.activeElement?.blur()")
+    page$wait_unpinned()
+    page$blur()
     page$mouse(890, 5, FALSE)
-    expect_true(page$wait_closed())
+    page$wait_closed()
     # The engine's own close delay for the tip the pointer just left: no signal says it has run out.
     page$hold(0.4)
     page$hover(paste0("#", id))
-    expect_true(page$wait_pin_button())
+    page$wait_pin_button()
   }
   pin_it <- function(page) {
-    at <- page$centre(sprintf("%s .%s-handle", hint, css))
+    at <- page$centre(sprintf("%s .%s-handle", hint_css(), css))
     page$mouse(at[[1]], at[[2]], click = TRUE)
-    expect_true(page$wait_pinned())
+    page$wait_pinned()
   }
   handle <- sprintf(".%s-handle", css)
   close <- sprintf(".%s-close", css)
@@ -61,19 +59,19 @@ describe("the icons of a tip's buttons", {
     file <- page_of(use_hovercraft(
       style = tip_toolbar(icons = list(pin = icon("page-pin"), close = icon("page-close"), more = icon("page-more")))
     ))
-    page <- local_page(file, environment())
+    page <- local_page(file)
     open(page, "a")
-    expect_identical(drawn(page, hint, handle), "page-pin|Pin|true")
-    expect_identical(drawn(page, hint, more), "page-more|More|true")
+    expect_identical(drawn(page, hint_css(), handle), "page-pin|Pin|true")
+    expect_identical(drawn(page, hint_css(), more), "page-more|More|true")
     pin_it(page)
-    expect_identical(drawn(page, pin, close), "page-close|Close|true")
-    expect_identical(drawn(page, pin, more), "page-more|More|true")
+    expect_identical(drawn(page, pin_css(), close), "page-close|Close|true")
+    expect_identical(drawn(page, pin_css(), more), "page-more|More|true")
     open(page, "b")
-    expect_identical(drawn(page, hint, handle), "tag-pin|Pin|true")
-    expect_identical(drawn(page, hint, more), "tag-more|More|true")
+    expect_identical(drawn(page, hint_css(), handle), "tag-pin|Pin|true")
+    expect_identical(drawn(page, hint_css(), more), "tag-more|More|true")
     pin_it(page)
-    expect_identical(drawn(page, pin, close), "page-close|Close|true")
-    expect_identical(drawn(page, pin, more), "tag-more|More|true")
+    expect_identical(drawn(page, pin_css(), close), "page-close|Close|true")
+    expect_identical(drawn(page, pin_css(), more), "tag-more|More|true")
     expect_identical(page$problems(), character())
   })
 
@@ -99,44 +97,44 @@ describe("the icons of a tip's buttons", {
       ),
       "top: 60px; left: 40px;"
     )
-    page <- local_page(page_file(inner), environment())
+    page <- local_page(page_file(inner))
     open(page, "inner")
-    expect_identical(drawn(page, hint, handle), "near-pin|Pin|true")
+    expect_identical(drawn(page, hint_css(), handle), "near-pin|Pin|true")
     pin_it(page)
-    expect_identical(drawn(page, pin, close), "far-close|Close|true")
+    expect_identical(drawn(page, pin_css(), close), "far-close|Close|true")
   })
 
   it("goes back to the page's icon when a tag's own is taken off", {
-    page <- local_page(page_of(), environment())
+    page <- local_page(page_of())
     open(page, "c")
-    plain <- drawn(page, hint, handle)
+    plain <- drawn(page, hint_css(), handle)
     open(page, "b")
-    expect_identical(drawn(page, hint, handle), "tag-pin|Pin|true")
+    expect_identical(drawn(page, hint_css(), handle), "tag-pin|Pin|true")
     page$evaluate("document.getElementById('b').removeAttribute('data-hc-icons'); 0")
     open(page, "b")
-    expect_identical(drawn(page, hint, handle), plain)
+    expect_identical(drawn(page, hint_css(), handle), plain)
   })
 
   it("draws the engine's icons with none given: the x on Close", {
-    page <- local_page(page_of(), environment())
+    page <- local_page(page_of())
     open(page, "a")
-    expect_identical(drawn(page, hint, handle), "svg|Pin|true")
-    expect_identical(drawn(page, hint, more), "svg|More|true")
+    expect_identical(drawn(page, hint_css(), handle), "svg|Pin|true")
+    expect_identical(drawn(page, hint_css(), more), "svg|More|true")
     pin_it(page)
-    expect_identical(page$evaluate(sprintf("document.querySelector('%s %s').textContent", pin, close)), "×")
+    expect_identical(page$text(sprintf("%s %s", pin_css(), close)), "×")
     open(page, "c")
-    expect_identical(drawn(page, hint, handle), "svg|Pin|true")
+    expect_identical(drawn(page, hint_css(), handle), "svg|Pin|true")
   })
 
   # A preset is a look to edit, not to take or leave: a theme and toolbar given with its name replace what they say, and
   # the preset keeps the rest.
   it("draws the icons of an item that is added to the page later", {
-    page <- local_page(page_of(use_hovercraft()), environment())
+    page <- local_page(page_of(use_hovercraft()))
     page$evaluate(
       "const late = document.getElementById('b').cloneNode(true); late.id = 'late'; late.style.cssText = 'position: absolute; top: 300px; left: 300px; width: 8rem'; document.body.append(late); 0"
     )
     open(page, "late")
-    expect_identical(drawn(page, hint, handle), "tag-pin|Pin|true")
+    expect_identical(drawn(page, hint_css(), handle), "tag-pin|Pin|true")
   })
 
   it("edits a preset value by value with theme = and toolbar =", {
@@ -165,15 +163,15 @@ describe("the icons of a tip's buttons", {
       ),
       toolbar = tip_toolbar(icons = list(pin = icon("own-pin")))
     )
-    page <- local_page(page_file(one("plain", 300L, "modern"), one("edited", 520L, edited)), environment())
+    page <- local_page(page_file(one("plain", 300L, "modern"), one("edited", 520L, edited)))
     look <- function(id) {
       open(page, id)
       page$settle()
-      jsonlite::fromJSON(page$evaluate(sprintf(
-        "(() => { const t = document.querySelector('%s'); const s = (q) => getComputedStyle(t.querySelector(q)); return JSON.stringify({ heading: s('.%2$s-heading').backgroundColor, label: s('dt').color, badge: s('.%2$s-badge').backgroundColor, kicker: s('.%2$s-kicker').color, radius: getComputedStyle(t).borderTopLeftRadius, chip: s('.%2$s-handle').borderTopLeftRadius, icon: t.querySelector('.%2$s-handle').firstElementChild.getAttribute('class') ?? 'svg' }); })()",
-        hint,
+      page$read(sprintf(
+        "(() => { const t = document.querySelector('%s'); const s = (q) => getComputedStyle(t.querySelector(q)); return { heading: s('.%2$s-heading').backgroundColor, label: s('dt').color, badge: s('.%2$s-badge').backgroundColor, kicker: s('.%2$s-kicker').color, radius: getComputedStyle(t).borderTopLeftRadius, chip: s('.%2$s-handle').borderTopLeftRadius, icon: t.querySelector('.%2$s-handle').firstElementChild.getAttribute('class') ?? 'svg' }; })()",
+        hint_css(),
         css
-      )))
+      ))
     }
     plain <- look("plain")
     got <- look("edited")
@@ -190,7 +188,7 @@ describe("the icons of a tip's buttons", {
   it("gives the rows of a table their style's icons", {
     skip_if_not_installed("shiny")
     skip_if_not_installed("DT")
-    app <- start_app(function() {
+    page <- local_app(function() {
       ui <- bslib::page_fluid(DT::DTOutput("t"))
       server <- function(input, output, session) {
         output$t <- DT::renderDT(
@@ -208,12 +206,11 @@ describe("the icons of a tip's buttons", {
       }
       shiny::shinyApp(ui, server)
     })
-    page <- local_page(app$url, environment())
     row <- with_attrs("#t tbody tr[<attr:id>=\"t/row/1\"]")
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", row)))
+    page$wait_for(row)
     page$settle()
     page$hover(row)
-    expect_true(page$wait_pin_button())
-    expect_identical(drawn(page, hint, handle), "row-pin|Pin|true")
+    page$wait_pin_button()
+    expect_identical(drawn(page, hint_css(), handle), "row-pin|Pin|true")
   })
 })

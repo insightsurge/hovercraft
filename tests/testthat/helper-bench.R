@@ -55,15 +55,15 @@ bench_page <- function(bench, only = NULL, query = list(), env = parent.frame())
   }
   log_has <- function(kind, id = NULL, ..., since = 0) {
     want <- list(...)
-    id_js <- if (is.null(id)) "null" else jsonlite::toJSON(id, auto_unbox = TRUE)
+    id_js <- if (is.null(id)) "null" else js_value(id)
     page$wait_until(sprintf(
       "(window.benchLog ?? []).some((l) => l.n > %d && l.kind === %s && (%s === null || l.id === %s) &&
         Object.entries(%s).every(([k, v]) => l.detail && l.detail[k] === v))",
       as.integer(since),
-      jsonlite::toJSON(kind, auto_unbox = TRUE),
+      js_value(kind),
       id_js,
       id_js,
-      if (length(want) == 0L) "{}" else jsonlite::toJSON(want, auto_unbox = TRUE)
+      if (length(want) == 0L) "{}" else js_value(want)
     ))
   }
   c(page, list(log = log, mark = mark, log_has = log_has))

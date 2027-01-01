@@ -3,12 +3,8 @@ skip_if_no_browser(c("DT", "reactable"))
 # tip_table() in a running Shiny app: DT in its server mode (the browser holds one page of rows; the data row number in
 # a tip id and the row a click selects must still be the data row), inside a module's namespace.
 describe("tip_table() in a Shiny app, DT in server mode", {
-  app <- start_app(function() {
-    scores <- data.frame(
-      team = c("Owls", "Foxes", "Hares", "Lynx", "Voles"),
-      wins = c(7, 5, 2, 9, 1),
-      note = c("Top", NA, "Late", "Best", NA)
-    )
+  page <- local_app(function() {
+    scores <- team_scores(5, note = c("Top", NA, "Late", "Best", NA))
     module_ui <- function(id) {
       ns <- shiny::NS(id)
       shiny::tagList(DT::DTOutput(ns("dt")), reactable::reactableOutput(ns("rt")))
@@ -33,47 +29,35 @@ describe("tip_table() in a Shiny app, DT in server mode", {
     server <- function(input, output, session) module_server("mod1")
     shiny::shinyApp(ui, server)
   })
-  url <- app$url
-  page <- local_page(url, environment())
-  ids <- function(scope) {
-    page$evaluate(sprintf(
-      with_attrs("JSON.stringify([...document.querySelectorAll('%s')].map((n) => n.getAttribute('<attr:id>')))"),
-      scope
-    ))
-  }
 
   it("gives the rows ids from a namespaced id, and the ids follow the data row after a sort and a page", {
-    expect_true(page$wait_until(with_attrs("document.querySelectorAll('#mod1-dt tbody tr[<attr:id>]').length === 2")))
+    page$wait_count("#mod1-dt tbody tr[<attr:id>]", 2)
     expect_identical(
-      jsonlite::fromJSON(ids(with_attrs("#mod1-dt tbody tr[<attr:id>]")))[1:2],
+      page$attrs(with_attrs("#mod1-dt tbody tr[<attr:id>]"), "<attr:id>")[1:2],
       c("mod1-tips/row/1", "mod1-tips/row/2")
     )
     expect_identical(page$hover("#mod1-dt tbody tr:first-child td:first-child"), "Owls: 7 wins")
     page$evaluate("$('#mod1-dt table').DataTable().order([1, 'desc']).draw(); 0")
-    expect_true(page$wait_until("document.querySelector('#mod1-dt tbody td').textContent.startsWith('Lynx')"))
-    expect_true(page$wait_until(
-      with_attrs("document.querySelector('#mod1-dt tbody tr').getAttribute('<attr:id>') === 'mod1-tips/row/4'")
-    ))
+    page$wait_text("#mod1-dt tbody td", like = "^Lynx")
+    page$wait_attr("#mod1-dt tbody tr", "<attr:id>", "mod1-tips/row/4")
     expect_identical(page$hover("#mod1-dt tbody tr:first-child td:first-child"), "Lynx: 9 wins")
     page$evaluate("$('#mod1-dt table').DataTable().page(1).draw(false); 0")
-    expect_true(page$wait_until("document.querySelector('#mod1-dt tbody td').textContent.startsWith('Foxes')"))
-    expect_true(page$wait_until(
-      with_attrs("document.querySelector('#mod1-dt tbody tr').getAttribute('<attr:id>') === 'mod1-tips/row/2'")
-    ))
+    page$wait_text("#mod1-dt tbody td", like = "^Foxes")
+    page$wait_attr("#mod1-dt tbody tr", "<attr:id>", "mod1-tips/row/2")
     expect_identical(page$hover("#mod1-dt tbody tr:first-child td:first-child"), "Foxes: 5 wins")
   })
 
   it("selects the data row a clicked tip belongs to", {
     page$click("#mod1-dt tbody tr:first-child td:first-child", wait = 0)
-    expect_true(page$wait_until("Shiny.shinyapp.$inputValues['mod1-dt_rows_selected'] !== undefined"))
+    page$wait_until("Shiny.shinyapp.$inputValues['mod1-dt_rows_selected'] !== undefined")
     # Page two of the sort by wins, descending: Foxes is data row 2.
     expect_identical(page$evaluate("JSON.stringify(Shiny.shinyapp.$inputValues['mod1-dt_rows_selected'])"), "[2]")
   })
 
   it("gives a reactable table in the module ids too", {
-    expect_true(page$wait_until(with_attrs("document.querySelectorAll('#mod1-rt [role=row][<attr:id>]').length >= 2")))
+    page$wait_count("#mod1-rt [role=row][<attr:id>]", 2, at_least = TRUE)
     expect_identical(
-      jsonlite::fromJSON(ids(with_attrs("#mod1-rt [role=row][<attr:id>]")))[1:2],
+      page$attrs(with_attrs("#mod1-rt [role=row][<attr:id>]"), "<attr:id>")[1:2],
       c("mod1-tips/row/1", "mod1-tips/row/2")
     )
     expect_identical(page$problems(), character())

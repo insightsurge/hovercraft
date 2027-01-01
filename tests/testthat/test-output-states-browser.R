@@ -4,10 +4,10 @@ skip_if_no_browser("DT")
 # drawn, and no "Nothing to show." under a validate() message. Shiny draws a value or an error it already holds, when it
 # binds an output again, without sending an event, and the slot takes its state from what Shiny holds.
 describe("the state labels of a tip output", {
-  app <- start_app(function() {
+  page <- local_app(function() {
     item <- function(id, label, more) {
       tip_on(
-        htmltools::tags$div(label, id = id, tabindex = "0", class = "p-2 border", style = "width: 12rem"),
+        focusable(label, id),
         paste(label, "tip"),
         id = paste0(id, "_tip"),
         pin = TRUE,
@@ -47,7 +47,6 @@ describe("the state labels of a tip output", {
     }
     shiny::shinyApp(ui, server)
   })
-  page <- local_page(app$url, environment())
   css <- engine_names()$css
   # The slot of an output in the tip on show: its state, and whether its loading or empty label shows.
   slot_js <- function(id, test) {
@@ -65,53 +64,49 @@ describe("the state labels of a tip output", {
   # Pins the item with the pin key and opens its long form with the M key, until the output's slot is in the tip.
   open_long <- function(selector, output) {
     page$pin_key(selector)
-    expect_true(page$wait_pinned())
+    page$wait_pinned()
     page$press("m", until = slot_js(output, "true"))
-  }
-  close_all <- function() {
-    page$evaluate("window.Hovercraft.close(); 0")
-    expect_true(page$wait_unpinned())
   }
 
   it("shows a keep_alive = FALSE output again with no Loading label when its tip opens a second time", {
     open_long("#again", "drawn")
-    expect_true(page$wait_until(slot_js("drawn", "o.dataset.state === 'ready' && !shows('.hc-output-loading')")))
-    close_all()
+    page$wait_until(slot_js("drawn", "o.dataset.state === 'ready' && !shows('.hc-output-loading')"))
+    page$close_all()
     open_long("#again", "drawn")
-    expect_true(page$wait_until(slot_js(
+    page$wait_until(slot_js(
       "drawn",
       "o.dataset.state === 'ready' && !shows('.hc-output-loading') && o.textContent.includes('Drawn text')"
-    )))
-    close_all()
+    ))
+    page$close_all()
   })
 
   it("shows a validate() message alone, and the empty label for req()", {
     open_long("#checked", "checked_msg")
-    expect_true(page$wait_until(slot_js(
+    page$wait_until(slot_js(
       "checked_msg",
       "o.dataset.state === 'ready' && !shows('.hc-output-empty') && o.textContent.includes('Pick a row first')"
-    )))
-    close_all()
+    ))
+    page$close_all()
     open_long("#stopped", "stopped_msg")
-    expect_true(page$wait_until(slot_js(
+    page$wait_until(slot_js(
       "stopped_msg",
       "o.dataset.state === 'empty' && shows('.hc-output-empty') && !shows('.hc-output-loading')"
-    )))
-    close_all()
+    ))
+    page$close_all()
   })
 
   it("shows a row card's outputs computed before it opened with no Loading label", {
     page$pin_key(with_attrs("#rows tbody tr[<attr:id>=\"rows/row/1\"]"))
-    expect_true(page$wait_pinned())
+    page$wait_pinned()
     page$press("m", until = slot_js("inner", "true"))
-    expect_true(page$wait_until(slot_js(
+    page$wait_until(slot_js(
       "inner",
       "o.dataset.state === 'ready' && !shows('.hc-output-loading') && !!o.querySelector('table')"
-    )))
-    expect_true(page$wait_until(slot_js(
+    ))
+    page$wait_until(slot_js(
       "stopped_in_card",
       "o.dataset.state === 'empty' && !shows('.hc-output-loading')"
-    )))
-    close_all()
+    ))
+    page$close_all()
   })
 })

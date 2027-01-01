@@ -6,14 +6,9 @@ skip_if_no_browser()
 # light/dark/presets typography match, never covering the trigger, and preserving keyboard focus.
 describe("tip_on(more = tip_more(on = )) and tip_spec(more = tip_more(on = )) in a browser", {
   has_dt <- requireNamespace("DT", quietly = TRUE)
-  app <- start_app(
+  page <- local_app(
     function(has_dt) {
-      scores <- data.frame(
-        team = c("Owls", "Foxes"),
-        wins = c(7, 5),
-        detail = c("Won last four games away", "Strong home record"),
-        stringsAsFactors = FALSE
-      )
+      scores <- team_scores(2, detail = c("Won last four games away", "Strong home record"))
 
       # A span that looks like a button: `pin = "click"` is for a tag with no control of its own to click, so it has no
       # `role = "button"` (the engine, and `tip_on()`, take that role for a control).
@@ -99,67 +94,61 @@ describe("tip_on(more = tip_more(on = )) and tip_spec(more = tip_more(on = )) in
     },
     has_dt = has_dt
   )
-  url <- app$url
-  page <- local_page(url, environment())
   css <- engine_names()$css
 
   it("shows short form with cue on hover, then expands smoothly on pin without covering control or stealing focus", {
     page$hover("#pin_btn")
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not(.%s-pin):not([hidden])') !== null", css, css)))
-    short_info <- jsonlite::fromJSON(page$evaluate(sprintf(
+    page$wait_for(hint_css())
+    short_info <- page$read(sprintf(
       "(() => {
         const t = document.querySelector('.%s:not(.%s-pin):not([hidden])');
         const r = t.getBoundingClientRect();
         const cs = getComputedStyle(t);
-        return JSON.stringify({
+        return {
           text: t.textContent,
           hasCue: Boolean(t.querySelector('.%s-cue')),
           height: r.height,
           font: cs.fontFamily
-        });
+        };
       })()",
       css,
       css,
       css
-    )))
+    ))
     expect_match(short_info$text, "Adverse events summary", fixed = TRUE)
     expect_no_match(short_info$text, "Biostats", fixed = TRUE)
     expect_true(short_info$hasCue)
 
     # Focus the button first so we verify keyboard focus stays on #pin_btn when pinning.
-    page$evaluate("document.getElementById('pin_btn').focus()")
+    page$focus("#pin_btn")
     page$click("#pin_btn", wait = 0)
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('.%s.%s-pin:not([hidden])')?.textContent?.includes('Biostats')",
-      css,
-      css
-    )))
+    page$wait_text(pin_css(), "Biostats")
     # Wait for growth animation to settle.
-    expect_true(page$wait_until(sprintf(
+    page$wait_until(sprintf(
       "document.querySelector('.%s.%s-pin:not([hidden])')?.getAnimations?.().length === 0",
       css,
       css
-    )))
+    ))
 
-    pin_info <- jsonlite::fromJSON(page$evaluate(sprintf(
+    pin_info <- page$read(sprintf(
       "(() => {
         const b = document.getElementById('pin_btn').getBoundingClientRect();
         const t = document.querySelector('.%s.%s-pin:not([hidden])');
         const r = t.getBoundingClientRect();
         const cs = getComputedStyle(t);
         const overlaps = !(r.right <= b.left || r.left >= b.right || r.bottom <= b.top || r.top >= b.bottom);
-        return JSON.stringify({
+        return {
           text: t.textContent,
           height: r.height,
           font: cs.fontFamily,
           hasArrow: t.hasAttribute('data-arrow'),
           overlaps: overlaps,
           activeId: document.activeElement?.id ?? ''
-        });
+        };
       })()",
       css,
       css
-    )))
+    ))
     expect_match(pin_info$text, "Biostats", fixed = TRUE)
     expect_match(pin_info$text, "Updated: Today", fixed = TRUE)
     expect_gt(pin_info$height, short_info$height)
@@ -169,7 +158,7 @@ describe("tip_on(more = tip_more(on = )) and tip_spec(more = tip_more(on = )) in
     expect_identical(pin_info$activeId, "pin_btn")
 
     page$press("Escape", wait = 0)
-    expect_true(page$wait_unpinned())
+    page$wait_unpinned()
   })
 
   it("slides a pinned tip up into its bottom sheet on a phone, and stands still under reduced motion", {
@@ -195,28 +184,24 @@ describe("tip_on(more = tip_more(on = )) and tip_spec(more = tip_more(on = )) in
 
   it("shows short and long form together on hover with tip_more(on = 'hover'), with matching typography", {
     page$hover("#hover_btn")
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('.%s:not([hidden]) .%s-more') !== null",
-      css,
-      css
-    )))
-    info <- jsonlite::fromJSON(page$evaluate(sprintf(
+    page$wait_for(sprintf(".%s:not([hidden]) .%s-more", css, css))
+    info <- page$read(sprintf(
       "(() => {
         const t = document.querySelector('.%s:not([hidden])');
         const m = t.querySelector('.%s-more');
-        return JSON.stringify({
+        return {
           text: t.textContent,
           tipFont: getComputedStyle(t).fontFamily,
           moreFont: getComputedStyle(m).fontFamily
-        });
+        };
       })()",
       css,
       css
-    )))
+    ))
     expect_match(info$text, "Short hover summary", fixed = TRUE)
     expect_match(info$text, "Detailed hover notes for Owls (7 wins).", fixed = TRUE)
     expect_identical(info$tipFont, info$moreFont)
     page$press("Escape", wait = 0)
-    expect_true(page$wait_unpinned())
+    page$wait_unpinned()
   })
 })

@@ -59,10 +59,7 @@ describe("the More button with several pinned tips", {
     ))
   }
   pin <- function(page, id) {
-    page$evaluate(sprintf(
-      "window.Hovercraft.pin(document.getElementById('%s'), { by: 'reader', via: 'key' }); 0",
-      id
-    ))
+    page$pin(sprintf("#%s", id))
   }
 
   it("gives each pinned tip its own button, and the two grow and shrink on their own", {
@@ -72,13 +69,11 @@ describe("the More button with several pinned tips", {
         item("one", 40, 40),
         item("two", 400, 40),
         item("hov", 40, 400, pin = FALSE)
-      ),
-      environment()
+      )
     )
-    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     pin(page, "one")
     pin(page, "two")
-    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 2"))
+    page$wait_count(".hc-more-strip-button", 2)
     got <- state(page)
     expect_setequal(names(got), c("one", "two"))
     for (id in c("one", "two")) {
@@ -87,18 +82,18 @@ describe("the More button with several pinned tips", {
     }
     # One grows; the other stays short, and each button says what its own tip is.
     press(page, "one")
-    expect_true(page$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.short === 'one' && b.long)")))
+    page$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.short === 'one' && b.long)"))
     expect_true(is_now(page, "one", TRUE, "Less"))
     expect_true(is_now(page, "two", FALSE, "More"))
     # The second grows too, then the first shrinks while the second stays.
     press(page, "two")
-    expect_true(page$wait_until(paste0("JSON.parse(", boxes_js, ").every((b) => b.long)")))
+    page$wait_until(paste0("JSON.parse(", boxes_js, ").every((b) => b.long)"))
     press(page, "one")
-    expect_true(page$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.short === 'one' && !b.long)")))
+    page$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.short === 'one' && !b.long)"))
     expect_true(is_now(page, "one", FALSE, "More"))
     expect_true(is_now(page, "two", TRUE, "Less"))
     # Both pins are still open, the page said nothing was wrong.
-    expect_identical(page$evaluate(with_attrs("document.querySelectorAll('[<attr:open>=\"pin\"]').length")), 2L)
+    expect_identical(page$count("[<attr:open>=\"pin\"]"), 2L)
     expect_identical(page$problems(), character())
   })
 
@@ -109,15 +104,13 @@ describe("the More button with several pinned tips", {
         item("one", 40, 40),
         item("two", 400, 40),
         item("hov", 700, 400, pin = FALSE)
-      ),
-      environment()
+      )
     )
-    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     pin(page, "one")
     pin(page, "two")
-    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 2"))
+    page$wait_count(".hc-more-strip-button", 2)
     page$hover("#hov")
-    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 3"))
+    page$wait_count(".hc-more-strip-button", 3)
     got <- state(page)
     expect_setequal(names(got), c("one", "two"))
     for (id in c("one", "two")) {
@@ -127,9 +120,9 @@ describe("the More button with several pinned tips", {
     page$evaluate(
       "[...document.querySelectorAll('.hc-more-strip-button')].find((b) => !b.closest('.hc-tip-pin') && b.getBoundingClientRect().left > 600).click(); 0"
     )
-    expect_true(page$wait_until(
+    page$wait_until(
       "[...document.querySelectorAll('.hc-tip:not(.hc-tip-pin):not([hidden])')].some((b) => b.textContent.includes('LONG'))"
-    ))
+    )
     got <- state(page)
     expect_false(got$one$long)
     expect_false(got$two$long)
@@ -137,13 +130,11 @@ describe("the More button with several pinned tips", {
 
   it("lets the M key act on the pinned tip that holds the focus", {
     page <- local_page(
-      page_file(use_hovercraft(max_pins = 3), item("one", 40, 40), item("two", 400, 40)),
-      environment()
+      page_file(use_hovercraft(max_pins = 3), item("one", 40, 40), item("two", 400, 40))
     )
-    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     pin(page, "one")
     pin(page, "two")
-    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 2"))
+    page$wait_count(".hc-more-strip-button", 2)
     focus_box <- function(id) {
       page$evaluate(sprintf(
         "[...document.querySelectorAll('.hc-tip-pin:not([hidden])')].find((b) => b.textContent.includes('Short %s')).focus(); 0",
@@ -152,15 +143,15 @@ describe("the More button with several pinned tips", {
     }
     focus_box("two")
     page$press("m", wait = 0)
-    expect_true(page$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.short === 'two' && b.long)")))
+    page$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.short === 'two' && b.long)"))
     got <- state(page)
     expect_false(got$one$long)
     focus_box("one")
     page$press("m", wait = 0)
-    expect_true(page$wait_until(paste0("JSON.parse(", boxes_js, ").every((b) => b.long)")))
+    page$wait_until(paste0("JSON.parse(", boxes_js, ").every((b) => b.long)"))
     focus_box("two")
     page$press("m", wait = 0)
-    expect_true(page$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.short === 'two' && !b.long)")))
+    page$wait_until(paste0("JSON.parse(", boxes_js, ").some((b) => b.short === 'two' && !b.long)"))
     expect_true(state(page)$one$long)
   })
 
@@ -172,8 +163,7 @@ describe("the More button with several pinned tips", {
         "document.getElementById('host').attachShadow({ mode: 'open' }).innerHTML = '<input id=\"inner\" type=\"text\">';"
       ))
     )
-    page <- local_page(page_file(use_hovercraft(), item("one", 40, 40, pin = FALSE), shadow), environment())
-    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
+    page <- local_page(page_file(use_hovercraft(), item("one", 40, 40, pin = FALSE), shadow))
     taken <- function() {
       page$evaluate(paste(
         "(() => { const e = new KeyboardEvent('keydown', { key: 'm', bubbles: true, composed: true, cancelable: true });",
@@ -184,7 +174,7 @@ describe("the More button with several pinned tips", {
     page$evaluate("document.getElementById('host').shadowRoot.getElementById('inner').focus(); 0")
     expect_length(page$hover("#one"), 1L)
     expect_false(taken())
-    page$evaluate("document.getElementById('combo').focus(); 0")
+    page$focus("#combo")
     expect_length(page$hover("#one"), 1L)
     expect_false(taken())
     page$hold(0.3) # the key must not toggle the hint: nothing happening has no signal
@@ -193,14 +183,12 @@ describe("the More button with several pinned tips", {
 
   it("draws a hint's More button above the pinned tip's, which the hint covers, whatever the page order", {
     page <- local_page(
-      page_file(use_hovercraft(), item("one", 40, 40), item("two", 40, 200, pin = FALSE, placement = "top")),
-      environment()
+      page_file(use_hovercraft(), item("one", 40, 40), item("two", 40, 200, pin = FALSE, placement = "top"))
     )
-    expect_true(page$wait_until("window.Hovercraft?.more !== undefined"))
     pin(page, "one")
-    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 1"))
+    page$wait_count(".hc-more-strip-button", 1)
     page$hover("#two")
-    expect_true(page$wait_until("document.querySelectorAll('.hc-more-strip-button').length === 2"))
+    page$wait_count(".hc-more-strip-button", 2)
     page$settle()
     # The hint opens above its item, over the pinned tip, so its box and its button sit over the pinned tip's button.
     # What sits at the points that matter, read after the page order is as built or turned round (the pinned box and its

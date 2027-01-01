@@ -6,17 +6,16 @@ skip_if_no_bench()
 # test-bench-*-browser.R scenario also ends with, through expect_bench_clean()).
 describe("the bench's scale scenarios", {
   bench <- start_bench(environment())
-  css <- engine_names()$css
   none_open <- bench_none_open()
 
   it("shows exactly one hint at rest after a fast sweep across thirty items, and none once off them (HC-072)", {
     page <- bench_page(bench, "scale")
-    bench_scroll_to(page, "#spot-HC-072")
-    centres <- jsonlite::fromJSON(page$evaluate(
-      "JSON.stringify([...Array(30).keys()].map((i) => {
+    page$scroll_to("#spot-HC-072")
+    centres <- page$read(
+      "[...Array(30).keys()].map((i) => {
         const r = document.getElementById('scale-thrash-' + String(i + 1).padStart(2, '0')).getBoundingClientRect();
-        return [r.left + r.width / 2, r.top + r.height / 2]; }))"
-    ))
+        return [r.left + r.width / 2, r.top + r.height / 2]; })"
+    )
     # Counts the hovercraft tip engine's timers still to run: each setTimeout() called from the engine's own file, until
     # it runs or is cleared.
     page$evaluate(
@@ -45,16 +44,16 @@ describe("the bench's scale scenarios", {
       }
     }
     page$mouse(centres[7, 1], centres[7, 2])
-    expect_true(bench_wait_tips(page, "Item 07"))
+    bench_wait_tips(page, "Item 07")
     page$hold(0.6) # the engine's open delay: no other hint may follow the one at rest
     expect_identical(bench_tips(page)$text, "Item 07")
     expect_lte(bench_tip_nodes(page), 1L)
     page$mouse(5, 5)
-    expect_true(page$wait_until(none_open))
+    page$wait_until(none_open)
     expect_lte(bench_tip_nodes(page), 1L)
     # No timer left running: the engine started timers during the sweep, and each has run or been cleared.
     expect_gt(page$evaluate("window.engineTimersStarted"), 0)
-    expect_true(page$wait_until("window.engineTimers.size === 0"))
+    page$wait_until("window.engineTimers.size === 0")
     expect_bench_clean(page)
   })
 })

@@ -3,7 +3,7 @@ skip_if_no_browser()
 # tip_on(pin = ) and the pin and copy inputs in a running Shiny app: the button in the hint's corner, the pin key, a
 # pin that the item's own click never makes, a pin by click, a Copy button, the inputs, a module and a narrow window.
 describe("pins in a Shiny app", {
-  app <- start_app(function() {
+  page <- local_app(function() {
     snippet <- tip_define(
       snippet = tip_template(
         tip_title("{{ label }}"),
@@ -12,7 +12,7 @@ describe("pins in a Shiny app", {
       )
     )
     row <- function(id, label, ...) {
-      htmltools::tags$div(label, id = id, tabindex = "0", class = "p-2 border", style = "width: 18rem", ...)
+      focusable(label, id, ..., width = "18rem")
     }
     show <- function(x) jsonlite::toJSON(x, auto_unbox = TRUE, null = "null")
     module_ui <- function(id) {
@@ -161,54 +161,32 @@ describe("pins in a Shiny app", {
     }
     shiny::shinyApp(ui, server)
   })
-  url <- app$url
-  page <- local_page(url, environment())
   css <- engine_names()$css
-  read <- function(id) page$evaluate(sprintf("document.getElementById('%s').textContent", id))
-  view <- function(id) {
-    page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({ block: 'center', behavior: 'instant' })", id))
-    page$settle()
-  }
+  read <- function(id) page$text(sprintf("#%s", id))
   strip <- ".hc-tip-handle"
-  pinned_box <- sprintf(".%s-pin:not([hidden])", css)
-  hint_box <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
-  # Real mouse on the centre of an element, then a press and release: what a reader does.
-  mouse_at <- function(selector, click = FALSE) {
-    box <- page$rect(selector)
-    page$mouse((box$left + box$right) / 2, (box$top + box$bottom) / 2, click)
-  }
   # The first line of the hint's words, as a rectangle, and the second line's top (or NA): where the button must not be.
   lines <- function() {
-    jsonlite::fromJSON(page$evaluate(sprintf(
-      "(() => { const hint = document.querySelector('%s'); const rows = new Map(); const walk = document.createTreeWalker(hint, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) { const range = document.createRange(); range.selectNodeContents(n); for (const r of range.getClientRects()) { const key = Math.round(r.top); const row = rows.get(key) ?? { left: Infinity, right: 0 }; row.left = Math.min(row.left, r.left); row.right = Math.max(row.right, r.right); rows.set(key, row); } } const tops = [...rows.keys()].sort((a, b) => a - b); return JSON.stringify({ first_left: rows.get(tops[0]).left, first_right: rows.get(tops[0]).right, second_top: tops[1] ?? null, second_right: tops[1] === undefined ? null : rows.get(tops[1]).right, count: tops.length }); })()",
-      hint_box
-    )))
+    page$read(sprintf(
+      "(() => { const hint = document.querySelector('%s'); const rows = new Map(); const walk = document.createTreeWalker(hint, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) { const range = document.createRange(); range.selectNodeContents(n); for (const r of range.getClientRects()) { const key = Math.round(r.top); const row = rows.get(key) ?? { left: Infinity, right: 0 }; row.left = Math.min(row.left, r.left); row.right = Math.max(row.right, r.right); rows.set(key, row); } } const tops = [...rows.keys()].sort((a, b) => a - b); return { first_left: rows.get(tops[0]).left, first_right: rows.get(tops[0]).right, second_top: tops[1] ?? null, second_right: tops[1] === undefined ? null : rows.get(tops[1]).right, count: tops.length }; })()",
+      hint_css()
+    ))
   }
   # Closes the pinned tip with Escape and waits until it is gone.
   close_pin <- function() {
     page$press("Escape", wait = 0)
-    expect_true(page$wait_unpinned())
-  }
-  reset <- function() {
-    page$evaluate("document.activeElement?.blur(); window.scrollTo({ top: 0, left: 0, behavior: 'instant' })")
-    page$mouse(5, 5, FALSE)
-    expect_true(page$wait_closed())
-    # The engine's own timers, open and close delay, for the tip the pointer just left: no signal says they have run out.
-    page$hold(0.4)
+    page$wait_unpinned()
   }
 
   it("draws a button in the corner of the hint of an item that can pin, and none on a hint with no pin", {
-    reset()
+    page$let_go()
     page$hover("#row_c")
     expect_true(page$evaluate(
       "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') === null"
     ))
-    reset()
+    page$let_go()
     expect_identical(page$hover("#row_a"), "Row A says something short.")
-    expect_true(page$wait_until(
-      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') !== null"
-    ))
-    hint <- page$rect(hint_box)
+    page$wait_pin_button()
+    hint <- page$rect(hint_css())
     button <- page$rect(strip)
     expect_gte(button$left, hint$left)
     expect_lte(button$right, hint$right)
@@ -222,142 +200,143 @@ describe("pins in a Shiny app", {
   })
 
   it("pins when the button is pressed, without a click on the item, and tells the server who and how", {
-    reset()
+    page$let_go()
     page$hover("#row_a")
-    expect_true(page$wait_pin_button())
+    page$wait_pin_button()
     before <- page$evaluate("window.rowClicks || 0")
-    mouse_at(strip, click = TRUE)
-    expect_true(page$wait_pinned())
+    page$click_at(strip)
+    page$wait_pinned()
     expect_equal(page$evaluate("window.rowClicks || 0"), before)
-    expect_true(page$wait_text(
-      "seen_a",
-      "\"pin\":\\{\"state\":\"pinned\",\"text\":\"Row A says something short.\",\"by\":\"reader\",\"via\":\"click\""
-    ))
+    page$wait_text(
+      "#seen_a",
+      like = "\"pin\":\\{\"state\":\"pinned\",\"text\":\"Row A says something short.\",\"by\":\"reader\",\"via\":\"click\""
+    )
     # The pinned tip keeps the engine's own close button; the pin button belongs to the hint.
     expect_true(page$evaluate(
       "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') === null"
     ))
-    expect_true(page$evaluate(sprintf("document.querySelector('%s .%s-close') !== null", pinned_box, css)))
+    expect_true(page$evaluate(sprintf("document.querySelector('%s .%s-close') !== null", pin_css(), css)))
     page$press("Escape", wait = 0)
-    expect_true(page$wait_text("seen_a", "\"state\":\"closed\""))
+    page$wait_text("#seen_a", like = "\"state\":\"closed\"")
   })
 
   it("pins by the pin key while the focus is on the item, and nowhere else", {
-    reset()
-    page$evaluate("document.getElementById('row_c').focus()")
+    page$let_go()
+    page$focus("#row_c")
     page$press("p", wait = 0.6) # the key must pin nothing: nothing happening has no signal
-    expect_true(page$evaluate(sprintf("document.querySelector('%s') === null", pinned_box)))
-    page$evaluate("document.getElementById('field').focus()")
+    expect_true(page$evaluate(sprintf("document.querySelector('%s') === null", pin_css())))
+    page$focus("#field")
     page$press("p", wait = 0.6) # the key must pin nothing: nothing happening has no signal
-    expect_true(page$evaluate(sprintf("document.querySelector('%s') === null", pinned_box)))
-    page$evaluate("document.activeElement.blur()")
+    expect_true(page$evaluate(sprintf("document.querySelector('%s') === null", pin_css())))
+    page$blur()
     page$press("p", wait = 0.6) # the key must pin nothing: nothing happening has no signal
-    expect_true(page$evaluate(sprintf("document.querySelector('%s') === null", pinned_box)))
-    page$evaluate("document.getElementById('row_a').focus()")
+    expect_true(page$evaluate(sprintf("document.querySelector('%s') === null", pin_css())))
+    page$focus("#row_a")
     page$press("p", wait = 0)
-    expect_true(page$wait_pinned())
-    expect_true(page$wait_text("seen_a", "\"by\":\"reader\",\"via\":\"key\""))
+    page$wait_pinned()
+    page$wait_text("#seen_a", like = "\"by\":\"reader\",\"via\":\"key\"")
     page$press("Escape", wait = 0)
-    expect_true(page$wait_unpinned())
+    page$wait_unpinned()
   })
 
   it("pins on a click of the item when pin is \"click\"", {
-    reset()
+    page$let_go()
     page$click("#row_b", wait = 0)
-    expect_true(page$wait_pinned())
-    expect_true(page$wait_text("seen_b", "\"state\":\"pinned\".*\"by\":\"reader\",\"via\":\"click\""))
+    page$wait_pinned()
+    page$wait_text("#seen_b", like = "\"state\":\"pinned\".*\"by\":\"reader\",\"via\":\"click\"")
     close_pin()
   })
 
   it("sends an input only to a tag that asked for it", {
-    reset()
+    page$let_go()
     page$hover("#row_c")
     page$click("#row_c", wait = 0.7) # a click that must send nothing: nothing happening has no signal
     page$settle()
     expect_identical(read("seen_c"), "{\"hint\":null,\"pin\":null,\"copy\":null}")
-    reset()
+    page$let_go()
     page$hover("#row_a")
-    expect_true(page$wait_text("seen_a", "\"hint\":\"shown\""))
+    page$wait_text("#seen_a", like = "\"hint\":\"shown\"")
   })
 
   it("copies the code of a pinned tip, and tells the server, also where the clipboard is closed to a page", {
-    reset()
+    page$let_go()
     page$evaluate(
       "Object.defineProperty(window, 'isSecureContext', { value: false }); window.copyFired = 0; document.addEventListener('copy', () => { window.copyFired += 1; }, true)"
     )
-    view("row_e")
+    page$scroll_to("#row_e")
     page$hover("#row_e")
-    expect_true(page$wait_pin_button())
-    mouse_at(strip, click = TRUE)
+    page$wait_pin_button()
+    page$click_at(strip)
     # The pinned tip grows out of the hint (200 ms), and its Copy button is there from the start: a box read while it
     # grows moves before the click lands, and on a slow runner the click missed it and copied nothing. Wait until the
     # tip is at rest and the button is what lies under its own middle.
-    copy <- sprintf("%s .%s-copy", pinned_box, css)
-    expect_true(page$wait_until(sprintf(
+    copy <- sprintf("%s .%s-copy", pin_css(), css)
+    page$wait_until(sprintf(
       paste(
         "(() => { const b = document.querySelector('%s'); const c = b?.querySelector('.%s-copy'); if (!c) return false;",
         "if (b.dataset.joinDrawing || b.getAnimations({ subtree: true }).length) return false;",
         "const r = c.getBoundingClientRect(); return document.elementFromPoint((r.left + r.right) / 2,",
         "(r.top + r.bottom) / 2) === c; })()"
       ),
-      pinned_box,
+      pin_css(),
       css
-    )))
-    mouse_at(copy, click = TRUE)
-    expect_true(page$wait_text(
-      "seen_e",
-      "\"copy\":\\{\"field\":\"sql\",\"block\":0,\"ok\":true,\"by\":\"reader\",\"via\":\"click\"\\}"
     ))
+    page$click_at(copy)
+    page$wait_text(
+      "#seen_e",
+      like = "\"copy\":\\{\"field\":\"sql\",\"block\":0,\"ok\":true,\"by\":\"reader\",\"via\":\"click\"\\}"
+    )
     expect_equal(page$evaluate("window.copyFired"), 1)
-    expect_true(page$wait_text("seen_e", "\"pin\":\"pinned\""))
+    page$wait_text("#seen_e", like = "\"pin\":\"pinned\"")
     close_pin()
   })
 
   it("works inside a module, with the id as the module's own", {
-    reset()
-    view("m-row")
+    page$let_go()
+    page$scroll_to("#m-row")
     page$hover("#m-row")
-    expect_true(page$wait_text("m-seen", "\"hint\":\"shown\""))
-    mouse_at(strip, click = TRUE)
-    expect_true(page$wait_text("m-seen", "\"pin\":\"pinned\""))
+    page$wait_text("#m-seen", like = "\"hint\":\"shown\"")
+    page$click_at(strip)
+    page$wait_text("#m-seen", like = "\"pin\":\"pinned\"")
     close_pin()
   })
 
   it("closes the hint, as a reader's leave, when the pointer goes from the button to the page", {
-    reset()
+    page$let_go()
     page$hover("#row_a")
-    expect_true(page$wait_pin_button())
-    mouse_at(strip)
+    page$wait_pin_button()
+    page$point_at(strip)
     page$hold(0.4) # the hint must stay open past the engine's close delay
-    expect_true(page$evaluate(sprintf("document.querySelector('%s') !== null", hint_box)))
+    expect_true(page$evaluate(sprintf("document.querySelector('%s') !== null", hint_css())))
     page$mouse(690, 520, FALSE)
-    expect_true(page$wait_text("seen_a", "\"hint\":\"hidden\",\"hint_by\":\"reader\",\"hint_reason\":\"leave\""))
-    expect_true(page$wait_until(
-      "document.querySelector('.hc-tip:not(.hc-tip-pin):not([hidden]) .hc-tip-handle') === null"
-    ))
+    page$wait_text(
+      "#seen_a",
+      like = "\"hint\":\"hidden\",\"hint_by\":\"reader\",\"hint_reason\":\"leave\""
+    )
+    page$wait_gone(hint_css(".hc-tip-handle"))
   })
 
   it("keeps a hint that the server asked to show open when the pointer passes over the button", {
-    reset()
+    page$let_go()
     # Not scrolled to the button: the hint of a row that is out of view is not drawn, and so has no button to pass over.
-    page$evaluate("document.getElementById('show_a').click(); 0")
-    expect_true(page$wait_pin_button())
-    mouse_at(strip)
+    page$click_now("#show_a")
+    page$wait_pin_button()
+    page$point_at(strip)
     page$hold(0.3) # the pointer rests on the button for a moment, as a reader's does
     page$mouse(690, 520, FALSE)
     page$hold(0.5) # then leaves it: the hint must still be open after the engine's close delay (100 ms)
-    expect_true(page$evaluate(sprintf("document.querySelector('%s') !== null", hint_box)))
-    expect_true(page$wait_text("seen_a", "\"hint\":\"shown\",\"hint_by\":\"host\""))
+    expect_true(page$evaluate(sprintf("document.querySelector('%s') !== null", hint_css())))
+    page$wait_text("#seen_a", like = "\"hint\":\"shown\",\"hint_by\":\"host\"")
     page$press("Escape", wait = 0)
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') === null", hint_box)))
+    page$wait_closed()
   })
 
   it("puts the button in the left corner, and the room beside it, on a right-to-left page", {
-    reset()
+    page$let_go()
     page$evaluate("document.documentElement.dir = 'rtl'")
     page$hover("#row_d")
-    expect_true(page$wait_pin_button())
-    hint <- page$rect(hint_box)
+    page$wait_pin_button()
+    hint <- page$rect(hint_css())
     button <- page$rect(strip)
     expect_lt(button$left - hint$left, 8)
     expect_gt(lines()$first_left, button$right - 1)

@@ -10,7 +10,7 @@ describe("the browser helpers' waits", {
   ))
 
   it("starts", {
-    expect_true(page$wait_until("document.getElementById('plain') !== null"))
+    page$wait_for("#plain")
   })
 
   it("fails a hover on a tag with no tip, naming the selector, unless no tip is expected", {
@@ -34,19 +34,23 @@ describe("the browser helpers' waits", {
   it("fails an action whose change never comes, naming the action and the expression", {
     withr::local_options(hovercraft.browser_wait = 1)
     expect_error(page$press("a", until = "false"), "pressed a: false did not hold within 1 s", fixed = TRUE)
-    expect_error(page$click_id("plain", until = "false"), "clicked #plain: false did not hold within 1 s", fixed = TRUE)
+    expect_error(
+      page$click_now("#plain", until = "false"),
+      "clicked #plain: false did not hold within 1 s",
+      fixed = TRUE
+    )
     expect_length(page$press("a", until = "true"), 0L)
   })
 
   # #244: a script error, a page that never loads and a page that never goes quiet fail at once and say why.
   it("fails a script that throws with the page's own error, while a wait counts a throw as not yet", {
     expect_error(
-      page$evaluate("document.querySelector('#missing').textContent"),
+      page$text("#missing"),
       "A script in the page threw an error"
     )
-    expect_error(page$evaluate("document.querySelector('#missing').textContent"), "TypeError")
+    expect_error(page$text("#missing"), "TypeError")
     withr::local_options(hovercraft.browser_wait = 1)
-    expect_error(page$wait_until("document.querySelector('#missing').textContent === 'x'"), "never held", fixed = TRUE)
+    expect_error(page$wait_text("#missing", is = "x"), "never held", fixed = TRUE)
   })
 
   it("fails a page that keeps changing, naming where it changed", {
@@ -87,7 +91,6 @@ describe("the browser helpers' waits on a tip that draws its join line", {
   ))
 
   it("waits in hover() until the tip's own entrance has started", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     page$evaluate(paste(
       "window.__frames = []; const start = Element.prototype.animate;",
       "Element.prototype.animate = function (keyframes, options) {",
@@ -97,7 +100,7 @@ describe("the browser helpers' waits on a tip that draws its join line", {
       "return finished.get.call(this).then((v) => new Promise((r) => setTimeout(() => r(v), 150))); } }); 0"
     ))
     expect_identical(page$hover("#joined"), "A joined tip")
-    frames <- unlist(jsonlite::fromJSON(page$evaluate("JSON.stringify(window.__frames)")))
+    frames <- unlist(page$read("window.__frames"))
     # The line drew, and the tip's entrance had started when hover() came back.
     expect_match(frames, "strokeDashoffset", all = FALSE)
     expect_match(frames, '^\\[\\{"opacity":0', all = FALSE)
@@ -136,7 +139,7 @@ describe("the browser helpers' start-up", {
     )
     expect_false(identical(app$url, paste0("http://127.0.0.1:", port)))
     page <- local_page(app$url)
-    expect_true(page$wait_until("document.getElementById('own') !== null"))
+    page$wait_for("#own")
     expect_match(paste(app$report(), collapse = "\n"), paste("Port", port, "was taken"), fixed = TRUE)
   })
 
@@ -176,11 +179,11 @@ describe("the browser helpers' keys, typing, console and log", {
   )
 
   it("records the console's warnings only for a page that asks, and the errors either way", {
-    expect_true(page$wait_until("document.getElementById('field') !== null"))
+    page$wait_for("#field")
     expect_identical(page$warnings(), "a warning")
     expect_identical(page$problems(), "an error")
     quiet <- local_page(page_file(htmltools::tags$script("console.warn('a warning');")))
-    expect_true(quiet$wait_until("document.readyState === 'complete'"))
+    quiet$wait_until("document.readyState === 'complete'")
     expect_identical(quiet$warnings(), character())
   })
 
@@ -198,15 +201,15 @@ describe("the browser helpers' keys, typing, console and log", {
   })
 
   it("types text into the focused field and waits until the field holds it", {
-    page$evaluate("document.getElementById('field').focus(); 0")
+    page$focus("#field")
     page$type("ab")
     page$type("c")
-    expect_true(page$wait_until("document.getElementById('field').value === 'abc'"))
+    page$wait_until("document.getElementById('field').value === 'abc'")
   })
 
   it("fails typing when the field does not take the text, naming the text", {
     withr::local_options(hovercraft.browser_wait = 1)
-    page$evaluate("document.getElementById('locked').focus(); 0")
+    page$focus("#locked")
     expect_error(page$type("x"), "typed x", fixed = TRUE)
   })
 })

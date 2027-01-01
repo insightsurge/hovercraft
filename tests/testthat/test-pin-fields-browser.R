@@ -4,12 +4,12 @@ skip_if_no_browser()
 # with its list open already keeps that Escape for itself. Escape with the focus anywhere else in the tip closes it at
 # once.
 describe("Escape in a field of a pinned tip", {
-  app <- start_app(function() {
+  page <- local_app(function() {
     ui <- bslib::page_fluid(
       htmltools::tags$div(
         style = "padding: 40px 20px",
         tip_on(
-          htmltools::tags$div("Item", id = "item", tabindex = "0", class = "p-2 border", style = "width: 12rem"),
+          focusable("Item", "item"),
           "Item tip",
           id = "item_tip",
           pin = TRUE,
@@ -27,13 +27,12 @@ describe("Escape in a field of a pinned tip", {
     }
     shiny::shinyApp(ui, server)
   })
-  page <- local_page(app$url, environment())
   css <- engine_names()$css
   pinned_js <- sprintf("document.querySelector('.%s-pin:not([hidden])') !== null", css)
   # Pins the item with the pin key and opens its long form with the M key, then waits until the form is in the tip.
   open_form <- function() {
     page$pin_key("#item")
-    expect_true(page$wait_pinned())
+    page$wait_pinned()
     page$press(
       "m",
       until = sprintf(
@@ -46,8 +45,8 @@ describe("Escape in a field of a pinned tip", {
 
   it("keeps the tip on the first Escape in a text field, and closes it on the second", {
     open_form()
-    page$evaluate("document.getElementById('t').focus(); 0")
-    expect_true(page$wait_until("document.activeElement?.id === 't'"))
+    page$focus("#t")
+    page$wait_until("document.activeElement?.id === 't'")
     # The first Escape must change nothing: hold for the engine's delay, then the tip is still pinned.
     page$press("Escape", wait = 0.6)
     expect_true(page$evaluate(pinned_js))
@@ -58,8 +57,8 @@ describe("Escape in a field of a pinned tip", {
     open_form()
     list_js <- "(() => { const d = document.querySelector('#s + .selectize-control .selectize-dropdown'); return !!d && getComputedStyle(d).display !== 'none'; })()"
     # selectize opens its list when its field takes the focus; a pick with Enter closes it and keeps the focus there.
-    page$evaluate("document.getElementById('s-selectized').focus(); 0")
-    expect_true(page$wait_until(list_js))
+    page$focus("#s-selectized")
+    page$wait_until(list_js)
     page$type("b")
     page$press("Enter", until = sprintf("!%s && document.getElementById('s').value === 'b'", list_js))
     # The first Escape must change nothing: hold for the engine's delay, then the tip is still pinned.
@@ -70,8 +69,8 @@ describe("Escape in a field of a pinned tip", {
 
   it("closes the tip at once on Escape with the focus on a button in it", {
     open_form()
-    page$evaluate("document.getElementById('go').focus(); 0")
-    expect_true(page$wait_until("document.activeElement?.id === 'go'"))
+    page$focus("#go")
+    page$wait_until("document.activeElement?.id === 'go'")
     page$press("Escape", until = sprintf("!(%s)", pinned_js))
   })
 })
@@ -80,7 +79,7 @@ describe("Escape in a field of a pinned tip", {
 # fields of a Shiny form in page order, and Shift+Tab comes back the same way. Both in a long form opened on a pin and in
 # a short form that held the output in its hint before the pin. A table row's card is covered below.
 describe("Tab through the form fields of a pinned tip", {
-  app <- start_app(function() {
+  page <- local_app(function() {
     form <- function(p, select = TRUE, more = FALSE) {
       htmltools::tagList(
         shiny::textInput(paste0(p, "a"), "A"),
@@ -125,9 +124,7 @@ describe("Tab through the form fields of a pinned tip", {
     }
     shiny::shinyApp(ui, server)
   })
-  page <- local_page(app$url, environment())
   css <- engine_names()$css
-  pin <- sprintf(".%s-pin:not([hidden])", css)
   # The focused element's name: its id, the id of the Shiny input it belongs to (a radio, a slider's handle, a date
   # field), or the engine's class for its own buttons.
   focused <- "(() => { const e = document.activeElement; const c = e.closest('.shiny-input-container'); return e.id || (c && (c.id || c.querySelector('input[id]')?.id)) || [...e.classList].at(-1) || e.tagName; })()"
@@ -145,30 +142,26 @@ describe("Tab through the form fields of a pinned tip", {
   }
   # Focuses the tip's Close button, once the form is drawn in the pinned tip.
   from_close <- function(field) {
-    expect_true(page$wait_until(sprintf("document.querySelector('%s #%s') !== null", pin, field)))
-    page$evaluate(sprintf("document.querySelector('%s .%s-close').focus(); 0", pin, css))
-    expect_true(page$wait_until(sprintf("document.activeElement?.classList.contains('%s-close')", css)))
+    page$wait_for(sprintf("%s #%s", pin_css(), field))
+    page$focus(sprintf("%s .%s-close", pin_css(), css))
+    page$wait_until(sprintf("document.activeElement?.classList.contains('%s-close')", css))
   }
   # Pins `item` by the P key, opens its long form by M, then tabs from Close through `fields` and back.
   long_form <- function(item, fields) {
     page$pin_key(paste0("#", item))
-    expect_true(page$wait_pinned())
+    page$wait_pinned()
     page$press("m", wait = 0)
     from_close(fields[[1]])
     forth <- tab(length(fields))
     expect_identical(forth, fields, label = paste("Tab reached", toString(forth)))
-    page$evaluate(sprintf("document.getElementById('%s').focus(); 0", fields[[length(fields)]]))
+    page$focus(sprintf("#%s", fields[[length(fields)]]))
     back <- tab(length(fields), shift = TRUE)
     expect_identical(
       back,
       c(rev(fields)[-1], paste0(css, "-close")),
       label = paste("Shift+Tab reached", toString(back))
     )
-    close_pin()
-  }
-  close_pin <- function() {
-    page$evaluate("window.Hovercraft.close(); 0")
-    expect_true(page$wait_unpinned())
+    page$close_all()
   }
 
   it("visits every field of a long form opened on the pin, in order, and Shift+Tab comes back", {
@@ -181,12 +174,9 @@ describe("Tab through the form fields of a pinned tip", {
 
   it("visits every field of a short form that showed in the hint before the pin, and Shift+Tab comes back", {
     page$hover("#two")
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('.%1$s:not(.%1$s-pin):not([hidden]) #s_a') !== null",
-      css
-    )))
+    page$wait_for(hint_css("#s_a"))
     page$press("p", wait = 0)
-    expect_true(page$wait_pinned())
+    page$wait_pinned()
     from_close("s_a")
     fields <- c("s_a", "s_b-selectized", "s_c", "s_go")
     forth <- tab(4)
@@ -197,7 +187,7 @@ describe("Tab through the form fields of a pinned tip", {
       c(rev(fields)[-1], paste0(css, "-close")),
       label = paste("Shift+Tab reached", toString(back))
     )
-    close_pin()
+    page$close_all()
   })
 })
 
@@ -205,8 +195,8 @@ describe("Tab through the form fields of a pinned tip", {
 # as they do in a floating tip (#237).
 describe("Tab through the form fields of a row's card", {
   skip_if_not_installed("DT")
-  app <- start_app(function() {
-    scores <- data.frame(team = c("Owls", "Foxes"), wins = c(7, 5))
+  page <- local_app(function() {
+    scores <- team_scores(2)
     ui <- shiny::fluidPage(use_hovercraft(), DT::DTOutput("dt"), shiny::uiOutput("form"))
     server <- function(input, output, session) {
       output$dt <- DT::renderDT(
@@ -231,7 +221,6 @@ describe("Tab through the form fields of a row's card", {
     }
     shiny::shinyApp(ui, server)
   })
-  page <- local_page(app$url, environment())
   css <- engine_names()$css
   card <- "[data-hc-panel] .hc-tip"
   focused <- paste0(
@@ -252,19 +241,19 @@ describe("Tab through the form fields of a row's card", {
 
   it("visits every field of a long form opened in the card, and Shift+Tab comes back", {
     row <- "#dt tbody tr:nth-child(2)"
-    expect_true(page$wait_until(sprintf("document.querySelector('%s')?.hasAttribute('tabindex') === true", row)))
+    page$wait_until(sprintf("document.querySelector('%s')?.hasAttribute('tabindex') === true", row))
     page$pin_key(row)
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", card)))
+    page$wait_for(card)
     button <- "[data-hc-panel] .hc-more-strip-in button"
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", button)))
-    page$evaluate(sprintf("document.querySelector('%s').click(); 0", button))
+    page$wait_for(button)
+    page$click_now(button)
     fields <- c("g_a", "g_b-selectized", "g_c", "g_go")
-    expect_true(page$wait_until(sprintf("document.querySelector('%s #g_go') !== null", card)))
-    page$evaluate(sprintf("document.querySelector('%s .%s-close').focus(); 0", card, css))
-    expect_true(page$wait_until(sprintf("document.activeElement?.classList.contains('%s-close')", css)))
+    page$wait_for(sprintf("%s #g_go", card))
+    page$focus(sprintf("%s .%s-close", card, css))
+    page$wait_until(sprintf("document.activeElement?.classList.contains('%s-close')", css))
     forth <- tab(length(fields))
     expect_identical(forth, fields, label = paste("Tab reached", toString(forth)))
-    page$evaluate(sprintf("document.getElementById('%s').focus(); 0", fields[[length(fields)]]))
+    page$focus(sprintf("#%s", fields[[length(fields)]]))
     back <- tab(length(fields), shift = TRUE)
     expect_identical(
       back,

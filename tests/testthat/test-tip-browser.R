@@ -26,8 +26,8 @@ page_file <- function(dir, cases) {
         sprintf(
           "%s.define(%s, [{type: 'text', text: %s}]);",
           engine_names()$global,
-          jsonlite::toJSON(paste0("case", i), auto_unbox = TRUE),
-          jsonlite::toJSON(cases[[i]]$text, auto_unbox = TRUE)
+          js_value(paste0("case", i)),
+          js_value(cases[[i]]$text)
         )
       },
       ""
@@ -67,14 +67,14 @@ describe("a bslib page", {
   env <- environment()
   page <- local_page(path, env)
   it("loads the engine without a console error", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
+    page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global))
     expect_identical(page$problems(), character())
   })
 
   it("shows a plain text tip after the pointer rests, as markdown", {
     expect_identical(page$hover("#plain"), "Runs the check")
     expect_identical(
-      page$evaluate(sprintf("document.querySelector('.%s strong').textContent", engine_names()$css)),
+      page$text(sprintf(".%s strong", engine_names()$css)),
       "check"
     )
   })
@@ -95,7 +95,7 @@ describe("a bslib page", {
     html <- as.character(htmltools::as.tags(tip_on(htmltools::tags$button(id = "later", "Later"), "Added later")))
     page$evaluate(sprintf(
       "document.getElementById('dynamic-host').insertAdjacentHTML('beforeend', %s)",
-      jsonlite::toJSON(html, auto_unbox = TRUE)
+      js_value(html)
     ))
     expect_identical(page$hover("#later"), "Added later")
   })

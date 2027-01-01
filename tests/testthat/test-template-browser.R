@@ -5,7 +5,7 @@ skip_if_no_browser()
 # - two copies of one Shiny module keep their own templates without overwriting each other
 # - tip_badge(status = "{{ col }}") sets data-tone from each item's record (and plain badge for unknown values)
 describe("template slots, module-safe names and dynamic badge status in a browser", {
-  app <- start_app(function() {
+  page <- local_app(function() {
     card_ui <- function(id, heading, footer) {
       ns <- shiny::NS(id)
       shiny::tagList(
@@ -59,14 +59,12 @@ describe("template slots, module-safe names and dynamic badge status in a browse
 
     shiny::shinyApp(ui, function(input, output, session) {})
   })
-  url <- app$url
-  page <- local_page(url, environment())
   css <- engine_names()$css
 
   it("keeps distinct templates for two copies of one Shiny module and renders head, body and foot slots", {
     page$hover("#m1-btn")
-    expect_true(page$wait_until(sprintf("document.querySelector('.%s:not([hidden])') !== null", css)))
-    m1_text <- page$evaluate(sprintf("document.querySelector('.%s:not([hidden])').textContent", css))
+    page$wait_for(sprintf(".%s:not([hidden])", css))
+    m1_text <- page$text(sprintf(".%s:not([hidden])", css))
     expect_match(m1_text, "Module One: Module One item", fixed = TRUE)
     expect_match(m1_text, "Footer from copy one", fixed = TRUE)
     expect_identical(
@@ -78,11 +76,8 @@ describe("template slots, module-safe names and dynamic badge status in a browse
     ))
 
     page$hover("#m2-btn")
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('.%s:not([hidden])')?.textContent?.includes('Module Two: Module Two item')",
-      css
-    )))
-    m2_text <- page$evaluate(sprintf("document.querySelector('.%s:not([hidden])').textContent", css))
+    page$wait_text(sprintf(".%s:not([hidden])", css), "Module Two: Module Two item")
+    m2_text <- page$text(sprintf(".%s:not([hidden])", css))
     expect_match(m2_text, "Footer from copy two", fixed = TRUE)
     expect_identical(
       page$evaluate(sprintf("document.querySelector('.%s:not([hidden]) .hc-tip-badge')?.dataset.tone", css)),
@@ -92,16 +87,13 @@ describe("template slots, module-safe names and dynamic badge status in a browse
 
   it("colours a badge from a record placeholder for valid statuses and leaves unknown values plain", {
     page$hover("#warn_btn")
-    expect_true(page$wait_until(sprintf(
+    page$wait_until(sprintf(
       "document.querySelector('.%s:not([hidden]) .hc-tip-badge')?.dataset.tone === 'warning'",
       css
-    )))
+    ))
 
     page$hover("#plain_btn")
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('.%s:not([hidden])')?.textContent?.includes('Neutral')",
-      css
-    )))
+    page$wait_text(sprintf(".%s:not([hidden])", css), "Neutral")
     expect_true(page$evaluate(
       sprintf("document.querySelector('.%s:not([hidden]) .hc-tip-badge')?.dataset.tone === undefined", css)
     ))

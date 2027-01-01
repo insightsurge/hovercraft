@@ -12,7 +12,7 @@ describe("the test bench in a browser", {
       # Each tab is opened and closed in its own scope, so the app serves one page at a time.
       local({
         page <- bench_page(bench, tab)
-        expect_true(page$wait_until(sprintf("document.querySelector('.tab-pane[data-value=\"%s\"]') !== null", tab)))
+        page$wait_for(sprintf(".tab-pane[data-value=\"%s\"]", tab))
         page$settle()
         # A warning is a real finding too (a template used before it was defined), so a failure shows its words. The
         # layering and tables tabs warn while a DT table with tips renders, a known case (#158).
@@ -27,11 +27,11 @@ describe("the test bench in a browser", {
       })
     }
     page <- bench_page(bench)
-    expect_true(page$wait_until("document.getElementById('bench-log') !== null"))
-    expect_true(page$wait_until(sprintf(
+    page$wait_for("#bench-log")
+    page$wait_until(sprintf(
       "document.querySelectorAll('.tab-pane[data-value]').length >= %d",
       length(tabs)
-    )))
+    ))
     page$settle()
   })
 })

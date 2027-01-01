@@ -5,7 +5,7 @@ skip_if_no_browser()
 # event that does not change the window's size leaves a pinned tip where it is, even one wider than its item.
 describe("a pinned tip whose short form holds a tip_output()", {
   # The app runs in its own process, where the test helpers (`place()`) are not loaded: items are placed inline.
-  app <- start_app(function() {
+  page <- local_app(function() {
     ui <- shiny::fluidPage(
       use_hovercraft(),
       tip_define(
@@ -41,29 +41,19 @@ describe("a pinned tip whose short form holds a tip_output()", {
     }
     shiny::shinyApp(ui, server)
   })
-  page <- local_page(app$url, environment())
-  css <- engine_names()$css
-  hint <- sprintf(".%1$s:not(.%1$s-pin):not([hidden])", css)
-  pin <- sprintf(".%s-pin:not([hidden])", css)
 
   # Hovers the item until its hint shows the output, and gives the hint's place.
   open_hint <- function() {
     page$hover("#two")
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('%s')?.textContent.includes('drawn by the server') === true",
-      hint
-    )))
-    page$rect(hint)
+    page$wait_text(hint_css(), "drawn by the server")
+    page$rect(hint_css())
   }
   # The pinned box starts where the hint was, and is not pushed to the window's edge.
   expect_in_place <- function(before, how) {
-    expect_true(page$wait_until(sprintf(
-      "document.querySelector('%s')?.textContent.includes('drawn by the server') === true",
-      pin
-    )))
+    page$wait_text(pin_css(), "drawn by the server")
     # The engine places the pin again once Shiny has drawn the output in it (a resize about 55 ms later): read it after.
     page$settle()
-    after <- page$rect(pin)
+    after <- page$rect(pin_css())
     expect_lte(
       abs(after$left - before$left),
       1,
@@ -71,42 +61,42 @@ describe("a pinned tip whose short form holds a tip_output()", {
     )
     expect_lte(abs(after$top - before$top), 1, label = paste(how, "pinned top", after$top, "hint top", before$top))
     expect_gt(after$left, 5, label = paste(how, "pinned left", after$left))
-    page$evaluate("window.Hovercraft.close(); 0")
-    expect_true(page$wait_unpinned())
+    page$close_all()
+    page$wait_unpinned()
     page$mouse(5, 5)
-    expect_true(page$wait_closed())
+    page$wait_closed()
   }
 
   it("stays where the hint was when pinned by the P key", {
     before <- open_hint()
     page$press("p", wait = 0)
-    expect_true(page$wait_pinned())
+    page$wait_pinned()
     expect_in_place(before, "key")
   })
 
   it("stays where the hint was when pinned by resting in it", {
     before <- open_hint()
-    spot <- page$centre(hint)
+    spot <- page$centre(hint_css())
     page$mouse(spot[[1]], spot[[2]])
-    expect_true(page$wait_pinned())
+    page$wait_pinned()
     expect_in_place(before, "rest")
   })
 
   it("keeps a pinned tip wider than its item where it is on a resize event that does not change the window's size", {
     page$hover("#three")
-    expect_true(page$wait_open())
+    page$wait_open()
     page$press("p", wait = 0)
-    expect_true(page$wait_pinned())
+    page$wait_pinned()
     page$settle()
-    before <- page$rect(pin)
+    before <- page$rect(pin_css())
     item <- page$rect("#three")
     expect_gt(before$width, item$width, label = paste("pin width", before$width, "item width", item$width))
     page$evaluate("window.dispatchEvent(new Event('resize')); 0")
     page$settle()
-    after <- page$rect(pin)
+    after <- page$rect(pin_css())
     expect_lte(abs(after$left - before$left), 1, label = paste("left before", before$left, "after", after$left))
     expect_lte(abs(after$top - before$top), 1, label = paste("top before", before$top, "after", after$top))
-    page$evaluate("window.Hovercraft.close(); 0")
-    expect_true(page$wait_unpinned())
+    page$close_all()
+    page$wait_unpinned()
   })
 })

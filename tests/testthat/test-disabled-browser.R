@@ -4,7 +4,7 @@ skip_if_no_browser()
 # on by Shiny's updateActionButton(), by script and by a disabled fieldset, inside a sidebar where the wrapper must not
 # change a width. The reason shows by pointer and by keyboard, goes when the control is enabled, and has a lock.
 describe("tip_on(when_disabled = ) in a Shiny app", {
-  app <- start_app(function() {
+  page <- local_app(function() {
     off <- function(x) htmltools::tagAppendAttributes(x, disabled = "disabled")
     ui <- bslib::page_sidebar(
       title = "when_disabled",
@@ -93,26 +93,25 @@ describe("tip_on(when_disabled = ) in a Shiny app", {
     }
     shiny::shinyApp(ui, server)
   })
-  page <- local_page(app$url, environment())
   reason <- engine_attribute("reason")
   wrapper <- function(id) {
     sprintf("document.getElementById('%s').closest('.%s')", id, disabled_class())
   }
   # The wrapper's state as the page sees it: the engine's reason attribute, the tab stop and the role.
   state <- function(id) {
-    jsonlite::fromJSON(page$evaluate(sprintf(
-      "(() => { const w = %s; return JSON.stringify([w.getAttribute('%s'), w.getAttribute('tabindex'), w.getAttribute('role')]); })()",
+    page$read(sprintf(
+      "(() => { const w = %s; return [w.getAttribute('%s'), w.getAttribute('tabindex'), w.getAttribute('role')]; })()",
       wrapper(id),
       reason
-    )))
+    ))
   }
   # The tab stop the keyboard reaches, after pressing Tab from the button before the one under test.
   tab_to <- function(from) {
-    page$evaluate(sprintf("document.getElementById('%s').focus()", from))
+    page$focus(sprintf("#%s", from))
     page$press("Tab", wait = 0)
   }
 
-  expect_true(page$wait_until(sprintf("%s.getAttribute('role') === 'button'", wrapper("built"))))
+  page$wait_until(sprintf("%s.getAttribute('role') === 'button'", wrapper("built")))
 
   it("shows the reason of a control that was disabled when the page was built, by the pointer", {
     expect_identical(page$hover("#built"), "Not available: Disabled at build")
@@ -121,16 +120,16 @@ describe("tip_on(when_disabled = ) in a Shiny app", {
   it("reaches the reason by keyboard: the wrapper is a tab stop while the control is disabled", {
     expect_identical(state("built"), c("Disabled at build", "0", "button"))
     tab_to("up")
-    expect_true(page$wait_shown("Not available: Disabled at build"))
+    page$wait_shown("Not available: Disabled at build")
     expect_identical(page$evaluate("document.activeElement.firstElementChild.id"), "built")
   })
 
   it("gives the reason a lock that adds no words, in the words' colour", {
     page$hover("#built")
-    lock <- jsonlite::fromJSON(page$evaluate(sprintf(
-      "(() => { const line = document.querySelector('.%s-reason'); const s = getComputedStyle(line, '::before'); return JSON.stringify({ text: line.textContent, content: s.content, mask: s.maskImage || s.webkitMaskImage, width: parseFloat(s.width), colour: s.backgroundColor === getComputedStyle(line).color }); })()",
+    lock <- page$read(sprintf(
+      "(() => { const line = document.querySelector('.%s-reason'); const s = getComputedStyle(line, '::before'); return { text: line.textContent, content: s.content, mask: s.maskImage || s.webkitMaskImage, width: parseFloat(s.width), colour: s.backgroundColor === getComputedStyle(line).color }; })()",
       engine_names()$css
-    )))
+    ))
     expect_identical(lock$text, "Not available: Disabled at build")
     expect_match(lock$content, "^\"?\"?$")
     expect_match(lock$mask, "^url\\(")
@@ -140,12 +139,12 @@ describe("tip_on(when_disabled = ) in a Shiny app", {
 
   it("does not change the width of a control that fills its column", {
     expect_equal(
-      page$evaluate("document.getElementById('wide').getBoundingClientRect().width"),
-      page$evaluate("document.getElementById('ref').getBoundingClientRect().width")
+      page$rect("#wide")$width,
+      page$rect("#ref")$width
     )
     expect_equal(
       page$evaluate("document.getElementById('wide').parentElement.getBoundingClientRect().width"),
-      page$evaluate("document.getElementById('ref').getBoundingClientRect().width")
+      page$rect("#ref")$width
     )
   })
 
@@ -153,69 +152,64 @@ describe("tip_on(when_disabled = ) in a Shiny app", {
     expect_equal(state("up"), rep(NA, 3L))
     expect_identical(page$hover("#up"), "Runs the check")
     tab_to("before")
-    expect_true(page$wait_shown("Runs the check"))
+    page$wait_shown("Runs the check")
     expect_identical(page$evaluate("document.activeElement.id"), "up")
   })
 
   it("shows the reason when Shiny switches the control off, and takes it away when it is switched on", {
-    page$click_id("disable")
-    expect_true(page$wait_until(sprintf("%s.getAttribute('role') === 'button'", wrapper("up"))))
+    page$click_now("#disable")
+    page$wait_until(sprintf("%s.getAttribute('role') === 'button'", wrapper("up")))
     expect_identical(state("up"), c("Pick a dataset first", "0", "button"))
     expect_identical(page$hover("#up"), "Not available: Pick a dataset first")
-    expect_true(page$wait_text("hint", "^shown \\| Not available: Pick a dataset first"))
-    page$click_id("enable")
-    expect_true(page$wait_until(sprintf("%s.getAttribute('role') === null", wrapper("up"))))
+    page$wait_text("#hint", like = "^shown \\| Not available: Pick a dataset first")
+    page$click_now("#enable")
+    page$wait_until(sprintf("%s.getAttribute('role') === null", wrapper("up")))
     expect_equal(state("up"), rep(NA, 3L))
     expect_identical(page$hover("#up"), "Runs the check")
   })
 
   it("lets an enabled control be clicked again: the engine blocks the clicks of a control that still has a reason", {
-    page$click_id("up")
-    expect_true(page$wait_text("clicks", "clicks: 1"))
+    page$click_now("#up")
+    page$wait_text("#clicks", like = "clicks: 1")
     page$click("#up", wait = 0)
-    expect_true(page$wait_text("clicks", "clicks: 2"))
+    page$wait_text("#clicks", like = "clicks: 2")
   })
 
   it("follows a control that a script switches off and on", {
     page$evaluate("document.getElementById('js').disabled = true")
-    expect_true(page$wait_until(sprintf("%s.getAttribute('role') === 'button'", wrapper("js"))))
+    page$wait_until(sprintf("%s.getAttribute('role') === 'button'", wrapper("js")))
     expect_identical(page$hover("#js"), "Not available: Script reason")
     page$evaluate("document.getElementById('js').disabled = false")
-    expect_true(page$wait_until(sprintf("%s.getAttribute('role') === null", wrapper("js"))))
+    page$wait_until(sprintf("%s.getAttribute('role') === null", wrapper("js")))
     expect_equal(state("js"), rep(NA, 3L))
     expect_length(page$hover("#js", opens = FALSE), 0L)
   })
 
   it("follows a control that a disabled fieldset switches off and on", {
     page$evaluate("document.getElementById('fs').disabled = true")
-    expect_true(page$wait_until(sprintf("%s.getAttribute('role') === 'button'", wrapper("in_fs"))))
+    page$wait_until(sprintf("%s.getAttribute('role') === 'button'", wrapper("in_fs")))
     expect_identical(page$hover("#in_fs"), "Not available: Fieldset reason")
     page$evaluate("document.getElementById('fs').disabled = false")
-    expect_true(page$wait_until(sprintf("%s.getAttribute('role') === null", wrapper("in_fs"))))
+    page$wait_until(sprintf("%s.getAttribute('role') === null", wrapper("in_fs")))
   })
 
-  # Brings the element into view, so the pointer can reach it on a page that is taller than the window.
-  view <- function(id) {
-    page$evaluate(sprintf("document.getElementById('%s').scrollIntoView({ block: 'center', behavior: 'instant' })", id))
-    page$settle(0.1)
-  }
   aria <- function(id) {
-    jsonlite::fromJSON(page$evaluate(sprintf(
-      "(() => { const w = %s; return JSON.stringify([w.getAttribute('role'), w.getAttribute('aria-label'), w.getAttribute('tabindex')]); })()",
+    page$read(sprintf(
+      "(() => { const w = %s; return [w.getAttribute('role'), w.getAttribute('aria-label'), w.getAttribute('tabindex')]; })()",
       wrapper(id)
-    )))
+    ))
   }
-  width_of <- function(id) page$evaluate(sprintf("document.getElementById('%s').getBoundingClientRect().width", id))
+  width_of <- function(id) page$rect(sprintf("#%s", id))$width
 
   it("makes a disabled field a named group, never a button, so its own meaning is kept", {
     for (field in list(c("txt", "Name"), c("sel", "Pick"), c("grp", "Group"))) {
-      view(field[[1]])
+      page$scroll_to(paste0("#", field[[1]]))
       page$evaluate(sprintf("document.getElementById('%s').disabled = true", field[[1]]))
-      expect_true(page$wait_until(sprintf("%s.getAttribute('tabindex') === '0'", wrapper(field[[1]]))))
+      page$wait_until(sprintf("%s.getAttribute('tabindex') === '0'", wrapper(field[[1]])))
       expect_identical(aria(field[[1]]), c("group", field[[2]], "0"), info = field[[1]])
       expect_match(page$hover(sprintf("#%s", field[[1]])), "^Not available: ", info = field[[1]])
       page$evaluate(sprintf("document.getElementById('%s').disabled = false", field[[1]]))
-      expect_true(page$wait_until(sprintf("%s.getAttribute('tabindex') === null", wrapper(field[[1]]))))
+      page$wait_until(sprintf("%s.getAttribute('tabindex') === null", wrapper(field[[1]])))
       expect_equal(aria(field[[1]]), rep(NA, 3L), info = field[[1]])
     }
   })
@@ -226,45 +220,45 @@ describe("tip_on(when_disabled = ) in a Shiny app", {
   })
 
   it("keeps the reason open on Enter and Space, which do nothing on the wrapper, and closes it on Escape", {
-    view("built")
+    page$scroll_to("#built")
     page$evaluate(sprintf("%s.focus()", wrapper("built")))
-    expect_true(page$wait_open())
+    page$wait_open()
     expect_identical(page$shown(), "Not available: Disabled at build")
     # Enter and Space do nothing, so the engine's delay is held: the reason must still be open after it.
     expect_identical(page$press("Enter", wait = 0.6), "Not available: Disabled at build")
     expect_identical(page$press(" ", wait = 0.6), "Not available: Disabled at build")
     page$press("Escape", wait = 0)
-    expect_true(page$wait_shown())
+    page$wait_shown()
     expect_identical(page$problems(), character())
   })
 
   it("shows the reason for tip_show() while the control is disabled", {
-    view("show_built")
-    page$click_id("show_built")
-    expect_true(page$wait_until(sprintf(
+    page$scroll_to("#show_built")
+    page$click_now("#show_built")
+    page$wait_until(sprintf(
       "[...document.querySelectorAll('.%s:not([hidden])')].some((t) => t.textContent === 'Not available: Disabled at build')",
       engine_names()$css
-    )))
+    ))
   })
 
   it("keeps the focus with a control that disables itself, and gives it back when the control is enabled", {
-    view("self")
-    page$evaluate("document.getElementById('self').focus()")
+    page$scroll_to("#self")
+    page$focus("#self")
     page$click_now("#self")
-    expect_true(page$wait_until(sprintf("%s.getAttribute('tabindex') === '0'", wrapper("self"))))
-    expect_true(page$wait_until(sprintf("document.activeElement === %s", wrapper("self"))))
+    page$wait_until(sprintf("%s.getAttribute('tabindex') === '0'", wrapper("self")))
+    page$wait_until(sprintf("document.activeElement === %s", wrapper("self")))
     page$evaluate("document.getElementById('self').disabled = false")
-    expect_true(page$wait_until("document.activeElement === document.getElementById('self')"))
+    page$wait_until("document.activeElement === document.getElementById('self')")
     expect_equal(aria("self"), rep(NA, 3L))
   })
 
   it("gives the reason the tip's look and placement, which the engine reads from the item upwards", {
-    view("styled")
+    page$scroll_to("#styled")
     page$hover("#styled")
-    box <- jsonlite::fromJSON(page$evaluate(sprintf(
-      "(() => { const t = document.querySelector('.%s:not([hidden])'); const c = document.getElementById('styled').getBoundingClientRect(); const r = t.getBoundingClientRect(); return JSON.stringify({ text: t.textContent, right: r.left >= c.right - 1, radius: getComputedStyle(t).borderRadius }); })()",
+    box <- page$read(sprintf(
+      "(() => { const t = document.querySelector('.%s:not([hidden])'); const c = document.getElementById('styled').getBoundingClientRect(); const r = t.getBoundingClientRect(); return { text: t.textContent, right: r.left >= c.right - 1, radius: getComputedStyle(t).borderRadius }; })()",
       engine_names()$css
-    )))
+    ))
     expect_identical(box$text, "Not available: Styled reason")
     expect_true(box$right)
     expect_identical(box$radius, "13px")
@@ -274,7 +268,7 @@ describe("tip_on(when_disabled = ) in a Shiny app", {
     expect_equal(width_of("half"), 200)
     expect_equal(width_of("w50"), 200)
     expect_equal(page$evaluate("document.getElementById('half').parentElement.getBoundingClientRect().width"), 200)
-    expect_equal(width_of("grid_btn"), page$evaluate("document.getElementById('grid').getBoundingClientRect().width"))
+    expect_equal(width_of("grid_btn"), page$rect("#grid")$width)
     expect_equal(width_of("f1"), width_of("f2"), tolerance = 0.01)
   })
 })
@@ -282,7 +276,7 @@ describe("tip_on(when_disabled = ) in a Shiny app", {
 # The same on the page Shiny builds with no bslib: `fluidPage()` is Bootstrap 3, where a disabled `button` keeps its
 # pointer events, so the engine could reach it on its own; the wrapper must still work, and give the keyboard a stop.
 describe("tip_on(when_disabled = ) on a Bootstrap 3 page", {
-  app <- start_app(function() {
+  page <- local_app(function() {
     ui <- shiny::fluidPage(
       shiny::actionButton("before", "Before"),
       tip_on(
@@ -300,30 +294,28 @@ describe("tip_on(when_disabled = ) on a Bootstrap 3 page", {
     }
     shiny::shinyApp(ui, server)
   })
-  page <- local_page(app$url, environment())
   tabbed <- function(js) page$evaluate(js)
 
   it("starts, on Bootstrap 3, with no bslib", {
-    expect_true(app$proc$is_alive())
-    expect_true(page$wait_connected())
+    page$wait_connected()
     expect_false(page$evaluate("!!document.querySelector('.bslib-page-fill, [data-bs-theme]')"))
-    expect_true(page$wait_until("document.getElementById('built').parentElement.getAttribute('role') === 'button'"))
+    page$wait_until("document.getElementById('built').parentElement.getAttribute('role') === 'button'")
   })
 
   it("shows the reason of a control disabled when the page was built, by the pointer and by the keyboard", {
     expect_identical(page$hover("#built"), "Not available: Disabled at build")
     expect_identical(tabbed("document.getElementById('before').focus()"), NULL)
     page$press("Tab", wait = 0)
-    expect_true(page$wait_shown("Not available: Disabled at build"))
+    page$wait_shown("Not available: Disabled at build")
     expect_identical(page$evaluate("document.activeElement.firstElementChild.id"), "built")
   })
 
   it("shows the reason when Shiny switches the control off, and the control's own tip when it is on again", {
     page$click_now("#off")
-    expect_true(page$wait_until("document.getElementById('later').parentElement.getAttribute('role') === 'button'"))
+    page$wait_until("document.getElementById('later').parentElement.getAttribute('role') === 'button'")
     expect_identical(page$hover("#later"), "Not available: Switched off")
     page$click_now("#on")
-    expect_true(page$wait_until("document.getElementById('later').parentElement.getAttribute('role') === null"))
+    page$wait_until("document.getElementById('later').parentElement.getAttribute('role') === null")
     expect_identical(page$hover("#later"), "Enabled tip")
   })
 })
@@ -332,7 +324,7 @@ describe("tip_on(when_disabled = ) on a Bootstrap 3 page", {
 # the new words, template, record and placement belong to the control's own tip. The reason stays alone while the control is
 # off, the new values show once it is on, and the wrapper never holds a tip of its own.
 describe("tip_update() on a control with when_disabled", {
-  app <- start_app(function() {
+  page <- local_app(function() {
     off <- function(x) htmltools::tagAppendAttributes(x, disabled = "disabled")
     row <- function(id, label, ...) {
       htmltools::tags$div(
@@ -374,7 +366,6 @@ describe("tip_update() on a control with when_disabled", {
     }
     shiny::shinyApp(ui, server)
   })
-  page <- local_page(app$url, environment())
   tip_attrs <- c(engine_attribute("tip"), engine_attribute("template"), engine_attribute("record"))
   wrapper <- function(id) sprintf("document.getElementById('%s').closest('.%s')", id, disabled_class())
   # Whether the wrapper holds any attribute that would make it a tip of its own.
@@ -392,36 +383,33 @@ describe("tip_update() on a control with when_disabled", {
   # The tip's place against the control: the tip's top edge minus the control's bottom edge ("below" when positive), and
   # the control's top edge minus the tip's bottom edge ("above" when positive).
   gap <- function(id) {
-    jsonlite::fromJSON(page$evaluate(sprintf(
-      "(() => { const b = document.getElementById('%s').getBoundingClientRect(); const t = [...document.querySelectorAll('.%s')].find((e) => !e.hidden).getBoundingClientRect(); return JSON.stringify({ below: t.top - b.bottom, above: b.top - t.bottom }); })()",
+    page$read(sprintf(
+      "(() => { const b = document.getElementById('%s').getBoundingClientRect(); const t = [...document.querySelectorAll('.%s')].find((e) => !e.hidden).getBoundingClientRect(); return { below: t.top - b.bottom, above: b.top - t.bottom }; })()",
       id,
       engine_names()$css
-    )))
+    ))
   }
 
   it("starts and the wrappers have no tip of their own", {
-    expect_true(page$wait_connected())
-    expect_true(page$wait_until(sprintf("%s.getAttribute('role') === 'button'", wrapper("tx"))))
+    page$wait_connected()
+    page$wait_until(sprintf("%s.getAttribute('role') === 'button'", wrapper("tx")))
     for (id in c("tx", "tp", "pl", "nt")) {
       expect_false(ghost(id), info = id)
     }
   })
 
   it("keeps the reason alone while the control is off, after an update of text, template, record and placement", {
-    page$click_id("upd")
-    expect_true(page$wait_until(sprintf(
-      "document.getElementById('tx').getAttribute('%s') === 'New **text**'",
-      tip_attrs[[1]]
-    )))
-    expect_true(page$wait_until(sprintf(
+    page$click_now("#upd")
+    page$wait_attr("#tx", tip_attrs[[1]], "New **text**")
+    page$wait_until(sprintf(
       "(document.getElementById('tp').getAttribute('%s') ?? '').includes('Grace')",
       tip_attrs[[3]]
-    )))
-    expect_true(page$wait_until(sprintf(
+    ))
+    page$wait_until(sprintf(
       "document.getElementById('pl').closest('[%s]').getAttribute('%s') === 'bottom'",
       engine_attribute("placement"),
       engine_attribute("placement")
-    )))
+    ))
     for (id in c("tx", "tp", "pl")) {
       expect_false(ghost(id), info = id)
     }
@@ -431,9 +419,9 @@ describe("tip_update() on a control with when_disabled", {
   })
 
   it("shows the updated tip once the control is on, and leaves nothing on the wrapper", {
-    page$click_id("en")
-    expect_true(page$wait_until(sprintf("%s.getAttribute('role') === null", wrapper("tx"))))
-    expect_true(page$wait_until(sprintf("%s.getAttribute('role') === null", wrapper("pl"))))
+    page$click_now("#en")
+    page$wait_until(sprintf("%s.getAttribute('role') === null", wrapper("tx")))
+    page$wait_until(sprintf("%s.getAttribute('role') === null", wrapper("pl")))
     for (id in c("tx", "tp", "pl", "nt")) {
       expect_false(ghost(id), info = id)
     }
@@ -444,8 +432,8 @@ describe("tip_update() on a control with when_disabled", {
   })
 
   it("takes the text away on a control that is on, and the control then has no tip of its own", {
-    page$click_id("clear")
-    expect_true(page$wait_until(sprintf("!document.getElementById('tx').hasAttribute('%s')", tip_attrs[[1]])))
+    page$click_now("#clear")
+    page$wait_until(sprintf("!document.getElementById('tx').hasAttribute('%s')", tip_attrs[[1]]))
     expect_length(page$hover("#tx", opens = FALSE), 0L)
   })
 })

@@ -6,9 +6,9 @@ warnings_of <- function(page, pattern) grep(pattern, page$warnings(), value = TR
 
 describe("a tip_table() cell next to a row with a long form", {
   cell_page <- function(on, env) {
-    app <- start_app(
+    page <- local_app(
       function(on) {
-        scores <- data.frame(team = c("Owls", "Foxes"), wins = c(7, 5))
+        scores <- team_scores(2)
         ui <- shiny::fluidPage(hovercraft::use_hovercraft(), DT::DTOutput("dt"))
         server <- function(input, output, session) {
           output$dt <- DT::renderDT(hovercraft::tip_table(
@@ -24,11 +24,11 @@ describe("a tip_table() cell next to a row with a long form", {
         }
         shiny::shinyApp(ui, server)
       },
-      env,
-      on = on
+      on = on,
+      page = list(warnings = TRUE),
+      env = env
     )
-    page <- local_page(app$url, env, warnings = TRUE)
-    expect_true(page$wait_until(with_attrs("document.querySelector('#dt tbody tr[<attr:id>]') !== null")))
+    page$wait_for("#dt tbody tr[<attr:id>]")
     page$settle()
     page
   }
@@ -52,9 +52,9 @@ describe("a tip_table() cell next to a row with a long form", {
   # it is open, and the guard must come back when it closes, or the next hover shows the row's long form.
   for (on in c("hover", "pin")) {
     it(paste("keeps its own tip when its own long form opens and closes, under a row that opens on", on), {
-      app <- start_app(
+      page <- local_app(
         function(on) {
-          scores <- data.frame(team = c("Owls", "Foxes"), wins = c(7, 5))
+          scores <- team_scores(2)
           ui <- shiny::fluidPage(hovercraft::use_hovercraft(), DT::DTOutput("dt"))
           server <- function(input, output, session) {
             output$dt <- DT::renderDT(hovercraft::tip_table(
@@ -70,11 +70,10 @@ describe("a tip_table() cell next to a row with a long form", {
           }
           shiny::shinyApp(ui, server)
         },
-        environment(),
-        on = on
+        on = on,
+        page = list(warnings = TRUE)
       )
-      page <- local_page(app$url, environment(), warnings = TRUE)
-      expect_true(page$wait_until(with_attrs("document.querySelector('#dt tbody tr[<attr:id>]') !== null")))
+      page$wait_for("#dt tbody tr[<attr:id>]")
       page$settle()
       cell <- "#dt tbody tr:first-child td:nth-child(2)"
       button <- ".hc-more-strip-button"
@@ -90,33 +89,21 @@ describe("a tip_table() cell next to a row with a long form", {
       page$hover(cell)
       # The button moves when the tip grows, so its place is read at each press.
       press <- function() {
-        at <- jsonlite::fromJSON(page$evaluate(sprintf(
-          "(() => { const r = document.querySelector('%s').getBoundingClientRect(); return JSON.stringify([(r.left + r.right) / 2, (r.top + r.bottom) / 2]); })()",
+        at <- page$read(sprintf(
+          "(() => { const r = document.querySelector('%s').getBoundingClientRect(); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2]; })()",
           button
-        )))
+        ))
         page$mouse(at[[1]], at[[2]], click = TRUE)
       }
       press()
       page$settle()
-      expect_true(page$wait_until(sprintf(
-        "document.querySelector('%s').getAttribute('aria-expanded') === 'true'",
-        button
-      )))
+      page$wait_attr(button, "aria-expanded", "true")
       expect_match(
-        paste(
-          page$evaluate(sprintf(
-            "JSON.stringify([...document.querySelectorAll('.%s')].filter((t) => !t.hidden).map((t) => t.textContent))",
-            engine_names()$css
-          )),
-          collapse = " "
-        ),
+        paste(page$shown(), collapse = " "),
         "CELLMORE"
       )
       press()
-      expect_true(page$wait_until(sprintf(
-        "document.querySelector('%s').getAttribute('aria-expanded') === 'false'",
-        button
-      )))
+      page$wait_attr(button, "aria-expanded", "false")
       page$settle()
       own_tip_only()
       expect_identical(page$problems(), character())
@@ -128,7 +115,7 @@ describe("a tip_table() cell next to a row with a long form", {
 # The same guard on reactable, which marks its rows and cells from the classes R gives them.
 describe("a tip_table() cell next to a row with a long form, on a reactable table", {
   cell_page <- function(on, env) {
-    scores <- data.frame(team = c("Owls", "Foxes"), wins = c(7, 5))
+    scores <- team_scores(2)
     widget <- tip_table(
       reactable::reactable(scores),
       rows = tip_spec("Row {{ team }}", pin = identical(on, "pin"), more = tip_more("LONG of {{ team }}", on = on)),
@@ -139,7 +126,7 @@ describe("a tip_table() cell next to a row with a long form, on a reactable tabl
     file <- file.path(dir, "page.html")
     htmltools::save_html(widget, file, libdir = "lib")
     page <- local_page(file, env, warnings = TRUE)
-    expect_true(page$wait_until(with_attrs("document.querySelector('.rt-tbody [role=row][<attr:id>]') !== null")))
+    page$wait_for(".rt-tbody [role=row][<attr:id>]")
     page$settle()
     page
   }

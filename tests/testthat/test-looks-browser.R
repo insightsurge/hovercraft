@@ -89,16 +89,16 @@ drawn <- function(page, pinned = FALSE) {
   specs <- lapply(block_specs, function(s) {
     list(select = if (pinned) sub("hc-tip-handle", "hc-tip-close", s$select, fixed = TRUE) else s$select, prop = s$prop)
   })
-  box <- if (pinned) sprintf(".%s-pin:not([hidden])", css) else sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
-  got <- jsonlite::fromJSON(page$evaluate(sprintf(
+  box <- if (pinned) pin_css() else hint_css()
+  got <- page$read(sprintf(
     paste0(
       "(() => { const box = document.querySelector('%s');",
-      " return JSON.stringify(%s.map((s) => { const el = box.querySelector(s.select);",
-      " return el ? getComputedStyle(el)[s.prop] : null; })); })()"
+      " return %s.map((s) => { const el = box.querySelector(s.select);",
+      " return el ? getComputedStyle(el)[s.prop] : null; }); })()"
     ),
     box,
-    jsonlite::toJSON(specs, auto_unbox = TRUE)
-  )))
+    js_value(specs)
+  ))
   stats::setNames(
     vapply(got, function(x) if (is.null(x)) NA_character_ else as.character(x), ""),
     vapply(block_specs, function(s) paste(s$block, s$prop, sub("^.*? ", "", s$select)), "")
@@ -125,23 +125,16 @@ check_modes <- function(page, open, pin = FALSE) {
     page$mouse(1, 1)
     expect_true(bench_close_tips(page))
     open()
-    expect_true(page$wait_until(sprintf(
-      "!!document.querySelector('.%s:not(.%s-pin):not([hidden]) .hc-tip-code pre')",
-      engine_names()$css,
-      engine_names()$css
-    )))
+    page$wait_for(hint_css(".hc-tip-code pre"))
     expect_identical(drawn(page), expected(mode), label = paste("the drawn blocks,", mode))
     if (pin) {
       page$press("p", wait = 0)
-      expect_true(page$wait_pinned())
-      expect_true(page$wait_until(sprintf(
-        "!!document.querySelector('.%s-pin:not([hidden]) .hc-tip-code pre')",
-        engine_names()$css
-      )))
+      page$wait_pinned()
+      page$wait_for(pin_css(".hc-tip-code pre"))
       page$settle()
       expect_identical(drawn(page, pinned = TRUE), expected(mode), label = paste("the pinned blocks,", mode))
       page$press("Escape", wait = 0)
-      expect_true(page$wait_unpinned())
+      page$wait_unpinned()
     }
   }
 }
@@ -161,19 +154,17 @@ item <- function(...) {
 }
 
 describe("a theme's block values on the drawn tip, given to the page", {
-  page <- local_page(page_file(use_hovercraft(style = blocks_theme()), item()), environment())
+  page <- local_page(page_file(use_hovercraft(style = blocks_theme()), item()))
 
   it("reach the computed style of every block, in light and dark", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     check_modes(page, function() page$hover("#go"), pin = TRUE)
   })
 })
 
 describe("a theme's block values on the drawn tip, given to one tag", {
-  page <- local_page(page_file(use_hovercraft(), item(style = blocks_theme())), environment())
+  page <- local_page(page_file(use_hovercraft(), item(style = blocks_theme())))
 
   it("reach the computed style of every block, in light and dark", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     check_modes(page, function() page$hover("#go"))
   })
 })
@@ -191,10 +182,9 @@ describe("a theme's block values on the drawn tip, given to a table row", {
     ),
     id = "blocks"
   )
-  page <- local_page(page_file(use_hovercraft(), table), environment())
+  page <- local_page(page_file(use_hovercraft(), table))
 
   it("reach the computed style of every block, in light and dark", {
-    expect_true(page$wait_until(sprintf("typeof %s === 'object'", engine_names()$global)))
     check_modes(page, function() page$hover("table.dataTable tbody tr:nth-child(1) td:nth-child(1)"))
   })
 })
@@ -276,7 +266,7 @@ looks_drawn <- function(page, rows) {
     })(); 0",
     look_readers,
     engine_names()$css,
-    jsonlite::toJSON(specs, auto_unbox = TRUE),
+    js_value(specs),
     engine_attribute("open")
   ))
   page$wait_until("window.__looks !== null")
@@ -408,7 +398,7 @@ describe("a style given to a table", {
     ),
     style = tip_style(class = "table", join = "leader")
   )
-  page <- local_page(page_file(use_hovercraft(), table), environment())
+  page <- local_page(page_file(use_hovercraft(), table))
   cell <- function(n) sprintf("table.dataTable tbody td:nth-child(%d)", n)
   drawn_by <- function(n) {
     page$hover(cell(n))

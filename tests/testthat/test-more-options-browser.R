@@ -30,39 +30,19 @@ describe("tip_more() options for opening the long form", {
       sprintf("left: %dpx; top: %dpx;", left, top)
     )
   }
-  css <- engine_names()$css
   open_attr <- engine_contract()$attributes$open
-  hint_sel <- sprintf(".%s:not(.%s-pin):not([hidden])", css, css)
-  pin_sel <- sprintf(".%s.%s-pin:not([hidden])", css, css)
-  ready <- "window.Hovercraft?.more !== undefined"
-  text_of <- function(page, selector) {
-    page$evaluate(sprintf(
-      "document.querySelector(%s)?.textContent ?? ''",
-      jsonlite::toJSON(selector, auto_unbox = TRUE)
-    ))
-  }
   state_of <- function(page, id) {
-    page$evaluate(sprintf("document.getElementById('%s').getAttribute('%s')", id, open_attr))
+    page$attr(sprintf("#%s", id), open_attr)
   }
   buttons <- function(page) {
-    page$evaluate(
-      "document.querySelectorAll('.hc-more-strip:not([hidden]) .hc-more-strip-button').length"
-    )
+    page$count(".hc-more-strip:not([hidden]) .hc-more-strip-button")
   }
 
   # A real click where the pointer already rests on the element: the hint stays open, as for a reader who clicks twice.
   click_again <- function(page, selector) {
-    at <- jsonlite::fromJSON(page$evaluate(sprintf(
-      "(() => { const r = document.querySelector(%s).getBoundingClientRect(); return JSON.stringify([r.x + 10, r.y + r.height / 2]); })()",
-      jsonlite::toJSON(selector, auto_unbox = TRUE)
-    )))
-    page$mouse(at[[1]], at[[2]], click = TRUE)
-    page$settle()
-  }
-  # A real click on the More / Less button that is on show.
-  press_more <- function(page) {
-    at <- jsonlite::fromJSON(page$evaluate(
-      "(() => { const r = document.querySelector('.hc-more-strip:not([hidden]) .hc-more-strip-button').getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()"
+    at <- page$read(sprintf(
+      "(() => { const r = document.querySelector(%s).getBoundingClientRect(); return [r.x + 10, r.y + r.height / 2]; })()",
+      js_value(selector)
     ))
     page$mouse(at[[1]], at[[2]], click = TRUE)
     page$settle()
@@ -72,114 +52,103 @@ describe("tip_more() options for opening the long form", {
   }
 
   it("opens and closes the long form on a click of the item, without a button and without pinning", {
-    page <- local_page(page_file(use_hovercraft(), span("one", 60, 60, on = "click", pin = FALSE)), environment())
-    expect_true(page$wait_until(ready))
+    page <- local_page(page_file(use_hovercraft(), span("one", 60, 60, on = "click", pin = FALSE)))
     expect_length(page$hover("#one"), 1L)
-    expect_no_match(text_of(page, hint_sel), "LONG")
+    expect_no_match(paste(page$shown(), collapse = " "), "LONG")
     expect_identical(buttons(page), 0L)
     page$click("#one", wait = 0)
-    expect_true(page$wait_until(sprintf("document.querySelector('%s')?.textContent.includes('LONG')", hint_sel)))
+    page$wait_text(hint_css(), "LONG")
     expect_identical(buttons(page), 0L)
     click_again(page, "#one")
-    expect_true(page$wait_until(sprintf("!document.querySelector('%s')?.textContent.includes('LONG')", hint_sel)))
+    page$wait_until(sprintf("!document.querySelector('%s')?.textContent.includes('LONG')", hint_css()))
     page$hold(0.3) # a click must pin nothing: nothing happening has no signal
-    expect_false(page$evaluate(sprintf("document.querySelector('%s') !== null", pin_sel)))
+    expect_false(page$evaluate(sprintf("document.querySelector('%s') !== null", pin_css())))
     expect_identical(state_of(page, "one"), "hint")
   })
 
   it("opens the long form of a click tip with the M key too, which the item announces", {
-    page <- local_page(page_file(use_hovercraft(), span("one", 60, 60, on = "click")), environment())
-    expect_true(page$wait_until(ready))
-    expect_identical(page$evaluate("document.getElementById('one').getAttribute('aria-keyshortcuts')"), "M")
-    page$evaluate("document.getElementById('one').focus(); 0")
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint_sel)))
+    page <- local_page(page_file(use_hovercraft(), span("one", 60, 60, on = "click")))
+    expect_identical(page$attr("#one", "aria-keyshortcuts"), "M")
+    page$focus("#one")
+    page$wait_for(hint_css())
     page$press("m", wait = 0)
-    expect_true(page$wait_until(sprintf("document.querySelector('%s')?.textContent.includes('LONG')", hint_sel)))
+    page$wait_text(hint_css(), "LONG")
     page$press("m", wait = 0)
-    expect_true(page$wait_until(sprintf("!document.querySelector('%s')?.textContent.includes('LONG')", hint_sel)))
+    page$wait_until(sprintf("!document.querySelector('%s')?.textContent.includes('LONG')", hint_css()))
   })
 
   it("opens a pinned click tip's long form on a click of the item, and that tip has no button to tab to", {
-    page <- local_page(page_file(use_hovercraft(), span("one", 60, 60, on = "click", pin = TRUE)), environment())
-    expect_true(page$wait_until(ready))
-    page$evaluate("window.Hovercraft.pin(document.getElementById('one'), { by: 'reader', via: 'key' }); 0")
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", pin_sel)))
+    page <- local_page(page_file(use_hovercraft(), span("one", 60, 60, on = "click", pin = TRUE)))
+    page$pin("#one")
+    page$wait_pinned()
     page$click("#one", wait = 0, opens = FALSE) # the tip is pinned: no hint opens
-    expect_true(page$wait_until(sprintf("document.querySelector('%s')?.textContent.includes('LONG')", pin_sel)))
+    page$wait_text(pin_css(), "LONG")
     expect_identical(buttons(page), 0L)
     expect_identical(state_of(page, "one"), "pin")
     page$click("#one", wait = 0, opens = FALSE) # the tip is pinned: no hint opens
-    expect_true(page$wait_until(sprintf("!document.querySelector('%s')?.textContent.includes('LONG')", pin_sel)))
+    page$wait_until(sprintf("!document.querySelector('%s')?.textContent.includes('LONG')", pin_css()))
     expect_identical(state_of(page, "one"), "pin")
   })
 
   it("pins the tip with the More button when the tip says so, and keeps the long form; Less leaves it pinned", {
-    page <- local_page(page_file(use_hovercraft(), button("one", 60, 60, pin = TRUE)), environment())
-    expect_true(page$wait_until(ready))
+    page <- local_page(page_file(use_hovercraft(), button("one", 60, 60, pin = TRUE)))
     page$hover("#one")
-    expect_true(page$wait_until("document.querySelector('.hc-more-strip-button') !== null"))
-    press_more(page)
-    expect_true(page$wait_until(long_in(page, pin_sel)))
+    page$press_more()
+    page$wait_until(long_in(page, pin_css()))
     expect_identical(state_of(page, "one"), "pin")
-    expect_identical(text_of(page, ".hc-more-strip-button"), "Less")
-    press_more(page)
-    expect_true(page$wait_until(sprintf("!%s", long_in(page, pin_sel))))
+    expect_identical(page$text(".hc-more-strip-button"), "Less")
+    page$press_more()
+    page$wait_until(sprintf("!%s", long_in(page, pin_css())))
     expect_identical(state_of(page, "one"), "pin")
-    press_more(page)
-    expect_true(page$wait_until(long_in(page, pin_sel)))
-    expect_identical(page$evaluate(sprintf("document.querySelectorAll('[%s=\"pin\"]').length", open_attr)), 1L)
+    page$press_more()
+    page$wait_until(long_in(page, pin_css()))
+    expect_identical(page$count(sprintf("[%s=\"pin\"]", open_attr)), 1L)
   })
 
   it("does not pin with the More button unless the tip says so", {
-    page <- local_page(page_file(use_hovercraft(), button("one", 60, 60)), environment())
-    expect_true(page$wait_until(ready))
+    page <- local_page(page_file(use_hovercraft(), button("one", 60, 60)))
     page$hover("#one")
-    expect_true(page$wait_until("document.querySelector('.hc-more-strip-button') !== null"))
-    press_more(page)
-    expect_true(page$wait_until(long_in(page, hint_sel)))
+    page$press_more()
+    page$wait_until(long_in(page, hint_css()))
     page$hold(0.3) # the button must pin nothing: nothing happening has no signal
     expect_identical(state_of(page, "one"), "hint")
   })
 
   it("says the long form to a screen reader when the button pins the tip", {
-    page <- local_page(page_file(use_hovercraft(), button("one", 60, 60, pin = TRUE)), environment())
-    expect_true(page$wait_until(ready))
+    page <- local_page(page_file(use_hovercraft(), button("one", 60, 60, pin = TRUE)))
     page$hover("#one")
-    expect_true(page$wait_until("document.querySelector('.hc-more-strip-button') !== null"))
-    press_more(page)
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", pin_sel)))
-    expect_true(page$wait_until("document.querySelector('.hc-more-strip-live')?.textContent.includes('LONG')"))
+    page$press_more()
+    page$wait_pinned()
+    page$wait_text(".hc-more-strip-live", "LONG")
   })
 
   it("pins with the M key too when the tip says so", {
-    page <- local_page(page_file(use_hovercraft(), button("one", 60, 60, pin = TRUE)), environment())
-    expect_true(page$wait_until(ready))
-    page$evaluate("document.getElementById('one').focus(); 0")
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", hint_sel)))
+    page <- local_page(page_file(use_hovercraft(), button("one", 60, 60, pin = TRUE)))
+    page$focus("#one")
+    page$wait_for(hint_css())
     page$press("m", wait = 0)
-    expect_true(page$wait_until(long_in(page, pin_sel)))
+    page$wait_until(long_in(page, pin_css()))
     expect_identical(state_of(page, "one"), "pin")
   })
 
   # Where the control sits in the tip: its distance from the tip's left and right edges, and how it looks.
   control <- function(page) {
-    jsonlite::fromJSON(page$evaluate(sprintf(
+    page$read(sprintf(
       "(() => { const box = document.querySelector('%s'); const b = document.querySelector('.hc-more-strip-button'); const r = box.getBoundingClientRect(); const q = b.getBoundingClientRect(); const s = getComputedStyle(b); const t = getComputedStyle(box);
-        return JSON.stringify({ from_left: q.left - r.left, from_right: r.right - q.right, bottom_gap: r.bottom - q.bottom, tag: b.tagName, words: b.textContent, expanded: b.getAttribute('aria-expanded'),
-          italic: s.fontStyle, underline: s.textDecorationLine, border: s.borderTopColor, colour: s.color, box_colour: t.color, tab: b.tabIndex, height: q.height }); })()",
-      hint_sel
-    )))
+        return { from_left: q.left - r.left, from_right: r.right - q.right, bottom_gap: r.bottom - q.bottom, tag: b.tagName, words: b.textContent, expanded: b.getAttribute('aria-expanded'),
+          italic: s.fontStyle, underline: s.textDecorationLine, border: s.borderTopColor, colour: s.color, box_colour: t.color, tab: b.tabIndex, height: q.height }; })()",
+      hint_css()
+    ))
   }
   show <- function(page, id = "one") {
-    expect_true(page$wait_until(ready))
     page$hover(sprintf("#%s", id))
-    expect_true(page$wait_until("document.querySelector('.hc-more-strip-button') !== null"))
+    page$wait_for(".hc-more-strip-button")
     page$settle()
     control(page)
   }
 
   it("draws the control as an italic text link at the start when as is a link, and it works like the button", {
-    page <- local_page(page_file(use_hovercraft(), button("one", 60, 60, as = "link", can_pin = FALSE)), environment())
+    page <- local_page(page_file(use_hovercraft(), button("one", 60, 60, as = "link", can_pin = FALSE)))
     got <- show(page)
     # A real button with the look of a link: italic, underlined, no visible border, in the tip's own colour.
     expect_identical(got$tag, "BUTTON")
@@ -193,12 +162,12 @@ describe("tip_more() options for opening the long form", {
     expect_lt(got$from_left, 14)
     expect_gt(got$from_right, got$from_left + 10)
     expect_gte(got$height, 24)
-    press_more(page)
-    expect_true(page$wait_until(long_in(page, hint_sel)))
-    expect_identical(text_of(page, ".hc-more-strip-button"), "Less")
+    page$press_more()
+    page$wait_until(long_in(page, hint_css()))
+    expect_identical(page$text(".hc-more-strip-button"), "Less")
     expect_identical(control(page)$expanded, "true")
     # The M key does the same as the click, and the item announces it.
-    expect_identical(page$evaluate("document.getElementById('one').getAttribute('aria-keyshortcuts')"), "M")
+    expect_identical(page$attr("#one", "aria-keyshortcuts"), "M")
   })
 
   it("keeps the button in the corner at the end by default, and puts either control on the side asked for", {
@@ -210,31 +179,28 @@ describe("tip_more() options for opening the long form", {
     )
     for (case in cases) {
       page <- local_page(
-        page_file(use_hovercraft(), do.call(button, c(list("one", 60, 60, can_pin = FALSE), case$args))),
-        environment()
+        page_file(use_hovercraft(), do.call(button, c(list("one", 60, 60, can_pin = FALSE), case$args)))
       )
       got <- show(page)
       if (case$left) {
-        expect_lt(got$from_left, 14, label = jsonlite::toJSON(case$args, auto_unbox = TRUE))
-        expect_gt(got$from_right, got$from_left + 10, label = jsonlite::toJSON(case$args, auto_unbox = TRUE))
+        expect_lt(got$from_left, 14, label = js_value(case$args))
+        expect_gt(got$from_right, got$from_left + 10, label = js_value(case$args))
       } else {
-        expect_lt(got$from_right, 14, label = jsonlite::toJSON(case$args, auto_unbox = TRUE))
-        expect_gt(got$from_left, got$from_right + 10, label = jsonlite::toJSON(case$args, auto_unbox = TRUE))
+        expect_lt(got$from_right, 14, label = js_value(case$args))
+        expect_gt(got$from_left, got$from_right + 10, label = js_value(case$args))
       }
     }
   })
 
   it("follows the reading direction: the start is the right in a right-to-left page", {
     link <- local_page(
-      page_file(use_hovercraft(), button("one", 60, 60, as = "link", can_pin = FALSE), dir = "rtl"),
-      environment()
+      page_file(use_hovercraft(), button("one", 60, 60, as = "link", can_pin = FALSE), dir = "rtl")
     )
     got <- show(link)
     expect_lt(got$from_right, 14)
     expect_gt(got$from_left, got$from_right + 10)
     corner <- local_page(
-      page_file(use_hovercraft(), button("one", 60, 60, can_pin = FALSE), dir = "rtl"),
-      environment()
+      page_file(use_hovercraft(), button("one", 60, 60, can_pin = FALSE), dir = "rtl")
     )
     got <- show(corner)
     expect_lt(got$from_left, 14)
@@ -243,8 +209,7 @@ describe("tip_more() options for opening the long form", {
 
   it("takes the tip's colour in the dark too, and the words of label", {
     page <- local_page(
-      page_file(use_hovercraft(), button("one", 60, 60, as = "link", label = "Details", can_pin = FALSE)),
-      environment()
+      page_file(use_hovercraft(), button("one", 60, 60, as = "link", label = "Details", can_pin = FALSE))
     )
     page$emulate("prefers-color-scheme", "dark")
     got <- show(page)
@@ -253,18 +218,17 @@ describe("tip_more() options for opening the long form", {
   })
 
   it("is a tab stop in a pinned tip, and the key opens and closes the long form there", {
-    page <- local_page(page_file(use_hovercraft(), button("one", 60, 60, as = "link")), environment())
-    expect_true(page$wait_until(ready))
-    page$evaluate("window.Hovercraft.pin(document.getElementById('one'), { by: 'reader', via: 'key' }); 0")
-    expect_true(page$wait_until(sprintf("document.querySelector('%s') !== null", pin_sel)))
-    expect_true(page$wait_until("document.querySelector('.hc-more-strip-button') !== null"))
+    page <- local_page(page_file(use_hovercraft(), button("one", 60, 60, as = "link")))
+    page$pin("#one")
+    page$wait_pinned()
+    page$wait_for(".hc-more-strip-button")
     expect_identical(page$evaluate("document.querySelector('.hc-more-strip-button').tabIndex"), 0L)
     expect_identical(page$evaluate("document.querySelector('.hc-more-strip-button').tagName"), "BUTTON")
-    page$evaluate("document.querySelector('%s').focus(); 0" |> sprintf(pin_sel))
+    page$focus(pin_css())
     page$press("m", wait = 0)
-    expect_true(page$wait_until(long_in(page, pin_sel)))
+    page$wait_until(long_in(page, pin_css()))
     page$press("m", wait = 0)
-    expect_true(page$wait_until(sprintf("!%s", long_in(page, pin_sel))))
+    page$wait_until(sprintf("!%s", long_in(page, pin_css())))
   })
 })
 
@@ -277,8 +241,8 @@ describe("the More link in a row's panel", {
   skip_if_not_installed("callr")
   skip_if_not_installed("httpuv")
   skip_if_not_installed("pkgload")
-  scores <- data.frame(team = c("Owls", "Foxes", "Hares"), wins = c(7, 5, 2))
-  app <- start_app(
+  scores <- team_scores(3)
+  page <- local_app(
     function(scores) {
       long <- "The long form of {{ team }}. It runs a few lines so the card has some body to it and wraps at narrow widths."
       spec <- function(...) {
@@ -303,10 +267,8 @@ describe("the More link in a row's panel", {
     },
     scores = scores
   )
-  page <- local_page(app$url, environment())
-  row_of <- function(id) sprintf(with_attrs("#%s tbody tr[<attr:id>=\"%s/row/2\"]"), id, id)
   measure <- function(id) {
-    jsonlite::fromJSON(page$evaluate(sprintf(
+    page$read(sprintf(
       "(() => {
         const panel = document.querySelector('#%s [data-hc-panel]');
         const card = panel.querySelector('.hc-tip');
@@ -315,16 +277,16 @@ describe("the More link in a row's panel", {
         const style = getComputedStyle(card.querySelector('.hc-tip-scroll'));
         const r = card.getBoundingClientRect(); const q = b.getBoundingClientRect();
         const texts = [...card.querySelectorAll('.hc-tip-text')];
-        return JSON.stringify({
+        return {
           from_left: q.left - r.left - parseFloat(style.paddingLeft) - parseFloat(style.borderLeftWidth),
           from_right: r.right - q.right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth),
           inside: q.top >= r.top && q.bottom <= r.bottom,
           below_text: q.top >= texts[texts.length - 1].getBoundingClientRect().bottom - 1,
           italic: getComputedStyle(b).fontStyle
-        });
+        };
       })()",
       id
-    )))
+    ))
   }
   for (case in list(
     list(id = "start", left = TRUE, italic = "italic"),
@@ -334,19 +296,16 @@ describe("the More link in a row's panel", {
     it(paste("sits inside the card, at the", if (case$left) "start" else "end", "of its inner edge:", case$id), {
       id <- case$id
       withr::defer({
-        page$evaluate("window.Hovercraft.close(); 0")
-        expect_true(page$wait_until("document.querySelectorAll('[data-hc-panel]').length === 0"))
+        page$close_all()
+        page$wait_count("[data-hc-panel]", 0)
       })
-      selector <- row_of(id)
-      expect_true(page$wait_until(sprintf("document.querySelector('%s')?.hasAttribute('tabindex') === true", selector)))
-      page$evaluate(sprintf("document.querySelector('%s').focus()", selector))
+      selector <- row_css(id, 2)
+      page$wait_until(sprintf("document.querySelector('%s')?.hasAttribute('tabindex') === true", selector))
+      page$focus(selector)
       page$press("p", wait = 0)
-      expect_true(page$wait_until(sprintf(
-        "document.querySelector('#%s [data-hc-panel] .hc-more-strip-in button') !== null",
-        id
-      )))
+      page$wait_for(sprintf("#%s [data-hc-panel] .hc-more-strip-in button", id))
       m <- measure(id)
-      info <- paste(id, jsonlite::toJSON(m, auto_unbox = TRUE))
+      info <- paste(id, js_value(m))
       expect_true(m$inside, label = info)
       expect_true(m$below_text, label = info)
       expect_identical(m$italic, case$italic, label = info)
