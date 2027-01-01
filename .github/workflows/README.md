@@ -121,8 +121,10 @@ or `MASS` ship with R and don't count.
 
 Dependabot opens a pull request when launchR has a new minor or major version (`0.6.0`, `1.0.0`), and changes only
 the `@v...` part of these files. Patch versions (`0.6.1`) arrive with the next minor version; to take one sooner,
-change the `@v...` part yourself. Updates to other actions you add come in their own pull requests. Dependabot
-opens the pull request as soon as it sees the release; to make it wait some days first, add a `cooldown` block to
+change the `@v...` part yourself. Updates to other actions you add come together in one more pull request. It also
+checks `firebase-tools` in `.github/firebase/` once a month, and puts security fixes for it in one pull request; those
+pull requests get no website preview, so look at the next preview after merging one. Dependabot waits three days after
+a release before it opens a version update (seven for `firebase-tools`); change that with a `cooldown` block in
 `.github/dependabot.yml`.
 
 - To decline one version, close the pull request.

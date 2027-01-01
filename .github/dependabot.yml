@@ -6,10 +6,32 @@ updates:
       interval: weekly
     commit-message:
       prefix: "ci"
+    # The labels every pull request here carries, instead of Dependabot's own.
+    labels: ["chore", "skip-release-notes", "area: ci"]
     groups:
       launchr:
         patterns: ["insightsurge/launchR*"]
+      # Every other action in one pull request. A dependency joins the first group it matches.
+      actions:
+        patterns: ["*"]
     ignore:
       # launchR patch releases arrive with the next minor release.
       - dependency-name: "insightsurge/launchR*"
         update-types: ["version-update:semver-patch"]
+
+  # firebase-tools, used only by pkgdown-preview.yaml. Dependabot's pull requests get no preview (the workflow's gate
+  # job), so look at the next preview after merging one.
+  - package-ecosystem: npm
+    directory: /.github/firebase
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci"
+    labels: ["chore", "skip-release-notes", "area: ci"]
+    groups:
+      # Security fixes come in one pull request, not one per package.
+      firebase-security:
+        applies-to: security-updates
+        patterns: ["*"]
