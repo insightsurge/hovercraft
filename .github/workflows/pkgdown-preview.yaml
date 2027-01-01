@@ -222,9 +222,14 @@ jobs:
       - name: Delete the preview
         id: delete
         run: |
-          if .github/firebase/node_modules/.bin/firebase hosting:channel:list --json | jq -e --arg id "$CHANNEL" \
-            '.result.channels[]? | select(.name | endswith("/channels/" + $id))' > /dev/null; then
-            .github/firebase/node_modules/.bin/firebase hosting:channel:delete "$CHANNEL" --force
+          # Without --site the CLI looks in the project's default site, not the one firebase.json deploys to.
+          site=$(jq -er '.hosting.site' firebase.json)
+          # Listed on its own, so a list that fails fails the job instead of reading as "no channel".
+          channels=$(.github/firebase/node_modules/.bin/firebase hosting:channel:list --site "$site" --json) \
+            || { echo "$channels"; exit 1; }
+          if jq -e --arg id "$CHANNEL" '.result.channels[]? | select(.name | endswith("/channels/" + $id))' \
+            <<< "$channels" > /dev/null; then
+            .github/firebase/node_modules/.bin/firebase hosting:channel:delete "$CHANNEL" --site "$site" --force
             echo "deleted=true" >> "$GITHUB_OUTPUT"
           else
             echo "No preview channel ${CHANNEL}: nothing to delete."
