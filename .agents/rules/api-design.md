@@ -1,7 +1,6 @@
 ---
-description: "Public arguments, presets and compatibility of the exported functions"
-trigger: glob
-globs: "R/**/*.R,inst/book/**"
+description: "Read before changing a public argument, a preset or a default in R/, or a section of the book in inst/book/"
+trigger: model_decision
 paths:
   - "R/**/*.R"
   - "inst/book/**"

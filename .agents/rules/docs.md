@@ -1,7 +1,6 @@
 ---
-description: "Help pages, README, NEWS and articles"
-trigger: glob
-globs: "man/**,README.md,NEWS.md,vignettes/**,_pkgdown.yml,R/**/*.R"
+description: "Read before changing a help page (roxygen in R/, man/), README.md, NEWS.md, an article in vignettes/ or _pkgdown.yml"
+trigger: model_decision
 paths:
   - "man/**"
   - "README.md"

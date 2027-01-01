@@ -1,7 +1,6 @@
 ---
-description: "JavaScript and CSS in inst/, and the vendored engine"
-trigger: glob
-globs: "inst/**,tests/testthat/apps/testbench/www/**,tools/copy-engine.R"
+description: "Read before changing JavaScript or CSS in inst/ or in the test bench, and before running tools/copy-engine.R"
+trigger: model_decision
 paths:
   - "inst/**"
   - "tests/testthat/apps/testbench/www/**"

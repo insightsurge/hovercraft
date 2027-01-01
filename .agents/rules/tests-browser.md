@@ -1,7 +1,6 @@
 ---
-description: "Browser tests: what gets one, and how it is written"
-trigger: glob
-globs: "tests/**"
+description: "Read before adding, changing or running a browser test or a browser helper (tests/testthat/*browser*)"
+trigger: model_decision
 paths:
   - "tests/**"
 ---
